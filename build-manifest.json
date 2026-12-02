@@ -1,0 +1,182 @@
+{
+  "standalone_bytes": 233372331,
+  "standalone_sha256": "be40c46f9c79125d73f630df7f0daca9a7ad3baddadd082ddf42ddb36bdafc61",
+  "modules": {
+    "field-paintings.js": {
+      "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
+      "hosted_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
+      "hosted_bytes": 12248383
+    },
+    "software-diorama.js": {
+      "standalone_sha256": "880ae49f9a55a665c34414d3214e934c0bf1aa82efe87ad1992ebef9fdddb94a",
+      "hosted_sha256": "880ae49f9a55a665c34414d3214e934c0bf1aa82efe87ad1992ebef9fdddb94a",
+      "hosted_bytes": 8153
+    },
+    "mihr3d-engine.js": {
+      "standalone_sha256": "42eee3fe9e1369ad657827007cd1621fdecfb9a25a54a30125009c1f950be744",
+      "hosted_sha256": "42eee3fe9e1369ad657827007cd1621fdecfb9a25a54a30125009c1f950be744",
+      "hosted_bytes": 1167916
+    },
+    "study-art.js": {
+      "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
+      "hosted_sha256": "f7fc6c1817fe5332dd831ecd91ac81b0841b643aba4354fa150e3043b58d472c",
+      "hosted_bytes": 1007333
+    },
+    "game.js": {
+      "standalone_sha256": "9f2f834c3e71d8986eb24aec022d2536c7b7c70044a0eeab98ea50068b55990c",
+      "hosted_sha256": "9f2f834c3e71d8986eb24aec022d2536c7b7c70044a0eeab98ea50068b55990c",
+      "hosted_bytes": 6735944
+    },
+    "regions-expansion.js": {
+      "standalone_sha256": "fd505a76b9130b1ca8c5fed1b5c3e87fb471ffdc4c40fe4d988cffd4187fe876",
+      "hosted_sha256": "fd505a76b9130b1ca8c5fed1b5c3e87fb471ffdc4c40fe4d988cffd4187fe876",
+      "hosted_bytes": 50584
+    },
+    "sea-voyage.js": {
+      "standalone_sha256": "509d989d53a7094388b97e5de033fc1807c92aa163f6a8c75d117cc112cea0d1",
+      "hosted_sha256": "509d989d53a7094388b97e5de033fc1807c92aa163f6a8c75d117cc112cea0d1",
+      "hosted_bytes": 28482
+    },
+    "modal-accessibility.js": {
+      "standalone_sha256": "849eda5cd7a0f3bbd5344da33db77136daa18af47a70befaf19c25645778d632",
+      "hosted_sha256": "849eda5cd7a0f3bbd5344da33db77136daa18af47a70befaf19c25645778d632",
+      "hosted_bytes": 4694
+    },
+    "battle-feedback.js": {
+      "standalone_sha256": "557f3a674bfd4e48c8e7983d24fc63c23eb9ea220730aeaf19e9730ab75b95c7",
+      "hosted_sha256": "557f3a674bfd4e48c8e7983d24fc63c23eb9ea220730aeaf19e9730ab75b95c7",
+      "hosted_bytes": 10093
+    },
+    "townsfolk.js": {
+      "standalone_sha256": "86d135efe13cf3482ff44f8b7f721f9bc9f0b98bdda2385e605522f3542453eb",
+      "hosted_sha256": "86d135efe13cf3482ff44f8b7f721f9bc9f0b98bdda2385e605522f3542453eb",
+      "hosted_bytes": 47669
+    },
+    "narrative-era.js": {
+      "standalone_sha256": "d8229c92df3d51c4afb71dedce46a0950c6f98db8b8a3e51c52df945722244ca",
+      "hosted_sha256": "d8229c92df3d51c4afb71dedce46a0950c6f98db8b8a3e51c52df945722244ca",
+      "hosted_bytes": 2358
+    },
+    "finale.js": {
+      "standalone_sha256": "2537b2877acbeca503dd7441a685a05ebd7995e2566cd3a80cadc28c8eeddf03",
+      "hosted_sha256": "2537b2877acbeca503dd7441a685a05ebd7995e2566cd3a80cadc28c8eeddf03",
+      "hosted_bytes": 711586
+    },
+    "library-expansion.js": {
+      "standalone_sha256": "88ce149266ada6b806d5b6ec99f46822632c158d06d878d43fa9a2db3b4c1a3e",
+      "hosted_sha256": "88ce149266ada6b806d5b6ec99f46822632c158d06d878d43fa9a2db3b4c1a3e",
+      "hosted_bytes": 705342
+    },
+    "temple-expansion.js": {
+      "standalone_sha256": "597d461bd122150afd05e93bc02294be3855b7bbf2219a15c9d99d861de842af",
+      "hosted_sha256": "597d461bd122150afd05e93bc02294be3855b7bbf2219a15c9d99d861de842af",
+      "hosted_bytes": 21529
+    },
+    "connecting-routes.js": {
+      "standalone_sha256": "18a8125247db21d67b22e7248604286beaba8588544a55f2913c3b96af83dd57",
+      "hosted_sha256": "18a8125247db21d67b22e7248604286beaba8588544a55f2913c3b96af83dd57",
+      "hosted_bytes": 22643
+    },
+    "monument-sites.js": {
+      "standalone_sha256": "ebd0524c307f5cba791c84f829497d3091d246a574f7a74ccf430837821c65c4",
+      "hosted_sha256": "ebd0524c307f5cba791c84f829497d3091d246a574f7a74ccf430837821c65c4",
+      "hosted_bytes": 390395
+    },
+    "city-quarters.js": {
+      "standalone_sha256": "cb5007b3687ad3eba456495d16ede225cd9d5c920d918d1c17992524e5efa7c4",
+      "hosted_sha256": "cb5007b3687ad3eba456495d16ede225cd9d5c920d918d1c17992524e5efa7c4",
+      "hosted_bytes": 30629
+    },
+    "map-geography.js": {
+      "standalone_sha256": "b1829449bc5ff97154973f4975357fcfa38cd4a32f9f38b6bf6f4e170c6615fc",
+      "hosted_sha256": "b1829449bc5ff97154973f4975357fcfa38cd4a32f9f38b6bf6f4e170c6615fc",
+      "hosted_bytes": 22796
+    },
+    "learning-dialogues.js": {
+      "standalone_sha256": "dad4b2febe22548c432369dae4c87bc6d4bd8668cc0c8c57d539cfa6aacd6759",
+      "hosted_sha256": "dad4b2febe22548c432369dae4c87bc6d4bd8668cc0c8c57d539cfa6aacd6759",
+      "hosted_bytes": 84412
+    },
+    "sect-opponents.js": {
+      "standalone_sha256": "51ad095192fe67e168f784d7800bee19a4af8b1b4d1e1f7036d208f394532de3",
+      "hosted_sha256": "51ad095192fe67e168f784d7800bee19a4af8b1b4d1e1f7036d208f394532de3",
+      "hosted_bytes": 26852
+    },
+    "world-expansion.js": {
+      "standalone_sha256": "a286b42751da7e81019d2010be4dfb07d4cfd4ee05903c62247f1489aea81183",
+      "hosted_sha256": "a286b42751da7e81019d2010be4dfb07d4cfd4ee05903c62247f1489aea81183",
+      "hosted_bytes": 194673
+    },
+    "field-rules.js": {
+      "standalone_sha256": "d1cae56ea911c670844cd33371a0cb4e8d611c5b82295a88a045a47a763c4d76",
+      "hosted_sha256": "d1cae56ea911c670844cd33371a0cb4e8d611c5b82295a88a045a47a763c4d76",
+      "hosted_bytes": 41601
+    },
+    "light-meal.js": {
+      "standalone_sha256": "ac47e06df33fca8fc863b044dc20818e87a00575dd891adfc97a3399bfc023da",
+      "hosted_sha256": "ac47e06df33fca8fc863b044dc20818e87a00575dd891adfc97a3399bfc023da",
+      "hosted_bytes": 12182
+    },
+    "prologue.js": {
+      "standalone_sha256": "d25937d43cf63fae50c2a102e00e4e7f8e177f3ceaa27945fa0e5be82eadea57",
+      "hosted_sha256": "d25937d43cf63fae50c2a102e00e4e7f8e177f3ceaa27945fa0e5be82eadea57",
+      "hosted_bytes": 2987244
+    },
+    "battle-reactions.js": {
+      "standalone_sha256": "4b23d9dceaa391f310bf60a5af12dbcce474f010e8a018b5fbd01dadf2e5ab4f",
+      "hosted_sha256": "4b23d9dceaa391f310bf60a5af12dbcce474f010e8a018b5fbd01dadf2e5ab4f",
+      "hosted_bytes": 10670
+    },
+    "people-portraits.js": {
+      "standalone_sha256": "e99b87e3f6d51ef8eca13080615e8bcc638ab84e66a2154d5020d3a5e3048774",
+      "hosted_sha256": "e99b87e3f6d51ef8eca13080615e8bcc638ab84e66a2154d5020d3a5e3048774",
+      "hosted_bytes": 8042836
+    },
+    "cultural-conversations.js": {
+      "standalone_sha256": "7115488cd5466a0723d20cd4aad46107f38850d45b53f28b11a1a34424602efd",
+      "hosted_sha256": "7115488cd5466a0723d20cd4aad46107f38850d45b53f28b11a1a34424602efd",
+      "hosted_bytes": 24533
+    },
+    "history-conversations.js": {
+      "standalone_sha256": "32f7b8c4626e5c7b025f8ad2f315f9144521e0e2796abf2bdf9928a79f33e332",
+      "hosted_sha256": "32f7b8c4626e5c7b025f8ad2f315f9144521e0e2796abf2bdf9928a79f33e332",
+      "hosted_bytes": 118541
+    },
+    "landmarks.js": {
+      "standalone_sha256": "e1686f90b480a84005bfcb02bd0e8335f45f7d84dd8690ebd39d678a93ab0929",
+      "hosted_sha256": "e1686f90b480a84005bfcb02bd0e8335f45f7d84dd8690ebd39d678a93ab0929",
+      "hosted_bytes": 10548395
+    },
+    "real-scale.js": {
+      "standalone_sha256": "b0d803bea2e37353c59db37035556fa439e6a6b032a50d53aa29117694e20e97",
+      "hosted_sha256": "b0d803bea2e37353c59db37035556fa439e6a6b032a50d53aa29117694e20e97",
+      "hosted_bytes": 1648
+    },
+    "web-app.js": {
+      "standalone_sha256": "9c4cd1ccb7dc5c1108d8f879eeea71cfa29f65ba862090c258e7aac2725f164e",
+      "hosted_sha256": "9c4cd1ccb7dc5c1108d8f879eeea71cfa29f65ba862090c258e7aac2725f164e",
+      "hosted_bytes": 1850
+    },
+    "voice-pack.js": {
+      "standalone_sha256": "197cca9998c09b880762b513cd352c7dc1f0c7f90512ceda3d7a3235acf6349b",
+      "hosted_sha256": "e5104506cc059d08082cdd0eabe26ad05e6f3da9d2bdac3f09098866fdb32a41",
+      "hosted_bytes": 334712
+    },
+    "realistic-voices.js": {
+      "standalone_sha256": "f67bf5c6c4ceff0885fc77bff640fc8efdb9edbde1a84025de9fc15a703bb868",
+      "hosted_sha256": "2f2ad597d98a56b3c62d77bc5225931eb19bb9b4415c9aa2a80cabcb61553ac9",
+      "hosted_bytes": 46101
+    }
+  },
+  "media": {
+    "study-art.js": {
+      "count": 762,
+      "sha256": "b44bb9b2775ce7036d9569010851acd465589755df7861c1cebcda2c47bd32e2"
+    },
+    "voice-pack.js": {
+      "count": 3570,
+      "sha256": "003ad53cc80193bdefb5aa4ec9c0a35ececb9dbb0017f6c654efdee0279c40cc"
+    }
+  },
+  "index_sha256": "111b4dbedccc4226201910084f4a714a248aebb9a034788a14239ac7d01fd731"
+}

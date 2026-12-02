@@ -1,0 +1,2394 @@
+
+/* V16: walkable monument sites. The Pharos of Alexandria becomes an enterable tower (the ramp,
+ * two storeys of the square stage, the terrace and the lantern gallery) and the pyramids of Giza and
+ * Saqqara stand inside walkable maps at true scale. Dimensions follow the sources cited in each
+ * record; interior plans, people, dialogue and challenges are game reconstructions.
+ * Register after the connecting routes, before saved positions are loaded.
+ */
+const MONUMENT_SITES = (() => {
+  const SRC = {
+    strabo6: {title: 'ストラボン『地理書』17.1.6（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A1*.html'},
+    strabo33: {title: 'ストラボン『地理書』17.1.32–34（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A3*.html'},
+    lucian: {title: 'ルキアノス『歴史はいかに書くべきか』62（Perseids）', url: 'https://cts.perseids.org/read/greekLit/tlg0062/tlg053/perseus-eng3/61-63'},
+    pliny: {title: 'プリニウス『博物誌』36.83（Bostock & Riley訳、第36巻18章）', url: 'https://www.gutenberg.org/ebooks/62704'},
+    josephus: {title: 'ヨセフス『ユダヤ戦記』4.10.5（Whiston訳）', url: 'https://penelope.uchicago.edu/josephus/war-4.html'},
+    coin: {title: 'Harvard Art Museums 2002.282.8, Hemidrachm of Alexandria under Hadrian (132–133年)', url: 'https://harvardartmuseums.org/collections/object/97605'},
+    balawi: {title: 'D. Behrens-Abouseif, “The Islamic History of the Lighthouse of Alexandria”, Muqarnas 23 (2006) 1–14', url: 'https://doi.org/10.1163/22118993_02301002'},
+    summary: {title: 'Wikipedia, Lighthouse of Alexandria（中世の計測値の要約）', url: 'https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria'},
+    underwater: {title: 'フランス文化省 水中考古学：Alexandria (Egypt)（CEAlexの1994年以降の調査）', url: 'https://archeologie.culture.gouv.fr/archeo-sous-marine/en/alexandria-egypt'},
+    hdt124: {title: 'ヘロドトス『歴史』2.124（Godley訳, Perseids）', url: 'https://cts.perseids.org/read/greekLit/tlg0016/tlg001/perseus-eng2/2.124.1-2.124.5'},
+    hdt125: {title: 'ヘロドトス『歴史』2.124–125（Godley訳, Perseids）', url: 'https://fgh.perseids.org/read/greekLit/tlg0016/tlg001/perseus-eng2/2.124.5-2.125.4'},
+    khufu: {title: 'Wikipedia, Great Pyramid of Giza（底辺230.33 m・原高146.6 m）', url: 'https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza'},
+    djoser: {title: 'エジプト観光・考古省, The Step Pyramid Complex of Djoser', url: 'https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser/'},
+    djoserSize: {title: 'Wikipedia, Pyramid of Djoser（121×109 m、62.5 m、6段）', url: 'https://en.wikipedia.org/wiki/Pyramid_of_Djoser'},
+    manetho: {title: 'マネトー『エジプト史』断片11–12（LacusCurtius, Waddell訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Manetho/History_of_Egypt/1*.html'}
+  };
+  const SCOPE = '建造物の寸法は記録に示した史料・調査値に基づく実寸です。内部の平面、部屋の数と配置、斜路の勾配、人物・会話・試問は学習用の再構成で、3世紀中葉の実測や特定の出来事の再現ではありません。';
+  const report = {zones: [], records: [], people: [], challengers: []};
+  let ready = false;
+
+  // ------------------------------------------------------------ zone helpers
+  function districtZone(id, parentId, title, sub, rows, extra) {
+    const parent = OVERWORLD_ZONES[parentId];
+    if (rows.length !== GRID_H || rows.some(r => r.length !== GRID_W)) throw Error('Site grid must be 16 × 11: ' + id);
+    const z = {id, mapKey: id, parentCity: parentId, cityNodeId: parent.cityNodeId || parentId, isDistrict: true, badgeType: '遺跡を歩く', title, shortTitle: title, sub,
+      hint: '', archaeologyCaption: '実寸の記念建造物 · 周辺の配置は史料に基づく', archaeologyRevision: 3, theme: parent.theme, battleBg: parent.battleBg,
+      grid: rows.slice(), landmarks: [], npcs: [], detailProps: [], lights: [], exits: {}, wildPool: [], monumentSite: true,
+      localMap: {revision: 16, northUp: true, note: '記念建造物を実寸で置いた探索図。歩ける範囲は建造物のすぐそばに限られます。', limit: SCOPE, features: []}, ...extra};
+    OVERWORLD_ZONES[id] = z; report.zones.push(id); return z;
+  }
+  function interiorZone(id, title, sub, rows, extra) {
+    if (rows.length !== GRID_H || rows.some(r => r.length !== GRID_W)) throw Error('Site grid must be 16 × 11: ' + id);
+    const z = {id, parentZone: 'pharos_court', parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'pharos', siteFloor: true,
+      title, shortTitle: title, sub, badgeType: 'ファロス大灯台の内部', theme: 'alexandria', grid: rows.slice(), landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [],
+      historyNote: SCOPE, hint: '', ...extra};
+    INTERIOR_ZONES[id] = z; report.zones.push(id); return z;
+  }
+  function record(z, key, x, y, title, description, source, period, prop, art) {
+    const id = z.id + '_' + key;
+    regionRecord(z, id, x, y, title, description, source, period, 'detail', {propKind: prop || 'stoneblock', detailScale: .7, monumentRecord: true, artworkKey: art || z.siteArtwork,
+      evidenceText: z.siteEvidence || '記録の内容は示した史料の要約です。建造物は実寸で、周囲の通路・人物・小物の配置は探索用の補完です。'});
+    z.localMap.features.push(title); report.records.push(id); return id;
+  }
+  function lore(z, key, x, y, type, title, description, source, period) {
+    const id = z.id + '_' + key;
+    z.furniture.push({id, x, y, type, detailKind: ['lamp', 'shelf', 'table', 'jars', 'jar', 'stool'].includes(type) ? undefined : type, label: title,
+      lore: {id, title, description, period, sourceUrl: source.url, sourceTitle: source.title, kind: z.loreKind || 'ファロス大灯台の記録', artworkKey: 'siteArtwork' in z ? (z.siteArtwork || undefined) : 'pharos',
+        evidence: '内容は示した史料の要約です。' + (z.siteScope || SCOPE), nextStep: z.loreNext || '建物の中を歩き、ほかの記録と照らし合わせましょう。'}});
+    report.records.push(id); return id;
+  }
+  function prop(z, x, y, type, label) { z.furniture.push({id: z.id + '_obj_' + x + '_' + y, x, y, type, label}); }
+  function talker(z, key, name, sprite, at, opening, choices, look) {
+    const id = z.id + '_' + key, sceneId = 'site_scene_' + id;
+    DIALOGUE_SCENES[sceneId] = {opening, choices: choices.map((c, i) => ({id: 'choice' + i, label: c[0], reply: c[1], trust: i === 1 ? 2 : 1})), closing: 'また話そう。足もとに気をつけて。'};
+    z.npcs.push({id, name, sprite, role: 'talk', x: at[0], y: at[1], line: opening, voice: 'Orus', dialogueSceneId: sceneId, monumentPerson: true, look});
+    report.people.push(id);
+  }
+
+  // ------------------------------------------------------------ fictional challengers
+  // Registered with the historical-debate machinery (three source-based questions each), but the
+  // people are invented and labelled as such in their profiles and records.
+  function challenger(def, zone, at) {
+    const keys = def.sources.map((s, i) => { const key = def.id + '_' + i; OPPONENT_SOURCES[key] = s; SOURCES['op_' + key] = {label: s.title, url: s.url}; return key; });
+    def.city = def.city || zone.cityNodeId;
+    const questions = def.questions.map((q, i) => ({id: 'op-' + def.id + '-q' + (i + 1), nodeId: def.city, level: i + 1, category: def.label || '灯台と王墓の試問', sourceKey: keys[q.src || 0], sourceUrl: def.sources[q.src || 0].url, sourceLabel: q.label, speech: q.speech, q: q.q, choices: q.choices, answer: q.answer, hint: q.hint, explanation: q.explanation}));
+    const real = def.fictional === false;
+    const boss = {id: def.id, speciesId: def.id, trainerId: 'npc_' + def.id, name: def.name, role: def.role, period: def.period || '3世紀中葉の場面（創作の人物）', city: def.city, intro: def.intro,
+      evidence: def.evidence, sources: def.sources, questions, scene: def.scene, sprite: def.sprite, portrait: def.portrait, zoneId: zone.id, rank: def.rank, level: def.level,
+      accolade: def.accolade, type: def.type, playerType: def.playerType, stance: def.stance, theme: def.theme, preferred: at, encounterLabel: def.label || '灯台の試問', fictional: !real};
+    HISTORICAL_BOSSES.push(boss);
+    OPPONENT_PROFILES[boss.id] = {name: boss.name, role: boss.role, sprite: boss.sprite, type: boss.type, period: boss.period, stance: boss.stance, intro: boss.intro, lines: questions.map(q => q.speech), sourceKeys: keys, historicalBoss: true,
+      scope: boss.evidence + (real ? ' 実在の人物です。台詞と会話は創作で、問いと解説は示した史料に基づきます。' : ' この人物は創作です。問いと解説は示した史料に基づきます。')};
+    SPECIES_OPPONENTS[boss.speciesId] = boss.id;
+    OPTIONAL_OPPONENT_QUESTIONS[boss.id] = questions;
+    for (const q of questions) QUESTION_INDEX[q.id] = q;
+    DIALOGUE_SCENES[boss.id] = boss.scene;
+    const adv = TYPE_ADVANTAGES[boss.playerType]; if (adv && !adv.includes(boss.type)) adv.push(boss.type);
+    if (!DEX_SPECIES.some(s => s.id === boss.speciesId)) DEX_SPECIES.push({dexNo: DEX_SPECIES.length + 1, id: boss.speciesId, name: boss.name + 'との試問記録', type: boss.playerType, baseHp: 108, portrait: boss.portrait, origin: zone.title, enemyType: boss.type,
+      desc: (def.label || '灯台の試問') + '「' + boss.accolade + '」の達成記録。' + boss.stance + (real ? ' 人物は実在、台詞・勝敗は創作。問いは史料に基づく。' : ' 人物・台詞・勝敗は創作。問いは史料に基づく。'), moves: ['apostolicTrad', 'gnosisDialectic', 'syriacExegesis', 'thomasPsalm'], sourceKey: 'op_' + keys[0]});
+    zone.npcs.push({id: boss.trainerId, role: 'trainer', speciesId: boss.speciesId, dialogueSceneId: boss.id, name: boss.name, line: boss.intro, x: at[0], y: at[1], lv: boss.level, range: 0, voice: 'Orus', historicalBoss: true, sprite: boss.sprite, look: def.look});
+    report.challengers.push(boss.trainerId);
+    return boss;
+  }
+
+  // ------------------------------------------------------------ the Pharos
+  function buildPharos() {
+    const alex = OVERWORLD_ZONES.alexandria;
+    // 1. The upper end of the ramp: the deck (x 6–9) climbs to the raised door in the south face.
+    const court = districtZone('pharos_court', 'alexandria', 'ファロス大灯台 — 入口への斜路', 'アーチの上を通る斜路を、南面の高い扉へ', [
+      'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR',
+      'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR:vv:RRRRRR'], {pharosSite: true, badgeType: '大灯台の斜路', siteArtwork: 'pharos'});
+    court.hint = '斜路の上は地上約8〜11 m。北の扉から塔の中へ入れます。南へ下ると市街側へ戻ります。塔は一辺約30 m・高さ約103 mの実寸です。';
+    const entry = districtFindEntrance(alex, 'lm_alex_pharos');
+    alex.districtDoors = alex.districtDoors || [];
+    alex.districtDoors.push({...entry, target: court.id, title: 'ファロス大灯台', label: 'ファロス大灯台へ歩く'});
+    court.exits.down = {target: alex.id, x: entry.x, y: entry.y};
+    court.districtDoors = [7, 8].map(x => ({x, y: 0, target: 'pharos_f1', title: '大灯台の扉', label: '大灯台の中に入る'}));
+    record(court, 'strabo', 5, 3, '白い石の、多層の塔', 'ストラボン『地理書』17.1.6は、ファロス島の端に白い石で見事に造られた多層の塔があり、島と同じ名で呼ばれると記す。碑文によれば、王たちの友であるクニドスのソストラトスが、航海者の安全のために奉献した。両側の海岸は港がなく低く、岩礁と浅瀬もあるため、外洋から来る船には港口へ向かう高く目立つ目印が必要だった、と説明している。', SRC.strabo6, '前1世紀末の記述／塔はローマ期を通じて建っていた', 'stoneblock');
+    record(court, 'coin', 10, 4, '硬貨に刻まれた灯台', 'ハドリアヌス帝治世17年（132/133年）にアレクサンドリアで打たれた半ドラクマ貨には、灯室を戴く灯台、頂で笏を持つ立像、灯室の両側で法螺貝を吹くトリトンが表される。このゲームでは、トリトンを方形層上端の四隅に置く広く行われる復元を採った。硬貨の図像は塔の正確な比例を示すものではない。', SRC.coin, '2世紀前半の硬貨図像', 'pottery');
+    record(court, 'josephus', 5, 7, '三百スタディオン先の火', 'ヨセフス『ユダヤ戦記』4.10.5は、ファロスの塔が300スタディオン（1スタディオン約185 mとして約55 km）離れた航行者に火を見せ、夜の入港が難しいため遠くで錨を下ろせるようにする、と書く。見える距離は古代の主張で、天候や観測者の高さで大きく変わる。', SRC.josephus, '1世紀後半の記述', 'amphora');
+    record(court, 'ramp', 10, 8, 'アーチの上の斜路', '入口は地面より高い位置にあり、斜路で達した。12世紀のバラウィーは、長さ600ズィラー・幅20ズィラーの「接続する斜路」を記録している（Behrens-Abouseif 2006 が中世の記述を整理）。その経路は不明で、ゲームの斜路（幅約11 m、勾配1/6、扉の敷居まで約11 m）は推定の復元である。', SRC.balawi, '12世紀の計測／斜路の形は推定', 'stoneblock');
+    talker(court, 'apprentice', '灯台の見習い ディデュモス', 'greek_philosopher', [7, 6], '扉まであと少し。上ばかり見ていると、斜路の継ぎ目でつまずくよ。',
+      [['この塔はどれくらい高い？', '三つの層を重ねて、百メートルを少し超えると言われる。下の方形の層だけで五十メートル以上ある。中へ入れば、その厚みがわかるさ。'],
+       ['中には何がある？', '壁に沿って上る斜路と、部屋がいくつも。古い記録を集めている人たちが、それぞれの階で待っている。問いに答えられたら、上へ通してもらえるよ。'],
+       ['どうして入口が高いの？', '理由を書いた記録は見つからない。高い扉と斜路は、のちの旅行記にも出てくる。わからないことは、わからないまま覚えておくのがいい。']]);
+    talker(court, 'carrier', '水甕を運ぶ ヘロ', 'oasis_healer', [8, 3], '上の人たちに水を届けるの。海の上なのに、水がいちばん重い荷物なのよ。',
+      [['手伝おうか？', 'ありがとう。でも甕は二人で持つと、かえって傾くの。扉を開けてくれるだけで十分よ。'],
+       ['ここから何が見える？', '南に大港と街。西に島の家並みと堤道。晴れた日は、沖を行く帆がいくつも見えるわ。'],
+       ['灯台の火は誰が守るの？', '交代で夜を見張る人たちがいる。でも、どうやって火を保ったのか、古い本にはあまり書いてないの。']]);
+
+    // 2. First storey of the square stage: entrance hall, ramp arms round the core, store rooms.
+    const f1 = interiorZone('pharos_f1', 'ファロス大灯台 — 方形層・入口の階', '中心の芯柱を囲む斜路と小部屋', [
+      '#R.#^^CCCC.R#..#',
+      '#..#..CCCC..#.R#',
+      'W.....CCCC.....W',
+      '#..#..CCCC..#..#',
+      '####..CCCC..####',
+      '#..#..CCCC..#..#',
+      'W.....CCCC.....W',
+      '#..#........#..#',
+      '####........####',
+      '#..............#',
+      '#######vv#######'], {arch3d: 'pharos-level', pharosLevel: 1, rampUp: [4, 5], rampDown: null, entrance: [7.5, 10], siteEntrance: true});
+    f1.hint = '北西の斜路を上ると次の階へ。南の扉から斜路へ戻れます。各階の番人の試問に答えると上へ進めます。';
+    f1.exits.up = {target: 'pharos_f2', x: 10, y: 1};
+    lore(f1, 'lucian', 1, 2, 'stoneblock', '王の名と建築家の名', 'ルキアノス『歴史はいかに書くべきか』62によれば、建築家は塔に自分の名を刻み、その上を漆喰で覆って当時の王の名を書いた。漆喰が年月で剥がれると「クニドスのデクシファネスの子ソストラトスが、救済の神々に、航海者のために」という文が現れた、という逸話である。プリニウス『博物誌』36.83は逆に、建築家の名を刻ませた王の度量を称える。二つの伝え方を比べよう。', SRC.lucian, '2世紀の逸話（ルキアノス）');
+    lore(f1, 'pliny', 14, 2, 'columnbase', '八百タラントンの塔', 'プリニウス『博物誌』36.83は、ファロスの塔の費用を800タラントンとし、夜に火を見せて浅瀬を知らせ、港口を示すためのものと述べる。同様の火はオスティアやラヴェンナにもあり、火が絶えず燃えると遠くから星と見誤られる危険がある、とも書く。', SRC.pliny, '1世紀の記述');
+    lore(f1, 'measure', 14, 9, 'stoneblock', '測られた三つの層', '12世紀のバラウィーは、方形の基部を一辺45バーウ（約30 m）、八角層の幅を24バーウ（約16.4 m）、円筒層の直径を12.73バーウ（約8.7 m）と測った。ゲームの塔はこの値を用いる。ただし956年などの地震の後に修復を重ねた建物の計測であり、3世紀の姿をそのまま測ったものではない。', SRC.balawi, '12世紀の計測値');
+    prop(f1, 1, 9, 'jars', '水甕の列'); prop(f1, 10, 9, 'lamp', '壁際の灯明'); prop(f1, 5, 9, 'lamp', '入口の灯明'); prop(f1, 14, 6, 'amphora', '運び込まれた壺');
+    prop(f1, 1, 6, 'crate', '木箱'); prop(f1, 14, 3, 'lamp', '小部屋の灯明');
+    talker(f1, 'mason', '石工 パムン', 'egyptian_priest', [10, 7], '目地の鉛を見ていたところだ。大きな石ほど、合わせ目の手入れがものを言う。',
+      [['どんな石で造られている？', '明るい色の大きな石だ。のちの旅人は、石灰岩や花崗岩の大きな塊を見たと書いている。'],
+       ['中心の太い柱は何？', '塔の芯だ。斜路はこれを回って上っていく。芯が太いから、上の階の重さを受け止められる。'],
+       ['番人はどこに？', '北西の斜路の手前に立っている。テオンという記録係だ。問いに答えるまでは、上へ通さないぞ。']]);
+    challenger({
+      id: 'site_theon', name: '入口の番人 テオン', role: '灯台の記録係（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'I', level: 16,
+      label: '灯台の試問', accolade: '港口の目印', type: '港湾の記録', playerType: '伝承', theme: '奉献碑文と目印',
+      intro: '上の階へ行くなら、この塔が何のために建てられたかを言えなければならない。',
+      stance: '塔の目的と奉献碑文を、ストラボン・ルキアノス・プリニウスの記述から確かめる。',
+      evidence: 'ストラボン『地理書』17.1.6は塔の材質と目的、奉献者ソストラトスを記す。ルキアノス『歴史はいかに書くべきか』62とプリニウス『博物誌』36.83は碑文の名について異なる伝え方をする。',
+      sources: [SRC.strabo6, SRC.lucian, SRC.pliny],
+      questions: [
+        {q: 'ストラボンによれば、航海者の安全のためにこの塔を奉献したのは誰か？', choices: ['クニドスのソストラトス', 'アレクサンドロス大王', 'ロドス島の船長たち'], answer: 0, hint: '碑文に名が記された人物です。', explanation: 'ストラボン17.1.6は、王たちの友であるクニドスのソストラトスが航海者の安全のために奉献したと碑文を引いて述べる。', label: 'ストラボン『地理書』17.1.6', speech: 'まず、塔に記された名を確かめよう。', src: 0},
+        {q: 'ストラボンが挙げる、高い目印が必要だった理由は？', choices: ['夜にだけ船が着いたから', '海岸が低く港がなく、岩礁と浅瀬があったから', '塔が神殿を兼ねていたから'], answer: 1, hint: '海岸の地形を考えましょう。', explanation: '両側の海岸は港がなく低く、岩礁と浅瀬もあるため、外洋からの船には港口へ向かう高い目印が必要だった、とする。', label: 'ストラボン『地理書』17.1.6', speech: '次に、なぜ高い塔が要ったのかを。', src: 0},
+        {q: 'ルキアノスの逸話で、建築家の名を覆っていたものは？', choices: ['青銅の板', '布の幕', '王の名を記した漆喰'], answer: 2, hint: '年月がたつと剥がれ落ちるものです。', explanation: 'ルキアノス62は、名を刻んだ石を漆喰で覆って王の名を書き、漆喰が剥がれて建築家の名が現れたと語る。プリニウス36.83は王が建築家の名を許したと伝える。', label: 'ルキアノス『歴史はいかに書くべきか』62', speech: '最後に、名をめぐる二つの伝え方を比べてくれ。', src: 1}],
+      scene: {opening: '斜路の手前で、書字板を抱えた男が道をふさいだ。\n\n「記録係のテオンだ。この塔に上る人には、まず塔の由来を尋ねることにしている。」',
+        choices: [{id: 'purpose', label: 'この塔は何のために建てられた？', reply: '船のためだ。この辺りの海岸は低く、目印になる山もない。岩礁と浅瀬もある。遠くからでも港口がわかる、高い目印が要ったのさ。', trust: 1},
+          {id: 'name', label: '碑文には誰の名が？', reply: 'ソストラトスの名だ。ただ、その名がどう刻まれたかについては、話が二通りある。王の名の下に隠したという話と、王が名を許したという話だ。', trust: 2},
+          {id: 'pass', label: '上へ行かせてほしい。', reply: '急ぐ気持ちはわかる。だが、ここまでの記録を読んだかどうかは、答えればすぐわかる。', trust: 1}],
+        closing: '三つ問おう。名と目的と、伝え方の違いだ。'}
+    }, f1, [5, 2]);
+
+    // 3. Second storey: windows on every face, more rooms.
+    const f2 = interiorZone('pharos_f2', 'ファロス大灯台 — 方形層・窓の階', '外壁を貫く開口と、さらに上る斜路', [
+      '#..#^^CCCC>>#..#',
+      'W..#..CCCC..#..W',
+      '#.....CCCC.....#',
+      'W..#..CCCC..#..W',
+      '####..CCCC..####',
+      'W..#..CCCC..#..W',
+      '#.....CCCC.....#',
+      'W..#........#..W',
+      '####........####',
+      'W..............W',
+      '#W#W#W#WW#W#W#W#'], {arch3d: 'pharos-level', pharosLevel: 2, rampUp: [4, 5], rampDown: [10, 11], siteRequires: 'npc_site_theon', siteGateFrom: 'pharos_f1'});
+    f2.hint = '北東の斜路を下ると入口の階へ、北西の斜路を上ると方形層の屋上へ出ます。';
+    f2.exits.up = {target: 'pharos_terrace', x: 2, y: 3};
+    f2.exits.right = {target: 'pharos_f1', x: 4, y: 1};
+    lore(f2, 'idrisi', 1, 5, 'stoneblock', '壁を貫く開口', '12世紀のイドリーシーは、方形の塔身の全体にわたって壁に開口があり、基部では石材のあいだに鉛が充填材として用いられていたと記す。この階の窓は、その記述に従って外壁に開けた。窓の数と位置は推定。', SRC.summary, '12世紀の記述');
+    lore(f2, 'ramp', 14, 9, 'columnbase', '芯を回る斜路と部屋', 'バラウィーは方形の塔身の内部を計測し、斜路が時計回りに巡って四つの階を結び、第二〜第四階にそれぞれ18・14・17の部屋があったと記録した。斜路は石で覆われ、二騎が同時に通れたという。ゲームでは各階を一巡の平らな踊り場として表し、部屋の数を減らしている。', SRC.summary, '12世紀の記述');
+    lore(f2, 'underwater', 14, 5, 'stoneblock', '海に沈んだ石材', '塔は14世紀までに地震で崩れた。1994年以降、アレクサンドリア研究センター（CEAlex）はカーイトベイ要塞沖の海底で約3,500点の建築部材・彫像などを確認し、大型の石材の一部は灯台に由来すると考えられている。', SRC.underwater, '1994年以降の水中調査');
+    prop(f2, 2, 0, 'lamp', '窓辺の灯明'); prop(f2, 13, 0, 'jars', '保管の甕'); prop(f2, 10, 9, 'lamp', '回廊の灯明'); prop(f2, 1, 9, 'crate', '木箱'); prop(f2, 5, 9, 'reedmat', '葦の敷物');
+    talker(f2, 'sailor', '窓から沖を見る 水夫ネイロス', 'palmyra_noble', [8, 7], '窓が小さいのは風のせいさ。それでも、ここからなら沖の帆がよく見える。',
+      [['窓の外に何が見える？', '北は外海、南は大港。島の西には堤道が延びている。船は灯台を目印にして、浅瀬を避けて港口へ入るんだ。'],
+       ['灯台の火はどう見える？', '夜の沖では、低い星のように見えることがある。プリニウスもそんなことを書いていたらしい。'],
+       ['上には何がある？', '方形の層の屋上だ。四隅に法螺貝を吹く像が立っている。そこから八角形の層の中を上ると、火のある灯室に出る。']]);
+    challenger({
+      id: 'site_isidora', name: '窓の番人 イシドラ', role: '夜番の記録係（創作の人物）', city: 'alexandria', sprite: 'oasis_healer', portrait: 'priest', rank: 'II', level: 19,
+      label: '灯台の試問', accolade: '遠くに届く火', type: '港湾の記録', playerType: '伝承', theme: '火の届く距離と塔の寸法',
+      intro: '屋上へ出る前に、火と数字のことを確かめさせて。',
+      stance: '火が届く距離、灯火の危険、中世の計測値を、それぞれの史料の年代に注意して読む。',
+      evidence: 'ヨセフス『ユダヤ戦記』4.10.5は火が見える距離を、プリニウス『博物誌』36.83は灯火の危険を記す。12世紀のバラウィーの計測値は Behrens-Abouseif 2006 が中世史料として整理する。',
+      sources: [SRC.josephus, SRC.pliny, SRC.balawi],
+      questions: [
+        {q: 'ヨセフスは、ファロスの火が何スタディオン離れた船から見えると書いたか？', choices: ['30スタディオン', '300スタディオン', '3000スタディオン'], answer: 1, hint: '約55 kmにあたる数です。', explanation: 'ヨセフス4.10.5は300スタディオンとし、夜の入港の難しさから船が遠くで錨を下ろせるようにする、と述べる。', label: 'ヨセフス『ユダヤ戦記』4.10.5', speech: 'まず、火が届く距離から。', src: 0},
+        {q: 'プリニウスが、絶えず燃える灯火の危険として挙げたことは？', choices: ['星と見誤られること', '港の水を温めること', '船の帆を焦がすこと'], answer: 0, hint: '遠くから見た火の姿です。', explanation: 'プリニウス36.83は、火が絶えず燃えると遠くから星と見誤られる危険がある、と書く。', label: 'プリニウス『博物誌』36.83', speech: '次は、灯火の危うさについて。', src: 1},
+        {q: '12世紀にバラウィーが測った方形の基部の一辺は、約何メートルか？', choices: ['約8.7 m', '約300 m', '約30 m'], answer: 2, hint: '45バーウです。', explanation: 'バラウィーは基部を一辺45バーウ（約30 m）と測った。8.7 mは円筒層の直径、300 mは「接続する斜路」の長さにあたる。', label: 'Behrens-Abouseif 2006（バラウィーの計測）', speech: '最後に、数字を取り違えないで。', src: 2}],
+      scene: {opening: '窓の光の中で、女が帳面を閉じた。\n\n「イシドラよ。夜番の記録をつけている。屋上へ行くなら、火と数字の話を少しだけ。」',
+        choices: [{id: 'night', label: '夜番では何をしている？', reply: '火の様子と、沖に見えた灯りを書きとめるの。何を燃やしたかまで書いた古い記録は、見つかっていないけれど。', trust: 1},
+          {id: 'numbers', label: '塔の寸法は確かなの？', reply: 'いちばん詳しい数字は、ずっと後の時代に測られたもの。地震のあとで直された塔を測っているから、昔の姿とは少し違うかもしれない。', trust: 2},
+          {id: 'stars', label: '火が星に見えるって本当？', reply: 'プリニウスはそう心配していたわ。遠くの低い火は、海の上ではたしかに星と紛れるの。', trust: 1}],
+        closing: '三つだけ。距離と、危険と、寸法。'}
+    }, f2, [5, 2]);
+
+    // 4. The terrace on top of the square stage, round the foot of the octagonal stage (open air).
+    const terraceRows = [];
+    for (let y = 0; y < GRID_H; y++) {
+      let row = '';
+      for (let x = 0; x < GRID_W; x++) {
+        const dx = Math.abs(x - 7.5), dz = Math.abs(y - 5), a = 4.43 + .3;
+        const inOct = dx <= a && dz <= a && (dx + dz) / Math.SQRT2 <= a;
+        row += x === 0 || x === 15 ? 'R' : inOct ? 'C' : '.';
+      }
+      terraceRows.push(row);
+    }
+    terraceRows[2] = terraceRows[2].slice(0, 2) + '>' + terraceRows[2].slice(3); // stair head of the ramp below
+    terraceRows[9] = terraceRows[9].slice(0, 7) + '^^' + terraceRows[9].slice(9); // door of the octagonal stage
+    const terrace = interiorZone('pharos_terrace', 'ファロス大灯台 — 方形層の屋上', '地上約57 m、八角層の足もと', terraceRows,
+      {arch3d: 'pharos-terrace', openAir: true, alwaysLit: false, siteNoDown: true, octDoorFace: 1, stairHead: [2, 2], siteRequires: 'npc_site_isidora', siteGateFrom: 'pharos_f2', badgeType: 'ファロス大灯台の屋上'});
+    terrace.hint = '四隅にトリトン像。南面の扉から八角層の中を上ると灯室へ、北西の階段から下の階へ戻ります。';
+    terrace.exits.up = {target: 'pharos_lantern', x: 8, y: 8};
+    terrace.exits.right = {target: 'pharos_f2', x: 5, y: 1};
+    lore(terrace, 'tritons', 2, 8, 'columnbase', '四隅のトリトン', 'アレクサンドリアの硬貨では、灯台に法螺貝を吹くトリトンが添えられる。近代の復元（ティールシュ 1909年など）はこれを方形層上端の四隅に置き、ゲームもそれに従った。像の素材と大きさは不明で、ここでは高さ約3 mの像として表した。', SRC.coin, '硬貨図像と近代の復元');
+    lore(terrace, 'heptastadion', 13, 2, 'stoneblock', '七スタディオンの堤', 'ストラボン17.1.6によれば、本土と島の西部を結ぶ堤（ヘプタスタディオン）が、エウノストス港への二つの通り道だけを残して港を分けていた。屋上から眼下に見える堤・港・市街は位置関係を示す模式表現である。', SRC.strabo6, '前1世紀末の記述');
+    lore(terrace, 'octagon', 13, 9, 'columnbase', '八角形の層', '方形層の上に、幅約16.4 m（24バーウ）、高さ約27.5 mの八角層が立つ。中世の記述と近代の復元に基づく寸法で、層の高さは計測値ではなく推定を含む。窓の配置は推定。', SRC.balawi, '中世の計測値と近代の復元');
+    talker(terrace, 'lookout', '見張りの少年 ゾイロス', 'pattig', [13, 6], 'ここが方形の層のてっぺん。下を見ると、足がすくむでしょう？',
+      [['何を見張っているの？', '沖の帆と、空の様子。風が変わったら、灯室に知らせるんだ。'],
+       ['トリトンの像はなぜここに？', '海の神さまの家来なんだって。硬貨にも描かれているから、昔からここにあるはずさ。'],
+       ['灯室へはどう行く？', '南の扉から八角形の層に入って、中の階段を上る。上には灯台長がいるよ。']]);
+
+    // 5. The gallery on top of the octagonal stage, round the cylindrical lantern (open air).
+    const galleryRows = [];
+    for (let y = 0; y < GRID_H; y++) {
+      let row = '';
+      for (let x = 0; x < GRID_W; x++) {
+        const dx = Math.abs(x - 7.5), dz = Math.abs(y - 5), a = 3.84;
+        const inOct = dx <= a && dz <= a && (dx + dz) / Math.SQRT2 <= a, inCyl = Math.hypot(x - 7.5, y - 5) < 2.36;
+        row += !inOct ? 'R' : inCyl ? 'C' : '.';
+      }
+      galleryRows.push(row);
+    }
+    galleryRows[9] = galleryRows[9].slice(0, 8) + '>' + galleryRows[9].slice(9); // stair head from inside the octagon, beside the ring
+    const lantern = interiorZone('pharos_lantern', 'ファロス大灯台 — 灯室の回廊', '地上約85 m、円筒の灯室と頂の像', galleryRows,
+      {arch3d: 'pharos-gallery', openAir: true, alwaysLit: true, siteNoDown: true, stairHead: [8, 9], badgeType: 'ファロス大灯台の頂'});
+    lantern.hint = '中央の円筒が灯室。回廊の階段から屋上へ戻れます。灯台長の試問に答えると、塔の探索を完遂できます。';
+    lantern.exits.right = {target: 'pharos_terrace', x: 8, y: 10};
+    lore(lantern, 'statue', 4, 4, 'columnbase', '頂の立像', '硬貨では、灯台の頂に笏を持つ立像が表される。救済者ゼウス、ポセイドンなど、その同定には議論がある。ゲームでは特定の神と断定せず、笏を持つ青銅の立像として表した。', SRC.coin, '2世紀前半の硬貨図像');
+    lore(lantern, 'fire', 4, 6, 'stoneblock', '火の守り方', 'プリニウスとヨセフスは夜の火を伝えるが、3世紀に何を燃料とし、どのように灯室まで運び、どう火を保ったかを具体的に記す同時代の史料は確認できない。灯室の炉と火はゲーム上の表現で、のちに語られた「鏡」の伝承も採っていない。', SRC.pliny, '1世紀の記述／燃料と方法は不詳');
+    challenger({
+      id: 'site_apollonios', name: '灯台長 アポロニオス', role: 'ファロスの灯火を預かる長（創作の人物）', city: 'alexandria', sprite: 'palmyra_noble', portrait: 'palmyra', rank: 'III', level: 24,
+      label: '灯台の試問', accolade: 'ファロスの頂', type: '港湾の記録', playerType: '図像', theme: '硬貨・三層の塔・堤',
+      intro: 'ここまで上ってきたのなら、塔の姿を言葉で描けるはずだ。',
+      stance: '硬貨の図像、三層の構成、島と市街を結ぶ堤を、史料と後代の計測を区別して語る。',
+      evidence: 'ハドリアヌス帝期の硬貨は頂の立像とトリトンを示す。三層の構成は中世の記述と近代の復元に、堤はストラボン『地理書』17.1.6による。',
+      sources: [SRC.coin, SRC.summary, SRC.strabo6],
+      questions: [
+        {q: 'ハドリアヌス帝期のアレクサンドリア貨で、灯台の頂に表されるものは？', choices: ['大きな鏡', '笏を持つ立像', '翼のある勝利の女神'], answer: 1, hint: '頂の像が手に持つものに注目しましょう。', explanation: 'Harvard Art Museums 2002.282.8 の半ドラクマ貨（132/133年）では、頂に笏を持つ立像、灯室の両側にトリトンが表される。鏡の話は後代の伝承。', label: 'Harvard Art Museums 2002.282.8', speech: 'まず、硬貨が描く頂を。', src: 0},
+        {q: '塔の三つの層の形を、下から順に並べると？', choices: ['方形・八角形・円筒形', '円筒形・八角形・方形', '方形・円筒形・ピラミッド形'], answer: 0, hint: 'ここまで上ってきた順番です。', explanation: '中世の記述と近代の復元は、方形の下層、八角形の中層、円筒形の上層からなる三層の塔とする。', label: '中世の記述と近代の復元', speech: '次に、上ってきた順に塔を描いてくれ。', src: 1},
+        {q: 'ストラボンによれば、ファロス島と市街を結んだ堤の名は？', choices: ['カノポス街道', 'ヘプタピュロン', 'ヘプタスタディオン'], answer: 2, hint: '「七スタディオン」という意味です。', explanation: 'ストラボン17.1.6は、本土と島を結ぶ堤をヘプタスタディオンと呼び、港を二つに分けたと述べる。', label: 'ストラボン『地理書』17.1.6', speech: '最後に、眼下の堤の名を。', src: 2}],
+      scene: {opening: '灯室の熱が、回廊の石まで伝わってくる。\n\n灯台長アポロニオスは火から目を離さずに言った。「ここが塔の頂だ。下に見えるものを、どれだけ正確に語れるかな。」',
+        choices: [{id: 'fire', label: 'この火は何を燃やしている？', reply: '正直に言おう。昔の記録には、何を燃やしたか、どう運び上げたかがほとんど書かれていない。だから私も、知っていることと想像を分けて話すことにしている。', trust: 1},
+          {id: 'statue', label: '頂の像は誰を表している？', reply: '硬貨には、笏を持つ立像として描かれる。ゼウスだという人もポセイドンだという人もいる。私は、決めつけずに見上げることにしている。', trust: 2},
+          {id: 'view', label: 'ここからの眺めを教えて。', reply: '北は外海。南は大港と街。西に島の家並みと、本土へ延びる長い堤。百メートルの高さでも、街のすべては見渡せない。', trust: 1}],
+        closing: '三つ問おう。硬貨の頂、塔の形、そして眼下の堤だ。'}
+    }, lantern, [11, 5]);
+  }
+
+  // ------------------------------------------------------------ Giza
+  function buildGiza() {
+    const babylon = OVERWORLD_ZONES.babylon;
+    // Khufu's south-east corner stands at (9.5, 2.5): tiles under the pyramid are solid ground.
+    const rows = [];
+    for (let y = 0; y < GRID_H; y++) { let r = ''; for (let x = 0; x < GRID_W; x++) r += x <= 9 && y <= 2 ? 'R' : '.'; rows.push(r); }
+    rows[10] = rows[10].slice(0, 12) + 'vv' + rows[10].slice(14);
+    const z = districtZone('giza_plateau', 'babylon', 'ギザ台地 — 大ピラミッドの南東隅', 'クフ王のピラミッドの化粧石の足もと', rows, {badgeType: 'ギザの王墓群', siteArtwork: 'wadi_hammamat'});
+    z.hint = 'クフ王のピラミッド（底辺約230 m・原高約147 m）の南東隅に立っています。西南にカフラー王・メンカウラー王のピラミッド、東に王妃のピラミッド。南東の道からバビロンへ戻れます。';
+    const entry = districtFindEntrance(babylon, 'lm_babylon_riverside');
+    babylon.districtDoors = babylon.districtDoors || [];
+    babylon.districtDoors.push({...entry, target: z.id, title: 'ギザ台地（大ピラミッド）', label: 'ギザ台地へ歩く'});
+    z.exits.down = {target: babylon.id, x: entry.x, y: entry.y};
+    record(z, 'casing', 10, 3, '平らに磨かれた化粧石', 'ヘロドトス『歴史』2.124は、ピラミッドの建設に20年、石を運ぶ道に10年を費やしたと聞き、石は磨かれて隙間なく合わされていると書く。3世紀には化粧石の大半がまだ残っていた。化粧石が大量に失われたのは中世以後である。', SRC.hdt124, '前5世紀の伝聞／化粧石の消失は中世以後', 'stoneblock');
+    record(z, 'steps', 3, 3, '段から段へ持ち上げる', 'ヘロドトス2.125は、ピラミッドはまず段状に造られ、短い木材でできた仕掛けで石を段から段へ持ち上げ、最後に上から仕上げたと述べる。これは彼が聞いた説明で、近代の研究が示す斜路や作業法とは一致しない点がある。', SRC.hdt125, '前5世紀の伝聞', 'stoneblock');
+    record(z, 'movable', 13, 5, '動かせる石と斜めの通路', 'ストラボン『地理書』17.1.33は、二つのピラミッドの高さを1スタディオンとし、その一方の側面の高いところに動かせる石があり、それを上げると墓室への斜めの通路がある、と記す。三番目のピラミッドは小さいが、基礎からほぼ中ほどまで黒い石で築かれている、とも書く。', SRC.strabo33, '前1世紀末の記述', 'pottery');
+    record(z, 'lentils', 6, 6, 'レンズ豆の形の石片', 'ストラボン17.1.34は、ピラミッドの前にレンズ豆のような形と大きさの石片が散らばり、働き手の食べ物が石になったものだと言われる、と伝える。実際には石灰岩に含まれる貨幣石（ヌンムリテス）の化石と考えられる。', SRC.strabo33, '前1世紀末の記述', 'basket');
+    record(z, 'size', 14, 8, '実寸で並ぶ三つのピラミッド', 'クフ王のピラミッドは底辺約230.3 m、原高約146.6 m。ここでは三大ピラミッド・王妃のピラミッド・大スフィンクスを、遺跡の測量座標に基づく相対位置と実寸で置いている。地表の起伏と周囲の墓の配置は簡略化した。', SRC.khufu, '古王国第4王朝（前26世紀）の建造物', 'stoneblock');
+    talker(z, 'guide', '案内人 ハル', 'egyptian_priest', [12, 4], '近くで見ると、石の一つ一つが人の背より高いだろう。手を触れても、上には登らないように。',
+      [['このピラミッドは誰の墓？', 'ギリシア人はケオプスと呼ぶ王だ。ヘロドトスという人も、ここで話を聞いて書き残したそうだ。'],
+       ['表面はなぜこんなに滑らか？', '化粧石だ。白い石を磨いて、きっちり合わせてある。日が当たると、遠くからでも光って見える。'],
+       ['向こうのピラミッドは？', '南西に二つ。真ん中が少し小さく見えるが、高い台地に建っているから、遠くからは同じくらいに見える。一番遠いのは、下の方を黒い石で覆ってある。']]);
+    talker(z, 'visitor', 'ローマから来た旅人 ルキア', 'oasis_healer', [8, 8], '本で読んだより、ずっと大きい。影の中にいると、昼でも涼しいのね。',
+      [['どうしてここへ？', 'ナイルを上る船旅の途中なの。メンフィスとピラミッドは、旅の人がみな見たがる場所よ。'],
+       ['何か書き残す？', '石に名前を刻む人もいるけれど、私は手帳に書くだけにするわ。見たものを、帰ってから家族に話したいの。'],
+       ['気をつけることは？', '砂と日差し。それから、案内人の話も本の話も、そのまま信じすぎないこと。']]);
+    challenger({
+      id: 'site_petesis', name: 'ギザの案内人 ペテシス', role: '王墓の案内人（創作の人物）', city: z.cityNodeId, sprite: 'egyptian_priest', portrait: 'priest', rank: 'I', level: 18,
+      label: '王墓の試問', accolade: 'ピラミッドの読み手', type: '王墓の伝承', playerType: '図像', theme: 'ヘロドトスとストラボンのピラミッド',
+      intro: 'ギリシア人の本に書かれたピラミッドと、目の前のピラミッド。違いがわかるかな。',
+      stance: 'ヘロドトスとストラボンの記述を、伝聞と観察に分けて読む。',
+      evidence: 'ヘロドトス『歴史』2.124–125は建設の伝聞を、ストラボン『地理書』17.1.33–34はローマ期初めの観察と伝聞を記す。',
+      sources: [SRC.hdt124, SRC.strabo33],
+      questions: [
+        {q: 'ヘロドトスによれば、石を引く道（堤道）を造るのに何年かかったと語られたか？', choices: ['1年', '10年', '100年'], answer: 1, hint: 'ピラミッド本体は20年と語られました。', explanation: 'ヘロドトス2.124は、道の建設に10年、ピラミッドに20年を費やしたと聞いたと書く。', label: 'ヘロドトス『歴史』2.124', speech: 'まず、ヘロドトスが聞いた年数を。', src: 0},
+        {q: 'ストラボンが、ピラミッドの側面の高いところにあると記したものは？', choices: ['動かせる石と、その奥の斜めの通路', '青銅の扉と鐘', '夜に火を焚く灯室'], answer: 0, hint: '墓室へ通じる入口です。', explanation: 'ストラボン17.1.33は、側面の高いところに動かせる石があり、上げると墓室への斜めの通路があると記す。', label: 'ストラボン『地理書』17.1.33', speech: '次に、ストラボンが見た入口を。', src: 1},
+        {q: 'ストラボンが三番目のピラミッドについて述べた特徴は？', choices: ['全体が金で覆われている', '十段の段がある', '基礎からほぼ中ほどまで黒い石で築かれている'], answer: 2, hint: '遠くから見える色の違いです。', explanation: 'ストラボン17.1.33は、三番目のピラミッドは小さいが、基礎からほぼ中ほどまで黒い石で造られ費用がかかったと書く。', label: 'ストラボン『地理書』17.1.33', speech: '最後に、いちばん遠いピラミッドを。', src: 1}],
+      scene: {opening: '化粧石の影の中で、案内人が杖を立てた。\n\n「ペテシスだ。ギリシアの旅人の本を読んだ客には、まず三つ尋ねることにしている。」',
+        choices: [{id: 'books', label: '本の話は信じていい？', reply: 'ヘロドトスは聞いた話を書き、ストラボンは自分の目で見たものも書いた。どちらも大切だが、同じ重さで扱ってはいけない。', trust: 2},
+          {id: 'stone', label: 'この石はどこから？', reply: '台地の石もあれば、川向こうから運んだ白い石もある。ヘロドトスは東の山から石を引いたと聞いている。', trust: 1},
+          {id: 'climb', label: '上に登れる？', reply: 'やめておけ。化粧石は滑らかで、足をかけるところがない。見上げるだけで十分だ。', trust: 1}],
+        closing: '三つ問おう。年数と、入口と、遠くの黒い石だ。'}
+    }, z, [12, 7]);
+  }
+
+  // ------------------------------------------------------------ Saqqara
+  function buildSaqqara() {
+    const memphis = OVERWORLD_ZONES.memphis;
+    const rows = ['RRRRRRRRRRRRRRRR', '................', '................', '................', '................', '................', '................', '................', '................', '................', '.......vv.......'];
+    const z = districtZone('saqqara_court', 'memphis', 'サッカラ — 階段ピラミッドの南の大中庭', 'ジェセル王の六段の王墓を見上げる', rows, {badgeType: 'サッカラの王墓', siteArtwork: 'wadi_hammamat'});
+    z.hint = 'ジェセル王の階段ピラミッド（121×109 m、高さ約62.5 m）の南面に立っています。南の道からメンフィスへ戻れます。';
+    const entry = districtFindEntrance(memphis, 'lm_mem_saqqara');
+    memphis.districtDoors = memphis.districtDoors || [];
+    memphis.districtDoors.push({...entry, target: z.id, title: 'サッカラの階段ピラミッド', label: 'サッカラへ歩く'});
+    z.exits.down = {target: memphis.id, x: entry.x, y: entry.y};
+    record(z, 'steps', 3, 2, '六段の王墓', '階段ピラミッドは六つのマスタバを積み重ねたような段状の王墓で、建築家イムヘテプがこの革新に関わった可能性がある、とエジプト観光・考古省は説明する。底辺約121×109 m、高さ約62.5 m。表面の化粧石は失われ、段の縁は風化している。', SRC.djoser, '古王国第3王朝（前27世紀）の建造物', 'stoneblock');
+    record(z, 'tosorthros', 12, 2, 'トソルトロスとアスクレピオス', 'マネトーの断片11–12（アフリカヌス・エウセビオスによる引用）は、第3王朝の王トソルトロスがその医術のためにエジプト人からアスクレピオスと呼ばれ、切石で建物を造り、文字にも心を配ったと伝える。この王をジェセルにあてる見方が一般的だが、断片の伝承と後代の神格化されたイムヘテプ像は区別して読む。', SRC.manetho, '前3世紀の歴史書の断片（後代の引用）', 'pottery', 'papyrus_records');
+    record(z, 'sand', 9, 6, '砂に埋もれるスフィンクス', 'ストラボン17.1.32は、メンフィスのサラピス神殿（サラペイオン）が風で砂丘が積もるほど砂の多い場所にあり、スフィンクスの中には頭まで砂に埋もれたものがあったと書く。サラペイオンはこの大中庭の北西にあたる。', SRC.strabo33, '前1世紀末の記述', 'basket');
+    record(z, 'size', 14, 8, '実寸の階段ピラミッド', 'ここでは階段ピラミッドを実寸で、周壁と周囲のピラミッド（ウナス王・ウセルカフ王・テティ王）を遺跡の相対位置で置いた。周壁は3世紀には大きく崩れており、崩れた土手と残る壁面として表している。', SRC.djoserSize, '測量値に基づく配置', 'stoneblock');
+    talker(z, 'pilgrim', '巡礼の女 タエシス', 'oasis_healer', [7, 5], '病が癒えたお礼に、北の聖域へお参りに来たの。この段の上には、昔の王さまが眠っているのですって。',
+      [['どの聖域へ？', 'サラピスさまの神殿と、そのそばの聖域よ。砂が深いから、道しるべを見失わないようにしないと。'],
+       ['この王墓を造ったのは？', '昔の賢い人が設計したと聞いたわ。名前は、本によって違う呼び方をされているみたい。'],
+       ['帰り道は？', '南へ下りて畑を抜ければ、メンフィスの街よ。川の手前まで、砂地が続くわ。']]);
+  }
+
+  // ------------------------------------------------------------ shared sources for the new dungeons
+  Object.assign(SRC, {
+    kesra: {title: 'E. J. Keall, “Ayvān-e Kesrā”, Encyclopaedia Iranica III/2 (1987)', url: 'https://www.iranicaonline.org/articles/ayvan-e-kesra-palace-of-kosrow-at-ctesiphon'},
+    kesraArchnet: {title: 'Archnet, Iwan Kisra（Ctesiphon）', url: 'https://archnet.org/sites/5282'},
+    kurz: {title: 'O. Kurz, “The Date of the Ṭāq i Kisrā”, JRAS 73 (1941) 37–41', url: 'https://www.cambridge.org/core/journals/journal-of-the-royal-asiatic-society/article/date-of-the-taq-i-kisra/A2F4B72DCE124DF537A0A7B47024D582'},
+    bel: {title: 'Wikipedia, Temple of Bel', url: 'https://en.wikipedia.org/wiki/Temple_of_Bel'},
+    belSmart: {title: 'Smarthistory, Temple of Bel, Palmyra', url: 'https://smarthistory.org/temple-of-bel-palmyra'},
+    belLibre: {title: 'Smarthistory（LibreTexts版）6.2 Temple of Bel, Palmyra', url: 'https://human.libretexts.org/Bookshelves/Art/Art_History_and_Theory/SmartHistory_of_Art_2e/02%3A_SmartHistory_of_Art_II-_Ancient_Mediterranean/06%3A_Palmyra/6.02%3A_Temple_of_Bel_Palmyra'},
+    khnumBAS: {title: '“Destinations: The Enchanted Island”, Archaeology Odyssey 3.6 (2000)', url: 'https://library.biblicalarchaeology.org/department/destinations-the-enchanted-island/'},
+    khnumPaths: {title: 'PAThs, Sacri lapides Aegypti: Elephantine', url: 'https://paths-erc.eu/sacri-lapides-aegypti/elephantine/'},
+    nilometerRecords: {title: 'Elephantine（SMB/ERC）データベース：クヌム神殿の階段のナイル水位記録', url: 'https://elephantine.smb.museum/objects/object.php?o=307372'},
+    strabo48: {title: 'ストラボン『地理書』17.1.48（Hamilton & Falconer訳）', url: 'https://textbase.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/48'},
+    lyons: {title: 'H. G. Lyons, A Report on the Island and Temples of Philae (1896)', url: 'https://digi.ub.uni-heidelberg.de/diglit/lyons1896/0034'},
+    strabo8: {title: 'ストラボン『地理書』17.1.8（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A1*.html'},
+    vitruvius: {title: 'ウィトルウィウス『建築について』第7巻序 4–7（LacusCurtius）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Vitruvius/7*.html'},
+    gellius: {title: 'アウルス・ゲッリウス『アッティカの夜』7.17（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Gellius/7*.html'},
+    ammianus: {title: 'アンミアヌス・マルケリヌス『歴史』22.16.12–15（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ammian/22*.html'}
+  });
+  const rowsOk = (rows) => { if (rows.length !== GRID_H || rows.some(r => r.length !== GRID_W)) throw Error('bad rows ' + rows.join('|')); return rows; };
+  const door = (zone, x, y, target, title, label, spawn) => { zone.districtDoors = zone.districtDoors || []; zone.districtDoors.push({x, y, target, title, label, spawn}); };
+  const enterFrom = (parentId, anchor, zone, title, label) => {
+    const out = OVERWORLD_ZONES[parentId], entry = districtFindEntrance(out, anchor);
+    out.districtDoors = out.districtDoors || [];
+    out.districtDoors.push({...entry, target: zone.id, title, label});
+    zone.exits.down = {target: out.id, x: entry.x, y: entry.y};
+    return entry;
+  };
+
+  // ------------------------------------------------------------ Ctesiphon: the Ayvān-e Kesrā
+  function buildCtesiphon() {
+    const DATE = '建立年代は決着していない。パフラヴィー語の年代記はシャープール1世（241–272年）に帰し、ロイターらは様式からホスロー1世（531–579年）の6世紀とする。ゲームでは、アッダーの時代にこの姿で建っていたとは断定せずに表している。';
+    const A = districtZone('ctesiphon_iwan', 'ctesiphon', 'ターク・イ・キスラー — 大アイヴァーンの口', '東に開く煉瓦の大ヴォールトの下へ', rowsOk([
+      '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......',
+      '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::..vv..']), {badgeType: '宮殿の遺構', siteArtwork: null});
+    A.hint = '西へ進むとアイヴァーンの奥へ。南東の道からクテシフォンの街へ戻ります。ヴォールトの幅25.5 m・奥行43.5 m・高さ約37 mは実寸です。';
+    enterFrom('ctesiphon', 'lm_ctes_iwan', A, 'ターク・イ・キスラー', 'ホスローの大アーチへ歩く');
+    A.exits.left = {target: 'ctesiphon_iwan_depths', x: 15, y: 5};
+    record(A, 'size', 6, 1, '奥行43.5 m、幅25.5 mのアイヴァーン', 'イラン百科事典（Keall）によれば、アイヴァーンは奥行43.50 m、幅25.50 mで、放物線形のヴォールトに覆われ、側壁の厚さは7 mから4 mへと細くなる。頂までの高さは約37 m。ゲームの建物はこの寸法で置いている。', SRC.kesra, '寸法は現存遺構の実測', 'stoneblock');
+    record(A, 'facade', 12, 1, '六層の盲アーケード', 'ヴォールトの両側には、中心線から各約46 mの盲壁のファサードが広がり、コーニスまで35 mの高さがあった。正面は六層に分けられ、付け柱・エンタブラチュア・アーチ形の壁龕で飾られた。ファサードにはスタッコ、ガラスのモザイク片、色大理石の装飾もあったという。', SRC.kesra, '寸法は現存遺構と記録', 'stoneblock');
+    record(A, 'date', 12, 8, '誰が建てたのか', DATE + ' 1964年のイタリア隊の試掘でも、6世紀の改修を示す明確な証拠は見つからなかった。', SRC.kesra, '3世紀説と6世紀説', 'pottery');
+    record(A, 'flood', 6, 9, '1888年の洪水', '1888年の洪水で、立っていた遺構の三分の一が失われた。南翼は1972年に修復され、崩れた北翼の再建は1975年に始まった。ゲームの建物は、失われた北翼も含めて全体を表している。', SRC.kesra, '19–20世紀の記録', 'stoneblock');
+    talker(A, 'guard', '宮殿の門衛 バフラーム', 'sasanian_scholar', [10, 5], 'ここから先は王の広間だ。見上げすぎて首を痛めるなよ。',
+      [['この天井はどうやって造った？', '煉瓦を少しずつ傾けて積み、型枠なしで上へ迫り出していったと聞く。細かい手順は職人たちの秘密さ。'],
+       ['奥には何がある？', '王が座られる場所だ。その奥の狭い扉から、小さな部屋がいくつも続いている。取次役の許しがなければ入れない。'],
+       ['いつ建ったの？', '王の父の代とも、もっと後とも言う人がいる。わしには、煉瓦の古さまではわからん。']]);
+    talker(A, 'mason', '煉瓦職人 マーフ', 'pattig', [4, 7], 'この煉瓦は川の泥を焼いたものだ。何十万枚も積み重ねてある。', [['ファサードの飾りは？', '六段に分けて、柱と壁龕を並べてある。漆喰で白く仕上げ、色の石も貼るのさ。'], ['ヴォールトは崩れない？', '形が放物線に近いから、重さがうまく足もとへ流れる。それでも地震と洪水は怖い。'], ['どこで働いている？', '川の向こうの新しい都でも窯を焚いている。宮殿の修理はいつでも続いているのさ。']]);
+
+    const B = districtZone('ctesiphon_iwan_depths', 'ctesiphon', 'ターク・イ・キスラー — 大アイヴァーンの奥', '玉座の場所と、奥の狭い扉', rowsOk([
+      'R:::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'R:::::::::::::::', 'R:::::::::::::::',
+      'R:::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'R:::::::::::::::']), {badgeType: '宮殿の遺構'});
+    B.hint = '奥の壁の中央に、裏の部屋へ通じる狭い扉があります。東へ戻るとアイヴァーンの口へ。';
+    B.exits.right = {target: 'ctesiphon_iwan', x: 0, y: 5};
+    B.exits.down = A.exits.down;
+    door(B, 1, 5, 'ctesiphon_rooms', '奥の狭い扉', '奥の部屋へ入る', {x: 8, y: 9});
+    record(B, 'crown', 3, 1, '吊るされた王冠', '9世紀のタバリーは、ホスローの王冠が重すぎたため、アイヴァーンのヴォールトから吊るしていたと伝える（Archnetによる要約）。6世紀の王についての後代の伝承で、3世紀の宮廷の様子を示すものではない。', SRC.kesraArchnet, '9世紀の歴史書が伝える6世紀の伝承', 'stoneblock');
+    record(B, 'rooms', 3, 9, '狭い扉の奥の小部屋', 'アイヴァーンの背後には、狭い扉でつながる部屋の一群があり、その寸法が比較的小さいことが目を引く、とイラン百科事典は記す。さらに奥には、のちの時代の約26 m×38 mの広間があった。ゲームの裏の部屋は、この記述にもとづく推定の平面。', SRC.kesra, '遺構の記録と推定', 'pottery');
+    challenger({
+      id: 'site_narseh', name: '謁見の取次役 ナルセフ', role: '宮廷の取次役（創作の人物）', sprite: 'sasanian_scholar', portrait: 'sasanian', rank: 'I', level: 17,
+      label: '宮殿の試問', accolade: '大アイヴァーンの門', type: '宮廷の記録', playerType: '伝承', theme: 'ファサード・王冠・洪水',
+      intro: '奥へ進みたいなら、この広間を見て覚えたことを言ってもらおう。',
+      stance: '建物の寸法と飾り、後代の伝承、近代の損壊を区別して語る。',
+      evidence: 'イラン百科事典の「Ayvān-e Kesrā」は寸法・ファサード・1888年の損壊を、Archnetはタバリーの伝える王冠の話を要約する。',
+      sources: [SRC.kesra, SRC.kesraArchnet],
+      questions: [
+        {q: 'イラン百科事典によれば、ファサードの正面はいくつの層に分けられていたか？', choices: ['三層', '六層', '十層'], answer: 1, hint: '付け柱と壁龕の段を数えましょう。', explanation: 'ファサードは六層の煉瓦積みで、付け柱・エンタブラチュア・アーチ形の壁龕で分節されていた。', label: 'Keall, “Ayvān-e Kesrā”', speech: 'まず、正面の段の数を。', src: 0},
+        {q: 'タバリーが伝える、ヴォールトから吊るされていたものは？', choices: ['王の重い冠', '大きな鏡', '戦勝の旗'], answer: 0, hint: '重すぎて頭に載せられなかったものです。', explanation: 'Archnetは、9世紀のタバリーが、ホスローの王冠は重すぎてアイヴァーンのヴォールトから吊るされていたと伝えると要約する。後代の伝承である。', label: 'Archnet, Iwan Kisra', speech: '次に、奥に吊るされていたという話を。', src: 1},
+        {q: '1888年の洪水で失われたのは、立っていた遺構のどれくらいか？', choices: ['十分の一', '三分の一', 'すべて'], answer: 1, hint: '北翼が崩れた洪水です。', explanation: 'イラン百科事典は、1888年の洪水が立っていた遺構の三分の一を破壊したと記す。', label: 'Keall, “Ayvān-e Kesrā”', speech: '最後に、この建物が受けた傷を。', src: 0}],
+      scene: {opening: '玉座の場所の手前で、杖を持つ男が道をふさいだ。\n\n「取次役のナルセフだ。奥の部屋へ通る者には、この広間のことを尋ねている。」',
+        choices: [{id: 'throne', label: '王はここに座るの？', reply: 'そう言われている。だが、どの王がこの広間を建てたのかは、学者たちのあいだでも答えが割れている。', trust: 2},
+          {id: 'light', label: '奥はなぜ暗いの？', reply: '東の口からしか光が入らないからだ。朝の光が奥まで届くように造ったのだろう。', trust: 1},
+          {id: 'pass', label: '奥へ通してほしい。', reply: '三つ答えられたらな。見たものと、聞いた話と、後の時代のことを分けて言えるか。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, B, [4, 5]);
+
+    const C = interiorZone('ctesiphon_rooms', 'ターク・イ・キスラー — 奥の小部屋', '狭い扉の奥に続く、宮廷の部屋', rowsOk([
+      '################',
+      '#...#....#..T..#',
+      '#.B.#....#.....#',
+      '#...#....#.S...#',
+      '##.###..###.####',
+      '#......A.......#',
+      '##.###..###.####',
+      '#...#....#.....#',
+      '#.T.#....#..B..#',
+      '#...#........#.#',
+      '########v#######']), {parentZone: 'ctesiphon_iwan_depths', parentCity: 'ctesiphon', cityNodeId: 'ctesiphon', theme: 'mesopotamia', interiorKind: 'palace', badgeType: '宮殿の奥', arch3d: 'hall', archStyle: 'sasanian',
+        siteEntrance: true, siteRequires: 'npc_site_narseh', siteGateFrom: 'ctesiphon_iwan_depths', loreKind: '宮殿の記録', siteArtwork: null});
+    C.hint = '小さな部屋が廊下でつながっています。最奥の書記長が宮殿の試問を待っています。南の扉からアイヴァーンへ戻れます。';
+    lore(C, 'date', 6, 1, 'stoneblock', '二つの年代説', DATE + ' 中世の文献では、シャープール1世・シャープール2世・ホスロー1世・ホスロー2世の四人の王が建てた人物として挙げられた（Kurz 1941）。', SRC.kurz, '20世紀の研究');
+    lore(C, 'decoration', 13, 7, 'columnbase', 'スタッコと色大理石', 'ファサードの装飾には、スタッコ、ガラスのモザイク片、色大理石が用いられ、大理石板の一部はアンティオキアと結びつけられている。室内の色と飾りは、ゲームでは推定で表した。', SRC.kesra, '遺構の記録');
+    for (const [x, y] of [[2, 5], [13, 5], [6, 8], [11, 1]]) prop(C, x, y, 'lamp', '灯明');
+    prop(C, 3, 1, 'jars', '保管の壺'); prop(C, 14, 9, 'crate', '木箱');
+    challenger({
+      id: 'site_dadhormizd', name: '宮廷書記長 ダード・ホルミズド', role: '宮廷の記録を預かる長（創作の人物）', sprite: 'sasanian_scholar', portrait: 'sasanian', rank: 'II', level: 22,
+      label: '宮殿の試問', accolade: '王の広間の読み手', type: '宮廷の記録', playerType: '伝承', theme: '寸法・年代記・試掘',
+      intro: 'この宮殿について、確かなことと決まっていないことを言い分けられるか。',
+      stance: 'アイヴァーンの実測、年代記の帰属、考古学調査の結果を区別して論じる。',
+      evidence: 'イラン百科事典（Keall）は、寸法、年代記と研究者の年代説、1964年の試掘結果をまとめる。',
+      sources: [SRC.kesra, SRC.kurz],
+      questions: [
+        {q: 'アイヴァーンの奥行と幅は？', choices: ['奥行43.5 m・幅25.5 m', '奥行25.5 m・幅43.5 m', '奥行92 m・幅35 m'], answer: 0, hint: '奥行のほうが長い広間です。', explanation: 'イラン百科事典は、アイヴァーンを奥行43.50 m、幅25.50 mとする。92 mはファサードの全長、35 mはコーニスまでの高さに近い。', label: 'Keall, “Ayvān-e Kesrā”', speech: 'まず、広間の大きさを。', src: 0},
+        {q: 'パフラヴィー語の年代記『フワダーイ・ナーマグ』は、この建物を誰に帰すか？', choices: ['ホスロー1世', 'ホスロー2世', 'シャープール1世'], answer: 2, hint: 'マニが仕えた時代の王です。', explanation: 'イラン百科事典によれば、年代記はシャープール1世（241–272年）に帰し、ヘルツフェルトもこの年代を支持した。ロイターは様式からホスロー1世とする。', label: 'Keall, “Ayvān-e Kesrā”', speech: '次に、年代記が伝える王の名を。', src: 0},
+        {q: '1964年のイタリア隊の試掘は、年代の問題に何をもたらしたか？', choices: ['3世紀の建築碑文が見つかった', '6世紀の改修を示す明確な証拠は見つからず、問題は未解決のまま', '建物が7世紀に建てられたと確定した'], answer: 1, hint: '「決着していない」という結論です。', explanation: '試掘で年代を決められる資料は上層の初期イスラーム期の釉薬陶器だけで、6世紀の改修の明確な証拠は見つからなかった。年代は未解決である。', label: 'Keall, “Ayvān-e Kesrā”', speech: '最後に、発掘が言えることと言えないことを。', src: 0}],
+      scene: {opening: '狭い部屋の奥で、書記長が粘土の封泥を並べていた。\n\n「ダード・ホルミズドだ。この宮殿については、誰もが自分の聞いた王の名を言う。君はどう確かめる？」',
+        choices: [{id: 'king', label: 'どの王が建てたの？', reply: '年代記はシャープール王の名を挙げる。だが後の時代の学者は、正面の飾りの様式から、もっと後の王だと考える。決めるには、まだ証拠が足りない。', trust: 2},
+          {id: 'mani', label: '王の宮廷には、異国の教師も来る？', reply: '王は多くの教師に耳を傾ける。だが、ここで交わされた言葉を書き残すのは私の仕事ではない。記録は記録として読んでくれ。', trust: 1},
+          {id: 'rooms', label: 'なぜ部屋は小さいの？', reply: '大広間が王の顔なら、ここは仕える者の場所だ。小さい部屋のほうが、書類も人も守りやすい。', trust: 1}],
+        closing: '三つ問おう。寸法、年代記、そして発掘だ。'}
+    }, C, [12, 8]);
+  }
+
+  // ------------------------------------------------------------ Palmyra: the Temple of Bel
+  function buildPalmyra() {
+    const A = districtZone('palmyra_bel_court', 'palmyra', 'ベール神殿 — 神域の中庭', '基壇の上の神殿と、西側の大きな入口', rowsOk([
+      '.........RRRRRRR', '.........RRRRRRR', '....F....RRRRRRR', '.........RRRRRRR', '.........RRRRRRR', '.........RRRRRRR',
+      '.........RRRRRRR', '.........RRRRRRR', '...FF....RRRRRRR', '.........RRRRRRR', '.vv......RRRRRRR']), {badgeType: '神殿の遺構', siteArtwork: 'palmyra_bel'});
+    A.hint = '基壇の西面の階段から、身廊（ケラ）の中へ入れます。列柱は8×15本・高さ15.81 m、基壇の上の範囲は55×30 mの実寸です。';
+    enterFrom('palmyra', 'lm_pal_bel', A, 'ベール神殿', 'ベール神殿の神域へ歩く');
+    door(A, 8, 5, 'palmyra_bel_cella_s', 'ケラの大扉', '神殿の中へ入る', {x: 5, y: 4});
+    record(A, 'dedication', 5, 1, '紀元32年の奉献', 'ベール神殿は紀元32年に奉献された。奉献の碑文は「神々ベール、ヤルヒボール、アグリボールの神殿」と記すとされる。神域の壁と門は1世紀末から2世紀前半に造られた。', SRC.bel, '1–2世紀の建造', 'stoneblock');
+    record(A, 'columns', 8, 1, '8×15本の列柱', 'ステュロバテの上の範囲は55×30 m。周りを8×15本、高さ15.81 mの溝付きコリント式円柱が囲み、ケラ（身廊）は39.45×13.86 m、高さ14 m以上だった。入口は長辺の西側にあり、南へ寄った位置に斜路と階段がつく。', SRC.belSmart, '建築の計測値', 'stoneblock');
+    record(A, 'court', 2, 4, '中庭の祭壇と水盤', '一辺約205 mの壁に囲まれた中庭には、水盤、祭壇、会食の広間、壁龕のある建物の跡があり、北西の隅には犠牲獣を神域へ導く斜路があった。ゲームでの祭壇と水盤の位置は概略。', SRC.bel, '遺構の記録', 'pottery');
+    record(A, 'destruction', 4, 9, '2015年の破壊', '神殿はのちに教会、1132年にはモスクに改められ、20世紀前半まで中庭は村の城塞として使われた。2015年8月、本殿は爆破され、国連は衛星画像で破壊を確認した。ゲームの姿は、3世紀に機能していた神殿の復元である。', SRC.bel, '後代の利用と破壊', 'stoneblock');
+    talker(A, 'boy', '犠牲の羊を引く少年 ザブディ', 'pattig', [6, 3], '北西の斜路から羊を連れてきたんだ。祭壇はこっち。', [['今日は祭り？', '宴会の日なんだ。祭司さまたちが、テッセラ（入場の札）を配っている。'], ['神殿の入口はどこ？', '西の大きな階段の上さ。扉は横の長い壁にあって、真ん中から南へずれているんだ。'], ['中には何がある？', '北と南に、神さまの小さなお堂がある。北のお堂の天井には星が彫ってあるって。']]);
+    talker(A, 'host', '宴会の世話役 バトザッバイ', 'oasis_healer', [3, 7], 'テッセラを持っている？ 宴の席は数が決まっているの。', [['テッセラって何？', '粘土の小さな札よ。神さまの姿や祭司の名が押してあって、宴に招かれた印になるの。'], ['宴はどこで？', '中庭の会食の広間。祭司の長が席を取り仕切るわ。'], ['屋上には上れる？', 'ケラの隅の階段から。ぎざぎざの胸壁が並んでいて、町と泉の緑が見渡せるわ。']]);
+
+    const cella = (north) => rowsOk(north ? [
+      'MMMM########MMMM', 'MMMM#BBNNBB#MMMM', 'MMMM#BBBBBB#MMMM', 'MMMM#^.....#MMMM', 'MMMM#......WMMMM', 'MMMM#......#MMMM',
+      'MMMM#......#MMMM', 'MMMMW......#MMMM', 'MMMM#......#MMMM', 'MMMM#......#MMMM', 'MMMM#......#MMMM'] : [
+      'MMMM#......#MMMM', 'MMMM#......#MMMM', 'MMMM#......WMMMM', 'MMMM#......#MMMM', 'MMMMv......#MMMM', 'MMMM#......#MMMM',
+      'MMMM#......#MMMM', 'MMMMW......#MMMM', 'MMMM#BBNNBB#MMMM', 'MMMM#BBBBBB#MMMM', 'MMMM########MMMM']);
+    const ext = {parentZone: 'palmyra_bel_court', parentCity: 'palmyra', cityNodeId: 'palmyra', theme: 'desert', interiorKind: 'temple', badgeType: 'ベール神殿の内部', arch3d: 'hall', archStyle: 'palmyra', loreKind: '神殿の記録', siteArtwork: 'palmyra_bel'};
+    const B = interiorZone('palmyra_bel_cella_s', 'ベール神殿 — ケラ（身廊）の南', '高さ14 mの壁と南の至聖所', cella(false), {...ext, siteEntrance: true, exitLook: {v: 'door'}});
+    B.hint = '西の扉から中庭へ戻れます。北へ進むと北の至聖所と、屋上への階段。番人の試問に答えると北へ通れます。';
+    B.exits.up = {target: 'palmyra_bel_cella_n', x: 7, y: 9};
+    lore(B, 'south', 5, 7, 'columnbase', '南の至聖所', 'ケラの中には北と南に二つの至聖所（アデュトン）があった。南の至聖所の天井は、東方的な植物文様で飾られていたという。至聖所の段と祠の形は、ゲームでは推定で表した。', SRC.belLibre, '建築の記録');
+    lore(B, 'windows', 10, 1, 'stoneblock', '高い窓', 'ケラは、二つの長い壁の高いところに開けた二対の窓で照らされていた。ゲームの窓は、その位置を示すため低めに描いている。', SRC.bel, '建築の記録');
+    for (const [x, y] of [[10, 6], [5, 2]]) prop(B, x, y, 'lamp', '灯明');
+    challenger({
+      id: 'site_yarhai', name: '神殿の書記 ヤルハイ', role: 'ベール神殿の書記（創作の人物）', sprite: 'palmyra_noble', portrait: 'palmyra', rank: 'I', level: 17,
+      label: '神殿の試問', accolade: 'ケラの門', type: '神殿の記録', playerType: '図像', theme: '奉献・列柱・入口',
+      intro: '北の至聖所へ行く前に、この神殿の形を言ってみてくれ。',
+      stance: '奉献の年、列柱と身廊の寸法、入口の位置を、記録にもとづいて述べる。',
+      evidence: 'ウィキペディア「Temple of Bel」と Smarthistory の記事は、奉献年、寸法、入口の位置をまとめる。',
+      sources: [SRC.bel, SRC.belSmart],
+      questions: [
+        {q: 'ベール神殿が奉献されたのはいつか？', choices: ['紀元前331年', '紀元32年', '紀元272年'], answer: 1, hint: 'ティベリウス帝の時代です。', explanation: 'ベール神殿は紀元32年に奉献された。272年はアウレリアヌスがパルミラを攻めた年。', label: 'Wikipedia, Temple of Bel', speech: 'まず、奉献の年を。', src: 0},
+        {q: '周りを囲む列柱の配置と高さは？', choices: ['8×15本・高さ15.81 m', '6×11本・高さ10 m', '10×20本・高さ25 m'], answer: 0, hint: '短辺8本です。', explanation: 'Smarthistory は、8×15本、高さ15.81 mの溝付きコリント式円柱とする。', label: 'Smarthistory, Temple of Bel', speech: '次に、外の柱を。', src: 1},
+        {q: 'ケラ（身廊）の入口はどこにあったか？', choices: ['北の短辺の中央', '東の長辺の中央', '西の長辺で、南へ寄った位置'], answer: 2, hint: 'さっき通ってきた扉です。', explanation: '入口は長辺の西側にあり、斜路と階段がつき、扉は中心から南へずれていた。ギリシア・ローマ神殿の通常の配置と異なる点である。', label: 'Smarthistory, Temple of Bel', speech: '最後に、入ってきた扉の位置を。', src: 1}],
+      scene: {opening: '高い壁のあいだで、書記が蝋板を閉じた。\n\n「ヤルハイだ。北の至聖所には、天の星が刻まれている。行く前に、この家の形を確かめよう。」',
+        choices: [{id: 'gods', label: 'ここには誰が祀られている？', reply: 'ベールと、太陽のヤルヒボール、月のアグリボールだ。奉献の碑文にも三柱の名がある。', trust: 2},
+          {id: 'door', label: 'なぜ扉が横にあるの？', reply: '外から見るとギリシアの神殿だが、中は私たちの祀り方に合わせてある。祠が両端にあるから、扉は長い壁につけたのだろう。', trust: 1},
+          {id: 'pass', label: '北へ通してほしい。', reply: '三つ答えてくれたら。年と、柱と、扉の位置だ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, B, [8, 1]);
+
+    const C = interiorZone('palmyra_bel_cella_n', 'ベール神殿 — ケラ（身廊）の北', '七つの星と十二宮を刻んだ天井の至聖所', cella(true), {...ext, siteRequires: 'npc_site_yarhai', siteGateFrom: 'palmyra_bel_cella_s'});
+    C.hint = '北西の隅の階段から屋上へ出られます。南へ戻るとケラの南側。';
+    C.exits.down = {target: 'palmyra_bel_cella_s', x: 7, y: 1};
+    C.exits.up = {target: 'palmyra_bel_roof', x: 2, y: 2};
+    lore(C, 'zodiac', 10, 3, 'columnbase', '七つの星と十二宮', '北の至聖所の天井には、古代に知られた七つの惑星を十二宮が囲む浮彫が刻まれていた。至聖所の周りには、駱駝の行列やヴェールの女性たちの浮彫もあった。', SRC.bel, '建築装飾の記録');
+    lore(C, 'stairs', 10, 9, 'stoneblock', '隅の階段', '建物の三つの隅に階段室があり、屋上のテラスへ通じていた。ゲームでは北西の隅の階段から屋上へ出る。', SRC.bel, '建築の記録');
+    prop(C, 6, 6, 'lamp', '灯明'); prop(C, 9, 8, 'lamp', '灯明');
+
+    const R = [];
+    for (let y = 0; y < GRID_H; y++) R.push('................');
+    R[1] = '.>' + R[1].slice(2);
+    const D = interiorZone('palmyra_bel_roof', 'ベール神殿 — 屋上のテラス', '階段状の胸壁が並ぶ平らな屋根', rowsOk(R), {...ext, theme: 'desert', arch3d: 'bel-roof', openAir: true, siteNoDown: true, roofCenterZ: 5 + (8 - 6.2) / 1.85, stairHeads: [[1, 1]], badgeType: 'ベール神殿の屋上'});
+    D.hint = '屋根の縁に階段状の胸壁が並んでいます。北西の階段からケラへ戻れます。';
+    D.exits.right = {target: 'palmyra_bel_cella_n', x: 6, y: 3};
+    lore(D, 'merlons', 14, 2, 'stoneblock', '階段状の胸壁', '屋根は平らで、縁には階段状の胸壁（メルロン）が並んでいた。外見はギリシア・ローマ風の神殿に、近東の伝統的な要素が組み合わされている。', SRC.belLibre, '建築の記録');
+    lore(D, 'view', 13, 9, 'columnbase', '神域と町', '神域は一辺約205 mの壁と柱廊に囲まれ、神殿は大列柱道路の東端に位置していた。屋上から見える町と泉の緑は、位置関係を示す模式表現である。', SRC.belSmart, '建築の記録');
+    challenger({
+      id: 'site_taimarsu', name: '饗宴の長 タイマルツ', role: 'ベールの祭司たちの饗宴を司る長（創作の人物）', sprite: 'palmyra_noble', portrait: 'palmyra', rank: 'II', level: 22,
+      label: '神殿の試問', accolade: 'ベールの屋上', type: '神殿の記録', playerType: '図像', theme: '至聖所・階段・屋根',
+      intro: '屋根まで上ってきたのなら、この神殿の中と上のことを語れるはずだ。',
+      stance: 'ケラの二つの至聖所、階段室、屋根の胸壁を記録にもとづいて語り、のちの改変と区別する。',
+      evidence: 'ウィキペディア「Temple of Bel」と Smarthistory は、至聖所の装飾、階段室、屋根の胸壁、のちの教会・モスクへの転用を記す。',
+      sources: [SRC.bel, SRC.belLibre],
+      questions: [
+        {q: '北の至聖所の天井に刻まれていたものは？', choices: ['七つの惑星と十二宮', 'ナイルの洪水', '王の戦勝行列'], answer: 0, hint: 'さっき見上げた天の図です。', explanation: '北の至聖所の天井には、七つの惑星を十二宮が囲む浮彫があった。', label: 'Wikipedia, Temple of Bel', speech: 'まず、北の天井を。', src: 0},
+        {q: '屋上へ通じる階段室は、建物のいくつの隅にあったか？', choices: ['一つ', '三つ', '八つ'], answer: 1, hint: '四つの隅のすべてではありません。', explanation: '建物の三つの隅に階段室があり、屋上のテラスへ通じていた。', label: 'Wikipedia, Temple of Bel', speech: '次に、ここへ上ってきた道を。', src: 0},
+        {q: '屋根の縁に並んでいたものは？', choices: ['青銅の三脚', '階段状の胸壁（メルロン）', '木の柵'], answer: 1, hint: '足もとに並ぶぎざぎざの石です。', explanation: 'Smarthistory は、屋根に胸壁（メルロン）が並び、平らな屋根とともに近東の要素を示すと説明する。', label: 'Smarthistory, Temple of Bel', speech: '最後に、足もとの縁を。', src: 1}],
+      scene: {opening: '胸壁のあいだから、町の屋根と泉の緑が見える。\n\n饗宴の長タイマルツは杯を置いた。「よく来た。宴の席は、神殿の形を知る者のために空けてある。」',
+        choices: [{id: 'banquet', label: '饗宴の長とは？', reply: 'ベールの祭司たちの宴を取り仕切る役だ。テッセラを配り、席を決める。私の名は作り話だが、役目は確かに記録に残っている。', trust: 2},
+          {id: 'roof', label: 'なぜ屋根に胸壁を？', reply: '神殿はギリシアの柱で囲まれているが、屋根の形は東の伝統に従っている。両方を持つのが、この町らしさだ。', trust: 1},
+          {id: 'future', label: 'この神殿はずっと残る？', reply: '石は残るだろう。だが人は神殿を教会に、礼拝の場に、村に変えていく。形が残ることと、使われ方が同じことは別だ。', trust: 1}],
+        closing: '三つ問おう。天井と、階段と、屋根だ。'}
+    }, D, [9, 6]);
+  }
+
+  // ------------------------------------------------------------ Elephantine: the Temple of Khnum and the Nilometer
+  function buildElephantine() {
+    const A = districtZone('elephantine_khnum', 'elephantine', 'クヌム神殿 — 川岸のテラス', '花崗岩の門と、ナイルへ下る水位計', rowsOk([
+      'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~',
+      'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR..........~', 'RRRRR..vv......~']), {badgeType: '神殿の遺構', siteArtwork: 'elephantine_khnum'});
+    A.hint = '西の花崗岩の門から神殿の中へ、南東の階段から水位計（ナイロメーター）へ下りられます。神殿と塔門の比例は概略です。';
+    A.archaeologyCaption = '神殿の比例は概略の復元 · 位置関係は調査報告に基づく';
+    A.siteEvidence = '記録の内容は示した史料の要約です。神殿・塔門・テラスの寸法と比例は概略の復元で、実測平面ではありません。人物・小物の配置は探索用の補完です。';
+    A.localMap.limit = '神殿と塔門の比例、内部の平面、水位計の階段の折れ方は概略の再構成です。人物・会話・試問は学習用の再構成です。';
+    enterFrom('elephantine', 'lm_ele_khnum', A, 'クヌム神殿', 'クヌム神殿のテラスへ歩く');
+    door(A, 5, 4, 'khnum_temple', '花崗岩の門', '神殿の中へ入る', {x: 14, y: 5});
+    door(A, 5, 5, 'khnum_temple', '花崗岩の門', '神殿の中へ入る', {x: 14, y: 5});
+    door(A, 14, 9, 'khnum_nilometer', '水位計の入口', '水位計へ下りる', {x: 2, y: 2});
+    record(A, 'portal', 7, 1, '花崗岩の門', '今日エレファンティネで最も目立つのは、紀元前350年頃にネクタネボ2世が建てたクヌム神殿の大門の、立ったまま残る二本の花崗岩の側柱である。ゲームでは、3世紀に門と塔門がそろって立っていた姿を推定で表した。', SRC.khnumBAS, '前4世紀の建造', 'stoneblock');
+    record(A, 'terrace', 12, 1, '川岸の大テラス', 'ネクタネボ1世・2世が神殿の新しい神域を計画し、プトレマイオス朝が工事を続け、アウグストゥスの時代に川岸の大きなテラスで完成した。ローマ時代には神域が大きく広げられ、記念的な階段も造られた。', SRC.khnumPaths, '前4世紀〜ローマ時代', 'stoneblock');
+    record(A, 'khnum', 9, 8, '牡羊の頭の神', '牡羊の頭をもつ急湍（カタラクト）の神クヌムはエジプト全土で崇拝され、第20王朝までにはエレファンティネのクヌム神殿が、サテト女神の神殿をしのぐ存在になっていた。', SRC.khnumBAS, '神殿の歴史', 'pottery');
+    talker(A, 'boatman', '渡し守 パクミス', 'egyptian_priest', [10, 4], '向こう岸はシエネの町だ。川の水が上がり始めたら、真っ先に知らせが来る。', [['水位計はどこ？', 'テラスの南東から、川へ下りる階段がある。壁に目盛りが刻んであるのさ。'], ['神殿の門は誰が？', '昔のエジプト人の王が、硬い花崗岩で造らせた。ギリシア人の王もローマ人も、手を入れ続けてきた。'], ['川の神さまは？', 'クヌムさまだ。滝の下の洞穴から、水を送り出すと言われている。']]);
+
+    const B = interiorZone('khnum_temple', 'クヌム神殿 — 列柱室と聖所', 'パピルス柱の並ぶ広間から、奥の祠へ', rowsOk([
+      '################',
+      '#..#...........#',
+      '#..#.O.O.O.O.O.#',
+      '#..##.##.......#',
+      '#..............#',
+      '#N.....A.......v',
+      '#..............#',
+      '#..##.##.......#',
+      '#..#.O.O.O.O.O.#',
+      '#..#...........#',
+      '################']), {parentZone: 'elephantine_khnum', parentCity: 'elephantine', cityNodeId: 'elephantine', theme: 'egypt_delta', interiorKind: 'temple', badgeType: 'クヌム神殿の内部', arch3d: 'hall', archStyle: 'egypt', columnH: 3.2,
+        siteEntrance: true, exitLook: {v: 'door'}, loreKind: '神殿の記録', siteArtwork: 'elephantine_khnum',
+        siteScope: '列柱室・祠・水位計の平面と寸法は概略の再構成で、実測平面ではありません。人物・会話・試問は学習用の再構成です。'});
+    B.hint = '奥（西）にクヌムの祠。東の門からテラスへ戻れます。水位計へ下りるには、神官の試問に答える必要があります。';
+    lore(B, 'naos', 2, 2, 'stoneblock', '奥の祠', '神殿の奥には神像を納める祠（ナオス）が置かれた。この祠の形と、列柱室の柱の数・配置はゲームの推定で、ネクタネボ2世の神殿の実測平面ではない。', SRC.lyons, '平面は推定');
+    lore(B, 'reused', 13, 9, 'columnbase', '基礎に眠る古い石', 'ネクタネボ2世の神殿の基礎からは、トトメス1世・2世やハトシェプスト女王の建物の石材が再利用された状態で見つかっている。神殿は古い神殿を建て替えながら続いてきた。', SRC.khnumPaths, '新王国時代の石材の再利用');
+    for (const [x, y] of [[2, 4], [2, 6], [13, 4], [13, 6]]) prop(B, x, y, 'lamp', '灯明');
+    challenger({
+      id: 'site_petosiris', name: 'クヌムの神官 ペトシリス', role: 'クヌム神殿の神官（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'I', level: 17,
+      label: '神殿の試問', accolade: 'クヌムの門', type: '神殿の記録', playerType: '伝承', theme: '神殿の建て替えと神',
+      intro: '水位計へ下りる許しを出すのは、神殿の役目だ。',
+      stance: '神殿の建設の歴史と、祀られる神の性格を記録にもとづいて述べる。',
+      evidence: 'Archaeology Odyssey の記事と PAThs の解説は、ネクタネボ2世の門、プトレマイオス朝とアウグストゥスの工事、クヌムの性格をまとめる。',
+      sources: [SRC.khnumBAS, SRC.khnumPaths],
+      questions: [
+        {q: '今も立つ二本の花崗岩の側柱は、どの王が建てた大門のものか？', choices: ['ラメセス2世', 'ネクタネボ2世', 'アレクサンドロス大王'], answer: 1, hint: 'アレクサンドロスより前の、最後のエジプト人の王です。', explanation: '紀元前350年頃、ネクタネボ2世が建てたクヌム神殿の大門の側柱が立ったまま残る。', label: 'Archaeology Odyssey 3.6 (2000)', speech: 'まず、門を建てた王を。', src: 0},
+        {q: 'アウグストゥスの時代に完成した神殿の工事は？', choices: ['川岸の大きなテラス', '屋根の上の灯台', '地下の大図書館'], answer: 0, hint: 'さっき歩いてきた場所です。', explanation: 'プトレマイオス朝が続けた工事は、アウグストゥスの時代に川岸の大テラスで完成した。', label: 'PAThs, Elephantine', speech: '次に、この神殿の完成を。', src: 1},
+        {q: 'クヌムはどんな姿の神として表されるか？', choices: ['鷹の頭', '牡羊の頭', '牝牛の角'], answer: 1, hint: '急湍の地方の神です。', explanation: 'クヌムは牡羊の頭をもつ急湍の神で、エジプト全土で崇拝された。', label: 'Archaeology Odyssey 3.6 (2000)', speech: '最後に、神の姿を。', src: 0}],
+      scene: {opening: '柱のあいだで、香の煙がゆっくり流れている。\n\n「神官のペトシリスだ。水位計の目盛りは、神殿の記録でもある。下りる前に、この家のことを確かめよう。」',
+        choices: [{id: 'water', label: 'なぜ神殿が水位を測るの？', reply: '川の水は神の恵みであり、畑の税の目安でもある。だから神殿と役人が、同じ目盛りを見つめるのだ。', trust: 2},
+          {id: 'old', label: 'この神殿は古いの？', reply: '神殿そのものは何度も建て替えられた。基礎には、ずっと昔の王たちの石がそのまま使われている。', trust: 1},
+          {id: 'pass', label: '水位計へ下りたい。', reply: '三つ答えたら、鍵を開けよう。門の王と、テラスと、神の姿だ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, B, [12, 5]);
+
+    // the Nilometer: a stair cut into the river bank, turning twice down to the water
+    const rows = rowsOk([
+      '################',
+      '#v.............#',
+      '#..............#',
+      '#############..#',
+      '#############..#',
+      '#############..#',
+      '#############..#',
+      '#~~............#',
+      '#~~............#',
+      '#~~#############',
+      '################']);
+    const heights = [], tops = [];
+    for (let y = 0; y < GRID_H; y++) { heights.push(Array(GRID_W).fill(null)); tops.push(Array(GRID_W).fill(null)); }
+    const STEP = .2;
+    for (let x = 1; x <= 14; x++) { const v = x <= 2 ? 0 : -(x - 2) * STEP; heights[1][x] = v; heights[2][x] = v; }
+    let h = heights[1][14];
+    for (let y = 3; y <= 6; y++) { h -= STEP; heights[y][13] = h; heights[y][14] = h; }
+    for (let x = 14; x >= 3; x--) { const v = h - (14 - x) * STEP; heights[7][x] = v; heights[8][x] = v; }
+    const bottom = heights[7][3];
+    for (const [x, y] of [[1, 7], [2, 7], [1, 8], [2, 8], [1, 9], [2, 9]]) heights[y][x] = bottom - .25;
+    const GROUND = .25, floorH = (x, y) => (y >= 0 && y < GRID_H && x >= 0 && x < GRID_W && rows[y][x] !== '#') ? heights[y][x] : null;
+    for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) {
+      if (rows[y][x] !== '#') continue;
+      const river = x === 15 || y >= 9; // the river side keeps only a parapet so the stair can be seen
+      if (!river) { tops[y][x] = GROUND; continue; }
+      const nb = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const v = floorH(x + dx, y + dy); if (typeof v === 'number') nb.push(v); }
+      tops[y][x] = nb.length ? Math.max(...nb) + 1.0 : null;
+    }
+    for (let x = 0; x < GRID_W; x++) if (tops[10][x] === null) tops[10][x] = tops[9][x] ?? GROUND;
+    const N = interiorZone('khnum_nilometer', 'クヌム神殿の水位計', 'ナイルへ下る階段と、壁の目盛り', rows, {parentZone: 'elephantine_khnum', parentCity: 'elephantine', cityNodeId: 'elephantine', theme: 'egypt_delta', interiorKind: 'temple', badgeType: '水位計（ナイロメーター）', arch3d: 'hall', archStyle: 'nilometer',
+      siteScope: '水位計の階段の折れ方と段数は概略の再構成です。壁の目盛りは、記録された仕組みを示すための表現です。人物・会話・試問は学習用の再構成です。',
+      siteHeights: heights, wallTops: tops, camPitch: .95, camDist: 11, siteEntrance: true, exitLook: {v: 'door'}, siteRequires: 'npc_site_petosiris', siteGateFrom: 'elephantine_khnum', loreKind: '水位計の記録', siteArtwork: 'elephantine_khnum',
+      archExtras: [
+        {kind: 'marks', x: 1.5, z: 6.53, w: 1.5, d: .06, y0: bottom - .7, step: .18, n: Math.ceil((GROUND - bottom + .6) / .18)},
+        {kind: 'box', x: 1.5, y: bottom - .75, z: 6.54, w: .05, h: GROUND - bottom + .8, d: .05, col: '#2d241c'},
+        {kind: 'marks', x: 12.47, z: 5, w: .06, d: 1.4, y0: h - .1, step: .18, n: Math.ceil((GROUND - h) / .18)}]});
+    N.hint = '階段は二度折れて川面まで下ります。壁の目盛りと刻まれた水位の記録を読みましょう。北西の階段からテラスへ戻れます。';
+    lore(N, 'strabo', 14, 1, 'stoneblock', '井戸の目盛り', 'ストラボン『地理書』17.1.48は、エレファンティネの水位計を、川岸に密に組んだ石で造った井戸と述べ、川の最も高い増水・最も低い増水・中くらいの増水が刻まれていると書く。井戸の水は川と同時に上がり下がりし、目盛りを読んだ者はその結果を人々に知らせた。', SRC.strabo48, '前1世紀末の記述');
+    lore(N, 'records', 13, 5, 'columnbase', '刻まれた水位の記録', 'クヌム神殿の水位計の階段には、ギリシア語と後期デモティックで、アウグストゥスからセプティミウス・セウェルスの治世までのナイルの水位の記録が刻まれている。デモティックの部分は未公刊。', SRC.nilometerRecords, 'ローマ時代（前1世紀末〜3世紀初め）');
+    lore(N, 'tax', 9, 8, 'stoneblock', '水位と税', 'ストラボンによれば、水位計は税を定める役人にも役立った。増水が大きいほど、収入も大きく見込まれたからである。', SRC.strabo48, '前1世紀末の記述');
+    for (const [x, y] of [[4, 2], [9, 1], [13, 3]]) prop(N, x, y, 'lamp', '壁の灯明');
+    challenger({
+      id: 'site_horsiesis', name: '水位の記録係 ホルシエシス', role: '水位計の目盛りを読む書記（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'II', level: 21,
+      label: '水位の試問', accolade: 'ナイルの目盛り', type: '水位の記録', playerType: '伝承', theme: '目盛り・記録・税',
+      intro: '川面まで下りてきたか。この目盛りが何を語るか、言えるかな。',
+      stance: 'ストラボンの記述と、階段に残る水位の記録を区別して読む。',
+      evidence: 'ストラボン17.1.48は水位計の仕組みと役割を、エレファンティネのデータベースは階段のギリシア語・デモティックの水位記録を伝える。',
+      sources: [SRC.strabo48, SRC.nilometerRecords],
+      questions: [
+        {q: 'ストラボンによれば、水位計に刻まれていたのはどの増水か？', choices: ['最も高い・最も低い・中くらいの増水', '毎日の潮の満ち引き', '月の満ち欠け'], answer: 0, hint: '三つの水準です。', explanation: 'ストラボン17.1.48は、最も高い・最も低い・中くらいの増水が刻まれていると書く。', label: 'ストラボン『地理書』17.1.48', speech: 'まず、目盛りの意味を。', src: 0},
+        {q: '水位計の読みは、役人にとって何の目安になったか？', choices: ['軍の兵数', '税（収入）の見込み', '祭りの日取りだけ'], answer: 1, hint: '増水が大きいほど大きくなるもの。', explanation: 'ストラボンは、水位計が収入（税）を定める役人に役立ち、増水が大きいほど収入も大きく見込まれたと述べる。', label: 'ストラボン『地理書』17.1.48', speech: '次に、目盛りを見ていた人々を。', src: 0},
+        {q: 'クヌム神殿の水位計の階段に刻まれた水位の記録は、どの言語・文字で書かれているか？', choices: ['ラテン語とヒエログリフ', 'ギリシア語と後期デモティック', 'アラム語とヘブライ文字'], answer: 1, hint: 'ローマ時代のエジプトの行政と神殿の文字です。', explanation: '記録はギリシア語と後期デモティックで、アウグストゥスからセプティミウス・セウェルスまでの水位を伝える。', label: 'エレファンティネ・データベース', speech: '最後に、壁の文字を。', src: 1}],
+      scene: {opening: '水の匂いがする。階段のいちばん下で、書記が水面と壁の線を見比べていた。\n\n「ホルシエシスだ。この線の一本一本が、ある年の川の高さだ。」',
+        choices: [{id: 'reading', label: 'どうやって読むの？', reply: '水が届いた段と、壁の刻みを照らし合わせる。数字はギリシア語で、神殿の書記はデモティックでも書く。', trust: 2},
+          {id: 'emperor', label: '誰の時代の記録まである？', reply: '古くはアウグストゥスの時代から、セウェルス帝の時代まで刻まれている。その後の年の分は、別の帳面に書いている。', trust: 1},
+          {id: 'flood', label: '今年の増水は？', reply: 'まだわからない。だから毎朝ここへ下りてくる。上がり始めたら、町と役所に知らせるのが私の仕事だ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, N, [4, 8]);
+  }
+
+  // ------------------------------------------------------------ Alexandria: the Museum and the Library
+  function buildMouseion() {
+    const SC = '図書館の建物は遺構が確認されておらず、平面・書架・部屋の構成はストラボンの記述と他所のローマ期図書館を参考にした推定です。';
+    const cols = []; for (let x = 1; x <= 14; x += 2) cols.push([x, 2], [x, 8]);
+    const A = districtZone('alexandria_mouseion', 'alexandria', 'ムーセイオン — 列柱の散歩道', '王宮地区の学者の館と、エクセドラの座席', rowsOk([
+      'RRRRRR....RRRRRR', 'U:::::::::::::::', 'R:R:R:R:R:R:R:R:', 'U..G.T....T.G...', 'U.G..........G..', 'U..............U',
+      'U.G..........G..', 'U..G.T....T.G...', 'R:R:R:R:R:R:R:R:', 'U::::::::::::::U', 'UUUUUUUvvUUUUUUU']), {badgeType: '学者の館', siteArtwork: 'alexandria_reading_house', arch3d: 'peripatos',
+      archFeatures: {columns: cols, walls: [[-.5, -.55, 5.5, -.45, 3], [9.5, -.55, 15.5, -.45, 3]], roofs: [[-.5, .5, 15.5, 2.3], [-.5, 7.7, 15.5, 9.5]], exedra: {x: 7.5, z: 1.4, r: 1.6}}});
+    // the colonnade stands on tiles drawn as paving
+    A.grid = A.grid.map((r, y) => (y === 2 || y === 8) ? [...r].map((c, x) => x % 2 === 1 && x <= 13 ? 'R' : ':').join('') : r);
+    A.hint = '北の中央にエクセドラ（半円の座席）。西の扉から会食の広間へ、そこから書庫の奥へと進みます。' + SC;
+    A.archaeologyCaption = '遺構未確認の建物の推定復元 · 配置はストラボンの記述に基づく';
+    A.siteEvidence = '記録の内容は示した史料の要約です。' + SC + ' 人物・小物の配置は探索用の補完です。';
+    A.localMap.note = 'ムーセイオンの散歩道・エクセドラ・大きな館を、ストラボンの記述から推定して置いた探索図。';
+    A.localMap.limit = SC + ' 人物・会話・試問は学習用の再構成です。';
+    enterFrom('alexandria', 'lm_alex_museion', A, 'ムーセイオンと大図書館', 'ムーセイオンへ歩く');
+    door(A, 1, 5, 'mouseion_oikos', '会食の広間', '大きな館に入る', {x: 14, y: 5});
+    record(A, 'strabo', 6, 3, '王宮の一部としてのムーセイオン', 'ストラボン『地理書』17.1.8によれば、ムーセイオンも王宮の一部で、散歩道（ペリパトス）、座席のあるエクセドラ、そしてムーセイオンに属する学者たちの共同の食堂がある大きな館を備えていた。ここの列柱と座席の配置は、この記述にもとづく推定。', SRC.strabo8, '前1世紀末の記述', 'stoneblock');
+    record(A, 'priest', 9, 3, '皇帝が任じる祭司', 'ストラボンは、学者たちの共同体が財産を共有し、ムーセイオンを統べる祭司を持つこと、その祭司はかつて王が、いまはカエサル（皇帝）が任じることを記す。', SRC.strabo8, '前1世紀末の記述', 'pottery');
+    record(A, 'bruchion', 4, 6, '失われたブルケイオン', 'アンミアヌス・マルケリヌス22.16.15は、アウレリアヌス帝の時代、市民の争いが死者を出す戦いとなり、アレクサンドリアがブルケイオンと呼ばれる地区の大部分を失ったと記す。王宮地区にあったムーセイオンにも及んだと考えられる出来事で、アッダーの時代の直後にあたる（272年頃）。', SRC.ammianus, '4世紀後半の記述（3世紀後半の出来事）', 'stoneblock');
+    talker(A, 'student', '学びに来た若者 テオン', 'greek_philosopher', [11, 5], 'ここでは食事も議論も一緒にするんだ。先生たちは歩きながら話すのが好きでね。', [['図書館はどこ？', '会食の広間のさらに奥さ。書架の回廊、写字の間と続いて、いちばん奥に祭司さまの部屋がある。'], ['本は何冊あるの？', '七十万巻だという人もいる。でも、数え方も時代もばらばらで、本当のところは誰にもわからない。'], ['誰でも読める？', '館の仲間と、紹介のある客なら。目録係に聞けば、どの棚に何があるか教えてくれるよ。']]);
+    talker(A, 'gardener', '庭師 タイス', 'oasis_healer', [3, 9], '木陰がないと、先生たちは議論の途中で倒れてしまうわ。', [['ここは静か？', '昼間はね。夕方になると、エクセドラで朗読や講義が始まるの。'], ['どんな木を？', '日陰をつくる木と、香りのよい草。どこの庭も、だいたい同じよ。'], ['書物は湿気に弱い？', 'パピルスは水と虫が大敵。だから書庫は風を通して、灯明の火には気をつけているの。']]);
+
+    const style = {parentZone: 'alexandria_mouseion', parentCity: 'alexandria', cityNodeId: 'alexandria', theme: 'alexandria', interiorKind: 'library', arch3d: 'hall', archStyle: 'mouseion', loreKind: '大図書館の記録', siteArtwork: 'alexandria_reading_house', badgeType: 'ムーセイオンと大図書館',
+      siteScope: SC + ' 人物・会話・試問は学習用の再構成で、3世紀中葉の特定の出来事の再現ではありません。', loreNext: '書庫の奥へ進み、ほかの記録と照らし合わせましょう。', historyNote: SC};
+    const B = interiorZone('mouseion_oikos', 'ムーセイオン — 会食の大広間', '学者たちが食卓を囲む大きな館', rowsOk([
+      '#######^^#######',
+      '#..............W',
+      '#.TT..TT..TT...#',
+      '#..............W',
+      '#.TT..TT..TT...#',
+      '#..............v',
+      '#.TT..TT..TT...#',
+      '#..............W',
+      '#.TT..TT..TT...#',
+      '#..............#',
+      '################']), {...style, siteEntrance: true, exitLook: {v: 'door', '^': 'up'}});
+    B.hint = '北の階段から書架の回廊へ。東の扉から列柱の散歩道へ戻れます。' + SC;
+    B.exits.up = {target: 'mouseion_stacks', x: 7, y: 9};
+    lore(B, 'mess', 14, 9, 'stoneblock', '共同の食堂', 'ストラボンは、ムーセイオンの大きな館に、そこに属する学者たちの共同の食堂があったと書く。食卓と長椅子の並びは推定。', SRC.strabo8, '前1世紀末の記述');
+    for (const [x, y] of [[1, 1], [1, 9], [13, 3], [13, 7]]) prop(B, x, y, 'lamp', '灯明');
+    challenger({
+      id: 'site_kleon', name: '会食の世話役 クレオン', role: 'ムーセイオンの食堂の世話役（創作の人物）', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'I', level: 18,
+      label: '図書館の試問', accolade: '館の食卓', type: '図書館の記録', playerType: '釈義', theme: 'ストラボンが見たムーセイオン',
+      intro: '書庫へ上がる前に、この館がどんな所か言えるかな。',
+      stance: 'ストラボンの記述にもとづいて、ムーセイオンの構成と運営を述べる。',
+      evidence: 'ストラボン『地理書』17.1.8はムーセイオンの散歩道、エクセドラ、大きな館と共同の食堂、祭司について記す。',
+      sources: [SRC.strabo8],
+      questions: [
+        {q: 'ストラボンによれば、ムーセイオンは何の一部だったか？', choices: ['王宮', '港の倉庫', 'セラペイオンの神域'], answer: 0, hint: '王たちの住まいの地区です。', explanation: 'ストラボン17.1.8は、ムーセイオンも王宮の一部だと記す。', label: 'ストラボン『地理書』17.1.8', speech: 'まず、この館の場所を。', src: 0},
+        {q: '大きな館の中にあったものは？', choices: ['学者たちの共同の食堂', '船の修理場', '王の宝物庫'], answer: 0, hint: 'いま立っている広間です。', explanation: '大きな館には、ムーセイオンに属する学者たちの共同の食堂があった。', label: 'ストラボン『地理書』17.1.8', speech: '次に、この広間の役目を。', src: 0},
+        {q: '外の列柱と座席は、ストラボンの言葉で何と呼ばれるか？', choices: ['アゴラと劇場', '散歩道（ペリパトス）と座席のあるエクセドラ', '体育場と浴場'], answer: 1, hint: '歩きながら議論する場所です。', explanation: 'ストラボンは、ムーセイオンが散歩道と座席のあるエクセドラを備えていたと書く。', label: 'ストラボン『地理書』17.1.8', speech: '最後に、外の庭を。', src: 0}],
+      scene: {opening: '長い食卓のあいだで、世話役が皿を数えていた。\n\n「クレオンだ。この館では、学者たちが同じ卓で食べ、同じ庭で議論する。書庫へ行く前に、この家のことを聞こう。」',
+        choices: [{id: 'who', label: '誰が食事を？', reply: '館に属する学者たちだ。給金と食事は、館の共同の財産からまかなわれる。', trust: 2},
+          {id: 'books', label: '書庫は上に？', reply: '階段を上がると書架の回廊だ。目録係は気難しいが、棚のことなら何でも知っている。', trust: 1},
+          {id: 'pass', label: '上へ行かせて。', reply: '三つ答えたらな。場所と、この広間と、外の庭だ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, B, [10, 1]);
+
+    const C = interiorZone('mouseion_stacks', 'ムーセイオン — 書架の回廊', '巻物を納めた書架が並ぶ迷路', rowsOk([
+      '################',
+      '#^.S.S..S.S..S.#',
+      '#..S.S..S.S..S.#',
+      '#..............#',
+      '#.SSS.SSSS.SSS.#',
+      '#..............#',
+      '#.SSS.SSSS.SSS.#',
+      '#..............#',
+      '#S.S..S..S.S..S#',
+      '#S.S..S.vS.S..S#',
+      '################']), {...style, siteRequires: 'npc_site_kleon', siteGateFrom: 'mouseion_oikos', exitLook: {v: 'down', '^': 'up'}});
+    C.hint = '書架のあいだを抜けて北西の階段から写字の間へ。南の階段で会食の広間へ戻れます。' + SC;
+    C.exits.down = {target: 'mouseion_oikos', x: 7, y: 1};
+    C.exits.up = {target: 'mouseion_scriptorium', x: 2, y: 9};
+    lore(C, 'count', 7, 2, 'stoneblock', '七十万巻', 'ゲッリウス『アッティカの夜』7.17.3は、プトレマイオス朝の王たちのもとでエジプトに七十万巻近い書物が集められ、あるいは書かれたが、アレクサンドリア戦争の際の市の略奪ですべて焼かれたと書く。数字は古代の伝聞で、同じ数を挙げるアンミアヌスについては、Loeb版の注が誇張を指摘している。', SRC.gellius, '2世紀の記述');
+    lore(C, 'shelves', 12, 2, 'columnbase', '書架の形', '大図書館の書架の形を伝える遺物や記述は確認されていない。ここでは巻物（パピルスの巻子本）を区切りのある木の書架に横に寝かせて納める形を、他所のローマ期図書館を参考に推定した。', SRC.vitruvius, '推定の表現');
+    for (const [x, y] of [[4, 3], [11, 3], [7, 5], [4, 7], [11, 7]]) prop(C, x, y, 'lamp', '書架の灯明');
+    challenger({
+      id: 'site_nikanor', name: '書架係 ニカノル', role: '書庫の棚を預かる係（創作の人物）', sprite: 'alchemist_zosimos', portrait: 'philosopher', rank: 'II', level: 20,
+      label: '図書館の試問', accolade: '書架の回廊', type: '図書館の記録', playerType: '釈義', theme: '巻数と焼失の伝承',
+      intro: '棚の数を数える前に、言葉の数を疑うことを覚えてもらおう。',
+      stance: '蔵書数と焼失の伝承を、伝える著者と時代、注釈者の批判とともに扱う。',
+      evidence: 'ゲッリウス7.17.3とアンミアヌス22.16.13は七十万巻と焼失を伝え、Loeb版の注はその誇張と二つの図書館の混同を指摘する。',
+      sources: [SRC.gellius, SRC.ammianus],
+      questions: [
+        {q: 'ゲッリウスは、プトレマイオス朝のもとで集められた書物を何巻近くとするか？', choices: ['七千巻', '七万巻', '七十万巻'], answer: 2, hint: 'とても大きな数です。', explanation: 'ゲッリウス7.17.3は七十万巻近い書物が集められたと書く。', label: 'ゲッリウス『アッティカの夜』7.17.3', speech: 'まず、伝えられる数を。', src: 0},
+        {q: 'ゲッリウスによれば、それらの書物はいつ焼かれたか？', choices: ['アレクサンドリア戦争の際', 'アレクサンドロス大王の東征の際', 'ハドリアヌス帝の巡幸の際'], answer: 0, hint: 'カエサルがこの町で戦った戦争です。', explanation: 'ゲッリウスは、アレクサンドリアとの最初の戦争で市が略奪された際にすべて焼かれたと書く。', label: 'ゲッリウス『アッティカの夜』7.17.3', speech: '次に、失われた時を。', src: 0},
+        {q: 'アンミアヌスの同じ数字について、Loeb版の注は何と指摘するか？', choices: ['数字は正確に数えられたものだ', '二つの図書館を混同し、カエサルによる損害は大きく誇張されている', '書物はすべてローマへ運ばれた'], answer: 1, hint: '数字を疑う注です。', explanation: 'Loeb版の注は、アンミアヌスが二つの図書館を混同し、カエサルの時の損害は大きく誇張されていると指摘する。', label: 'アンミアヌス『歴史』22.16.13（Loeb注）', speech: '最後に、数字を疑う声を。', src: 1}],
+      scene: {opening: '書架のあいだで、男が巻物の札を一つずつ読み上げていた。\n\n「書架係のニカノルだ。ここに何巻あるかと聞かれるが、答えるたびに数が変わる。」',
+        choices: [{id: 'count', label: '本当は何巻あるの？', reply: '誰も正確には数えていないし、数え方も違う。巻物一本と著作一つは同じではないからな。', trust: 2},
+          {id: 'fire', label: '昔、火事があったって？', reply: 'カエサルの戦争の時に焼けたと書く人がいる。どれだけ焼けたかは、書いた人によってずいぶん違う。', trust: 1},
+          {id: 'pass', label: '上へ行かせて。', reply: '三つ答えたらな。数と、焼失と、数を疑う注だ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, C, [2, 3]);
+
+    const D = interiorZone('mouseion_scriptorium', 'ムーセイオン — 写字と校訂の間', '巻物を写し、読み比べる机の列', rowsOk([
+      '################',
+      '#S.S.S.S.S.S.S.#',
+      '#..............#',
+      '#.T.T.T..T.T.T.#',
+      '#..............#',
+      '#.T.T.T..T.T.T.#',
+      '#.............^#',
+      '#S.T.T....T.T.S#',
+      '#S............S#',
+      '#Sv...........S#',
+      '################']), {...style, siteRequires: 'npc_site_nikanor', siteGateFrom: 'mouseion_stacks', exitLook: {v: 'down', '^': 'up'}});
+    D.hint = '東の階段から祭司の間へ。南西の階段で書架の回廊へ戻れます。' + SC;
+    D.exits.down = {target: 'mouseion_stacks', x: 2, y: 1};
+    D.exits.up = {target: 'mouseion_hall', x: 7, y: 9};
+    lore(D, 'aristophanes', 7, 2, 'stoneblock', '棚の書物で見抜いた盗作', 'ウィトルウィウス『建築について』第7巻序は、プトレマイオスが図書館を築き、詩の競技を開いた話を伝える。日々図書館の書物を読み通していたアリストファネスが審査員に選ばれ、図書館の棚にある多くの書物を引いて、朗読された詩が他人の作の写しであることを示し、のちに図書館を任されたという。', SRC.vitruvius, '前1世紀末の逸話');
+    lore(D, 'pergamum', 12, 8, 'columnbase', 'ペルガモンとアレクサンドリア', 'ウィトルウィウスは、ペルガモンのアッタロス朝の王たちが学問への愛から公共の図書館を設け、アレクサンドリアのプトレマイオスも図書館を築き、種のように増やし続けようとしたと書く。', SRC.vitruvius, '前1世紀末の記述');
+    for (const [x, y] of [[8, 4], [8, 6], [1, 2], [14, 2]]) prop(D, x, y, 'lamp', '机の灯明');
+    challenger({
+      id: 'site_theodora', name: '写字生 テオドラ', role: '写本を写し比べる写字生（創作の人物）', sprite: 'oasis_healer', portrait: 'priest', rank: 'III', level: 22,
+      label: '図書館の試問', accolade: '校訂の机', type: '図書館の記録', playerType: '釈義', theme: 'ウィトルウィウスの伝える図書館',
+      intro: '写すことは、読み比べることから始まるの。',
+      stance: 'ウィトルウィウスの逸話から、図書館と学者の働きを読み取る。',
+      evidence: 'ウィトルウィウス『建築について』第7巻序4–7は、プトレマイオスの図書館、詩の競技、アリストファネスの審査を伝える。',
+      sources: [SRC.vitruvius],
+      questions: [
+        {q: 'ウィトルウィウスによれば、アレクサンドリアより先に公共の図書館を設けたのは？', choices: ['ペルガモンのアッタロス朝の王たち', 'アテナイの評議会', 'カルタゴの商人たち'], answer: 0, hint: '小アジアの王国です。', explanation: 'ウィトルウィウスは、アッタロス朝の王たちがペルガモンに公共の図書館を設けたと書き、その後プトレマイオスの図書館に触れる。', label: 'ウィトルウィウス 第7巻序4', speech: 'まず、比べられた町を。', src: 0},
+        {q: 'アリストファネスが審査員に選ばれた理由は？', choices: ['王の親族だったから', '毎日、図書館の書物を読み通していたから', '詩の競技で優勝したから'], answer: 1, hint: '図書館の人々が推した理由です。', explanation: '図書館の人々は、日々書物を読み通しているアリストファネスを推薦した。', label: 'ウィトルウィウス 第7巻序5', speech: '次に、選ばれた人を。', src: 0},
+        {q: 'アリストファネスは、どうやって盗作を示したか？', choices: ['作者を問い詰めて自白させた', '棚の書物を引いて、朗読と比べた', '王の判断に任せた'], answer: 1, hint: '図書館がなければできない方法です。', explanation: '彼は図書館の棚にある多くの書物を引き、朗読と比べて、他人の作を写したことを認めさせた。', label: 'ウィトルウィウス 第7巻序7', speech: '最後に、その方法を。', src: 0}],
+      scene: {opening: '机の列で、女がペンを止めて二本の巻物を見比べていた。\n\n「写字生のテオドラよ。同じ本でも、写すたびに少しずつ違ってしまう。だから比べるの。」',
+        choices: [{id: 'copy', label: '何を写しているの？', reply: '詩の写本。古い写しと新しい写しで、行の数が違うの。どちらが正しいかは、ほかの写しも集めて決めるわ。', trust: 2},
+          {id: 'judge', label: '昔の審査員の話を知ってる？', reply: 'アリストファネスね。棚の本を全部覚えているような人だったと、ウィトルウィウスが書いているわ。', trust: 1},
+          {id: 'pass', label: '奥へ行かせて。', reply: '三つ答えて。比べることができる人なら、祭司さまも喜ぶわ。', trust: 1}],
+        closing: '三つ問うわ。'}
+    }, D, [13, 6]);
+
+    const E = interiorZone('mouseion_hall', 'ムーセイオン — 祭司の間', '館を統べる祭司と、最後の試問', rowsOk([
+      '################',
+      '#S.S.S.AA.S.S.S#',
+      '#..............#',
+      '#O.O.O....O.O.O#',
+      '#..............#',
+      '#..B........B..#',
+      '#..............#',
+      '#O.O.O....O.O.O#',
+      '#..............#',
+      '#S.S.S.v..S.S.S#',
+      '################']), {...style, siteRequires: 'npc_site_theodora', siteGateFrom: 'mouseion_scriptorium', exitLook: {v: 'down'}, columnH: 2.6});
+    E.hint = '館の最奥。祭司の試問に答えると、ムーセイオンの探索を完遂できます。南の階段で写字の間へ戻れます。' + SC;
+    E.exits.down = {target: 'mouseion_scriptorium', x: 14, y: 5};
+    lore(E, 'serapeum', 2, 5, 'stoneblock', 'セラペイオンの神殿', 'アンミアヌス22.16.12は、アレクサンドリアの神殿のなかでもセラペイオンが列柱の広間と彫像で際立つと述べ、続けて図書館と焼失の伝承に触れる。図書館がどこにどのように置かれたかは、史料によって語り方が異なる。', SRC.ammianus, '4世紀後半の記述');
+    lore(E, 'scope', 13, 5, 'columnbase', '見つかっていない図書館', '大図書館の建物は、まだ考古学的に確認されていない。この館の平面、書架、部屋の並びは、ストラボンの記述と他所の例から組み立てた推定である。人物と試問は創作で、問いは示した史料にもとづく。', SRC.strabo8, '推定の表現');
+    for (const [x, y] of [[2, 2], [13, 2], [2, 8], [13, 8]]) prop(E, x, y, 'lamp', '高い燭台');
+    challenger({
+      id: 'site_ariston', name: 'ムーセイオンの祭司 アリストン', role: 'ムーセイオンを統べる祭司（創作の人物）', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'IV', level: 26,
+      label: '図書館の試問', accolade: 'ムーセイオンの最奥', type: '図書館の記録', playerType: '釈義', theme: '祭司・セラペイオン・ブルケイオン',
+      intro: 'ここまで来た者に、最後の問いを三つ。答えより、根拠を聞きたい。',
+      stance: 'ムーセイオンの運営、セラペイオン、ブルケイオンの喪失を、ストラボンとアンミアヌスの記述にもとづいて論じる。',
+      evidence: 'ストラボン17.1.8は祭司の任命を、アンミアヌス22.16.12–15はセラペイオンとブルケイオンの喪失を伝える。',
+      sources: [SRC.strabo8, SRC.ammianus],
+      questions: [
+        {q: 'ストラボンによれば、ムーセイオンを統べる祭司は、いま誰が任じるか？', choices: ['学者たちの投票', 'アレクサンドリアの評議会', 'カエサル（皇帝）'], answer: 2, hint: 'かつては王が任じていました。', explanation: 'ストラボン17.1.8は、祭司はかつて王が、いまはカエサルが任じると記す。', label: 'ストラボン『地理書』17.1.8', speech: 'まず、私の役目を。', src: 0},
+        {q: 'アンミアヌスが、アレクサンドリアの神殿のなかで際立つとしたものは？', choices: ['セラペイオン', 'カエサレウム', 'ポセイドン神殿'], answer: 0, hint: '列柱の広間と彫像で飾られた神殿です。', explanation: 'アンミアヌス22.16.12は、神殿のなかでもセラペイオンが際立つと述べる。', label: 'アンミアヌス『歴史』22.16.12', speech: '次に、町のもう一つの学びの場を。', src: 1},
+        {q: 'アンミアヌスによれば、ブルケイオン地区の大部分が失われたのは、どの皇帝の時代か？', choices: ['ハドリアヌス', 'アウレリアヌス', 'コンスタンティヌス'], answer: 1, hint: 'パルミラのゼノビアと戦った皇帝です。', explanation: 'アンミアヌス22.16.15は、アウレリアヌス帝の時代、内争の末にアレクサンドリアがブルケイオン地区の大部分を失ったと記す。', label: 'アンミアヌス『歴史』22.16.15', speech: '最後に、この館の行く末を。', src: 1}],
+      scene: {opening: '列柱の奥で、白い衣の祭司が書見台から顔を上げた。\n\n「アリストンだ。この館の書物は、集めた王たちのものでも、焼いた兵士たちのものでもない。読む人のものだ。」',
+        choices: [{id: 'role', label: 'あなたは学者なの？', reply: '私は館を預かる祭司だ。皇帝に任じられ、学者たちの食卓と祀りを守る。私の名は作り話だが、この役目は記録に残っている。', trust: 2},
+          {id: 'future', label: 'この館はずっと続く？', reply: '町の争いは、いつか王宮の地区にも及ぶだろう。だから写すのだ。一つの棚が焼けても、別の町の棚に残るように。', trust: 1},
+          {id: 'mission', label: '遠くから教えを運んできた', reply: 'ならば、その言葉も写して比べられるようにしておくことだ。どんな教えも、書かれ、読まれ、問われて残る。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, E, [8, 2]);
+  }
+
+  // ------------------------------------------------------------ the Levant: Antioch, Caesarea, Aelia, Petra
+  Object.assign(SRC, {
+    khaznehArchnet: {title: 'Archnet, Khaznat al-Fir‛awn（Petra）', url: 'https://archnet.org/sites/10364'},
+    khaznehSmart: {title: 'Smarthistory, Petra: rock-cut façades', url: 'https://smarthistory.org/petra-rock-cut-facades'},
+    khaznehWiki: {title: 'Wikipedia, Al-Khazneh', url: 'https://en.wikipedia.org/wiki/Al-Khazneh'},
+    siq: {title: 'Petra Development & Tourism Region Authority, The Siq', url: 'https://pdtra.gov.jo/EN/ListDetails/Historical_Location/1234/1'},
+    strabo1621: {title: 'ストラボン『地理書』16.4.21（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/16D*.html'},
+    petraWiki: {title: 'Wikipedia, Petra（ローマ期の項）', url: 'https://en.wikipedia.org/wiki/Petra'},
+    josephusWar1: {title: 'ヨセフス『ユダヤ戦記』1.21.5–8, 11（Whiston訳）', url: 'https://penelope.uchicago.edu/josephus/war-1.html'},
+    caesareaJvl: {title: 'Jewish Virtual Library, Archaeology in Israel: Caesarea', url: 'https://jewishvirtuallibrary.org/jsource/Archaeology/Caesarea.html'},
+    caesTheatre: {title: 'theatrum.de, Caesarea Maritima, Theater', url: 'https://theatrum.de/caesarea.html'},
+    caesTheatreWHE: {title: 'World History Encyclopedia, Roman Theater, Caesarea Maritima', url: 'https://www.worldhistory.org/image/21687/roman-theater-caesarea-maritima/'},
+    hartog: {title: 'P. Hartog, “Pamphilus the Librarian and the Institutional Legacy of Origen’s Library in Caesarea”, Theological Librarianship 14.1 (2021)', url: 'https://serials.atla.com/theolib/article/view/1841/3621'},
+    eus731: {title: 'エウセビオス『教会史』7.31（BKV英訳）', url: 'https://bkv.unifr.ch/works/cpg-3495/versions/the-church-history-of-eusebius/divisions/224'},
+    eus730: {title: 'エウセビオス『教会史』7.30.18–19（BKV英訳）', url: 'https://bkv.unifr.ch/works/cpg-3495/versions/the-church-history-of-eusebius/divisions/223'},
+    eus620: {title: 'エウセビオス『教会史』6.20.1（BKV英訳）', url: 'https://bkv.unifr.ch/works/cpg-3495/versions/the-church-history-of-eusebius/divisions/165'},
+    dio6912: {title: 'カッシウス・ディオ『ローマ史』69.12（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/69*.html'},
+    aeliaGate: {title: 'Jewish Virtual Library, The Northern Gate of Aelia Capitolina', url: 'https://www.jewishvirtuallibrary.org/the-northern-gate-of-aelia-capitolina'},
+    aeliaInscr: {title: 'Center for Online Judaic Studies, Aelia Capitolina Gate, c. 135 CE', url: 'https://cojs.org/?p=4544'},
+    aeliaToI: {title: 'Times of Israel（2025年2月）, Roman gate and plaza under Damascus Gate', url: 'https://www.timesofisrael.com/biblical-themed-exhibit-inaugurated-at-roman-site-under-damascus-gate-in-jerusalem/'},
+    aeliaRaddato: {title: 'C. Raddato, Exploring Aelia Capitolina, Hadrian’s Jerusalem（Following Hadrian）', url: 'https://followinghadrian.com/2014/11/05/exploring-aelia-capitolina-hadrians-jerusalem/'},
+    skz: {title: 'Sasanika, Šāpūr I’s Inscription at Kaʿba-ye Zardošt（ŠKZ）§§4–9', url: 'https://sites.uci.edu/sasanika/sapur-is-inscription-kaba-ye-zartost-skz'},
+    shapurBrit: {title: 'Encyclopaedia Britannica, Shāpūr I', url: 'https://www.britannica.com/biography/Shapur-I'},
+    pecsAntioch: {title: 'Princeton Encyclopedia of Classical Sites, “Antioch on the Orontes”（GTP転載）', url: 'https://www.gtp.gr/LocInfo.asp?infoid=49&code=ETRMHT00HTYHTY00090&PrimeCode=ETRMHT00HTYHTY00090&Level=10&PrimeLevel=10&IncludeWide=1&LocId=62976'}
+  });
+  const LEVANT_SCOPE = 'レヴァントの都市は副探索地域です。地図は街区・道・遺構の相対関係を縮約した探索図で、3世紀中葉の市街平面の復元ではありません。アッダーがこれらの都市を訪れたことを示す史料はなく、旅程は創作です。';
+  function levantCity(id, site, rows, theme, profile) {
+    const z = makeRegionZone(id, site.name, site.sub, rows, theme);
+    const ref = site.ref;
+    registerExplorationSite({id, name: site.name, ancientName: site.ancientName, region: site.region, lat: site.lat, lng: site.lng, mapLabel: site.mapLabel || site.name,
+      mapDx: site.mapDx, mapDy: site.mapDy, mapNote: site.mapNote, historyDesc: site.historyDesc,
+      title: ref.title, url: ref.url, note: site.note, sourceTitle: ref.title, sourceUrl: ref.url, sources: [{title: ref.title, url: ref.url, note: site.note}]}, z, profile);
+    Object.assign(z, {battleBg: 'orient', badgeType: 'レヴァントの副探索', archaeologyCaption: '副探索 · 街区と遺構の相対関係を縮約した模式図', hint: site.hint});
+    report.zones.push(id);
+    return z;
+  }
+  const rec = (z, key, x, y, title, desc, source, period, model = 'archive') => { regionRecord(z, z.id + '_' + key, x, y, title, desc, source, period, model); report.records.push(z.id + '_' + key); return z.id + '_' + key; };
+  const person = (z, key, name, sprite, at, opening, choices) => { const p = regionPerson(z, 'npc_' + z.id + '_' + key, name, sprite, at, opening, choices); report.people.push(p.id); return p; };
+
+  function buildLevant() {
+    const ANT_DATE = 'シャープール1世によるアンティオキアの占領は253年とも256年ともされ、研究者のあいだで定まっていない。';
+    // ---------------- Antioch on the Orontes
+    const ant = levantCity('levant_antioch', {name: 'アンティオキア', sub: 'オロンテス川と列柱大通りの都', ancientName: 'Antiocheia hē epi Daphnē / Antioch on the Orontes', region: 'シリア・オロンテス川流域', lat: 36.2, lng: 36.16, mapDx: -14, mapDy: -12,
+      mapNote: '副探索地域。シリア州の州都。3世紀の街区は大部分が地下に埋もれ、画面は縮約した探索図です。',
+      historyDesc: 'セレウコス朝が築いたシリア州の州都。2世紀以降、幅27 m余りの列柱大通りが町を南北に貫いた。250年代にはシャープール1世の軍に占領され、捕虜がペルシアへ移された。' + LEVANT_SCOPE,
+      ref: SRC.pecsAntioch, note: '列柱大通りの幅と構成。', hint: '列柱大通りの記録からその区画へ歩けます。南の出口はシリアの隊商街道へ。' + LEVANT_SCOPE}, rowsOk([
+      '~~~RRRRRRRRRRRRR', '~~~U...:...##RRR', '~~~U##.:.G.##RRR', '~~~U##.:.G....RR', '~~~U...:...##.RR', '~~~:::::::::..RR',
+      '~~~U##.:...##.RR', '~~~U##.:.GG...RR', '~~~U...:.GG.##RR', '~~~U...:....##RR', '~~~RRRRvRRRRRRRR']), 'levant',
+      {mode: 'town', wall: '#cbbd9f', roof: '#c9b08a', earth: '#a89a78', stone: '#d3c6aa', accent: '#7f9a7a', material: 4, terrain: 'alluvium'});
+    ant.detailProps = [{kind: 'amphora', x: 4.3, y: 4.2, scale: .6}, {kind: 'crate', x: 10.6, y: 9.2, scale: .6}, {kind: 'boat', x: 1.6, y: 6, scale: .8}];
+    const antStreet = rec(ant, 'street', 8, 2, '列柱大通りへ', 'ヨセフス『ユダヤ戦記』1.21.11によれば、ヘロデはアンティオキアの約20スタディオンの大通りを磨いた大理石で舗装し、同じ長さの柱廊を造った。2世紀以降の大通りは幅27 m余り、車道と両側の柱廊がそれぞれ約9 mだった（『プリンストン古典遺跡百科』）。', SRC.josephusWar1, '前1世紀の記述と2世紀以降の遺構', 'temple');
+    rec(ant, 'shapur', 10, 4, 'シャープールの碑文が挙げる町', 'シャープール1世の碑文（ŠKZ）は、バルバリッソスで6万のローマ軍を滅ぼし、シリアとその周辺を焼き、荒らし、奪ったと記し、陥れた町の中にアンティオキアを挙げる。勝者の側からの記録である。' + ANT_DATE, SRC.skz, '3世紀中葉（碑文は262年ごろ）');
+    rec(ant, 'deport', 5, 8, 'ペルシアへ移された人々', 'ブリタニカによれば、アンティオキアの捕虜はグンデーシャープール（ウェー・アンディオーグ・シャーブフル）の町を築かされ、この町はのちに学問の中心として知られた。アッダーの故郷の国に、この町から連れて行かれた人々が暮らしていた。', SRC.shapurBrit, '3世紀中葉');
+    rec(ant, 'paul', 10, 9, '司教パウロスと教会の建物', 'エウセビオス『教会史』7.30.18–19によれば、アンティオキアの司教パウロス（サモサタの）は罷免されたのちも教会の建物を明け渡さず、訴えを受けたアウレリアヌス帝は、イタリアとローマの司教たちが認める者に建物を渡すよう裁定した（272年ごろ）。アッダーの時代のすぐ後の出来事である。', SRC.eus730, '260年代〜272年ごろ');
+    person(ant, 'potter', '陶工の娘 マルタ', 'oasis_healer', [6, 4], '東から来たの？　この町では、東から来た人の話を聞くと、まだ黙りこむ人がいるわ。', [
+      ['なぜ黙りこむの？', '何年か前、ペルシアの軍が町に入ったの。連れて行かれた人もいる。あなたのせいではないけれど、覚えている人は多いわ。'],
+      ['大通りについて聞く', '北から南までずっと柱廊が続いているの。雨の日も、屋根の下を歩いて市場へ行けるのよ。'],
+      ['川について聞く', 'オロンテス川よ。船で海の港まで荷を運ぶの。西の岸には島もあるわ。']]);
+    person(ant, 'scribe', '公証人の見習い ヨハネス', 'greek_philosopher', [11, 7], '契約書の写しを三通。名前の綴りを間違えると、裁判になってしまうんだ。', [
+      ['どの言葉で書くの？', '役所はギリシア語、軍の書類はラテン語。家ではシリア語を話す人も多い。だから綴りに気をつけるのさ。'],
+      ['教会について聞く', '司教さまをめぐって、町の教会は揉めている。わたしには難しいことはわからないけれど、皆が建物の行方を気にしているよ。'],
+      ['別れを告げる', '良い旅を。南の街道に出たら、隊商の後ろについていくといい。']]);
+
+    const col = districtZone('antioch_colonnade', 'levant_antioch', 'アンティオキア — 列柱大通り', '車道と両側の柱廊、背後にシルピオス山', rowsOk([
+      '#....R.^^.R....#', '#..............#', '#....R....R....#', '#..............#', '#....R....R....#', '#..............#',
+      '#....R....R....#', '#..............#', '#....R....R....#', '#..............#', '#....R.vv.R....#']), {camYaw: 0, camPitch: .36, badgeType: '列柱大通り', siteArtwork: null,
+      archaeologyCaption: '幅は調査記録に基づく · 柱の高さと間隔は推定', siteEvidence: '記録の内容は示した史料の要約です。通りの幅（車道約9 m・柱廊各約9 m）は記録に基づき、柱の高さ・間隔・屋根の形・店の並びは推定です。'});
+    col.localMap.limit = '通りの幅は調査記録に基づく値です。柱の高さと間隔、屋根、店の並びは推定で、3世紀の特定の区間の復元ではありません。人物・会話・試問は学習用の再構成です。';
+    col.hint = '車道（中央）と両側の柱廊を歩けます。南北の端から街へ戻れます。幅は実寸、柱の高さと間隔は推定です。';
+    enterFrom('levant_antioch', antStreet, col, 'アンティオキアの列柱大通り', '大通りの区画へ歩く');
+    col.exits.up = {...col.exits.down};
+    record(col, 'herod', 2, 3, '約20スタディオンの大理石の道', 'ヨセフス『ユダヤ戦記』1.21.11は、ヘロデがアンティオキアの大通りを約20スタディオンにわたり磨いた大理石で舗装し、同じ長さの柱廊を加えたと書く。その後も皇帝や寄進者が改修を重ねた。', SRC.josephusWar1, '前1世紀の記述', 'columnbase');
+    record(col, 'width', 13, 3, '幅27 m余りの通り', '『プリンストン古典遺跡百科』によれば、2世紀以降の列柱大通りは幅27 m余りで、車道と両側の柱廊がそれぞれ約9 mあった。4世紀のリバニオスは、柱廊の広さと美しさ、便利さを特に称えている。ゲームの通りはこの幅で置いている。', SRC.pecsAntioch, '2世紀以降の遺構', 'stoneblock');
+    talker(col, 'vendor', '柱廊の果物売り ソシパトラ', 'oasis_healer', [3, 6], '柱のあいだに台を出すと、役人に叱られるのよ。でも日陰はここしかないもの。', [
+      ['何を売っているの？', 'ダフネの方の畑でとれた無花果と、川向こうのオリーブ。昼までに売り切るの。'],
+      ['夜も人がいる？', '柱廊には灯りがともるから、夜遅くまで人が歩いているわ。'],
+      ['山の上に何がある？', 'シルピオス山よ。城壁が山の上まで続いているの。']]);
+    challenger({
+      id: 'site_eutychios', name: '柱廊の公証人 エウテュキオス', role: 'アンティオキアの公証人（創作の人物）', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'I', level: 19,
+      label: '都市の試問', accolade: 'アンティオキアの大通り', type: '都市の記録', playerType: '伝承', theme: '大通り・幅・碑文',
+      intro: 'ペルシアから来たのなら、この町に何があったかも知っておくべきだ。',
+      stance: 'ヨセフスの記述、発掘による通りの幅、シャープール1世の碑文を区別して扱う。',
+      evidence: 'ヨセフス『ユダヤ戦記』1.21.11、『プリンストン古典遺跡百科』、シャープール1世の碑文（ŠKZ）。',
+      sources: [SRC.josephusWar1, SRC.pecsAntioch, SRC.skz],
+      questions: [
+        {q: 'ヨセフスによれば、ヘロデはアンティオキアの大通りをどのくらいの長さにわたって舗装したか？', choices: ['約20スタディオン', '約2スタディオン', '約200スタディオン'], answer: 0, hint: '町を貫く長い通りです。', explanation: 'ヨセフス『ユダヤ戦記』1.21.11は、約20スタディオンを磨いた大理石で舗装し、同じ長さの柱廊を造ったと書く。', label: 'ヨセフス『ユダヤ戦記』1.21.11', speech: 'まず、この道を舗装した王の話を。', src: 0},
+        {q: '2世紀以降の列柱大通りの幅は？', choices: ['27 m余り（車道と両側の柱廊がそれぞれ約9 m）', '約5 m', '約100 m'], answer: 0, hint: 'いま歩いている幅です。', explanation: '『プリンストン古典遺跡百科』によれば、幅27 m余りで、車道と柱廊がそれぞれ約9 mだった。', label: 'Princeton Encyclopedia of Classical Sites', speech: '次に、この通りの幅を。', src: 1},
+        {q: 'シャープール1世の碑文は、バルバリッソスで滅ぼしたローマ軍の数をいくつとするか？', choices: ['6万', '6千', '60万'], answer: 0, hint: '碑文が誇る大きな数です。', explanation: 'ŠKZは6万のローマ軍を滅ぼしたと記し、続いてシリアの町々を挙げる。勝者が刻んだ数字であることに注意したい。', label: 'ŠKZ §§4–6', speech: '最後に、この町を襲った軍の記録を。', src: 2}],
+      scene: {opening: '柱廊の陰で、書板を抱えた男が顔を上げた。\n\n「エウテュキオスだ。東の言葉の訛りがあるな。この通りで何があったか、聞いておくといい。」',
+        choices: [{id: 'sorry', label: 'この町に起きたことを聞きたい', reply: '軍が入り、火が出て、人が連れて行かれた。君を責めるつもりはない。ただ、碑文に刻まれた数の向こうに人がいたことは覚えていてくれ。', trust: 2},
+          {id: 'street', label: 'この通りはいつから？', reply: 'ユダヤの王ヘロデが舗装したと書く歴史家がいる。その後も皇帝たちが手を入れ、今の幅になった。', trust: 1},
+          {id: 'teach', label: '遠くから教えを運んでいる', reply: 'この町には、教えを運んでくる者が絶えない。聞いてくれる人を見つけたいなら、まず人の話を聞くことだ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, col, [7, 5]);
+
+    // ---------------- Caesarea Maritima
+    const cae = levantCity('levant_caesarea', {name: 'カエサレア・マリティマ', mapLabel: 'カエサレア', sub: 'ヘロデの港と、オリゲネスの書物', ancientName: 'Kaisareia / Caesarea Maritima', region: 'パレスティナ州・地中海沿岸', lat: 32.5, lng: 34.89, mapDx: -16, mapDy: -6,
+      mapNote: '副探索地域。属州の都。港・神殿の基壇・劇場の位置関係を縮約した探索図です。',
+      historyDesc: 'ヘロデがストラトンの塔の跡に築いた港町で、ローマ時代には属州の都だった。3世紀にはオリゲネスが移り住み、その書物はのちにパンフィロスの図書館の核となった。' + LEVANT_SCOPE,
+      ref: SRC.josephusWar1, note: 'ヨセフスによる港・神殿・劇場の記述。', hint: '南の劇場の記録から劇場へ歩けます。南の出口は海沿いの道（ガザ方面）へ、東の出口はユダヤの山地へ上る道（アエリア方面）へ。' + LEVANT_SCOPE}, rowsOk([
+      '~~~RRRRRRRRRRRRR', '~~~U..##.:..##.R', '~====.##.:..##.R', '~~~U.....:.....R', '~~~U.FFF.:..GG.R', '~~~::::::::::::>',
+      '~~~U..##.:..##.R', '~~~U..##.:.....R', '~~~U.....:..##.R', '~~~U.....:.....R', '~~~RRRRRRvRRRRRR']), 'levant',
+      {...CITY_VISUAL_PROFILES.alexandria, mode: 'harbor', earth: '#b9ad8e', wall: '#c9bea6', terrain: 'limestone'});
+    cae.detailProps = [{kind: 'rope', x: 4.2, y: 3.2, scale: .7}, {kind: 'amphora', x: 4.4, y: 6.8, scale: .6}, {kind: 'crate', x: 11.6, y: 3.2, scale: .6}];
+    rec(cae, 'harbour', 5, 3, 'ペイライエウスより大きな港', 'ヨセフス『ユダヤ戦記』1.21.5–7によれば、ヘロデは良港のない海岸に、アテナイのペイライエウスより大きな港を造った。約20尋の海に巨石を沈め、入口は穏やかな風を受ける北に向けられた。', SRC.josephusWar1, '前1世紀末の建設（1世紀末の記述）', 'temple');
+    rec(cae, 'temple', 8, 4, 'カエサルとローマの像', '同じくヨセフスによれば、港の入口に向かう高台にカエサルの神殿が立ち、カエサルの巨像とローマの像が置かれていた。ヘロデはこの町をカエサレアと名づけた。', SRC.josephusWar1, '前1世紀末');
+    const caeTheatre = rec(cae, 'theatre', 7, 9, '海に向かう劇場へ', 'ヘロデは円形闘技場・劇場・市場も造り、5年ごとの競技会を開いた（ヨセフス『ユダヤ戦記』1.21.8）。劇場は港の南にあり、海を背景にしている。', SRC.josephusWar1, '前1世紀末の建設', 'temple');
+    rec(cae, 'library', 12, 7, 'オリゲネスの書物と図書館', 'オリゲネス（185/186–254年）は後半生をカエサレアで過ごした。その蔵書はのちに司祭パンフィロス（310年ごろ没）が管理する図書館の核となり、彼はオリゲネスの著作の大部分を自ら写したという。アッダーの時代、オリゲネスの書物はこの町にあった。', SRC.hartog, '3世紀中葉〜4世紀初め');
+    rec(cae, 'eusebius', 11, 9, 'のちの時代のマニ教への非難', 'この町の司教となるエウセビオス（260–265年ごろ生まれ）は、『教会史』7.31でマニを狂人と呼び、その教えがペルシアからローマ世界に広がった毒だと非難した。4世紀初めの見方で、アッダーの時代の出来事の記録ではない。', SRC.eus731, '4世紀初めの著作');
+    person(cae, 'sailor', '港の水先案内 アンドロニコス', 'oasis_healer', [9, 3], '船は北から入るんだ。南の風が強い日は、港の外で待つしかない。', [
+      ['港について聞く', '昔の王が石を沈めて造った港さ。だが砂がたまるし、防波堤の端は沈みかけている。毎年、直しているよ。'],
+      ['どこへ船が出る？', 'アレクサンドリア、ティルス、それにずっと西のローマへも。荷と一緒に手紙も運ぶんだ。'],
+      ['別れを告げる', '良い航海を。陸を行くなら、南のガザまでは海沿いの道だ。']]);
+    person(cae, 'copyist', '写字生 マカリア', 'oasis_healer', [11, 5], 'この行、先生の写本と一文字違うの。どちらが正しいか、明日もう一度比べるわ。', [
+      ['何を写しているの？', '聖書の写本よ。いくつもの訳を並べて比べた大きな本があって、そこから写しているの。'],
+      ['オリゲネス先生について聞く', '何年か前に亡くなったわ。でも書物はここに残っているの。読む人がいる限り、先生の仕事は続くのよ。'],
+      ['東の教えについて話す', '遠くの教えね。わたしには賛成も反対もまだできない。まず、あなたの言葉を正確に写させて。']]);
+
+    const thR = []; for (let y = 0; y < GRID_H; y++) { let r = ''; for (let x = 0; x < GRID_W; x++) { const d = Math.hypot(x - .5, y - 5); r += x >= 1 && d < 7.7 ? '.' : 'R'; } thR.push(r); }
+    thR[0] = thR[0].slice(0, 2) + '^' + thR[0].slice(3); thR[10] = thR[10].slice(0, 2) + 'v' + thR[10].slice(3);
+    const th = districtZone('caesarea_theatre', 'levant_caesarea', 'カエサレア — 海に向かう劇場', '直径約100 mの観客席と、海を背にした舞台', rowsOk(thR), {camYaw: -1.15, camPitch: .5, badgeType: '劇場', siteArtwork: null,
+      archaeologyCaption: '観客席の直径は資料の値 · 段数と舞台の高さは推定', siteEvidence: '記録の内容は示した史料の要約です。観客席と平土間の直径は資料の値で、段の数・舞台の高さと奥行・柱の数は推定です。資料によって数値が異なります。'});
+    th.localMap.limit = '観客席の直径（約100 m）と平土間の直径は theatrum.de の値です。段数・舞台建築・柱の数は推定で、資料によって数値は異なります。人物・会話・試問は学習用の再構成です。';
+    th.hint = '平土間（オルケストラ）に立ち、まわりの観客席と西の舞台を見渡せます。北と南の通路から街へ戻れます。';
+    enterFrom('levant_caesarea', caeTheatre, th, 'カエサレアの劇場', '劇場へ歩く');
+    th.exits.up = {...th.exits.down};
+    record(th, 'size', 5, 3, '海に向かう観客席', '劇場は海に面し、観客席は直径約100 m、平土間は直径約30 mとされる（theatrum.de）。収容人数は3,500〜4,000人ほどとする資料もあり、数値は資料によって異なる。観客席は上下に分かれ、半円の壁と通路の上に支えられていた。', SRC.caesTheatre, '前1世紀末の建設、のちに改修', 'stoneblock');
+    record(th, 'pilate', 5, 7, 'ピラトゥスの名を刻む石', '1961年、この劇場の発掘で、ユダヤ総督ポンティウス・ピラトゥスと、皇帝ティベリウスをたたえる建物「ティベリエウム」の名を刻む石が見つかった。のちの時代に階段の補修に再利用されていた。', SRC.caesareaJvl, '1世紀前半の碑文', 'stoneblock');
+    talker(th, 'mime', '旅芸人の娘 カリロエ', 'oasis_healer', [3, 4], 'ここで声を出すと、いちばん上の席まで届くの。試してみる？', [
+      ['どんな出し物を？', '歌と踊りと、身ぶりだけの劇。言葉が違う人にも伝わるのがいいところよ。'],
+      ['舞台の後ろは？', '海よ。夕方には、舞台の柱のあいだに日が沈むの。'],
+      ['別れを告げる', 'また見に来て。今度は前の方の席を取っておくわ。']]);
+    challenger({
+      id: 'site_zenon', name: '劇場の書記 ゼノン', role: '劇場の催しを記録する書記（創作の人物）', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'I', level: 19,
+      label: '都市の試問', accolade: 'カエサレアの劇場', type: '都市の記録', playerType: '伝承', theme: '港・神殿・碑文',
+      intro: 'この町を語るなら、まず王の港と神殿のことを知っておかねば。',
+      stance: 'ヨセフスの記述と、劇場で見つかった碑文を区別して扱う。',
+      evidence: 'ヨセフス『ユダヤ戦記』1.21.5–8 は港と神殿と劇場を、Jewish Virtual Library はピラトゥスの碑文の発見を伝える。',
+      sources: [SRC.josephusWar1, SRC.caesareaJvl],
+      questions: [
+        {q: 'ヨセフスによれば、ヘロデがカエサレアに造った港は、どの港よりも大きかったか？', choices: ['アテナイのペイライエウス', 'アレクサンドリアの大港', 'オスティア'], answer: 0, hint: 'ギリシアの名高い港です。', explanation: 'ヨセフス『ユダヤ戦記』1.21.5は、ペイライエウスより大きな港を造ったと書く。', label: 'ヨセフス『ユダヤ戦記』1.21.5', speech: 'まず、港の大きさを。', src: 0},
+        {q: '港の入口に向かう高台の神殿には、どんな像があったか？', choices: ['カエサルの巨像とローマの像', 'ゼウスとヘラの像', 'ヘロデの騎馬像'], answer: 0, hint: '町の名の由来になった人物です。', explanation: 'ヨセフス『ユダヤ戦記』1.21.7によれば、カエサルの巨像とローマの像が置かれていた。', label: 'ヨセフス『ユダヤ戦記』1.21.7', speech: '次に、港を見下ろす神殿を。', src: 0},
+        {q: '1961年、この劇場の発掘で見つかった碑文に名がある人物は？', choices: ['ポンティウス・ピラトゥス', 'ヘロデ・アグリッパ', 'ウェスパシアヌス'], answer: 0, hint: 'ティベリウス帝の時代のユダヤ総督です。', explanation: 'ピラトゥスと「ティベリエウム」の名を刻む石が劇場から見つかった。', label: 'Jewish Virtual Library, Caesarea', speech: '最後に、この劇場から出た石のことを。', src: 1}],
+      scene: {opening: '平土間の端で、男が出し物の順番を書板に書きつけていた。\n\n「ゼノンだ。旅の人か。この町の古いことを聞きたいなら、三つ答えてもらおう。」',
+        choices: [{id: 'origen', label: 'オリゲネスの書物はどこに？', reply: '教会の人たちが守っている。私は劇場の書記だが、あの書物を写しに遠くから来る者がいることは知っている。', trust: 2},
+          {id: 'sea', label: 'なぜ海を向いているの？', reply: '舞台の後ろに海があると、どんな背景を描くより美しい。王もそう考えたのだろう。', trust: 1},
+          {id: 'pass', label: '試問を受けたい', reply: '港と、神殿と、石のことだ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, th, [4, 5]);
+
+    // ---------------- Aelia Capitolina
+    const ael = levantCity('levant_aelia', {name: 'アエリア・カピトリーナ', mapLabel: 'アエリア', sub: 'ハドリアヌスが建て直したエルサレム', ancientName: 'Colonia Aelia Capitolina（エルサレム）', region: 'パレスティナ州・ユダヤ山地', lat: 31.778, lng: 35.229, mapDx: 14, mapDy: 6,
+      mapNote: '副探索地域。130年ごろにハドリアヌスがエルサレムの跡に建てた植民市。神殿の丘と北門の位置関係を縮約した探索図です。',
+      historyDesc: 'ハドリアヌスが破壊されたエルサレムの跡に建てた植民市で、3世紀にはこの名で呼ばれていた。北の門は三つの通路と二つの塔をもち、司教アレクサンドロスが整えた図書館もあった。' + LEVANT_SCOPE,
+      ref: SRC.dio6912, note: 'カッシウス・ディオによる建設の記述。', hint: '北の門の記録から北門へ歩けます。北の出口はシリアの隊商街道へ、カエサレアへの道もあります。' + LEVANT_SCOPE}, rowsOk([
+      'RRRRRR^RRRRRRRRR', 'R.....:...##RRRR', 'R.##..:...##FFFF', 'R.##..:.....FFFF', 'R.....:..G..FFFF', 'R:::::::::::FFFF',
+      'R.##..:..##.FFFF', 'R.##..:..##.FFFF', 'R.....:.....FFFF', 'R..GG.:.....RRRR', 'RRRRRRRRRRRRRRRR']), 'levant',
+      {mode: 'town', wall: '#d6c8a8', roof: '#d1c19f', earth: '#b9a888', stone: '#dacdb0', accent: '#8a8f74', material: 4, terrain: 'cliff'});
+    ael.detailProps = [{kind: 'stoneblock', x: 10.6, y: 3.2, scale: .7}, {kind: 'amphora', x: 4.4, y: 8.2, scale: .6}];
+    rec(ael, 'founding', 4, 4, 'エルサレムの跡の新しい町', 'カッシウス・ディオ『ローマ史』69.12によれば、ハドリアヌスは破壊されたエルサレムの跡に町を建ててアエリア・カピトリーナと名づけ、神の神殿の跡にユピテルの新しい神殿を建てた。これが長く続く大きな戦争の原因になったという。', SRC.dio6912, '130年ごろ（3世紀初めの記述）', 'temple');
+    const aelGate = rec(ael, 'gate', 5, 1, '北の門へ', 'ハドリアヌスの時代の北門の遺構は、今日のダマスカス門の下に残る。三つの通路を二つの塔が守る門で、東の通路は今もそのまま通り抜けられる。', SRC.aeliaGate, '2世紀前半', 'temple');
+    rec(ael, 'library', 8, 3, 'アエリアの図書館', 'エウセビオス『教会史』6.20.1によれば、当時の学識ある教会人たちが交わした手紙が、司教アレクサンドロスの整えたアエリアの図書館に保存されており、エウセビオス自身もそこから材料を集めた。', SRC.eus620, '3世紀前半の設立（4世紀初めの記述）');
+    rec(ael, 'buildings', 8, 8, '後代の年代記が挙げる建物', '7世紀の『復活祭年代記』は、アエリアの建物として二つの公衆浴場、劇場、四つの柱廊をもつニュンファエウム、三室の建物（カピトリウムか）、記念門などを挙げる。後の時代の伝える一覧で、すべての位置が確かめられているわけではない。', SRC.aeliaRaddato, '7世紀の年代記（2世紀の建設）');
+    rec(ael, 'platform', 11, 4, '神殿の丘', '東には、かつての神殿を支えた大きな基壇が残る。ハドリアヌスのユピテル神殿がどこに建てられたのかについては、基壇の上とする説と町の別の場所とする説があり、決まっていない。', SRC.dio6912, '2世紀の建設をめぐる議論');
+    person(ael, 'pilgrim', '巡礼の老人 アンティパトロス', 'oasis_healer', [3, 6], 'カッパドキアから歩いてきた。昔の司教さまも、こうして巡礼に来て、この町にとどまったそうだ。', [
+      ['なぜ巡礼を？', '書物に書かれた場所を、この足で歩いてみたかった。町の名は変わっても、丘と谷は変わらないからね。'],
+      ['図書館について聞く', '教会の人に頼めば、古い手紙を見せてもらえるかもしれない。わしは目が悪くて、もう読めんがね。'],
+      ['別れを告げる', '気をつけて。北の門を出ると、しばらく丘の道が続くよ。']]);
+    person(ael, 'mason', '石工 ルフス', 'pattig', [9, 7], 'この石は古い。角に縁取りの彫りがあるだろう。昔の大きな建物から運んできたものさ。', [
+      ['古い石をどうするの？', '割れていなければ、もう一度積む。新しく切り出すより、ずっと早いからな。'],
+      ['門について聞く', '北の門は通路が三つある。真ん中は荷車用、両脇は歩く人用だ。上の方には町の名が刻んである。'],
+      ['別れを告げる', 'ああ、達者でな。']]);
+
+    const gR = ['RRRR.R.^^.R.RRRR', 'RRRR.R....R.RRRR'];
+    for (let y = 2; y < 10; y++) gR.push('................');
+    gR.push('RRRRRR.vv.RRRRRR');
+    const gate = districtZone('aelia_north_gate', 'levant_aelia', 'アエリア・カピトリーナ — 北の門', '三つの通路と二つの塔、門の内側の広場', rowsOk(gR), {camYaw: 0, badgeType: '北の門', siteArtwork: null,
+      archaeologyCaption: '塔の高さと東の通路は遺構の値 · 中央の通路と上部は推定', siteEvidence: '記録の内容は示した史料の要約です。三つの通路と二つの塔の構成、塔の高さ（約12 m）、東の通路の高さ（約4.85 m）は記録に基づき、中央の通路の大きさと門の上部は推定です。'});
+    gate.localMap.limit = '門の構成と塔の高さは記録に基づきます。中央の通路の幅と高さ、上部の形、広場の広さは推定です。人物・会話・試問は学習用の再構成です。';
+    gate.hint = '門の内側の広場に立っています。門をくぐって北へ出るとシリアの隊商街道、南へ戻ると町の中です。';
+    enterFrom('levant_aelia', aelGate, gate, 'アエリアの北門', '北の門へ歩く');
+    regionExit('aelia_north_gate', 'up', 'v15_syrian_crossroads');
+    record(gate, 'towers', 3, 3, '三つの通路と二つの塔', '北門は三つの通路をもち、両側を大きな塔が守っていた。東の塔は高さ約12 mまで残り、ほぼ元の高さに近い。西の塔は約11 mまで残る。', SRC.aeliaGate, '2世紀前半', 'stoneblock');
+    record(gate, 'inscription', 12, 3, '「市参事会の決議により」', '東の通路の上には、断片的なラテン語碑文があり、「アエリア・カピトリーナの市参事会の決議により」で終わる。別の場所から転用された石の可能性がある。', SRC.aeliaInscr, '2世紀', 'stoneblock');
+    record(gate, 'freestanding', 2, 8, '独立して立つ門', 'アエリア・カピトリーナには独立して立つ四つの門があったとされ、北門には三つのアーチ形の通路があった。東の通路の高さは約4.85 m。門の前の広場には、のちの時代に円柱が立てられた（6世紀のマダバ地図に描かれる）。', SRC.aeliaToI, '2世紀の門と後代の変化', 'stoneblock');
+    challenger({
+      id: 'site_gaius_aelia', name: '門の会計係 ガイウス', role: 'アエリアの門で通行税を記録する係（創作の人物）', sprite: 'pattig', portrait: 'philosopher', rank: 'I', level: 19,
+      label: '都市の試問', accolade: 'アエリアの北門', type: '都市の記録', playerType: '伝承', theme: '町の名・門・図書館',
+      intro: '門をくぐる者には、名と行き先を聞く。君には、この町のことも聞こう。',
+      stance: 'ディオの記述、門の遺構、エウセビオスの記述を区別して扱う。',
+      evidence: 'カッシウス・ディオ『ローマ史』69.12、北門の遺構の記録、エウセビオス『教会史』6.20.1。',
+      sources: [SRC.dio6912, SRC.aeliaGate, SRC.eus620],
+      questions: [
+        {q: 'ディオによれば、ハドリアヌスはエルサレムの跡に建てた町を何と名づけたか？', choices: ['アエリア・カピトリーナ', 'カエサレア', 'ネアポリス'], answer: 0, hint: '皇帝の氏族名とユピテルにちなむ名です。', explanation: 'ディオ『ローマ史』69.12.1は、アエリア・カピトリーナと名づけ、神の神殿の跡にユピテルの神殿を建てたと書く。', label: 'カッシウス・ディオ 69.12.1', speech: 'まず、この町の名を。', src: 0},
+        {q: '北門はどんな造りだったか？', choices: ['三つの通路と、両側の二つの塔', '一つの通路と一つの塔', '五つの通路と四つの塔'], answer: 0, hint: '振り返って数えてみましょう。', explanation: '北門は三つの通路をもち、両側を大きな塔が守っていた。', label: 'Jewish Virtual Library, The Northern Gate', speech: '次に、いまくぐってきた門を。', src: 1},
+        {q: 'エウセビオスが材料を集めたというアエリアの図書館を整えたのは誰か？', choices: ['司教アレクサンドロス', 'オリゲネス', 'ハドリアヌス帝'], answer: 0, hint: 'この町の教会を率いた人です。', explanation: 'エウセビオス『教会史』6.20.1によれば、当時この町の教会を率いていたアレクサンドロスが整えた図書館に、手紙が保存されていた。', label: 'エウセビオス『教会史』6.20.1', speech: '最後に、この町の書物を。', src: 2}],
+      scene: {opening: '門の内側の日陰で、男が通行の記録をつけていた。\n\n「ガイウスだ。荷は何だ？　……書物と手紙か。なら、この町の古い名のことは知っているかな。」',
+        choices: [{id: 'name', label: 'この町はエルサレムでは？', reply: '古い人はそう呼ぶ。だが役所の書類ではアエリアだ。名前が変わっても、住む人の記憶まで変えられるわけではないがね。', trust: 2},
+          {id: 'tax', label: '通行税はいくら？', reply: '荷の量しだいだ。書物なら軽い。だが中身を読ませろとは言わないから安心してくれ。', trust: 1},
+          {id: 'pass', label: '試問を受けたい', reply: '名と、門と、図書館のことだ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, gate, [7, 5]);
+
+    // ---------------- Petra
+    const pet = levantCity('levant_petra', {name: 'ペトラ', sub: 'ナバテアの岩の都', ancientName: 'Petra / Raqmu', region: 'アラビア州・ナバテアの旧都', lat: 30.3285, lng: 35.4444, mapDx: 14, mapDy: 16,
+      mapNote: '副探索地域。106年にローマのアラビア州に組み込まれたナバテアの旧都。谷の街区と岩の墓の位置関係を縮約した探索図です。',
+      historyDesc: '岩に囲まれたナバテア王国の都で、106年にローマ帝国のアラビア州に組み込まれた。130年にハドリアヌスが訪れ、「ハドリアネ・ペトラ・メトロポリス」と名のった。シークの出口に岩を彫ったハズネが立つ。' + LEVANT_SCOPE,
+      ref: SRC.strabo1621, note: 'ストラボンによるペトラの記述。', hint: '東のシークの記録からハズネの前へ歩けます。北の出口はシリアの隊商街道、西の出口はガザへの香料の道です。' + LEVANT_SCOPE}, rowsOk([
+      'RRRRRRRR^RRRRRRR', 'RR..##.....##.RR', 'R...##..GG.##..R', 'R##.....GG.....R', 'R##...........RR', '<::::::::::::..R',
+      'R..##..##..##..R', 'R..##..##......R', 'R.....GG...##..R', 'RR....GG...##.RR', 'RRRRRRRRRRRRRRRR']), 'levant',
+      {mode: 'town', wall: '#c99073', roof: '#d1a183', earth: '#c19479', stone: '#d4a487', accent: '#9b6b55', material: 4, terrain: 'desert'});
+    pet.detailProps = [{kind: 'amphora', x: 9.4, y: 4.2, scale: .6}, {kind: 'crate', x: 5.6, y: 8.2, scale: .6}];
+    rec(pet, 'strabo', 6, 2, '岩に守られた都', 'ストラボン『地理書』16.4.21によれば、ペトラは岩に囲まれた平らな土地にあり、内側には生活と庭の灌漑に足りる泉があった。哲学者アテノドロスはこの町を訪れ、多くのローマ人や外国人が住むこと、住民どうしは訴えを起こさず平和を保っていることに感心したという。', SRC.strabo1621, '前1世紀末の記述', 'temple');
+    rec(pet, 'arabia', 10, 4, 'アラビア州へ', '106年、ペトラが治めていた地域はローマ帝国のアラビア州に組み込まれ、王朝は終わった。111–114年にはトラヤヌスがシリアの境から紅海までの新街道を造り、古い隊商路をたどってペトラを通した。', SRC.petraWiki, '106〜114年');
+    rec(pet, 'hadrian', 4, 8, 'ハドリアネ・ペトラ・メトロポリス', '130年にハドリアヌスがこの町を訪れ、硬貨には「ハドリアネ・ペトラ・メトロポリス」と記された。3世紀前半のセウェルス・アレクサンデルの時代にも町は栄えていたとされるが、交易の中心はしだいにパルミラなどへ移っていった。', SRC.petraWiki, '2〜3世紀');
+    const petSiq = rec(pet, 'siq', 13, 3, 'シークを抜けてハズネへ', 'シークは町へ通じる古くからの主な入口で、長さ約1,200 m、幅3〜12 m、高さは最大約80 mの岩の割れ目である。両側の岩には、町の外から水を引く水路が刻まれている。その出口にハズネが立つ。', SRC.siq, 'ナバテア時代の水路と道', 'temple');
+    person(pet, 'trader', '香料の商人 ワフバッラー', 'oasis_healer', [8, 6], '乳香の値が下がってね。海の道で運ぶ方が安いと、商人たちは言うんだ。', [
+      ['香料はどこから？', '南のアラビアから。昔はこの町の商人が、ガザの港までずっと運んだものさ。'],
+      ['町の暮らしは？', 'ローマの役人が来てからも、祭りも商いも続いている。ただ、昔ほどの隊商は来なくなった。'],
+      ['別れを告げる', '西の道を行けばガザの港だ。水は多めに持っていきなさい。']]);
+    person(pet, 'water', '水路番 ハニナ', 'pattig', [3, 4], '雨は年に何度もない。だから一滴も無駄にしないよう、水路の泥をかき出しているの。', [
+      ['水はどこから？', '町の外の泉から、岩に刻んだ水路で引いてくるの。シークの両側にもあるわ。'],
+      ['鉄砲水は？', 'こわいわ。だから入口に堰を造って、水の向きを変えているのよ。'],
+      ['別れを告げる', 'ハズネの前の広場は、昼でも涼しいわよ。']]);
+
+    const kR = ['RR..R.R::R.R..RR', 'R..............R', 'R..............R', 'R..............R', 'R..............R', '...............R',
+      '<..............R', '<..............R', '...............R', 'R..............R', 'RRRRRRRRRR.v.RRR'];
+    const kz = districtZone('petra_khazneh', 'levant_petra', 'ペトラ — ハズネの前', '岩を彫った高さ約39 mのファサード', rowsOk(kR), {camYaw: 0, camPitch: .34, landMax: 21, landFovMax: 64, badgeType: 'ナバテアの岩の墓', siteArtwork: null,
+      archaeologyCaption: 'ファサードの幅と高さは実寸 · 柱と装飾の比例は推定', siteEvidence: '記録の内容は示した史料の要約です。ファサードの幅（24.9 m）と高さ（38.77 m）は実寸で、柱の高さ・各層の比例・彫刻の形と広場の広さは推定です。'});
+    kz.localMap.limit = 'ファサードの全体の幅と高さは記録に基づく実寸です。柱の高さ、各層の比例、彫刻の形、広場と崖の位置は推定です。人物・会話・試問は学習用の再構成です。';
+    kz.hint = '北にハズネ、南東にシーク、西に町へ続く外側のシーク。中央の柱のあいだから中に入れます。ファサードの幅と高さは実寸です。';
+    enterFrom('levant_petra', petSiq, kz, 'ハズネ', 'シークを抜けてハズネへ');
+    kz.exits.left = {...kz.exits.down};
+    regionExit('petra_khazneh', 'down', 'v15_syrian_crossroads');
+    door(kz, 7, 0, 'khazneh_chamber', 'ハズネの入口', '岩の中に入る', {x: 7, y: 9});
+    door(kz, 8, 0, 'khazneh_chamber', 'ハズネの入口', '岩の中に入る', {x: 8, y: 9});
+    record(kz, 'facade', 3, 2, '幅24.9 m、高さ38.77 m', 'ハズネのファサードは幅24.9 m（両側にさらに4.70 mの切り込み）、頂の壺の上まで高さ38.77 m（Archnet）。下の層にはディオスクロイ（カストルとポルクス）、上の層には割れたペディメントと中央の円堂があり、この構成はアレクサンドリアに由来するとされる（Smarthistory）。', SRC.khaznehArchnet, '1世紀', 'stoneblock');
+    record(kz, 'patron', 12, 2, '誰の墓か', 'ハズネを年代づける碑文や土器はなく、注文主としてはナバテア王アレタス4世（前9–後40年）が最も有力とされる。王の墓とする説のほか、儀礼の場とする説もある。', SRC.khaznehSmart, '前1世紀末〜1世紀', 'stoneblock');
+    record(kz, 'siq', 12, 8, 'シークの出口', 'シークは長さ約1,200 m、幅3〜12 m、高さ最大約80 m。その出口で、ハズネのファサードが突然目の前に現れる。ゲームの崖の高さと広場の広さは推定である。', SRC.siq, 'ナバテア時代', 'stoneblock');
+    talker(kz, 'guard', '広場の見張り ザイド', 'pattig', [5, 5], 'シークから出てきた人は、みんなここで立ち止まる。君も口が開いたままだぞ。', [
+      ['この建物は何？', '昔の王さまの墓だと聞いている。中は思ったより静かで、飾りもない部屋だ。'],
+      ['誰が彫ったの？', '上から足場を組んで、岩を削り下ろしていったそうだ。両脇の穴の列が、その跡だと言う人もいる。'],
+      ['別れを告げる', '町へは西の細い谷を行け。']]);
+
+    const chamber = interiorZone('khazneh_chamber', 'ハズネ — 岩の中の部屋', '飾りのない大きな部屋と三つの小部屋', rowsOk([
+      '################', '#####......#####', '#######..#######', '###..........###', '#..#........#..#', '#..............#',
+      '#..#........#..#', '###..........###', '#######..#######', '#..............#', '#######vv#######']), {parentZone: 'petra_khazneh', parentCity: 'levant_petra', cityNodeId: 'levant_petra', theme: 'desert', interiorKind: 'tomb',
+        badgeType: 'ハズネの内部', arch3d: 'hall', archStyle: 'rock', siteEntrance: true, exitLook: {v: 'door'}, camPitch: .92, camDist: 10.5, loreKind: 'ペトラの記録', siteArtwork: null,
+        siteScope: '部屋の数は記録に基づきますが、各部屋の大きさと形は推定です。人物・会話・試問は学習用の再構成です。'});
+    chamber.hint = '奥の大きな部屋と、左右と奥の小部屋。南の出口から広場へ戻れます。';
+    lore(chamber, 'plain', 6, 4, 'stoneblock', '飾りのない部屋', 'ハズネの内部は、飾りのない主室と三つの小部屋からなり、容積は約2,000 m³とされる。外の華やかなファサードと対照的である。ゲームの部屋の大きさと形は推定。', SRC.khaznehWiki, '1世紀');
+    lore(chamber, 'below', 9, 6, 'columnbase', '足もとの墓', '2024年の発掘で、ハズネの下から12体の埋葬をもつ墓が見つかった（Smarthistory）。それ以前にも、前庭の地下から墓室が確認されている。', SRC.khaznehSmart, '発掘の成果');
+    for (const [x, y] of [[4, 3], [11, 3], [4, 7], [11, 7]]) prop(chamber, x, y, 'lamp', '灯明');
+    challenger({
+      id: 'site_wail', name: '香料の隊商長 ワーイル', role: 'ペトラの隊商を率いる長（創作の人物）', sprite: 'oasis_healer', portrait: 'palmyra', rank: 'II', level: 21,
+      label: '都市の試問', accolade: 'ハズネの奥', type: '都市の記録', playerType: '伝承', theme: 'ストラボン・ファサード・アラビア州',
+      intro: '岩の中まで来たなら、この町の昔と今を語ってもらおう。',
+      stance: 'ストラボンの記述、ハズネの計測値、ローマ併合後の出来事を区別して扱う。',
+      evidence: 'ストラボン『地理書』16.4.21、Archnet のハズネの計測値、ローマ併合後の記録。',
+      sources: [SRC.strabo1621, SRC.khaznehArchnet, SRC.petraWiki],
+      questions: [
+        {q: 'ストラボンによれば、ペトラを訪れたアテノドロスが感心したのは何か？', choices: ['住民どうしは訴えを起こさず、平和を保っていたこと', '王がいなかったこと', '外国人の滞在が禁じられていたこと'], answer: 0, hint: '外国人とは対照的な住民のふるまいです。', explanation: 'ストラボン16.4.21によれば、外国人は互いや住民を訴えることが多かったが、住民どうしは訴えず平和を保っていた。', label: 'ストラボン『地理書』16.4.21', speech: 'まず、昔の旅人が見た町を。', src: 0},
+        {q: 'ハズネのファサードの幅と高さは？', choices: ['幅約25 m・高さ約39 m', '幅約10 m・高さ約15 m', '幅約60 m・高さ約90 m'], answer: 0, hint: '外で見上げた大きさです。', explanation: 'Archnet によれば、幅24.9 m、頂の壺の上まで高さ38.77 m。', label: 'Archnet, Khaznat al-Fir‛awn', speech: '次に、この岩の大きさを。', src: 1},
+        {q: '106年、ナバテア王国の領域はどうなったか？', choices: ['ローマ帝国のアラビア州に組み込まれた', 'パルミラの支配下に入った', 'サーサーン朝に併合された'], answer: 0, hint: 'トラヤヌス帝の時代です。', explanation: '106年に領域はローマ帝国に組み込まれ、111–114年には紅海までの新街道が造られた。', label: 'Wikipedia, Petra', speech: '最後に、この町が王を失った年を。', src: 2}],
+      scene: {opening: '灯明の明かりの中で、日に焼けた男が荷札の束を数えていた。\n\n「ワーイルだ。岩の中は涼しいだろう。荷を運ぶ者は、ここで少し休んでから町へ下りる。」',
+        choices: [{id: 'king', label: 'ナバテアの王はいまもいるの？', reply: '王がいたのは、わしの祖父の祖父のころまでだ。いまはローマの総督がボストラにいる。それでも、わしらの神々と言葉はなくなっていない。', trust: 2},
+          {id: 'trade', label: '交易はどう変わった？', reply: '海の道が強くなり、北のパルミラにも客をとられた。それでも、香料を求める人はいなくならない。', trust: 1},
+          {id: 'pass', label: '試問を受けたい', reply: '旅人の見た町と、この岩の大きさと、王を失った年のことだ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, chamber, [8, 5]);
+
+    // ---------------- roads between them
+    OVERWORLD_ZONES.v15_syrian_crossroads.hint += ' 道標から、アンティオキア・アエリア・カピトリーナ・ペトラへも寄り道できます（副探索）。';
+    OVERWORLD_ZONES.v15_gaza_port.hint += ' 道標から、カエサレア・マリティマとペトラ（香料の道）へも寄り道できます（副探索）。';
+    regionConnect('v15_syrian_crossroads', 'levant_antioch', 'アンティオキア', 'down');
+    regionConnect('v15_syrian_crossroads', 'levant_aelia', 'アエリア・カピトリーナ', 'up');
+    regionConnect('v15_syrian_crossroads', 'levant_petra', 'ペトラ（王の道）', 'up');
+    regionConnect('v15_gaza_port', 'levant_caesarea', 'カエサレア・マリティマ（海沿いの道）', 'down');
+    regionConnect('v15_gaza_port', 'levant_petra', 'ペトラ（香料の道）', 'left');
+    regionConnect('levant_aelia', 'levant_caesarea', 'カエサレア・マリティマへの道', 'right');
+  }
+
+  // ------------------------------------------------------------ Origen's library, Daphne, Siwa, Scetis and the Koma road
+  Object.assign(SRC, {
+    eus616: {title: 'エウセビオス『教会史』6.16（BKV英訳）', url: 'https://bkv.unifr.ch/works/cpg-3495/versions/the-church-history-of-eusebius/divisions/161'},
+    eus626: {title: 'エウセビオス『教会史』6.26（BKV英訳）', url: 'https://bkv.unifr.ch/works/cpg-3495/versions/the-church-history-of-eusebius/divisions/171'},
+    eus636: {title: 'エウセビオス『教会史』6.36（BKV英訳）', url: 'https://bkv.unifr.ch/works/cpg-3495/versions/the-church-history-of-eusebius/divisions/181'},
+    caesLibWiki: {title: 'Wikipedia, Theological Library of Caesarea Maritima（ヒエロニュムス『著名者列伝』75の引用）', url: 'https://en.wikipedia.org/wiki/Theological_Library_of_Caesarea_Maritima'},
+    strabo1626: {title: 'ストラボン『地理書』16.2.6（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/16B*.html'},
+    ammian2212: {title: 'アンミアヌス・マルケリヌス『歴史』22.12.8, 22.13.1–3（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ammian/22*.html'},
+    hdt4181: {title: 'ヘロドトス『歴史』4.181（Godley訳, Perseids）', url: 'https://cts.perseids.org/read/greekLit/tlg0016/tlg001/perseus-eng2/4.181.1-4.181.4'},
+    strabo1743: {title: 'ストラボン『地理書』17.1.43（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A3*.html'},
+    siwaTemple: {title: 'C. H. Carter, Temple of Amun at Siwa（Digital Atlas of Egyptian Archaeology）', url: 'https://carte324.github.io/daea-fs18/sites/temple-of-amun-at-siwa/temple-of-amun-at-siwa.html'},
+    siwaUniversalis: {title: 'Encyclopædia Universalis, Oasis égyptiennes, archéologie — l’oasis de Siouah', url: 'https://www.universalis.fr/encyclopedie/oasis-egyptiennes-archeologie/6-l-oasis-de-siouah/'},
+    siwaWiki: {title: 'Wikipedia, Siwa Oasis', url: 'https://en.wikipedia.org/wiki/Siwa_Oasis'},
+    strabo1723: {title: 'ストラボン『地理書』17.1.23（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A2*.html'},
+    scetesWiki: {title: 'Wikipedia, Scetes（Wadi El Natrun）', url: 'https://en.wikipedia.org/wiki/Scetes'},
+    vitaAntonii: {title: 'アタナシオス『アントニオス伝』1–10, 68（NPNF英訳, New Advent）', url: 'https://www.newadvent.org/fathers/2811.htm'},
+    antonyWiki: {title: 'Wikipedia, Anthony the Great', url: 'https://en.wikipedia.org/wiki/Anthony_the_Great'}
+  });
+  const doorNear = (zoneId, anchorId, target, title, label, spawn) => { const z = OVERWORLD_ZONES[zoneId], e = districtFindEntrance(z, anchorId); door(z, e.x, e.y, target, title, label, spawn); return e; };
+  const ANTHONY_LOOK = {sex: 'm', skin: '#8a5a3e', hair: '#1b140e', hairStyle: 'short', beard: 'short', beardCol: '#1b140e', tunic: '#8f7f63', len: 'ankle', belt: '#3e2e20', mantle: {style: 'shawl', color: '#5f513d'}, head: 'none', props: ['staff']};
+
+  function buildOrigenLibrary() {
+    const LIB = '書庫の建物は遺構が確認されておらず、部屋の数と並び、書架と机の配置は推定です。人物・会話・試問は学習用の再構成です。';
+    const ext = {parentZone: 'levant_caesarea', parentCity: 'levant_caesarea', cityNodeId: 'levant_caesarea', theme: 'levant', interiorKind: 'library', arch3d: 'hall', archStyle: 'mouseion',
+      loreKind: 'カエサレアの書庫の記録', siteArtwork: null, badgeType: 'オリゲネスの書庫', siteScope: LIB, historyNote: LIB};
+    const A = interiorZone('caes_library_hall', 'カエサレア — オリゲネスの書庫（閲覧の間）', '残された書物を読む部屋', rowsOk([
+      '#######^^#######', '#S.S.S....S.S.S#', '#..............#', '#.TT..TT..TT...#', '#..............#', '#S............S#',
+      '#..TT..TT..TT..#', '#S............S#', '#..............#', '#..............#', '#######vv#######']), {...ext, siteEntrance: true, exitLook: {v: 'door', '^': 'up'}});
+    A.hint = '北の階段からヘクサプラの間へ。番人の試問に答えると通れます。南の扉から町へ戻れます。' + LIB;
+    A.exits.up = {target: 'caes_library_hexapla', x: 7, y: 9};
+    doorNear('levant_caesarea', 'levant_caesarea_library', 'caes_library_hall', 'オリゲネスの書庫', '書庫に入る', {x: 7, y: 9});
+    lore(A, 'moved', 2, 9, 'stoneblock', 'アレクサンドリアからカエサレアへ', 'エウセビオス『教会史』6.26によれば、オリゲネスはアレクサンデル・セウェルス帝の第10年（231年ごろ）にアレクサンドリアを離れてカエサレアに移り、教理学校をヘラクラスに託した。', SRC.eus626, '231年ごろ');
+    lore(A, 'jerome', 13, 9, 'columnbase', 'のちに図書館となる書物', 'ヒエロニュムス『著名者列伝』75によれば、パンフィロスはオリゲネスの著作の大部分を自ら写し、それらはカエサレアの図書館に保存されていた。アッダーの時代、これらの書物はまだパンフィロスの図書館になる前の姿である。', SRC.caesLibWiki, '3世紀後半〜4世紀の記述');
+    for (const [x, y] of [[1, 2], [14, 2], [1, 8], [14, 8]]) prop(A, x, y, 'lamp', '灯明');
+    challenger({
+      id: 'site_caes_keeper', name: '書庫の番人 テオドシア', role: 'オリゲネスの書物を預かる女性（創作の人物）', sprite: 'oasis_healer', portrait: 'priest', rank: 'I', level: 20,
+      label: '書庫の試問', accolade: '閲覧の間', type: '書物の記録', playerType: '釈義', theme: 'カエサレアへの移住とヘクサプラ',
+      intro: '先生の書物は、読む人を選ばない。でも、写し方を知らない人には触らせないの。',
+      stance: 'エウセビオスの記述にもとづいて、オリゲネスの移住と、聖書の訳を並べた仕事を説明する。',
+      evidence: 'エウセビオス『教会史』6.26 と 6.16。',
+      sources: [SRC.eus626, SRC.eus616],
+      questions: [
+        {q: 'エウセビオスによれば、オリゲネスがアレクサンドリアからカエサレアへ移ったのはいつごろか？', choices: ['アレクサンデル・セウェルス帝の第10年（231年ごろ）', 'デキウス帝の迫害のさなか（250年）', 'ハドリアヌス帝の時代'], answer: 0, hint: '教理学校をヘラクラスに託した年です。', explanation: '『教会史』6.26は、アレクサンデルの第10年にアレクサンドリアを離れたと記す。', label: 'エウセビオス『教会史』6.26', speech: 'まず、先生がこの町に来た年を。', src: 0},
+        {q: 'オリゲネスは、ヘブライ語本文と複数のギリシア語訳をどのように並べたか？', choices: ['並行する欄に並べた（ヘクサプラ）', '一つの訳に混ぜて書き直した', '巻物ごとに別の町へ送った'], answer: 0, hint: '隣の部屋で見られます。', explanation: '『教会史』6.16によれば、彼は訳を並行する欄に並べてヘクサプラを作り、七十人訳と三つの訳を並べた短いテトラプラも作った。', label: 'エウセビオス『教会史』6.16', speech: '次に、先生の大きな本のことを。', src: 1},
+        {q: '詩編のために加えられた訳の一つは、どこで見つかったとされるか？', choices: ['エリコの壺の中', 'アレクサンドリアの王宮', 'ローマの図書館'], answer: 0, hint: 'ヨルダン川に近い町です。', explanation: '『教会史』6.16は、詩編のヘクサプラに加えた訳の一つがエリコで壺の中から見つかったと伝える。', label: 'エウセビオス『教会史』6.16', speech: '最後に、思いがけない場所から出た写本を。', src: 1}],
+      scene: {opening: '書架のあいだで、女が巻物の傷みを確かめていた。\n\n「テオドシアよ。先生が亡くなって何年もたつけれど、書物はここで読まれ続けているの。」',
+        choices: [{id: 'teacher', label: 'オリゲネス先生のこと', reply: '会ったことはないの。わたしが知っているのは書物と、書物を読んだ人たちの話だけ。だから正確に読むことにしているの。', trust: 2},
+          {id: 'east', label: '東の教えを運んでいる', reply: 'ここには色々な人が来るわ。ユダヤの学者も、ギリシアの哲学者も。あなたも、まず読んでから話してくれるとうれしい。', trust: 1},
+          {id: 'pass', label: '奥へ行きたい', reply: '三つ答えて。年と、並べ方と、壺のことよ。', trust: 1}],
+        closing: '三つ問うわ。'}
+    }, A, [11, 2]);
+
+    const B = interiorZone('caes_library_hexapla', 'カエサレア — ヘクサプラの間', 'ヘブライ語本文と諸訳を六つの欄に並べた大きな本', rowsOk([
+      '#######^^#######', '#..............#', '#.S.S.S..S.S.S.#', '#..............#', '#.....TTTT.....#', '#.....TTTT.....#',
+      '#..............#', '#.S.S.S..S.S.S.#', '#..............#', '#..............#', '#######vv#######']), {...ext, siteRequires: 'npc_site_caes_keeper', siteGateFrom: 'caes_library_hall', exitLook: {v: 'down', '^': 'up'},
+        archExtras: [{kind: 'box', x: 7.5, y: .66, z: 4.5, w: 2.6, h: .08, d: 1.5, col: '#eadfc2'}, ...[0, 1, 2, 3, 4, 5].map(i => ({kind: 'box', x: 6.45 + i * .42, y: .745, z: 4.5, w: .3, h: .01, d: 1.2, col: i % 2 ? '#6a5a44' : '#4a3e2e'}))]});
+    B.hint = 'ヘクサプラを開いた大机。北の階段から速記者の間へ、南の階段で閲覧の間へ戻れます。' + LIB;
+    B.exits.down = {target: 'caes_library_hall', x: 7, y: 1};
+    B.exits.up = {target: 'caes_library_scribes', x: 7, y: 9};
+    lore(B, 'hexapla', 9, 6, 'stoneblock', '六つの欄', 'エウセビオス『教会史』6.16によれば、オリゲネスはヘブライ語を学んでヘブライ語の聖書を手に入れ、よく知られた訳のほかの訳も探し出し、それらをヘブライ語本文と並べて欄に分けて書いた（ヘクサプラ）。七十人訳と三つの訳を並べたテトラプラも作った。机の上の本の形は推定。', SRC.eus616, '3世紀前半');
+    lore(B, 'jericho', 6, 6, 'columnbase', '壺の中の写本', '同じ箇所によれば、詩編のヘクサプラには第五・第六・第七の訳が加えられ、その一つはエリコで壺の中から見つかったという。オリゲネスは訳者のわからない訳については、どこで手に入れたかを書き添えた。', SRC.eus616, '3世紀前半');
+    for (const [x, y] of [[5, 4], [10, 5], [1, 1], [14, 1]]) prop(B, x, y, 'lamp', '灯明');
+
+    const C = interiorZone('caes_library_scribes', 'カエサレア — 速記者の間', '講話を書き取った速記者たちの机', rowsOk([
+      '################', '#S.S.S.S.S.S.S.#', '#..............#', '#.T..T..T..T...#', '#..............#', '#.T..T..T..T...#',
+      '#..............#', '#.....B..B.....#', '#..............#', '#..............#', '#######vv#######']), {...ext, exitLook: {v: 'down'}});
+    C.hint = '書庫の奥。速記者の長の試問に答えると、書庫の探索を終えられます。南の階段でヘクサプラの間へ戻れます。' + LIB;
+    C.exits.down = {target: 'caes_library_hexapla', x: 7, y: 1};
+    lore(C, 'tachy', 13, 4, 'stoneblock', '六十歳を過ぎてから', 'エウセビオス『教会史』6.36によれば、オリゲネスは六十歳を過ぎてから、それまで許さなかった公の講話の速記を許した。ケルソス反駁8巻、マタイ福音書注解25巻なども書いた。', SRC.eus636, '3世紀中葉');
+    lore(C, 'letters', 2, 8, 'columnbase', '百通の手紙', '同じ箇所によれば、フィリップス帝やその妻セウェラにあてた手紙も残り、エウセビオスは失われないよう百通ほどを集めて書物にまとめた。', SRC.eus636, '3世紀中葉の手紙（4世紀初めの収集）');
+    challenger({
+      id: 'site_caes_tachy', name: '速記者の長 アンブロシオン', role: '講話を書き取った速記者の長（創作の人物）', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'II', level: 22,
+      label: '書庫の試問', accolade: 'カエサレアの書庫', type: '書物の記録', playerType: '釈義', theme: '速記・手紙・パンフィロス',
+      intro: '話された言葉は消える。書き取られた言葉は、読む人の前に残る。',
+      stance: 'エウセビオスとヒエロニュムス、近年の研究にもとづいて、書物が残された経緯を述べる。',
+      evidence: 'エウセビオス『教会史』6.36、ヒエロニュムス『著名者列伝』75、Hartog (2021)。',
+      sources: [SRC.eus636, SRC.caesLibWiki, SRC.hartog],
+      questions: [
+        {q: 'オリゲネスが公の講話の速記を許したのは、何歳を過ぎてからか？', choices: ['六十歳', '三十歳', '八十歳'], answer: 0, hint: '晩年のことです。', explanation: '『教会史』6.36.1は、六十歳を過ぎてから速記者に講話を記録させたと書く。', label: 'エウセビオス『教会史』6.36', speech: 'まず、わたしたちの仕事が始まった時を。', src: 0},
+        {q: 'ヒエロニュムスによれば、オリゲネスの著作の大部分を自ら写したのは誰か？', choices: ['パンフィロス', 'エウセビオス', 'ヘラクラス'], answer: 0, hint: 'のちにこの書庫を図書館にした司祭です。', explanation: 'ヒエロニュムス『著名者列伝』75は、パンフィロスがオリゲネスの著作の大部分を自ら写し、それがカエサレアの図書館に保存されていると書く。', label: 'ヒエロニュムス『著名者列伝』75', speech: '次に、この書物を写す人の名を。', src: 1},
+        {q: 'のちのカエサレアの図書館の核となったのは何か？', choices: ['オリゲネスの蔵書', '王宮の文書庫', '劇場の台本'], answer: 0, hint: 'この部屋に並ぶ書物です。', explanation: 'Hartog は、パンフィロスが管理した図書館がオリゲネスの蔵書に根ざしていたことを論じる。', label: 'Hartog (2021)', speech: '最後に、この書物の行く末を。', src: 2}],
+      scene: {opening: '机の上で、男が蝋板の記号を清書していた。\n\n「アンブロシオンだ。速記の記号は、書いた本人にしか読めないこともある。だから、すぐに清書するのさ。」',
+        choices: [{id: 'how', label: '速記はどうやるの？', reply: '言葉の頭だけを記号で書き、あとで文に起こす。聞き違いがあれば、話した人に確かめる。', trust: 2},
+          {id: 'future', label: 'この書物はずっと残る？', reply: '写す人がいる限りは。一つの写しが失われても、別の町の写しが残るようにしておくことだ。', trust: 1},
+          {id: 'pass', label: '試問を受けたい', reply: '速記と、写した人と、図書館のことだ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, C, [8, 8]);
+  }
+
+  function buildDaphne() {
+    const D_SCOPE = 'アポロン神殿の位置・平面・寸法は確かめられておらず、ゲームの神殿と像は推定による復元です。木立・泉の配置も模式表現です。';
+    const ant = OVERWORLD_ZONES.levant_antioch;
+    const dRec = rec(ant, 'daphne', 5, 1, '郊外のダフネへ', 'ストラボン『地理書』16.2.6によれば、ダフネはアンティオキアから40スタディオンの所にあり、周囲80スタディオンの木立の中に、アポロンとアルテミスの神殿と避難所（アシュロン）があった。アンティオキアの人々が祭りに集う場所だった。', SRC.strabo1626, '前1世紀末の記述', 'temple');
+    const rows = rowsOk(['RRRRRR.::.RRRRRR', 'GG..T.....T...GG', 'G.~~..T..T..~~.G', 'G.~~........~~.G', 'GT....T..T....TG', 'G..............G',
+      'GT.T..~~~~..T.TG', 'G.....~~~~.....G', 'G..T........T..G', 'GT............TG', 'GGGGGG.vv.GGGGGG']);
+    const z = districtZone('antioch_daphne', 'levant_antioch', 'ダフネ — アポロンの木立', '泉の湧く木立と、アポロンの神殿', rows, {camYaw: 0, camPitch: .34, badgeType: 'ダフネの聖域', siteArtwork: null,
+      archaeologyCaption: '神殿の平面と大きさは推定 · 位置関係は文献に基づく', siteEvidence: '記録の内容は示した史料の要約です。' + D_SCOPE});
+    z.localMap.limit = D_SCOPE + ' 人物・会話・試問は学習用の再構成です。';
+    z.hint = '北のアポロン神殿の正面から中に入れます。南の道からアンティオキアへ戻れます。' + D_SCOPE;
+    enterFrom('levant_antioch', dRec, z, 'ダフネ', 'ダフネの木立へ歩く');
+    door(z, 7, 0, 'daphne_cella', 'アポロン神殿の扉', '神殿に入る', {x: 7, y: 9});
+    door(z, 8, 0, 'daphne_cella', 'アポロン神殿の扉', '神殿に入る', {x: 8, y: 9});
+    record(z, 'grove', 2, 5, '周囲80スタディオンの木立', 'ストラボンは、ダフネの大きな木立には泉の流れが通い、その中央にアポロンとアルテミスの神殿と避難所があると書く。ゲームの木立は糸杉と月桂樹の模式表現。', SRC.strabo1626, '前1世紀末の記述', 'stoneblock');
+    record(z, 'castalia', 12, 8, 'ふさがれたカスタリアの泉', 'アンミアヌス『歴史』22.12.8によれば、ハドリアヌスは予言のカスタリアの泉を石でふさぎ、自分が受けた予言を他の者が求められないようにした。のちにユリアヌスがこれを開こうと考えた。', SRC.ammian2212, '2世紀の出来事（4世紀後半の記述）', 'stoneblock');
+    talker(z, 'pilgrim', '祭りの客 カリスト', 'oasis_healer', [5, 5], '町から歩いてきたの。木陰と泉があるから、夏はここに来る人が多いのよ。', [
+      ['神殿について聞く', '中にはとても大きなアポロンの像があるの。見上げると首が痛くなるわ。'],
+      ['泉について聞く', '昔、予言を告げた泉があったけれど、ふさがれてしまったと聞くわ。'],
+      ['別れを告げる', '帰りは南の道よ。日が暮れる前に町に着けるわ。']]);
+
+    const C = interiorZone('daphne_cella', 'ダフネ — アポロン神殿の内陣', 'オリンピアのゼウス像に並ぶ大きさの像', rowsOk([
+      '################', '####........####', '####...BB...####', '####...BB...####', '####........####', '####.O....O.####',
+      '####........####', '####.O....O.####', '####........####', '####........####', '#######vv#######']), {parentZone: 'antioch_daphne', parentCity: 'levant_antioch', cityNodeId: 'levant_antioch', theme: 'levant', interiorKind: 'temple',
+        badgeType: 'アポロン神殿の内部', arch3d: 'hall', archStyle: 'palmyra', columnH: 6.2, siteEntrance: true, exitLook: {v: 'door'}, camPitch: .88, camDist: 11.5, loreKind: 'ダフネの記録', siteArtwork: null, siteScope: D_SCOPE,
+        archExtras: [
+          {kind: 'box', x: 7.5, y: .42, z: 2.5, w: 1.6, h: 3.4, d: 1.2, col: '#d9cfb8'}, {kind: 'box', x: 7.5, y: 3.82, z: 2.5, w: 1.3, h: 1.7, d: .9, col: '#e6ddca'},
+          {kind: 'box', x: 7.5, y: 5.52, z: 2.5, w: .55, h: .7, d: .55, col: '#e9e1cf'}, {kind: 'box', x: 7.5, y: 6.22, z: 2.5, w: .7, h: .12, d: .7, col: '#c9a45a'},
+          {kind: 'box', x: 6.6, y: 3.4, z: 2.55, w: .32, h: 1.6, d: .32, col: '#e6ddca'}, {kind: 'box', x: 8.45, y: 3.6, z: 2.6, w: .45, h: 1.2, d: .2, col: '#c9a45a'},
+          {kind: 'box', x: 7.5, y: 1.4, z: 3.12, w: 1.5, h: .1, d: .05, col: '#c9a45a'}]});
+    C.hint = '奥に大きなアポロンの像。南の扉から木立へ戻れます。' + D_SCOPE;
+    lore(C, 'statue', 5, 4, 'stoneblock', 'ゼウス像に並ぶ大きさ', 'アンミアヌス『歴史』22.13.1によれば、ダフネのアポロン神殿はアンティオコス・エピファネスが建て、その像はオリンピアのゼウス像と同じ大きさだった。ゲームの像の姿勢と装いは推定。', SRC.ammian2212, '前2世紀の建設（4世紀後半の記述）');
+    lore(C, 'fire', 10, 8, 'columnbase', '後の時代の火災', '同じ箇所によれば、10月22日、突然の火事がこの神殿を焼いた。ユリアヌス帝がアンティオキアにいた362年のことで、アッダーの時代より後の出来事である。', SRC.ammian2212, '362年（アッダーの時代より後）');
+    for (const [x, y] of [[5, 1], [10, 1], [5, 9], [10, 9]]) prop(C, x, y, 'lamp', '灯明');
+    challenger({
+      id: 'site_daphne_priest', name: 'アポロンの神官 セレウコス', role: 'ダフネのアポロン神殿の神官（創作の人物）', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'I', level: 20,
+      label: '聖域の試問', accolade: 'ダフネの木立', type: '聖域の記録', playerType: '伝承', theme: '木立・泉・像',
+      intro: '神の家に入った者には、この聖域のことを語ってもらう。',
+      stance: 'ストラボンとアンミアヌスの記述にもとづいて、ダフネの聖域を説明する。',
+      evidence: 'ストラボン『地理書』16.2.6、アンミアヌス『歴史』22.12.8, 22.13.1。',
+      sources: [SRC.strabo1626, SRC.ammian2212],
+      questions: [
+        {q: 'ストラボンによれば、ダフネはアンティオキアからどれほどの距離にあったか？', choices: ['40スタディオン', '4スタディオン', '400スタディオン'], answer: 0, hint: '歩いて半日もかかりません。', explanation: 'ストラボン16.2.6は、ダフネがアンティオキアの40スタディオン上手にあると書く。', label: 'ストラボン『地理書』16.2.6', speech: 'まず、町からの道のりを。', src: 0},
+        {q: 'アンミアヌスによれば、カスタリアの泉を石でふさいだのは誰か？', choices: ['ハドリアヌス', 'アウグストゥス', 'セレウコス1世'], answer: 0, hint: '自分の受けた予言を、他の者に知られたくなかった皇帝です。', explanation: 'アンミアヌス22.12.8は、ハドリアヌスが予言の泉を石でふさいだと記す。', label: 'アンミアヌス『歴史』22.12.8', speech: '次に、黙った泉のことを。', src: 1},
+        {q: 'この神殿の像は、何と同じ大きさだったとされるか？', choices: ['オリンピアのゼウス像', 'ロドスの巨像', 'アテナイのアテナ像'], answer: 0, hint: 'ペイディアスの名高い像です。', explanation: 'アンミアヌス22.13.1は、像がオリンピアのゼウス像に等しい大きさだったと書く。', label: 'アンミアヌス『歴史』22.13.1', speech: '最後に、いま見上げている像を。', src: 1}],
+      scene: {opening: '大きな像の足もとで、神官が香炉の灰を払っていた。\n\n「セレウコスだ。この神は、町の人々が祭りに集う神だ。外から来た人には、まず木立と泉の話をしよう。」',
+        choices: [{id: 'god', label: 'なぜここにアポロンが？', reply: '神に追われたダフネが月桂樹に変わった場所だと、町の人々は語る。物語は物語として、ここが古くからの聖域であることは確かだ。', trust: 2},
+          {id: 'spring', label: '予言の泉は？', reply: 'ふさがれたままだ。予言を一人の皇帝のものにしようとした、と言う者もいる。', trust: 1},
+          {id: 'pass', label: '試問を受けたい', reply: '道のりと、泉と、像のことだ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, C, [7, 5]);
+  }
+
+  function buildSiwa() {
+    const S_SCOPE = '地図はオアシスの泉・塩湖・岩山の位置関係を縮約した探索図です。託宣所の神殿の平面は記録に基づく構成で、寸法と岩山の高さは推定です。アッダーがシーワを訪れたことを示す史料はありません。';
+    const siwa = makeRegionZone('siwa_oasis', 'シーワ・オアシス', 'アンモンの託宣所と泉の島', rowsOk([
+      'RRRRRRRRRRRRRRRR', 'RRR..G..RRRR.GGR', 'RR..GG..RRRR..GR', 'R...G...:RR:...R', 'R.GG....:..:.GGR', '<::::::::::::..R',
+      'R.GG..##..GG...R', 'R.GG..##..GG.~~R', 'R....GG.....~~~R', 'R~~~~~~......~~R', 'RRRRRRRRvRRRRRRR']), 'egypt_delta');
+    registerExplorationSite({id: 'siwa_oasis', name: 'シーワ・オアシス', ancientName: 'Ammonion / Siwa（Sekhet-imit）', region: 'リビア砂漠のオアシス', lat: 29.2, lng: 25.52, mapLabel: 'シーワ', mapDx: -16, mapDy: 10,
+      mapNote: '副探索地域。アンモンの託宣所のあるオアシス。泉・塩湖・岩山の位置関係を縮約した探索図です。',
+      historyDesc: 'アンモン（ゼウス・アンモン）の託宣で知られたオアシス。アマシスの時代の神殿が岩山アグルミの上に立ち、前331年にはアレクサンドロスが訪れた。ストラボンの時代には託宣はほとんど顧みられなくなっていた。' + S_SCOPE,
+      title: SRC.strabo1743.title, url: SRC.strabo1743.url, note: '託宣所の衰えとアレクサンドロスの訪問。', sourceTitle: SRC.strabo1743.title, sourceUrl: SRC.strabo1743.url, sources: [{...SRC.strabo1743, note: '託宣所'}]},
+      siwa, {mode: 'oasis', wall: '#c4a983', roof: '#cdb58e', earth: '#c9b38d', stone: '#d2bf98', accent: '#6f8a5a', material: 3, terrain: 'desert'});
+    Object.assign(siwa, {battleBg: 'egypt', badgeType: 'リビア砂漠の副探索', archaeologyCaption: '副探索 · 泉・塩湖・岩山の相対関係を縮約した模式図', hint: '岩山アグルミの上に託宣所。西の出口はリビア海岸の道（アレクサンドリア方面）へ、南の出口は西方砂漠のオアシス路（ケリス方面）へ。' + S_SCOPE});
+    siwa.detailProps = [{kind: 'basket', x: 3.4, y: 4.2, scale: .6}, {kind: 'amphora', x: 11.4, y: 6.2, scale: .6}];
+    report.zones.push('siwa_oasis');
+    const sAg = rec(siwa, 'aghurmi', 9, 4, '岩山アグルミの託宣所へ', '託宣所の神殿は、オアシスの中の小さな自然の台地アグルミの上に立つ。神殿はアマシスの時代に建て替えられてエジプト風に整えられ、アレクサンドロスが訪れたのもこことされるが、その痕跡は現地に残っていない。', SRC.siwaUniversalis, '前6世紀の神殿', 'temple');
+    rec(siwa, 'sun', 13, 6, '太陽の泉', 'ヘロドトス『歴史』4.181によれば、アンモン人はテーベから10日の旅程の所に住み、牡羊の頭をしたテーベのゼウスを祀った。そこの泉は夜明けにぬるく、正午にもっとも冷たく、真夜中にもっとも熱くなり、「太陽の泉」と呼ばれた。ゲームの泉の位置は模式表現。', SRC.hdt4181, '前5世紀の記述');
+    rec(siwa, 'decline', 4, 6, '顧みられなくなった託宣', 'ストラボン『地理書』17.1.43によれば、かつて重んじられた託宣所は、彼の時代にはほとんど見捨てられていた。ローマ人がシビュラの予言やエトルリアの占いで満足していたからだという。アッダーの時代には、さらに二世紀半が過ぎている。', SRC.strabo1743, '前1世紀末の記述');
+    rec(siwa, 'mawta', 2, 2, '死者の山', 'オアシスにはジャバル・アル＝マウタ（死者の山）と呼ばれる、ローマ時代を含む岩窟墓の墓地がある。', SRC.siwaWiki, 'ローマ時代を含む墓地');
+    person(siwa, 'farmer', 'なつめ椰子の農夫 アマステ', 'oasis_healer', [6, 3], '泉の水を順番に畑へ回すんだ。順番を守らないと、喧嘩になる。', [
+      ['泉について聞く', '昼にいちばん冷たくなる泉があると、昔の人は言ったそうだ。わしは冷たいと思ったことはないがね。'],
+      ['託宣所について聞く', '昔は遠くの王さまも来たというが、今は祭りの日ぐらいだ。神官もずいぶん少なくなった。'],
+      ['別れを告げる', '砂漠を行くなら、水袋を一つ多めに持っていきな。']]);
+    person(siwa, 'salt', '塩採りの娘 タシト', 'oasis_healer', [10, 8], '塩湖の縁で、固まった塩を割って集めているの。', [
+      ['塩をどうするの？', '袋に詰めて、隊商に渡すの。神殿のお供えにも使うのよ。'],
+      ['アレクサンドロスの話', 'ずっと昔の王さまね。砂嵐で道に迷ったとき、鳥が道を教えたって、おばあさんが話してくれた。'],
+      ['別れを告げる', '気をつけて。日が高いうちは、岩山の影で休むといいわ。']]);
+    regionConnect('alexandria', 'siwa_oasis', 'シーワ・オアシス（アンモンの託宣所）', 'left');
+    regionConnect('kellis', 'siwa_oasis', 'シーワ・オアシス（砂漠の道）', 'down');
+
+    const O = interiorZone('siwa_oracle', 'シーワ — アンモンの託宣所', '中庭、二つの広間、聖所と細い通路', rowsOk([
+      '################', '####.....#.#####', '####..N..#.#####', '####.....#.#####', '######..##.#####', '####.......#####',
+      '####.......#####', '######..########', '###..........###', '###..........###', '#######vv#######']), {parentZone: 'siwa_oasis', parentCity: 'siwa_oasis', cityNodeId: 'siwa_oasis', theme: 'egypt_delta', interiorKind: 'temple',
+        badgeType: '託宣所の内部', arch3d: 'hall', archStyle: 'egypt', columnH: 3.2, siteEntrance: true, exitLook: {v: 'door'}, loreKind: 'シーワの記録', siteArtwork: null,
+        siteScope: '中庭・二つの広間・聖所・右側の細い通路という構成は記録に基づきますが、寸法と細部は推定です。人物・会話・試問は学習用の再構成です。'});
+    O.hint = '中庭から二つの広間を抜けて聖所へ。聖所の右に細い通路があります。南の扉から岩山を下ります。';
+    doorNear('siwa_oasis', sAg, 'siwa_oracle', '託宣所の門', '託宣所に入る', {x: 7, y: 9});
+    lore(O, 'plan', 4, 8, 'stoneblock', '中庭と二つの広間', '神殿は開いた中庭から二つの広間へ続き、二つ目の広間に神託が下されたと考えられる聖所がある。聖所の左には大きな部屋がある。', SRC.siwaTemple, '前6世紀の神殿');
+    lore(O, 'corridor', 10, 5, 'columnbase', '聖所の右の細い通路', '聖所の右側には、とても細い通路が沿っている。考古学者アフマド・ファフリーは、ここが神官が姿を見せずに神託を語る場所だったのではないかと考えた。', SRC.siwaTemple, '解釈は推測');
+    lore(O, 'alexander', 11, 8, 'stoneblock', '王だけが入った', 'ストラボン17.1.43はカリステネスの記述を引き、王だけがふだんの服装のまま神殿に入り、答えは言葉ではなくうなずきとしるしで与えられ、預言者は王をゼウスの子と呼んだと伝える。ストラボンはこれらを追従の脚色とみなしている。', SRC.strabo1743, '前331年の出来事（前1世紀末の記述）');
+    for (const [x, y] of [[4, 5], [10, 6], [3, 9], [12, 9]]) prop(O, x, y, 'lamp', '灯明');
+    challenger({
+      id: 'site_siwa_prophet', name: 'アンモンの預言者 パシス', role: '託宣所に残る預言者（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'II', level: 22,
+      label: '託宣の試問', accolade: 'アンモンの聖所', type: '託宣の記録', playerType: '伝承', theme: '泉・託宣・王の訪問',
+      intro: '問いを持って来たのなら、まず神の家のことを知ってからにしなさい。',
+      stance: 'ヘロドトスとストラボンの記述を区別し、託宣所の盛衰を語る。',
+      evidence: 'ヘロドトス『歴史』4.181、ストラボン『地理書』17.1.43。',
+      sources: [SRC.hdt4181, SRC.strabo1743],
+      questions: [
+        {q: 'ヘロドトスによれば、アンモン人が祀ったテーベのゼウスの像はどんな姿だったか？', choices: ['牡羊の頭', '鷹の頭', '獅子の頭'], answer: 0, hint: 'アメン神の聖獣です。', explanation: 'ヘロドトス4.181は、アンモン人が牡羊の頭をしたテーベのゼウスを祀ったと書く。', label: 'ヘロドトス『歴史』4.181', speech: 'まず、この神の姿を。', src: 0},
+        {q: '「太陽の泉」がもっとも冷たくなるのはいつか？', choices: ['正午', '夜明け', '真夜中'], answer: 0, hint: '人々はその時に畑へ水を引いた。', explanation: 'ヘロドトスは、泉が正午にもっとも冷たく、真夜中にもっとも熱いと伝える。', label: 'ヘロドトス『歴史』4.181', speech: '次に、オアシスの泉を。', src: 0},
+        {q: 'ストラボンによれば、彼の時代に託宣所が顧みられなくなった理由は？', choices: ['ローマ人がシビュラの予言やエトルリアの占いで満足したから', '神殿が砂に埋もれたから', 'アレクサンドロスが託宣を禁じたから'], answer: 0, hint: 'ローマ人の好みの変化です。', explanation: 'ストラボン17.1.43は、ローマ人がシビュラの託宣やエトルリアの占いに満足していたため、託宣所はほとんど見捨てられていたと書く。', label: 'ストラボン『地理書』17.1.43', speech: '最後に、この家が静かになった理由を。', src: 1}],
+      scene: {opening: '聖所の前で、白い衣の男が灯明の芯を切っていた。\n\n「パシスだ。昔は王たちがこの戸口に立った。今は、ときどき旅の者が来るだけだ。」',
+        choices: [{id: 'oracle', label: 'いまも神託を？', reply: '祭りの日には神の舟を担ぎ、人々の問いに答える。だが遠くの王が使いを送ってくることは、もうない。', trust: 2},
+          {id: 'corridor', label: '横の細い通路は？', reply: '神官だけが通る道だ。そこで何をするかは、神の家の外の者には言えない。', trust: 1},
+          {id: 'pass', label: '試問を受けたい', reply: '神の姿と、泉と、この家の今を聞こう。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, O, [8, 3]);
+  }
+
+  function buildScetis() {
+    const K_SCOPE = '地図はナトロンの湖と採取場の位置関係を縮約した探索図です。修道者の定住（330年ごろ以降）より前の、3世紀の谷として表しています。';
+    const sc = makeRegionZone('scetis', 'スケティス（ナトロンの谷）', 'ワディ・ナトルーンの塩の湖', rowsOk([
+      'RRRRRRRRRRRRRRRR', 'R..~~~~...~~~..R', 'R.~~~~~~..~~~~.R', 'R..~~~~....~~..R', 'R......##......R', '<::::::::::::::>',
+      'R...##.....##..R', 'R.~~~~.....~~~.R', 'R~~~~~~...~~~~~R', 'R.~~~~.....~~..R', 'RRRRRRRRRRRRRRRR']), 'desert');
+    registerExplorationSite({id: 'scetis', name: 'スケティス', ancientName: 'Skētis / Wadi El Natrun', region: 'デルタ西方の窪地', lat: 30.39, lng: 30.35, mapLabel: 'スケティス', mapDx: -14, mapDy: -10,
+      mapNote: '副探索地域。ナトロンを産する窪地の湖。3世紀の谷として表し、修道者の定住（330年ごろ以降）は含みません。',
+      historyDesc: 'デルタの西にある海面下の窪地で、湖からナトロン（天然ソーダ）が採れた。ミイラ作りやファイアンス、のちのローマ時代のガラス作りに用いられた。修道者がこの谷に住み始めるのは330年ごろ以降で、アッダーの時代にはまだナトロンの谷だった。' + K_SCOPE,
+      title: SRC.scetesWiki.title, url: SRC.scetesWiki.url, note: '湖とナトロン、修道者の定住の年代。', sourceTitle: SRC.scetesWiki.title, sourceUrl: SRC.scetesWiki.url, sources: [{...SRC.scetesWiki, note: 'ナトロンの谷'}]},
+      sc, {mode: 'oasis', wall: '#c9b896', roof: '#d5c6a3', earth: '#cbb995', stone: '#ddd0b0', accent: '#8a6d7a', material: 3, terrain: 'desert'});
+    Object.assign(sc, {battleBg: 'egypt', badgeType: 'デルタ西方の副探索', archaeologyCaption: '副探索 · ナトロンの湖と採取場の相対関係を縮約した模式図', hint: '湖の縁でナトロンが採られています。東西の出口はどちらもデルタ西縁の街道へ通じます（北へ進めばアレクサンドリア、南へ進めばメンフィス）。' + K_SCOPE});
+    sc.detailProps = [{kind: 'basket', x: 6.4, y: 3.6, scale: .6}, {kind: 'crate', x: 9.6, y: 6.4, scale: .6}, {kind: 'stoneblock', x: 3.6, y: 4.4, scale: .5}];
+    report.zones.push('scetis');
+    rec(sc, 'strabo', 7, 3, '二つのナトロンの床', 'ストラボン『地理書』17.1.23によれば、モメンフィスの上手に二つの大きなナトロンの床があり、非常に多くのナトロンを産した。近くのニトリオテス州ではサラピスが敬われ、エジプトで唯一、羊を犠牲に捧げる人々だった。古代の「ニトロン」は天然の炭酸ナトリウムを指す。', SRC.strabo1723, '前1世紀末の記述');
+    rec(sc, 'natron', 11, 4, 'ナトロンの用途', '谷のアルカリ性の湖は、古代エジプト人にミイラ作りとファイアンスのためのナトロンを供給し、のちのローマ人はガラス作りの融剤として用いた。', SRC.scetesWiki, '古代エジプト〜ローマ時代');
+    rec(sc, 'lakes', 4, 6, '赤みを帯びた青い湖', '窪地は海面下23 mにあり、12の湖が合わせて10 km²、平均の深さはわずか2 mほど。ナトロンが溶け込み、湖は赤みを帯びた青に見える。', SRC.scetesWiki, '現在の地形');
+    rec(sc, 'later', 12, 6, 'この谷ののちの歴史', 'この谷に修道者が住み始めるのは、エジプトのマカリオスが330年ごろに訪れてからで、アッダーの時代より70年ほど後のことである。ゲームのスケティスは、その前のナトロンの谷として表している。', SRC.scetesWiki, '330年ごろ以降（アッダーの時代より後）');
+    person(sc, 'carrier', 'ナトロン運びの若者 パノス', 'oasis_healer', [5, 4], '固まった塩をろばに積んで、川沿いの町まで運ぶんだ。', [
+      ['何に使うの？', '布を洗ったり、ガラスを作る職人に売ったり。昔は死んだ人を清めるのに使ったそうだ。'],
+      ['ここに住む人は？', '採取の季節に来る者ばかりさ。水はしょっぱいし、ずっと住むような所じゃない。'],
+      ['別れを告げる', '湖の縁はぬかるむから気をつけて。']]);
+    challenger({
+      id: 'site_natron', name: 'ナトロン採りの親方 オンノフリス', role: 'ナトロンの採取場を仕切る親方（創作の人物）', sprite: 'pattig', portrait: 'priest', rank: 'I', level: 20,
+      label: '谷の試問', accolade: 'ナトロンの谷', type: '産物の記録', playerType: '伝承', theme: 'ナトロンの床・州・用途',
+      intro: 'この谷の塩を運ぶなら、塩のことを知っておけ。',
+      stance: 'ストラボンの記述と、窪地の湖についての記録を区別して語る。',
+      evidence: 'ストラボン『地理書』17.1.23、Wikipedia「Scetes」。',
+      sources: [SRC.strabo1723, SRC.scetesWiki],
+      questions: [
+        {q: 'ストラボンによれば、モメンフィスの上手には何があったか？', choices: ['二つの大きなナトロンの床', '大きな銅山', 'ピラミッドの群れ'], answer: 0, hint: 'この谷の産物です。', explanation: 'ストラボン17.1.23は、二つの非常に大きなナトロンの床があると書く。', label: 'ストラボン『地理書』17.1.23', speech: 'まず、昔の地理書の記述を。', src: 0},
+        {q: '近くのニトリオテス州の人々の珍しい習慣は？', choices: ['エジプトで唯一、羊を犠牲に捧げた', '牛を食べなかった', '神殿を持たなかった'], answer: 0, hint: '家畜にかかわる習慣です。', explanation: 'ストラボンは、この州でサラピスが敬われ、エジプトで唯一羊を犠牲にする人々だったと書く。', label: 'ストラボン『地理書』17.1.23', speech: '次に、この辺りの人々の習わしを。', src: 0},
+        {q: 'ローマ人は谷のナトロンを何に用いたか？', choices: ['ガラス作りの融剤', '船の帆の染料', '道の舗装'], answer: 0, hint: '透きとおった器を作る仕事です。', explanation: '谷のナトロンは、古代エジプトではミイラ作りとファイアンスに、ローマ人はガラス作りの融剤に用いた。', label: 'Wikipedia, Scetes', speech: '最後に、この塩の行き先を。', src: 1}],
+      scene: {opening: '白く固まった湖の縁で、男が鍬を肩にかけて振り向いた。\n\n「オンノフリスだ。旅の者がこんな所に何の用だ？　ここには塩と蠅と風しかないぞ。」',
+        choices: [{id: 'quiet', label: '静かな谷ですね', reply: '静かすぎて、人が住む所じゃない。だが、いつかこういう静けさを求めて来る者もいるかもしれんな。', trust: 2},
+          {id: 'trade', label: '塩はどこへ？', reply: '川沿いの町と、アレクサンドリアの工房だ。ガラス職人がいい値で買ってくれる。', trust: 1},
+          {id: 'pass', label: '試問を受けたい', reply: '昔の地理書と、州の習わしと、塩の行き先だ。', trust: 1}],
+        closing: '三つ問おう。'}
+    }, sc, [8, 6]);
+    regionConnect('alexandria', 'scetis', 'スケティス（ナトロンの谷）', 'left');
+    regionConnect('memphis', 'scetis', 'スケティス（ナトロンの谷）', 'right');
+  }
+
+  function buildKomaRoad() {
+    const R_SCOPE = 'リュコポリスからナルムティスへ向かう長い道のりを、コマ村（現在のベニ・スエフ付近）の周辺に縮約した街道図です。村と墓地の配置は模式表現で、アントニオスの場面の年代は『アントニオス伝』からの推定です。';
+    const lyc = OVERWORLD_ZONES.lycopolis, nar = OVERWORLD_ZONES.narmouthis;
+    const r = makeRegionZone('road_koma', 'ナイル西岸の街道 — コマ村付近', '現在のベニ・スエフ付近、砂漠の縁の村と墓地', rowsOk([
+      'RR..GG.^GGG.~~~~', 'R...GG.:GGG.~~~~', 'R..##..:..##.~~~', 'R..##..:..##.~~~', 'R......:.....~~~', 'R.RR...:..GG.~~~',
+      'RRRR...:..GG..~~', 'RRR....:.....~~~', 'R...GG.:.GG..~~~', 'R...GG.:.GG.~~~~', 'RR....Gv.GG.~~~~']), 'egypt_delta');
+    Object.assign(r, {parentCity: 'lycopolis', cityNodeId: 'lycopolis', isDistrict: true, connectingRoute: true, battleBg: 'egypt', badgeType: '旅路・自由探索', archaeologyRevision: 15,
+      archaeologyCaption: 'ナイル西岸の街道 · コマ村付近（現ベニ・スエフ）を縮約', hint: '北の出口はナルムティスへ、南の出口はリュコポリスへ。西の砂漠の縁に古い墓地があります。' + R_SCOPE,
+      localMap: {revision: 15, northUp: true, note: 'リュコポリスとナルムティスのあいだの長い道のりを、コマ村の周辺に縮約した図。', limit: R_SCOPE, features: []}});
+    OVERWORLD_ZONES.road_koma = r; report.zones.push('road_koma');
+    r.detailProps = [{kind: 'reedmat', x: 9.4, y: 4.4, scale: .6}, {kind: 'amphora', x: 5.6, y: 8.4, scale: .6}];
+    // the road takes the place of the direct way north from Lycopolis
+    r.exits.up = {...lyc.exits.up}; r.exits.down = {...nar.exits.down};
+    lyc.exits.up = {target: 'road_koma', x: 7, y: 9};
+    nar.exits.down = {target: 'road_koma', x: 7, y: 1};
+    rec(r, 'koma', 9, 4, 'コマ村', 'アントニオスは251年ごろ、コマの村に生まれた。両親を亡くしたのち、270年ごろに荒れ野へ出たとされる。主な史料はアレクサンドリアのアタナシオスが360年ごろに書いた『アントニオス伝』である。', SRC.antonyWiki, '3世紀後半');
+    rec(r, 'gospel', 5, 3, '「持っているものを売りなさい」', '『アントニオス伝』2によれば、両親を亡くしたのは18歳か20歳のころで、まだ幼い妹が一人いた。教会で福音書の言葉を聞いた彼は、家の土地（英訳で「三百エーカー」）を村人に与え、残りの財産も貧しい人々に分けた。', SRC.vitaAntonii, '270年ごろ');
+    const tombs = rec(r, 'tombs', 4, 7, '村から離れた墓地', '『アントニオス伝』8によれば、アントニオスは村から離れた墓へ移り、ひとりの友人に、ときどきパンを運んでもらうよう頼んで、墓の中に閉じこもった。', SRC.vitaAntonii, '270年代〜280年代（年代は推定）', 'temple');
+    person(r, 'farmer', '麦を刈る女 タエシス', 'oasis_healer', [9, 7], '今年は水がよく来たから、麦の背が高いの。', [
+      ['村の若者のこと', '畑をみんな人にやって、墓の方へ行ってしまった若い人がいるの。変わり者だって言う人もいるけど、悪口は聞かないわ。'],
+      ['墓地について聞く', '砂漠の縁の古いお墓よ。夜はだれも近づかない。'],
+      ['別れを告げる', '北へ行くなら、運河の橋を渡ってね。']]);
+    person(r, 'elder', '村の老人 パモン', 'pattig', [6, 4], 'あの若者は、隣村の年寄りの修行者のところへ通っていたよ。手を動かして働き、残りは祈っていた。', [
+      ['どんな若者？', '読み書きはしなかったが、聞いた言葉はよく覚えていた。働いて得たものは、自分のパンと困っている人に分けていたな。'],
+      ['妹はどうしたの？', '信頼できるおとめたちの家に預けたと聞いた。'],
+      ['別れを告げる', '墓へ行くのなら、無理に戸を叩くんじゃないぞ。']]);
+
+    const T_SCOPE = '墓地の回廊と部屋の構成は推定です。『アントニオス伝』の場面を、年代を推定してゲームの中に置いています。';
+    const A = interiorZone('koma_tombs', 'コマ村の墓地 — 墓の回廊', '砂漠の縁の古い墓', rowsOk([
+      '#######^^#######', '#.#.#.#..#.#.#.#', '#..............#', '#.##.##..##.##.#', '#..............#', '##.###....###.##',
+      '#..............#', '#.##.##..##.##.#', '#..............#', '#..............#', '#######vv#######']), {parentZone: 'road_koma', parentCity: 'lycopolis', cityNodeId: 'lycopolis', theme: 'egypt_delta', interiorKind: 'tomb',
+        badgeType: '墓地', arch3d: 'hall', archStyle: 'tomb', siteEntrance: true, exitLook: {v: 'door', '^': 'up'}, camPitch: .85, camDist: 10.5, loreKind: '『アントニオス伝』の記録', siteArtwork: null, siteScope: T_SCOPE});
+    A.hint = '奥の階段から、アントニオスが籠る墓へ。戸口のそばの友人に話しかけましょう。南の出口から街道へ戻れます。' + T_SCOPE;
+    A.exits.up = {target: 'koma_tomb_inner', x: 7, y: 9};
+    doorNear('road_koma', tombs, 'koma_tombs', '墓地の入口', '墓地に入る', {x: 7, y: 9});
+    lore(A, 'oldman', 2, 8, 'stoneblock', '隣村の老人', '『アントニオス伝』3によれば、隣村には若いころから独りで修行してきた老人がいて、アントニオスはその姿を手本にした。手で働き、得たものの一部をパンに、一部を困っている人に用い、ひそかに祈り続けた。', SRC.vitaAntonii, '270年ごろ');
+    lore(A, 'beaten', 13, 8, 'columnbase', '墓の中の夜', '『アントニオス伝』8によれば、墓に籠ったアントニオスは悪霊に激しく打たれて口もきけずに倒れ、翌日パンを持ってきた友人が彼を村へ運んだ。アタナシオスの伝える場面で、ゲームでは墓の暗がりとしてのみ表している。', SRC.vitaAntonii, '『アントニオス伝』の記述');
+    for (const [x, y] of [[2, 4], [13, 4], [2, 6], [13, 6]]) prop(A, x, y, 'lamp', '小さな灯明');
+    challenger({
+      id: 'site_koma_friend', name: 'パンを運ぶ友人', role: '『アントニオス伝』8に登場する名のない友人（台詞は創作）', sprite: 'oasis_healer', portrait: 'priest', rank: 'I', level: 21,
+      label: '墓所の対話', accolade: '墓の戸口', type: '伝記の記録', playerType: '伝承', theme: '両親の死・福音・妹',
+      period: '270年代〜280年代の場面（『アントニオス伝』に名のない人物。台詞は創作）',
+      intro: 'あの人に会いたいのか。なら、あの人がどうしてここへ来たのかを知っていてくれ。',
+      stance: '『アントニオス伝』1–3にもとづき、アントニオスが修行を始めた経緯を述べる。',
+      evidence: 'アタナシオス『アントニオス伝』2–3。',
+      sources: [SRC.vitaAntonii],
+      look: {sex: 'm', skin: '#8f5f42', hair: '#241a12', hairStyle: 'curly', beard: 'short', tunic: '#a08c68', len: 'knee', belt: '#5e4029', head: 'none', props: ['basket']},
+      questions: [
+        {q: '『アントニオス伝』によれば、アントニオスが両親を亡くしたのは何歳ごろか？', choices: ['18歳か20歳のころ', '10歳のころ', '35歳のころ'], answer: 0, hint: 'まだ若く、幼い妹がいました。', explanation: '『アントニオス伝』2は、およそ18歳か20歳のころと記す。', label: '『アントニオス伝』2', speech: 'まず、あの人が独りになった年を。', src: 0},
+        {q: '教会で聞いた福音書の言葉を受けて、彼はどうしたか？', choices: ['家の土地を村人に与え、財産を貧しい人々に分けた', '村を出て軍に入った', '神殿の神官になった'], answer: 0, hint: '「持っているものを売りなさい」という言葉です。', explanation: '『アントニオス伝』2によれば、彼は土地を村人に与え、残りの財産も売って貧しい人々に分けた。', label: '『アントニオス伝』2', speech: '次に、あの人が聞いた言葉の行く末を。', src: 0},
+        {q: '幼い妹はどうなったか？', choices: ['信頼できるおとめたちに預けられた', '親類の家に嫁いだ', 'アレクサンドリアの学校へ送られた'], answer: 0, hint: '共に暮らす女性たちの家です。', explanation: '『アントニオス伝』3によれば、彼は妹を、よく知る信頼できるおとめたちに預けて育ててもらった。', label: '『アントニオス伝』3', speech: '最後に、残された妹のことを。', src: 0}],
+      scene: {opening: '墓の戸口の前に、パンの籠を抱えた男が座っていた。\n\n「あの人は中にいる。何日かに一度、パンを届けて、また戸を閉める。それが頼まれたことだ。」',
+        choices: [{id: 'why', label: 'なぜ墓に？', reply: '人のいない所で祈りたいと言っていた。夜、中から物音がすることもある。わたしは戸を開けて確かめるのがこわい。', trust: 2},
+          {id: 'friend', label: 'あなたは彼の友だち？', reply: '子どものころからの知り合いだ。あの人は変わったが、わたしに頼みごとをするときの顔は昔のままだ。', trust: 1},
+          {id: 'pass', label: '会わせてほしい', reply: '三つ答えてくれ。あの人がここへ来るまでのことだ。', trust: 1}],
+        closing: '三つ聞こう。'}
+    }, A, [9, 2]);
+
+    const B = interiorZone('koma_tomb_inner', 'コマ村の墓地 — アントニオスの籠る墓', '戸を閉ざした墓の中の小さな部屋', rowsOk([
+      '################', '####........####', '####........####', '####..B..B..####', '####........####', '######....######',
+      '######....######', '####........####', '####........####', '####........####', '#######vv#######']), {parentZone: 'koma_tombs', parentCity: 'lycopolis', cityNodeId: 'lycopolis', theme: 'egypt_delta', interiorKind: 'tomb',
+        badgeType: '墓の中', arch3d: 'hall', archStyle: 'tomb', siteRequires: 'npc_site_koma_friend', siteGateFrom: 'koma_tombs', exitLook: {v: 'down'}, camPitch: .9, camDist: 10, loreKind: '『アントニオス伝』の記録', siteArtwork: null, siteScope: T_SCOPE});
+    B.hint = '墓の奥にアントニオスがいます。南の階段で墓の回廊へ戻れます。' + T_SCOPE;
+    B.exits.down = {target: 'koma_tombs', x: 7, y: 1};
+    lore(B, 'later', 5, 8, 'stoneblock', 'のちの歩み', '『アントニオス伝』10によれば、彼はおよそ35歳で砂漠の山へ移った。のちにピスピル（現デイル・エル＝メイムーン）の古い砦に20年ほど籠り、さらに東方砂漠の内なる山へ退いて、356年に亡くなったとされる。', SRC.antonyWiki, '285年ごろ以降（アッダーの時代より後）');
+    lore(B, 'manichaeans', 10, 8, 'columnbase', 'マニ教徒との距離', '『アントニオス伝』68によれば、晩年のアントニオスはマニ教徒やほかの異端と親しく交わらず、会うときには敬虔に立ち返るよう勧めるだけだった。アッダーが彼と言葉を交わす場面は創作で、この記述を踏まえて、彼は教えを論じ合うことを避けるように描いている。', SRC.vitaAntonii, '4世紀の記述');
+    prop(B, 5, 1, 'lamp', '小さな灯明'); prop(B, 10, 1, 'jar', '水の壺');
+    challenger({
+      id: 'site_antony', name: 'アントニオス', role: '墓に籠って修行する若者（実在の人物・台詞は創作）', sprite: 'pattig', portrait: 'priest', rank: 'IV', level: 28, fictional: false,
+      period: '270年代〜280年代前半の場面（『アントニオス伝』8に基づく推定。年代は概略）',
+      label: '墓所の対話', accolade: 'コマ村の墓', type: '伝記の記録', playerType: '伝承', theme: '手本・働き・墓・山へ',
+      intro: '話をしに来たのなら、わたしの言葉ではなく、わたしがしてきたことを問いなさい。',
+      stance: '『アントニオス伝』3, 8, 10 にもとづき、修行の歩みを確かめる。教えを論じ合うことはしない。',
+      evidence: 'アタナシオス『アントニオス伝』3, 8, 10, 68。年代は Wikipedia「Anthony the Great」の要約による概略。',
+      sources: [SRC.vitaAntonii, SRC.antonyWiki],
+      look: ANTHONY_LOOK,
+      questions: [
+        {q: '修行を始めたアントニオスが手本にしたのは誰か？', choices: ['隣村で若いころから独りで修行していた老人', 'アレクサンドリアの司教', '旅の哲学者'], answer: 0, hint: '村の老人パモンが話していました。', explanation: '『アントニオス伝』3によれば、隣村に若いころから独りで暮らす老人がいて、アントニオスはその姿にならった。', label: '『アントニオス伝』3', speech: 'まず、わたしが誰にならったかを。', src: 0},
+        {q: '働いて得たものを、アントニオスはどう使ったか？', choices: ['一部を自分のパンに、一部を困っている人に', 'すべて教会に納めた', '墓を飾るのに使った'], answer: 0, hint: '自分の分と、他の人の分です。', explanation: '『アントニオス伝』3は、手で働き、得たものの一部をパンに、一部を困窮者に用いたと記す。', label: '『アントニオス伝』3', speech: '次に、手の働きの使い道を。', src: 0},
+        {q: '墓に籠ったアントニオスは、どうやって食べ物を得たか？', choices: ['ひとりの友人が、間をおいてパンを運んだ', '村人たちが毎日食事を届けた', '墓の近くの畑を耕した'], answer: 0, hint: '戸口にいた人です。', explanation: '『アントニオス伝』8によれば、ひとりの友人が長い間隔でパンを運び、彼を墓の中に閉じた。', label: '『アントニオス伝』8', speech: 'それから、この墓での暮らしを。', src: 0},
+        {q: '『アントニオス伝』によれば、彼が砂漠の山へ向かったのは何歳ごろか？', choices: ['およそ35歳', 'およそ20歳', 'およそ60歳'], answer: 0, hint: 'この墓の日々ののちです。', explanation: '『アントニオス伝』10は、およそ35歳のときと記す。', label: '『アントニオス伝』10', speech: '最後に、わたしがこれから行く所を。', src: 0}],
+      scene: {opening: '灯明ひとつの暗い墓の中に、粗い衣の若者が膝をついていた。友人が戸を少しだけ開けると、彼はゆっくり振り向いた。\n\n「アントニオスです。……遠くから来た方ですね。わたしは学者ではありません。言い争いはしませんが、問われたことには答えます。」',
+        choices: [{id: 'why', label: 'なぜ墓に籠るのですか', reply: '村の中では、自分の心の騒がしさが聞こえません。ここは静かです。静かな所でこそ、戦わなければならないものが見えます。', trust: 2},
+          {id: 'teaching', label: 'わたしの師の教えを聞いてほしい', reply: 'あなたが教えを大切にしていることはわかります。けれど、わたしは教えを論じ合うためにここにいるのではありません。祈りのために来ました。', trust: 1},
+          {id: 'pass', label: 'あなたの歩みを確かめたい', reply: 'それなら、わたしがしてきたことを四つ問いなさい。', trust: 1}],
+        closing: '問いなさい。'}
+    }, B, [7, 2]);
+  }
+
+  // ------------------------------------------------------------ runtime hooks
+
+  // ------------------------------------------------------------ roads, lakes and seas between towns
+  // Every town is reached through a road, a lake crossing or a sea voyage: no town opens straight
+  // onto another. The road maps compress long journeys into one screen; their scenery is schematic.
+  Object.assign(SRC, {
+    st38: {title: 'ストラボン『地理書』17.1.38（Hamilton & Falconer訳）', url: 'https://biblioteca.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/38'},
+    st44: {title: 'ストラボン『地理書』17.1.44（Hamilton & Falconer訳）', url: 'https://biblioteca.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/44'},
+    st46: {title: 'ストラボン『地理書』17.1.46（Hamilton & Falconer訳）', url: 'https://biblioteca.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/46'},
+    st47: {title: 'ストラボン『地理書』17.1.47（Hamilton & Falconer訳）', url: 'https://biblioteca.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/47'},
+    dendBrit: {title: 'Encyclopaedia Britannica 第11版（1911）「Dendera」（Wikisource）', url: 'https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Dendera'},
+    dendSI: {title: 'Smithsonian, Eliot Elisofon Photographic Archives: The pronaos of Tiberius for Hathor of Dendera', url: 'https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref33375'},
+    dendWiki: {title: 'Wikipedia, Dendera Temple complex', url: 'https://en.wikipedia.org/wiki/Dendera_Temple_complex'},
+    karnakDK: {title: 'Digital Karnak（UCLA）, Hypostyle Hall — 寸法', url: 'https://digitalkarnak.ucsc.edu/?p=735'},
+    karnakMem: {title: 'University of Memphis, Karnak Great Hypostyle Hall Project — Architecture', url: 'https://www.memphis.edu/hypostyle/about-architecture/'},
+    karnakCols: {title: 'University of Memphis, Karnak Great Hypostyle Hall Project — The Great Columns', url: 'https://www.memphis.edu/hypostyle/tour_hall/great_columns.php'},
+    karnakPW: {title: 'PlanetWare, Exploring Karnak’s Great Temple of Amun（第一塔門・大中庭の寸法）', url: 'https://www.planetware.com/karnak/great-temple-of-amun-egy-qena-gta.htm'},
+    luxorBrit: {title: 'Encyclopaedia Britannica, Luxor', url: 'https://www.britannica.com/place/Luxor'},
+    luxorLP: {title: 'Lonely Planet, Luxor Temple', url: 'https://www.lonelyplanet.com/pois/1136321'},
+    luxorSD: {title: 'Sacred Destinations, Luxor Temple', url: 'https://www.sacred-destinations.com/egypt/luxor-luxor-temple'},
+    luxorHMDB: {title: 'The Historical Marker Database, Luxor Temple', url: 'https://www.hmdb.org/m.asp?m=288456'},
+    gebUEE: {title: 'UCLA Encyclopedia of Egyptology, Gebelein', url: 'https://escholarship.org/uc/item/2j11p1r7'},
+    gebGriffith: {title: 'Griffith Institute, Artefacts of Excavation: Gebelein', url: 'https://egyptartefacts.griffith.ox.ac.uk/node/4897'},
+    gebWiki: {title: 'Wikipedia, Gebelein', url: 'https://en.wikipedia.org/wiki/Gebelein'},
+    esnaUEE: {title: 'UCLA Encyclopedia of Egyptology, Esna', url: 'https://escholarship.org/uc/item/6k78t4w9'},
+    esnaArch: {title: 'Archaeology 2025年3・4月号, An Egyptian Temple Reborn', url: 'https://archaeology.org/issues/march-april-2025/features/an-egyptian-temple-reborn/'},
+    esnaAhram: {title: 'Al-Ahram Weekly, Restoration of the Esna Temple', url: 'https://english.ahram.org.eg/NewsContent/50/1207/536360/AlAhram-Weekly/Heritage/Restoration-of-the-Esna-Temple.aspx'},
+    edfuISAC: {title: 'ISAC（シカゴ大学）, Tell Edfu Project — Temple of Horus', url: 'https://isac.uchicago.edu/research/projects/tell-edfu/temple-horus'},
+    edfuYale: {title: 'Yale Egyptology, Tell Edfu Project — Overview of other Edfu monuments', url: 'https://egyptology.yale.edu/expeditions/current-expeditions/tell-edfu-project/overview-other-edfu-monuments'},
+    edfuMem: {title: 'University of Memphis, Egypt Color Tour: Edfu', url: 'https://www.memphis.edu/egypt/resources/colortour/edfu.php'},
+    komWiki: {title: 'Wikipedia, Temple of Kom Ombo', url: 'https://en.wikipedia.org/wiki/Temple_of_Kom_Ombo'},
+    komGEM: {title: 'Global Egyptian Museum, Glossary: Kom Ombo', url: 'https://www.globalegyptianmuseum.org/glossary.aspx?id=214'},
+    komSD: {title: 'Sacred Destinations, Kom Ombo Temple', url: 'https://www.sacred-destinations.com/egypt/kom-ombo'},
+    tebWiki: {title: 'Wikipedia, Tebtunis', url: 'https://en.wikipedia.org/wiki/Tebtunis'},
+    tebIFAO: {title: 'IFAO, Tebtynis（調査の概要, 2015）', url: 'https://www.ifao.egnet.net/uploads/docs/sites/IFAO-tebtynis_2015.pdf'},
+    tebGriffith: {title: 'Griffith Institute, Artefacts of Excavation: Umm el-Baragat (Tebtunis)', url: 'https://egyptartefacts.griffith.ox.ac.uk/node/1197'},
+    tebPTebt: {title: 'P.Tebt. 2.302（Center for the Tebtunis Papyri / Fulcrum）', url: 'https://fulcrum.org/concern/file_sets/qr46r3350?locale=en'},
+    crocTM: {title: 'Trismegistos Places 327: Krokodilopolis / Ptolemais Euergetis / Arsinoe', url: 'https://trismegistos.org/place/327'},
+    crocMVOEM: {title: 'Museo del Vicino Oriente, Egitto e Mediterraneo（ローマ・サピエンツァ大学）, Vetrina 27', url: 'https://mvoem.web.uniroma1.it/sites/default/files/allegati/2025-03/MVOEM_VETRINA-27.pdf'},
+    faiyumWiki: {title: 'Wikipedia, Faiyum', url: 'https://en.wikipedia.org/wiki/Faiyum'},
+    antBrit: {title: 'Encyclopaedia Britannica, Antinoöpolis', url: 'https://www.britannica.com/place/Antinoopolis'},
+    antLMU: {title: 'LMU München, Hermopolis-Projekt: Antinoopolis（M. Berndl）', url: 'https://www.hermopolis.gwi.uni-muenchen.de/?p=5191'},
+    antGEM: {title: 'Global Egyptian Museum, Glossary: Antinoopolis', url: 'https://globalegyptianmuseum.org/glossary.aspx?id=66'},
+    dio6911: {title: 'カッシウス・ディオ『ローマ史』69.11（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/69*.html'},
+    berPCMA: {title: 'PCMA（ワルシャワ大学）, Buddha statue found at Berenike, Egypt（2023）', url: 'https://pcma.uw.edu.pl/en/2023/04/27/buddha-statue-found-at-berenike-egypt/'},
+    berPCMA2: {title: 'PCMA（ワルシャワ大学）, ベレニケの仏像のASOR「2023年の発見」選出', url: 'https://pcma.uw.edu.pl/?p=53340'},
+    berWiki: {title: 'Wikipedia, Berenike Buddha', url: 'https://en.wikipedia.org/wiki/Berenike_Buddha'},
+    pliny6: {title: 'プリニウス『博物誌』6.102–103（Fordham Ancient History Sourcebook）', url: 'https://sourcebooks.web.fordham.edu/ancient/pliny-india.asp'},
+    edfuRoad: {title: 'H. Cuvigny 編, 東方砂漠の隊商路の砦の年代（Collège de France / OpenEdition）', url: 'https://books.openedition.org/cdf/5239'},
+    viaNova: {title: 'CIL III 14149（ウィア・ノウァ・トライアナの里程標）— Judaism and Rome データベース', url: 'https://heurist.huma-num.fr/heurist/judaism_and_rome/view/281'},
+    limesArab: {title: 'Wikipedia, Limes Arabicus', url: 'https://en.wikipedia.org/wiki/Limes_Arabicus'},
+    karnakP1: {title: 'Digital Karnak（UCLA）, 1st Pylon — 寸法と建造', url: 'https://digitalkarnak.ucsc.edu/?p=4159'},
+    karnakCourt: {title: 'Digital Karnak（UCLA）, Shoshenq I Court', url: 'https://digitalkarnak.ucsc.edu/?p=4245'},
+    dendLP: {title: 'Lonely Planet, Dendara', url: 'https://www.lonelyplanet.com/egypt/nile-valley/qena/attractions/dendara/a/poi-sig/1427051/355246'},
+    dendZod: {title: 'Wikipedia, Dendera zodiac', url: 'https://en.wikipedia.org/wiki/Dendera_zodiac'},
+    edfuWiki: {title: 'Wikipedia, Temple of Edfu', url: 'https://en.wikipedia.org/wiki/Temple_of_Edfu'},
+    esnaAEO: {title: 'Ancient Egypt Online, Esna Temple', url: 'https://ancientegyptonline.co.uk/esnatemple/'},
+    tebAHS: {title: 'Ancient History Sites, Tebtunis', url: 'https://www.ancient-history-sites.com/?p=196777'},
+    antWiki: {title: 'Wikipedia, Antinoöpolis', url: 'https://en.wikipedia.org/wiki/Antino%C3%B6polis'},
+    berPast: {title: 'The Past（Minerva 202号）, Berenike’s Buddha（2023）', url: 'https://the-past.com/news/berenikes-buddha/'},
+    berAhram: {title: 'Ahram Online, Buddha statue unearthed at temple in Egypt’s Red Sea region（2023年4月26日）', url: 'https://english.ahram.org.eg/News/498493.aspx'}
+  });
+  const ORIENT = ' 画面の向き（神殿の正面を画面の奥に見る配置）は探索しやすさのためのもので、実際の方位とは限りません。';
+  const ROAD_SCOPE = '長い道のりを一つの画面に縮約した街道図です。地形・畑・家・人物の配置は模式表現で、古代道路の測量復元ではありません。';
+  const Z = (id) => OVERWORLD_ZONES[id];
+  const GATE = {up: '^', down: 'v', left: '<', right: '>'};
+  const WALK = new Set(['.', ':', 'G', 'U', '=', ',']);
+  const tileAt = (z, x, y) => (z.grid[y] || '')[x];
+  // where a traveller stands just inside a zone's gate on the given side
+  function arrivalNear(z, dir) {
+    const W = GRID_W, H = GRID_H, ch = GATE[dir], inward = {up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0]}[dir];
+    const hits = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tileAt(z, x, y) === ch) hits.push([x, y]);
+    const edge = hits.filter(([x, y]) => dir === 'up' ? y === 0 : dir === 'down' ? y === H - 1 : dir === 'left' ? x === 0 : x === W - 1);
+    const [gx, gy] = (edge[0] || hits[0] || [dir === 'left' ? 0 : dir === 'right' ? W - 1 : 7, dir === 'up' ? 0 : dir === 'down' ? H - 1 : 5]);
+    for (let k = 1; k < 4; k++) { const x = gx + inward[0] * k, y = gy + inward[1] * k; if (WALK.has(tileAt(z, x, y))) return {x, y}; }
+    return {x: gx + inward[0], y: gy + inward[1]};
+  }
+  function ensureGate(z, dir, at) { // open a gate on a zone side that had none
+    const W = GRID_W, H = GRID_H;
+    if (z.grid.some((row, y) => [...row].some((c, x) => c === GATE[dir] && (dir === 'up' ? y === 0 : dir === 'down' ? y === H - 1 : dir === 'left' ? x === 0 : x === W - 1)))) return;
+    const [x, y] = dir === 'up' ? [at, 0] : dir === 'down' ? [at, H - 1] : dir === 'left' ? [0, at] : [W - 1, at];
+    regionSetTile(z, x, y, GATE[dir]);
+    const [ix, iy] = dir === 'up' ? [x, 1] : dir === 'down' ? [x, H - 2] : dir === 'left' ? [1, y] : [W - 2, y];
+    if (!WALK.has(tileAt(z, ix, iy))) regionSetTile(z, ix, iy, ':');
+  }
+  // join a road side to a town: through the town's gate on `end.dir`, or by retargeting its door to `end.door`
+  function joinRoad(road, roadDir, end) {
+    const town = Z(end.zone);
+    if (end.door) {
+      const d = (town.districtDoors || []).find(dd => dd.target === end.door);
+      if (!d) throw Error('no door ' + end.zone + '→' + end.door);
+      Object.assign(d, {target: road.id, title: end.title || road.title, label: (end.title || road.title) + 'へ進む', spawn: arrivalNear(road, roadDir)}); delete d.templeRoute;
+      road.exits[roadDir] = {target: town.id, x: d.x, y: d.y};
+      return;
+    }
+    if (end.gateAt !== undefined) ensureGate(town, end.dir, end.gateAt);
+    const back = arrivalNear(town, end.dir);
+    road.exits[roadDir] = {target: town.id, x: back.x, y: back.y};
+    town.exits[end.dir] = {target: road.id, ...arrivalNear(road, roadDir)};
+  }
+  function roadRows(kind, at, seed, extra = {}) {
+    const W = GRID_W, H = GRID_H, g = Array.from({length: H}, () => Array(W).fill('.'));
+    let k = 0; const rnd = () => { k++; const v = Math.sin(seed * 91.7 + k * 12.9898) * 43758.5453; return v - Math.floor(v); };
+    const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) g[y][x] = c; };
+    const water = {nile_w: [0, 1, 2], coast_w: [0, 1, 2], nile_e: [13, 14, 15], coast_e: [13, 14, 15]}[kind] || [];
+    const bank = {nile_w: 3, coast_w: 3, nile_e: 12, coast_e: 12}[kind];
+    const green = ['nile_w', 'nile_e', 'delta', 'canal'].includes(kind);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
+      if (water.includes(x)) { set(x, y, '~'); continue; }
+      if (kind === 'coast_n' && y <= 1) { set(x, y, '~'); continue; }
+      if (kind === 'coast_n' && y === 2) { set(x, y, 'U'); continue; }
+      if (x === bank) { set(x, y, 'U'); continue; }
+      if (edge) { set(x, y, green ? 'T' : 'R'); continue; }
+      const r = rnd();
+      if (kind === 'desert') set(x, y, r < .07 ? 'R' : r < .2 ? 'U' : '.');
+      else if (kind === 'hills') set(x, y, r < .13 ? 'R' : r < .2 ? 'T' : '.');
+      else if (kind === 'steppe') set(x, y, r < .05 ? 'R' : r < .22 ? 'G' : '.');
+      else if (green) set(x, y, r < .32 ? 'G' : r < .36 ? 'T' : '.');
+      else if (kind.startsWith('coast')) set(x, y, r < .12 ? 'U' : r < .15 ? 'R' : '.');
+    }
+    if (kind === 'canal') for (let x = 1; x < W - 1; x++) if (!water.includes(x)) set(x, 3, '~');
+    if (kind === 'delta') for (let x = 1; x < W - 1; x++) set(x, 7, '~');
+    for (const [x, y] of extra.houses || []) for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) set(x + dx, y + dy, '#');
+    for (const [x, y] of extra.water || []) set(x, y, '~');
+    const cx = at.cx ?? 7, cy = at.cy ?? 5;
+    const carve = (x, y) => { if (g[y][x] !== '^' && g[y][x] !== 'v' && g[y][x] !== '<' && g[y][x] !== '>') g[y][x] = g[y][x] === '~' ? '=' : ':'; };
+    for (const [dir, p] of Object.entries(at)) {
+      if (dir === 'cx' || dir === 'cy') continue;
+      if (dir === 'up' || dir === 'down') {
+        const y0 = dir === 'up' ? 1 : H - 2;
+        for (let y = Math.min(y0, cy); y <= Math.max(y0, cy); y++) carve(p, y);
+        for (let x = Math.min(p, cx); x <= Math.max(p, cx); x++) carve(x, cy);
+        set(p, dir === 'up' ? 0 : H - 1, GATE[dir]);
+      } else {
+        const x0 = dir === 'left' ? 1 : W - 2;
+        for (let x = Math.min(x0, cx); x <= Math.max(x0, cx); x++) carve(x, p);
+        for (let y = Math.min(p, cy); y <= Math.max(p, cy); y++) carve(cx, y);
+        set(dir === 'left' ? 0 : W - 1, p, GATE[dir]);
+      }
+    }
+    return g.map(r => r.join(''));
+  }
+  // a free tile beside the path, near the preferred spot (for records, doors and people)
+  function besidePath(z, px, py, taken) {
+    let best = null, bestD = 1e9;
+    for (let y = 1; y < GRID_H - 1; y++) for (let x = 1; x < GRID_W - 1; x++) {
+      const c = tileAt(z, x, y);
+      if (!['.', 'G', 'U'].includes(c) || taken.has(x + ',' + y)) continue;
+      if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => [':', '='].includes(tileAt(z, x + dx, y + dy)))) continue;
+      const d = Math.hypot(x - px, y - py); if (d < bestD) { bestD = d; best = {x, y}; }
+    }
+    if (!best) throw Error('no free tile beside the path in ' + z.id);
+    taken.add(best.x + ',' + best.y);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) taken.add((best.x + dx) + ',' + (best.y + dy));
+    return best;
+  }
+  function makeRoad(def) {
+    const rows = def.rows || roadRows(def.kind, def.at, def.seed || 1, def.extra);
+    const r = makeRegionZone(def.id, def.title, def.sub, rowsOk(rows), def.theme || 'egypt');
+    const scope = def.scope || ROAD_SCOPE;
+    Object.assign(r, {parentCity: def.city, cityNodeId: def.city, isDistrict: true, connectingRoute: true, battleBg: def.battleBg || 'egypt', badgeType: def.badge || '旅路・自由探索', archaeologyRevision: 16,
+      archaeologyCaption: def.caption || '地域を結ぶ模式的な旅路 · 距離と道幅は縮約', hint: def.hint + scope,
+      localMap: {revision: 16, northUp: true, note: def.note || def.sub, limit: scope, features: []}}, def.flags || {});
+    OVERWORLD_ZONES[def.id] = r; report.zones.push(def.id);
+    r._taken = new Set();
+    for (const [dir, end] of Object.entries(def.ends)) joinRoad(r, dir, end);
+    for (const [key, x, y, title, desc, src, period, model] of def.records || []) { const p = besidePath(r, x, y, r._taken); rec(r, key, p.x, p.y, title, desc, src, period, model || 'archive'); r.localMap.features.push(title); }
+    for (const [key, name, sprite, x, y, opening, choices] of def.people || []) { const p = besidePath(r, x, y, r._taken); person(r, key, name, sprite, [p.x, p.y], opening, choices); }
+    return r;
+  }
+  function makeVoyage(def) {
+    const r = makeRegionZone(def.id, def.title, def.sub, rowsOk(['~~~~~~~~~~~~~~~~', '~~~~~~~~~~~~~~~~', '~~~~~~~~~~~~~~~~', '~~~~====.===~~~~', '~~~==========~~~', '~~<=====F====>~~', '~~~==========~~~', '~~~~.======.~~~~', '~~~~~~~~~~~~~~~~', '~~~~~~~~~~~~~~~~', '~~~~~~~~~~~~~~~~']), def.theme || 'egypt');
+    Object.assign(r, {parentCity: def.city, cityNodeId: def.city, isDistrict: true, connectingRoute: true, isSeaVoyage: true, battleBg: 'egypt', badgeType: def.badge, archaeologyRevision: 16,
+      archaeologyCaption: '地域を結ぶ模式的な水路 · 舟と船員は創作', hint: def.hint, localMap: {revision: 16, northUp: true, note: def.sub, limit: def.scope, features: []}});
+    OVERWORLD_ZONES[def.id] = r; report.zones.push(def.id);
+    for (const [dir, end] of Object.entries(def.ends)) joinRoad(r, dir, end);
+    for (const [key, x, y, title, desc, src, period] of def.records || []) rec(r, key, x, y, title, desc, src, period);
+    for (const [key, name, sprite, x, y, opening, choices] of def.people || []) person(r, key, name, sprite, [x, y], opening, choices);
+    return r;
+  }
+  const bye = (t) => ['別れを告げる', t];
+
+  // ------------------------------------------------------------ temple dungeons (forecourt + hall)
+  function forecourtRows(o = {}) {
+    const g = Array.from({length: GRID_H}, (_, y) => Array.from({length: GRID_W}, (_, x) => y <= 3 ? (o.open && x >= o.open[0] && x <= o.open[1] ? 'M' : (o.fill || 'R')) : '.'));
+    for (let y = 4; y < GRID_H; y++) { g[y][0] = o.side || 'R'; g[y][GRID_W - 1] = o.side || 'R'; g[y][7] = ':'; g[y][8] = ':'; }
+    g[GRID_H - 1] = g[GRID_H - 1].map((c, x) => x === 7 || x === 8 ? 'v' : (o.side || 'R'));
+    for (const [x, y, c] of o.set || []) g[y][x] = c;
+    return g.map(r => r.join(''));
+  }
+  function hallRows(cols, marks = []) {
+    const g = Array.from({length: GRID_H}, (_, y) => Array.from({length: GRID_W}, (_, x) => (x === 0 || y === 0 || x === GRID_W - 1 || y === GRID_H - 1) ? '#' : '.'));
+    g[GRID_H - 1][7] = 'v'; g[GRID_H - 1][8] = 'v';
+    for (const [x, y] of cols) g[y][x] = 'O';
+    for (const [x, y, c] of marks) g[y][x] = c;
+    return g.map(r => r.join(''));
+  }
+  const grid6x4 = () => { const c = []; for (const y of [2, 4, 6, 8]) for (const x of [2, 4, 6, 9, 11, 13]) c.push([x, y]); return c; };
+  function templeDungeon(D) {
+    const parent = Z(D.parent);
+    parent._taken = parent._taken || new Set();
+    let anchorId = D.anchorId;
+    if (!anchorId) {
+      const a = D.anchor, p = a.free ? {x: a.x, y: a.y} : besidePath(parent, a.x, a.y, parent._taken);
+      anchorId = rec(parent, a.key, p.x, p.y, a.title, a.desc, a.src, a.period, 'temple');
+      parent.localMap?.features?.push(a.title);
+    }
+    const A = districtZone(D.id, D.parent, D.title, D.sub, rowsOk(D.rows || forecourtRows(D.court || {})), {badgeType: '神殿の遺構', siteArtwork: null, parentCity: D.city, cityNodeId: D.city, templeModel: D.model});
+    D.scope = D.scope + ORIENT;
+    A.hint = D.hint + D.scope;
+    A.archaeologyCaption = D.caption || '神殿の外形は記録の寸法と推定による復元';
+    A.siteEvidence = '記録の内容は示した史料の要約です。' + D.scope;
+    A.localMap.limit = D.scope;
+    A.camYaw = 0; A.camPitch = .22; A.camDist = 12.5; A.landMax = D.landMax || 140; A.landFovMax = 60;
+    enterFrom(D.parent, anchorId, A, D.title, D.enterLabel || D.title + 'へ歩く');
+    const back = parent.districtDoors[parent.districtDoors.length - 1]; back.spawn = {x: 7, y: 9};
+    for (const r of D.records) record(A, ...r);
+    for (const t of D.talk || []) talker(A, ...t);
+    const I = D.inner;
+    const B = interiorZone(I.id, I.title, I.sub, rowsOk(I.rows), {parentZone: D.id, parentCity: D.city, cityNodeId: D.city, theme: I.theme || 'egypt_delta', interiorKind: 'temple', badgeType: I.badge || '神殿の内部',
+      arch3d: 'hall', archStyle: 'egypt', columnH: Math.min(I.columnH || 3.4, 3.7), siteEntrance: true, exitLook: {v: 'door'}, loreKind: '神殿の記録', siteArtwork: null, siteScope: I.scope || D.scope, camPitch: I.camPitch || .86, camDist: I.camDist || 10.5});
+    B.hint = I.hint + (I.scope || D.scope);
+    for (const x of [7, 8]) door(A, x, 4, I.id, I.doorTitle, I.doorLabel, {x, y: 9});
+    for (const l of I.lores || []) lore(B, ...l);
+    for (const p of I.props || []) prop(B, ...p);
+    for (const t of I.talk || []) talker(B, ...t);
+    if (D.boss) challenger(D.boss, B, D.bossAt || [9, 1]);
+    return {A, B};
+  }
+  const priestLook = (o = {}) => ({sex: 'm', skin: '#8c5c3e', hairStyle: 'bald', beard: 'none', tunic: '#efe9da', len: 'ankle', belt: '#e2d7bd', head: 'none', mantle: {style: 'shawl', color: '#e7dfcd'}, ...o});
+  const qs = (arr) => arr.map(([q, choices, answer, hint, explanation, label, speech, src]) => ({q, choices, answer, hint, explanation, label, speech, src}));
+
+  function buildBerenike() {
+    const B_SCOPE = '港町は副探索地域です。街区・神殿・船着場の配置は相対関係を縮約した模式図で、3世紀中葉の市街の復元ではありません。アッダーがベレニケを訪れたことを示す史料はなく、人物・会話は創作です。';
+    const z = makeRegionZone('berenike', 'ベレニケ', '紅海の港 — インドへの船が発つ町', rowsOk([
+      'RRRRRRR^RRRRR~~~', 'R.##...:..##.U~~', 'R.##...:..##.U~~', 'R......:.....U~~', 'R..##..:..##.U~~', '<::::::::::::U=~',
+      'R..##..:......~~', 'R..##..:..##.U~~', 'R......:..##.U~~', 'R.GG...:.....U~~', 'RRRRRRRRRRRRR~~~']), 'redsea');
+    registerExplorationSite({id: 'berenike', name: 'ベレニケ', ancientName: 'Berenike Troglodytika', region: '紅海西岸の港', lat: 23.91, lng: 35.47, mapLabel: 'ベレニケ', mapDx: 14, mapDy: 8,
+      mapNote: '副探索地域。インド洋交易の港。街区と神殿の配置は縮約した模式図です。',
+      historyDesc: '前3世紀に紅海西岸に築かれた港で、ローマ時代にはエジプトの紅海沿岸で最も重要な港だった。イシス神殿の前庭から大理石の仏像が見つかり、同じ神殿ではフィリップス・アラブス帝（244–249年）の時代のサンスクリットの銘文も見つかっている。' + B_SCOPE,
+      title: SRC.berPCMA.title, url: SRC.berPCMA.url, note: 'イシス神殿の仏像とインドとの交易。', sourceTitle: SRC.berPCMA.title, sourceUrl: SRC.berPCMA.url, sources: [{...SRC.berPCMA, note: '仏像と銘文'}, {...SRC.berPCMA2, note: '紅海沿岸で最も重要なローマの港'}, {...SRC.berPast, note: '前3世紀の創建'}]},
+      z, {mode: 'port', wall: '#d6c8a8', roof: '#cdbb95', earth: '#cbb48c', stone: '#d9ccb0', accent: '#3f6f7a', material: 3, terrain: 'redsea'});
+    Object.assign(z, {battleBg: 'egypt', badgeType: '紅海の副探索', archaeologyCaption: '副探索 · 街区・神殿・船着場の相対関係を縮約した模式図',
+      hint: '北の神域にイシス神殿。北の出口は紅海沿岸の道（ミュオス・ホルモス方面）、西の出口はエドフへの砂漠の道です。' + B_SCOPE});
+    z.detailProps = [{kind: 'amphora', x: 5.4, y: 6.4, scale: .6}, {kind: 'basket', x: 11.4, y: 3.4, scale: .6}];
+    report.zones.push('berenike');
+    rec(z, 'port', 5, 3, '紅海の港', 'ベレニケは前3世紀に紅海の西岸に築かれた港である。', SRC.berPast, '前3世紀の創建', 'archive');
+    rec(z, 'india', 12, 6, 'インドから来た品々', '同じ神殿からは、インド中部のサータヴァーハナ朝の2世紀の貨幣2枚、フィリップス・アラブス帝（244–249年）の時代のサンスクリットの銘文、1世紀初めから305年までのギリシア語の銘文が見つかった。地元の石膏で彫られた、インドの図像をもつ別の像の破片も確認されている。', SRC.berPCMA, '2世紀〜3世紀', 'archive');
+    rec(z, 'pliny', 2, 8, 'コプトスからの道', 'プリニウス『博物誌』6.102–103によれば、ナイルの町コプトスからはラクダで進み、水を補う宿駅（ヒュドレウマ）が間をおいて置かれていた。ベレニケはこの道の終点で、ここからインドへ向かう船が出た。', SRC.pliny6, '1世紀の記述', 'archive');
+    talker(z, 'merchant', 'インドの船商人 サンガダッタ', 'sasanian_scholar', [12, 3], '季節の風が変わるのを待っている。次の風で、胡椒の国へ帰るのさ。', [
+      ['どこから来たの？', '海を渡って、ずっと東の港からだ。ここでは、わたしたちの言葉で神殿に銘を刻む者もいる。'],
+      ['何を運んでいるの？', '胡椒、布、香木。帰りには、ぶどう酒と銀貨を積んでいく。'],
+      ['神殿のこと', 'イシスの神殿の前庭に、仲間が寄進した像がある。見ていくといい。']],
+      {sex: 'm', skin: '#7a4a30', hair: '#16100b', hairStyle: 'short', beard: 'short', tunic: '#e8dcc0', len: 'ankle', belt: '#b0743a', head: 'turban', headCol: '#e3c46b', mantle: {style: 'shawl', color: '#b4532f'}, props: []});
+    talker(z, 'sailor', '船乗り ヘルマイオス', 'pattig', [4, 9], '船は風まかせ、港は神まかせ。積荷を下ろしたら、まずはイシスにお礼だ。', [
+      ['海の道について', '風の季節を外すと、何か月も足止めだ。港はそういう者であふれる。'],
+      ['インドの人たち', '言葉は違うが、取引の数字はみんな同じさ。'],
+      bye('砂漠の道へ行くなら、水場の名前を覚えておけ。')]);
+    return z;
+  }
+
+  function buildAntinoopolis() {
+    const A_SCOPE = '町は副探索地域です。列柱街路と神殿の配置は相対関係を縮約した模式図で、3世紀中葉の市街の復元ではありません。アッダーがこの町を訪れたことを示す史料はなく、人物・会話は創作です。';
+    const z = makeRegionZone('antinoopolis', 'アンティノオポリス', 'ハドリアヌスが建てたギリシア風の町', rowsOk([
+      'RRRRRRRRRRRRRRRR', 'R.##..:...##...R', 'R.##..:...##...R', 'R.....:........R', 'R.....:..##....R', 'R::::::::::::::R',
+      'R..##.:...##...R', 'R..##.:...##...R', 'R.....:........R', 'R..GG.:..GG....R', 'RRRRRRvRRRRRRRRR']), 'egypt_temple');
+    registerExplorationSite({id: 'antinoopolis', name: 'アンティノオポリス', ancientName: 'Antinoou polis / Antinoë', region: '中エジプト（ナイル東岸）', lat: 27.81, lng: 30.88, mapLabel: 'アンティノオポリス', mapDx: 12, mapDy: -6,
+      mapNote: '副探索地域。ハドリアヌスが130年に建てた町。列柱街路と神殿の配置は縮約した模式図です。',
+      historyDesc: '130年10月30日、ハドリアヌスは、ナイルで溺れた寵臣アンティノオスを記念して、ラメセス2世の神殿のあった地にこの町を建てた。' + A_SCOPE,
+      title: SRC.antBrit.title, url: SRC.antBrit.url, note: '創建の日付と遺構。', sourceTitle: SRC.antBrit.title, sourceUrl: SRC.antBrit.url, sources: [{...SRC.antBrit, note: '創建'}]},
+      z, {mode: 'town', wall: '#d9c7a2', roof: '#cdb48c', earth: '#c8b089', stone: '#dacaa6', accent: '#7f6a4a', material: 3, terrain: 'limestone'});
+    Object.assign(z, {battleBg: 'egypt', badgeType: '中エジプトの副探索', archaeologyCaption: '副探索 · 列柱街路と神殿の相対関係を縮約した模式図',
+      hint: '十字に交わる列柱街路の北に、古い神殿。南の出口からナイル西岸の街道へ戻れます。' + A_SCOPE});
+    report.zones.push('antinoopolis');
+    rec(z, 'founding', 13, 2, '町の創建', 'ハドリアヌスは130年10月30日、ラメセス時代の神殿のあった場所にこの町を正式に建て、その年の初めに近くのナイルで溺れた寵臣アンティノオスの名をつけた。19世紀の初めまで、劇場・神殿・凱旋門・競走場の跡が見えていたという。', SRC.antBrit, '130年の創建', 'archive');
+    rec(z, 'dio', 2, 4, 'アンティノオスの死', 'カッシウス・ディオ『ローマ史』69.11によれば、アンティノオスはエジプトで死んだ。ハドリアヌスはナイルに落ちたと書いたが、ディオは、真相は犠牲として捧げられたのだと記す。皇帝は、彼が死んだその場所に町を建て、その名をつけた。', SRC.dio6911, '3世紀初めの記述', 'archive');
+    rec(z, 'naukratis', 12, 8, 'ナウクラティスの制度', 'ハドリアヌスはこの町を、古い町ベサの跡にギリシアのポリスの姿で建て、町の制度にはエジプトのギリシア人の町ナウクラティスの法を手本にしたとされる。', SRC.antLMU, '2世紀', 'archive');
+    talker(z, 'citizen', 'アンティノオポリスの市民 ディオスコロス', 'pattig', [9, 3], 'この町の市民は、ギリシア人として登録されている。祭りの競技も、アテナイ風に行うのさ。', [
+      ['アンティノオスのこと', '若くしてナイルで死に、神として祀られた方だ。毎年、競技会が開かれる。'],
+      ['古い神殿のこと', '町ができる前からある、エジプトの王の神殿だ。柱の並ぶ中庭が残っている。'],
+      bye('南の門を出れば、川沿いの街道だ。')]);
+    return z;
+  }
+
+  function buildRoads() {
+    // Mesopotamia
+    makeRoad({id: 'road_tigris', title: 'ティグリス左岸の街道', sub: 'クテシフォンから北のカルハーへ', kind: 'nile_w', at: {up: 7, down: 7}, seed: 3, theme: 'mesopotamia', battleBg: 'orient', city: 'ctesiphon',
+      hint: '北の出口はカルハー（キルクーク）へ、南の出口はクテシフォンへ。西を流れるのはティグリス川です。',
+      ends: {up: {zone: 'kirkuk', dir: 'down'}, down: {zone: 'ctesiphon', dir: 'up'}},
+      people: [['ferry', 'ティグリスの渡し守 マーラー', 'pattig', 9, 4, '川の水かさで、道の様子も変わる。春の増水の前に渡っておくのがいい。', [['北の町のこと', 'カルハーの町には、山から下りてきた商人が多い。言葉もいろいろだ。'], ['川について聞く', 'ティグリスは流れが速い。ユーフラテスとは気性が違うのさ。'], bye('道中、日差しに気をつけて。')]]]});
+    // Palmyra → Aila (Trajan's new road) and the Red Sea crossing to Myos Hormos
+    makeRoad({id: 'road_via_nova', title: 'トラヤヌスの新道（ウィア・ノウァ・トライアナ）', sub: 'ボスラから紅海の港アエラへ', kind: 'desert', at: {up: 7, down: 7}, seed: 5, theme: 'desert', battleBg: 'orient', city: 'palmyra',
+      hint: '北の出口はパルミラへ、南の出口は紅海の港アエラ（現アカバ）へ。アエラからは船でミュオス・ホルモスへ渡れます。パルミラからボスラまでの道のりも含めて縮約しています。',
+      ends: {up: {zone: 'palmyra', dir: 'down'}, down: {zone: 'aila', dir: 'up', gateAt: 7}},
+      records: [['milestone', 6, 3, '新しい道の里程標', '111年の里程標（CIL III 14149）は、トラヤヌスが属州アラビアを設けたのち、総督クラウディウス・セウェルスを通じて「シリアの境から紅海まで」新しい道を開き、舗装したと記す。', SRC.viaNova, '111年', 'archive'],
+        ['length', 9, 7, 'ボスラからアエラまで', 'トラヤヌスの新道はボスラから紅海のアエラまで約430 kmにおよび、111年から114年にかけて造られた。軍や役人の移動に加え、アラビア半島から来る隊商を守る役目もあったと考えられている。', SRC.limesArab, '111–114年', 'archive']],
+      people: [['soldier', '道の巡察兵 アウィトゥス', 'roman_centurion', 9, 3, 'この道には一ローマ・マイルごとに石が立っている。数えていけば、紅海までの道のりが分かる。', [['この道は古いの？', '造られてから百三十年あまりになる。それより前から、隊商はこの谷筋を通っていたそうだ。'], ['紅海の港のこと', 'アエラの港からは、エジプトの港へ向かう船が出る。'], bye('水場は里程標で覚えておけ。')]]]});
+    const mh = Z('myoshormos'), ship = Z('redsea_ship');
+    mh.exits.up = {target: 'redsea_ship', ...arrivalNear(ship, 'left')};
+    mh.exits.left = {target: 'wadi_hammamat', ...arrivalNear(Z('wadi_hammamat'), 'right')}; // westward over the desert valley road, not straight to Panopolis
+    // Palmyra and Pelusium no longer open onto each other: the Syrian caravan road and the north Sinai road lie between
+    Z('palmyra').exits.left = {target: 'v15_syrian_crossroads', ...arrivalNear(Z('v15_syrian_crossroads'), 'right')};
+    Z('pelusium').exits.right = {target: 'v15_sinai_road', ...arrivalNear(Z('v15_sinai_road'), 'left')};
+    // Red Sea coast and the desert road from Berenike to Edfu
+    makeRoad({id: 'road_redsea_coast', title: '紅海西岸の道', sub: 'ミュオス・ホルモスから南のベレニケへ', kind: 'coast_e', at: {up: 7, down: 7}, seed: 7, theme: 'redsea', city: 'myoshormos',
+      hint: '北の出口はミュオス・ホルモスへ、南の出口はベレニケへ。東は紅海です。',
+      ends: {up: {zone: 'myoshormos', dir: 'down'}, down: {zone: 'berenike', dir: 'up'}},
+      people: [['fisher', '浜の漁師 プシャイス', 'pattig', 9, 6, '珊瑚の浅瀬が多いから、船乗りは岸から離れて走る。歩く方がよほど安心さ。', [['南の港のこと', 'ベレニケには、遠いインドの船も入る。肌の色も言葉も違う人たちだ。'], ['海について聞く', '風の向きで、船の出る月が決まる。港はその月を待つ者でいっぱいになる。'], bye('日が高いうちは、木陰で休みな。')]]]});
+    makeRoad({id: 'road_thebes_aswan', title: '上エジプトのナイル街道 — テーベからアスワンへ', sub: 'ゲベレイン・エスナ・エドフ・コム・オンボを経て', kind: 'nile_w', at: {up: 8, down: 8, right: 6, cx: 8, cy: 5}, seed: 11, theme: 'egypt', city: 'elephantine',
+      hint: '北の出口はテーベへ、南の出口はエレファンティネへ、東の出口はベレニケへの砂漠の道です。道ばたの記録から四つの神殿へ歩けます。両岸に分かれて建つ神殿を、一本の道沿いに縮約しています。',
+      ends: {up: {zone: 'thebes', dir: 'down'}, down: {zone: 'elephantine', dir: 'up'}},
+      people: [['boat', '川舟の船頭 ペテハルポクラテス', 'pattig', 10, 5, '北風に帆を張れば上り、帆を下ろせば流れが運んでくれる。歩くより舟の方が早いぞ。', [['神殿について聞く', 'この川筋には、昔の王たちの大きな神殿が並んでいる。どこも祭りの日は人でいっぱいだ。'], ['南の町のこと', 'エレファンティネには川の水位を測る井戸がある。'], bye('岸の泥に足を取られるなよ。')]]]});
+    const ele = Z('elephantine'), rta = Z('road_thebes_aswan');
+    const toThebes = (ele.districtDoors || []).find(d => d.target === 'thebes');
+    if (toThebes) Object.assign(toThebes, {target: 'road_thebes_aswan', title: '北へ・テーベへのナイル街道', label: '北へ・テーベへのナイル街道へ進む', spawn: arrivalNear(rta, 'down')});
+    makeRoad({id: 'road_berenike_edfu', title: '東方砂漠の隊商路 — ベレニケからエドフへ', sub: '水場（ヒュドレウマ）をつなぐ砂漠の道', kind: 'desert', at: {left: 5, right: 5}, seed: 13, theme: 'desert', city: 'elephantine',
+      hint: '西の出口はナイル街道（エドフ）へ、東の出口はベレニケへ。',
+      ends: {right: {zone: 'berenike', dir: 'left'}, left: {zone: 'road_thebes_aswan', dir: 'right'}},
+      records: [['hydreuma', 5, 3, '水場をつなぐ道', 'プリニウス『博物誌』6.102–103は、コプトスからベレニケへの道について、ラクダで進み、水を補う宿駅が間をおいて置かれていたと述べ、「ヒュドレウマ」「アポロンのヒュドレウマ」「新しいヒュドレウマ」などの宿駅とその道のりを挙げる。', SRC.pliny6, '1世紀の記述', 'archive'],
+        ['elephants', 10, 7, 'ゾウが通った近道', 'ベレニケからアポロノスポリス・メガレー（エドフ）への道は、プトレマイオス2世の治世の終わり、おそらく前257年ごろに開かれた。ベレニケで陸揚げされた戦象は、この比較的短い道を通ってナイルのアポロノスポリスへ連れて行かれた。', SRC.edfuRoad, '前3世紀', 'archive']],
+      people: [['camel', 'ラクダ引き ハロス', 'pattig', 8, 3, '昼は岩陰で休み、夜に進む。それがこの道の歩き方だ。', [['水場のこと', '水場には砦があって、兵が井戸を守っている。勝手に水を汲むと叱られるぞ。'], ['積荷のこと', '東から来るのは胡椒と布、西から来るのはぶどう酒と銀貨だ。'], bye('道しるべの石を見失うな。')]]]});
+    // Middle Egypt: Lycopolis to Panopolis; Panopolis to the Theban road
+    makeRoad({id: 'road_lyco_pano', title: '中エジプトのナイル街道 — リュコポリスからパノポリスへ', sub: '川沿いの村と畑を抜けて', kind: 'nile_e', at: {up: 7, down: 7}, seed: 17, theme: 'egypt_temple', city: 'panopolis',
+      hint: '北の出口はリュコポリスへ、南の出口はパノポリスへ。',
+      ends: {up: {zone: 'lycopolis', dir: 'down'}, down: {zone: 'panopolis', dir: 'up'}},
+      people: [['potter', '壺作り タウェレス', 'oasis_healer', 5, 6, '川の泥はよい壺になるの。乾いた季節に、たくさん焼いておくのよ。', [['町のこと', '北のリュコポリスは狼の神の町、南のパノポリスはミンの神の町よ。'], ['仕事のこと', '水甕、皿、ランプ。市の日に売りに行くの。'], bye('水甕が要るなら、帰りに寄ってね。')]]]});
+    Z('lycopolis').exits.right = {target: 'road_lyco_pano', ...arrivalNear(Z('road_lyco_pano'), 'up')};
+    const rnt = Z('road_nile_thebes'), pano = Z('panopolis');
+    pano.exits.down = {target: 'road_nile_thebes', ...arrivalNear(rnt, 'up')};
+    pano.exits.right = {target: 'road_nile_thebes', ...arrivalNear(rnt, 'up')};
+    // Fayum and Memphis
+    makeRoad({id: 'road_illahun', title: 'ファイユームの谷口からメンフィスへ', sub: '運河に沿ってナイルの谷へ出る道', kind: 'canal', at: {up: 7, down: 7}, seed: 19, theme: 'egypt_delta', city: 'memphis',
+      hint: '北の出口はメンフィスへ、南の出口はナルムティスへ。',
+      ends: {up: {zone: 'memphis', dir: 'down'}, down: {zone: 'narmouthis', dir: 'up'}},
+      people: [['herd', '牛飼い ハルシエシス', 'pattig', 10, 6, '運河の水門が開く日は、牛を早めに渡しておかないとな。', [['運河のこと', 'ナイルの水は、この運河で盆地へ流れ込む。水門の番人は偉いのさ。'], ['メンフィスのこと', '古い都だ。西の砂漠の上に、昔の王の墓が並んでいる。'], bye('橋の上で牛とすれ違うときは、気をつけな。')]]]});
+    makeRoad({id: 'road_fayum_south', title: 'ファイユーム盆地南部の道', sub: '水路と畑のあいだを、テブトゥニスを経て', kind: 'canal', at: {up: 7, down: 7}, seed: 23, theme: 'egypt_delta', city: 'narmouthis',
+      hint: '北の出口はクロコディロポリス（ファイユームの中心都市）へ、南の出口はナルムティスへ。道ばたの記録からテブトゥニスの神殿へ歩けます。',
+      ends: {up: {zone: 'fayum', dir: 'down'}, down: {zone: 'narmouthis', door: 'fayum', title: 'ファイユーム盆地南部の道'}},
+      people: [['farmer', '麦畑の農夫 オルセヌーフィス', 'pattig', 10, 7, '盆地の水は運河しだい。水の割り当てで、村どうしがよく揉めるのさ。', [['テブトゥニスのこと', 'ワニの神さまの大きな神殿がある村だ。神官が多くて、書きものも多い。'], ['北の町のこと', '盆地の中心の町にも、ワニの神殿がある。神殿の池に、聖なるワニがいるそうだ。'], bye('水路に落ちるなよ。ワニがいるかもしれん。')]]]});
+    makeRoad({id: 'road_delta_west', title: 'デルタ西縁の街道', sub: 'メンフィスからアレクサンドリアへ、カノポス支流に沿って', kind: 'nile_e', at: {up: 7, down: 7}, seed: 29, theme: 'egypt_delta', city: 'memphis',
+      hint: '北の出口はアレクサンドリアへ、南の出口はメンフィスへ。西の砂漠の側に、スケティス（ナトロンの谷）への道しるべがあります。',
+      ends: {up: {zone: 'alexandria', dir: 'down'}, down: {zone: 'memphis', dir: 'up'}},
+      people: [['salt', 'ナトロン運び ペトシリス', 'pattig', 9, 7, '西の谷の塩（ナトロン）を、アレクサンドリアのガラス工房へ運ぶんだ。', [['西の谷のこと', '塩の湖が並ぶ窪地だ。夏は湖が干上がって、白い塩が残る。'], ['ナトロンの使い道', '洗いもの、ガラス、それに亡くなった人の手当てにも使う。'], bye('谷へ行くなら、水を多めに。')]]]});
+    // Scetis now lies off the western Delta road, not beside the two cities
+    const rdw = Z('road_delta_west');
+    for (const id of ['alexandria', 'memphis']) Z(id).districtDoors = (Z(id).districtDoors || []).filter(d => d.target !== 'scetis');
+    const sct = besidePath(rdw, 3, 4, rdw._taken);
+    const sctRec = rec(rdw, 'scetis', sct.x, sct.y, 'スケティスへの道しるべ', '西の砂漠の窪地には、ナトロン（天然のソーダ）の採れる塩湖が並ぶ。のちに修道者の住まう「スケティス」として知られる谷である。', SRC.scetesWiki, '3世紀の窪地', 'archive');
+    const sctDoor = doorNear('road_delta_west', sctRec, 'scetis', 'スケティス（ナトロンの谷）', 'スケティス（ナトロンの谷）へ進む', arrivalNear(Z('scetis'), 'right'));
+    Z('scetis').exits.left = {target: 'road_delta_west', x: sctDoor.x, y: sctDoor.y};
+    Z('scetis').exits.right = {target: 'road_delta_west', x: sctDoor.x, y: sctDoor.y};
+    makeRoad({id: 'road_delta_east', title: 'デルタ東縁の街道', sub: 'メンフィスから北東のペルシウムへ', kind: 'delta', at: {left: 5, up: 8}, seed: 31, theme: 'egypt_delta', city: 'pelusium',
+      hint: '西の出口はメンフィスへ、北の出口はペルシウムへ。',
+      ends: {left: {zone: 'memphis', dir: 'right'}, up: {zone: 'pelusium', dir: 'down'}},
+      people: [['papyrus', 'パピルス刈り タムーニス', 'oasis_healer', 10, 4, '沼のパピルスは、紙にも、舟にも、籠にもなるのよ。', [['紙の作り方', '茎を薄く裂いて、縦と横に重ねて叩くの。乾けば一枚の紙になるわ。'], ['東の町のこと', 'ペルシウムは国境の町。東から来る人は、みんなあそこを通るの。'], bye('沼の道は、ぬかるみに気をつけて。')]]]});
+    makeVoyage({id: 'lake_delta_north', title: 'デルタ北岸の潟湖を渡る舟', sub: 'ペルシウムからアレクサンドリアへ、潟湖と水路を抜けて', theme: 'egypt', city: 'alexandria', badge: '旅路・潟湖の渡し',
+      hint: '舟の西の端からアレクサンドリアへ、東の端からペルシウムへ。デルタの北の潟湖と水路をたどる道のりを、一艘の舟の上に縮約しています。舟と船頭は創作です。',
+      scope: 'デルタ北岸の潟湖を渡る道のりを一艘の舟に縮約した模式図です。航路・舟・船頭は創作です。',
+      ends: {left: {zone: 'alexandria', dir: 'right'}, right: {zone: 'pelusium', dir: 'left'}},
+      people: [['boatman', '潟湖の船頭 パニスケ', 'pattig', 8, 4, '浅いところは竿で押す。潟湖は鏡のように静かだが、底の泥は深いぞ。', [['潟湖のこと', '海と川のあいだの水だ。魚も鳥も多い。'], ['どこへ着く？', '西の端まで行けばアレクサンドリア、東へ戻ればペルシウムだ。'], bye('舟べりから身を乗り出すなよ。')]]]});
+    makeRoad({id: 'road_babylon', title: 'ナイルに沿ってバビロンへ', sub: 'メンフィスから北の河港へ', kind: 'nile_e', at: {up: 7, down: 7}, seed: 37, theme: 'egypt', city: 'memphis',
+      hint: '北の出口はバビロンの河港へ、南の出口はメンフィスへ。',
+      ends: {up: {zone: 'babylon', dir: 'down'}, down: {zone: 'memphis', door: 'babylon', title: '北へ・バビロンへの道'}},
+      people: [['boatwright', '舟大工 パシオン', 'pattig', 9, 3, '河港には、上りの舟も下りの舟も集まる。修理の仕事には困らないさ。', [['バビロンのこと', '川の東岸の古い町だ。運河の口があって、紅海まで水路が続いていたこともある。'], ['西の岸に見えるもの', '砂漠の上の三角の山は、昔の王の墓だ。'], bye('渡し場は混むから、早めにな。')]]]});
+    makeRoad({id: 'road_libya_coast', title: 'リビア海岸の道', sub: '海沿いに西へ進み、砂漠を南のシーワへ', kind: 'coast_n', at: {right: 5, down: 7}, seed: 41, theme: 'desert', city: 'alexandria',
+      hint: '東の出口はアレクサンドリアへ、南の出口はシーワ・オアシスへ。',
+      ends: {right: {zone: 'alexandria', door: 'siwa_oasis', title: '西へ・リビア海岸の道'}, down: {zone: 'siwa_oasis', dir: 'left'}},
+      people: [['herder', '羊飼い ムタル', 'pattig', 9, 7, '海沿いは雨が少し降るから、羊の草がある。南へ行くと、もう砂しかない。', [['オアシスへの道', '泉から泉へ、何日も歩く。案内なしで行く者はいない。'], ['海について聞く', '冬は風が強い。船は港で春を待つ。'], bye('砂嵐の兆しがあったら、引き返せ。')]]]});
+    makeRoad({id: 'road_oases', title: '西方砂漠のオアシス路', sub: 'ファラフラとバハリヤの方を通って', kind: 'desert', at: {up: 7, down: 7}, seed: 43, theme: 'desert', city: 'kellis',
+      hint: '北の出口はシーワ・オアシスへ、南の出口はケリスへ。',
+      ends: {up: {zone: 'siwa_oasis', dir: 'down'}, down: {zone: 'kellis', door: 'siwa_oasis', title: '北へ・西方砂漠のオアシス路'}},
+      people: [['guide', '砂漠の案内人 イラバ', 'pattig', 9, 4, '白い岩の原を越えたら、次の泉までまる二日だ。', [['泉のこと', 'オアシスごとに水の味が違う。塩辛い泉もある。'], ['どんな人が通る？', 'なつめ椰子やぶどう酒を運ぶ隊商、それに役人だ。'], bye('夜は冷える。毛布を忘れるな。')]]]});
+    // Levant
+    makeRoad({id: 'road_judaea', title: 'ユダヤの山地へ上る道', sub: 'カエサレアからアエリア・カピトリーナへ', kind: 'hills', at: {left: 5, right: 5}, seed: 47, theme: 'levant', battleBg: 'orient', city: 'levant_caesarea',
+      hint: '西の出口はカエサレア・マリティマへ、東の出口はアエリア・カピトリーナへ。',
+      ends: {left: {zone: 'levant_caesarea', dir: 'right'}, right: {zone: 'levant_aelia', door: 'levant_caesarea', title: '西へ・カエサレアへの道'}},
+      people: [['olive', 'オリーブ摘み ミリアム', 'oasis_healer', 6, 3, '段々畑のオリーブは、秋に棒で叩いて落とすの。', [['山の町のこと', '丘の上の町には、軍団の兵が多いわ。'], ['海の町のこと', 'カエサレアには大きな港と劇場があるそうよ。'], bye('坂道は、ゆっくりね。')]]]});
+    makeRoad({id: 'road_via_maris', title: '海沿いの道 — ガザからカエサレアへ', sub: '地中海の砂丘と港町をつないで', kind: 'coast_w', at: {up: 7, down: 7}, seed: 53, theme: 'levant', battleBg: 'orient', city: 'v15_gaza_port',
+      hint: '北の出口はカエサレア・マリティマへ、南の出口はガザ・マイウマの船着場へ。西は地中海です。',
+      ends: {up: {zone: 'levant_caesarea', dir: 'down'}, down: {zone: 'v15_gaza_port', door: 'levant_caesarea', title: '北へ・海沿いの道'}},
+      people: [['muleteer', 'ラバ追い ザブダ', 'pattig', 9, 6, '海沿いは平らで歩きやすい。だが砂に車輪を取られる。', [['港のこと', '北のカエサレアは、王ヘロデが造った港だと聞く。'], ['積荷のこと', '港に着いた荷を北の町へ運ぶ。品物はその時どきさ。'], bye('砂丘の向こうは、すぐ海だ。')]]]});
+    makeRoad({id: 'road_incense', title: '香料の道 — ネゲヴを越えて', sub: 'ガザから東のペトラへ', kind: 'desert', at: {left: 5, right: 5}, seed: 59, theme: 'desert', battleBg: 'orient', city: 'levant_petra',
+      hint: '西の出口はガザの船着場へ、東の出口はペトラへ。',
+      ends: {left: {zone: 'v15_gaza_port', door: 'levant_petra', title: '東へ・香料の道'}, right: {zone: 'levant_petra', dir: 'left'}},
+      people: [['nabataean', 'ナバテアの隊商 アウシャルロ', 'pattig', 7, 3, '乳香と没薬は、この道を通って海へ出る。昔ほどではないがな。', [['ペトラのこと', '岩を彫った町だ。谷の奥に、大きな墓の正面が見える。'], ['砂漠の水', '雨水を溜める池を、昔の人がたくさん掘ってくれた。'], bye('昼の砂は、足が焼けるぞ。')]]]});
+  }
+
+  function buildNileTemples() {
+    const EST = '寸法を示した部分は記録の史料に基づき、それ以外の比例・平面・内部の配置は推定です。3世紀中葉の祭儀の様子は確定できず、神官・会話・試問は学習用の創作です。';
+    // ---- Dendera, on the road from Panopolis to Thebes
+    templeDungeon({id: 'dendera_temple', parent: 'road_nile_thebes', city: 'thebes', title: 'デンデラのハトホル神殿', sub: 'ティベリウスの前室と、ハトホルの柱', scope: EST,
+      anchor: {key: 'dendera', x: 11, y: 2, title: 'デンデラ（テンテュラ）への道', desc: 'デンデラはナイル西岸、ケナの南およそ5 kmの対岸にある町である。女神ハトホルの神殿は、大きな石の屋根と柱、暗い部屋、地下の秘室まで、ほとんど完全な姿で残っている。', src: SRC.dendLP, period: '現在の遺跡の状態'},
+      hint: '正面のハトホル柱の並ぶ前室から、神殿の中へ入れます。南の出口から街道へ戻れます。',
+      court: {fill: 'R', set: [[2, 5, 'T'], [13, 5, 'T'], [2, 8, 'G'], [13, 8, 'G']]},
+      model: {name: 'デンデラのハトホル神殿', stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
+        hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'hathor', screen: true, screenH: 7.5, roofKiosk: {dx: -13, dz: 40, w: 9, h: 5}},
+        inner: [{W: 34, D: 20, H: 15}, {W: 34, D: 46, H: 13}]},
+      records: [
+        ['pronaos', 3, 5, 'ティベリウスの前室', '大きな列柱室（前室）は1世紀にティベリウス帝が加えた。それまでの神殿と違って、正面は柱のあいだを低い仕切り壁でつないだ造りで、天井と、ハトホルの顔をもつシストルム形の柱頭が外から見える。柱は24本ある。', SRC.dendSI, '1世紀'],
+        ['size', 12, 5, '神殿の大きさ', '1911年のブリタニカ百科事典によれば、神殿は後期プトレマイオス朝に着工されてアウグストゥスの時代に完成した。砂岩の神殿は前から奥まで約300フィート（約91 m）、前室は幅約135フィート（約41 m）で、建物全体のおよそ三分の一を占める。正面に6本、天井を支えて18本の柱が立つ。ゲームの前室の奥行きと高さは推定。', SRC.dendBrit, '寸法は19世紀以来の計測'],
+        ['tentyra', 4, 8, 'ワニを嫌う町', 'ストラボン『地理書』17.1.44によれば、テンテュラの人々はアフロディテ（ハトホル）を崇め、その神殿の奥にはイシスの神殿があった。ほかのエジプト人がワニを崇めるのに、この町の人々はワニをとくに忌み嫌って狩った。', SRC.st44, '前1世紀末の記述']],
+      talk: [['pilgrim', '巡礼の女 タシェリトミン', 'oasis_healer', [11, 8], '女神さまの祭りの日には、川を舟が埋めつくすのよ。', [['祭りのこと', '年に一度、女神さまは舟に乗って南のエドフへ旅をなさるの。'], ['柱の顔のこと', '牝牛の耳をもつ女神さまのお顔よ。四方を見守っておられるの。'], bye('中は暗いから、灯りの近くを歩いてね。')]]],
+      inner: {id: 'dendera_hall', title: 'デンデラのハトホル神殿 — 前室', sub: '24本のハトホル柱と、空を描いた天井', columnH: 4.2, badge: 'ハトホル神殿の内部',
+        doorTitle: '前室の入口', doorLabel: '前室に入る', hint: '奥へ進むと聖所への扉。南の出口から神殿の前へ戻れます。',
+        rows: hallRows(grid6x4(), [[7, 1, 'N']]),
+        lores: [['zodiac', 1, 1, 'stoneblock', '黄道十二宮の天井', '屋上のオシリスの祠の前室の天井には、牡牛や天秤など、今日も知られる黄道十二宮をふくむ円形の星図の浮彫（デンデラの黄道帯）があった。ルーヴル美術館は前50年ごろの作とする。1821年に天井から切り出されてパリへ運ばれたもので、アッダーの時代にはまだ天井にあった。', SRC.dendZod, '前50年ごろ'],
+          ['crypts', 14, 1, 'columnbase', '屋上の祠と壁の中の秘室', 'ブリタニカ百科事典（1911）によれば、屋上へは二つの階段で上り、そこにはオシリスを祀る小さな建物と部屋があった。壁の厚みの中には、浮彫で飾られた隠し通路と秘密の部屋（クリプト）が造られている。', SRC.dendBrit, 'プトレマイオス朝末期']],
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_dendera_singer', name: 'ハトホルの歌い手 タシェリトイシス', role: 'シストルムを奏でる神殿の女性楽師（創作の人物）', sprite: 'oasis_healer', portrait: 'priest', rank: 'II', level: 22,
+        label: '神殿の試問', accolade: 'ハトホルの前室', type: '神殿の記録', playerType: '伝承', theme: '前室・柱・ワニを嫌う町',
+        intro: '女神さまの家に入る人には、まず、この前室のことを知っていてほしいの。',
+        stance: '前室の建造、ハトホル柱の姿、テンテュラの人々の習わしを、記録にもとづいて述べる。',
+        evidence: 'スミソニアン協会の写真資料の解説、ストラボン『地理書』17.1.44。',
+        sources: [SRC.dendSI, SRC.st44],
+        look: {sex: 'f', skin: '#9a6a4a', hair: '#15100b', hairStyle: 'long', beard: 'none', tunic: '#f1ead9', len: 'ankle', belt: '#c9a85c', head: 'headband', headCol: '#c9a85c', props: []},
+        questions: qs([
+          ['この前室（大列柱室）を加えたローマ皇帝は？', ['ティベリウス', 'ネロ', 'デキウス'], 0, '1世紀の皇帝です。', '前室は1世紀にティベリウス帝が加えた。', 'Smithsonian, Elisofon Archives', 'まず、この前室を建てた皇帝を。', 0],
+          ['前室の柱頭に表されているのは？', ['ハトホルの顔をもつシストルム', '牡羊の頭', '開いたパピルスの花'], 0, '女神の楽器です。', '24本の柱の柱頭は、ハトホルの顔をもつシストルム（がらがら楽器）の形をしている。', 'Smithsonian, Elisofon Archives', '次に、柱の上のお顔を。', 0],
+          ['ストラボンによれば、テンテュラの人々がとくに忌み嫌った動物は？', ['ワニ', '猫', '牡牛'], 0, 'ほかの町では聖なる動物です。', 'ストラボン『地理書』17.1.44は、テンテュラの人々がワニを忌み嫌い、狩ったと記す。', 'ストラボン『地理書』17.1.44', '最後に、この町の人々の嫌いなものを。', 1]]),
+        scene: {opening: '前室の柱のあいだで、シストルムが小さく鳴っている。\n\n「女神さまの歌い手、タシェリトイシスよ。旅の方、この家のことを少し確かめさせてね。」',
+          choices: [{id: 'music', label: 'その楽器は？', reply: 'シストルム。振ると、葦がそよぐような音がするでしょう。女神さまのお心をなだめる音なの。', trust: 2},
+            {id: 'roman', label: 'ローマの皇帝もここに？', reply: '壁には皇帝たちがファラオの姿で描かれているわ。会ったことはなくても、女神さまに供物を捧げる人としてね。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '三つ聞くわ。この前室と、柱と、町の習わしのこと。', trust: 1}],
+          closing: '三つ問いましょう。'}}, bossAt: [9, 1]});
+
+    // ---- Karnak and Luxor at Thebes
+    templeDungeon({id: 'karnak_amun', parent: 'thebes', city: 'thebes', title: 'カルナクのアメン大神殿', sub: '未完成の第一塔門と第一中庭、その奥の大列柱室', scope: EST + ' 第一中庭の中の祠堂・神殿・タハルカの列柱は省略しています。第一塔門の背後の日干し煉瓦の足場の大きさは推定です。',
+      anchor: {key: 'karnak', x: 12, y: 1, free: true, title: 'アメン大神殿への参道', desc: 'カルナクのアメン=ラーの神域では、東西の軸に六つの塔門が並び、いちばん新しいのが第一塔門である。南へ向かう別の軸にも、塔門を備えた四つの中庭が続く。', src: SRC.karnakMem, period: '新王国時代〜前4世紀'},
+      hint: '第一塔門をくぐると、大中庭を経て大列柱室へ。南の出口からテーベへ戻れます。塔門と大列柱室は記録の寸法による実寸です。',
+      court: {fill: 'R', set: [[3, 6, 'F'], [12, 6, 'F'], [3, 8, 'F'], [12, 8, 'F']]},
+      model: {name: 'カルナクのアメン大神殿', stone: '#cdb38a', stone2: '#b9996f', capital: '#d6bf96', zf: 3.5, footY: -.04,
+        pylon: {w: 113, h: 31.65, hL: 21.7, hR: 31.65, unfinished: true, t: 14.5, gate: 12, gateH: 27.5, doorW: 7.4, doorH: 19.36, batter: 5, ramp: {L: 34, H: 19}},
+        court: {L: 82, W: 101, cols: 12, colH: 10, colR: 1, kind: 'bud', back: false},
+        hall: {W: 103, D: 52, H: 17, nx: 16, nz: 9, colH: 15, colR: 1.8, kind: 'bud', nave: {w: 8, n: 6, adj: 7, colH: 21, colR: 1.9, H: 24}},
+        inner: [{W: 70, D: 30, H: 14}, {W: 46, D: 60, H: 10}],
+        sphinxes: [{dx: -8.3, dz: 4.6}, {dx: 8.3, dz: 4.6}, {dx: -8.3, dz: 8.3}, {dx: 8.3, dz: 8.3}]},
+      records: [
+        ['pylon', 3, 4, '未完成の第一塔門', '第一塔門は幅113 m、基部の厚さ14.5 m。ネクタネボ1世が神域を囲む大周壁とともに建てたが、ついに完成しなかった。北の塔は32段・約21.70 m、南の塔は45段・31.65 mで工事が止まり、完成していれば38〜40 mに達したとみられる。', SRC.karnakP1, '前4世紀（未完成）'],
+        ['court', 11, 8, '第一中庭', '塔門の奥の第一中庭はシェションク1世が造ったもので、およそ101 m×82 m。セティ2世の祠堂とラメセス3世の神殿の北の部分を囲む。ネクタネボは中庭の西の壁を壊して、第一塔門の工事を始めた。', SRC.karnakCourt, '前10世紀・前4世紀'],
+        ['hall', 12, 4, '大列柱室', '大列柱室は幅103 m、奥行き52 m。134本の柱が立ち、中央の通路の両側の12本は高さ21 m、上に1.4 mの板石をのせ、柱頭の直径は5.4 m。ほかの柱は高さ15 mのつぼみ形のパピルス柱である。', SRC.karnakDK, '前13世紀'],
+        ['strabo', 2, 9, '村々に分かれた古都', 'ストラボン『地理書』17.1.46によれば、ディオスポリスと呼ばれたテーベは、なお大きさの名残をとどめ、80スタディオンにおよんだ。多くの神殿が残るが、町は村々に分かれて住まわれていた。', SRC.st46, '前1世紀末の記述']],
+      talk: [['villager', '参道の村人 パコイス', 'pattig', [12, 9], 'この大神殿のまわりにも、今は家が建ち並んでいる。それでも祭りの日は、神さまの舟がここを通るのさ。', [['神殿は古いの？', '千年よりもっと古い。王たちが代わるがわる、門や広間を足してきたんだ。'], ['柱の広間のこと', '中は柱の森だ。真ん中の柱は、大人が何人で囲んでも届かない。'], bye('塔門の影は涼しいぞ。')]]],
+      inner: {id: 'karnak_hypostyle', title: 'カルナク — 大列柱室', sub: '柱の森と、中央の高い通路', columnH: 3.7, badge: 'アメン大神殿の内部', camPitch: .92,
+        doorTitle: '大列柱室への門', doorLabel: '大列柱室へ入る', hint: '中央の通路の奥へ。南の出口から塔門の前へ戻れます。（柱の数と並びは模式表現です。）',
+        rows: hallRows([[2, 2], [4, 2], [11, 2], [13, 2], [2, 4], [4, 4], [11, 4], [13, 4], [2, 6], [4, 6], [11, 6], [13, 6], [2, 8], [4, 8], [11, 8], [13, 8], [6, 2], [9, 2], [6, 4], [9, 4], [6, 6], [9, 6], [6, 8], [9, 8]], [[7, 1, 'N']]),
+        lores: [['clerestory', 1, 1, 'stoneblock', '高窓の光', '中央の通路の12本の大円柱は、両側より一段高い屋根（クリアストーリー）を支えるためのものだった。高い屋根と低い屋根の段差には、石の格子をはめた窓が並び、薄暗い広間に光を入れた。', SRC.karnakCols, '前13世紀'],
+          ['sety', 14, 1, 'columnbase', '二つの塔門のあいだ', '大列柱室は、すでにあった第二塔門と第三塔門のあいだの空地を埋めて造られた。メンフィス大学の大列柱室プロジェクトは、これを実質的にセティ1世の事業とみる。', SRC.karnakMem, '前13世紀']],
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_karnak_priest', name: 'アメンの神官 ホルシアセ', role: 'アメン大神殿の神官（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'III', level: 25,
+        label: '神殿の試問', accolade: 'アメンの柱の森', type: '神殿の記録', playerType: '伝承', theme: '大列柱室の柱と建造',
+        intro: 'この柱の森を歩いた者として、数と高さと、造った王を答えてもらおう。',
+        stance: '大列柱室の寸法と建造の経緯を、調査の記録にもとづいて述べる。',
+        evidence: 'Digital Karnak の寸法、メンフィス大学の大列柱室プロジェクトの解説。',
+        sources: [SRC.karnakDK, SRC.karnakMem], look: priestLook(),
+        questions: qs([
+          ['大列柱室に立つ柱の数は？', ['134本', '24本', '66本'], 0, '百を超えます。', '大列柱室には134本の柱が立つ。', 'Digital Karnak, Hypostyle Hall', 'まず、柱の数を。', 0],
+          ['中央の通路の両側に並ぶ12本の大円柱の高さは？', ['約21 m', '約8 m', '約50 m'], 0, '他の柱は約15 mです。', '中央の12本は高さ21 m、他の柱は15 m。', 'Digital Karnak, Hypostyle Hall', '次に、いちばん高い柱を。', 0],
+          ['第二塔門と第三塔門のあいだを埋めて、この広間を造らせた王は？', ['セティ1世', 'クフ王', 'プトレマイオス3世'], 0, '第19王朝の王です。', '大列柱室は主にセティ1世の事業で、ラメセス2世が装飾を進めた。', 'University of Memphis, Hypostyle Hall Project', '最後に、この広間を造った王を。', 1]]),
+        scene: {opening: '高窓から落ちる光の中で、白い衣の神官が香炉を下ろした。\n\n「アメンの神官、ホルシアセだ。祭りの日には、この通路を神の舟が進む。」',
+          choices: [{id: 'old', label: '神殿はどれほど古いの？', reply: '王たちは千年以上にわたって、門と広間を足してきた。この広間も、わたしの祖父の祖父のそのまた昔からある。', trust: 2},
+            {id: 'now', label: '今も祭りはあるの？', reply: '昔ほど大きくはない。だが神は今もここにおられる。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '柱の数と、高さと、造った王。三つだ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 1]});
+
+    templeDungeon({id: 'luxor_temple', parent: 'thebes', city: 'thebes', title: 'ルクソール神殿', sub: 'ラメセス2世の塔門とアメンヘテプ3世の列柱廊', scope: EST + ' ディオクレティアヌス帝期のローマ軍の城塞と皇帝崇拝の間（3世紀末）は、アッダーの時代より後なので表していません。',
+      anchor: {key: 'luxor', x: 13, y: 9, free: true, title: 'ルクソール神殿への道', desc: 'アメンヘテプ3世が建てた神殿は、ナイルの岸に平行して建ち、スフィンクスの参道でカルナクのアメン大神殿と結ばれていた。', src: SRC.luxorBrit, period: '前14世紀の創建'},
+      hint: '塔門をくぐると、列柱の中庭と列柱廊へ。南の出口からテーベへ戻れます。',
+      court: {fill: 'R', set: [[4, 5, 'F'], [11, 5, 'F'], [2, 6, 'F'], [13, 6, 'F']]},
+      model: {name: 'ルクソール神殿', stone: '#d0b58a', stone2: '#ba9c71', capital: '#d8c198', zf: 3.5,
+        pylon: {w: 65, h: 24, t: 12, gate: 8},
+        obelisks: [{dx: -10.2, dz: 4.6, h: 25}, {dx: 10.2, dz: 4.6, h: 23}], colossi: [{dx: -6.5, dz: 3.3, h: 14}, {dx: 6.5, dz: 3.3, h: 14}],
+        court: {L: 57, W: 51, cols: 10, rows: 2, colH: 11, colR: .9, kind: 'bud', back: true},
+        colonnade: {L: 52, n: 7, colH: 16, colR: 1.7, gap: 10},
+        inner: [{W: 52, D: 45, H: 13}, {W: 36, D: 30, H: 10}]},
+      records: [
+        ['pylon', 2, 5, 'ラメセス2世の塔門', '高さ24 mの第一塔門はラメセス2世が建て、カデシュの戦いなどの戦勝の場面で飾った。塔門の前には、もとは6体の巨像（座像4体・立像2体）が並んでいた。', SRC.luxorLP, '前13世紀'],
+        ['obelisk', 13, 8, '二本のオベリスク', '塔門の前には、桃色の花崗岩のオベリスクが二本立っていた。東の一本は高さ25 mで今もここに立ち、もう一本は1835年にパリへ運ばれた。ゲームでは3世紀の姿として、二本を並べている。', SRC.luxorSD, '前13世紀'],
+        ['colonnade', 3, 9, 'アメンヘテプ3世の列柱廊', '北の端には塔門のある入口が計画されたが、設計が改められ、高さ16 mの14本の柱が並ぶ壮大な列柱廊が加えられた。これが神殿の最も目を引く特徴である。', SRC.luxorBrit, '前14世紀']],
+      talk: [['scribe', '神殿の書記 パヌビス', 'egyptian_priest', [10, 8], '南のこの神殿は、カルナクのアメン神が年に一度お出ましになる「南の奥の間」だ。', [['祭りのこと', 'オペトの祭りだ。神の舟がスフィンクスの参道を通って、北の大神殿からここへ来る。'], ['巨像のこと', '塔門の前の王の像は、昔のラメセス王だ。どれも見上げるほど大きい。'], bye('柱廊の影を歩くといい。')]]],
+      inner: {id: 'luxor_colonnade', title: 'ルクソール神殿 — 列柱廊', sub: '開いたパピルスの柱頭が並ぶ道', columnH: 3.7, badge: 'ルクソール神殿の内部', camPitch: .9,
+        doorTitle: '塔門の門', doorLabel: '列柱廊へ進む', hint: '列柱廊の奥へ。南の出口から塔門の前へ戻れます。（柱の数は模式表現です。）',
+        rows: hallRows([[6, 1], [9, 1], [6, 3], [9, 3], [6, 5], [9, 5], [6, 7], [9, 7]], [[7, 1, 'N'], [3, 2, '#'], [3, 3, '#'], [12, 2, '#'], [12, 3, '#']]),
+        lores: [['sphinx', 1, 5, 'stoneblock', 'カルナクへの参道', 'アメンヘテプ3世の神殿はスフィンクスの参道でカルナクのアメン大神殿と結ばれていた。神殿はのちにトゥトアンクアメンとホルエムヘブが仕上げ、ラメセス2世が中庭・塔門・オベリスクを加えた。', SRC.luxorBrit, '前14〜13世紀'],
+          ['later', 14, 5, 'columnbase', 'のちの城塞', '3世紀末、ディオクレティアヌス帝の時代に、神殿のまわりは日干し煉瓦の大きなローマ軍の城塞で囲まれ、王の祭祀の間はローマ皇帝の崇拝の場に改められた。アッダーの時代より後の出来事である。', SRC.luxorHMDB, '3世紀末（アッダーの時代より後）']],
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_luxor_scribe', name: '列柱廊の書記 ペトアメヌオペ', role: 'ルクソール神殿の書記（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'II', level: 23,
+        label: '神殿の試問', accolade: '南の奥の間', type: '神殿の記録', playerType: '伝承', theme: '列柱廊・塔門・参道',
+        intro: '書記として、神殿の帳面に書かれたことを確かめさせてもらう。',
+        stance: '神殿の建造の順序と、北の大神殿との結びつきを述べる。',
+        evidence: 'ブリタニカ百科事典「Luxor」。', sources: [SRC.luxorBrit], look: priestLook({props: ['codex']}),
+        questions: qs([
+          ['列柱廊に並ぶ大円柱は何本？', ['14本', '134本', '6本'], 0, '二列に並びます。', '列柱廊には高さ16 mの柱が14本並ぶ。', 'Britannica, Luxor', 'まず、柱の数を。', 0],
+          ['中庭と塔門、オベリスクを加えた王は？', ['ラメセス2世', 'アメンヘテプ3世', 'ネクタネボ1世'], 0, '巨像の王です。', 'ラメセス2世が中庭・塔門・オベリスクを加えた。', 'Britannica, Luxor', '次に、塔門を建てた王を。', 0],
+          ['この神殿と北のカルナクのアメン大神殿を結んでいたのは？', ['スフィンクスの参道', '地下の通路', '城壁'], 0, '祭りの行列が通りました。', 'スフィンクスの参道がカルナクの大神殿と結んでいた。', 'Britannica, Luxor', '最後に、北への道を。', 0]]),
+        scene: {opening: '書記が膝の上の帳面から顔を上げた。\n\n「書記のペトアメヌオペだ。神殿の帳面に、旅の方の名も書いておこうか。」',
+          choices: [{id: 'book', label: '何を記録しているの？', reply: '供物の数、祭りの日取り、修理の費用。神殿は大きな家だからね。', trust: 2},
+            {id: 'opet', label: '祭りの行列は？', reply: '北の大神殿から、神の舟がスフィンクスの並ぶ道を通ってここへ来る。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '柱と、塔門と、参道。三つ答えてくれ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [10, 9]});
+
+    // ---- Thebes to Aswan: Gebelein, Esna, Edfu, Kom Ombo
+    templeDungeon({id: 'gebelein_hathor', parent: 'road_thebes_aswan', city: 'elephantine', title: 'ゲベレインのハトホルの丘', sub: '二つの岩山の上の女神の神殿（パテュリス）', scope: '丘の高さ、神殿の大きさと平面はすべて推定です。神殿は早くから建て替えられてきたことが知られていますが、3世紀の姿を示す平面は残っていません。軍の陣営が前88年に破壊されたのち、この地は大きな町としては住まわれなかったため、3世紀の場面には小さな聖域と番人だけを置いています。番人・会話・試問は学習用の創作です。',
+      anchor: {key: 'gebelein', x: 5, y: 2, title: 'ゲベレイン（アフロディトポリス）', desc: 'ストラボン『地理書』17.1.47は、テーベの南に、ヘルモンティス、クロコディロポリスに続いて「アフロディテの町」アフロディトポリスを挙げ、その先にラトポリスを置く。', src: SRC.st47, period: '前1世紀末の記述'},
+      hint: '岩山の上にハトホルの神殿。登り口から神殿へ上れます。南の出口から街道へ戻れます。',
+      court: {fill: 'R', set: [[3, 6, 'R'], [12, 7, 'R'], [2, 9, 'G'], [13, 9, 'G']]},
+      model: {name: 'ゲベレインのハトホル神殿（丘の上）', stone: '#c9b089', stone2: '#b39670', zf: 3.5, hill: {r: 40, h: 22, twin: {dx: -95, dz: -10, r: 34, h: 26}},
+        pylon: {w: 24, h: 9, t: 5, gate: 4}, hall: {W: 18, D: 12, H: 8, nx: 4, nz: 2, colH: 6.5, colR: .6, kind: 'hathor'}, inner: [{W: 14, D: 14, H: 7}]},
+      records: [
+        ['rocks', 3, 5, '二つの岩', 'アラビア語の名「ゲベレイン」は「二つの山」を意味し、古代エジプト語の名 jnrtj「二つの岩」を映しているらしい。UCLAエジプト学百科事典によれば、南の丘（ほかの解説では東の丘と呼ばれる）の上には、少なくとも第2王朝から神殿が建っていた。', SRC.gebUEE, '初期王朝時代以来'],
+        ['votive', 12, 5, 'ハトホルへの奉納', '神殿の石材のほかに残るのは、主に女神ハトホルに捧げられた奉納の銘文で、中王国時代からプトレマイオス朝・ローマ時代にまでおよぶ。', SRC.gebUEE, '中王国時代〜ローマ時代'],
+        ['garrison', 4, 8, 'パテュリスの陣営', 'ゲベレインはギリシア語でパテュリス、またアフロディトポリスと呼ばれた。前186年のテーベの反乱ののち、プトレマイオス6世の時代にここに軍の陣営が置かれたが、前88年に反乱軍に破壊され、その後この地が大きな町として住まわれることはなかった。兵士と神殿にかかわる数百のデモティック・ギリシア語の文書が見つかり、傭兵ホロスの文書や、ドリュトンとアポロニアの家族の文書がふくまれる。', SRC.gebWiki, '前2世紀〜前88年']],
+      talk: [['shepherd', '丘のふもとの羊飼い ハトレス', 'pattig', [11, 8], '丘の上の女神さまは、川を上り下りする舟を見守っておられる。', [['丘の上には何が？', '古い神殿だ。昔の王たちの石が、何度も積み直されてきた。今は参る人も少ない。'], ['兵隊の町だったの？', 'ずっと昔、ギリシア人の王の兵の陣営があった。焼き払われてからは、町は戻らなかったそうだ。'], bye('登り道は急だ。息を整えていけ。')]]],
+      inner: {id: 'gebelein_shrine', title: 'ゲベレイン — 丘の上の聖域', sub: '奉納の石が並ぶ小さな神殿', columnH: 3.2, badge: 'ハトホル神殿の内部',
+        doorTitle: '丘への登り口', doorLabel: '丘の上の神殿へ登る', hint: '奥にハトホルの祠。南の出口から丘のふもとへ下りられます。',
+        rows: hallRows([[5, 3], [10, 3], [5, 6], [10, 6]], [[7, 1, 'N'], [8, 1, 'N']]),
+        lores: [['stelae', 2, 2, 'stoneblock', '王たちの石', 'ハトホルの神殿の跡からは、王名を記した日干し煉瓦、第2〜第3王朝の王の石碑、さらに第二中間期の王たちの石碑や石材が見つかっている。', SRC.gebWiki, '初期王朝時代〜第二中間期'],
+          ['town', 13, 2, 'columnbase', '丘の下の町', 'グリフィス研究所の解説によれば、町は神殿の建つ東の丘のふもとにあった。神殿はギリシア・ローマ時代まで営まれ、周辺からはパピルスが見つかっている。', SRC.gebGriffith, 'ギリシア・ローマ時代']],
+        props: [[2, 8, 'lamp', '灯明'], [13, 8, 'jar', '奉納の壺']]},
+      boss: {id: 'site_gebelein_keeper', name: '丘の番人 パトゥレス', role: 'ハトホル神殿の番人（創作の人物）', sprite: 'pattig', portrait: 'priest', rank: 'I', level: 21,
+        label: '神殿の試問', accolade: '二つの岩の丘', type: '神殿の記録', playerType: '伝承', theme: '町の名・女神・町の性格',
+        intro: '丘に登った者には、この町の名の意味を答えてもらうことにしている。',
+        stance: '町の名、祀られる女神、プトレマイオス朝の町の性格を述べる。',
+        evidence: 'UCLA エジプト学百科事典「Gebelein」。', sources: [SRC.gebUEE],
+        questions: qs([
+          ['アラビア語の名「ゲベレイン」の意味は？', ['二つの山', '赤い町', '葦の島'], 0, '丘が二つあります。', '「ゲベレイン」は「二つの山」を意味し、古代の名「二つの岩」を映すらしい。', 'UEE, Gebelein', 'まず、町の名を。', 0],
+          ['丘の上の神殿で、奉納の銘文が捧げられた女神は？', ['ハトホル', 'ネイト', 'セクメト'], 0, 'ギリシア人はアフロディテと呼びました。', '奉納の銘文は主にハトホルに捧げられた。', 'UEE, Gebelein', '次に、丘の女神を。', 0],
+          ['プトレマイオス朝の時代、この町はどんな町だったか？', ['守備隊の町', '王の都', '金鉱の町'], 0, '兵が住んでいました。', 'プトレマイオス朝には守備隊の町だった。', 'UEE, Gebelein', '最後に、ギリシア人の王の時代を。', 0]]),
+        scene: {opening: '風の吹き抜ける丘の上で、番人が杖に寄りかかっていた。\n\n「番人のパトゥレスだ。下の町はとうに寂れたが、女神さまの家は守らねばならん。ここからは川の上り下りがよく見える。」',
+          choices: [{id: 'view', label: 'いい眺めだね。', reply: '北はテーベ、南はラトポリス。舟の帆が見えたら、町の者に知らせるのも番人の役目さ。', trust: 2},
+            {id: 'old', label: '神殿は古いの？', reply: '何度も建て直された。下の石には、ずっと昔の王の名が残っているそうだ。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '町の名と、女神と、昔の町の姿。三つだ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 2]});
+
+    templeDungeon({id: 'esna_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'エスナのクヌム神殿', sub: 'ラトポリスの、皇帝たちが飾り続けた列柱室', scope: '列柱室の柱の数（24本）と装飾の年代は史料に基づき、列柱室の幅・高さ、奥の神殿の大きさと平面は推定です。神官・浮彫師・会話・試問は学習用の創作です。',
+      anchor: {key: 'esna', x: 11, y: 3, title: 'エスナ（ラトポリス）への道', desc: 'ラトポリスのクヌム神殿は、プトレマイオス朝に建てられ、ローマ時代に列柱室が加えられた。いま地上に見えるのは、この列柱室だけである。', src: SRC.esnaUEE, period: 'プトレマイオス朝〜ローマ時代'},
+      hint: '町なかの列柱室から神殿の中へ。南の出口から街道へ戻れます。',
+      court: {fill: '#', side: '#', set: [[2, 5, '#'], [3, 5, '#'], [2, 6, '#'], [3, 6, '#'], [12, 5, '#'], [13, 5, '#'], [12, 6, '#'], [13, 6, '#']]},
+      model: {name: 'エスナのクヌム神殿', stone: '#c7a27e', stone2: '#b08a68', capital: '#d2b38c', zf: 3.5,
+        hall: {W: 33, D: 17, H: 15, nx: 6, nz: 4, colH: 13, colR: 1, kind: 'open', screen: true, screenH: 6}, inner: [{W: 28, D: 30, H: 11}]},
+      records: [
+        ['hall', 4, 7, '残った列柱室', 'エスナの神殿はプトレマイオス朝に建てられ、ローマ時代に列柱室が加えられて装飾された。神殿のうち残ったのは列柱室だけで、象形文字の銘文による大規模な装飾が最後まで続いた神殿の一つとされる。ただし年代のわかる最後のヒエログリフ銘文は、のちの394年8月24日のフィラエ島のもの（Kockelmann, UCLA Encyclopedia of Egyptology）。', SRC.esnaUEE, 'ローマ時代'],
+        ['decius', 11, 7, 'デキウス帝まで続いた工事', '列柱室には歴代ローマ皇帝のカルトゥーシュが並び、浮彫の彫刻と彩色はデキウス帝（249–251年）の時代まで続いた。アッダーの時代には、まだ職人たちがここで仕事をしていたことになる。', SRC.esnaArch, '1世紀〜251年'],
+        ['latopolis', 5, 9, 'アテナと魚の町', 'ストラボン『地理書』17.1.47によれば、ラトポリスではアテナ（ネイト）と、魚のラトスが崇められていた。', SRC.st47, '前1世紀末の記述']],
+      talk: [['mason', '石工 パテルムティス', 'pattig', [10, 9], '天井はできている。あとは柱の文字と、壁の浮彫の仕上げだ。終わりが見えないのさ。', [['何を彫っているの？', '皇帝が神々に供物を捧げる場面と、祭りの賛歌だ。'], ['いつから工事を？', 'わしの祖父の祖父のころからだ。皇帝が代わるたびに、名前を彫り足す。'], bye('足場の下は歩くなよ。')]]],
+      inner: {id: 'esna_hypostyle', title: 'エスナ — 24本の柱の列柱室', sub: 'さまざまな花の柱頭と、星の天井', columnH: 4, badge: 'クヌム神殿の内部',
+        doorTitle: '列柱室の入口', doorLabel: '列柱室に入る', hint: '奥の扉はプトレマイオス朝の神殿の正面。南の出口から外へ戻れます。',
+        rows: hallRows(grid6x4(), [[7, 1, 'N']]),
+        lores: [['columns', 1, 1, 'stoneblock', '24本の柱', '列柱室の屋根は今も残り、24本の柱が支える。柱にはそれぞれ違う花の柱頭が彫られ、町の祭りの次第や、神々の前に立つローマ皇帝の姿が刻まれている。', SRC.esnaAhram, 'ローマ時代'],
+          ['oldwall', 14, 1, 'columnbase', '奥の古い壁', '列柱室の奥の壁がもっとも古い部分で、プトレマイオス6世とプトレマイオス8世の姿が刻まれている。それ以外の部分は、クラウディウス帝（41–54年）からデキウス帝（249–251年）までのローマ皇帝たちが建てた。', SRC.esnaAEO, '前2世紀〜後3世紀']],
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_esna_carver', name: '浮彫師 パネシュ', role: 'デキウス帝の時代に列柱室を彫る職人（創作の人物）', sprite: 'pattig', portrait: 'priest', rank: 'II', level: 23,
+        period: 'デキウス帝期（249–251年）の場面（創作の人物）',
+        label: '神殿の試問', accolade: '24本の柱', type: '神殿の記録', playerType: '伝承', theme: '柱・皇帝・町の神',
+        intro: '鑿を置く前に、ひとつ確かめさせてくれ。おまえさんは、この広間をちゃんと見たかね。',
+        stance: '列柱室の柱、装飾の年代、町の神を、記録にもとづいて述べる。',
+        evidence: 'Al-Ahram Weekly（24本の柱）、Archaeology 誌（デキウス帝までの装飾）、ストラボン『地理書』17.1.47。',
+        sources: [SRC.esnaAhram, SRC.esnaArch, SRC.st47],
+        look: {sex: 'm', skin: '#8a5a3c', hair: '#1b130d', hairStyle: 'short', beard: 'short', tunic: '#cdbb98', len: 'knee', belt: '#6a4b2e', head: 'cap', headCol: '#d9cdb2', props: []},
+        questions: qs([
+          ['列柱室の屋根を支える柱は何本？', ['24本', '12本', '134本'], 0, '6本ずつ4列です。', '列柱室の屋根は24本の柱に支えられている。', 'Al-Ahram Weekly', 'まず、柱の数を。', 0],
+          ['列柱室の浮彫と彩色が仕上がったのは、どの皇帝の時代か？', ['デキウス', 'アウグストゥス', 'クラウディウス'], 0, '今の皇帝です。', '装飾はデキウス帝（249–251年）の時代まで続いた。', 'Archaeology, 2025', '次に、仕上げの時代を。', 1],
+          ['ストラボンによれば、ラトポリスで崇められたのは？', ['アテナと魚のラトス', 'ワニ', '牡牛'], 0, '町の名のもとになった魚です。', 'ストラボン『地理書』17.1.47は、アテナと魚ラトスの崇拝を記す。', 'ストラボン『地理書』17.1.47', '最後に、町の神を。', 2]]),
+        scene: {opening: '足場の上から、石の粉をかぶった男が降りてきた。\n\n「浮彫師のパネシュだ。皇帝の名を彫るのが、今の仕事でね。デキウスという名は、まだ彫りなれない。」',
+          choices: [{id: 'emperor', label: '皇帝の名を彫るの？', reply: '皇帝はファラオとして神々に供物を捧げる。だから名前を枠の中に彫る。会ったことはないがな。', trust: 2},
+            {id: 'craft', label: '彫るのは難しい？', reply: '一つの柱に、ひと月かかることもある。字を間違えたら、漆喰で埋めて彫り直しだ。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '柱と、皇帝と、町の神。三つだ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 1]});
+
+    templeDungeon({id: 'edfu_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'エドフのホルス神殿', sub: '高さ約36 mの塔門と、列柱の中庭', scope: '塔門の高さ（約36 m）、旗竿の高さ（40 m）、建設の年代は史料に基づき、塔門の幅、中庭・前室・聖所の大きさと柱の数は推定です。神官・会話・試問は学習用の創作です。',
+      anchor: {key: 'edfu', x: 5, y: 7, title: 'エドフ（アポロノスポリス）への道', desc: 'ホルスの神殿は、ナイル西岸のエドフにある。保存の良さから、プトレマイオス朝の神殿建築の最良の例とされる。', src: SRC.edfuISAC, period: '前237〜前57年'},
+      hint: '塔門をくぐると、列柱の中庭へ。南の出口から街道へ戻れます。',
+      court: {fill: '#', side: '#', set: [[2, 4, 'F'], [13, 4, 'F'], [2, 6, 'T'], [13, 6, 'T'], [3, 9, 'G'], [12, 9, 'G']]},
+      model: {name: 'エドフのホルス神殿', stone: '#d3ba8f', stone2: '#bea277', capital: '#dcc59c', zf: 3.5,
+        enclosure: {W: 54, L: 120, H: 13, stone: true, front: -12, frontWall: false, t: 2.5},
+        pylon: {w: 64, h: 36, t: 12, gate: 7, flags: true, flagH: 40},
+        court: {L: 46, W: 44, cols: 8, colH: 11, colR: 1, kind: 'open', back: false},
+        hall: {W: 38, D: 20, H: 16, nx: 6, nz: 3, colH: 13, colR: 1.1, kind: 'open', screen: true, screenH: 6.5},
+        inner: [{W: 34, D: 15, H: 13}, {W: 34, D: 40, H: 11}]},
+      records: [
+        ['pylon', 3, 5, '高さ約36 mの塔門', 'ホルス神殿の入口は、高さおよそ36 mの二つの塔からなる門である。レバノン杉の扉は前57年に取りつけられた。正面の四つのくぼみは、高さ40 mの木の旗竿の跡である。塔の中には四層の部屋と倉があり、階段で屋上に通じていた。', SRC.edfuISAC, '前1世紀'],
+        ['years', 12, 5, '180年かかった神殿', 'いまのホルス神殿はプトレマイオス3世が前237年に着工し、前57年に入口の扉の取りつけで公式に完成した。建物と装飾の完成まで、あわせて180年かかった。', SRC.edfuYale, '前237〜前57年'],
+        ['meeting', 4, 8, '美しい出会いの祭り', '毎年、女神ハトホルは北にあるデンデラからナイルをさかのぼり、エドフを訪れ、夫ホルスと再会した。到着は新月の日の午後と決まっていた。', SRC.edfuMem, '祭りの暦'],
+        ['crocs', 11, 8, 'ワニと戦う町', 'ストラボン『地理書』17.1.47によれば、アポロノスポリスの人々はワニと戦っていた。', SRC.st47, '前1世紀末の記述']],
+      talk: [['pilgrim', '巡礼の男 ハルシエシス', 'pattig', [10, 9], 'ホルスさまの塔門は、遠くの舟からでも見える。あれを見ると、エドフに着いたと分かるのさ。', [['祭りのこと', 'ハトホルさまの舟が北から着く日は、町じゅうが川べりに出る。'], ['砂漠の道のこと', '東へ行く隊商は、ここで水と食糧を積み込む。'], bye('塔門の前で、旗の音を聞いてごらん。')]]],
+      inner: {id: 'edfu_court', title: 'エドフ — 列柱の中庭と前室', sub: '三方を柱に囲まれた中庭', columnH: 4, badge: 'ホルス神殿の内部',
+        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '奥の前室の扉の前に祭壇。南の出口から塔門の前へ戻れます。',
+        rows: hallRows([[2, 2], [2, 4], [2, 6], [2, 8], [13, 2], [13, 4], [13, 6], [13, 8], [4, 1], [6, 1], [9, 1], [11, 1]], [[7, 3, 'A']]),
+        lores: [['falcon', 4, 8, 'stoneblock', 'はじめの神殿', '神殿は前237年8月23日に着工され、はじめは列柱室、二つの横長の間、聖舟の聖所とそれを囲む礼拝室から成っていた。いまの神殿は南北の軸をもつ。', SRC.edfuWiki, '前3世紀'],
+          ['doors', 11, 8, 'columnbase', '杉の扉', '入口の木の扉は、前57年にプトレマイオス12世が取りつけた。これで神殿は公式に完成した。', SRC.edfuYale, '前57年']],
+        props: [[4, 9, 'lamp', '灯明'], [11, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_edfu_priest', name: 'ホルスの神官 パハトル', role: 'ホルス神殿の神官（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'III', level: 24,
+        label: '神殿の試問', accolade: 'ホルスの塔門', type: '神殿の記録', playerType: '伝承', theme: '塔門・建設・祭り',
+        intro: '鷹の神の家に入った者よ。この神殿の門と、その年月を答えてもらおう。',
+        stance: '塔門の大きさ、建設の年代、ハトホルとの祭りを述べる。',
+        evidence: 'シカゴ大学 ISAC とイェール大学のエドフ調査の解説、メンフィス大学のエジプト解説。',
+        sources: [SRC.edfuISAC, SRC.edfuYale, SRC.edfuMem], look: priestLook(),
+        questions: qs([
+          ['塔門の二つの塔の高さは、およそ何メートル？', ['約36 m', '約12 m', '約100 m'], 0, '旗竿は40 mでした。', '塔門の二つの塔は高さ約36 m。', 'ISAC, Temple of Horus', 'まず、門の高さを。', 0],
+          ['いまの神殿の建設が始まったのは？', ['前237年', '前1500年ごろ', '後130年'], 0, 'プトレマイオス3世の時代です。', 'プトレマイオス3世が前237年に着工し、前57年に完成した。', 'Yale, Tell Edfu Project', '次に、建設の始まりを。', 1],
+          ['毎年デンデラから訪れて、ホルスと再会する女神は？', ['ハトホル', 'ネイト', 'イシス'], 0, 'デンデラの女神です。', '毎年ハトホルがデンデラからエドフを訪れた。', 'University of Memphis, Egypt Color Tour', '最後に、祭りの女神を。', 2]]),
+        scene: {opening: '祭壇の前で、神官が乳香を焚いていた。\n\n「ホルスの神官、パハトルだ。この中庭では、毎朝、神に食事をお出しする。」',
+          choices: [{id: 'falcon', label: '鷹の像があるね。', reply: 'ホルスは鷹の姿の神だ。王を守り、セトと戦った。壁には、その戦いの劇が刻まれている。', trust: 2},
+            {id: 'desert', label: '東の砂漠の道は？', reply: '紅海の港へ続いている。昔の王は、あの道でゾウを運ばせたそうだ。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '門と、年月と、祭り。三つだ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 3]});
+
+    templeDungeon({id: 'komombo_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'コム・オンボの二重神殿', sub: 'ソベクとハロエリスの二つの門', scope: '二重の構成と建造の年代は史料に基づき、塔門・中庭・列柱室・聖所の大きさと柱の数は推定です。神官・会話・試問は学習用の創作です。',
+      anchor: {key: 'komombo', x: 11, y: 9, title: 'コム・オンボ（オンボス）への道', desc: 'コム・オンボ（古代エジプト語でネビト）は、ナイルの屈曲部の崖の上、肥沃な土地の北側にある。', src: SRC.komGEM, period: '地理'},
+      hint: '二つの門から、二柱の神の神殿へ。南の出口から街道へ戻れます。',
+      court: {fill: 'R', set: [[2, 5, 'G'], [13, 5, 'G'], [2, 9, 'T'], [13, 9, 'T']]},
+      model: {name: 'コム・オンボの二重神殿', stone: '#cfb48b', stone2: '#b89b72', capital: '#d9c29a', zf: 3.5, double: 9,
+        pylon: {w: 50, h: 18, t: 8, gate: 5}, court: {L: 30, W: 40, cols: 4, colH: 8, colR: .9, kind: 'open'},
+        hall: {W: 36, D: 14, H: 13, nx: 6, nz: 2, colH: 11, colR: 1, kind: 'open', screen: true, screenH: 5.5},
+        inner: [{W: 32, D: 12, H: 11}, {W: 30, D: 26, H: 9}]},
+      records: [
+        ['double', 3, 5, '二重の神殿', 'この神殿の最も目立つ特徴は、二つの門、二つの軸、二つの聖所をもつ二重の構造である。ソベク・ハトホル・コンスの三柱と、ハロエリス（大ホルス）・タセネトネフェレト・パネブタウィの三柱という、二組の神々に捧げられた。', SRC.komGEM, 'プトレマイオス朝'],
+        ['sobek', 12, 5, 'ワニの神と鷹の神', 'いまの神殿はプトレマイオス6世（前180〜前145年）が着工し、プトレマイオス13世（前51〜前47年）が内と外の列柱室を建てた。ローマ時代にも手が加えられた。南の半分はワニの神ソベクに、北の半分は鷹の神ハロエリスに捧げられ、周辺からはおよそ300体のワニのミイラが見つかっている。', SRC.komWiki, '前2世紀〜ローマ時代'],
+        ['aurelius', 4, 8, 'ローマ皇帝の浮彫', 'プトレマイオス朝の神殿と、ローマ時代の周壁のあいだの外側の回廊には、マルクス・アウレリウス帝が供物を捧げる場面などの浮彫が刻まれている。', SRC.komSD, '2世紀']],
+      talk: [['ferry', '渡し守 パソンブ', 'pattig', [11, 7], 'この曲がり角は、昔からワニが日向ぼっこをする場所でな。だからソベクさまの神殿があるのさ。', [['二つの門のこと', '右はソベクさま、左はハロエリスさま。神官もそれぞれにいる。'], ['ワニのこと', '死んだワニは丁寧に包んで、墓に葬るんだ。'], bye('岸辺では、水際に近づきすぎるなよ。')]]],
+      inner: {id: 'komombo_halls', title: 'コム・オンボ — 二つの軸の列柱室', sub: '左右に並ぶ二つの聖所への道', columnH: 3.8, badge: '二重神殿の内部',
+        doorTitle: '二重の門', doorLabel: '列柱室に入る', hint: '奥に二つの聖所が並びます。南の出口から外へ戻れます。',
+        rows: hallRows([[2, 3], [4, 3], [11, 3], [13, 3], [2, 6], [4, 6], [11, 6], [13, 6], [7, 4], [8, 4], [7, 7], [8, 7]], [[5, 1, 'N'], [10, 1, 'N']]),
+        lores: [['triads', 1, 1, 'stoneblock', '二組の神々', '二つの軸のそれぞれに、門・広間・聖所が並ぶ。二組の神々のための日々の祭儀も二重に行われ、神殿から墓地へ、ソベクの姿とされた「死んだ神々」を葬る行列も出た。', SRC.komGEM, 'プトレマイオス朝'],
+          ['mummies', 14, 1, 'columnbase', 'ワニのミイラ', '周辺で見つかったおよそ300体のワニのミイラのうちいくつかは、今は神殿のそばの博物館に展示されている。', SRC.komWiki, 'ローマ時代を含む']],
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_komombo_priest', name: 'ソベクの神官 ペテスーコス', role: '二重神殿のソベクの神官（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'II', level: 24,
+        label: '神殿の試問', accolade: '二つの聖所', type: '神殿の記録', playerType: '伝承', theme: '二重の神殿・神々・皇帝',
+        intro: 'この家の右と左には、それぞれの神がおられる。間違えずに答えられるかな。',
+        stance: '二重の神殿の構成と、ローマ時代の浮彫を述べる。',
+        evidence: 'Global Egyptian Museum の解説、Wikipedia「Temple of Kom Ombo」、Sacred Destinations。',
+        sources: [SRC.komGEM, SRC.komWiki, SRC.komSD], look: priestLook(),
+        questions: qs([
+          ['この神殿の構造の特徴は？', ['二組の神々のための二重の神殿', '円形の神殿', '地下だけの神殿'], 0, '門が二つあります。', '二つの門・二つの軸・二つの聖所をもつ二重神殿である。', 'Global Egyptian Museum', 'まず、この家の形を。', 0],
+          ['神殿の南の半分に祀られたのは？', ['ワニの神ソベク', '牡羊の神クヌム', 'トキの神トト'], 0, 'わたしの仕える神です。', '南の半分はソベク、北の半分はハロエリスに捧げられた。', 'Wikipedia, Temple of Kom Ombo', '次に、南の神を。', 1],
+          ['外側の回廊の浮彫で、供物を捧げているローマ皇帝は？', ['マルクス・アウレリウス', 'ネロ', 'コンスタンティヌス'], 0, '哲学者の皇帝です。', '外側の回廊にはマルクス・アウレリウス帝の浮彫がある。', 'Sacred Destinations, Kom Ombo', '最後に、回廊の皇帝を。', 2]]),
+        scene: {opening: '右の聖所の前で、神官が水盤の水を替えていた。\n\n「ソベクの神官、ペテスーコスだ。左のハロエリスさまの神官とは、毎朝、同じ時に扉を開ける。」',
+          choices: [{id: 'twin', label: 'なぜ二つの神殿なの？', reply: 'この土地では昔から、ワニの神と鷹の神がともに崇められてきた。だから家も二つに分けたのだ。', trust: 2},
+            {id: 'croc', label: 'ワニは怖くないの？', reply: '神の姿をとる生き物だ。怖れはするが、憎みはしない。下流の町の者とは考えが違うがな。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '家の形と、南の神と、回廊の皇帝。三つだ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 2]});
+
+    // ---- Fayum: Tebtunis and Crocodilopolis
+    templeDungeon({id: 'tebtunis_temple', parent: 'road_fayum_south', city: 'narmouthis', title: 'テブトゥニスのソクネブトゥニス神殿', sub: '日干し煉瓦の神域と、石の門', scope: '参道の小祠と神域の存在は調査報告に基づき、門・神殿の大きさと平面は推定です。神殿の書庫のパピルスの多くは1〜2世紀のもので、3世紀中葉の祭儀の様子は分かっていません。書記・会話・試問は学習用の創作です。',
+      anchor: {key: 'tebtunis', x: 5, y: 6, title: 'テブトゥニス（ウンム・エル＝ブレイガート）', desc: 'テブトゥニスはプトレマイオス朝に栄えた地方の中心で、13世紀まで人が住み続けた。町の神はワニの神ソベクの一つの姿ソクネブトゥニスで、その名は神を町の主として表す。神殿は集落の南の端に建っていた。', src: SRC.tebAHS, period: 'プトレマイオス朝〜ローマ時代'},
+      hint: '参道の小祠をくぐって神域の門へ。南の出口から盆地の道へ戻れます。',
+      court: {fill: 'R', set: [[6, 5, 'F'], [9, 5, 'F'], [6, 8, 'F'], [9, 8, 'F'], [2, 5, '#'], [3, 5, '#'], [12, 5, '#'], [13, 5, '#']]},
+      model: {name: 'テブトゥニスのソクネブトゥニス神殿', stone: '#d6c3a0', stone2: '#c0aa84', zf: 3.5, mud: '#a58b66',
+        enclosure: {W: 60, L: 80, H: 9, front: 0, gate: 14, t: 4}, gateway: {w: 14, h: 10, t: 5},
+        court: {L: 22, W: 50, cols: 0, wallH: 0.1}, hall: {W: 16, D: 12, H: 8, nx: 4, nz: 2, colH: 6.5, colR: .6, screen: true, screenH: 3.5}, inner: [{W: 16, D: 22, H: 7}],
+        kiosks: [{dz: 5.6, w: 5.2, h: 4.6}]},
+      records: [
+        ['dromos', 3, 7, '参道の二つの小祠', 'ソクネブトゥニス神殿の参道には、石造りの小祠（キオスク）が二つ建っていた。参道沿いには、宗教結社が会食をした広間（デイプネテリオン）が三つと、大きな家などが並んでいた。', SRC.tebIFAO, 'プトレマイオス朝〜ローマ時代'],
+        ['library', 12, 7, '神殿の書庫', 'テブトゥニスには、ソクネブトゥニスを祀る小さな神殿と、千体を超えるワニのミイラの墓地がある。ローマ時代の神殿の書庫からは、行政・文学・医学・宗教にわたる多くのパピルスが見つかった。', SRC.tebGriffith, 'ローマ時代'],
+        ['kronos', 4, 9, 'クロノスと呼ばれた神', 'パピルス P.Tebt. 2.302 は、アルシノエ州ポレモン区のテブトゥニス村の、「クロノスとも呼ばれるソクネブトゥニス」とイシス、セラピス、ハルポクラテスら神々の神官たちが作成した文書である。', SRC.tebPTebt, '1世紀']],
+      talk: [['feast', '結社の世話役 ペテスーコス', 'pattig', [11, 9], '月に一度、結社の仲間とこの参道の広間で会食するんだ。ぶどう酒の分け前は、帳面で決まっている。', [['結社って？', '神さまの祭りを一緒に祝う仲間さ。会費を払い、葬式も助け合う。'], ['神殿のこと', 'ワニの神さまの神殿だ。神官たちは書きものが多くて、文書が山ほどある。'], bye('参道の小祠の前では、帽子を取れよ。')]]],
+      inner: {id: 'tebtunis_sanctuary', title: 'テブトゥニス — 神殿の中庭と書庫', sub: '巻物の棚と、ワニの神の祠', columnH: 3.1, badge: 'ソクネブトゥニス神殿の内部',
+        doorTitle: '神域の門', doorLabel: '神殿に入る', hint: '奥にソクネブトゥニスの祠。南の出口から参道へ戻れます。',
+        rows: hallRows([[5, 3], [10, 3], [5, 5], [10, 5]], [[7, 1, 'N'], [1, 6, '#'], [1, 7, '#'], [14, 6, '#'], [14, 7, '#']]),
+        lores: [['scrolls', 2, 2, 'shelf', '書庫の巻物', '神殿の書庫に集められた文書には、神殿の管理の記録だけでなく、文学・医学・宗教の書物もあった。ゲームの棚の配置は推定である。', SRC.tebGriffith, 'ローマ時代'],
+          ['priests', 13, 2, 'stoneblock', '神官とローマの長官', '前24〜前22年、テブトゥニスの神官たちはエジプト長官ペトロニウスと交渉し、神殿の土地の一部を国の所有に移すかわりに、決められた区画を神官とその子孫が借りられるようにした。71/72年の請願には、その土地の税をめぐる地元の役人との争いが記されている。', SRC.tebAHS, '前1世紀〜後1世紀']],
+        props: [[2, 9, 'lamp', '灯明'], [13, 9, 'jars', '壺']]},
+      boss: {id: 'site_tebtunis_scribe', name: '神殿の書記 マルレス', role: 'ソクネブトゥニス神殿の書記（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'II', level: 21,
+        label: '神殿の試問', accolade: 'テブトゥニスの書庫', type: '神殿の記録', playerType: '伝承', theme: '神の名・同一視・書庫',
+        intro: '書庫に入りたい者は、神の名を正しく言えなければならない。',
+        stance: '町の神の名とギリシア語での呼び名、神殿の書庫の中身を述べる。',
+        evidence: 'Griffith Institute の遺跡解説、P.Tebt. 2.302。', sources: [SRC.tebGriffith, SRC.tebPTebt], look: priestLook({props: ['codex']}),
+        questions: qs([
+          ['テブトゥニスの神殿で祀られたワニの神の名は？', ['ソクネブトゥニス', 'ソクノパイオス', 'クヌム'], 0, '「テブトゥニスの主ソベク」です。', 'テブトゥニスの神殿はソクネブトゥニスを祀った。', 'Griffith Institute, Umm el-Baragat', 'まず、神の名を。', 0],
+          ['ギリシア語の文書で、ソクネブトゥニスと同一視されたギリシアの神は？', ['クロノス', 'アポロン', 'ヘルメス'], 0, '時の神の父です。', 'P.Tebt. 2.302 は「クロノスとも呼ばれるソクネブトゥニス」と記す。', 'P.Tebt. 2.302', '次に、ギリシア人の呼び名を。', 1],
+          ['ローマ時代の神殿の書庫から見つかったのは？', ['行政・文学・医学・宗教のパピルス', '粘土板の手紙', '青銅の地図'], 0, '葦で作った紙です。', '神殿の書庫からは多くの分野のパピルスが見つかった。', 'Griffith Institute, Umm el-Baragat', '最後に、書庫の中身を。', 0]]),
+        scene: {opening: '棚のあいだで、書記が巻物の紐を結び直していた。\n\n「書記のマルレスだ。この書庫には、神殿の百年分の帳面がある。」',
+          choices: [{id: 'write', label: 'どんな字で書くの？', reply: '神殿の書物は昔の文字、役所への届けはギリシア語だ。両方書けなければ、書記は務まらない。', trust: 2},
+            {id: 'croc', label: 'ワニのミイラは？', reply: '神の姿の生き物だから、亡くなれば包んで葬る。墓地には千を超える。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '神の名と、ギリシア人の呼び名と、書庫の中身。三つだ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 1]});
+
+    templeDungeon({id: 'croc_temple', parent: 'fayum', city: 'fayum', title: 'クロコディロポリスのソベク神殿', sub: '聖なるワニ スーコスの池', scope: '神殿の大きさと平面、池の形と位置は推定です。ストラボンの描写は前1世紀末のもので、3世紀中葉に同じ祭儀が続いていたかは分かりません。神官・会話・試問は学習用の創作です。',
+      anchor: {key: 'crocodilopolis', x: 13, y: 7, free: true, title: 'ソベク神殿の神域へ', desc: 'ファイユームの中心都市（古代エジプト語でシェデト）は、ギリシア語でクロコディロポリス（ワニの町）、のちにプトレマイス・エウエルゲティス、ローマ時代には「アルシノエ州の人々の町」とも呼ばれた。', src: SRC.crocTM, period: '地名の変遷'},
+      hint: '神殿の前に聖なるワニの池。塔門から神殿の中へ入れます。南の出口から町へ戻れます。',
+      court: {fill: 'R', set: [[10, 5, '~'], [11, 5, '~'], [12, 5, '~'], [10, 6, '~'], [11, 6, '~'], [12, 6, '~'], [10, 7, '~'], [11, 7, '~'], [12, 7, '~'], [2, 9, 'G'], [3, 9, 'G']]},
+      model: {name: 'クロコディロポリスのソベク神殿', stone: '#d2bc95', stone2: '#bda37c', zf: 3.5, footY: .02,
+        pylon: {w: 40, h: 14, t: 8, gate: 6}, hall: {W: 26, D: 16, H: 11, nx: 4, nz: 2, colH: 9, colR: .9, screen: true, screenH: 4.5}, inner: [{W: 22, D: 30, H: 9}]},
+      records: [
+        ['suchus', 9, 8, '聖なるワニ スーコス', 'ストラボン『地理書』17.1.38によれば、この町ではワニが崇められ、聖なるワニ「スーコス」が湖（池）にひとりで飼われていた。神官によく馴れ、訪れる人の供えるパン・肉・ぶどう酒を与えられた。ストラボンを案内した名士は、菓子と調理した肉と、蜂蜜を混ぜた乳の小壺を持って池へ行き、神官たちがワニの口を開けて順に食べさせたという。', SRC.st38, '前1世紀末の記述'],
+        ['temple', 4, 6, '建て替えられ続けた神殿', 'ソベクの神殿は第12王朝の初めアメンエムハト1世の時代に建てられたとみられ、大きな神域の中で、ラメセス朝・第26王朝・プトレマイオス朝と何度も建て替えられた。3〜4世紀には、神域の入口が民家でふさがれるようになった。', SRC.crocMVOEM, '中王国時代〜後4世紀'],
+        ['piom', 3, 8, '「湖」の名', '地方の名ファイユームは、コプト語 ⲫⲓⲟⲙ／ⲡⲉⲓⲟⲙ（「海」「湖」）に由来し、さらに同じ意味の後期エジプト語 pꜣ-ym にさかのぼる。', SRC.faiyumWiki, 'コプト語の地名']],
+      talk: [['visitor', '供物を持つ女 タアルシノエ', 'oasis_healer', [5, 9], '菓子と肉を持ってきたの。スーコスさまが口を開けてくださるといいのだけど。', [['スーコスって？', '池に住む神さまのワニよ。金の耳飾りをつけていらっしゃるの。'], ['どうやって食べさせるの？', '神官さまが口を開けて、わたしたちの供え物を入れてくださるのよ。'], bye('池の縁は滑るから気をつけて。')]]],
+      inner: {id: 'croc_sanctuary', title: 'クロコディロポリス — ソベクの聖所', sub: 'ワニの神の祠と、供物の台', columnH: 3.4, badge: 'ソベク神殿の内部',
+        doorTitle: '塔門の扉', doorLabel: '神殿に入る', hint: '奥にソベクの祠。南の出口から池の前へ戻れます。',
+        rows: hallRows([[4, 3], [11, 3], [4, 6], [11, 6]], [[7, 1, 'N'], [7, 4, 'A']]),
+        lores: [['offerings', 2, 2, 'stoneblock', '供物を運ぶ人々', 'ストラボンによれば、スーコスが池の向こう岸へ泳ぎ去ったあとに、別の訪問者が供物を持ってくると、神官たちは池をまわってワニを捕まえ、同じように食べさせた。', SRC.st38, '前1世紀末の記述'],
+          ['names', 13, 2, 'columnbase', '町の名の変遷', 'トリスメギストスの地名データベースは、この町のギリシア語名としてクロコディロン・ポリス、プトレマイス・エウエルゲティス、アルシノイトン・ポリス、アルシノエを、エジプト語名としてシェデトを、コプト語名として ⲡⲉⲓⲟⲙ を挙げる。', SRC.crocTM, '地名の記録']],
+        props: [[2, 9, 'lamp', '灯明'], [13, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_croc_priest', name: 'ソベクの神官 ペトスーコス', role: '聖なるワニの世話をする神官（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'II', level: 22,
+        label: '神殿の試問', accolade: 'スーコスの池', type: '神殿の記録', playerType: '伝承', theme: '聖なるワニ・池・町の名',
+        intro: 'スーコスさまにお目にかかりたいなら、まずこの町のことを答えてもらおう。',
+        stance: 'ストラボンの描写と、町の名の記録にもとづいて述べる。',
+        evidence: 'ストラボン『地理書』17.1.38（Hamilton & Falconer訳）、Trismegistos Places 327、Wikipedia「Faiyum」。',
+        sources: [SRC.st38, SRC.crocTM, SRC.faiyumWiki], look: priestLook(),
+        questions: qs([
+          ['ストラボンが見た聖なるワニの名は？', ['スーコス', 'アピス', 'ムネウィス'], 0, '町の神ソベクのギリシア語形です。', 'ストラボン『地理書』17.1.38は、聖なるワニを「スーコス」と呼ぶ。', 'ストラボン『地理書』17.1.38', 'まず、ワニの名を。', 0],
+          ['スーコスはどこで飼われていたか？', ['神殿の池（湖）にひとりで', '王宮の庭で群れと', '地下の洞穴で'], 0, '泳いで向こう岸へ渡りました。', 'スーコスは湖（池）にひとりで飼われていた。', 'ストラボン『地理書』17.1.38', '次に、住まいを。', 0],
+          ['この町のコプト語の名として記録されているのは？', ['ⲡⲉⲓⲟⲙ', 'ⲣⲁⲕⲟⲧⲉ', 'ⲥⲟⲩⲁⲛ'], 0, '「湖・海」を意味します。', 'トリスメギストスは、この町のコプト語の名として ⲡⲉⲓⲟⲙ を挙げる。地方の名ファイユームも、この「海・湖」を意味するコプト語の語に由来する。', 'Trismegistos Places 327', '最後に、町の名を。', 1]]),
+        scene: {opening: '祠の前に、蜂蜜の壺と菓子の籠が並んでいた。\n\n「神官のペトスーコスだ。スーコスさまの食事は、日に何度もある。旅の方も供物をお持ちかな。」',
+          choices: [{id: 'feed', label: 'どうやって食べさせるの？', reply: '二人でお口を開けて、一人が菓子を入れ、次に肉、最後に蜂蜜を混ぜた飲み物を注ぐ。慣れたものだ。', trust: 2},
+            {id: 'gold', label: '耳飾りをつけているって？', reply: '神の姿をとるお方だから、金と石で飾る。亡くなれば、丁寧に包んで葬り、次のお方をお迎えする。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: 'ワニの名と、住まいと、町の名。三つだ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 1]});
+
+    // ---- Antinoopolis: the Ramesside temple kept inside Hadrian's city
+    templeDungeon({id: 'antinoe_temple', parent: 'antinoopolis', city: 'lycopolis', title: 'アンティノオポリスのラメセス2世神殿', sub: 'ローマの町に残された古い神殿', scope: '神殿の大きさと平面、柱の数は推定です。町の神殿のどれがアンティノオスの祭祀に使われたかは分かっておらず、ゲームでは古い神殿を訪ねる場面として表しています。神官・会話・試問は学習用の創作です。',
+      anchor: {key: 'temple', x: 8, y: 1, free: true, title: 'ラメセス2世の神殿', desc: '町が建てられる前からあったラメセス2世の神殿は、ハドリアヌスの町づくりで取り壊されずに残された。内側の中庭の柱の一部が今も残る。', src: SRC.antGEM, period: '前13世紀の神殿・2世紀の町'},
+      hint: '塔門から古い神殿の中庭へ。南の出口から町へ戻れます。',
+      court: {fill: '#', side: '#', set: [[2, 5, 'T'], [13, 5, 'T'], [3, 8, 'G'], [12, 8, 'G']]},
+      model: {name: 'ラメセス2世の神殿（アンティノオポリス）', stone: '#d7c6a4', stone2: '#c1ad87', zf: 3.5,
+        pylon: {w: 40, h: 14, t: 8, gate: 6}, court: {L: 30, W: 30, cols: 4, colH: 8, colR: .8, kind: 'bud'},
+        hall: {W: 28, D: 16, H: 11, nx: 4, nz: 2, colH: 9, colR: .9}, inner: [{W: 22, D: 20, H: 9}]},
+      records: [
+        ['kept', 3, 6, '残された神殿', 'ハドリアヌスはそれまでの建物や墓地を取り払ってこの町を建てたが、ラメセス2世の神殿だけは残した。この大神殿は新王国時代、ヘルモポリス（クムン）とヘリオポリスの神々に捧げられていた。町はアンティノオスの公の祭祀の中心で、131年の春から毎年、彼をたたえる競技会が開かれた。', SRC.antWiki, '前13世紀の神殿・2世紀の町'],
+        ['amarna', 12, 6, 'アマルナの石', '神殿の建造には、アマルナから運ばれた多くの石材が使われた。町のいちばん古い部分はこの神殿のまわりにあり、プトレマイオス朝の遺物も見つかっている。', SRC.antGEM, '新王国時代〜プトレマイオス朝']],
+      talk: [['ephebe', '体育場帰りの若者 アンティノオス・ヘラクレイデス', 'pattig', [11, 9], '僕の名前、町の神さまと同じなんだ。この町では珍しくないけどね。', [['アンティノオスの祭りは？', '毎年競技会がある。走ったり、レスリングをしたり。'], ['古い神殿のこと', 'エジプトの王の神殿だって。町ができる前からあるんだ。'], bye('神殿の中は涼しいよ。')]]],
+      inner: {id: 'antinoe_court', title: 'アンティノオポリス — 古い神殿の中庭', sub: 'ラメセス時代の柱と、新しい町の祭り', columnH: 3.4, badge: '古い神殿の内部',
+        doorTitle: '塔門の門', doorLabel: '中庭に入る', hint: '奥に古い祠。南の出口から神殿の前へ戻れます。',
+        rows: hallRows([[3, 3], [6, 3], [9, 3], [12, 3], [3, 6], [6, 6], [9, 6], [12, 6]], [[7, 1, 'N']]),
+        lores: [['dio', 2, 2, 'stoneblock', 'ナイルか、犠牲か', 'ディオ『ローマ史』69.11は、アンティノオスの死について、ナイルに落ちたというハドリアヌス自身の記述を伝えたうえで、真相は犠牲に捧げられたことだと述べる。事件からおよそ80年後、3世紀初めの記述である。', SRC.dio6911, '3世紀初めの記述'],
+          ['city', 13, 2, 'columnbase', 'ギリシア風の町', '町には凱旋門・劇場・競走場と、まわりを囲む城壁が造られた。', SRC.antGEM, '2世紀']],
+        props: [[2, 9, 'lamp', '灯明'], [13, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_antinoe_priest', name: 'アンティノオスの祭司 アウレリオス・ヘルマイオス', role: '町の祭祀を司る祭司（創作の人物）', sprite: 'pattig', portrait: 'priest', rank: 'II', level: 22,
+        label: '町の試問', accolade: 'ハドリアヌスの町', type: '町の記録', playerType: '伝承', theme: '創建・名の由来・町の制度',
+        intro: 'この町の市民になりたい者には、町の始まりを答えてもらう決まりだ。……冗談だよ。だが答えてみてくれ。',
+        stance: '町の創建の日付、名の由来、町の制度の手本を述べる。',
+        evidence: 'ブリタニカ百科事典「Antinoöpolis」、ディオ『ローマ史』69.11、ミュンヘン大学ヘルモポリス計画の解説。ディオの「真相」は彼の見解で、ハドリアヌスの記述とどちらが事実かは確かめられない。',
+        sources: [SRC.antBrit, SRC.dio6911, SRC.antLMU],
+        look: {sex: 'm', skin: '#b08060', hair: '#2a2018', hairStyle: 'curly', beard: 'short', tunic: '#efe6d2', len: 'ankle', belt: '#b8a274', head: 'none', mantle: {style: 'palla', color: '#9a3b2e'}, props: []},
+        questions: qs([
+          ['ハドリアヌスがこの町を正式に建てた日は？', ['130年10月30日', '70年8月10日', '212年7月'], 0, 'アンティノオスが溺れた年です。', 'ハドリアヌスは130年10月30日に町を正式に建てた。', 'Britannica, Antinoöpolis', 'まず、町の誕生日を。', 0],
+          ['ディオによれば、ハドリアヌスが書いたアンティノオスの死と、ディオが「真相」とした死は？', ['ナイルに落ちた／犠牲に捧げられた', '戦死した／病死した', '毒を盛られた／暗殺された'], 0, 'ハドリアヌスは川の事故として書きました。', 'ディオ『ローマ史』69.11は、ハドリアヌスはナイルに落ちたと書いたが、真相は犠牲に捧げられたことだと述べる。', 'ディオ『ローマ史』69.11', '次に、町の名の人の最期を。', 1],
+          ['ハドリアヌスが町の制度の手本にしたエジプトのギリシア人の町は？', ['ナウクラティス', 'アレクサンドリア', 'プトレマイス'], 0, 'デルタの古い交易の町です。', 'ハドリアヌスはナウクラティスの町の制度を手本にしたとされる。', 'LMU, Hermopolis Project', '最後に、町の決まりの手本を。', 2]]),
+        scene: {opening: '古い柱の陰で、深紅の外套の男が花輪を整えていた。\n\n「祭司のアウレリオス・ヘルマイオスだ。この古い神殿にも、アンティノオスの祭りの日には花を飾る。」',
+          choices: [{id: 'god', label: 'アンティノオスは神なの？', reply: 'ナイルで亡くなった方を、皇帝が神として祀られた。この町では、エジプトの神々とも並んで崇められている。', trust: 2},
+            {id: 'old', label: 'なぜ古い神殿を残したの？', reply: 'さあな。偉大な王の神殿を壊すのを、皇帝もためらわれたのだろう。', trust: 1},
+            {id: 'pass', label: '試問を受けたい。', reply: '町の誕生日と、名の人の最期と、町の決まり。三つだ。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 1]});
+
+    // ---- Berenike: the temple of Isis with the Buddha in its forecourt
+    templeDungeon({id: 'berenike_isis', parent: 'berenike', city: 'myoshormos', title: 'ベレニケのイシス神殿', sub: '前庭の仏像と、インドの商人たちの奉納', scope: '仏像（高さ71 cm）と銘文・貨幣の発見は調査報告に基づき、神殿の大きさ・平面、仏像の台座と置き場所は推定です。仏像は銘文より古いとみられ、3世紀中葉に前庭に立っていたかどうかは確定できません。人物・会話・試問は創作です。',
+      anchor: {key: 'isis', x: 9, y: 1, free: true, title: 'イシス神殿', desc: '町のおもな神殿は、ローマ時代の初めの女神イシスの神殿だった。その前庭から、大理石の仏像が見つかった。', src: SRC.berPCMA, period: 'ローマ時代'},
+      hint: '前庭の西に仏像。正面から神殿の中へ入れます。南の出口から港町へ戻れます。',
+      court: {fill: '#', side: '#', open: [2, 13], set: [[3, 5, 'F'], [2, 8, 'G'], [13, 8, 'G']]},
+      model: {name: 'ベレニケのイシス神殿', stone: '#ddd2bb', stone2: '#c7baa0', capital: '#e3d8c2', zf: 3.5,
+        court: {L: 12, W: 24, cols: 0, wallH: 3.5}, hall: {W: 16, D: 9, H: 7, nx: 4, nz: 1, colH: 6, colR: .55}, inner: [{W: 12, D: 12, H: 6}],
+        statue: {dx: -8.3, dz: 3.2, h: .71}},
+      records: [
+        ['buddha', 2, 5, '前庭の仏像', 'ローマ時代の初めのイシス神殿の前庭で、高さ71 cmの大理石の仏陀の立像が見つかった。仏陀は左手に衣の一部を持つ。ローマ帝国の時代のエジプトとインドの交易を示す発見とされる。', SRC.berAhram, '2022年の発見'],
+        ['halo', 4, 8, '光輪と蓮の花', '仏陀の頭のまわりには太陽の光のような光輪、左足のそばには蓮の花が表されている。大理石はおそらく今のトルコ西部から運ばれたが、彫刻はベレニケでなされ、インドから来た商人（たち）が神殿に奉納したと考えられている。', SRC.berPast, '1〜2世紀の像'],
+        ['sanskrit', 12, 6, 'サンスクリットの銘文', '同じ神殿からは、フィリップス・アラブス帝（244–249年）の時代のサンスクリットの銘文が見つかった。調査者は、仏像はこの銘文よりかなり古いとみる。神殿のギリシア語の銘文は1世紀初めから305年におよび、インド中部のサータヴァーハナ朝の2世紀の貨幣2枚も出土した。', SRC.berPCMA, '244–249年']],
+      talk: [['upasaka', '仏陀を敬う在家の商人 ブッダラクシタ', 'sasanian_scholar', [5, 6], '故郷の師が説いた教えを、この遠い港でも忘れないように。この像の前で、朝ごとに手を合わせているのです。', [['この像は？', '仲間の商人たちが、ここの職人に彫らせたものです。石は海の向こうから来たそうです。'], ['イシスの神殿に？', '旅の安全を願う心は同じです。この港の神さまにも、敬意を払っています。'], ['どんな教え？', '生きものを傷つけず、執着を離れること。わたしはまだまだですが。']],
+        {sex: 'm', skin: '#7a4a30', hair: '#16100b', hairStyle: 'short', beard: 'none', tunic: '#e9dcc0', len: 'ankle', belt: '#b9893f', head: 'turban', headCol: '#f0ead8', mantle: {style: 'shawl', color: '#c98a2e'}, props: []}]],
+      inner: {id: 'berenike_isis_cella', title: 'ベレニケ — イシス神殿の内陣', sub: '旅人の奉納が集まる女神の祠', columnH: 3, badge: 'イシス神殿の内部',
+        doorTitle: '神殿の入口', doorLabel: '神殿に入る', hint: '奥にイシスの祠。南の出口から前庭へ戻れます。',
+        rows: hallRows([[5, 3], [10, 3], [5, 6], [10, 6]], [[7, 1, 'N']]),
+        lores: [['excavation', 2, 2, 'stoneblock', '発掘した人々', '仏像が見つかった2022年の発掘は、デラウェア大学のスティーヴン・サイドボサムと、ワルシャワ大学ポーランド地中海考古学センターのマリウシュ・グヴィアズダが率いた。', SRC.berPast, '2022年の発掘'],
+          ['gypsum', 13, 2, 'columnbase', 'インドの図像の小像', 'ベレニケはエジプトの紅海沿岸で最も重要なローマの港だった。1〜2世紀の仏像のほかにも、地元の石膏で彫られた、インドの図像をもつ像の破片が見つかっている。', SRC.berPCMA2, '1〜2世紀の像']],
+        props: [[2, 9, 'lamp', '灯明'], [13, 9, 'jars', '奉納の壺']]},
+      boss: {id: 'site_berenike_merchant', name: 'インドの交易商 ヴィシャーカダッタ', role: '神殿に奉納を続けるインドの商人（創作の人物）', sprite: 'sasanian_scholar', portrait: 'scholar', rank: 'III', level: 26,
+        label: '港の対話', accolade: '前庭の仏陀', type: '交易の記録', playerType: '伝承', theme: '仏像・銘文・石材',
+        period: 'フィリップス・アラブス帝期前後（240年代）の場面（創作の人物）',
+        intro: '遠い国の神殿で、わたしたちの師の像に出会った人と話がしたい。',
+        stance: '前庭の仏像と神殿の銘文について、調査の報告にもとづいて述べる。',
+        evidence: 'ワルシャワ大学ポーランド地中海考古学センター（PCMA）の発表。', sources: [SRC.berPCMA],
+        look: {sex: 'm', skin: '#6f432b', hair: '#120c08', hairStyle: 'short', beard: 'short', tunic: '#efe4c9', len: 'ankle', belt: '#a5672d', head: 'turban', headCol: '#d9b24c', mantle: {style: 'shawl', color: '#8a2f2a'}, props: ['codex']},
+        questions: qs([
+          ['仏像が見つかったのは、どの神の神殿の前庭か？', ['イシス', 'ゼウス・アンモン', 'ミトラ'], 0, 'この港のおもな神殿です。', '仏像はローマ時代の初めのイシス神殿の前庭で見つかった。', 'PCMA, 2023', 'まず、像の立つ場所を。', 0],
+          ['同じ神殿のサンスクリットの銘文は、どの皇帝の時代のものか？', ['フィリップス・アラブス（244–249年）', 'アウグストゥス', 'ディオクレティアヌス'], 0, 'つい最近の皇帝です。', 'サンスクリットの銘文はフィリップス・アラブス帝の時代のもの。', 'PCMA, 2023', '次に、わたしたちの言葉の銘を。', 0],
+          ['仏像の石材は、どこで切り出されたと考えられているか？', ['今のイスタンブールの南の地方', 'インドのガンダーラ', 'アスワンの石切り場'], 0, '海の向こうの西の国です。', '石材はおそらくイスタンブールの南の地方のもので、彫刻はベレニケでなされた。', 'PCMA, 2023', '最後に、像の石を。', 0]]),
+        scene: {opening: '祠の前で、金の糸のターバンを巻いた男が香を供えていた。\n\n「インドの商人、ヴィシャーカダッタです。前庭の像を見ましたか。わたしたちの師の姿です。」',
+          choices: [{id: 'why', label: 'なぜイシスの神殿に？', reply: 'この港で無事を祈るなら、この港の女神の家に。師の像も、旅人を見守ってくださる。', trust: 2},
+            {id: 'trade', label: '何を商っているの？', reply: '胡椒と布、宝石。帰りの船には、ぶどう酒と銀貨を積みます。風の季節まで、ここで待つのです。', trust: 1},
+            {id: 'pass', label: '話を聞かせて。', reply: 'では三つ。像の場所と、銘文と、石のことを。', trust: 1}],
+          closing: '三つ問いましょう。'}}, bossAt: [9, 1]});
+  }
+
+  // ------------------------------------------------------------ Philae: the island, the cataract road and the temple of Isis
+  function buildPhilae() {
+    Object.assign(SRC, {
+      philUEE: {title: 'H. Kockelmann, Philae, UCLA Encyclopedia of Egyptology（2012）', url: 'https://escholarship.org/uc/item/1456t8bn'},
+      philUEEpdf: {title: 'H. Kockelmann, Philae, UCLA Encyclopedia of Egyptology（本文PDF）', url: 'https://journalpub.escholarship.org/nelc_uee/article/4488/galley/2644/download'},
+      philWiki: {title: 'Wikipedia, Philae', url: 'https://en.wikipedia.org/wiki/Philae'},
+      philSD: {title: 'Sacred Destinations, Philae（塔門の寸法）', url: 'https://www.sacred-destinations.com/egypt/philae'},
+      philAEO: {title: 'Ancient Egypt Online, Temple of Isis at Philae（平面図）', url: 'https://ancientegyptonline.co.uk/?p=1818'},
+      philStrabo: {title: 'ストラボン『地理書』17.1.49–50（LacusCurtius, Loeb訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A3*.html'},
+      philLohwasser: {title: 'A. Lohwasser, „Das meroitische Reich und die Blemmyer“（2008）', url: 'https://archiv.ub.uni-heidelberg.de/propylaeumdok/2546/1/Lohwasser_Das_meroitische_Reich_und_die_Blemmyer_2008.pdf'},
+      philTLA: {title: 'Thesaurus Linguae Aegyptiae, „Philae 416“（G. Vittmann）', url: 'https://thesaurus-linguae-aegyptiae.de/text/BTV62DSJP5FDPPVRSIJK3TWW5E'},
+      philBumbaugh: {title: 'S. Bumbaugh, Meroitic pilgrims at Philae（ISAC 博士論文計画, 2009）', url: 'https://isac.uchicago.edu/sites/oi.uchicago.edu/files/uploads/shared/docs/bumbaugh_2009_diss_proposal.pdf'},
+      philEsmet: {title: 'Wikipedia, Graffito of Esmet-Akhom（Philae 436）', url: 'https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom'}
+    });
+    const P_SCOPE = '島は副探索地域です。島の大きさ（南北約385 m・東西約176 m）は1896年の平面図に基づきますが、建物・道・家の配置は相対関係を縮約した模式図です。アッダーがフィラエを訪れたことを示す史料はなく、人物・会話は創作です。';
+    const z = makeRegionZone('philae', 'フィラエ島', '第一急湍のイシスの島', rowsOk([
+      '~~~~~~~^~~~~~~~~', '~~~~~~~=~~~~~~~~', '~~~~~UU:UU~~~~~~', '~~~~U.#:..UU~~~~', '~~~U..#:....U~~~', '~~~U..::::..TU~~',
+      '~~U...:..:...U~~', '~~U...:..:..TU~~', '~~~U..::::..U~~~', '~~~~UU....UU~~~~', '~~~~~~~~~~~~~~~~']), 'egypt_temple');
+    registerExplorationSite({id: 'philae', name: 'フィラエ', ancientName: 'Philai / Pi-lak', region: '第一急湍（アスワンの南）', lat: 24.02, lng: 32.89, mapLabel: 'フィラエ', mapDx: -12, mapDy: 14, mapAnchor: 'end',
+      mapNote: '副探索地域。第一急湍のイシスの島。島の建物の配置は縮約した模式図です。',
+      historyDesc: 'フィラエは第一急湍のただ中、今のアスワンの南約7 kmにある島で、近くのビガ島のアバトンとともに、上エジプトとヌビアで最も重要なイシスとオシリスの祭祀の中心だった。3世紀にはメロエ王国の使節団がたびたび訪れた。' + P_SCOPE,
+      title: SRC.philUEE.title, url: SRC.philUEE.url, note: 'イシスとオシリスの島、メロエの使節。', sourceTitle: SRC.philUEE.title, sourceUrl: SRC.philUEE.url,
+      sources: [{...SRC.philUEE, note: '島の位置と大きさ、祭祀の中心'}, {...SRC.philUEEpdf, note: 'ローマ時代の建物とメロエの使節団'}, {...SRC.philStrabo, note: '急湍の道と島への渡し'}]},
+      z, {mode: 'town', wall: '#ddcba6', roof: '#cfb790', earth: '#c9b18b', stone: '#ddcdaa', accent: '#4f7a78', material: 3, terrain: 'limestone'});
+    Object.assign(z, {battleBg: 'egypt', badgeType: '第一急湍の副探索', archaeologyCaption: '副探索 · 島の神殿群の相対関係を縮約した模式図',
+      hint: '島の中央にイシス神殿。南の端からは列柱の並ぶ長い前庭へ入れます。北の桟橋から急湍の脇の道へ戻れます。' + P_SCOPE});
+    z.detailProps = [{kind: 'basket', x: 5.4, y: 7.4, scale: .6}, {kind: 'amphora', x: 11.4, y: 4.4, scale: .6}];
+    report.zones.push('philae');
+    rec(z, 'island', 4, 4, 'イシスとオシリスの島', 'フィラエは第一急湍のただ中、今のアスワンの南約7 kmにある島で、1896年の平面図では南北約385 m・東西約176 mだった。近くのビガ島のアバトンとともに、上エジプトとヌビアで最も重要なイシスとオシリスの祭祀の中心だった。', SRC.philUEE, 'プトレマイオス・ローマ時代');
+    rec(z, 'strabo', 5, 3, 'エチオピア人とエジプト人の町', 'ストラボン『地理書』17.1.49によれば、フィラエは急湍の少し上手にあり、エチオピア人（ヌビアの人々）とエジプト人がともに住む町で、エレファンティネと同じほどの大きさで、エジプトの神殿があった。人々は「鷹」と呼ぶ鳥を敬い、それはエチオピアから連れて来られたという。', SRC.philStrabo, '前1世紀末の記述');
+    rec(z, 'trajan', 11, 6, 'トラヤヌスのキオスク', '島の東岸に立つ、未完成の柱の建物。南の仕切り壁にトラヤヌス帝の二つの奉献場面が刻まれ、行列の休み所だったとみられる。建物そのものはアウグストゥス時代にさかのぼる可能性がある。', SRC.philUEEpdf, '1〜2世紀', 'temple');
+    rec(z, 'augustus', 9, 3, 'アウグストゥスの神殿', '島の北にはアウグストゥス帝の神殿があった。エジプト長官ルブリウス・バルバルスが建てたもので、東方で最も早いローマ様式の建物の一つとされる。', SRC.philUEEpdf, '前1世紀末', 'temple');
+    rec(z, 'hadrian', 4, 7, 'ハドリアヌスの門', 'フィラエで最も新しい、浮彫で飾られた祭祀の建物（装飾は未完）。イシスの聖舟は、ここからビガ島のアバトンにあるオシリスの墓へ渡る行列の出発点だった。', SRC.philUEEpdf, '2世紀', 'temple');
+    rec(z, 'agilkia', 10, 8, '沈んだ島と移された神殿', '〔後の歴史〕フィラエ島は今、旧アスワン・ダムとアスワン・ハイ・ダムの間の湖に沈んでいる。神殿群は約4万個の部材に分けられ、約500 m離れたアギルキア島へ1977年から1979年にかけて移された。', SRC.philWiki, '20世紀');
+    talker(z, 'pilgrim', '南から来た巡礼の男 ワイエキエ', 'sasanian_scholar', [10, 6], '女神の祭りに間に合った。南の国から、川をさかのぼって来たんだ。', [
+      ['どこから来たの？', '急湍のさらに南、川沿いの国からだ。この島には、わたしたちの言葉で祈りを書き残す者もいる。'],
+      ['なぜこの島に？', 'イシスさまは、わたしたちの国でも敬われている。王の使いも、ここへ祈りに来るんだ。'],
+      bye('桟橋の舟は軽いから、荷を積みすぎないように。')],
+      {sex: 'm', skin: '#4f3324', hair: '#120c08', hairStyle: 'short', beard: 'none', tunic: '#efe4c9', len: 'ankle', belt: '#8a5a2e', head: 'none', mantle: {style: 'diag', color: '#a5462f'}, props: ['staff']});
+
+    // the land road beside the cataract, from Syene to the landing opposite the island
+    makeRoad({id: 'road_cataract', title: '第一急湍の脇の道 — シュエネーからフィラエへ', sub: '急湍の岩場を避けて、島の向かいの舟着き場へ', kind: 'nile_w', at: {up: 8, down: 7, cx: 8, cy: 5}, seed: 17, theme: 'egypt', city: 'elephantine',
+      hint: '北の出口はエレファンティネへ、南の出口はフィラエ島への渡し場へ。西には急湍の岩と早瀬が続きます。',
+      ends: {up: {zone: 'elephantine', door: 'temple_philae_isis', title: '南へ・第一急湍の脇の道'}, down: {zone: 'philae', dir: 'up'}},
+      records: [['wagon', 6, 3, '平らな道を車で', 'ストラボン『地理書』17.1.50によれば、彼はシュエネーからフィラエまで、とても平らな野を車で進んだ。距離はおよそ100スタディオンと書かれているが、校訂者は50の誤りかとする。', SRC.philStrabo, '前1世紀末の記述'],
+        ['pacton', 10, 7, '編み籠の舟', 'ストラボン『地理書』17.1.50によれば、島へは「パクトン」という、細枝で編んだ籠のような小舟で渡った。渡しは容易で、積みすぎなければ恐れることはない、と彼は書く。', SRC.philStrabo, '前1世紀末の記述']],
+      people: [['ferry', '渡し舟の舟頭 ペテシス', 'pattig', 10, 4, '島へ渡るなら、わしの舟だ。編んだ舟だが、荷を積みすぎなければ沈みはしないさ。', [['急湍のこと', 'ここから北は岩だらけの早瀬だ。大きな船は通れないから、荷は陸を運ぶ。'], ['島のこと', '女神イシスの島だ。南の国の人たちも、祭りには大勢やって来る。'], bye('帰りもわしを呼んでくれ。')]]]});
+
+    // the older reading-room of the long forecourt now opens from the south of the island
+    const old = INTERIOR_ZONES.temple_philae_isis;
+    if (old) {
+      Object.assign(old, {parentZone: 'philae', title: 'フィラエ — 列柱の並ぶ長い前庭', shortTitle: 'フィラエ — 長い前庭', sub: '第一塔門の前に続く西と東の柱廊',
+        hint: '◇の付いた四つの場所を調べ、人々に話しかけてみよう。南の出口から島の道へ戻れます。'});
+      if (typeof old.historyNote === 'string') old.historyNote = old.historyNote.replace('ここへの入口は南への川旅を縮約した接続です。', 'ここへは島の南の道から入ります。');
+      door(z, 7, 9, 'temple_philae_isis', '列柱の並ぶ長い前庭', '長い前庭へ入る', {x: 8, y: 9});
+    }
+
+    // the temple of Isis: first pylon, forecourt with the birth-house, second pylon, pronaos and sanctuary
+    templeDungeon({id: 'philae_isis', parent: 'philae', city: 'elephantine', title: 'フィラエのイシス神殿', sub: '二つの塔門と生誕殿、メロエの使節の祈り',
+      scope: '第一塔門（幅約45.5 m・高さ約18 m）と第二塔門（幅約32 m・高さ約12 m）の寸法は記録に基づき、前庭・生誕殿・前室・聖所の大きさ、柱の数、二つの塔門の角度のずれの省略は推定・単純化です。メロエの使節パサンは実在の人物ですが、アッダーとの対面と台詞は創作です。神官・巡礼の人物と会話は創作です。',
+      anchor: {key: 'isis', x: 7, y: 6, free: true, title: 'イシス神殿', desc: '島の中央に立つイシスの大神殿は、前3〜前2世紀に建てられ、プトレマイオス2世の時代から装飾が施された。', src: SRC.philUEE, period: '前3〜前2世紀の建設'},
+      hint: '第一塔門をくぐると、西に生誕殿のある前庭。その奥の第二塔門から神殿の中へ入れます。南の出口から島の道へ戻れます。',
+      court: {fill: 'M', open: [0, 15], side: '~', set: [[2, 6, 'T'], [13, 6, 'T'], [3, 9, 'G'], [12, 9, 'G']]},
+      model: {name: 'フィラエのイシス神殿', stone: '#dccaa4', stone2: '#c6b089', capital: '#e2d2ad', zf: 3.5,
+        pylon: {w: 45.5, h: 18, t: 9, gate: 6},
+        court: {L: 28, W: 38, cols: 8, sides: [1], colH: 7, colR: .8, kind: 'open', wallH: 7, mammisi: {side: -1, W: 14, L: 22, H: 7.5, cols: 5}},
+        pylon2: {w: 32, h: 12, t: 7, gate: 5},
+        hall: {W: 22, D: 13, H: 10.5, nx: 4, nz: 2, colH: 9, colR: .9, kind: 'open', screen: true, screenH: 4},
+        inner: [{W: 20, D: 12, H: 8}, {W: 16, D: 14, H: 7}]},
+      records: [
+        ['pylon', 3, 5, '第一塔門', '第一塔門は幅約45.5 m・高さ約18 m。プトレマイオス2世の「フィラデルフォスの門」が、プトレマイオス朝の第一塔門に組み込まれている。', SRC.philSD, 'プトレマイオス朝'],
+        ['court', 12, 5, '前庭と生誕殿', '第一塔門の奥は前庭で、生誕殿（マンミシ）と柱廊が向かい合う。その先の第二塔門は幅約32 m・高さ約12 m。さらに奥に前室、いくつかの控えの間、イシスの聖像を納めた至聖所が続く。', SRC.philAEO, 'プトレマイオス朝'],
+        ['meroites', 3, 8, 'メロエの使節団', '3世紀には、メロエ王国の使節団がたびたびこの島を訪れ、貴重な祭具を奉納した。彼らは第二東柱廊に、自分たちの祭祀のための部屋をもっていた。使節たちの銘文には、デモティック、メロエ文字、ギリシア語のものがある。', SRC.philUEEpdf, '3世紀'],
+        ['ph416', 12, 8, 'フィラエ416 — 大使パサンの銘文', '253年、メロエ王テコリデアマニの「ローマへの大使」パサンがフィラエに来た。おそらくエジプト長官を通じて、メロエ王の贈り物をトレボニアヌス・ガッルス帝のもとへ届けるためだった。彼は二度の訪問を語る長いデモティックの銘文を残し、下ヌビアの最高官ペストのアブラトイェにも会ったと記す。', SRC.philLohwasser, '253年']],
+      talk: [['priest', 'イシスの神官 ペテエセ', 'egyptian_priest', [5, 6], '女神の家へようこそ。南の国の使いも、北の旅人も、ここでは同じように祈る。', [
+        ['この神殿は古いの？', '王たちが代々建て足してきた。塔門も前庭も、祭りの行列のためのものだ。'],
+        ['生誕殿とは？', '女神が神の子を産んだことを祝う小さな神殿だ。前庭の西にある。'],
+        ['ビガ島のこと', '向こうの島には、オシリスさまの聖域がある。祭りの日には、女神の舟が渡っていく。']], priestLook()]],
+      inner: {id: 'philae_isis_cella', title: 'フィラエ — イシス神殿の前室と聖所', sub: '列柱の前室から、女神の至聖所へ', columnH: 3.4, badge: 'イシス神殿の内部',
+        doorTitle: '第二塔門の門', doorLabel: '神殿の中へ入る', hint: '奥にイシスの至聖所。南の出口から前庭へ戻れます。',
+        rows: hallRows([[4, 3], [11, 3], [4, 6], [11, 6]], [[7, 1, 'N']]),
+        lores: [['pronaos', 2, 2, 'columnbase', '列柱の前室', '第二塔門の奥には列柱の前室があり、その先に控えの間と至聖所が続く。〔後の歴史〕前室はのちに聖ステファノスの教会に改められた。', SRC.philUEEpdf, 'プトレマイオス朝／後の改変'],
+          ['abaton', 13, 2, 'stoneblock', 'ビガ島のアバトンへ', 'イシスの聖舟は、ハドリアヌスの門からビガ島のアバトンへ渡った。フィラエはアバトンとともに、上エジプトとヌビアで最も重要なイシスとオシリスの祭祀の中心だった。', SRC.philUEE, 'ローマ時代'],
+          ['last', 2, 8, 'relief', '最後のヒエログリフと最後のデモティック', '〔後の歴史〕マンドゥリス神の像に添えられた394年8月24日の銘文が、年代のわかるエジプト最後のヒエログリフ銘文である。デモティックの落書きは5世紀まで続き、452年のものが知られる。', SRC.philEsmet, '394年／452年'],
+          ['closure', 13, 8, 'scrolls', '神殿が閉ざされた時', '〔後の歴史〕プロコピオスは、ユスティニアヌス帝の命で将軍ナルセスが神殿を閉ざし、祭司を捕らえ、神像をコンスタンティノープルへ送ったと伝える（6世紀）。Kockelmann はこれを誇張された宣伝とみなし、祭司の活動の最後の証拠を456/457年とする。', SRC.philUEEpdf, '5〜6世紀']],
+        props: [[2, 9, 'lamp', '灯明'], [13, 9, 'jars', '奉納の壺']]},
+      boss: {id: 'site_philae_pasan', fictional: false, name: 'メロエの大使 パサン', role: 'メロエ王テコリデアマニの「ローマへの大使」（実在の人物）', sprite: 'sasanian_scholar', portrait: 'scholar', rank: 'III', level: 27,
+        label: '使節の試問', accolade: 'イシスの島の大使', type: 'メロエの外交', playerType: '伝承', theme: '王・皇帝・文字',
+        period: '253年の場面（実在の人物。アッダーとの対面と台詞は創作）',
+        intro: 'わたしはメロエの王の使い。この島の女神に、王の名で祈りを捧げに来た。',
+        stance: '自らがデモティックで書き残した銘文（フィラエ416）と、メロエの使節団の記録にもとづいて語る。',
+        evidence: 'A. Lohwasser（2008）、Thesaurus Linguae Aegyptiae「Philae 416」、H. Kockelmann（UCLA Encyclopedia of Egyptology, 2012）。', sources: [SRC.philLohwasser, SRC.philTLA, SRC.philUEEpdf],
+        look: {sex: 'm', skin: '#4a3022', hair: '#120c08', hairStyle: 'short', beard: 'none', tunic: '#f0e6cf', len: 'ankle', belt: '#b8893f', head: 'headband', headCol: '#d9b24c', mantle: {style: 'diag', color: '#7a2f24'}, props: ['scroll']},
+        questions: qs([
+          ['パサンが仕えたメロエの王は？', ['テコリデアマニ', 'アルカマニ', 'タハルカ'], 0, '3世紀のメロエの王です。', 'パサンは、メロエ王テコリデアマニの「ローマへの大使」として253年にフィラエを訪れた。', 'Lohwasser 2008', 'まず、わたしの王の名を。', 0],
+          ['パサンが贈り物を届けようとしたローマ皇帝は？', ['トレボニアヌス・ガッルス', 'トラヤヌス', 'ディオクレティアヌス'], 0, '253年の皇帝です。', 'パサンは、おそらくエジプト長官を通じて、メロエ王の贈り物をトレボニアヌス・ガッルス帝のもとへ届けるために来た。', 'Lohwasser 2008', '次に、贈り物の宛先を。', 0],
+          ['パサンが自分の訪問を書き残した文字は？', ['デモティック', 'ヒエログリフだけ', 'ラテン文字'], 0, 'エジプトの神殿で、祭司たちが日々用いた文字です。', 'フィラエ416はデモティックで書かれた長い銘文で、二度の訪問と祈りを記す（Griffith の番号 Ph. 416、3世紀第3四半期）。', 'TLA, Philae 416', '最後に、わたしが記した文字を。', 1]]),
+        scene: {opening: '至聖所の前で、南から来た一行の長が祈りを終えたところだった。\n\n「わたしはパサン。メロエの王テコリデアマニさまの、ローマへの大使だ。女神イシスに、王の名で祈りを捧げに来た。」',
+          choices: [{id: 'why', label: 'なぜイシスに祈るの？', reply: 'この島の女神は、わたしたちの国でも敬われている。王の使いは、ここで祈り、捧げ物をするのがならいだ。', trust: 2},
+            {id: 'rome', label: 'ローマへ行くの？', reply: '王の贈り物を、皇帝のもとへ届けねばならない。エジプトの長官を通して、と聞いている。', trust: 1},
+            {id: 'pass', label: '話を聞かせて。', reply: '王と、皇帝と、文字のこと。三つ問おう。', trust: 1}],
+          closing: '三つ問おう。'}}, bossAt: [9, 1]});
+    return z;
+  }
+
+  function buildRoadsAndTemples() {
+    buildBerenike();
+    buildRoads();
+    // Antinoopolis opens off the west-bank road near Koma
+    const rk = Z('road_koma'); rk._taken = rk._taken || new Set();
+    const ap = besidePath(rk, 9, 7, rk._taken);
+    const antRec = rec(rk, 'antinoopolis', ap.x, ap.y, 'アンティノオポリスへ', 'ナイルの東岸、ヘルモポリスの対岸に、ハドリアヌスが130年に建てたアンティノオポリスがある。街道図ではコマ村の周辺に縮約している。', SRC.antBrit, '130年の創建', 'temple');
+    buildAntinoopolis();
+    const antDoor = doorNear('road_koma', antRec, 'antinoopolis', 'アンティノオポリス', 'アンティノオポリスへ進む', arrivalNear(Z('antinoopolis'), 'down'));
+    Z('antinoopolis').exits.down = {target: 'road_koma', x: antDoor.x, y: antDoor.y};
+    buildNileTemples();
+    buildPhilae();
+  }
+
+  function installHooks() {
+    // Floors keep their own ramp exits; the way out to the ramp deck is only on the entrance storey.
+    const previousTransition = prepareInteriorTransition;
+    prepareInteriorTransition = function (target) {
+      const keep = target && target.siteFloor ? {...target.exits} : null;
+      const out = previousTransition.apply(this, arguments);
+      if (keep) {
+        const down = target.exits.down;
+        target.exits = keep;
+        if (target.siteNoDown) delete target.exits.down;
+        else if (target.siteEntrance) target.exits.down = down;
+        else if (keep.down) target.exits.down = keep.down; else delete target.exits.down;
+      }
+      return out;
+    };
+    // A storey above opens once its warden has been answered.
+    const previousEnter = enterZone;
+    enterZone = function (zoneId, x, y, speak) {
+      const target = resolveGameZone(zoneId);
+      if (target?.siteRequires && state.zoneId === target.siteGateFrom && !state.defeatedTrainers.includes(target.siteRequires)) {
+        const boss = HISTORICAL_BOSSES.find(b => b.trainerId === target.siteRequires), label = boss?.encounterLabel || '試問';
+        const name = resolveGameZone(target.siteGateFrom)?.npcs.find(n => n.id === target.siteRequires)?.name || boss?.name || '番人';
+        const where = boss && boss.zoneId !== target.siteGateFrom ? '（' + (resolveGameZone(boss.zoneId)?.title || '') + 'にいます）' : '';
+        setFieldDialogue(name, name + where + 'の試問に答えるまで、この先へは進めません。話しかけて「' + label + 'に挑む」を選びましょう。', 'Orus', true);
+        if (typeof showToast === 'function') showToast('この先へは、番人の試問に答えてから進めます');
+        return;
+      }
+      return previousEnter.apply(this, arguments);
+    };
+    // Interior trainers are kept across saves (the base validator only knows overworld trainers).
+    const previousSave = normaliseSave;
+    normaliseSave = function (raw) {
+      const st = previousSave.apply(this, arguments);
+      try {
+        const ids = report.challengers.filter(id => Array.isArray(raw?.defeatedTrainers) && raw.defeatedTrainers.includes(id));
+        for (const id of ids) if (!st.defeatedTrainers.includes(id)) st.defeatedTrainers.push(id);
+        const species = HISTORICAL_BOSSES.filter(b => b.fictional).map(b => b.speciesId).filter(id => Array.isArray(raw?.dexCaught) && raw.dexCaught.includes(id));
+        for (const id of species) if (!st.dexCaught.includes(id)) st.dexCaught.push(id);
+      } catch (e) { /* keep the validated save */ }
+      return st;
+    };
+    // Doors may name their own arrival tile inside the building.
+    const previousDoor = enterDistrictDoor;
+    enterDistrictDoor = function (zone, x, y) {
+      const d = districtEntrance(zone, x, y), target = d && resolveGameZone(d.target);
+      if (!d || !d.spawn || !target) return previousDoor.apply(this, arguments);
+      if (target.siteRequires && zone.id === target.siteGateFrom && !state.defeatedTrainers.includes(target.siteRequires)) return enterZone(target.id, d.spawn.x, d.spawn.y, true);
+      if (target.indoor) state.interiorReturn = interiorReturnPoint(target, {cityId: zone.id, x: state.px, y: state.py, dir: state.pDir});
+      enterZone(target.id, d.spawn.x, d.spawn.y, true); return true;
+    };
+    // Hall furniture drawn by the 3D site architecture (columns, book-cases, shrines, altars, pillars, stairs) is solid.
+    const previousBlocked = isBlockedTile;
+    isBlockedTile = function (zone, x, y) {
+      if (previousBlocked.apply(this, arguments)) return true;
+      return Boolean(zone && zone.arch3d === 'hall' && 'OSNAPZ'.includes(zone.grid[y][x]));
+    };
+    const previousData = discoveryLandmarkData;
+    discoveryLandmarkData = function (record, zone) {
+      const data = previousData.apply(this, arguments);
+      if (record.monumentRecord) { data.kind = '記念建造物の記録'; data.nextStep = zone.hint; if (record.artworkKey) data.artworkKey = record.artworkKey; }
+      return data;
+    };
+  }
+
+  function init() {
+    if (ready) return;
+    if (!['alexandria', 'babylon', 'memphis', 'ctesiphon', 'palmyra', 'elephantine', 'v15_syrian_crossroads', 'v15_gaza_port', 'lycopolis', 'narmouthis', 'kellis'].every(id => OVERWORLD_ZONES[id])) throw Error('Monument sites require the initialized world.');
+    buildPharos(); buildGiza(); buildSaqqara(); buildCtesiphon(); buildPalmyra(); buildElephantine(); buildMouseion(); buildLevant(); buildOrigenLibrary(); buildDaphne(); buildSiwa(); buildScetis(); buildKomaRoad(); buildRoadsAndTemples(); installHooks();
+    ready = true;
+  }
+  return {init, report, SRC, SCOPE, challenger, qs, kit: {roadRows, rowsOk, besidePath, arrivalNear}};
+})();
+function initMonumentSitesWorld() { MONUMENT_SITES.init(); }
+

@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Build the hosted game or recover its original standalone HTML, byte for byte.
+
+python3 scripts/build_release.py build /path/to/mihr-rpg-3d.html
+python3 scripts/build_release.py restore /tmp/mihr-rpg-3d.html
+"""
+import argparse
+import base64
+import hashlib
+import json
+import re
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PUBLIC = ROOT / 'public'
+MANIFEST = ROOT / 'build-manifest.json'
+OPEN = re.compile(rb'<script data-offline-module="([a-z0-9-]+\.js)">')
+CLOSE = b'</script>'
+MEDIA = {
+    'voice-pack.js': ('voices', 'm4a', 'clips', 16),
+    'study-art.js': ('study', 'webp', 'assets', 20),
+}
+
+# Hosted source edits are reversible. The offline version retains all original text.
+CHANGES = {
+    'study-art.js': [
+        ("    if (row.regionKey) return regionalImageSource(row.regionKey) || '';",
+         "    if (row.regionKey) return regionalImageSource(row.regionKey) || '';\n"
+         "    if (bundle.assets[row.asset]?.startsWith('./assets/study/')) return bundle.assets[row.asset];"),
+    ],
+    'realistic-voices.js': [
+        ("    if (!b64) return '';", "    if (!b64) return '';\n    if (b64.startsWith('./assets/voices/')) return b64;"),
+        ('完全オフライン再生で外部通信は行いません。', '音声は必要に応じて読み込みます。'),
+        ('21種の声質配役・バトルクイズ全問対応・完全オフライン）', '21種の声質配役・バトルクイズ全問対応）'),
+        ('は完全オフラインで再生できます。', 'を再生できます。'),
+    ],
+}
+
+def digest(content):
+    return hashlib.sha256(content).hexdigest()
+
+
+def tag(name):
+    return f'<script data-offline-module="{name}" src="./assets/modules/{name}"></script>'.encode()
+
+
+def adapt(name, body, restore=False):
+    for original, hosted in CHANGES.get(name, []):
+        before, after = (hosted, original) if restore else (original, hosted)
+        before, after = before.encode(), after.encode()
+        if body.count(before) != 1:
+            raise ValueError(f'Expected one matching source edit in {name}: {before[:65]!r}')
+        body = body.replace(before, after)
+    return body
+
+
+def media_map(body, name, public, restoring=False):
+    folder, ext, field, key_size = MEDIA[name]
+    start = body.index(f'"{field}":{{'.encode()) + len(field) + 4
+    stop = body.index(b'}', start)
+    contents = body[start:stop]
+    base = public / 'assets' / folder
+    if not restoring:
+        base.mkdir(parents=True)
+    digests = {}
+    value = rb'[^"\s]+'
+    pattern = re.compile(rb'"([a-f0-9]{' + str(key_size).encode() + rb'})":"(' + value + rb')"')
+
+    def transform(match):
+        key, previous = match.groups()
+        key = key.decode('ascii')
+        if key in digests:
+            raise ValueError(f'Duplicate asset {key}')
+        path = base / f'{key}.{ext}'
+        relative = f'./assets/{folder}/{key}.{ext}'.encode()
+        if restoring:
+            if previous != relative:
+                raise ValueError(f'Unexpected media URL {previous!r}')
+            data = path.read_bytes()
+            new = base64.b64encode(data)
+        else:
+            data = base64.b64decode(previous, validate=True)
+            if base64.b64encode(data) != previous:
+                raise ValueError(f'Noncanonical base64 in {key}')
+            if ext == 'webp' and (data[:4], data[8:12]) != (b'RIFF', b'WEBP'):
+                raise ValueError(f'Invalid WebP asset {key}')
+            if ext == 'm4a' and data[4:8] != b'ftyp':
+                raise ValueError(f'Invalid M4A asset {key}')
+            path.write_bytes(data)
+            new = relative
+        digests[key] = digest(data)
+        return b'"' + key.encode() + b'":"' + new + b'"'
+
+    modified, count = pattern.subn(transform, contents)
+    if not count or count != contents.count(b',') + 1:
+        raise ValueError(f'Unrecognized asset map in {name}')
+    summary = {'count': count, 'sha256': digest(json.dumps(digests, sort_keys=True).encode())}
+    return body[:start] + modified + body[stop:], summary
+
+
+def build(source, public):
+    raw = source.read_bytes()
+    modules = public / 'assets' / 'modules'
+    modules.mkdir(parents=True)
+    manifest = {'standalone_bytes': len(raw), 'standalone_sha256': digest(raw), 'modules': {}, 'media': {}}
+    parts = []
+    cursor = 0
+    for match in OPEN.finditer(raw):
+        name = match[1].decode('ascii')
+        if name in manifest['modules'] or match.start() < cursor:
+            raise ValueError(f'Unexpected module {name}')
+        end = raw.index(CLOSE, match.end())
+        body = raw[match.end():end]
+        original_hash = digest(body)
+        if name in MEDIA:
+            body, manifest['media'][name] = media_map(body, name, public)
+        body = adapt(name, body)
+        (modules / name).write_bytes(body)
+        manifest['modules'][name] = {'standalone_sha256': original_hash, 'hosted_sha256': digest(body), 'hosted_bytes': len(body)}
+        parts.extend([raw[cursor:match.start()], tag(name)])
+        cursor = end + len(CLOSE)
+    if not MEDIA.keys() <= manifest['modules'].keys() or not CHANGES.keys() <= manifest['modules'].keys():
+        raise ValueError('Missing expected game modules')
+    parts.append(raw[cursor:])
+    index = b''.join(parts)
+    (public / 'index.html').write_bytes(index)
+    manifest['index_sha256'] = digest(index)
+    return manifest
+
+
+def restore(public, manifest, output):
+    index = (public / 'index.html').read_bytes()
+    if digest(index) != manifest['index_sha256']:
+        raise ValueError('Hosted HTML differs from the build manifest')
+    pos = 0
+    checksum = hashlib.sha256()
+    def emit(data):
+        checksum.update(data)
+        output.write(data)
+    for name, record in manifest['modules'].items():
+        start = index.index(tag(name), pos)
+        emit(index[pos:start])
+        emit(f'<script data-offline-module="{name}">'.encode())
+        body = (public / 'assets' / 'modules' / name).read_bytes()
+        if digest(body) != record['hosted_sha256']:
+            raise ValueError(f'Hosted module differs from manifest: {name}')
+        body = adapt(name, body, restore=True)
+        if name in MEDIA:
+            body, summary = media_map(body, name, public, restoring=True)
+            if summary != manifest['media'][name]:
+                raise ValueError(f'Media differs from manifest: {name}')
+        if digest(body) != record['standalone_sha256']:
+            raise ValueError(f'Standalone module differs from manifest: {name}')
+        emit(body)
+        emit(CLOSE)
+        pos = start + len(tag(name))
+    emit(index[pos:])
+    if checksum.hexdigest() != manifest['standalone_sha256']:
+        raise ValueError('Recovered HTML differs from original')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('action', choices=['build','restore'])
+    parser.add_argument('standalone', type=Path)
+    args = parser.parse_args()
+    if args.action == 'restore':
+        with args.standalone.open('xb') as output:
+            restore(PUBLIC, json.loads(MANIFEST.read_text()), output)
+        return
+    with tempfile.TemporaryDirectory(dir=ROOT) as work:
+        staged = Path(work) / 'public'
+        manifest = build(args.standalone, staged)
+        with tempfile.TemporaryFile() as recovered:
+            restore(staged, manifest, recovered)
+        PUBLIC.mkdir(exist_ok=True)
+        # A successful reverse build verifies the new files before replacing the old ones.
+        for name in ('assets', 'index.html'):
+            previous = PUBLIC / name
+            if previous.exists():
+                if not MANIFEST.is_file():
+                    raise FileExistsError(f'Refusing to overwrite unmanaged {previous}')
+                previous.rename(Path(work) / ('previous-' + name))
+            (staged / name).rename(previous)
+        MANIFEST.write_text(json.dumps(manifest, indent=2) + '\n')
+    print(f"Verified {len(manifest['modules'])} modules; source SHA-256 {manifest['standalone_sha256']}")
+
+if __name__ == '__main__':
+    main()
