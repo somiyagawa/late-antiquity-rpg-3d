@@ -940,6 +940,7 @@ function initSanctuaryWorld(){
    // The back room opens onto a central walkable aisle, with no blocked inspection points.
    for(let x=2;x<14;x++)if(![7,8,9].includes(x))rows[3][x]='#';
    if(city==='narmouthis'){
+    for(const x of [4,8,12])rows[3][x]='.';
     for(const x of [6,10])add(x,5,'column','二本柱の広間');
     add(8,2,'naos','中央の祠');
    }else{
@@ -1707,6 +1708,198 @@ const legacyDiorama = (() => {
 
   // At the dismantled Great Aten Temple the gypsum beds preserve the
   // footprints of removed walls and offering tables (Amarna Project).
+  function nileLintel(x,y,z,width,depth,height,pale,dark){
+    box(x,y,z,width,height*.54,depth,dark);
+    box(x,y+height*.54,z,width+.06,height*.13,depth+.05,pale);
+    for(let j=0;j<3;j++)box(x,y+height*(.67+j*.11),z,width+.04+j*.075,height*.112,depth+.04+j*.065,pale);
+  }
+  function nileDoor(x,z,width,h,pale,edge,y=0){
+    const jamb=width*.18,depth=width*.27;
+    for(const side of [-1,1]){
+      const lx=x+side*(width-jamb)/2;
+      box(lx,y,z,jamb,h*.84,depth,pale);
+      box(lx-side*jamb*.40,y,z+depth*.52,jamb*.14,h*.84,depth*.08,edge);
+    }
+    nileLintel(x,y+h*.84,z,width,depth,h*.16,pale,edge);
+  }
+  function nilePaving(x,z,w,d,tone){
+    box(x,.035,z,w,.024,d,tone);
+    for(let i=1;i<5;i++)box(x,.06,z+d*(i/5-.5),w,.002,.013,'#a79572');
+  }
+  function nileBasin(x,z,width){
+    const r=width/2, profile=[[.00,.70],[.07,.80],[.23,.91],[.29,1],[.34,1],[.34,.78],[.19,.68],[.12,.34]];
+    const p=(level,i)=>[x+r*level[1]*Math.cos(i*Math.PI/10),level[0]*width,z+r*level[1]*Math.sin(i*Math.PI/10)];
+    for(let i=0;i<20;i++)for(let j=1;j<profile.length;j++){
+      const a=profile[j-1],b=profile[j];
+      quad(p(a,i),p(b,i),p(b,i+1),p(a,i+1),j<=4?'#b4946a':j===5?'#dbc496':'#8e8064');
+    }
+    cone(x,width*.125,z,.26*width,.26*width,.008,'#738981',20);
+  }
+  function drawKhargaTemple(x,z){
+    // Three successive gates on the approach to the compact sandstone temple.
+    const stone='#d1ae7d',shadow='#ac8e67';
+    box(x,.006,z-.63,2.68,.10,3.13,'#b3996e');
+    box(x,.105,z-1.10,1.90,.86,1.75,stone);
+    nileLintel(x,.96,z-1.1,1.91,1.78,.15,stone,shadow);
+    box(x,.11,z-.24,1.72,.76,.18,shadow);
+    for(const dx of [-.72,-.24,.24,.72]){
+      cone(x+dx,.106,z+.05,.095,.079,.65,stone,12);
+      cone(x+dx,.756,z+.05,.085,.15,.15,'#c6aa79',12);
+    }
+    nileLintel(x,.90,z+.04,1.95,.40,.15,stone,shadow);
+    for(let j=0;j<3;j++)nileDoor(x,z+.44+j*.56,1.12-j*.09,.66-j*.08,stone,shadow);
+    for(const side of [-1,1])box(x+side*.73,.01,z+1.04,.07,.12,1.6,shadow);
+  }
+  function drawKellisTemple(x,z){
+    // Enclosures of mud brick and the sandstone core, viewed at town-map scale.
+    box(x,.015,z,2.34,.09,1.58,'#b8996e');
+    for(const dz of [-.72,.72])box(x,.095,z+dz,2.32,.36,.105,'#af8963');
+    box(x-1.09,.095,z,.12,.46,1.5,'#ac855e');
+    box(x-.51,.10,z,.73,.57,.82,'#d5b78b');
+    nileLintel(x-.51,.67,z,.78,.88,.10,'#d6bb91','#b69a75');
+    for(const dz of [-.28,.28])for(const dx of [-.03,.43,.82]){
+      cone(x+dx,.095,z+dz,.056,.05,.38,'#d9c4a1',12);
+      cone(x+dx,.475,z+dz,.051,.085,.09,'#c7b087',12);
+    }
+    for(const dz of [-.28,.28])box(x+.40,.56,z+dz,1.03,.09,.16,'#d8c6a5');
+    for(const dz of [-.44,.44])box(x+1.07,.10,z+dz,.10,.56,.57,'#d2b17f');
+    nileBasin(x-.84,z+.48,.27);
+  }
+  function nileTempleInterior(zone){
+    const id=zone.id,grid=zone.grid;
+    if(!window.__mh3dMesh&&['khnum_temple','komombo_halls','antinoe_court','gebelein_shrine','philae_isis_cella'].includes(id)){
+      const h=zone.columnH||3.4;
+      for(let z=0;z<grid.length;z++)for(let x=0;x<grid[z].length;x++)if(grid[z][x]==='O'){
+        cone(x,.015,z,.42,.40,.15,'#c6b18e',14);
+        cone(x,.165,z,.32,.27,h-.66,'#c8b18d',16);
+        cone(x,h-.495,z,.27,.45,.35,id==='antinoe_court'?'#c6ae88':'#adac87',16);
+        box(x,h-.145,z,.64,.145,.64,'#d8c19f');
+      }
+    }
+    if(id==='esna_hypostyle'){
+      // The six astronomical architraves ran between rows of columns. Leave the
+      // central ceiling open to the player and expose a strip at either side.
+      for(let z=0;z<grid.length;z++)for(let x=0;x<grid[z].length;x++)if(grid[z][x]==='O'){
+        const h=zone.columnH||3.7, shaft=h*.70, variant=(x+Math.floor(z/2))%6;
+        if(!window.__mh3dMesh){
+          cone(x,.015,z,.40,.42,.16,'#c2a580',16);
+          cone(x,.175,z,.33,.30,shaft-.165,'#c6a783',16);
+        }
+        esnaFloralCapital(quad,x,shaft,z,.335,h-shaft-.12,variant);
+        box(x,h-.12,z,.66,.12,.66,'#c5a679');
+        for(let k=0;k<3;k++)cone(x,shaft-.13+k*.04,z,.326,.326,.025,['#a9684b','#758e7c','#d7ad71'][k],16);
+      }
+      for(const x of [2,13]){
+        box(x,3.70,5,.88,.22,7.20,'#b99877');
+        for(const side of [-1,1])box(x+side*.39,3.65,5,.09,.06,7.20,'#557878');
+        for(let j=0;j<10;j++)box(x,3.665,1.90+j*.69,.52,.033,.13,j%2?'#c5a460':'#56817f');
+      }
+    }else if(id==='komombo_halls'){
+      for(const x of [5,10]){
+        nilePaving(x,5.52,1.12,6.50,'#dacaac');
+        for(const z of [4,1.25])nileDoor(x,z,2.34,z===4?2.78:2.15,'#d1b68b','#ac946e');
+        for(const side of [-1,1])box(x+side*1.24,.02,1.48,.18,1.87,1.64,'#bda37c');
+        box(x,.025,1.06,1.46,.16,.90,'#756c58');
+      }
+    }else if(id==='khnum_temple'||id==='temple_elephantine'){
+      const axial=id==='khnum_temple';
+      if(axial){
+        // The approach crosses the room from the eastern river terrace.
+        for(const z of [4.03,5.97]){box(1.89,.015,z,1.54,1.91,.33,'#ba8d7c');box(1.83,1.93,z,1.73,.23,.46,'#c29b89');}
+        box(1.88,2.14,5,1.68,.21,2.28,'#a57c72');
+        nilePaving(8.0,5,6.35,.91,'#d1c3a4');
+      }else{
+        for(const x of [7,9])box(x,.03,2.05,.35,1.86,.52,'#ae8275');
+        nileLintel(8,1.89,2.05,2.40,.55,.31,'#b88875','#946e64');
+      }
+    }else if(id==='temple_kellis'){
+      // Two monolithic basins occupied the west court. The outer temenos was
+      // built of brick, contrasting with the sanctuary and its stone gateway.
+      nileBasin(2.55,6.92,.87);
+      for(const x of [1.08,14.08])for(let j=0;j<4;j++)box(x,.015,1.84+j*1.93,.38,1.02,1.88,j%2?'#b39675':'#ae8e68');
+      nileDoor(8.0,3.0,2.30,2.10,'#cbb28a','#b39369');
+      for(const x of [5,11])nileLintel(x,1.54,6,.74,2.77,.22,'#d9c5a7','#b09876');
+      for(const x of [1.4,13.6]){box(x,.02,1.55,1.42,.83,1.07,'#b89a77');nileDoor(x,2.13,1.13,.93,'#d1b792','#ad8d6c');}
+    }else if(id==='temple_philae_isis'){
+      for(const [x,ys] of [[2,[2,3,4,5,6,7,8,9]],[13,[4,5,6,7,8]]]){
+        for(let j=0;j<ys.length;j++){
+          const z=ys[j];
+          cone(x,.02,z,.27,.22,1.90,'#ccb391',16);
+          cone(x,1.92,z,.225,.40,.35,j%2?'#baab87':'#a8a486',16);
+          box(x,2.27,z,.62,.12,.62,'#d5c09e');
+          if(j)box(x+(x===2?-.45:.45),.02,(ys[j-1]+z)/2,.16,.86,z-ys[j-1],'#bfa783');
+        }
+        const mid=(ys[0]+ys.at(-1))/2;
+        nileLintel(x,2.39,mid,1.13,ys.at(-1)-ys[0]+.68,.25,'#d5bf9a','#aa9475');
+      }
+    }else if(id==='philae_isis_cella'){
+      for(const z of [4.36,2.04])nileDoor(7.48,z,z>3?3.20:2.46,z>3?2.95:2.58,'#d6bc96','#ab9879');
+      for(const x of [6.09,8.88])box(x,.015,1.12,.18,1.78,1.40,'#c7ae8d');
+      box(7.50,.075,1.34,1.60,.23,.93,'#726b5f');
+    }else if(id==='gebelein_shrine'){
+      for(const side of [-1,1])for(let layer=0;layer<3;layer++)for(let j=0;j<8;j++){
+        const x=7.50+side*(6.55+layer*.075),z=1.52+j*.92+layer%2*.20;
+        box(x,layer*.18,z,.51,.176,.89,j%3?'#b28e69':'#c29e77');
+      }
+      for(const [x,z,h] of [[1.55,3.1,.73],[13.96,4.3,.91],[13.55,2.55,.54]]){
+        box(x,.02,z,.72,h,.16,'#c8b797');
+        cone(x,h+.02,z,.36,.01,.225,'#c8b797',12,.28);
+        for(let j=1;j<4;j++)box(x,h*j/5,z+.087,.50,.012,.015,'#a9775b');
+      }
+    }else if(id==='antinoe_court'){
+      for(const x of [2,13])nileLintel(x,3.40,4.50,.91,7.66,.32,'#d3bd9d','#ae9878');
+      for(const z of [1,2])nileLintel(7.50,3.40,z,11.67,.78,.30,'#d6c19d','#ab9477');
+    }
+  }
+  function nileCityPrecinct(zone){
+    if(zone.id==='elephantine'){
+      // Ptolemaic Satet temple on a raised precinct; granite outcrops belong
+      // to the island here. The older Amasis portico lay below this phase.
+      for(const [x,z,r] of [[8.00,2.20,.54],[10.97,2.12,.41],[8.18,3.90,.35]]){
+        cone(x,.02,z,r,r*.67,.36,'#aa897a',9,.85);
+        cone(x,.38,z,r*.69,r*.19,.16,'#b59a88',9,.85);
+      }
+      box(9.66,.04,2.30,2.79,.39,1.05,'#bb9a79');
+      for(const side of [-1,1])box(9.65+side*1.13,.43,2.29,.24,1.22,.85,'#c5ab88');
+      box(9.65,.43,1.97,2.43,1.27,.20,'#c1a884');
+      nileLintel(9.65,1.65,2.27,2.59,.97,.24,'#d2ba95','#a98d6d');
+      for(const x of [8.74,9.34,9.96,10.56]){cone(x,.22,2.94,.104,.088,.74,'#d6bb95',12);cone(x,.96,2.94,.09,.16,.19,'#c4ab88',12);}
+      nileLintel(9.65,1.15,2.91,2.28,.49,.20,'#ccb28b','#b69b78');
+      for(const side of [-1,1]){
+        box(9.15+side*1.22,.04,6.72,.43,1.92,.68,'#aa8477');
+        box(9.15+side*1.22,.04,6.42,.47,.19,.82,'#c6a392');
+      }
+      nileLintel(9.15,1.96,6.72,2.92,.67,.29,'#b89682','#9a756c');
+    }else if(zone.id==='panopolis'){
+      // Akhmim's Ramesside gate and the standing limestone queen with her pair of tall feathers.
+      const x=8.30,z=3.30,limestone='#e7cda4',shadow='#b99874';
+      box(9.12,.02,2.24,2.55,.19,.90,'#bba482');
+      nileDoor(9.08,2.25,2.62,1.93,'#c6aa88','#aa8e70',.19);
+      box(x,.015,z,.61,.14,.55,shadow);
+      for(const side of [-1,1]){cone(x+side*.075,.15,z+.025,.077,.072,.54,limestone,12);box(x+side*.075,.15,z+.08,.12,.07,.23,limestone);}
+      cone(x,.32,z,.21,.168,.72,limestone,16,.66);
+      cone(x,1.04,z,.168,.224,.24,limestone,16,.65);cone(x,1.28,z,.21,.095,.12,limestone,12,.65);
+      for(const side of [-1,1])cone(x+side*.218,.66,z,.045,.071,.60,limestone,10);
+      cone(x,1.40,z,.108,.139,.13,limestone,14,.89);cone(x,1.53,z,.14,.12,.20,limestone,14,.87);
+      for(const side of [-1,1])cone(x+side*.117,1.24,z-.025,.065,.079,.43,shadow,10);
+      cone(x,1.74,z,.145,.110,.15,shadow,12);
+      for(const side of [-1,1]){
+        const fx=x+side*.054;
+        cone(fx,1.89,z,.041,.055,.34,limestone,10,.40);
+        cone(fx,2.23,z,.055,.015,.15,limestone,10,.40);
+      }
+      box(x,.20,z-.15,.18,1.57,.13,shadow);
+      for(const side of [-1,1]){
+        box(x+side*.043,1.620,z+.108,.037,.011,.015,'#705945');
+        for(let i=0;i<4;i++)box(x+side*.126,1.25+i*.06,z+.042,.100,.014,.017,'#ab8d70');
+        for(let i=0;i<5;i++)box(x+side*.055,1.94+i*.057,z+.019,.073,.009,.012,'#b99b73');
+      }
+      cone(x+.002,1.550,z+.119,.030,.015,.056,limestone,8);
+      box(x,1.502,z+.119,.068,.016,.012,'#a55c43');
+      cone(x,1.012,z,.170,.170,.032,'#ad6851',16,.69);
+    }
+  }
+
   function amarnaTempleFootings() {
     const sand='#ba9e79', gypsum='#e1d4ad', dust='#d1b78b', impression='#aa987a';
     let seed=4307;
@@ -2267,12 +2460,52 @@ const legacyDiorama = (() => {
   }
   function landmark(x,z,lm,zone,stone,trim){
     const type=lm.model||'archive';
+    if(lm.id==='lm_narm_ostraca'||lm.id==='w_hermopolis_thoth')return .12;
     if(type==='romePantheon'){withMaterial(0,romePantheon);return .14;}
     if(type==='romeSeveranArch'){withMaterial(0,romeSeveranArch);return .14;}
     if(type==='romeRiverCargo'){withMaterial(0,romeRiverCargo);return .58;}
     if(type==='athensParthenon'){withMaterial(0,athensParthenon);return .33;}
     if(type==='athenaParthenos'){withMaterial(0,()=>athenaParthenos(x,z));return 3.23;}
     if(type==='athensAgoraWeights'){withMaterial(0,()=>athensAgoraWeights(x,z));return .53;}
+    if(lm.id==='siwa_oasis_aghurmi'){
+      if(!window.__mh3dMesh){
+        // At overview scale the outcrop occupies the rocky ground north of the marker.
+        const cx=x+.39,cz=z-1.52;
+        if(window.Mihr3D?.appendSiwaOverview)window.Mihr3D.appendSiwaOverview(triangles,cx,cz);
+        else {
+          // The canvas field can run even when the optional 3D engine script fails to load.
+          const beds=['#bea27c','#aa8f6e','#cdb28b','#aa8e6d','#cab08a'];
+          for(let j=0;j<beds.length;j++){
+            const w=3.12-j*.14,d=2.16-j*.10;
+            box(cx-j*.018,.015+j*.36,cz,w,.365,d,beds[j]);
+          }
+          const y=1.82,stone='#d6c09f';
+          for(const side of [-1,1])box(cx+side*.37,y,cz-.11,.09,.47,1.18,stone);
+          box(cx,y,cz-.68,.80,.47,.09,stone);
+          for(const dz of [-.32,.05,.46]){
+            for(const side of [-1,1])box(cx+side*.27,y,cz+dz,.24,.47,.08,stone);
+            box(cx,y+.40,cz+dz,.38,.07,.08,'#e4d1af');
+          }
+        }
+      }
+      // The full-size outcrop is supplied by the native scene in WebGL.
+      box(x,.012,z,.68,.17,.46,'#cbbb9d');
+      // Three small treads mark the entrance at (10,4), climbing north from the street.
+      for(let j=0;j<4;j++)box(x+1,.015,z+.24-j*.19,.72,.07+j*.082,.23,'#ccba9f');
+      return .36;
+    }
+    if(type==='nileSiteRecord')return 1.12;
+    if(type==='hibisSanctuary'){
+      const first=triangles.length;
+      drawKhargaTemple(x,z);
+      // The processional approach at Hibis faces east.
+      for(let i=first;i<triangles.length;i+=10){
+        const dx=triangles[i]-x, dz=triangles[i+2]-z, nx=triangles[i+3];
+        triangles[i]=x+dz;triangles[i+2]=z-dx;triangles[i+3]=triangles[i+5];triangles[i+5]=-nx;
+      }
+      return 1.13;
+    }
+    if(lm.id==='lm_kel_tutu'){drawKellisTemple(x,z);return .80;}
     if(type==='tunaThothSanctuary'){tunaEntrance();return 1.28;}
     if(type==='amarnaRecordRooms'){amarnaRecordRooms();return .14;}
     if(type==='amarnaTempleFootings'){amarnaTempleFootings();return .27;}
@@ -2830,6 +3063,7 @@ const legacyDiorama = (() => {
   }
 
   function interiorFurniture(f,p){
+    if(f.id?.startsWith('temple_narmouthis_column_'))return;
     if(f.detailKind||['oven','loom','amphora','basket','rope','net','well','crate','reedmat','columnbase','threshold','stoneblock','sphinx','bench'].includes(f.type)){detailProp({x:f.x,y:f.y,kind:f.detailKind||f.type,scale:f.detailScale||1},p);return;}
     if(sanctuaryFurniture(f,p))return;
     const x=f.x,z=f.y,wood='#77654c',edge='#655441',linen='#d5c8a4',clay='#a17756';
@@ -2855,8 +3089,267 @@ const legacyDiorama = (() => {
       withMaterial(5,()=>{for(const dx of [-.41,.41])box(x+dx,.02,z,.055,.92,.07,wood);for(let i=0;i<8;i++)box(x,.10+i*.10,z,.86,.028,.035,'#b2a07b');for(let i=0;i<6;i++)box(x-.35+i*.14,.10,z,.018,.72,.035,'#9c8e6c');});
     }
   }
+  function addNorthernTemple(zone){
+    withMaterial(4,()=>northernTempleScene(zone.id,{box,cone,quad}));
+  }
+  function nileHallArchitecture(zone) {
+    const stone='#c5ab83', light='#d7bf9a', shade='#ae916d';
+    const beam=(x,y,z,w,h,d,col=stone)=>box(x,y,z,w,h,d,col);
+    const cornice=(x,y,z,w,d)=>{
+      beam(x,y,z,w,.065,d,shade);
+      for(let n=0;n<4;n++)beam(x,y+.065+n*.045,z,w+.014*n*n,.045,d+.009*n*n,light);
+    };
+    const legacy=!window.__mh3dMesh;
+    const columnHeight=zone.columnH||3.7;
+    // Columns and capital carving are provided separately by the WebGL engine.
+    if(legacy){
+      for(let z=0;z<zone.grid.length;z++)for(let x=0;x<zone.grid[z].length;x++){
+        if(zone.grid[z][x]!=='O')continue;
+        const hathor=zone.id==='dendera_roof_kiosk'||zone.id==='dendera_hall';
+        const high=zone.id!=='karnak_hypostyle'||x===6||x===9, h=columnHeight*(high?1:.82);
+        cone(x,.01,z,.41,.40,.15,light,14);cone(x,.16,z,.32,.27,h-.84,stone,14);
+        if(hathor){
+          box(x,h-.73,z,.67,.52,.67,light);
+          for(const sign of [-1,1]){
+            box(x+sign*.30,h-.63,z,.12,.37,.64,shade);
+            box(x,h-.63,z+sign*.30,.53,.40,.12,'#bfa07d');
+          }
+          box(x,h-.22,z,.76,.21,.76,stone);
+        }else{
+          cone(x,h-.69,z,.265,high?.49:.38,.34,stone,14);
+          cone(x,h-.35,z,high?.49:.38,high?.56:.30,.22,light,14);
+          box(x,h-.13,z,.59,.13,.59,stone);
+        }
+      }
+    }
+    if(zone.id==='karnak_hypostyle'){
+      const high=columnHeight,low=columnHeight*.82,top=high+.40;
+      // Side roofs and paired rows of stone grilles form a sectional cut of the nave.
+      for(const sign of [-1,1]){
+        const outer=sign<0?4:11,inner=sign<0?6:9;
+        beam(inner,high,4.90,.71,.31,6.90);
+        beam(outer,low,4.90,.58,.22,6.90);
+        for(const z of [2,4,6,8])beam(inner+sign*.96,low+.11,z,2.08,.18,.44,shade);
+        for(const z of [3,5,7]){
+          const x=inner+sign*.48;
+          beam(x,low+.22,z,.22,.11,2.04);
+          beam(x,top-.18,z,.25,.18,2.04,light);
+          for(let j=0;j<7;j++)beam(x,low+.32,z-.96+j*.32,.17,top-low-.49,j===0||j===6?.15:.075,light);
+        }
+        // A few surviving roof bays are drawn; the rest are cut away for visibility.
+        beam(outer+sign*1.08,low+.24,2.7,2.68,.13,2.10);
+      }
+    }else if(zone.id==='luxor_colonnade'){
+      for(const x of [5,10]){
+        for(let z=2;z<=8;z++)beam(x,columnHeight,z,.74,.25,.995);
+        cornice(x,columnHeight+.25,5,.76,7.05);
+      }
+      // The two long narrative registers face one another across the processional way.
+      for(const x of [.52,14.48]){
+        beam(x,1.02,5,.05,.075,8.15,shade);
+        beam(x,2.11,5,.05,.065,8.15,shade);
+      }
+    }else if(zone.id==='edfu_inner_hall'){
+      for(const x of [3,5,10,12]){
+        beam(x,columnHeight,5,.74,.30,4.68);
+        beam(x,columnHeight+.30,5,.79,.085,4.78,light);
+      }
+      for(const sign of [-1,1]){
+        const x=7.5+sign*3.94;
+        beam(x,.01,1.74,5.83,1.88,.50,stone);
+        cornice(x,1.89,1.74,5.9,.53);
+        beam(7.5+sign*1.22,.01,1.74,.34,2.53,.63,light);
+      }
+      beam(7.5,2.53,1.74,2.82,.24,.65,light);
+    }else if(zone.id==='edfu_barque_sanctuary'){
+      // Monolithic grey granite naos: open recess, flanking jambs, cavetto and torus.
+      const x=7.50,z=1.75,granite='#6f7370',cut='#454c4c',rim='#818582';
+      beam(x,.01,z,1.67,.14,1.27,granite);beam(x,.15,z-.34,1.48,1.70,.45,cut);
+      for(const side of [-1,1]){beam(x+side*.59,.15,z+.07,.30,1.72,.94,granite);beam(x+side*.60,.15,z+.53,.11,1.74,.10,rim);}
+      beam(x,.15,z+.07,1.48,.20,.94,granite);beam(x,1.83,z+.03,1.53,.13,.99,granite);
+      for(let j=0;j<5;j++)beam(x,1.96+j*.037,z+.03,1.52+.008*j*j,.037,1.01+.008*j*j,rim);
+    }else if(zone.id==='dendera_roof_kiosk'){
+      // The southwest kiosk stood on the open temple roof. The adjacent stair is abbreviated.
+      for(const x of [3,9]){beam(x,columnHeight,5,.61,.26,6.50);cornice(x,columnHeight+.26,5,.64,6.52);}
+      for(const z of [2,8]){beam(6,columnHeight,z,5.42,.26,.58);cornice(6,columnHeight+.26,z,5.43,.60);}
+      for(const x of [3,9])for(const z of [3,5,7]){
+        if(x===9&&z===7)continue;
+        beam(x,.015,z,.23,.69,1.67,light);cornice(x,.705,z,.25,1.67);
+      }
+      for(const z of [2,8])for(const x of [4,6,8]){
+        if(z===8&&x===6)continue;
+        beam(x,.015,z,1.67,.69,.23,light);cornice(x,.705,z,1.67,.25);
+      }
+      for(let n=0;n<5;n++)beam(7.5,-.015,10.44-n*.175,1.68,.03+n*.029,.18,n%2?light:stone);
+    }else if(zone.id==='dendera_hall'){
+      for(let n=0;n<6;n++)beam(3.5,.02,1.45-n*.21,1.64,.045+n*.11,.21,n%2?light:stone);
+    }
+  }
+  // Built from the accessible courts and sanctuaries in the field plans. The
+  // nearest boundary is cut down so it cannot hide the player at the doorway.
+  function drawEgyptianCourt(zone, profile) {
+    const form = zone.surveyedCourt;
+    if (!form) return false;
+    const khonsu=form==='khonsu', habu=form==='habu', siwa=form==='siwa';
+    const gypsum=form==='berenike';
+    const stone=gypsum?'#d3c7b1':siwa?'#bca889':habu?'#cbb28c':'#c4a37a';
+    const edge=gypsum?'#e4d8c3':siwa?'#d1bc99':'#ddc6a1';
+    const joint=gypsum?'#a89c85':siwa?'#968268':'#a58a67';
+    const wallHeight=siwa?2.30:habu?2.52:gypsum?1.98:2.85;
+    const base=(x,z)=>zone.grid[z]?.[x];
+    function paving(x,z){
+      const red=khonsu&&z===9&&x>=6&&x<=9;
+      const palette=red?['#bb9181','#b48a7a','#ac8477']:gypsum?['#d4c8b1','#c5baa8','#dacebb']:siwa?['#b9a383','#c5b293','#b2a188']:['#c6b392','#cbb99a','#c1ac8c'];
+      const part=.36+((x*7+z*3)%6)*.05, a=x-.5,b=x+.5,m=a+part;
+      quad([a+.009,.002,z+.493],[m-.008,.002,z+.493],[m-.008,.002,z-.49],[a+.009,.002,z-.49],palette[(x+z)%3]);
+      quad([m+.008,.002,z+.493],[b-.009,.002,z+.493],[b-.009,.002,z-.49],[m+.008,.002,z-.49],palette[(x*2+z+1)%3]);
+    }
+    function wall(x,z){
+      const neighbors=[[0,1],[1,0],[0,-1],[-1,0]].filter(([dx,dz])=>base(x+dx,z+dz)&&base(x+dx,z+dz)!=='#');
+      if (!neighbors.length) return;
+      const h=z===10?.40:wallHeight;
+      box(x,0,z,1.002,h,1.002,stone);
+      for (const [dx,dz] of neighbors){
+        const px=x+dx*.503,pz=z+dz*.503;
+        const point=(across,y)=>[px+across*dz,y,pz-across*dx];
+        const courses= z===10?1:5;
+        for(let row=0;row<courses;row++){
+          const y=row*h/courses+.012, seam=((x+z+row)%2)?.18:-.22;
+          quad(point(-.5,y),point(.5,y),point(.5,y+.014),point(-.5,y+.014),joint);
+          quad(point(seam,y),point(seam+.013,y),point(seam+.013,y+h/courses),point(seam,y+h/courses),joint);
+        }
+      }
+      box(x,h,z,1.03,.055,1.03,edge);
+    }
+    function papyrus(x,z,h,open){
+      const r=open?.33:.255;
+      cone(x,.005,z,r*1.38,r*1.25,.13,edge,14);
+      cone(x,.13,z,r*.92,r,.27,stone,14);
+      const spring=h-.66;
+      cone(x,.40,z,r,r*.85,spring-.40,stone,14);
+      for(const delta of [0,.055,.105])cone(x,spring-.12+delta,z,r*.91,r*.91,.023,edge,14);
+      if(open){
+        cone(x,spring,z,r*.83,r*1.75,.42,edge,18);
+        cone(x,spring+.42,z,r*1.75,r*1.77,.055,stone,18);
+      }else{
+        cone(x,spring,z,r*.84,r*1.24,.22,edge,14);
+        cone(x,spring+.22,z,r*1.24,r*.76,.28,stone,14);
+        for(let i=0;i<8;i++){
+          const a=i*Math.PI/4, b=a+.05;
+          const pt=(rr,y,angle)=>[x+rr*Math.cos(angle),y,z+rr*Math.sin(angle)];
+          quad(pt(r*1.247,spring+.22,a),pt(r*1.247,spring+.22,b),pt(r*.765,spring+.496,b),pt(r*.765,spring+.496,a),joint);
+        }
+      }
+      box(x,h-.15,z,r*2.12,.15,r*2.12,edge);
+    }
+    function gateway(x,z,width,height,depth){
+      // Recessed doorframe with torus and projecting cavetto.
+      for(const sign of [-1,1]){
+        box(x+sign*(width/2+.16),0,z,.32,height,depth,stone);
+        box(x+sign*(width/2+.06),.03,z+depth*.51,.075,height-.11,.055,edge);
+      }
+      box(x,height-.04,z,width+.67,.16,depth,stone);
+      taperedBlock(x,height+.12,z,width+.70,.14,depth+.08,1.065,edge);
+      box(x,height+.26,z,width+.77,.06,depth+.13,stone);
+    }
+    withMaterial(4,()=>{
+      box(7.5,-.15,5,16,.15,11,joint);
+      for(let z=0;z<11;z++)for(let x=0;x<16;x++){
+        const ch=base(x,z);
+        if(ch==='#') {wall(x,z);continue;}
+        paving(x,z);
+        if(ch==='O'){
+          if(khonsu)papyrus(x,z,z<5?(x===6||x===9?3.35:2.62):2.32,z<5&&(x===6||x===9));
+          if(gypsum){
+            cone(x,.01,z,.35,.30,.16,edge,14);
+            cone(x,.17,z,.24,.21,1.47,stone,14);
+            cone(x,1.64,z,.21,.32,.19,edge,12);
+            box(x,1.83,z,.65,.16,.65,stone);
+          }
+          if(habu) {
+            box(x,.012,z,.78,.10,.78,edge);
+            box(x,.112,z,.56,2.21,.56,stone);
+            box(x,2.32,z,.68,.16,.68,edge);
+          }
+        }
+      }
+      if(khonsu){
+        // The light of the open forecourt gives way to the higher middle aisle.
+        for(const x of [2,4,11,13])box(x,2.32,6.48,.44,.22,3.66,edge);
+        for(const x of [3,6,9,12])box(x,x===6||x===9?3.35:2.62,3.46,.55,.22,1.65,stone);
+        for(const x of [2.92,12.08])box(x,2.54,6.5,2.13,.14,3.75,stone);
+        quad([6.47,.018,5.75],[8.53,.018,5.75],[8.53,.18,4.42],[6.47,.18,4.42],edge);
+        gateway(7.5,1.05,1.65,2.15,.45);
+      }
+      if(habu){
+        for(const x of [6,10])box(x,2.49,6,.68,.24,2.73,edge);
+        for(const z of [5,7])box(8,2.49,z,4.6,.24,.63,stone);
+        // Canopy slabs bridge the ambulatory only; the walkable longitudinal aisle stays open.
+        for(const x of [6.26,9.74])box(x,2.73,6,.95,.15,2.72,stone);
+        gateway(8,4.32,1.30,2.00,.36);
+        for(const x of [2.5,7.5,12.5])gateway(x,2.64,1.22,1.54,.28);
+      }
+      if(siwa){
+        gateway(6.98,7.08,1.68,1.97,.44);
+        gateway(6.99,4.07,1.46,1.81,.45);
+        for(const z of [1.05,2.0,2.95])box(10,2.00,z,1.30,.30,.92,stone);
+        // Small opening in the wall adjoining the narrow service passage.
+        box(9.52,1.18,2,.015,.37,.25,'#494132');
+        box(6,.02,1.62,1.18,.22,.77,stone);
+        box(6,.24,1.62,1.04,.08,.69,edge);
+      }
+      if(gypsum){
+        gateway(7.5,4,1.8,1.84,.44);
+        gateway(7.5,2,1.8,1.68,.41);
+        box(7,.02,1,.95,.30,.66,stone);
+        box(7,.32,1,.86,.08,.61,edge);
+        box(7,.40,.74,.67,.60,.14,joint);
+        gateway(7,1.05,.56,1.08,.35);
+        for(const x of [4.72,10.28])for(let j=0;j<4;j++){
+          box(x,.03,5.05+j*.84,.49,.28,.81,stone);
+          box(x,.31,5.05+j*.84,.54,.06,.83,edge);
+        }
+        for(const side of [-1,1]){
+          const x=7.5+side*3.5;
+          box(x,.01,8.04,1.4,.86,.35,stone);
+          box(x,.87,8.04,1.47,.09,.40,edge);
+
+        }
+      }
+    });
+    zone.furniture.forEach(f=>{
+      if(base(f.x,f.y)!=='O') interiorFurniture(f,profile);
+    });
+    return true;
+  }
+  // The stair and screened portico at Berenike faced east towards the port.
+  // The local field rotates its approach to the bottom edge.
+  function berenikeEntrance() {
+    withMaterial(4,()=>{
+      const stone='#cec1ad', cap='#e3d5bd';
+      for(let k=0;k<5;k++) box(7.5,.012,4.37+k*.30,1.94,.115-k*.019,.30,k%2?stone:cap);
+      for(const sign of [-1,1]){
+        box(7.5+sign*1.14,.015,4.97,.28,.40,1.59,stone);
+        for(let k=0;k<5;k++)box(7.5+sign*1.14,.41,4.35+k*.31,.32,.055,.303,cap);
+        box(7.5+sign*2.58,.045,3.44,2.12,.86,.38,stone);
+        box(7.5+sign*2.58,.91,3.44,2.18,.11,.43,cap);
+        for(const end of [-1,1]){
+          const x=7.5+sign*2.58+end*1.01;
+          cone(x,.045,3.42,.30,.27,.18,cap,14);
+          cone(x,.225,3.42,.22,.19,1.52,stone,14);
+          cone(x,1.745,3.42,.19,.29,.20,cap,14);
+          box(x,1.945,3.42,.60,.12,.58,stone);
+        }
+      }
+    });
+  }
+
   function buildInteriorGround(zone){
+    if(zone.surveyedCourt){drawEgyptianCourt(zone,profile(zone));return;}
+    withMaterial(4,()=>nileTempleInterior(zone));
     const p=profile(zone);
+    addNorthernTemple(zone);
+    if(['edfu_inner_hall','edfu_barque_sanctuary','edfu_court','karnak_hypostyle','luxor_colonnade','dendera_hall','dendera_roof_kiosk'].includes(zone.id))withMaterial(4,()=>nileHallArchitecture(zone));
     if(zone.arch3d&&window.__mh3dMesh){zone.furniture.forEach(f=>interiorFurniture(f,p));detailDressing(zone,p);return;}
     withMaterial(7,()=>box(7.5,-.23,5,16.0,.23,11.0,'#8a7c64'));
     for(let z=0;z<11;z++)for(let x=0;x<16;x++){
@@ -2933,6 +3426,35 @@ const legacyDiorama = (() => {
     }
   }
 
+  // Remain navigable when the optional field-engine script itself is unavailable.
+  function drawTempleOverview(zone){
+    if(window.Mihr3D?.appendTempleOverview){
+      window.Mihr3D.appendTempleOverview(zone,triangles);
+      return;
+    }
+    const m=zone.templeModel,widest=Math.max(m.pylon?.w||0,m.hall?.W||0,m.enclosure?.W||0,10);
+    const unit=Math.min(.34,16.5/widest),stone=m.stone||'#cbb18c',edge=m.capital||'#dac5a3';
+    let z=m.zf??3.5;
+    if(m.pylon){
+      const p=m.pylon,g=(p.gate||5)*unit,w=(p.w*unit-g)/2;
+      for(const sign of [-1,1]){
+        const h=(sign<0?p.hL||p.h:p.hR||p.h)*unit,x=7.5+sign*(g+w)/2,d=p.t*unit;
+        for(let j=0;j<7;j++)box(x,h*j/7,z-d/2,w*(1-j*.025),h/7,d*(1-j*.045),stone);
+        if(!p.unfinished)box(x,h,z-d/2,w*.88,.15,d*.82,edge);
+      }
+      box(7.5,p.h*unit*.52,z-.25,g+.42,.22,.48,edge);z-=p.t*unit;
+    }
+    if(m.court)z-=m.court.L*unit;
+    if(m.hall){
+      const h=m.hall,d=h.D*unit,w=h.W*unit;
+      for(let ix=0;ix<h.nx;ix++)for(let iz=0;iz<h.nz;iz++){
+        const x=7.5-w/2+w*(ix+.5)/h.nx,cz=z-d*(iz+.5)/h.nz;
+        const r=(h.colR||1)*unit,hh=(h.colH||7)*unit;
+        cone(x,.01,cz,r,r*.87,hh*.79,stone,8);cone(x,hh*.79,cz,r*.87,r*1.45,hh*.2,edge,10);
+      }
+      box(7.5,(h.colH||7)*unit,z-d/2,w,.22,d,edge);
+    }
+  }
   function commitGround(){
     groundCount=triangles.length/10;groundMesh=new Float32Array(triangles);
     if(rendererMode==='webgl'){gl.bindBuffer(gl.ARRAY_BUFFER,groundBuffer);gl.bufferData(gl.ARRAY_BUFFER,groundMesh,gl.STATIC_DRAW);}
@@ -2949,7 +3471,9 @@ const legacyDiorama = (() => {
     }
     if(zone.id==='w_athens_cella')withMaterial(7,()=>box(7.5,-.18,5,60,.18,56,'#b4aa94'));
     else landscape(zone);
+    if(zone.templeModel&&!window.__mh3dMesh)withMaterial(4,()=>drawTempleOverview(zone));
     if(zone.id==='w_amarna')withMaterial(9,amarnaEscarpment);
+    withMaterial(4,()=>nileCityPrecinct(zone));
     for(let z=0;z<GRID_H;z++)for(let x=0;x<GRID_W;x++){
       const ch=zone.grid[z][x],seed=Math.abs(Math.sin(x*93.7+z*77.3)*344.12)%1;
       const lm=zone.landmarks.find(l=>l.x===x&&l.y===z);
@@ -2972,8 +3496,20 @@ const legacyDiorama = (() => {
         else withMaterial(4,()=>landmark(x,z,lm,zone,stone,trim));
         continue;
       }
+      if(ch==='#'&&zone.templeModel&&['esna_temple','komombo_temple','antinoe_temple','gebelein_hathor','philae_isis'].includes(zone.id)){
+        if(z>=4)box(x,.015,z,1.00,.34,1.00,'#bea481');
+        continue;
+      }
+      if(ch==='F'&&zone.id==='panopolis'&&x>=8&&x<=10&&z<=3)continue;
+      if(ch==='F'&&zone.id==='elephantine'&&x>=8&&x<=11&&z>=2&&z<=7){
+        box(x,.01,z,.99,.37,.99,'#bd9e7d');continue;
+      }
+      if(ch==='F'&&zone.id==='kellis'&&x<=5&&z>=3&&z<=7){
+        box(x,.01,z,.99,1.03,.99,'#ab8a67');continue;
+      }
       if(ch==='F'&&(zone.id==='w_athens'||zone.id==='w_athens_cella'))continue;
       if(ch==='F'&&(zone.id==='w_oxyrhynchus'||zone.id==='w_amarna'))continue;
+      if(ch==='F'&&northernTempleFootprint(zone.id,x,z))continue;
       if(ch==='F'&&zone.id==='w_rome'&&((x>=4&&x<=7&&z>=3&&z<=6)||(x>=10&&x<=12&&z===7)))continue;
       if(ch==='F'){if(window.__mh3dMesh&&realF(x,z,zone,p,seed))continue;withMaterial(4,()=>{box(x,.01,z,.94,.40,.94,p.stone);box(x,.41,z,.98,.045,.98,p.roof);});continue;}
       if(ch==='U'){withMaterial(7,()=>{box(x,-.004,z,.98,.012,.98,p.earth);});}
@@ -3008,7 +3544,9 @@ const legacyDiorama = (() => {
         withMaterial(2,()=>box(x,.02,z,.8,.012,.8,p.stone));
       }
     }
+    addNorthernTemple(zone);
     cityDetails(zone);detailDressing(zone,p);districtWayposts(zone,p);
+    if(zone.id==='berenike_isis')berenikeEntrance();
     if(typeof buildRegionExtraGeometry==='function')buildRegionExtraGeometry({box,quad,cone,withMaterial},zone);
     const dk=window.__mh3dMesh?1.63:1;for(const d of [zone.houseDoor,zone.innDoor].filter(Boolean)){withMaterial(5,()=>{box(d.x,.02,d.y+.46,.36*Math.min(dk,1.5),.62*dk,.045,'#524a3d');box(d.x-.23,.02,d.y+.46,.065,.73*dk,.10,'#b0a084');box(d.x+.23,.02,d.y+.46,.065,.73*dk,.10,'#b0a084');box(d.x,.73*dk,d.y+.46,.53,.065,.10,'#b0a084');});}
     for(const d of zone.specialDoors||[]){withMaterial(4,()=>{for(const side of [-1,1])box(d.x+side*.32,.02,d.y+.30,.13,.85*dk,.18,p.stone);box(d.x,.87*dk,d.y+.30,.80,.09,.23,p.roof);box(d.x,.02,d.y,.64,.025,.74,p.stone);});}
@@ -3201,6 +3739,12 @@ const legacyDiorama = (() => {
     scale=follow?Math.min(w/(w<660?6.6:9.4),h/5.9):Math.min(w*.93/(16*cs+11*ss),h*.77/((16*ss+11*cs)*sp+1.5));
     const isCella=zone.id==='w_athens_cella';
     let newX=follow?visualPlayer.x:7.5,newZ=follow?visualPlayer.y:5;
+    if(follow&&zone.templeModel){
+      newX+=(7.5-newX)*.20;
+      newZ+=((zone.templeModel.zf??3.5)-newZ)*.38;
+      scale*=w<660?.52:.69;
+    }
+    if(follow&&zone.surveyedCourt){newX+=(7.5-newX)*.08;newZ-=2.8*Math.max(0,Math.min(1,(newZ-3)/6));scale*=.83;}
     if(follow&&zone.id==='w_tuna_galleries'){newX+=(7.3-newX)*.12;newZ+=(2.70-newZ)*.53;scale*=.89;}
     if(follow&&isCella){
       newX+=(7-newX)*.18;newZ+=(4-newZ)*.40;
@@ -3208,7 +3752,7 @@ const legacyDiorama = (() => {
     }
 
     if(sceneZone!==zone.id || lastFocusX===undefined){lastFocusX=newX;lastFocusZ=newZ;sceneZone=zone.id;}
-    const speed=1-Math.exp(-dt*10);cx=lastFocusX+=(newX-lastFocusX)*speed;cz=lastFocusZ+=(newZ-lastFocusZ)*speed;cy=follow?(isCella?1.47:.42):.38;
+    const speed=1-Math.exp(-dt*10);cx=lastFocusX+=(newX-lastFocusX)*speed;cz=lastFocusZ+=(newZ-lastFocusZ)*speed;cy=follow?(isCella?1.47:zone.templeModel?1.55:.42):.38;
     triangles=[];material=0;
     const activeNpcs=zone.npcs.filter(n=>n.role!=='chest'||!state.openedChests.includes(n.id));
     for(const n of activeNpcs){
@@ -3673,6 +4217,11 @@ function paintFieldLandmarks(ctx,zone){
   }else if(m==='athensAgoraWeights'){
    rect(x+.07*S,y+.39*S,.82*S,.24*S,'#d9cbb1');
    for(let i=0;i<3;i++)rect(x+(.16+i*.21)*S,y+.43*S,(.13-i*.02)*S,(.13-i*.02)*S,'#788278');
+  }else if(m==='hibisSanctuary'||lm.id==='lm_kel_tutu'){
+   const cx=x+S*.5,cy=y+S*.5;
+   rect(cx-S*.76,cy-S*.48,S*1.12,S*.94,m==='hibisSanctuary'?'#b79a70':'#a8815f');
+   rect(cx-S*.64,cy-S*.33,S*.72,S*.66,'#d4ba91');
+   for(let j=0;j<3;j++)for(const side of [-1,1])rect(cx+(.15+j*.25)*S,cy+side*.25*S,S*.08,S*.17,'#e4ceb0');
   }else if(m==='tunaThothSanctuary'){
    const cx=8.50*S,cy=3.10*S;
    for(const side of [-1,1]){
@@ -3783,8 +4332,347 @@ function paintFieldCoast(ctx,zone){
  ctx.restore();
 }
 
+// Architecture of the northern sanctuaries. Coordinates are shared by the field
+// mesh and the plan. Raised walks are drawn in section to keep the route visible.
+function northernTempleScene(id, {box:B, cone:C, quad:Q, fieldFront=false}) {
+  const pale='#e1cba8', sand='#c6a57c', shade='#a88a68', mud='#ab7954', granite='#8e7771';
+  function masonry(x,z,w,d,h,c,base=.025) {
+    B(x,base,z,w,h,d,c);
+    const n=Math.min(6,Math.max(1,Math.round(h/.21)));
+    for(let row=0;row<n;row++){
+      const y=base+row*h/n;
+      B(x,y,z+d/2+.003,w,.011,.006,shade);
+      for(let seam=.28+(row%2)*.36;seam<w-.05;seam+=.73) B(x-w/2+seam,y,z+d/2+.007,.012,h/n,.008,shade);
+    }
+  }
+  function column(x,z,h,r,stone,kind='bud',base=.026){
+    C(x,base,z,r*1.42,r*1.47,h*.06,pale,14);
+    C(x,base+h*.06,z,r*1.15,r,h*.68,stone,14);
+    for(const t of [.71,.74,.77]) C(x,base+h*t,z,r*1.05,r*1.05,.017,sand,14);
+    const lip=kind==='bell'?1.68:kind==='granite'?1.25:1.18;
+    C(x,base+h*.77,z,r,lip*r,h*.15,stone,14);
+    C(x,base+h*.92,z,lip*r,r*1.13,h*.055,stone,14);
+    B(x,base+h*.975,z,r*2.7,h*.045,r*2.7,pale);
+  }
+  function gate(x,z,w,h,d,c){
+    for(const sign of [-1,1])masonry(x+sign*(w*.5-.14),z,.28,d,h,c);
+    B(x,h+.025,z,w,.17,d+.05,pale);
+    B(x,h+.19,z,w+.12,.10,d+.14,c);
+  }
+  function oval(x,y,z,rx,ry,rz,c){
+    const seg=[0,.60,.93,1,.91,.58,0];
+    for(let i=1;i<seg.length;i++) C(x,y+(i-1)*ry/3,z,rx*seg[i-1],rx*seg[i],ry/3,c,10,rz/rx);
+  }
+  function baboon(x,z,scale) {
+    const stone='#aa7964', mane='#96725d',K=scale;
+    const body=(u,v,w,rx,ry,rz,c)=>oval(x+u*K,v*K,z+w*K,rx*K,ry*K,rz*K,c);
+    B(x,.025,z,.81*K,.18*K,.95*K,'#aa8f71');
+    body(0,.17,0,.29,.43,.29,stone);body(0,.55,-.03,.32,.33,.28,mane);
+    body(0,.91,.005,.23,.18,.21,mane);body(0,.93,.21,.17,.105,.21,stone);
+    for(const side of [-1,1]){
+      body(side*.228,.17,.16,.135,.24,.23,stone);
+      body(side*.195,.39,.20,.085,.24,.09,stone);
+      body(side*.204,.17,.34,.095,.074,.17,stone);
+    }
+    body(.16,.15,-.23,.19,.063,.30,stone);
+  }
+  function lion(x,z,y,scale){
+    const tone='#c8ab82';
+    B(x,y,z,.54*scale,.12*scale,1.04*scale,sand);
+    oval(x,y+.12*scale,z-.04*scale,.22*scale,.16*scale,.36*scale,tone);
+    oval(x,y+.23*scale,z+.21*scale,.195*scale,.20*scale,.18*scale,tone);
+    oval(x,y+.49*scale,z+.22*scale,.136*scale,.127*scale,.15*scale,tone);
+    for(const side of [-1,1])B(x+side*.145*scale,y+.13*scale,z+.29*scale,.095*scale,.09*scale,.34*scale,tone);
+  }
+  function paving(x,z,w,d,base=.024){
+    const nx=Math.ceil(w/.8), nz=Math.ceil(d/.95);
+    for(let row=0;row<nz;row++)for(let col=0;col<nx;col++)
+      B(x-w/2+(col+.5)*w/nx,base,z-d/2+(row+.5)*d/nz,w/nx-.018,.025,d/nz-.018,
+        ['#cfba98','#c8b392','#d5c1a1'][(row+2*col)%3]);
+  }
+  function vault(x,z,w,d,h) {
+    // Exposed cross section of fired or sun-dried brick barrel vaulting.
+    const spring=.38*h,outer=w/2,inner=outer-.145;
+    for(let j=0;j<12;j++){
+      const a=j*Math.PI/12,b=(j+1)*Math.PI/12;
+      const point=(angle,r,dz)=>[x+Math.cos(angle)*r,spring+Math.sin(angle)*h*.62*r/outer,z+dz];
+      const layer=j%3===0?'#ae8663':'#bc9674';
+      Q(point(a,outer,d/2),point(b,outer,d/2),point(b,inner,d/2),point(a,inner,d/2),layer);
+      Q(point(a,outer,-d/2),point(b,outer,-d/2),point(b,outer,d/2),point(a,outer,d/2),layer);
+    }
+    for(const side of [-1,1])B(x+side*(outer-.073),.025,z,.146,spring,d,mud);
+  }
+  function altar(x,z,h){
+    B(x,.026,z,.65,.12,.65,pale);B(x,.146,z,.48,h-.20,.48,sand);B(x,h-.054,z,.66,.09,.66,pale);
+  }
+  switch(id){
+    case 'v13_alex_serapeum': {
+      // McKenzie, Gibson & Reyes: granite propylon to the east and a court
+      // lined on three sides by a double file of grey granite columns.
+      const shaft='#89908a',red='#a37267';
+      for(const z of [1.21,1.94,8.55,9.28]){
+        for(let j=0;j<8;j++){const x=3.03+j*1.38;if(z<2&&x<6)continue;column(x,z,1.75,.134,shaft,'granite');}
+        const left=z<2?7.17:3.03;B((left+12.69)/2,1.80,z,12.69-left+.30,.18,.37,pale);
+      }
+      for(const x of [13.55,14.27])for(const z of [2.68,3.68,6.34,7.34])column(x,z,1.75,.14,shaft,'granite');
+      // East stair follows the hill outside the compressed courtyard.
+      for(let j=0;j<10;j++)B(14.74+j*.21,-.05-j*.10,5.02,.23,.052,2.42,j%2?pale:sand);
+      for(const z of [3.83,6.20]){column(14.73,z,2.07,.21,red,'granite');B(14.73,.026,z,.57,.22,.52,red);}
+      B(14.73,2.11,5.02,.56,.27,2.96,pale);
+      // North-western temple: model the exterior of its eastern porch. Its
+      // inner room plan is incomplete in the excavation; leave it enclosed.
+      masonry(2.21,.54,2.81,1.28,.34,pale);
+      masonry(1.85,.48,2.38,1.04,1.08,sand,.365);
+      for(const z of [.13,.86])column(3.55,z,1.24,.12,shaft,'granite',.365);
+      B(2.53,1.63,.50,3.27,.11,1.44,pale);
+      for(let j=0;j<4;j++)B(3.75+j*.14,.025,.50,.16,(4-j)*.077,1.23,pale);
+      break;
+    }
+    case 'memphis':
+      // The West Hall of Ptah, Petrie's Memphite excavation. Keep its
+      // east–west passage open and let the rows read across the plan.
+      for(const z of [2.80,3.35])for(const x of [8.08,8.83,9.58,10.33,11.08]){
+        column(x,z,1.47,.157,granite,'bud');
+      }
+      for(const z of [2.80,3.35])B(9.58,1.54,z,3.45,.18,.32,pale);
+      // Reveal the branching hall through the cut-down southern edge.
+      for(const x of [10,11,12]){
+        B(x,.026,6,.91,.112,.78,sand);
+        C(x,.138,6,.28,.28,.117,pale,16);
+        C(x,.255,6,.215,.21,.25+(x%2)*.18,granite,16);
+      }
+      for(let j=0;j<3;j++)B(8.03,.025+j*.29,4.10,.87-j*.06,.292,.78-j*.048,sand);
+      break;
+    case 'w_hermopolis': {
+      // Ashmunein's portico was drawn while its columns were still standing.
+      // The quartzite baboons are quoted as sculptures of the precinct; their
+      // disposition beside this walk is interpretive.
+      for(const z of [1.02,1.94]){
+        for(const x of [1.83,2.65,3.47,4.29])column(x,z,1.82,.18,sand,'bud');
+        B(3.06,1.88,z,3.03,.23,.49,pale);
+        B(3.06,2.10,z,3.13,.074,.56,sand);
+      }
+      for(const x of [2.32,4.48])baboon(x,2.85,.87);
+      paving(3.40,3.13,1.11,1.22);
+      break;
+    }
+    case 'narmouthis': {
+      // Two separate excavated groups: the Middle Kingdom core with later
+      // courts on its axis, and the double-crocodile temple and hatchery.
+      for(const side of [-1,1]){
+        masonry(7+side*1.53,3.0,.37,2.45,1.38,sand);
+        masonry(7+side*1.72,5.12,.31,2.31,.80,sand);
+        for(const z of [5.91,4.66])column(7+side*1.11,z,1.10,.14,pale,'bud');
+        B(7+side*1.11,1.15,5.28,.34,.13,1.57,pale);
+      }
+      for(const x of [6.18,7,7.82]){
+        masonry(x,1.92,.76,.47,1.28,sand);
+        B(x,.18,2.17,.43,.84,.028,'#6b5a45');
+        B(x,.99,2.20,.58,.092,.1,pale);
+      }
+      gate(7,6.0,2.09,1.38,.36,sand);
+      // The hatchery is visible through the cut front, across the visitor way.
+      vault(12.06,3.08,1.24,1.27,.78);
+      B(12.06,.03,3.48,.91,.10,.42,'#b6a686');
+      for(let j=0;j<7;j++)oval(11.79+(j%4)*.16,.14,3.41+Math.floor(j/4)*.18,.045,.042,.063,'#e4d8b6');
+      for(const x of [11.22,12.73])masonry(x,4.47,.26,1.45,.80,sand);
+      break;
+    }
+    case 'temple_narmouthis':
+      for(const x of [4,8,12]){
+        masonry(x,1.26,2.21,.34,2.14,sand);
+        for(const dx of [-.87,.87])masonry(x+dx,1.86,.27,.93,1.93,sand);
+        B(x,1.96,2.24,2.0,.16,.48,pale);
+        B(x,2.12,2.24,2.13,.08,.56,sand);
+      }
+      for(const x of [6,10]){
+        column(x,5,2.08,.245,'#bda584','bud');
+        B(x,2.14,4.15,.51,.24,2.13,pale);
+      }
+      break;
+    case 'district_narmouthis_procession':
+      // The excavation identified a kiosk and files of guardian lions on the
+      // processional path in front of the southern court.
+      paving(7.65,6.40,1.62,5.67);
+      for(const z of [4.06,5.39,6.72,8.05])for(const x of [6.32,8.98])lion(x,z,.024,.77);
+      for(const x of [6.20,9.10])for(const z of [2.38,3.49])column(x,z,1.44,.16,pale,'bell');
+      for(const x of [6.20,9.10])B(x,1.515,2.94,.42,.15,1.57,pale);
+      for(const z of [2.38,3.49])B(7.65,1.515,z,3.32,.15,.38,pale);
+      break;
+    case 'temple_dime_soknopaios': {
+      // Tripartite walk: the older southern sanctuary was converted to a
+      // passage, with a paved court separating it from the limestone building.
+      paving(7.77,7.28,1.89,4.45);
+      for(const x of [6.64,8.91]){
+        masonry(x,7.22,.24,3.18,.20,'#a78a6b');
+        for(const z of [5.82,8.53])masonry(x,z,.40,.47,1.32,mud);
+      }
+      for(const x of [4.82,10.76]){
+        masonry(x,2.04,.48,2.73,1.61,'#cfb36d');
+        masonry(x,2.04,.65,2.81,.35,'#d5c091');
+      }
+      for(const x of [5.72,9.89])masonry(x,.98,1.60,.39,1.57,'#ccae66');
+      for(let j=0;j<5;j++)B(7.82,.025,3.70-j*.22,1.59,.035+j*.024,.22,'#ceb989');
+      for(const z of [5.09,6.80,8.51]){masonry(.75,z,.68,1.68,1.44+(z>7?.15:0),mud);masonry(14.24,z,.68,1.68,1.31,mud);}
+      break;
+    }
+    case 'tebtunis_temple':
+      // Four stone altars and meeting rooms along the processional avenue
+      // complement the two kiosks of the existing architectural reconstruction.
+      if(fieldFront){
+        for(const z of [5.02,7.91]){
+          B(7.5,.024,z,2.97,.065,1.20,pale);
+          for(const x of [6.10,8.90])for(const dz of [-.40,.40])column(x,z+dz,1.77,.14,sand,'bell',.09);
+          for(const x of [6.10,8.90])B(x,1.92,z,.40,.18,1.28,pale);
+          for(const dz of [-.4,.4])B(7.5,1.92,z+dz,3.23,.18,.40,pale);
+        }
+        gate(7.5,3.38,2.72,2.15,.66,pale);
+        for(const x of [3.78,11.22])masonry(x,3.02,4.78,.60,1.42,mud);
+      }
+      for(const z of [5.79,7.73])for(const x of [5.28,9.72])altar(x,z,.49);
+      for(const x of [2.46,12.56]){
+        masonry(x,4.83,1.89,.33,1.22,mud);
+        for(const side of [-1,1])masonry(x+side*.79,5.18,.30,.64,.86,mud);
+      }
+      break;
+    case 'tebtunis_sanctuary':
+      // Recesses and papyrus rolls represent the attested temple library;
+      // their position and carpentry are not preserved.
+      for(const x of [1.54,2.69,3.84]){
+        masonry(x,1.09,1.08,.48,1.62,mud);
+        for(const y of [.39,.93]){
+          B(x,y,1.345,.77,.43,.035,'#5c4638');B(x,y-.025,1.57,.89,.075,.46,'#84674e');
+          for(let j=0;j<4;j++)C(x-.27+j*.185,y+.044,1.49,.062,.060,.20,'#d2b685',8);
+        }
+      }
+      break;
+    case 'croc_temple': {
+      // Strabo describes a tame crocodile in a pool. The pool's precise
+      // form and the continuity of the practice into the third century are unknown.
+      if(fieldFront){
+        for(const side of [-1,1]){
+          const x=7.5+side*2.08;
+          for(let j=0;j<5;j++)B(x,.025+j*.42,3.01,2.85-j*.11,.422,1.41-j*.060,sand);
+          B(x,2.12,3.01,2.5,.14,1.24,pale);
+        }
+        B(7.5,1.73,3.04,1.94,.24,.91,pale);
+      }
+      for(const x of [9.48,12.52]) B(x,.014,6,.13,.11,2.97,pale);
+      for(const z of [4.48,7.52]) B(11,.014,z,3.07,.11,.14,pale);
+      for(let j=0;j<4;j++)B(10.33+j*.19,.016,7.10,.21,.14-j*.033,.66,'#b9a37d');
+      const hide='#697158',dark='#59624f';
+      oval(11.42,.02,6.10,.225,.092,.54,hide);oval(11.42,.07,6.56,.16,.061,.22,hide);
+      oval(11.42,.055,6.79,.118,.046,.20,dark);
+      for(let j=0;j<6;j++)oval(11.43+j*.035,.038,5.74-j*.12,.15-.018*j,.052-.006*j,.15,hide);
+      for(const x of [11.29,11.54])for(let j=0;j<7;j++)C(x,.161,5.75+j*.11,.035,0,.046,dark,5);
+      break;
+    }
+    case 'croc_sanctuary':
+      // A learning display of the food offered in Strabo's first-hand account.
+      masonry(2.09,1.82,1.37,.79,.55,sand);
+      for(let j=0;j<3;j++)oval(1.74+j*.16,.59,2.03,.097,.060,.102,'#c39d5e');
+      C(2.50,.58,1.91,.080,.118,.20,'#ac7855',12);
+      C(2.50,.78,1.91,.118,.055,.10,'#ac7855',12);
+      C(2.50,.88,1.91,.055,.07,.044,'#bd8762',12);
+      break;
+    case 'w_tuna_el_gebel':
+      // The geomagnetic survey traced parallel approaches from the valley and
+      // their transverse streets. Low kerbs on the section leading to the stairs.
+      for(const z of [4.46,5.54])for(let j=0;j<6;j++) {
+        if(j===3)continue;
+        masonry(10.96+j*.75,z,.72,.18,.14,j%2?sand:shade);
+      }
+      for(const z of [2.62,3.54])for(let j=0;j<3;j++)masonry(11.32+j*.72,z,.68,.13,.12,mud);
+      break;
+    case 'w_amarna':
+      // The masonry was removed after Akhenaten. At the western approach
+      // scars of the massive column bases survive in the gypsum bedding.
+      for(const side of [-1,1]){
+        const middle=3.04+side*.635;
+        B(5.91,.047,middle,.72,.014,.32,'#ded0ae');
+        for(let i=0;i<4;i++)for(let row=0;row<2;row++){
+          const x=5.66+i*.167,z=middle+(row-.5)*.145;
+          B(x,.062,z,.129,.008,.126,'#a8987b');B(x,.070,z,.099,.004,.096,'#c5b494');
+        }
+      }
+      for(let j=0;j<12;j++)B(6.17+j*.21,.039,4.32+(j%3)*.024,.172,.035,.10+(j%2)*.048,'#c6af8c');
+      break;
+  }
+}
+
+function northernTemplePlan(context, zone, tile) {
+  const u=x=>(x+.5)*tile, v=(z,y)=>(z+.5-y*.16)*tile;
+  function polygon(points, fill) {
+    context.beginPath();
+    points.forEach(([x,y,z],i)=>i?context.lineTo(u(x),v(z,y)):context.moveTo(u(x),v(z,y)));
+    context.closePath();context.fillStyle=fill;context.fill();
+  }
+  const box=(x,y,z,w,h,d,c)=>{
+    const left=x-w/2,right=x+w/2,back=z-d/2,front=z+d/2,top=y+h;
+    polygon([[left,y,front],[right,y,front],[right,top,front],[left,top,front]],'#8d775c');
+    polygon([[left,top,back],[right,top,back],[right,top,front],[left,top,front]],c);
+  };
+  const cone=(x,y,z,r,R,h,c,sides=8,stretch=1)=>{
+    const ring=(radius,height)=>Array.from({length:sides},(_,i)=>{
+      const a=2*Math.PI*i/sides;return [x+Math.cos(a)*radius,height,z+Math.sin(a)*radius*stretch];
+    });
+    const low=ring(r,y),high=ring(R,y+h);
+    for(let i=0;i<sides/2;i++){const j=(i+1)%sides;polygon([low[i],low[j],high[j],high[i]],'#9b856c');}
+    polygon(high,c);
+  };
+  northernTempleScene(zone.id,{box,cone,fieldFront:true,quad:(a,b,c,d,col)=>polygon([a,b,c,d],col)});
+}
+function northernTempleFootprint(id,x,z){
+  return id==='narmouthis' || id==='w_hermopolis' && x<=4 && z<3 ||
+    id==='v13_alex_serapeum' || id==='memphis';
+}
+
 // Detailed plan view for devices without WebGL. Architecture remains a game reconstruction.
 const fieldPlanCache = new Map();
+// The pronaos at Esna has several families of layered floral capitals.
+// Radii follow the bell and the projecting ridges of individual petals.
+function esnaFloralCapital(emit, x, y, z, r, height, variant) {
+  const palettes = [
+    ['#689588','#2c6373','#c58f54','#e4c899'],
+    ['#588a8c','#395e80','#ba7458','#dec08a'],
+    ['#72917a','#4d7784','#c99963','#efcf94']
+  ];
+  const pigments = palettes[variant % palettes.length];
+  const levels = [[0,.77],[.09,.84],[.26,.95],[.50,1.31],[.70,1.61],[.88,1.74],[1,1.67]];
+  const pt=(t,rad,angle)=>[x+r*rad*Math.cos(angle),y+height*t,z+r*rad*Math.sin(angle)];
+  const bellRadius=t=>{
+    for(let j=1;j<levels.length;j++)if(t<=levels[j][0]){
+      const [a,v]=levels[j-1],[b,w]=levels[j];
+      return v+(t-a)*(w-v)/(b-a);
+    }
+    return levels.at(-1)[1];
+  };
+  const skin=(t,angle,lift)=>pt(t,bellRadius(t)+lift,angle);
+  const span=2*Math.PI;
+  for(let i=0;i<24;i++){
+    const a=i*span/24,b=(i+1)*span/24;
+    for(let j=1;j<levels.length;j++){
+      const [t0,r0]=levels[j-1],[t1,r1]=levels[j];
+      emit(pt(t0,r0,a),pt(t1,r1,a),pt(t1,r1,b),pt(t0,r0,b),j===1?pigments[2]:pigments[0]);
+    }
+  }
+  for(let layer=0;layer<2;layer++){
+    const n=layer?8+(variant%3)*2:6+(variant%2)*2;
+    for(let i=0;i<n;i++){
+      const a=(i+layer*.48)*span/n,w=span/n*.46,lo=layer?.065:.22,hi=layer?.68:.985;
+      const leaf=[[lo,.09],[lo+(hi-lo)*.34,.92],[lo+(hi-lo)*.56,1],[hi-(hi-lo)*.12,.46],[hi,.018]];
+      for(let k=1;k<leaf.length;k++){
+        const [bt,bw]=leaf[k-1],[tt,tw]=leaf[k],lift=.014+layer*.047;
+        for(const side of [-1,1]){
+          const q=[skin(bt,a+side*bw*w,lift),skin(tt,a+side*tw*w,lift),skin(tt,a,lift+.065),skin(bt,a,lift+.065)];
+          if(side===1)q.reverse();
+          emit(...q,side<0?pigments[layer?1:2]:pigments[layer?0:3]);
+        }
+      }
+    }
+  }
+}
+
 function drawFieldPlanScenery(ctx, zone) {
   const S=TILE, W=GRID_W*S,H=GRID_H*S;
   const city=zone.parentCity||zone.id||state.zoneId;
@@ -3861,7 +4749,7 @@ function drawFieldPlanScenery(ctx, zone) {
       }
     }
     if(c==='F'&&zone.id==='w_tuna_galleries'){rect(px,py,S+1,S+1,'#675442');for(let j=0;j<3;j++)line(px+2,py+(j+.33)*S/3,px+S-2,py+(j+.48)*S/3,'#92785b',1.5);}
-    if(c==='F'&&zone.id!=='w_tuna_galleries'&&zone.id!=='w_athens'&&zone.id!=='w_athens_cella'&&!(zone.id==='w_rome'&&((x>=4&&x<=7&&y>=3&&y<=6)||(x>=10&&x<=12&&y===7)))&&zone.id!=='w_oxyrhynchus'&&zone.id!=='w_amarna'){rect(px+7,py+13,S-8,S-10,'#37433835');rect(px+3,py+5,S-6,S-10,p.wall);rect(px+3,py+3,S-6,S-13,p.roof);rect(px+3,py+3,S-6,5,p.edge);for(let k=0;k<3;k++)line(px+8,py+17+k*17,px+S-8,py+17+k*17,'#82775f77');}
+    if(c==='F'&&!northernTempleFootprint(zone.id,x,y)&&zone.id!=='w_tuna_galleries'&&zone.id!=='w_athens'&&zone.id!=='w_athens_cella'&&!(zone.id==='w_rome'&&((x>=4&&x<=7&&y>=3&&y<=6)||(x>=10&&x<=12&&y===7)))&&zone.id!=='w_oxyrhynchus'&&zone.id!=='w_amarna'){rect(px+7,py+13,S-8,S-10,'#37433835');rect(px+3,py+5,S-6,S-10,p.wall);rect(px+3,py+3,S-6,S-13,p.roof);rect(px+3,py+3,S-6,5,p.edge);for(let k=0;k<3;k++)line(px+8,py+17+k*17,px+S-8,py+17+k*17,'#82775f77');}
     if(c==='W'){
       rect(px+7,py+12,S,S-9,'#273b373d');rect(px,py+5,S,S-12,p.wall);rect(px,py,S,S-18,p.roof);
       for(let r=0;r<4;r++){line(px,py+12+r*13,px+S,py+12+r*13,'#7b715b70');for(let k=0;k<4;k++)line(px+k*24+(r%2)*12,py+r*13,px+k*24+(r%2)*12,py+(r+1)*13,'#8b7b604c')}
@@ -3909,6 +4797,7 @@ function drawFieldPlanScenery(ctx, zone) {
     }
   }
   paintFieldCoast(ctx,zone);paintFieldLandmarks(ctx,zone);
+  northernTemplePlan(ctx,zone,S);
   if(indoor){
     // A woven floor mat anchors the shared seating area without changing collisions.
     const table=(zone.furniture||[]).find(f=>f.type==='table');
@@ -3960,6 +4849,26 @@ function drawFieldPlanScenery(ctx, zone) {
         if(['desk','counter','shelf'].includes(f.type)){rect(x+18,y+29,19,23,'#ded0a8');line(x+22,y+35,x+33,y+35,'#9e9476');line(x+22,y+40,x+33,y+40,'#9e9476');ellipse(x+51,y+33,8,5,'#6e5838');rect(x+44,y+33,14,5,'#d8c69d');}
       }
     }
+    paintNileTemplePlan(ctx,zone,S);
+    if(zone.surveyedCourt) {
+      for(let y=0;y<GRID_H;y++)for(let x=0;x<GRID_W;x++){
+        const code=zone.grid[y][x],cx=(x+.5)*S,cy=(y+.5)*S;
+        if(code==='O'){
+          if(zone.surveyedCourt==='habu'){
+            rect(cx-S*.26,cy-S*.24,S*.52,S*.48,'#a48d6d');
+            rect(cx-S*.20,cy-S*.20,S*.40,S*.36,'#dac5a2');
+          }else{
+            const radius=zone.surveyedCourt==='khonsu'&&y<=4&&(x===6||x===9)?S*.34:S*.26;
+            ellipse(cx,cy,radius,radius*.84,'#957e60');
+            ellipse(cx,cy-S*.04,radius*.87,radius*.70,'#dbc8a6');
+          }
+        }
+      }
+      if(zone.surveyedCourt==='khonsu'||zone.surveyedCourt==='berenike'){
+        const y0=zone.surveyedCourt==='khonsu'?5.05:7.0;
+        for(let k=0;k<4;k++)line(6.9*S,(y0+k*.12)*S,8.97*S,(y0+k*.12)*S,'#857255',2);
+      }
+    }
     paintSceneDetails(ctx,zone);paintInteriorAmbience(ctx,zone);
     const light=ctx.createRadialGradient(W*.48,H*.48,40,W*.48,H*.48,W*.62);light.addColorStop(0,'#f4dcaa08');light.addColorStop(.65,'#3935260c');light.addColorStop(1,'#273d3659');rect(0,0,W,H,light);
   }else{
@@ -3978,6 +4887,37 @@ function drawFieldPlanScenery(ctx, zone) {
   }
   ctx.restore();
 }
+function paintNileTemplePlan(ctx,zone,scale){
+  // Keep formal axes, aisles and individual column silhouettes legible on the plan.
+  const id=zone.id;
+  if(!['esna_hypostyle','komombo_halls','temple_philae_isis','antinoe_court','temple_kellis','khnum_temple','philae_isis_cella','gebelein_shrine','temple_elephantine'].includes(id))return;
+  ctx.save();ctx.scale(scale,scale);
+  const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
+  if(id==='komombo_halls'||id==='philae_isis_cella'){
+    for(const x of id==='komombo_halls'?[5.5,10.5]:[8]){
+      for(const y of [2.2,4.7]){box(x-.91,y,.22,.46,'#af9471');box(x+.69,y,.22,.46,'#af9471');box(x-.70,y+.16,1.4,.065,'#b5a487');}
+    }
+  }else if(id==='temple_kellis'){
+    for(const y of [6.54,7.32]){ctx.fillStyle='#bfa47b';ctx.beginPath();ctx.ellipse(3.40,y,.46,.32,0,0,2*Math.PI);ctx.fill();ctx.fillStyle='#728782';ctx.beginPath();ctx.ellipse(3.40,y,.29,.17,0,0,2*Math.PI);ctx.fill();}
+  }else if(id==='khnum_temple'||id==='temple_elephantine'){
+    for(const [x,y] of id==='khnum_temple'?[[2.10,4.48],[2.10,6.38]]:[[7.40,2.49],[9.35,2.49]])box(x-.16,y-.24,.35,.50,'#b58775');
+  }else if(id==='gebelein_shrine'){
+    for(const x of [1.33,14.50])for(let j=0;j<8;j++)box(x,1.49+j*.91,.22,.86,j%2?'#be9776':'#ae8765');
+  }else{
+    for(let y=0;y<zone.grid.length;y++)for(let x=0;x<zone.grid[y].length;x++)if(zone.grid[y][x]==='O'){
+      const cx=x+.5,cy=y+.50;
+      ctx.fillStyle=id==='esna_hypostyle'?'#427d7e':'#c6ae85';
+      ctx.beginPath();ctx.arc(cx,cy,.31,0,2*Math.PI);ctx.fill();
+      for(let j=0;j<8;j++){
+        const a=j*Math.PI/4;ctx.fillStyle=id==='esna_hypostyle'?(j%2?'#be8e55':'#85a287'):'#ddc79f';
+        ctx.beginPath();ctx.ellipse(cx+.185*Math.cos(a),cy+.185*Math.sin(a),.122,.066,a,0,2*Math.PI);ctx.fill();
+      }
+      box(cx-.10,cy-.10,.20,.20,'#e4c99a');
+    }
+  }
+  ctx.restore();
+}
+
 function drawCachedFieldPlan(ctx,zone){
   const key=(zone.id||state.zoneId)+'|v9|'+zone.grid.join('')+'|'+(zone.furniture?.length||0)+'|'+(zone.detailProps?.length||0)+'|'+(zone.districtDoors?.length||0)+'|'+(zone.specialDoors||[]).map(d=>d.target+':'+d.x+','+d.y).join(';');
   let image=fieldPlanCache.get(key);
@@ -7867,7 +8807,7 @@ function fieldGuidePoints(zone=getCurrentZone()){
  for(let y=0;y<GRID_H;y++)for(let x=0;x<GRID_W;x++){
   const e=gateDestination(zone,x,y);if(!e)continue;
   const target=resolveGameZone(e.target);
-  add('exit:'+e.direction,x,y,zone.libraryWing?'戻る：'+(target.shortTitle||target.title.replace(/^\d+\.\s*/,'')):zone.isDistrictRoom?'地区へ戻る':zone.indoor?'街へ戻る':EXIT_DIRECTIONS[e.direction].label+'口：'+target.title.replace(/^\d+\.\s*/,''),'exit',false,zone.isDistrictRoom?'入ってきた地区へ戻る':zone.indoor?'入ってきた入口の外へ戻る':'次の土地へ進む');
+  add('exit:'+e.direction,x,y,e.guideLabel?e.guideLabel:zone.libraryWing?'戻る：'+(target.shortTitle||target.title.replace(/^\d+\.\s*/,'')):zone.isDistrictRoom?'地区へ戻る':zone.indoor?'街へ戻る':EXIT_DIRECTIONS[e.direction].label+'口：'+target.title.replace(/^\d+\.\s*/,''),'exit',false,e.guideLabel?target.title:zone.isDistrictRoom?'入ってきた地区へ戻る':zone.indoor?'入ってきた入口の外へ戻る':'次の土地へ進む');
  }
  return points;
 }

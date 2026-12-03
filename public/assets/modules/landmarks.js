@@ -394,6 +394,7 @@ const landmarkGallery = (() => {
     // Conversation evidence is a reading panel, not a newly found landmark.
     // Do not attach an unrelated default painting to a cloth or coin source.
     if (data.kind === '会話から学ぶ文化と出来事' && !studyRowFor(data.studyId) && !studyRowFor(data.id)) return;
+    if (!recordKeys[data.id] && !data.artworkKey && !data.studyId && !data.artId && window.TEMPLE_PHOTOS?.showSiteContext(slot,data.id)) return;
     const key = artKeyForDiscovery(data);
     const exactSubject = Boolean(recordKeys[data.id]);
     try {

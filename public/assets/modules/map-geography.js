@@ -60,7 +60,7 @@ const MAP_GEOGRAPHY = (() => {
     v13_alex_bookmarket: [['南の出口から戻れます。', '北の出口から王宮地区へ戻れます。']],
     v13_thebes_west: [['南の出口から戻れます。', '東の渡し場から、川を渡ってルクソールへ戻れます。西の門はメディネト・ハブの神殿へ。']],
     antinoopolis: [['南の出口からナイル西岸の街道へ戻れます。', '西の渡し場から、ナイルを渡って西岸の街道へ戻れます。']],
-    siwa_oasis: [['西の出口はリビア海岸の道（アレクサンドリア方面）へ', '北の出口はリビア海岸の道（アレクサンドリア方面）へ'], ['岩山アグルミの上に託宣所。', '東の岩山アグルミの上に託宣所（東の門から）。']],
+    siwa_oasis: [['西の出口はリビア海岸の道（アレクサンドリア方面）へ', '北の出口はリビア海岸の道（アレクサンドリア方面）へ'], ['岩山アグルミの上に託宣所。', '岩山アグルミの南麓の石段から託宣所へ。']],
     scetis: [['東西の出口はどちらもデルタ西縁の街道へ通じます', '東の出口はデルタ西縁の街道へ通じます']],
     road_thebes_aswan: [['道ばたの記録から四つの神殿へ歩けます。両岸に分かれて建つ神殿を、一本の道沿いに縮約しています。', '西岸の三つの神殿（ゲベレイン・エスナ・エドフ）へは西の渡し場から、東岸のコム・オンボへは東の門から歩けます。']],
     road_fayum_south: [['道ばたの記録からテブトゥニスの神殿へ歩けます。', '東の門からテブトゥニスの神殿へ歩けます。']],
@@ -219,7 +219,6 @@ const MAP_GEOGRAPHY = (() => {
     moveExit('antinoopolis', 'down', 'left', [{x: 0, y: 5}]);
     // Siwa: the road to the coast leaves northward; the oracle at Aghurmi lies east of Shali
     moveExit('siwa_oasis', 'left', 'up', [{x: 4, y: 0}]);
-    reEdge('siwa_oasis', 'siwa_oracle', 'right');
     // Scetis lies west of the Delta road: one exit, to the east
     removeExit('scetis', 'left', {x: 14, y: 5});
     // duplicated doorways that pointed the wrong way

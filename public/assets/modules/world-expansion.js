@@ -94,7 +94,7 @@ const WORLD_EXPANSION = (() => {
     strom6: {title: 'アレクサンドリアのクレメンス『ストロマテイス』6.4（ANF英訳, New Advent）', url: 'https://www.newadvent.org/fathers/02106.htm'},
     eighth: {title: 'Wikipedia, Discourse on the Eighth and Ninth（ナグ・ハマディ写本第6写本）', url: W('Discourse_on_the_Eighth_and_Ninth')},
     tuna: {title:'トゥナ・エル＝ゲベル発掘調査団「遺跡の概要」',url:'https://tuna-el-gebel.com/en/site.html'},
-    hibis: {title: 'Wikipedia, Temple of Hibis', url: W('Temple_of_Hibis')},
+    hibis: {title: 'E. Cruz-Uribe：ヒビス神殿の建築段階と祭祀（シカゴ大学）', url:'https://isac-assets.s3.amazonaws.com/isac-publications/saoc58.pdf#page=101'},
     tja: {title: 'Wikipedia, Tiberius Julius Alexander（ヒビス神殿の門の布告、68年）', url: W('Tiberius_Julius_Alexander')},
     bagawat: {title: 'Wikipedia, Bagawat', url: W('Bagawat')},
     kharga: {title: 'Wikipedia, Kharga Oasis', url: W('Kharga_Oasis')},
@@ -876,7 +876,7 @@ const WORLD_EXPANSION = (() => {
     const kha = city({id: 'w_kharga', name: 'カルガ・オアシス（ヒビス）', label: 'カルガ', ancient: 'Hibis / Oasis Magna（大オアシス）', region: '西方砂漠の大オアシス', area: 'エジプト', lat: 25.47, lng: 30.55, profile: 'egypt', theme: 'desert', bg: 'egypt',
       sub: 'ヒビス神殿と、砂漠の縁の墓地', layout: {seed: 53, temple: [9, 1], green: 6, marks: [[2, 2, 'T'], [3, 2, 'T'], [2, 8, 'T'], [12, 8, 'T']]},
       desc: '西方砂漠の大オアシス。ダフラ・オアシス（ケリス）とナイル河谷のあいだにある。北の道から、ケリスとリュコポリスを結ぶ大オアシス路へ戻れます。', ref: SRC.kharga, dx: 12, dy: 8});
-    rec(kha, 'hibis', [5, 3], 'ヒビス神殿', 'アメン神を祀るヒビス神殿は、ペルシアのダレイオス1世の時代に装飾された、エジプトでは数少ないペルシア支配期の大きな神殿である。', SRC.hibis, '前6〜前4世紀の神殿');
+    rec(kha, 'hibis', [5, 3], 'ヒビス神殿', 'アメン神を祀るヒビス神殿は、ペルシアのダレイオス1世の時代に装飾された、エジプトでは数少ないペルシア支配期の大きな神殿である。古い奥の聖所から東へ、後代の王たちが列柱室と柱廊を増築し、参道には複数の門が並んだ。町の模型では、参道から門の奥の柱廊を見通せる。', SRC.hibis, '前6世紀以降の聖所と後世の柱廊・門', 'hibisSanctuary');
     rec(kha, 'edict', [11, 4], '神殿の門の布告', 'ヒビス神殿の門には、68年にエジプト長官ティベリウス・ユリウス・アレクサンドロスが出した布告が刻まれている。不当な徴税や強制をやめさせることを約束する長い文書で、属州の暮らしを伝える。', SRC.tja, '68年');
     rec(kha, 'bagawat', [4, 8], 'バガワートの墓地', '町の北の砂漠の縁には、泥煉瓦の小礼拝堂が並ぶキリスト教徒の墓地バガワートがある。3世紀ないし4世紀から7世紀まで使われた、世界でも古いキリスト教墓地の一つ。', SRC.bagawat, '3/4〜7世紀');
     person(kha, 'well', '井戸番 ペテシリス', 'egyptian_priest', [9, 6], 'ここの水は地の底から湧く。井戸を守るのが、わたしの家の仕事だ。', [
@@ -1413,6 +1413,22 @@ const WORLD_EXPANSION = (() => {
     if (typeof FIELD_RULES !== 'undefined' && FIELD_RULES.QUOTES) Object.assign(FIELD_RULES.QUOTES, QUOTES);
     // approximate positions of long abstract roads, used only by the bearing audit
     for (const [id, g] of [['v15_syrian_crossroads', [34.2, 37.0]], ['road_via_nova', [31.0, 35.8]]]) if (Z(id) && !Z(id).geo) Z(id).geo = g;
+    // Replace the placeholder houses by the surviving portico's footprint.
+    // Keep both districts' historic record and resident tiles accessible.
+    // A short lane behind the Fayum library keeps its door off the only route
+    // to the northern Dime exit, including when the town's residents are in place.
+    const fayum=Z('fayum');
+    for (const x of [4,5]) if(tile(fayum,x,1)==='#') set(fayum,x,1,':');
+    for (const [id,cells] of [
+      ['w_hermopolis',[[2,1],[3,1],[4,1],[2,2],[3,2],[4,2]]],
+      ['v13_alex_serapeum',[[1,1],[2,1],[3,1],[4,1]]]
+    ]) {
+      const zone=Z(id);
+      for (const [x,y] of cells) {
+        if (zone && !(zone.npcs||[]).some(n=>n.x===x&&n.y===y) &&
+            !(zone.landmarks||[]).some(n=>n.x===x&&n.y===y)) set(zone,x,y,'F');
+      }
+    }
     installAtlas();
     window.WORLD_EXPANSION_REPORT = report;
   }

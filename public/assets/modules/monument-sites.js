@@ -1230,7 +1230,7 @@ const MONUMENT_SITES = (() => {
     const S_SCOPE = '地図はオアシスの泉・塩湖・岩山の位置関係を縮約した探索図です。託宣所の神殿の平面は記録に基づく構成で、寸法と岩山の高さは推定です。アッダーがシーワを訪れたことを示す史料はありません。';
     const siwa = makeRegionZone('siwa_oasis', 'シーワ・オアシス', 'アンモンの託宣所と泉の島', rowsOk([
       'RRRRRRRRRRRRRRRR', 'RRR..G..RRRR.GGR', 'RR..GG..RRRR..GR', 'R...G...:RR:...R', 'R.GG....:..:.GGR', '<::::::::::::..R',
-      'R.GG..##..GG...R', 'R.GG..##..GG.~~R', 'R....GG.....~~~R', 'R~~~~~~......~~R', 'RRRRRRRRvRRRRRRR']), 'egypt_delta');
+      'R.GG..##.......R', 'R.GG..##.....~~R', 'R....GG.....~~~R', 'R~~~~~~......~~R', 'RRRRRRRRvRRRRRRR']), 'egypt_delta');
     registerExplorationSite({id: 'siwa_oasis', name: 'シーワ・オアシス', ancientName: 'Ammonion / Siwa（Sekhet-imit）', region: 'リビア砂漠のオアシス', lat: 29.2, lng: 25.52, mapLabel: 'シーワ', mapDx: -16, mapDy: 10,
       mapNote: '副探索地域。アンモンの託宣所のあるオアシス。泉・塩湖・岩山の位置関係を縮約した探索図です。',
       historyDesc: 'アンモン（ゼウス・アンモン）の託宣で知られたオアシス。アマシスの時代の神殿が岩山アグルミの上に立ち、前331年にはアレクサンドロスが訪れた。ストラボンの時代には託宣はほとんど顧みられなくなっていた。' + S_SCOPE,
@@ -1238,8 +1238,9 @@ const MONUMENT_SITES = (() => {
       siwa, {mode: 'oasis', wall: '#c4a983', roof: '#cdb58e', earth: '#c9b38d', stone: '#d2bf98', accent: '#6f8a5a', material: 3, terrain: 'desert'});
     Object.assign(siwa, {battleBg: 'egypt', badgeType: 'リビア砂漠の副探索', archaeologyCaption: '副探索 · 泉・塩湖・岩山の相対関係を縮約した模式図', hint: '岩山アグルミの上に託宣所。西の出口はリビア海岸の道（アレクサンドリア方面）へ、南の出口は西方砂漠のオアシス路（ケリス方面）へ。' + S_SCOPE});
     siwa.detailProps = [{kind: 'basket', x: 3.4, y: 4.2, scale: .6}, {kind: 'amphora', x: 11.4, y: 6.2, scale: .6}];
+    siwa.camPitch=.62;siwa.camDist=16.8;siwa.camYaw=-.13;
     report.zones.push('siwa_oasis');
-    const sAg = rec(siwa, 'aghurmi', 9, 4, '岩山アグルミの託宣所へ', '託宣所の神殿は、オアシスの中の小さな自然の台地アグルミの上に立つ。神殿はアマシスの時代に建て替えられてエジプト風に整えられ、アレクサンドロスが訪れたのもこことされるが、その痕跡は現地に残っていない。', SRC.siwaUniversalis, '前6世紀の神殿', 'temple');
+    rec(siwa, 'aghurmi', 9, 4, '岩山アグルミの託宣所へ', '託宣所の神殿は、オアシスの中の小さな自然の台地アグルミの上に立つ。神殿はアマシスの時代に建て替えられてエジプト風に整えられ、アレクサンドロスが訪れたのもこことされるが、その痕跡は現地に残っていない。', SRC.siwaUniversalis, '前6世紀の神殿', 'temple');
     rec(siwa, 'sun', 13, 6, '太陽の泉', 'ヘロドトス『歴史』4.181によれば、アンモン人はテーベから10日の旅程の所に住み、牡羊の頭をしたテーベのゼウスを祀った。そこの泉は夜明けにぬるく、正午にもっとも冷たく、真夜中にもっとも熱くなり、「太陽の泉」と呼ばれた。ゲームの泉の位置は模式表現。', SRC.hdt4181, '前5世紀の記述');
     rec(siwa, 'decline', 4, 6, '顧みられなくなった託宣', 'ストラボン『地理書』17.1.43によれば、かつて重んじられた託宣所は、彼の時代にはほとんど見捨てられていた。ローマ人がシビュラの予言やエトルリアの占いで満足していたからだという。アッダーの時代には、さらに二世紀半が過ぎている。', SRC.strabo1743, '前1世紀末の記述');
     rec(siwa, 'mawta', 2, 2, '死者の山', 'オアシスにはジャバル・アル＝マウタ（死者の山）と呼ばれる、ローマ時代を含む岩窟墓の墓地がある。', SRC.siwaWiki, 'ローマ時代を含む墓地');
@@ -1257,10 +1258,11 @@ const MONUMENT_SITES = (() => {
     const O = interiorZone('siwa_oracle', 'シーワ — アンモンの託宣所', '中庭、二つの広間、聖所と細い通路', rowsOk([
       '################', '####.....#.#####', '####..N..#.#####', '####.....#.#####', '######..##.#####', '####.......#####',
       '####.......#####', '######..########', '###..........###', '###..........###', '#######vv#######']), {parentZone: 'siwa_oasis', parentCity: 'siwa_oasis', cityNodeId: 'siwa_oasis', theme: 'egypt_delta', interiorKind: 'temple',
-        badgeType: '託宣所の内部', arch3d: 'hall', archStyle: 'egypt', columnH: 3.2, siteEntrance: true, exitLook: {v: 'door'}, loreKind: 'シーワの記録', siteArtwork: null,
+        surveyedCourt:'siwa', wallH:2.30, badgeType: '託宣所の内部', arch3d: 'hall', archStyle: 'egypt', columnH: 3.2, siteEntrance: true, exitLook: {v: 'door'}, loreKind: 'シーワの記録', siteArtwork: null,
         siteScope: '中庭・二つの広間・聖所・右側の細い通路という構成は記録に基づきますが、寸法と細部は推定です。人物・会話・試問は学習用の再構成です。'});
     O.hint = '中庭から二つの広間を抜けて聖所へ。聖所の右に細い通路があります。南の扉から岩山を下ります。';
-    doorNear('siwa_oasis', sAg, 'siwa_oracle', '託宣所の門', '託宣所に入る', {x: 7, y: 9});
+    O.camPitch=.50; O.camDist=13.4; O.camYaw=-.04;
+    (siwa.districtDoors ||= []).push({x:10,y:4,target:'siwa_oracle',title:'託宣所の門',label:'託宣所に入る',spawn:{x:7,y:9},fixedEntrance:true});
     lore(O, 'plan', 4, 8, 'stoneblock', '中庭と二つの広間', '神殿は開いた中庭から二つの広間へ続き、二つ目の広間に神託が下されたと考えられる聖所がある。聖所の左には大きな部屋がある。', SRC.siwaTemple, '前6世紀の神殿');
     lore(O, 'corridor', 10, 5, 'columnbase', '聖所の右の細い通路', '聖所の右側には、とても細い通路が沿っている。考古学者アフマド・ファフリーは、ここが神官が姿を見せずに神託を語る場所だったのではないかと考えた。', SRC.siwaTemple, '解釈は推測');
     lore(O, 'alexander', 11, 8, 'stoneblock', '王だけが入った', 'ストラボン17.1.43はカリステネスの記述を引き、王だけがふだんの服装のまま神殿に入り、答えは言葉ではなくうなずきとしるしで与えられ、預言者は王をゼウスの子と呼んだと伝える。ストラボンはこれらを追従の脚色とみなしている。', SRC.strabo1743, '前331年の出来事（前1世紀末の記述）');
@@ -1450,7 +1452,10 @@ const MONUMENT_SITES = (() => {
     edfuYale: {title: 'Yale Egyptology, Tell Edfu Project — Overview of other Edfu monuments', url: 'https://egyptology.yale.edu/expeditions/current-expeditions/tell-edfu-project/overview-other-edfu-monuments'},
     edfuMem: {title: 'University of Memphis, Egypt Color Tour: Edfu', url: 'https://www.memphis.edu/egypt/resources/colortour/edfu.php'},
     komWiki: {title: 'Wikipedia, Temple of Kom Ombo', url: 'https://en.wikipedia.org/wiki/Temple_of_Kom_Ombo'},
-    komGEM: {title: 'Global Egyptian Museum, Glossary: Kom Ombo', url: 'https://www.globalegyptianmuseum.org/glossary.aspx?id=214'},
+    antSurvey:{title:'フィレンツェ大学・ラメセス2世神殿の建築実測',url:'https://www.egittologia.unifi.it/index.php?func=viewpage&module=CMpro&newlang=eng&pageid=36'},
+    gebSurvey:{title:'ゲベレイン調査隊・東丘にある神殿域の発掘',url:'https://doi.org/10.5604/01.3001.0013.2002'},
+    esnaColor:{title:'テュービンゲン大学・エスナ神殿の装飾と彩色の調査',url:'https://uni-tuebingen.de/en/faculties/faculty-of-humanities/departments/ancient-studies-and-art-history/institute-for-ancient-near-eastern-studies/research/egyptology/research-projects/the-temple-of-esna/'},
+    komGEM: {title:'エジプト観光・考古省、コム・オンボ神殿',url:'https://egymonuments.gov.eg/monuments/kom-ombo-temple'},
     komSD: {title: 'Sacred Destinations, Kom Ombo Temple', url: 'https://www.sacred-destinations.com/egypt/kom-ombo'},
     tebWiki: {title: 'Wikipedia, Tebtunis', url: 'https://en.wikipedia.org/wiki/Tebtunis'},
     tebIFAO: {title: 'IFAO, Tebtynis（調査の概要, 2015）', url: 'https://www.ifao.egnet.net/uploads/docs/sites/IFAO-tebtynis_2015.pdf'},
@@ -1635,6 +1640,9 @@ const MONUMENT_SITES = (() => {
     A.siteEvidence = '記録の内容は示した史料の要約です。' + D.scope;
     A.localMap.limit = D.scope;
     A.camYaw = 0; A.camPitch = D.model?.edfuPylon ? .32 : .22; A.camDist = D.model?.edfuPylon ? 18 : 12.5; A.landMax = D.landMax || 140; A.landFovMax = 60;
+    if(['esna_temple','antinoe_temple','gebelein_hathor','komombo_temple','philae_isis'].includes(A.id)){
+      A.camPitch=.40;A.camDist=16.5;
+    }
     enterFrom(D.parent, anchorId, A, D.title, D.enterLabel || D.title + 'へ歩く');
     const back = parent.districtDoors[parent.districtDoors.length - 1]; back.spawn = {x: 7, y: 9};
     for (const r of D.records) record(A, ...r);
@@ -1642,12 +1650,17 @@ const MONUMENT_SITES = (() => {
     const I = D.inner;
     const B = interiorZone(I.id, I.title, I.sub, rowsOk(I.rows), {parentZone: D.id, parentCity: D.city, cityNodeId: D.city, theme: I.theme || 'egypt_delta', interiorKind: 'temple', badgeType: I.badge || '神殿の内部',
       arch3d: 'hall', archStyle: 'egypt', columnH: Math.min(I.columnH || 3.4, 3.7), siteEntrance: true, exitLook: {v: 'door'}, loreKind: '神殿の記録', siteArtwork: null, siteScope: I.scope || D.scope, camPitch: I.camPitch || .86, camDist: I.camDist || 10.5});
+    if (D.id==='berenike_isis') { B.surveyedCourt='berenike'; B.wallH=1.98; B.camPitch=.50; B.camDist=13.4; B.camYaw=-.04; }
     B.hint = I.hint + (I.scope || D.scope);
     for (const x of [7, 8]) door(A, x, 4, I.id, I.doorTitle, I.doorLabel, {x, y: 9});
     for (const l of I.lores || []) lore(B, ...l);
     for (const p of I.props || []) prop(B, ...p);
     for (const t of I.talk || []) talker(B, ...t);
-    if (D.boss) challenger(D.boss, B, D.bossAt || [9, 1]);
+    if (D.boss) {
+      const at = D.id==='berenike_isis' ? [1,6] : D.bossAt || [9,1];
+      const boss = challenger(D.boss,B,at);
+      if (D.id==='berenike_isis') B.npcs.find(n=>n.id===boss.trainerId).range=1;
+    }
     return {A, B};
   }
   const priestLook = (o = {}) => ({sex: 'm', skin: '#8c5c3e', hairStyle: 'bald', beard: 'none', tunic: '#efe9da', len: 'ankle', belt: '#e2d7bd', head: 'none', mantle: {style: 'shawl', color: '#e7dfcd'}, ...o});
@@ -1816,7 +1829,7 @@ const MONUMENT_SITES = (() => {
       hint: '正面のハトホル柱の並ぶ前室から、神殿の中へ入れます。南の出口から街道へ戻れます。',
       court: {fill: 'R', set: [[2, 5, 'T'], [13, 5, 'T'], [2, 8, 'G'], [13, 8, 'G']]},
       model: {name: 'デンデラのハトホル神殿', stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
-        hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'dendera-hathor', screen: true, screenH: 7.5, roofKiosk: {dx: -13, dz: 40, w: 9, h: 5}},
+        hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'dendera-hathor', screen: true, screenH: 7.5, roofKiosk: {dx:-10, dz:65, w:9, h:5, baseH:13, hathorPerimeter:true}},
         inner: [{W: 34, D: 20, H: 15}, {W: 34, D: 46, H: 13}]},
       records: [
         ['pronaos', 3, 5, 'ティベリウスの前室', '大きな列柱室（前室）は1世紀にティベリウス帝が加えた。それまでの神殿と違って、正面は柱のあいだを低い仕切り壁でつないだ造りで、天井と、ハトホルの顔をもつシストルム形の柱頭が外から見える。柱は24本ある。', SRC.dendSI, '1世紀'],
@@ -1849,7 +1862,7 @@ const MONUMENT_SITES = (() => {
           closing: '三つ問いましょう。'}}, bossAt: [9, 1]});
 
     // ---- Karnak and Luxor at Thebes
-    templeDungeon({id: 'karnak_amun', parent: 'thebes', city: 'thebes', title: 'カルナクのアメン大神殿', sub: '未完成の第一塔門と第一中庭、その奥の大列柱室', scope: EST + ' 第一中庭の中の祠堂・神殿・タハルカの列柱は省略しています。第一塔門の背後の日干し煉瓦の足場の大きさは推定です。',
+    templeDungeon({id: 'karnak_amun', parent: 'thebes', city: 'thebes', title: 'カルナクのアメン大神殿', sub: '未完成の第一塔門と第一中庭、その奥の大列柱室', scope: EST + ' 第一中庭の中央にタハルカの10本の柱を復元しました。周囲の祠堂の一部は省略しています。第一塔門の背後の日干し煉瓦の足場の大きさは推定です。',
       anchor: {key: 'karnak', x: 12, y: 1, free: true, title: 'アメン大神殿への参道', desc: 'カルナクのアメン=ラーの神域では、東西の軸に六つの塔門が並び、いちばん新しいのが第一塔門である。南へ向かう別の軸にも、塔門を備えた四つの中庭が続く。', src: SRC.karnakMem, period: '新王国時代〜前4世紀'},
       hint: '第一塔門をくぐると、大中庭を経て大列柱室へ。南の出口からテーベへ戻れます。塔門と大列柱室は記録の寸法による実寸です。',
       court: {fill: 'R', set: [[3, 6, 'R'], [12, 6, 'R'], [3, 8, 'R'], [12, 8, 'R']]},
@@ -1858,12 +1871,12 @@ const MONUMENT_SITES = (() => {
         court: {L: 82, W: 101, cols: 12, colH: 10, colR: 1, kind: 'bud', back: false},
         hall: {W: 103, D: 52, H: 17, nx: 16, nz: 9, colH: 15, colR: 1.8, kind: 'bud', nave: {w: 8, n: 6, adj: 7, colH: 21, colR: 1.9, H: 24}},
         inner: [{W: 70, D: 30, H: 14}, {W: 46, D: 60, H: 10}],
-        ramAvenue: true,
+        ramAvenue: true, taharqoKiosk:true,
         sphinxes: [{dx: -8.3, dz: 4.6}, {dx: 8.3, dz: 4.6}, {dx: -8.3, dz: 8.3}, {dx: 8.3, dz: 8.3}]},
       records: [
         ['rams', 4, 6, '前脚の間に王を守る羊頭スフィンクス', '西の参道の両側には、羊の頭をもつ砂岩のスフィンクスが向かい合う。像の長さは約3.6〜3.8メートル。長くそろえた前脚の間をのぞくと、胸の前で腕を組んだラメセス2世の小像が立つ。西参道の像はローマ時代にも並べ替えられた。ゲームでは参道の一部を示している。', SRC.karnakRams, '新王国期の像・ローマ時代の配置'],
         ['pylon', 3, 4, '未完成の第一塔門', '第一塔門は幅113 m、基部の厚さ14.5 m。ネクタネボ1世が神域を囲む大周壁とともに建てたが、ついに完成しなかった。北の塔は32段・約21.70 m、南の塔は45段・31.65 mで工事が止まり、完成していれば38〜40 mに達したとみられる。', SRC.karnakP1, '前4世紀（未完成）'],
-        ['court', 11, 8, '第一中庭', '塔門の奥の第一中庭はシェションク1世が造ったもので、およそ101 m×82 m。セティ2世の祠堂とラメセス3世の神殿の北の部分を囲む。ネクタネボは中庭の西の壁を壊して、第一塔門の工事を始めた。', SRC.karnakCourt, '前10世紀・前4世紀'],
+        ['court', 11, 8, '第一中庭とタハルカの列柱', '塔門の奥の第一中庭はシェションク1世が造ったもので、およそ101 m×82 m。セティ2世の祠堂とラメセス3世の神殿の北の部分を囲む。その中央にタハルカが建てた独立した建物は、開花したパピルス柱が5本ずつ向かい合い、低い仕切り壁をはさんでいた。2列の間が広いため、調査者は屋根がなかったと推定している。', {title:'Digital Karnak「タハルカのキオスク」',url:'https://digitalkarnak.ucsc.edu/taharqo-kiosk/'}, '前10世紀の中庭・前7世紀のキオスク'],
         ['hall', 12, 4, '大列柱室', '大列柱室は幅103 m、奥行き52 m。134本の柱が立ち、中央の通路の両側の12本は高さ21 m、上に1.4 mの板石をのせ、柱頭の直径は5.4 m。ほかの柱は高さ15 mのつぼみ形のパピルス柱である。', SRC.karnakDK, '前13世紀'],
         ['strabo', 2, 9, '村々に分かれた古都', 'ストラボン『地理書』17.1.46によれば、ディオスポリスと呼ばれたテーベは、なお大きさの名残をとどめ、80スタディオンにおよんだ。多くの神殿が残るが、町は村々に分かれて住まわれていた。', SRC.st46, '前1世紀末の記述']],
       talk: [['villager', '参道の村人 パコイス', 'pattig', [12, 9], 'この大神殿のまわりにも、今は家が建ち並んでいる。それでも祭りの日は、神さまの舟がここを通るのさ。', [['神殿は古いの？', '千年よりもっと古い。王たちが代わるがわる、門や広間を足してきたんだ。'], ['柱の広間のこと', '中は柱の森だ。真ん中の柱は、大人が何人で囲んでも届かない。'], bye('塔門の影は涼しいぞ。')]]],
@@ -1896,19 +1909,20 @@ const MONUMENT_SITES = (() => {
       court: {fill: 'R', set: [[4, 5, 'F'], [11, 5, 'F'], [2, 6, 'F'], [13, 6, 'F']]},
       model: {name: 'ルクソール神殿', stone: '#d0b58a', stone2: '#ba9c71', capital: '#d8c198', zf: 3.5,
         pylon: {w: 65, h: 24, t: 12, gate: 8},
-        obelisks: [{dx: -10.2, dz: 4.6, h: 25}, {dx: 10.2, dz: 4.6, h: 23}], colossi: [{dx: -6.5, dz: 3.3, h: 14}, {dx: 6.5, dz: 3.3, h: 14}],
+        obelisks: [{dx: -10.2, dz: 4.6, h: 25}, {dx: 10.2, dz: 4.6, h: 23}], luxorKings:true, colossi:[-25,-15,-6.5,6.5,15,25].map(dx=>({dx,dz:3.3,h:Math.abs(dx)>7?11:14,standing:Math.abs(dx)>7})),
         court: {L: 57, W: 51, cols: 10, rows: 2, colH: 11, colR: .9, kind: 'bud', back: true},
         colonnade: {L: 52, n: 7, colH: 16, colR: 1.7, gap: 10},
         inner: [{W: 52, D: 45, H: 13}, {W: 36, D: 30, H: 10}]},
       records: [
-        ['pylon', 2, 5, 'ラメセス2世の塔門', '高さ24 mの第一塔門はラメセス2世が建て、カデシュの戦いなどの戦勝の場面で飾った。塔門の前には、もとは6体の巨像（座像4体・立像2体）が並んでいた。', SRC.luxorLP, '前13世紀'],
+        ['pylon', 2, 5, 'ラメセス2世の塔門', '高さ24 mの第一塔門はラメセス2世が建て、カデシュの戦いなどの戦勝の場面で飾った。門を挟んで王の座像が2体立ち、その外側に4体の立像が並ぶ配置を再現した。', {title:'メンフィス大学エジプト美術考古学研究所「Luxor Temple」',url:'https://www.memphis.edu/egypt/resources/colortour/luxor4.php'}, '前13世紀'],
         ['obelisk', 13, 8, '二本のオベリスク', '塔門の前には、桃色の花崗岩のオベリスクが二本立っていた。東の一本は高さ25 mで今もここに立ち、もう一本は1835年にパリへ運ばれた。ゲームでは3世紀の姿として、二本を並べている。', SRC.luxorSD, '前13世紀'],
         ['colonnade', 3, 9, 'アメンヘテプ3世の列柱廊', '北の端には塔門のある入口が計画されたが、設計が改められ、高さ16 mの14本の柱が並ぶ壮大な列柱廊が加えられた。これが神殿の最も目を引く特徴である。', SRC.luxorBrit, '前14世紀']],
       talk: [['scribe', '神殿の書記 パヌビス', 'egyptian_priest', [10, 8], '南のこの神殿は、カルナクのアメン神が年に一度お出ましになる「南の奥の間」だ。', [['祭りのこと', 'オペトの祭りだ。神の舟がスフィンクスの参道を通って、北の大神殿からここへ来る。'], ['巨像のこと', '塔門の前の王の像は、昔のラメセス王だ。どれも見上げるほど大きい。'], bye('柱廊の影を歩くといい。')]]],
       inner: {id: 'luxor_colonnade', title: 'ルクソール神殿 — 列柱廊', sub: '開いたパピルスの柱頭が並ぶ道', columnH: 3.7, badge: 'ルクソール神殿の内部', camPitch: .9,
-        doorTitle: '塔門の門', doorLabel: '列柱廊へ進む', hint: '列柱廊の奥へ。南の出口から塔門の前へ戻れます。（柱の数は模式表現です。）',
-        rows: hallRows([[6, 1], [9, 1], [6, 3], [9, 3], [6, 5], [9, 5], [6, 7], [9, 7]], [[7, 1, 'N'], [3, 2, '#'], [3, 3, '#'], [12, 2, '#'], [12, 3, '#']]),
+        doorTitle: '塔門の門', doorLabel: '列柱廊へ進む', hint: '左右7本ずつのパピルス柱の間を進んでください。列柱廊の壁にオペト祭の行列をたどれます。手前の出口から塔門の前へ戻れます。',
+        rows: hallRows([2,3,4,5,6,7,8].flatMap(z=>[[5,z],[10,z]]), [[7,1,'N']]),
         lores: [['sphinx', 1, 5, 'stoneblock', 'カルナクへの参道', 'アメンヘテプ3世の神殿はスフィンクスの参道でカルナクのアメン大神殿と結ばれていた。神殿はのちにトゥトアンクアメンとホルエムヘブが仕上げ、ラメセス2世が中庭・塔門・オベリスクを加えた。', SRC.luxorBrit, '前14〜13世紀'],
+          ['opet',2,4,'relief','聖舟を運ぶオペト祭','アメンヘテプ3世の列柱廊の両壁には、カルナクとルクソールを往復する祭りの行列が彫られている。神々の舟を運ぶ人々とナイルの舟が、石の壁に描かれた物語をつなぐ。トゥトアンクアメン、ホルエムヘブらが装飾を仕上げた。',{title:'エジプト観光・考古省「ルクソール神殿」',url:'https://egymonuments.gov.eg/en/monuments/luxor-temple'},'第18王朝末期の浮彫'],
           ['later', 14, 5, 'columnbase', 'のちの城塞', '3世紀末、ディオクレティアヌス帝の時代に、神殿のまわりは日干し煉瓦の大きなローマ軍の城塞で囲まれ、王の祭祀の間はローマ皇帝の崇拝の場に改められた。アッダーの時代より後の出来事である。', SRC.luxorHMDB, '3世紀末（アッダーの時代より後）']],
         props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
       boss: {id: 'site_luxor_scribe', name: '列柱廊の書記 ペトアメヌオペ', role: 'ルクソール神殿の書記（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'II', level: 23,
@@ -1932,9 +1946,9 @@ const MONUMENT_SITES = (() => {
       hint: '岩山の上にハトホルの神殿。登り口から神殿へ上れます。南の出口から街道へ戻れます。',
       court: {fill: 'R', set: [[3, 6, 'R'], [12, 7, 'R'], [2, 9, 'G'], [13, 9, 'G']]},
       model: {name: 'ゲベレインのハトホル神殿（丘の上）', stone: '#c9b089', stone2: '#b39670', zf: 3.5, hill: {r: 40, h: 22, twin: {dx: -95, dz: -10, r: 34, h: 26}},
-        pylon: {w: 24, h: 9, t: 5, gate: 4}, hall: {W: 18, D: 12, H: 8, nx: 4, nz: 2, colH: 6.5, colR: .6, kind: 'hathor'}, inner: [{W: 14, D: 14, H: 7}]},
+        enclosure:{W:27,L:31,H:3.2,t:1.3,gate:5.4}, hall: {W:12,D:9,H:5,nx:2,nz:1,colH:4,colR:.50}, inner:[{W:11,D:10,H:4.5}]},
       records: [
-        ['rocks', 3, 5, '二つの岩', 'アラビア語の名「ゲベレイン」は「二つの山」を意味し、古代エジプト語の名 jnrtj「二つの岩」を映しているらしい。UCLAエジプト学百科事典によれば、南の丘（ほかの解説では東の丘と呼ばれる）の上には、少なくとも第2王朝から神殿が建っていた。', SRC.gebUEE, '初期王朝時代以来'],
+        ['rocks', 3, 5, '二つの岩', 'アラビア語の名「ゲベレイン」は「二つの山」を意味し、古代エジプト語の名 jnrtj「二つの岩」を映しているらしい。UCLAエジプト学百科事典によれば、南の丘（東の丘とも呼ばれる）の上には、少なくとも第2王朝から神殿が建っていた。東丘の調査では日干し煉瓦の壁体や岩棚の碑文が確認されている。ゲームでは囲壁と小規模な祠を置き、失われた建物の上部は推定として示す。', SRC.gebSurvey, '初期王朝時代以来'],
         ['votive', 12, 5, 'ハトホルへの奉納', '神殿の石材のほかに残るのは、主に女神ハトホルに捧げられた奉納の銘文で、中王国時代からプトレマイオス朝・ローマ時代にまでおよぶ。', SRC.gebUEE, '中王国時代〜ローマ時代'],
         ['garrison', 4, 8, 'パテュリスの陣営', 'ゲベレインはギリシア語でパテュリス、またアフロディトポリスと呼ばれた。前186年のテーベの反乱ののち、プトレマイオス6世の時代にここに軍の陣営が置かれたが、前88年に反乱軍に破壊され、その後この地が大きな町として住まわれることはなかった。兵士と神殿にかかわる数百のデモティック・ギリシア語の文書が見つかり、傭兵ホロスの文書や、ドリュトンとアポロニアの家族の文書がふくまれる。', SRC.gebWiki, '前2世紀〜前88年']],
       talk: [['shepherd', '丘のふもとの羊飼い ハトレス', 'pattig', [11, 8], '丘の上の女神さまは、川を上り下りする舟を見守っておられる。', [['丘の上には何が？', '古い神殿だ。昔の王たちの石が、何度も積み直されてきた。今は参る人も少ない。'], ['兵隊の町だったの？', 'ずっと昔、ギリシア人の王の兵の陣営があった。焼き払われてからは、町は戻らなかったそうだ。'], bye('登り道は急だ。息を整えていけ。')]]],
@@ -1963,7 +1977,7 @@ const MONUMENT_SITES = (() => {
       anchor: {key: 'esna', x: 11, y: 3, title: 'エスナ（ラトポリス）への道', desc: 'ラトポリスのクヌム神殿は、プトレマイオス朝に建てられ、ローマ時代に列柱室が加えられた。いま地上に見えるのは、この列柱室だけである。', src: SRC.esnaUEE, period: 'プトレマイオス朝〜ローマ時代'},
       hint: '町なかの列柱室から神殿の中へ。南の出口から街道へ戻れます。',
       court: {fill: '#', side: '#', set: [[2, 5, '#'], [3, 5, '#'], [2, 6, '#'], [3, 6, '#'], [12, 5, '#'], [13, 5, '#'], [12, 6, '#'], [13, 6, '#']]},
-      model: {name: 'エスナのクヌム神殿', stone: '#c7a27e', stone2: '#b08a68', capital: '#d2b38c', zf: 3.5,
+      model: {name: 'エスナのクヌム神殿', esnaFloral:true, stone: '#c7a27e', stone2: '#b08a68', capital: '#d2b38c', zf: 3.5,
         hall: {W: 33, D: 17, H: 15, nx: 6, nz: 4, colH: 13, colR: 1, kind: 'open', screen: true, screenH: 6}, inner: [{W: 28, D: 30, H: 11}]},
       records: [
         ['hall', 4, 7, '残った列柱室', 'エスナの神殿はプトレマイオス朝に建てられ、ローマ時代に列柱室が加えられて装飾された。神殿のうち残ったのは列柱室だけで、象形文字の銘文による大規模な装飾が最後まで続いた神殿の一つとされる。ただし年代のわかる最後のヒエログリフ銘文は、のちの394年8月24日のフィラエ島のもの（Kockelmann, UCLA Encyclopedia of Egyptology）。', SRC.esnaUEE, 'ローマ時代'],
@@ -1973,7 +1987,7 @@ const MONUMENT_SITES = (() => {
       inner: {id: 'esna_hypostyle', title: 'エスナ — 24本の柱の列柱室', sub: 'さまざまな花の柱頭と、星の天井', columnH: 4, badge: 'クヌム神殿の内部',
         doorTitle: '列柱室の入口', doorLabel: '列柱室に入る', hint: '奥の扉はプトレマイオス朝の神殿の正面。南の出口から外へ戻れます。',
         rows: hallRows(grid6x4(), [[7, 1, 'N']]),
-        lores: [['columns', 1, 1, 'stoneblock', '24本の柱', '列柱室の屋根は今も残り、24本の柱が支える。柱にはそれぞれ違う花の柱頭が彫られ、町の祭りの次第や、神々の前に立つローマ皇帝の姿が刻まれている。', SRC.esnaAhram, 'ローマ時代'],
+        lores: [['columns', 1, 1, 'stoneblock', '24本の柱', '列柱室の屋根は今も残り、24本の柱が支える。柱にはそれぞれ違う花の柱頭が彫られ、町の祭りの次第や、神々の前に立つローマ皇帝の姿が刻まれている。修復でススの下から色が現れた。上を見上げると、重なった花や葉の輪郭と、柱を結ぶまぐさを見比べられる。模型の配色と花の並びは復元。', SRC.esnaColor, 'ローマ時代'],
           ['oldwall', 14, 1, 'columnbase', '奥の古い壁', '列柱室の奥の壁がもっとも古い部分で、プトレマイオス6世とプトレマイオス8世の姿が刻まれている。それ以外の部分は、クラウディウス帝（41–54年）からデキウス帝（249–251年）までのローマ皇帝たちが建てた。', SRC.esnaAEO, '前2世紀〜後3世紀']],
         props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
       boss: {id: 'site_esna_carver', name: '浮彫師 パネシュ', role: 'デキウス帝の時代に列柱室を彫る職人（創作の人物）', sprite: 'pattig', portrait: 'priest', rank: 'II', level: 23,
@@ -2011,7 +2025,7 @@ const MONUMENT_SITES = (() => {
         ['crocs', 11, 8, 'ワニと戦う町', 'ストラボン『地理書』17.1.47によれば、アポロノスポリスの人々はワニと戦っていた。', SRC.st47, '前1世紀末の記述']],
       talk: [['pilgrim', '巡礼の男 ハルシエシス', 'pattig', [10, 9], 'ホルスさまの塔門は、遠くの舟からでも見える。あれを見ると、エドフに着いたと分かるのさ。', [['祭りのこと', 'ハトホルさまの舟が北から着く日は、町じゅうが川べりに出る。'], ['砂漠の道のこと', '東へ行く隊商は、ここで水と食糧を積み込む。'], bye('塔門を見上げてごらん。旗竿のための溝が四つあるよ。')]]],
       inner: {id: 'edfu_court', title: 'エドフ — 列柱の中庭と前室', sub: '三方を柱に囲まれた中庭', columnH: 4, badge: 'ホルス神殿の内部',
-        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '北の前室の扉から、青と金の浮彫が残る聖舟聖所へ。途中の列柱室と供物の間はゲームでは短縮しています。南の出口は塔門へ戻ります。',
+        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '北の扉から12本の花柱の立つ小列柱室へ進み、供物の間の奥にある聖舟聖所を訪ねられます。南の出口は塔門へ戻ります。',
         rows: hallRows([[2, 2], [2, 4], [2, 6], [2, 8], [13, 2], [13, 4], [13, 6], [13, 8], [4, 1], [6, 1], [9, 1], [11, 1], [3, 9], [5, 9], [10, 9], [12, 9]], [[7, 3, 'A'], [7, 0, '^'], [8, 0, '^']]),
         lores: [['horus', 5, 3, 'horusfalcon', '二重冠をかぶったホルスの隼像', '黒色花崗岩を彫り出した隼が、ホルス神の姿で前室の入口に立つ。頭には上下エジプトの王権を表す二重冠を戴く。石の表面をたどると、曲がったくちばしから張り出した胸、胴に沿って閉じた翼、尾を支える厚い石までが一つの輪郭を作っている。', {title:'Smithsonian Institution, Eliot Elisofon Photographic Archives — 前室前の隼像',url:'https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref33398'}, 'エドフの神殿中庭・前室入口の石像'],
           ['falcon', 4, 8, 'stoneblock', 'はじめの神殿', '神殿は前237年8月23日に着工され、はじめは列柱室、二つの横長の間、聖舟の聖所とそれを囲む礼拝室から成っていた。いまの神殿は南北の軸をもつ。', SRC.edfuWiki, '前3世紀'],
@@ -2063,6 +2077,53 @@ const MONUMENT_SITES = (() => {
       prop(room,7,5,'altar','聖舟を安置する台');
     }
 
+    // Walk from the bright peristyle through the twelve-column hall to the naos.
+    // The intervening vestibules are compressed, retaining the established central route.
+    {
+      const reference={title:'エジプト政府提出・上エジプトのプトレマイオス朝・ローマ時代神殿（UNESCO）',url:'https://whc.unesco.org/en/tentativelists/1824/'};
+      const ministry={title:'エジプト観光・考古省「エドフ神殿」',url:'https://egymonuments.gov.eg/monuments/temple-of-edfu/'};
+      const evidence='12本の柱を3列に並べ、供物の間を経て聖所に至る順序は遺構に基づく。歩いて回れるよう柱の間隔と横長の部屋の奥行きを縮めた。';
+      const columns=[];
+      for(const y of [3,5,7])for(const x of [3,5,10,12])columns.push([x,y]);
+      const hall=interiorZone('edfu_inner_hall','エドフ — 内側の列柱室','12本の花柱と供物の間',hallRows(columns,[[7,0,'^'],[8,0,'^'],...[1,2,3,4,5,6,9,10,11,12,13,14].map(x=>[x,2,'|'])]),{
+        parentZone:'edfu_court',parentCity:'elephantine',cityNodeId:'elephantine',theme:'egypt_delta',arch3d:'hall',archStyle:'egypt',
+        interiorKind:'temple',nileScreens:true,columnH:3.05,wallH:3.15,camPitch:.78,camDist:11.4,siteScope:evidence,historyNote:evidence,siteArtwork:null,
+        badgeType:'ホルス神殿の内部',loreKind:'ホルス神殿の記録',exitLook:{'^':'door',v:'door'}});
+      hall.hint='中央を奥へ進むと供物の間の入口、その先が聖舟聖所です。手前の扉は日の当たる中庭へ戻ります。';
+      hall.exits.down={guideLabel:'中庭へ戻る',target:'edfu_court',x:7,y:1};
+      hall.exits.up={guideLabel:'聖舟聖所へ進む',target:'edfu_barque_sanctuary',x:7,y:8};
+      const court=INTERIOR_ZONES.edfu_court, sanctuary=INTERIOR_ZONES.edfu_barque_sanctuary;
+      court.exits.up={guideLabel:'内側の列柱室へ進む',target:hall.id,x:7,y:8};
+      sanctuary.parentZone=hall.id;
+      sanctuary.nileScreens=true;
+      sanctuary.grid[2]=sanctuary.grid[2].slice(0,7)+'||'+sanctuary.grid[2].slice(9);
+      sanctuary.exits.down={guideLabel:'内側の列柱室へ戻る',target:hall.id,x:7,y:1};
+      sanctuary.hint='北壁のナイルの神、東壁の王の襟飾り、奥に立つ石の厨子を観察できます。手前の扉は内側の列柱室へ戻ります。';
+      lore(hall,'offering_door',5,1,'relief','供物の間へ続く扉','中庭の空が見えなくなると、三列の柱に天井を支えられた広間に出る。エドフでは大きな前室に続いて12本の柱を持つ小列柱室があり、さらに横長の間を抜けて聖所へ向かった。',reference,'プトレマイオス朝の建築');
+      lore(hall,'boats',13,5,'relief','ホルスとハトホルの聖舟','小列柱室の壁に、ホルスとハトホルの聖舟が旅をする場面が刻まれている。舟の行列は、神々を迎えるエドフの祭りを伝えている。',ministry,'プトレマイオス朝の浮彫');
+      lore(sanctuary,'naos',8,2,'relief','一枚の花崗岩をくり抜いた厨子','聖舟を据える台の奥にネクタネボ2世の厨子がある。以前の神殿から受け継いだ灰色の花崗岩の一枚岩で、高さは約4メートル。くぼんだ正面は神像を納めるための空間だった。',reference,'第30王朝の厨子・プトレマイオス朝の聖所に再使用');
+    }
+    {
+      const reference={title:'オックスフォード大学グリフィス研究所・デンデラ神殿屋上平面図',url:'https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf#page=112'};
+      const kiosk={title:'ローマ・サピエンツァ大学、古代エジプトの神域「デンデラ」',url:'https://paths-erc.eu/sacri-lapides-aegypti/dendera/'};
+      const evidence='屋上の祭祀用キオスクと階段の位置関係を平面図から再構成した。階段を含む道の長さは短縮し、見学用に屋上の一画を抜き出した。';
+      const hall=INTERIOR_ZONES.dendera_hall;
+      hall.grid[0]=hall.grid[0].slice(0,3)+'^^'+hall.grid[0].slice(5);
+      hall.exits.up={guideLabel:'階段を上って屋上の祠へ',target:'dendera_roof_kiosk',x:7,y:9};
+      hall.exitLook['^']='up';
+      hall.hint='柱を抜けて左奥の階段を上ると、屋上の新年祭の祠へ。手前の扉から前庭へ戻れます。';
+      const cols=[[3,2],[5,2],[7,2],[9,2],[3,4],[9,4],[3,6],[9,6],[3,8],[5,8],[7,8],[9,8]];
+      const screens=[[3,3],[3,5],[3,7],[9,3],[9,5],[4,2],[6,2],[8,2],[4,8],[8,8]].map(([x,y])=>[x,y,'|']);
+      const roof=interiorZone('dendera_roof_kiosk','デンデラ — 新年祭の屋上の祠','神殿の屋根に立つハトホル柱',hallRows(cols,screens),{
+        parentZone:hall.id,parentCity:'thebes',cityNodeId:'thebes',theme:'egypt_delta',arch3d:'hall',archStyle:'egypt',
+        indoor:true,openAir:true,nileScreens:true,interiorKind:'temple',columnH:2.70,wallH:.52,camPitch:.73,camDist:12.0,
+        siteScope:evidence,historyNote:evidence,siteArtwork:null,badgeType:'ハトホル神殿の屋上',loreKind:'デンデラ屋上の記録',exitLook:{v:'down'}});
+      roof.hint='屋上の祠に並ぶ12本のハトホル柱を見て回れます。手前の階段を下りると前室です。';
+      roof.exits.down={guideLabel:'階段を下りて前室へ',target:hall.id,x:3,y:1};
+      lore(roof,'new_year',5,4,'relief','新年の陽を迎える祠','ハトホル神殿の南西の屋上には、新年祭に使う祠が立つ。12本の柱には女神の顔と祭器シストルムをかたどった柱頭が載る。屋内の24本の柱を通り過ぎたあと、ここでは空が大きく開ける。',kiosk,'プトレマイオス朝末〜ローマ時代');
+      lore(roof,'procession',12,8,'stoneblock','屋根へ続く階段','神殿の屋根へは二つの階段が続く。階段の壁に祭列が刻まれ、祠と地上の部屋を結んでいた。ゲームでは前室から屋上までの行程を一つの階段にまとめた。',reference,'プトレマイオス朝末〜ローマ時代');
+    }
+
     templeDungeon({id: 'komombo_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'コム・オンボの二重神殿', sub: 'ソベクとハロエリスの二つの門', scope: '二重の構成と建造の年代は史料に基づき、塔門・中庭・列柱室・聖所の大きさと柱の数は推定です。神官・会話・試問は学習用の創作です。',
       anchor: {key: 'komombo', x: 11, y: 9, title: 'コム・オンボ（オンボス）への道', desc: 'コム・オンボ（古代エジプト語でネビト）は、ナイルの屈曲部の崖の上、肥沃な土地の北側にある。', src: SRC.komGEM, period: '地理'},
       hint: '二つの門から、二柱の神の神殿へ。南の出口から街道へ戻れます。',
@@ -2106,7 +2167,7 @@ const MONUMENT_SITES = (() => {
       model: {name: 'テブトゥニスのソクネブトゥニス神殿', stone: '#d6c3a0', stone2: '#c0aa84', zf: 3.5, mud: '#a58b66',
         enclosure: {W: 60, L: 80, H: 9, front: 0, gate: 14, t: 4}, gateway: {w: 14, h: 10, t: 5},
         court: {L: 22, W: 50, cols: 0, wallH: 0.1}, hall: {W: 16, D: 12, H: 8, nx: 4, nz: 2, colH: 6.5, colR: .6, screen: true, screenH: 3.5}, inner: [{W: 16, D: 22, H: 7}],
-        kiosks: [{dz: 5.6, w: 5.2, h: 4.6}]},
+        kiosks: [{dz: 2.9, w: 4.8, h: 4.0}, {dz: 8.1, w: 5.2, h: 4.6}]},
       records: [
         ['dromos', 3, 7, '参道の二つの小祠', 'ソクネブトゥニス神殿の参道には、石造りの小祠（キオスク）が二つ建っていた。参道沿いには、宗教結社が会食をした広間（デイプネテリオン）が三つと、大きな家などが並んでいた。', SRC.tebIFAO, 'プトレマイオス朝〜ローマ時代'],
         ['library', 12, 7, '神殿の書庫', 'テブトゥニスには、ソクネブトゥニスを祀る小さな神殿と、千体を超えるワニのミイラの墓地がある。ローマ時代の神殿の書庫からは、行政・文学・医学・宗教にわたる多くのパピルスが見つかった。', SRC.tebGriffith, 'ローマ時代'],
@@ -2168,11 +2229,11 @@ const MONUMENT_SITES = (() => {
 
     // ---- Antinoopolis: the Ramesside temple kept inside Hadrian's city
     templeDungeon({id: 'antinoe_temple', parent: 'antinoopolis', city: 'lycopolis', title: 'アンティノオポリスのラメセス2世神殿', sub: 'ローマの町に残された古い神殿', scope: '神殿の大きさと平面、柱の数は推定です。町の神殿のどれがアンティノオスの祭祀に使われたかは分かっておらず、ゲームでは古い神殿を訪ねる場面として表しています。神官・会話・試問は学習用の創作です。',
-      anchor: {key: 'temple', x: 8, y: 1, free: true, title: 'ラメセス2世の神殿', desc: '町が建てられる前からあったラメセス2世の神殿は、ハドリアヌスの町づくりで取り壊されずに残された。内側の中庭の柱の一部が今も残る。', src: SRC.antGEM, period: '前13世紀の神殿・2世紀の町'},
+      anchor: {key: 'temple', x: 8, y: 1, free: true, title: 'ラメセス2世の神殿', desc: '町が建てられる前からあったラメセス2世の神殿は、ハドリアヌスの町づくりで取り壊されずに残された。中庭の両側には各6本、東のテラスには二列の柱があり、その奥の列柱室は4本ずつ二列で屋根を支えた。柱と梁の配置にはフィレンツェ大学の実測を参照した。', src: SRC.antSurvey, period: '前13世紀の神殿・2世紀の町'},
       hint: '塔門から古い神殿の中庭へ。南の出口から町へ戻れます。',
       court: {fill: '#', side: '#', set: [[2, 5, 'T'], [13, 5, 'T'], [3, 8, 'G'], [12, 8, 'G']]},
-      model: {name: 'ラメセス2世の神殿（アンティノオポリス）', stone: '#d7c6a4', stone2: '#c1ad87', zf: 3.5,
-        pylon: {w: 40, h: 14, t: 8, gate: 6}, court: {L: 30, W: 30, cols: 4, colH: 8, colR: .8, kind: 'bud'},
+      model: {name: 'ラメセス2世の神殿（アンティノオポリス）', stone: '#d7c6a4', stone2: '#c1ad87', zf: 3.5, antinoeTerrace:true,
+        pylon: {w: 40, h: 14, t: 8, gate: 6}, court: {L: 30, W: 30, cols: 6, colH: 8, colR: .8, kind: 'bud'},
         hall: {W: 28, D: 16, H: 11, nx: 4, nz: 2, colH: 9, colR: .9}, inner: [{W: 22, D: 20, H: 9}]},
       records: [
         ['kept', 3, 6, '残された神殿', 'ハドリアヌスはそれまでの建物や墓地を取り払ってこの町を建てたが、ラメセス2世の神殿だけは残した。この大神殿は新王国時代、ヘルモポリス（クムン）とヘリオポリスの神々に捧げられていた。町はアンティノオスの公の祭祀の中心で、131年の春から毎年、彼をたたえる競技会が開かれた。', SRC.antWiki, '前13世紀の神殿・2世紀の町'],
@@ -2180,7 +2241,8 @@ const MONUMENT_SITES = (() => {
       talk: [['ephebe', '体育場帰りの若者 アンティノオス・ヘラクレイデス', 'pattig', [11, 9], '僕の名前、町の神さまと同じなんだ。この町では珍しくないけどね。', [['アンティノオスの祭りは？', '毎年競技会がある。走ったり、レスリングをしたり。'], ['古い神殿のこと', 'エジプトの王の神殿だって。町ができる前からあるんだ。'], bye('神殿の中は涼しいよ。')]]],
       inner: {id: 'antinoe_court', title: 'アンティノオポリス — 古い神殿の中庭', sub: 'ラメセス時代の柱と、新しい町の祭り', columnH: 3.4, badge: '古い神殿の内部',
         doorTitle: '塔門の門', doorLabel: '中庭に入る', hint: '奥に古い祠。南の出口から神殿の前へ戻れます。',
-        rows: hallRows([[3, 3], [6, 3], [9, 3], [12, 3], [3, 6], [6, 6], [9, 6], [12, 6]], [[7, 1, 'N']]),
+        rows: hallRows([...([1,3,4,6,7,8].flatMap(y=>[[2,y],[13,y]])),
+          ...([1,2].flatMap(y=>[3,5,6,10,11,12].map(x=>[x,y])))], []),
         lores: [['dio', 2, 2, 'stoneblock', 'ナイルか、犠牲か', 'ディオ『ローマ史』69.11は、アンティノオスの死について、ナイルに落ちたというハドリアヌス自身の記述を伝えたうえで、真相は犠牲に捧げられたことだと述べる。事件からおよそ80年後、3世紀初めの記述である。', SRC.dio6911, '3世紀初めの記述'],
           ['city', 13, 2, 'columnbase', 'ギリシア風の町', '町には凱旋門・劇場・競走場と、まわりを囲む城壁が造られた。', SRC.antGEM, '2世紀']],
         props: [[2, 9, 'lamp', '灯明'], [13, 9, 'lamp', '灯明']]},
@@ -2217,7 +2279,7 @@ const MONUMENT_SITES = (() => {
         {sex: 'm', skin: '#7a4a30', hair: '#16100b', hairStyle: 'short', beard: 'none', tunic: '#e9dcc0', len: 'ankle', belt: '#b9893f', head: 'turban', headCol: '#f0ead8', mantle: {style: 'shawl', color: '#c98a2e'}, props: []}]],
       inner: {id: 'berenike_isis_cella', title: 'ベレニケ — イシス神殿の内陣', sub: '旅人の奉納が集まる女神の祠', columnH: 3, badge: 'イシス神殿の内部',
         doorTitle: '神殿の入口', doorLabel: '神殿に入る', hint: '奥にイシスの祠。南の出口から前庭へ戻れます。',
-        rows: hallRows([[5, 3], [10, 3], [5, 6], [10, 6]], [[7, 1, 'N']]),
+        rows: ["################","#...##.N..##...#","#...##....##...#","#..............#","##.###...#.##.##","#....B....B....#","#....B....B....#","#....B....B....#","#..OBO....OBO..#","#..............#","#######vv#######"],
         lores: [['excavation', 2, 2, 'stoneblock', '発掘した人々', '仏像が見つかった2022年の発掘は、デラウェア大学のスティーヴン・サイドボサムと、ワルシャワ大学ポーランド地中海考古学センターのマリウシュ・グヴィアズダが率いた。', SRC.berPast, '2022年の発掘'],
           ['gypsum', 13, 2, 'columnbase', 'インドの図像の小像', 'ベレニケはエジプトの紅海沿岸で最も重要なローマの港だった。1〜2世紀の仏像のほかにも、地元の石膏で彫られた、インドの図像をもつ像の破片が見つかっている。', SRC.berPCMA2, '1〜2世紀の像']],
         props: [[2, 9, 'lamp', '灯明'], [13, 9, 'jars', '奉納の壺']]},
@@ -2298,11 +2360,11 @@ const MONUMENT_SITES = (() => {
 
     // the temple of Isis: first pylon, forecourt with the birth-house, second pylon, pronaos and sanctuary
     templeDungeon({id: 'philae_isis', parent: 'philae', city: 'elephantine', title: 'フィラエのイシス神殿', sub: '二つの塔門と生誕殿、メロエの使節の祈り',
-      scope: '第一塔門（幅約45.5 m・高さ約18 m）と第二塔門（幅約32 m・高さ約12 m）の寸法は記録に基づき、前庭・生誕殿・前室・聖所の大きさ、柱の数、二つの塔門の角度のずれの省略は推定・単純化です。メロエの使節パサンは実在の人物ですが、アッダーとの対面と台詞は創作です。神官・巡礼の人物と会話は創作です。',
+      scope: '第一塔門（幅約45.5 m・高さ約18 m）と第二塔門（幅約32 m・高さ約12 m）の寸法は記録に基づき、前庭・生誕殿・前室・聖所の大きさ、柱の数、柱の間隔、二つの塔門を結ぶ軸の角度は、島の平面図を参照した概略です。メロエの使節パサンは実在の人物ですが、アッダーとの対面と台詞は創作です。神官・巡礼の人物と会話は創作です。',
       anchor: {key: 'isis', x: 7, y: 6, free: true, title: 'イシス神殿', desc: '島の中央に立つイシスの大神殿は、前3〜前2世紀に建てられ、プトレマイオス2世の時代から装飾が施された。', src: SRC.philUEE, period: '前3〜前2世紀の建設'},
       hint: '第一塔門をくぐると、西に生誕殿のある前庭。その奥の第二塔門から神殿の中へ入れます。南の出口から島の道へ戻れます。',
       court: {fill: 'M', open: [0, 15], side: '~', set: [[2, 6, 'T'], [13, 6, 'T'], [3, 9, 'G'], [12, 9, 'G']]},
-      model: {name: 'フィラエのイシス神殿', stone: '#dccaa4', stone2: '#c6b089', capital: '#e2d2ad', zf: 3.5,
+      model: {name: 'フィラエのイシス神殿', rearAxis:-.109, stone: '#dccaa4', stone2: '#c6b089', capital: '#e2d2ad', zf: 3.5,
         pylon: {w: 45.5, h: 18, t: 9, gate: 6},
         court: {L: 28, W: 38, cols: 8, sides: [1], colH: 7, colR: .8, kind: 'open', wallH: 7, mammisi: {side: -1, W: 14, L: 22, H: 7.5, cols: 5}},
         pylon2: {w: 32, h: 12, t: 7, gate: 5},
@@ -2345,6 +2407,14 @@ const MONUMENT_SITES = (() => {
   }
 
   function buildRoadsAndTemples() {
+    // Use existing blocked masonry tiles so the streets and older records remain accessible.
+    regionRecord(Z('panopolis'),'panopolis_meritamun',8,3,'アクミームのメルイトアメン像',
+      '神殿の門の傍らで、ラメセス2世の王女・王妃メルイトアメンの巨像が発見された。細粒の石灰岩を彫った立像で、唇や帯には赤い顔料が残る。町の模型はこの像を縮尺している。門の失われた上部と古代の街路からの見え方は推定。',
+      {title:'Nagy・Moneim・El-Goharyによるアクミームの王妃像の石材・彩色の調査',url:'https://doi.org/10.36868/IJCS.2025.02.07'},'第19王朝','nileSiteRecord');
+    regionRecord(Z('elephantine'),'elephantine_satet_precinct',8,2,'島の北のサテト神域',
+      'サテト女神の神域では、同じ場所で何度も神殿が建て替えられた。プトレマイオス朝の建物の基壇からは、前の時代の柱廊の石材も出土している。ここではクヌム神域の北側に、地形と神殿の位置関係を縮めて示した。柱廊の高さと上部の彩色は推定。',
+      {title:'ドイツ考古学研究所：エレファンティネのアマシス王の柱廊の調査',url:'https://publications.dainst.org/journals/mdaik/article/view/4413'},'末期王朝時代〜プトレマイオス朝','nileSiteRecord');
+
     buildBerenike();
     buildRoads();
     // Antinoopolis opens off the west-bank road near Koma
@@ -2412,7 +2482,8 @@ const MONUMENT_SITES = (() => {
     const previousBlocked = isBlockedTile;
     isBlockedTile = function (zone, x, y) {
       if (previousBlocked.apply(this, arguments)) return true;
-      return Boolean(zone && zone.arch3d === 'hall' && 'OSNAPZ'.includes(zone.grid[y][x]));
+      if(zone?.id==='temple_philae_isis'&&zone.grid[y]?.[x]==='O')return true;
+      return Boolean(zone && zone.arch3d === 'hall' && ('OSNAPZ'.includes(zone.grid[y][x]) || zone.nileScreens && zone.grid[y][x]==='|'));
     };
     const previousData = discoveryLandmarkData;
     discoveryLandmarkData = function (record, zone) {
