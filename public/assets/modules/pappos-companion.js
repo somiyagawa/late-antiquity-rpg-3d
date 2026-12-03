@@ -128,8 +128,11 @@ const PAPPOS_COMPANION = (() => {
       const seen = state.papposRegions || (state.papposRegions = []);
       if (seen.includes(region) || !VIEW[c.id][region]) return;
       seen.push(region); saveState();
-      const first = VIEW[c.id][region][0].split('。')[0] + '。';
-      showToast(c.label + '：「' + first + '」（話しかけると続きを聞けます）');
+      const full = VIEW[c.id][region][0];
+      if (typeof I18N !== 'undefined' && I18N.lang && I18N.lang() === 'en') {
+        const en = I18N.translate(full), first = en.split(/(?<=[.!?])\s+/)[0];
+        showToast(I18N.translate(c.label) + ': “' + first + '” (talk to Pappos to hear more)');
+      } else showToast(c.label + '：「' + full.split('。')[0] + '。」（話しかけると続きを聞けます）');
     } catch (e) { /* never break the field */ }
   }
 

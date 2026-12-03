@@ -5,3 +5,5 @@ __pycache__/
 /挿絵/
 /音楽/
 /wide_atlas.png
+/tools/i18n/units.json
+/tools/i18n/todo_*.json

@@ -923,7 +923,7 @@ const MONUMENT_SITES = (() => {
 
     const thR = []; for (let y = 0; y < GRID_H; y++) { let r = ''; for (let x = 0; x < GRID_W; x++) { const d = Math.hypot(x - .5, y - 5); r += x >= 1 && d < 7.7 ? '.' : 'R'; } thR.push(r); }
     thR[0] = thR[0].slice(0, 2) + '^' + thR[0].slice(3); thR[10] = thR[10].slice(0, 2) + 'v' + thR[10].slice(3);
-    const th = districtZone('caesarea_theatre', 'levant_caesarea', 'カエサレア — 海に向かう劇場', '直径約100 mの観客席と、海を背にした舞台', rowsOk(thR), {camYaw: -1.15, camPitch: .5, badgeType: '劇場', siteArtwork: null,
+    const th = districtZone('caesarea_theatre', 'levant_caesarea', 'カエサレア — 海に向かう劇場', '直径約100 mの観客席と、海を背にした舞台', rowsOk(thR), {camYaw: -1.15, camPitch: .5, landEye: [29, 5, 12], landFovMax: 60, badgeType: '劇場', siteArtwork: null,
       archaeologyCaption: '観客席の直径は資料の値 · 段数と舞台の高さは推定', siteEvidence: '記録の内容は示した史料の要約です。観客席と平土間の直径は資料の値で、段の数・舞台の高さと奥行・柱の数は推定です。資料によって数値が異なります。'});
     th.localMap.limit = '観客席の直径（約100 m）と平土間の直径は theatrum.de の値です。段数・舞台建築・柱の数は推定で、資料によって数値は異なります。人物・会話・試問は学習用の再構成です。';
     th.hint = '平土間（オルケストラ）に立ち、まわりの観客席と西の舞台を見渡せます。北と南の通路から街へ戻れます。';
@@ -1030,7 +1030,7 @@ const MONUMENT_SITES = (() => {
 
     const kR = ['RR..R.R::R.R..RR', 'R..............R', 'R..............R', 'R..............R', 'R..............R', '...............R',
       '<..............R', '<..............R', '...............R', 'R..............R', 'RRRRRRRRRR.v.RRR'];
-    const kz = districtZone('petra_khazneh', 'levant_petra', 'ペトラ — ハズネの前', '岩を彫った高さ約39 mのファサード', rowsOk(kR), {camYaw: 0, camPitch: .34, landMax: 21, landFovMax: 64, badgeType: 'ナバテアの岩の墓', siteArtwork: null,
+    const kz = districtZone('petra_khazneh', 'levant_petra', 'ペトラ — ハズネの前', '岩を彫った高さ約39 mのファサード', rowsOk(kR), {camYaw: 0, camPitch: .34, landMax: 21, landFovMax: 64, landEye: [11, 24], badgeType: 'ナバテアの岩の墓', siteArtwork: null,
       archaeologyCaption: 'ファサードの幅と高さは実寸 · 柱と装飾の比例は推定', siteEvidence: '記録の内容は示した史料の要約です。ファサードの幅（24.9 m）と高さ（38.77 m）は実寸で、柱の高さ・各層の比例・彫刻の形と広場の広さは推定です。'});
     kz.localMap.limit = 'ファサードの全体の幅と高さは記録に基づく実寸です。柱の高さ、各層の比例、彫刻の形、広場と崖の位置は推定です。人物・会話・試問は学習用の再構成です。';
     kz.hint = '北にハズネ、南東にシーク、西に町へ続く外側のシーク。中央の柱のあいだから中に入れます。ファサードの幅と高さは実寸です。';
