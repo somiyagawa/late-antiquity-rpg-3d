@@ -275,6 +275,32 @@ const TOWNSFOLK_DATA = [
   ],'話し相手ができてうれしかった。足元に気をつけてね。']
 ];
 
+// These fictional residents share one item from their own provisions.
+const TOWNSFOLK_MEAL_GIFTS = {
+  town_ctesiphon_baker: ['melon', 'メロンをひとつ、分けていただけますか？', 'いいとも。パンの隣に置いてあるのが、ちょうど食べ頃だ。籠の上にそっと載せておくれ。'],
+  town_ctesiphon_ferryman: ['cucumber', '舟に積んだキュウリを、一本いただけますか？', 'ああ、どうぞ。渡しの合間につまもうと、今朝多めに持ってきたんだ。'],
+  town_kirkuk_host: ['cucumber', '休憩にキュウリを一本、分けていただけますか？', 'どうぞ。この甕の陰に置いていたから、まだ少しひんやりしているよ。'],
+  town_dura_watercarrier: ['melon', '隊商のメロンを、ひとつ分けていただけますか？', 'ひとつ持ってお行き。包み布の端を結んでおくと、荷の上でも転がらないよ。'],
+  town_palmyra_banquet: ['melon', '宴の支度にあるメロンを、ひとついただけますか？', 'もちろん。皆の分はもう皿にのせたところだ。これは道中で、連れの方と召し上がれ。'],
+  town_myoshormos_watcher: ['cucumber', '道中の食事に、キュウリを一本いただけますか？', 'どうぞ。連れと分けるつもりで籠いっぱいに持ってきたから、一本くらい大丈夫。'],
+  town_elephantine_gardener: ['melon', 'お庭のメロンを、ひとつ分けていただけますか？', '今朝摘んでおいたのがあるよ。日に当たっていた方は、ほら、まだ温かい。'],
+  town_panopolis_weaver: ['cucumber', 'お昼のキュウリを、一本いただけますか？', 'いいよ。織りかけの布に汁がつかないように、籠ごとそっちへ寄せよう。'],
+  town_lycopolis_breadseller: ['melon', '籠のメロンを、ひとつ分けていただけますか？', 'この小さいのをどうぞ。売り物のパンとは別に、家から持ってきたものだよ。'],
+  town_kellis_gardener: ['cucumber', '木陰に置いたキュウリを、一本いただけますか？', 'どうぞ。いちばん上の一本を持ってお行き。私もひと休みしよう。'],
+  town_narmouthis_farmer: ['melon', '畑のメロンを、ひとついただけますか？', 'ええ。畑から持ち帰ったばかりだよ。この実はよく香るから、旅の仲間にも喜んでもらえるだろう。'],
+  town_memphis_potter: ['cucumber', 'お弁当のキュウリを、一本いただけますか？', 'どうぞ。私は手が粘土だらけだから、そこの布の上から取ってくれるかい。'],
+  town_pelusium_guest: ['melon', '旅の食事にメロンを、ひとつ分けていただけますか？', 'お互い旅の身だ、ひとつどうぞ。船から下ろす間も、これだけは潰さずに運べたよ。'],
+  town_alexandria_dockworker: ['cucumber', '休憩用のキュウリを、一本いただけますか？', 'ああ、どうぞ。昼の休みに食べようと持ってきたんだ。潮のかからない所で召し上がれ。'],
+  town_alexandria_neighbour: ['melon', '夕食のメロンを、ひとつ分けていただけますか？', '家の分はもうあるから、小ぶりの方をどうぞ。ちょうどあなたの袋に収まりそうだね。'],
+  town_thebes_gardener: ['melon', '旅の食事にメロンを、ひとついただけますか？', 'そこの籠の、つるの跡が丸いのをどうぞ。家で切った実も甘かったよ。'],
+  town_babylon_water: ['cucumber', 'キュウリを一本、分けていただけますか？', 'どうぞ。水甕を下ろしたら、私も一本食べようと思っていたところだよ。'],
+  town_fayum_farmer: ['cucumber', '水路脇で採れたキュウリを、一本いただけますか？', 'ちょうど手元にあるよ。少し曲がっているけれど、よく育った一本だ。'],
+  town_fayum_market: ['melon', '市場のメロンを、ひとつ分けていただけますか？', '家で頼まれたのは大きい方。もうひとつは私の分だから、よかったら持っていって。'],
+  town_aila_household: ['cucumber', 'キュウリを一本、旅に持たせていただけますか？', 'もちろん。今朝の買い物の籠に入っているよ。戸口の段差に気をつけてね。'],
+  town_wadi_hammamat_carrier: ['melon', '荷のメロンを、ひとつ分けていただけますか？', 'いいよ。ひとつ軽くなったぶん、こっちの荷紐も締め直せる。次の休み場で召し上がれ。'],
+  town_redsea_ship_passenger: ['cucumber', '船旅のキュウリを、一本いただけますか？', 'どうぞ。船が揺れても落とさないように、手渡すよ。']
+};
+
 let townsfolkInitialized = false;
 const TOWNSFOLK_REPORT = [];
 
@@ -336,7 +362,13 @@ function initTownsfolkWorld() {
     const id='town_'+zoneId+'_'+key, sceneId='scene_'+id;
     if (zone.npcs.some(n=>n.id===id)) continue;
     const position=townsfolkFindPosition(zone,counts[zoneId]||0), reference=townsfolkReference(zone);
-    DIALOGUE_SCENES[sceneId]={opening,closing,choices:topics.map(([label,reply],i)=>({id:'topic_'+(i+1),label,reply,trust:1}))};
+    const choices = topics.map(([label,reply],i) => ({id:'topic_'+(i+1), label, reply, trust:1}));
+    const gift = TOWNSFOLK_MEAL_GIFTS[id];
+    if (gift) {
+      const [kind, label, reply] = gift;
+      choices.push({id:'gift_'+kind, label, reply, trust:0, mealGift:kind});
+    }
+    DIALOGUE_SCENES[sceneId] = {opening, closing, choices, mainChoiceCount:choices.length};
     const npc={id,name,sprite,role:'talk',...position,line:opening,voice:'Orus',dialogueSceneId:sceneId,sourceKey:reference.sourceKey,
       townsfolk:true,townsfolkProfile:{id:sceneId,name,sprite,role:'会話のみの街人',period:'3世紀中葉の創作人物／土地の資料は各出典の年代を参照',
         stance:'仕事や家の用事の途中で出会う、名もない住人の一人です。戦闘や試験はありません。',
@@ -344,7 +376,7 @@ function initTownsfolkWorld() {
         scope:'創作人物。顔や衣服、立ち位置、個別の仕事や家族の話も想像による補完です。',
         sources:reference.url?[{title:reference.title,url:reference.url}]:[]}};
     zone.npcs.push(npc);counts[zoneId]=(counts[zoneId]||0)+1;
-    TOWNSFOLK_REPORT.push({zone:zoneId,id,name,x:position.x,y:position.y,sceneId,choices:topics.length});
+    TOWNSFOLK_REPORT.push({zone:zoneId,id,name,x:position.x,y:position.y,sceneId,choices:choices.length});
   }
   const originalDescriptor=conversationNpcDescriptor;
   conversationNpcDescriptor=function(npc,zone){

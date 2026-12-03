@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 294460800,
-  "standalone_sha256": "588d06a676588653c66bfabfdb061fc7932c0dbde7a3eb41d95a664e315746c7",
+  "standalone_bytes": 294466742,
+  "standalone_sha256": "fefaa8358c1a6f6825a996b0e00845321dfd064333f6b570b443ad872d6f54c0",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -23,9 +23,9 @@
       "hosted_bytes": 1007333
     },
     "game.js": {
-      "standalone_sha256": "6f8a50ff5890587d6e36d26bf79d758270d4cc961fc505917d796bf129722554",
-      "hosted_sha256": "43dde6acb1f66d303815302f86dcee7002627e033e903df7f611fed886a90c65",
-      "hosted_bytes": 905335
+      "standalone_sha256": "a1d10de3323eb80ffcb7c158cdceca4b684547f5d434ffcf4400fa2930a3d9ac",
+      "hosted_sha256": "f4883e094caa49a4f9704bd04a0f98a82404952991e3c774616de7f8fd5023f7",
+      "hosted_bytes": 905928
     },
     "regions-expansion.js": {
       "standalone_sha256": "fd505a76b9130b1ca8c5fed1b5c3e87fb471ffdc4c40fe4d988cffd4187fe876",
@@ -48,9 +48,9 @@
       "hosted_bytes": 10093
     },
     "townsfolk.js": {
-      "standalone_sha256": "86d135efe13cf3482ff44f8b7f721f9bc9f0b98bdda2385e605522f3542453eb",
-      "hosted_sha256": "86d135efe13cf3482ff44f8b7f721f9bc9f0b98bdda2385e605522f3542453eb",
-      "hosted_bytes": 47669
+      "standalone_sha256": "57dadaf2180d75babe35dcf495c61913a3d89680631a1e7958c60cbb4392904b",
+      "hosted_sha256": "57dadaf2180d75babe35dcf495c61913a3d89680631a1e7958c60cbb4392904b",
+      "hosted_bytes": 52752
     },
     "narrative-era.js": {
       "standalone_sha256": "d8229c92df3d51c4afb71dedce46a0950c6f98db8b8a3e51c52df945722244ca",
@@ -118,9 +118,9 @@
       "hosted_bytes": 41601
     },
     "light-meal.js": {
-      "standalone_sha256": "ac47e06df33fca8fc863b044dc20818e87a00575dd891adfc97a3399bfc023da",
-      "hosted_sha256": "ac47e06df33fca8fc863b044dc20818e87a00575dd891adfc97a3399bfc023da",
-      "hosted_bytes": 12182
+      "standalone_sha256": "988c2f961495adf7326a9ffadeac8381f9b55211d1fa084cee5bd40fd9ef4d81",
+      "hosted_sha256": "988c2f961495adf7326a9ffadeac8381f9b55211d1fa084cee5bd40fd9ef4d81",
+      "hosted_bytes": 12448
     },
     "prologue.js": {
       "standalone_sha256": "ba59d884877f600d7949885864b52d82ddbaccafd907d74ed6e77dee15467a4a",
@@ -209,5 +209,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "41024637736d47f1806dff9f823307c5b1312484495ca9621c24b291a85f8695"
+  "index_sha256": "f0f8581190817b39b0e826d01ef04d1b875db56dd3413f137b503a8b10e8d436"
 }

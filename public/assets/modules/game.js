@@ -6040,9 +6040,15 @@ function conversationRenderChoices(){
  const a=activeConversation;if(!a)return;
  const box=conversationElement('conversationChoices'),seen=new Set((state.dialogueChoices||[]).filter(c=>c.person===a.descriptor.person).map(c=>c.choice));
  box.classList.toggle('hidden',a.typing||a.phase!=='choices');
- box.innerHTML=a.scene.choices.slice(0,3).map((c,i)=>`<button type="button" class="conversationChoice" data-action="conversation-choice" data-choice="${escapeHTML(c.id)}"><span class="conversationChoiceNumber" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span>${escapeHTML(c.label)}</span>${seen.has(c.id)?'<small>会話済み</small>':''}</button>`).join('');
+ const mainChoices=a.scene.choices.slice(0,a.scene.mainChoiceCount||3);
+ box.innerHTML=mainChoices.map((c,i)=>{
+  const heard=seen.has(c.id);
+  const giftStatus=c.mealGift?(heard?'受け取り済み':LIGHT_MEAL.canReceive(c.mealGift)?'':'持ち物がいっぱい'):'';
+  const status=giftStatus||(heard?'会話済み':'');
+  return `<button type="button" class="conversationChoice" data-action="conversation-choice" data-choice="${escapeHTML(c.id)}"${giftStatus?' disabled':''}><span class="conversationChoiceNumber" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><span>${escapeHTML(c.label)}</span>${status?`<small>${status}</small>`:''}</button>`;
+ }).join('');
  const next=conversationElement('conversationContinue');next.classList.toggle('hidden',a.typing||a.phase!=='reply');
- conversationElement('conversationCue').textContent=a.typing?'タップ / Enter で全文を表示':a.phase==='reply'?'話を続けるには「ほかの話をする」':'返答を選んでください（1〜3キーでも選択）';
+ conversationElement('conversationCue').textContent=a.typing?'タップ / Enter で全文を表示':a.phase==='reply'?'話を続けるには「ほかの話をする」':`返答を選んでください（1〜${mainChoices.length}キーでも選択）`;
  conversationElement('conversationTextButton').setAttribute('aria-label',a.typing?'台詞を全文表示':a.phase==='reply'?'ほかの話をする':'返答の選択肢へ');
 }
 function conversationFinishTyping(){
@@ -6136,10 +6142,15 @@ function conversationChoose(id){
  const choice=a.scene.choices.find(c=>c.id===id);if(!choice)return false;
  const prior=conversationTrust(a.descriptor);state.dialogueChoices=state.dialogueChoices||[];
  const repeated=state.dialogueChoices.some(c=>c.person===a.descriptor.person&&c.choice===id);
+ if(choice.mealGift && (repeated || !LIGHT_MEAL.canReceive(choice.mealGift)))return false;
  if(!repeated)state.dialogueChoices.push({person:a.descriptor.person,choice:id});
  conversationAppend(a.descriptor.reflection?'自問':'アッダー',choice.label,'choice');
  const value=conversationTrust(a.descriptor),delta=value-prior;
  conversationElement('conversationChange').textContent=delta>0?(a.descriptor.reflection?'省察':'信頼')+' +'+delta:repeated?'以前に交わした話です':'';
+ if(choice.mealGift){
+  LIGHT_MEAL.give(choice.mealGift,1);
+  conversationElement('conversationChange').textContent=LIGHT_MEAL.FOOD[choice.mealGift].portion+'を受け取った';
+ }
  conversationRenderTrust();
  const text=choice.reply+(choice.followup&&value>=3?'\n\n'+choice.followup:'');conversationSay(text,'reply');
  sfxSelect();saveState();conversationElement('conversationTextButton').focus({preventScroll:true});return true;
@@ -6202,7 +6213,7 @@ function conversationKey(e){
  if(!conversationIsOpen())return false;
  if(e.key==='Escape'){e.preventDefault();if(activeConversation.history)conversationHistoryToggle(false);else closeConversation();return true;}
  if(e.altKey||e.ctrlKey||e.metaKey||activeConversation.history)return true;
- if(/^[1-3]$/.test(e.key)&&!activeConversation.typing&&activeConversation.phase==='choices'){
+ if(/^[1-9]$/.test(e.key)&&!activeConversation.typing&&activeConversation.phase==='choices'){
   const choices=conversationElement('conversationChoices').querySelectorAll('[data-action="conversation-choice"]');
   const choice=choices[Number(e.key)-1];
   if(choice&&!choice.disabled&&choice.getClientRects().length){

@@ -12,8 +12,8 @@ const LIGHT_MEAL = (() => {
     eir: {title: 'W. Sundermann, “Manicheism i. General survey”, Encyclopaedia Iranica', url: 'https://www.iranicaonline.org/articles/manicheism-1-general-survey'}
   };
   const FOOD = {
-    melon: {name: 'メロン', hp: 60, light: 25},
-    cucumber: {name: 'キュウリ', hp: 35, light: 15}
+    melon: {name: 'メロン', portion: 'メロン1つ', hp: 60, light: 25},
+    cucumber: {name: 'キュウリ', portion: 'キュウリ1本', hp: 35, light: 15}
   };
   const NOTE = {
     id: 'manichaean_meal', title: '選ばれた者の食事',
@@ -21,7 +21,7 @@ const LIGHT_MEAL = (() => {
     period: '3世紀以来のマニ教の教え（4世紀末〜5世紀初頭のアウグスティヌスの証言を含む）', kind: 'マニ教の教え', place: '旅の食事',
     evidence: 'アウグスティヌスは一時マニ教の聴聞者で、のちにこれを離れて批判した立場から書いています。教えの要約は Encyclopaedia Iranica に拠り、HP回復と数値はゲームの仕組みです。',
     sourceTitle: SRC.eir.title, sourceUrl: SRC.eir.url, sources: [SRC.eir, SRC.conf, SRC.faustus],
-    nextStep: '論戦に勝った相手が聴聞者となると、施しとしてメロンやキュウリを差し出します。'
+    nextStep: 'クテシフォンでは、朝のパン焼き職人にメロンを、渡し場の船頭にキュウリを分けてもらえます。論戦に勝って聴聞者になった相手からも食べ物を受け取れます。'
   };
   let ready = false;
   const n = k => Math.max(0, Number(state[k]) || 0);
@@ -30,7 +30,7 @@ const LIGHT_MEAL = (() => {
   function eat(kind) {
     const f = FOOD[kind]; if (!f) return false;
     const key = kind === 'melon' ? 'melons' : 'cucumbers';
-    if (n(key) <= 0) { if (typeof showToast === 'function') showToast(f.name + 'がありません。論戦に勝って聴聞者を得ると、施しとして受け取れます。'); return false; }
+    if (n(key) <= 0) { if (typeof showToast === 'function') showToast(f.name + 'がありません。街の人に話しかけて、食べ物を分けてもらいましょう。'); return false; }
     state[key] = n(key) - 1;
     let healed = 0;
     for (const m of state.party || []) { const before = m.hp; m.hp = Math.min(m.maxHp, Math.max(0, m.hp) + f.hp); healed += m.hp - before; }
@@ -45,6 +45,9 @@ const LIGHT_MEAL = (() => {
     render(); if (typeof renderHUD === 'function') renderHUD(); if (typeof renderFieldSidebars === 'function') renderFieldSidebars();
     saveState();
     return healed;
+  }
+  function canReceive(kind) {
+    return n(kind === 'melon' ? 'melons' : 'cucumbers') < 999;
   }
   function give(kind, count, who) {
     const key = kind === 'melon' ? 'melons' : 'cucumbers';
@@ -167,7 +170,7 @@ const LIGHT_MEAL = (() => {
     install(); render();
     window.LIGHT_MEAL_READY = true;
   }
-  return {init, eat, give, convertible, render, NOTE, SRC, FOOD, provision};
+  return {init, eat, give, canReceive, convertible, render, NOTE, SRC, FOOD, provision};
 })();
 function initLightMealWorld() { LIGHT_MEAL.init(); }
 
