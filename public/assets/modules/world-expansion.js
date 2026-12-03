@@ -197,7 +197,7 @@ const WORLD_EXPANSION = (() => {
     const z = makeRegionZone(def.id, def.name, def.sub, def.rows || cityRows(def.layout || {}), def.theme || 'levant');
     registerExplorationSite({id: def.id, name: def.name, ancientName: def.ancient, region: def.region, lat: def.lat, lng: def.lng, mapLabel: def.label || def.name,
       mapDx: def.dx ?? 12, mapDy: def.dy ?? -8, mapAnchor: def.anchor, mapNote: def.note || ('副探索地域。' + def.region + '。' + SCOPE), historyDesc: def.desc + ' ' + SCOPE,
-      title: def.ref.title, url: def.ref.url, sourceTitle: def.ref.title, sourceUrl: def.ref.url, sources: [{title: def.ref.title, url: def.ref.url}], hasInteriors: def.id !== 'w_hatra', worldExpansion: true, worldArea: def.area}, z, {...PROFILES[def.profile || 'levant'], ...(def.mode ? {mode: def.mode} : {})});
+      title: def.ref.title, url: def.ref.url, sourceTitle: def.ref.title, sourceUrl: def.ref.url, sources: [{title: def.ref.title, url: def.ref.url}], hasInteriors: def.hasInteriors !== false, worldExpansion: true, worldArea: def.area}, z, {...PROFILES[def.profile || 'levant'], ...(def.mode ? {mode: def.mode} : {})});
     Object.assign(z, {battleBg: def.bg || 'orient', badgeType: def.badge || '副探索地域', archaeologyCaption: '副探索 · 街区と遺構の相対関係を縮約した模式図', hint: def.desc + ' ' + SCOPE, mapUp: 0, worldExpansion: true});
     report.zones.push(z.id); report.cities.push(z.id);
     return z;
@@ -483,7 +483,7 @@ const WORLD_EXPANSION = (() => {
       ['いまはどちらの町？', '先月はこちら、来年はあちらかもしれない。商人は、旗より値段を見ているよ。'],
       ['南へはどう行く？', 'シンガラの軍営を過ぎて、砂漠をハトラへ。もっとも、ハトラはもう誰も住んでいないがね。']]);
 
-    const hat = city({id: 'w_hatra', name: 'ハトラ', ancient: 'Hatra / Ḥaṭrā', region: '上メソポタミアの砂漠・タルタル谷', area: '上メソポタミア', lat: 35.588, lng: 42.718, profile: 'meso', theme: 'mesopotamia',
+    const hat = city({id: 'w_hatra', hasInteriors: false, name: 'ハトラ', ancient: 'Hatra / Ḥaṭrā', region: '上メソポタミアの砂漠・タルタル谷', area: '上メソポタミア', lat: 35.588, lng: 42.718, profile: 'meso', theme: 'mesopotamia',
       sub: '240/241年に陥落し、放棄された円形の城壁都市の廃墟', mode: 'ruin', layout: {seed: 33, ruin: true, noBlocks: true, green: 1},
       desc: '円形の城壁に囲まれたアラブの王国の都。サーサーン朝に攻め落とされてから、二度と人が住むことはなかった。北の道はシンガラを経てニシビスへ、東の道はティグリス川と小ザーブ川を渡ってカルハー（キルクーク）へ。', ref: SRC.hatraFall, dx: -12, dy: 6, anchor: 'end'});
     rec(hat, 'cmc', [4, 3], 'マニの24歳の年', 'ケルン・マニ写本（18.2–8）は、マニの24歳の年に「アルダシール王がハトラの町を服従させ、その子シャープール王が大いなる王冠を戴いた」と記す。この記事から、ハトラの陥落は240/241年に置かれ、マニの二度目の啓示の年代も決まる。', SRC.hatraFall, '240/241年', 'archive', [SRC.hatraFall, SRC.hatraEIr]);
@@ -620,6 +620,67 @@ const WORLD_EXPANSION = (() => {
     person(her, 'ibis', 'トキの世話人 パヘム', 'egyptian_priest', [9, 7], 'トキは神の鳥だ。餌を欠かすと、神官に叱られる。', [
       ['トートはどんな神？', '文字と計算と月の神。書記はみな、筆を執る前にトートに祈る。'],
       ['対岸の町は？', 'アンティノオポリス。ハドリアヌス帝が、ナイルで溺れた若者を記念して建てたギリシア風の町だ。']]);
+
+    const amarnaProject={title:'アマルナ・プロジェクト「Discover Amarna」',url:'https://www.amarnaproject.com/discover-amarna/'};
+    const amar=city({
+      id:'w_amarna', name:'アマルナ遺跡', label:'アマルナ', ancient:'Akhetaten（アケトアテン）',
+      region:'中エジプト・ナイル東岸', area:'エジプト', lat:27.6480, lng:30.8992, dx:9, dy:24,
+      profile:'egypt', mode:'ruin', theme:'desert', bg:'egypt', hasInteriors:false,
+      sub:'ナイル東岸の砂地に眠る旧王都', badge:'古代の王都跡 · 自由探索',
+      rows:[
+        '~~~UR^RRRRRRRRRR','~~~G.:........RR','~~U..:FFFFF...RR',
+        '~~U..:.FFFF...RR','~~U..:.FFFF...RR','<UU...:.......UR',
+        '~~U..:.........R','~~U..:....R....R','~~UG.:........RR',
+        '~~~U.:........RR','~~~URRRRRRRRRRRR'
+      ],
+      desc:'ナイル東岸の平地を、東から石灰岩の崖が囲みます。紀元前14世紀、アクエンアテンはこの地に都アケトアテンを築きました。アッダーの時代から遠い昔の王都です。川岸から神殿の跡を経て、崖に刻まれた境界碑へ歩けます。',
+      note:'アンティノオポリスの南口から東岸を上流へ。ヘルモポリスの南口からはナイルを渡って到着します。',
+      ref:amarnaProject
+    });
+    amar.archaeologyCaption='ナイル東岸の旧王都 · 東の崖までの距離を縮約';
+    amar.detailProps=[{kind:'boat',x:.65,y:4.64,scale:.95},{kind:'rope',x:1.50,y:5.32,scale:.5}];
+    ARCH_PLAN_DATA[amar.id]={
+      name:'アマルナ（古代アケトアテン）', period:'前14世紀の都市遺構と、3世紀の旅の場面',
+      scope:'中央市街、ナイル川、石灰岩の崖の位置関係を北が上の図にまとめました。',
+      basis:'アマルナ・プロジェクトの地形図・中央市街の調査に基づいています。',
+      phaseNote:'王都の主要建造物はアマルナ時代が終わったあと取り壊され、石材が運び去られました。3世紀に地表に見えた部分の高さや広さは不明です。',
+      unknowns:['西の渡し、東岸を進む道程、旅人の立ち位置を物語用に設けました。','河岸の都市から東の崖まで数キロの距離を、一画面に縮めました。'],
+      sources:[
+        {key:'site',title:amarnaProject.title,url:amarnaProject.url},
+        {key:'temple',title:'アマルナ・プロジェクト「Great Aten Temple」',url:'https://www.amarnaproject.com/our-work/excavation-and-survey/great-aten-temple-background/'},
+        {key:'stelae',title:'アマルナ・プロジェクト「Boundary Stelae」',url:'https://www.amarnaproject.com/amarna-the-place/boundary-stelae/'}
+      ],
+      features:[
+        {id:'river',label:'西を流れるナイル川',x:1,y:4,evidence:'observed',sourceKeys:['site'],detail:'旧都の中心部はナイルの東岸に広がりました。図では西に川、東に砂漠を置いています。',geometry:{type:'line',points:[[1.3,0],[.9,5],[1.3,10]]}},
+        {id:'temple',label:'中央市街の大アテン神殿跡',x:8,y:3,evidence:'observed',sourceKeys:['temple'],detail:'東西に長い神殿の敷地が確認されています。平面の痕跡を手がかりに跡地を示しました。',geometry:{type:'polygon',points:[[6,2],[10,2],[10,4],[6,4]]}},
+        {id:'plain',label:'旧市街から東の崖へ',x:10,y:6,evidence:'reconstructed',sourceKeys:['site'],detail:'ナイルに近い市街と岩壁の間には低い砂漠が延びます。旅人が歩く道筋を短くまとめました。'},
+        {id:'boundary',label:'東岸の崖に刻まれた境界碑',x:13,y:3,evidence:'observed',sourceKeys:['stelae'],detail:'王領の境界を示す碑が東岸と西岸の岩壁に刻まれました。ここでは王家の像をともなう東岸の例を調べられます。'},
+        {id:'landing',label:'ヘルモポリス方面への渡し',x:1,y:5,evidence:'game',sourceKeys:[],detail:'対岸のヘルモポリスから舟で来る旅程と上陸点は、このゲームの設定です。'}
+      ]
+    };
+    // Amarna field records
+    const amarnaRefs = {
+      boundary: {title:'アマルナ・プロジェクト「境界碑」碑文と現地調査', url:'https://www.amarnaproject.com/amarna-the-place/boundary-stelae/'},
+      temple: {title:'アマルナ・プロジェクト「大アテン神殿」発掘と保存', url:'https://www.amarnaproject.com/our-work/excavation-and-survey/great-aten-temple-background/'},
+      list: {title:'メトロポリタン美術館「奉納品の一覧を刻んだ石碑」57.180.37a', url:'https://www.metmuseum.org/art/collection/search/549686'},
+      city: {title:'アマルナ・プロジェクト「中央市街」王宮と文書局', url:'https://www.amarnaproject.com/amarna-the-place/central-city/'},
+      letter: {title:'メトロポリタン美術館「アッシリア王からエジプト王への書簡」24.2.11', url:'https://www.metmuseum.org/art/collection/search/544695'},
+      monastery: {title:'アマルナ・プロジェクト「コム・エル＝ナナ」神殿跡と後代の修道院', url:'https://www.amarnaproject.com/amarna-the-place/kom-el-nana/'}
+    };
+    rec(amar, 'boundary', [13,3], '王都の境界を刻んだ岩壁（境界碑U）',
+      '王墓へ続く谷の入口から少し北に、高さ7.6メートルの碑が岩壁そのものに彫られている。ヒエログリフの行に刻まれたのは、王アクエンアテンの治世第6年の布告。王都アケトアテンの境界を定め、その内側の土地をアテン神に捧げた。碑の足もとには、左右に王家の人々の像の一部が残る。同じ布告を刻んだ碑はナイルの対岸にもある。',
+      amarnaRefs.boundary, '紀元前14世紀・アクエンアテン治世第6年の布告', 'amarnaCliffStela', [amarnaRefs.boundary]);
+    rec(amar, 'temple', [6,4], '大アテン神殿の跡と供物の一覧',
+      '王都の中央には太陽神アテンに供物を捧げる大きな神殿があった。王都の時代が終わって石材が運び去られたあとも、石膏を固めた基礎の一部には、壁を積んだ跡が残った。発掘者はその線から、入口側の細長い建物と、奥の聖所の平面を読み取った。図版の赤い石片は南壁の外で出土した供物一覧の一部で、現在はメトロポリタン美術館にある。',
+      amarnaRefs.temple, '紀元前14世紀の神殿・近現代の発掘', 'amarnaTempleFootings', [amarnaRefs.temple, amarnaRefs.list, amarnaRefs.monastery]);
+    rec(amar, 'letters', [7,7], 'アッシリア王から届いた粘土板の手紙',
+      '王都の中央市街では、外国の王たちと交わした粘土板の手紙が見つかった。図版の一通はアッシリア王アッシュル・ウバリトがエジプト王に送ったもの。使者に贈り物を託したと、アッカド語の楔形文字で記している。高さはわずか7.7センチ。粘土に葦の筆を押しつけた跡が、一行ずつ読める。現物はニューヨークのメトロポリタン美術館所蔵。',
+      amarnaRefs.letter, '紀元前14世紀のアマルナ文書（EA 15）', 'amarnaRecordRooms', [amarnaRefs.letter, amarnaRefs.city]);
+    person(amar, 'guide', '東岸の渡し守', 'palmyra_noble', [4,6], '舟はここにつないでおくよ。あの崖まで行くなら、水をひと口飲んでおいで。', [
+      ['岩壁の彫り物はどこ？', '川を背に、向こうの崖を目指してごらん。谷の口まで来たら北を見上げるんだ。岩の肌に、まっすぐな文字の行が並んでいるよ。'],
+      ['舟からも彫り物は見える？', '川の上から私が見るのは谷の切れ目さ。それでこの岸に戻ってこられる。岩の文字は、そばまで歩いて初めて気がついたよ。'],
+      ['ヘルモポリスにはどう戻る？', '西の水際に私の舟がある。対岸へ渡してあげよう。アンティノオポリスへ向かうなら、川を渡らず北の道を行くんだ。']]);
+
 
     const kha = city({id: 'w_kharga', name: 'カルガ・オアシス（ヒビス）', label: 'カルガ', ancient: 'Hibis / Oasis Magna（大オアシス）', region: '西方砂漠の大オアシス', area: 'エジプト', lat: 25.47, lng: 30.55, profile: 'egypt', theme: 'desert', bg: 'egypt',
       sub: 'ヒビス神殿と、砂漠の縁の墓地', layout: {seed: 53, temple: [9, 1], green: 6, marks: [[2, 2, 'T'], [3, 2, 'T'], [2, 8, 'T'], [12, 8, 'T']]},
@@ -828,6 +889,8 @@ const WORLD_EXPANSION = (() => {
     ['road_koma', 'up', 'w_oxyrhynchus', 'right', {aDoor: true, aAt: 2, aTitle: '北西・オクシリンコス'}],
     ['narmouthis', 'down', 'w_oxyrhynchus', 'up', {aDoor: true, aAt: 5, aTitle: 'オクシリンコスへの道'}],
     ['road_koma', 'left', 'w_hermopolis', 'right', {aDoor: true, aAt: 7, aTitle: '西・ヘルモポリス'}],
+    ['antinoopolis','down','w_amarna','up',{aDoor:true,aAt:8,aTitle:'南・ナイル東岸のアマルナ遺跡'}],
+    ['w_hermopolis','down','w_amarna','left',{aDoor:true,aAt:7,aTitle:'南東・アマルナ遺跡への渡し'}],
     ['route_oasis', 'down', 'w_kharga', 'up', {aAt: 11}],
     // Africa
     ['road_libya_coast', 'left', 'w_road_marmarica', 'right'], ['w_road_marmarica', 'left', 'w_cyrene', 'right'],
@@ -1123,8 +1186,8 @@ const WORLD_EXPANSION = (() => {
       rec(Z('alexandria'), 'w_ophites', [12, 8], '「蛇の派」の図', 'ケルソスはキリスト教徒を批判する書で、ある一派の宇宙の「図」を取り上げた。オリゲネスは『ケルソス駁論』6.24以下で、自分もその図を手に入れて見たが、それは教会の教えではなく、オフィス派（「蛇の派」）と呼ばれるごく小さな一派のものだと答える。', SRC.celsus6, '2〜3世紀');
     }
     // inns and houses in the new towns
-    // no inn among the ruins of Hatra
-    if (typeof initInteriorWorld === 'function') initInteriorWorld(report.cities.filter(id => id !== 'w_hatra' && !INTERIOR_ZONES['inn_' + id]));
+    // Ruined sites can opt out of inns and houses.
+    if (typeof initInteriorWorld === 'function') initInteriorWorld(report.cities.filter(id => REGION_SITES[id].hasInteriors && !INTERIOR_ZONES['inn_' + id]));
     for (const id of report.cities) { const z = Z(id); if (z.innDoor || z.houseDoor) z.hasInteriors = true; }
     // existing maps learn about their new neighbours
     const add = (id, text) => { const z = Z(id); if (z && typeof z.hint === 'string' && !z.hint.includes(text)) z.hint += ' ' + text; };
@@ -1138,6 +1201,12 @@ const WORLD_EXPANSION = (() => {
     const from = NODES.find(node => node.id === 'narmouthis'), to = REGION_SITES.w_oxyrhynchus;
     REGION_ROADS.push({label:'ナルムティスからオクシリンコスへ（模式）', coords:[[from.lng,from.lat],[to.lng,to.lat]]});
     add('road_koma', '北の縁の西寄りからオクシリンコス（北西）へ、西の縁からヘルモポリスへ（副探索）。');
+    add('antinoopolis','南の道からナイル東岸を上流へ進むと、アマルナの旧王都跡へ着きます。');
+    add('w_hermopolis','南の渡し舟の道標から、ナイル東岸のアマルナ遺跡へ向かえます。');
+    for(const id of ['antinoopolis','w_hermopolis']){
+      const origin=REGION_SITES[id], site=REGION_SITES.w_amarna;
+      REGION_ROADS.push({label:origin.name+'からアマルナ遺跡へ（模式）',coords:[[origin.lng,origin.lat],[site.lng,site.lat]]});
+    }
     add('route_oasis', '南の門からカルガ・オアシスへ（副探索）。');
     add('road_libya_coast', '西の門から、マルマリカの海岸を経てキュレネ・レプティス・マグナ・カルタゴへ（副探索）。');
     add('philae', '南の門から下ヌビアを経て、ナパタ・メロエ・アクスムへ（副探索）。');

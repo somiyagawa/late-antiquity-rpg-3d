@@ -1311,6 +1311,106 @@ const legacyDiorama = (() => {
     for(const sign of [-1,1])box(x+sign*(r+w/2)/2,0,z,w/2-r,roof,d,col);
     box(x,roof,z,w+.06,.08,d+.06,col);
   }
+  // At the dismantled Great Aten Temple the gypsum beds preserve the
+  // footprints of removed walls and offering tables (Amarna Project).
+  function amarnaTempleFootings() {
+    const sand='#ba9e79', gypsum='#e1d4ad', dust='#d1b78b', impression='#aa987a';
+    let seed=4307;
+    const rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296;};
+    function plaster(x,z,w,d) {
+      const ring=[];
+      for(let i=0;i<12;i++){
+        const side=Math.floor(i/3), f=(i%3)/3, chip=rand()*.055;
+        const u=side===0?f:side===1?1-chip:side===2?1-f:chip;
+        const v=side===0?chip:side===1?f:side===2?1-chip:1-f;
+        ring.push([x+(u-.5)*w,.040+rand()*.009,z+(v-.5)*d]);
+      }
+      for(let i=0;i<ring.length;i++)face([x,.058,z],ring[(i+1)%ring.length],ring[i],gypsum,.93+rand()*.05);
+    }
+    function mudCourse(x,z,n,alongX){
+      for(let j=0;j<n;j++){
+        if(rand()<.19)continue;
+        const h=.08+rand()*.085;
+        taperedBlock(x+(alongX?j*.22:0),.024,z+(alongX?0:j*.22),alongX?.225:.18,h,alongX?.18:.225,.84,sand);
+      }
+    }
+    // Western Long Temple, central interval, and smaller eastern sanctuary.
+    plaster(7.22,3.03,2.82,1.44);
+    plaster(9.92,3.04,1.10,1.12);
+    for(const side of [-1,1]){
+      box(7.26,.056,3.04+side*.627,2.66,.009,.050,impression);
+      box(9.94,.056,3.04+side*.45,.89,.009,.044,impression);
+      for(const x of [6.20,6.89,7.77,8.40]){
+        box(x,.057,3.04+side*.42,.064,.012,.40,impression);
+      }
+    }
+    // Group the negative rectangular marks around an uncovered central aisle.
+    for(let ix=0;ix<11;ix++)for(const iz of [-2,-1,1,2]){
+      if(rand()<.19)continue;
+      const x=6.27+ix*.195,z=3.04+iz*.207;
+      box(x,.058,z,.112,.010,.106,impression);
+      if(rand()>.25)box(x+.003,.068,z,.077,.007,.074,dust);
+    }
+    for(const z of [1.96,4.12])mudCourse(6.19,z,18,true);
+    mudCourse(10.42,2.18,8,false);
+    // Scatter exposed stone chips at the edges of sand drifts.
+    for(let i=0;i<54;i++){
+      const x=5.84+rand()*4.63,z=(i%2?2.24:3.87)+(rand()-.5)*.3;
+      cone(x,.026,z,.018+rand()*.039,.009,.021+rand()*.035,i%3?dust:gypsum,5,1.35);
+    }
+  }
+
+  function amarnaCliffStela() {
+    const stone='#d7c7a5', shadow='#b59e7b', faceX=13.49, cz=3;
+    const width=1.08, bottom=.32, top=1.93, spring=1.56;
+    const outline=[[-width/2,bottom],[width/2,bottom]];
+    for(let j=0;j<=20;j++){
+      const a=j*Math.PI/20;
+      outline.push([width*.5*Math.cos(a),spring+(top-spring)*Math.sin(a)]);
+    }
+    // The rounded field is hewn into an outcrop. Carry its edges back to
+    // the rock face so that the inscription never reads as a freestanding slab.
+    for(let j=0;j<outline.length;j++){
+      const [z,y]=outline[j], [nz,ny]=outline[(j+1)%outline.length];
+      const a=[faceX,y,cz+z],b=[faceX,ny,cz+nz];
+      face([faceX,1.15,cz],a,b,stone);
+      quad(b,a,[13.99,y,cz+z*1.18],[13.99,ny,cz+nz*1.18],shadow);
+    }
+    // Worn family groups framing Stela U are continuous with the cliff.
+    for(const side of [-1,1]){
+      const base=cz+side*.79;
+      box(13.59,.022,base,.66,.125,.51,shadow);
+      for(let i=0;i<2;i++){
+        const z=base+side*(i-.5)*.214, s=i?.84:1;
+        box(13.66,.13,z,.50,.57*s,.170*s,stone);
+        for(const d of [-.049,.049])cone(13.46,.15,z+d*s,.046*s,.040*s,.236*s,stone,7);
+        cone(13.48,.355*s+.05,z,.113*s,.071*s,.209*s,stone,8,.77);
+        cone(13.48,.565*s+.05,z,.074*s,.125*s,.201*s,stone,8,1.02);
+        cone(13.46,.751*s+.05,z,.052*s,.049*s,.075*s,stone,7);
+        cone(13.44,.801*s+.05,z,.066*s,.071*s,.094*s,stone,8,.86);
+        cone(13.46,.893*s+.05,z,.071*s,.040*s,.043*s,stone,8,.87);
+      }
+    }
+    // Broken limestone at the foot, beneath the inscription.
+    taperedBlock(13.53,.02,cz,.46,.26,.99,.82,shadow);
+  }
+
+  // The Records Office had small mudbrick rooms in the Central City.
+  // Show discontinuous brick footings at the archive stop, at map scale.
+  function amarnaRecordRooms() {
+    const clay=['#bfa17c','#bea583','#c8ac88','#b49b79'];
+    const brick=(x,z,w,d,i)=>taperedBlock(x,.021,z,w,.068+(i%3)*.018,d,.87,clay[i%4]);
+    for(let i=0;i<8;i++){
+      if(i!==3)brick(6.26+i*.23,6.77,.219,.14,i);
+      if(i>1 && i!==5)brick(6.26+i*.23,7.62,.219,.14,i+2);
+    }
+    for(let j=0;j<4;j++){
+      brick(6.27,6.92+j*.19,.14,.183,j);
+      if(j!==1)brick(7.14,6.92+j*.19,.14,.183,j+1);
+      if(j<3)brick(7.89,6.92+j*.19,.14,.183,j+2);
+    }
+  }
+
   // Petrie, pl. XXXVIII. The orchestra is roughly one quarter of the
   // auditorium's diameter. Its rows and elevations are schematic at map scale.
   function oxyrhynchusTheatre() {
@@ -1364,6 +1464,9 @@ const legacyDiorama = (() => {
   }
   function landmark(x,z,lm,zone,stone,trim){
     const type=lm.model||'archive';
+    if(type==='amarnaRecordRooms'){amarnaRecordRooms();return .14;}
+    if(type==='amarnaTempleFootings'){amarnaTempleFootings();return .27;}
+    if(type==='amarnaCliffStela'){amarnaCliffStela();return 1.97;}
     if(type==='oxyrhynchusTheatre'){oxyrhynchusTheatre();return .55;}
     if(type==='detail'){detailProp({id:lm.id,x:x+(lm.propOffsetX||0),y:z+(lm.propOffsetY||0),kind:lm.propKind,scale:lm.detailScale||.85},profile(zone));return .85;}
     box(x,0,z,.98,.08,.96,stone);
@@ -1915,6 +2018,27 @@ const legacyDiorama = (() => {
     detailDressing(zone,p);districtWayposts(zone,p);
   }
 
+  function amarnaEscarpment() {
+    // A bay in the east-bank limestone scarp. Each ledge shares its edge with
+    // the next face; the sill at z=3 is left clear for the rock-cut stela.
+    const profile=[
+      [-1,13.9,1.85],[0,13.45,2.05],[1,13.82,2.46],[1.9,13.72,2.53],
+      [3,13.60,2.58],[4.1,13.73,2.55],[5,14.75,1.62],[5.8,15.14,1.04],
+      [6.6,15.35,.70],[7.4,14.86,1.58],[8.3,14.10,2.09],[9.25,13.72,2.18],
+      [10.25,13.25,1.97],[11.30,13.10,1.80]
+    ];
+    const ledge=(p,t,dx)=>[p[1]+dx,p[2]*t,p[0]];
+    const beds=[[0,0],[.18,.16],[.35,.22],[.39,.18],[.71,.34],[.75,.29],[1,.49]];
+    const hues=['#baa182','#d0b797','#ae987b','#ddc5a3','#b69c7e','#cfba98'];
+    for(let k=1;k<profile.length;k++){
+      const a=profile[k-1],b=profile[k];
+      for(let i=1;i<beds.length;i++){
+        const low=beds[i-1],high=beds[i];
+        quad(ledge(a,...low),ledge(b,...low),ledge(b,...high),ledge(a,...high),hues[i-1],.96+.02*(k%3));
+      }
+      quad(ledge(a,1,.49),ledge(b,1,.49),ledge(b,1,4),ledge(a,1,4),'#dfcba9');
+    }
+  }
   function landscape(zone){
     const p=profile(zone),sea=p.terrain==='redsea'?'#496f77':p.terrain==='marsh'?'#657e70':'#547c79';
     // Ground continues beyond the navigable area; no floating board or implied extra route.
@@ -1970,6 +2094,7 @@ const legacyDiorama = (() => {
       commitGround();return;
     }
     landscape(zone);
+    if(zone.id==='w_amarna')withMaterial(9,amarnaEscarpment);
     for(let z=0;z<GRID_H;z++)for(let x=0;x<GRID_W;x++){
       const ch=zone.grid[z][x],seed=Math.abs(Math.sin(x*93.7+z*77.3)*344.12)%1;
       const lm=zone.landmarks.find(l=>l.x===x&&l.y===z);
@@ -1992,7 +2117,7 @@ const legacyDiorama = (() => {
         else withMaterial(4,()=>landmark(x,z,lm,zone,stone,trim));
         continue;
       }
-      if(ch==='F'&&zone.id==='w_oxyrhynchus')continue;
+      if(ch==='F'&&(zone.id==='w_oxyrhynchus'||zone.id==='w_amarna'))continue;
       if(ch==='F'){if(window.__mh3dMesh&&realF(x,z,zone,p,seed))continue;withMaterial(4,()=>{box(x,.01,z,.94,.40,.94,p.stone);box(x,.41,z,.98,.045,.98,p.roof);});continue;}
       if(ch==='U'){withMaterial(7,()=>{box(x,-.004,z,.98,.012,.98,p.earth);});}
       if(ch==='R'){if(zone.id==='lycopolis'&&x<3){withMaterial(9,()=>taperedBlock(x,.01,z,.99,.35+(3-x)*.25+seed*.2,.99,.75,p.stone));}else if(p.terrain==='granite')rock(x,z,seed,p.stone);else withMaterial(7,()=>box(x,.01,z,1,.012,1,p.terrain==='redsea'?p.roof:p.earth));continue;}
@@ -2637,6 +2762,22 @@ function paintFieldLandmarks(ctx,zone){
    // Stacked masses follow the same schematic form as the 3D model, not an exact elevation.
    poly([[x+28,y+42],[x+108,y+81],[x+130,y+56],[x+57,y-42]],'#284d422b');block(x+11,y+30,47,33,13);block(x+17,y-19,35,49,10);block(x+18,y-22,38,6,10);block(x+25,y-48,22,28,7);block(x+22,y-51,27,5,9);
    rect(x+31,y-71,15,24,stone);for(const xx of [32,42])rect(x+xx,y-66,3,13,dark);poly([[x+25,y-72],[x+38,y-86],[x+51,y-72]],light);line(x+30,y-71,x+47,y-71,shade,2);rect(x+29,y+10,8,17,dark);rect(x+25,y+39,13,25,'#53604f');for(let j=0;j<3;j++)line(x+22,y-10+j*13,x+50,y-10+j*13,'#a99d8088');
+  }else if(m==='amarnaRecordRooms'){
+   for(const z of [6.77,7.62])for(let i=0;i<8;i++){
+    if(i!==3)rect((6.65+i*.23)*S,(z+.43)*S,.215*S,.135*S,'#ae9473');
+   }
+   for(const xx of [6.27,7.14,7.89])rect((xx+.43)*S,7.29*S,.14*S,.72*S,'#bba180');
+  }else if(m==='amarnaTempleFootings'){
+   for(const [xx,zz,w,d] of [[5.84,2.30,2.80,1.44],[9.37,2.49,1.10,1.11]]){
+    rect((xx+.5)*S,(zz+.5)*S,w*S,d*S,'#dcceaa');
+    for(const side of [.08,.88])rect((xx+.55)*S,(zz+.5+d*side)*S,(w-.10)*S,.035*S,'#a28b69');
+   }
+   for(let j=0;j<11;j++)for(const i of [-2,-1,1,2]){
+    if((j-i)%4)rect((6.70+j*.195)*S,(3.51+i*.207)*S,.11*S,.09*S,'#b29e7f');
+   }
+  }else if(m==='amarnaCliffStela'){
+   ctx.fillStyle='#b69c77';ctx.beginPath();ctx.moveTo(x+.46*S,y+.65*S);ctx.lineTo(x+.46*S,y-.035*S);ctx.arc(x+.72*S,y-.035*S,.26*S,Math.PI,Math.PI*2);ctx.lineTo(x+.98*S,y+.65*S);ctx.closePath();ctx.fill();
+   for(let j=0;j<8;j++)line(x+.54*S,y+j*.063*S,x+.90*S,y+j*.063*S,'#dfcda7',2);
   }else if(m==='oxyrhynchusTheatre'){
    const cx=4.26*S,cy=8.02*S;
    ctx.fillStyle=stone;ctx.beginPath();ctx.arc(cx,cy,1.86*S,.47*Math.PI,1.53*Math.PI);ctx.closePath();ctx.fill();
@@ -2759,7 +2900,7 @@ function drawFieldPlanScenery(ctx, zone) {
         poly([[a+5,b+2],[a+r*.2,b-r*.7],[a+r*.8,b-r*.25],[a+r,b+7],[a+5,b+r*.38]],'#82785e');
       }
     }
-    if(c==='F'&&zone.id!=='w_oxyrhynchus'){rect(px+7,py+13,S-8,S-10,'#37433835');rect(px+3,py+5,S-6,S-10,p.wall);rect(px+3,py+3,S-6,S-13,p.roof);rect(px+3,py+3,S-6,5,p.edge);for(let k=0;k<3;k++)line(px+8,py+17+k*17,px+S-8,py+17+k*17,'#82775f77');}
+    if(c==='F'&&zone.id!=='w_oxyrhynchus'&&zone.id!=='w_amarna'){rect(px+7,py+13,S-8,S-10,'#37433835');rect(px+3,py+5,S-6,S-10,p.wall);rect(px+3,py+3,S-6,S-13,p.roof);rect(px+3,py+3,S-6,5,p.edge);for(let k=0;k<3;k++)line(px+8,py+17+k*17,px+S-8,py+17+k*17,'#82775f77');}
     if(c==='W'){
       rect(px+7,py+12,S,S-9,'#273b373d');rect(px,py+5,S,S-12,p.wall);rect(px,py,S,S-18,p.roof);
       for(let r=0;r<4;r++){line(px,py+12+r*13,px+S,py+12+r*13,'#7b715b70');for(let k=0;k<4;k++)line(px+k*24+(r%2)*12,py+r*13,px+k*24+(r%2)*12,py+(r+1)*13,'#8b7b604c')}
