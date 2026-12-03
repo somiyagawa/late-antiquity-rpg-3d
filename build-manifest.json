@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 262266767,
-  "standalone_sha256": "b68f53fc68a5d673af99308991b60089575c24db5d55ed6be8604b3c9e62ba47",
+  "standalone_bytes": 286386193,
+  "standalone_sha256": "44097a7a1d0895a2744aa385f6074c2ae30f189a5f79c7d5283e8331e1d7e849",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -142,6 +142,31 @@
       "hosted_sha256": "7d5b6becb616e0933419a8fce7adbfb81048789e045c1c552ea2b040948f16b8",
       "hosted_bytes": 118911
     },
+    "kuromoji-dict.js": {
+      "standalone_sha256": "f27cb486c50b54870eec514a86a78757ca7a9ce4d9020f723b0baf2989ea7c0f",
+      "hosted_sha256": "f27cb486c50b54870eec514a86a78757ca7a9ce4d9020f723b0baf2989ea7c0f",
+      "hosted_bytes": 23723007
+    },
+    "kuromoji.js": {
+      "standalone_sha256": "1191da519cfc292aa6a03cc3e98f35c12b4e9b273d79b697a848ef010ec8fef2",
+      "hosted_sha256": "1191da519cfc292aa6a03cc3e98f35c12b4e9b273d79b697a848ef010ec8fef2",
+      "hosted_bytes": 308615
+    },
+    "furigana.js": {
+      "standalone_sha256": "52f5797cca0b55414b2495b8bfd5fbfc7ef9b969d4eedd56d93abe8ca2cdc0fd",
+      "hosted_sha256": "52f5797cca0b55414b2495b8bfd5fbfc7ef9b969d4eedd56d93abe8ca2cdc0fd",
+      "hosted_bytes": 20498
+    },
+    "letter-relay.js": {
+      "standalone_sha256": "39e836891b4b113a12bd72ca5dca23c78bddcb72ad42de17df91775498dfdc23",
+      "hosted_sha256": "39e836891b4b113a12bd72ca5dca23c78bddcb72ad42de17df91775498dfdc23",
+      "hosted_bytes": 31908
+    },
+    "pappos-companion.js": {
+      "standalone_sha256": "11bfa06e8068d79ed80f5607f0f8a9353a697486d65d6d01a8df7e25ef96434d",
+      "hosted_sha256": "11bfa06e8068d79ed80f5607f0f8a9353a697486d65d6d01a8df7e25ef96434d",
+      "hosted_bytes": 35121
+    },
     "landmarks.js": {
       "standalone_sha256": "e1686f90b480a84005bfcb02bd0e8335f45f7d84dd8690ebd39d678a93ab0929",
       "hosted_sha256": "e1686f90b480a84005bfcb02bd0e8335f45f7d84dd8690ebd39d678a93ab0929",
@@ -178,5 +203,5 @@
       "sha256": "08d8ba2970a3daaae3b98405056e513b3b8e5e44f4dea77ce7f76ace0c9c2cfb"
     }
   },
-  "index_sha256": "0b2b4be2ee13b3882a5be995ad75d44439b72947ab5db50e70538d3e938c8234"
+  "index_sha256": "5bd2e249497dc0592b41ef5b831dde9ea6dfb8e410292d6b8c60b2cfc946fdb3"
 }
