@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 257462408,
-  "standalone_sha256": "2bcedb02517d6ee3126c4f104934d6442f14c5b38b24438827e4ec37131951ac",
+  "standalone_bytes": 261079997,
+  "standalone_sha256": "f2e1fe8a8206264c68444cdaa3e6bf5bc103598873632e1057d2708f48f7d590",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -23,9 +23,9 @@
       "hosted_bytes": 1007333
     },
     "game.js": {
-      "standalone_sha256": "8c129d5bf6b0107324be2c647ad1fa78655cda98e73329af6347257ca242154c",
-      "hosted_sha256": "8c129d5bf6b0107324be2c647ad1fa78655cda98e73329af6347257ca242154c",
-      "hosted_bytes": 6855840
+      "standalone_sha256": "0004bef656d149defb4b813fcf4adb6e296db2535503432cb348983f2620a352",
+      "hosted_sha256": "0004bef656d149defb4b813fcf4adb6e296db2535503432cb348983f2620a352",
+      "hosted_bytes": 6859814
     },
     "regions-expansion.js": {
       "standalone_sha256": "fd505a76b9130b1ca8c5fed1b5c3e87fb471ffdc4c40fe4d988cffd4187fe876",
@@ -158,9 +158,9 @@
       "hosted_bytes": 1850
     },
     "voice-pack.js": {
-      "standalone_sha256": "ead9210f271db2144ec4fae96dafcafa19bc440a9fa45edba792de628eff808b",
-      "hosted_sha256": "c1b09f19f5b55f78a86ca8865b0edef910a3ff296a1042ef1929c0fdc4463423",
-      "hosted_bytes": 472807
+      "standalone_sha256": "2c6c65e84a56cddcbe3917aa716a1183c50078bda24410274156f7280744b866",
+      "hosted_sha256": "29fd6a13b9e381ad1ec0f500e7f9c6e9f89a8ba7785cf8345f3bb92fb2084d95",
+      "hosted_bytes": 478441
     },
     "realistic-voices.js": {
       "standalone_sha256": "3a01b4536fe873339caeea54fdd0660dbb4aa7accdfa0f5f716812288f37bc3e",
@@ -174,9 +174,9 @@
       "sha256": "b44bb9b2775ce7036d9569010851acd465589755df7861c1cebcda2c47bd32e2"
     },
     "voice-pack.js": {
-      "count": 5144,
-      "sha256": "1e101e0ab09b8d8a07f63afa47b9f8ed527fa431d36ee30094fadd29c9f93550"
+      "count": 5212,
+      "sha256": "2e078ff4be62e3c9349cbe578b1e74def3f55bfb68a5cde7530d814e38d6be63"
     }
   },
-  "index_sha256": "f790db61c26e6cd1c6f27c483cfe457c50a1b5247b873bc38db356bb795be91a"
+  "index_sha256": "0876f5da3b5ca4b9bba7f175330a970eab1e836d4e71a3fce921b916025dcc90"
 }

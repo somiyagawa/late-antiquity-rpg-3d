@@ -296,6 +296,7 @@ for(const c of STARTER_COMPANIONS)PORTRAITS[c.portrait]=STARTER_CHARACTER_ART[c.
         almsCharges: 3,
         lightParticles: 0,
         stepsTaken: 0,
+        maniGuidance: null,
         graceSteps: 4,
         totalAnswered: 0,
         totalCorrect: 0,
@@ -6227,6 +6228,9 @@ function normaliseSave(raw){
   fresh.moves=fresh.moves.map(slot=>({...slot,pp:numberIn(m.moves?.find?.(v=>v.id===slot.id)?.pp,0,slot.maxPp,slot.maxPp)}));return[fresh];});
  if(!st.party.length)throw Error('save-party');
  for(const key of ['stepsTaken','totalAnswered','totalCorrect','currentStreak','maxStreak','lightParticles','almsCharges'])st[key]=numberIn(raw[key],0,999999,st[key]);
+ if (typeof raw.maniGuidance?.key === 'string' && raw.maniGuidance.key.length <= 160) {
+  st.maniGuidance = {key:raw.maniGuidance.key, step:numberIn(raw.maniGuidance.step,0,st.stepsTaken,0)};
+ }
  st.totalCorrect=Math.min(st.totalCorrect,st.totalAnswered);st.currentStreak=Math.min(st.currentStreak,st.totalCorrect);st.maxStreak=Math.max(st.currentStreak,Math.min(st.maxStreak,st.totalCorrect));
  const valid={visitedZones:[...Object.keys(OVERWORLD_ZONES),...Object.keys(INTERIOR_ZONES)],clearedNodes:NODES.map(n=>n.id),dexCaught:DEX_SPECIES.map(s=>s.id),discoveredLandmarks:Object.values(OVERWORLD_ZONES).flatMap(z=>z.landmarks.map(l=>l.id)),relicsFound:RELICS_DB.map(r=>r.id),defeatedTrainers:Object.values(OVERWORLD_ZONES).flatMap(z=>z.npcs.filter(n=>n.role==='trainer').map(n=>n.id)),openedChests:Object.values(OVERWORLD_ZONES).flatMap(z=>z.npcs.filter(n=>n.role==='chest').map(n=>n.id)),missedQuestions:Object.keys(QUESTION_INDEX),masteredQuestions:Object.keys(QUESTION_INDEX)};
  for(const [key,ids]of Object.entries(valid))st[key]=Array.isArray(raw[key])?[...new Set(raw[key])].filter(id=>ids.includes(id)):st[key]||[];
@@ -6665,11 +6669,83 @@ function walkLocalGuide(){
  document.getElementById('fieldGuideBtn').focus({preventScroll:true});
  walkTowardTile(point.x,point.y,point.id);
 }
+// Mani's words are part of the story. They point to the same records and people as the field guide.
+function maniDirection(zone, point) {
+ if (state.finale?.completed || zone.indoor) return null;
+ const next = NODES.find(node => !state.clearedNodes.includes(node.id));
+ if (!next) return {key:'finale', text:'アッダー、十三の調査印がそろったね。旅のメニューから終章を開いてごらん。アレクサンドリアで、君の証言を待つ人がいる。'};
+ if (zone.id === zone.cityNodeId && point && !point.done) {
+  if (point.kind === 'record') {
+   const text = point.id === 'record:lm_ctes_seal'
+    ? 'アッダー、私の声が届くか。「西方宣教の史料」を調べてごらん。私が君を西へ送ったわけを思い出すだろう。'
+    : 'アッダー、「'+point.title+'」をよく見てごらん。君はそこに何を見つけるだろう。';
+   return {key:zone.id+'/'+point.id, text};
+  }
+  if (point.kind === 'person' && point.title.startsWith('都市ボス｜')) {
+   const name = point.title.replace(/^都市ボス｜/, '');
+   return {key:zone.id+'/'+point.id, text:'アッダー、'+name+'を訪ねなさい。旅で得た知識を、自分の言葉で伝えてごらん。'};
+  }
+ }
+ if (zone.id === next.id) return null;
+ return {key:'city/'+next.id, text:'アッダー、次の調査印は'+next.name+'にある。地図を開いて、そこまでの道をたどってごらん。'};
+}
+
+const maniWhispers = (() => {
+ let objective = null, activeKey = '', expires = 0, quietSince = null, lastState = null;
+ const panel = () => document.getElementById('maniWhisper');
+
+ function hide() {
+  if (!activeKey) return;
+  activeKey = '';
+  panel().hidden = true;
+  if (window.REALISTIC_VOICE?.mode === 'mani-guidance') window.REALISTIC_VOICE.stop();
+ }
+
+ function check() {
+  const now = performance.now(), voice = window.REALISTIC_VOICE;
+  if (lastState !== state) { hide(); quietSince = null; lastState = state; }
+  if (!state.storyStarted || state.currentTab !== 'field' || document.hidden ||
+      fieldPaused() || encounterPending || queuedWalkTimer ||
+      document.querySelector('#mealPop:not(.hidden), #toastBanner:not(.hidden)') ||
+      !document.getElementById('fieldDialogueBoxWrap').classList.contains('hidden') ||
+      (voice?.mode && voice.mode !== 'mani-guidance') || window.speechSynthesis?.speaking) {
+   hide(); quietSince = null; return;
+  }
+  if (quietSince === null) quietSince = now;
+  const previous = state.maniGuidance;
+  const steps = state.stepsTaken - (previous?.step ?? 0);
+  const quiet = now - quietSince;
+  const due = quiet >= 1200 && (steps >= (previous ? 28 : 4) || quiet >= (previous ? 55000 : 14000));
+  if (!activeKey && !due) return;
+  const tip = maniDirection(getCurrentZone(), objective);
+  if (activeKey && (!tip || tip.key !== activeKey || (now >= expires && voice?.mode !== 'mani-guidance'))) hide();
+  if (!due || !tip || activeKey || tip.key === previous?.key) return;
+  activeKey = tip.key;
+  document.getElementById('maniWhisperText').textContent = tip.text;
+  panel().hidden = false;
+  expires = now + 14000;
+  quietSince = now;
+  state.maniGuidance = {key:tip.key, step:state.stepsTaken};
+  saveState();
+  if (state.voiceEnabled && voice?.hasClip(tip.text, 'マニ', 'mani')) {
+   window.speakDialogue('マニ', tip.text, null, {mode:'mani-guidance', sceneId:'mani'});
+  }
+ }
+
+ function init() {
+  document.getElementById('maniWhisperPortrait').src = document.getElementById('starterManiPortrait').src;
+  document.addEventListener('visibilitychange', check);
+  setInterval(check, 450);
+ }
+ return {init, setObjective(point) { objective = point; }};
+})();
+
 function updateFieldWayfinding(){
  const heading=document.getElementById('localName');if(heading){heading.title=heading.textContent;heading.setAttribute('aria-label',heading.textContent);}
  const zone=getCurrentZone(),button=document.getElementById('fieldExitBtn');
  if(button){button.textContent=zone.isDistrictRoom?'地区へ戻る':zone.indoor?'建物を出る':zone.isDistrict?'街へ戻る':'街を出る';button.setAttribute('aria-label',zone.isDistrictRoom?'建物を出て地区へ戻る':zone.indoor?'建物を出て街へ戻る':zone.isDistrict?'地区の出口から街へ戻る':'街の出口と行き先を選ぶ');}
  const objective=getFieldObjective(zone);
+ maniWhispers.setObjective(objective.point);
  document.getElementById('localTask').textContent=objective.text;
  const goal=document.getElementById('fieldObjectiveBtn');
  goal.disabled=!objective.point;
@@ -7309,6 +7385,7 @@ function initBattleFixedViewport(){
       switchTab(resumeAtBoot?"battle":"field");
       updateLearningLabels();
       startOverworldLoop();
+      maniWhispers.init();
       opening.init();
       startController();
     });
