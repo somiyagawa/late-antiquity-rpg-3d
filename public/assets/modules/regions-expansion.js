@@ -434,7 +434,15 @@ function buildRegionExtraGeometry(api,zone) {
 // Rendering and save adapters preserve the original campaign functions.
 (() => {
   const baseLandmark=window.discoveryLandmarkData;
-  window.discoveryLandmarkData=function(record,zone){const data=baseLandmark.apply(this,arguments);if(record.regionRecord)data.kind='遺跡と史料';return data;};
+  window.discoveryLandmarkData=function(record,zone){
+    const data=baseLandmark.apply(this,arguments);
+    if(record.regionRecord){
+      data.kind='遺跡と史料';
+      if(record.sources?.length)data.sources=record.sources;
+      if(zone.id==='w_oxyrhynchus')data.nextStep='周辺案内で、次に訪ねる史料や住人を選べます。';
+    }
+    return data;
+  };
   const baseArrival=window.showCityArrivalBanner;
   window.showCityArrivalBanner=function(zone){const result=baseArrival.apply(this,arguments),site=REGION_SITES[zone.parentCity||zone.id];if(site)document.getElementById('arrivalSubText').textContent=zone.id==='babylon_fort'?'約300年以降 · 別年代の比較地区':site.ancientName+' · 副探索';return result;};
   const baseNormalise=window.normaliseSave;

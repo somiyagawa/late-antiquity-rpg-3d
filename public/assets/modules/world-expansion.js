@@ -79,12 +79,17 @@ const WORLD_EXPANSION = (() => {
     eus6: {title: 'エウセビオス『教会史』6.33, 6.43（NPNF英訳, New Advent）', url: 'https://www.newadvent.org/fathers/250106.htm'},
     eus7: {title: 'エウセビオス『教会史』7.6, 7.30（NPNF英訳, New Advent）', url: 'https://www.newadvent.org/fathers/250107.htm'},
     eus5: {title: 'エウセビオス『教会史』5.16–18（NPNF英訳, New Advent）', url: 'https://www.newadvent.org/fathers/250105.htm'},
-    poxy1: {title: 'Wikipedia, Papyrus Oxyrhynchus 1（トマス福音書のギリシア語断片）', url: W('Papyrus_Oxyrhynchus_1')},
-    thomas: {title: 'Wikipedia, Gospel of Thomas', url: W('Gospel_of_Thomas')},
+    poxy1: {title: 'ボドリアン図書館所蔵 P.Oxy. I 1（両面の現物写真）', url: 'https://digital.bodleian.ox.ac.uk/objects/4faa79a7-de92-4b0e-99ce-359203cdf724/'},
+    thomas: {title: 'スミソニアン国立アジア美術館『The Sayings of Jesus』展', url: 'https://asia-archive.si.edu/exhibition/the-sayings-of-jesus-logia-jesou/'},
     cyril6: {title: 'エルサレムのキュリロス『洗礼志願者のための講話』6.31（NPNF英訳, New Advent）', url: 'https://www.newadvent.org/fathers/310106.htm'},
-    poxy658: {title: 'Wikipedia, Papyrus Oxyrhynchus 658（250年の犠牲証明書）', url: W('Papyrus_Oxyrhynchus_658')},
+    poxy658: {title: 'Papyri.info, P.Oxy. IV 658（250年6月14日の供犠証明書）', url: 'https://papyri.info/hgv/20403'},
     libellus: {title: 'Wikipedia, Libellus（デキウス帝の迫害の証明書）', url: W('Libellus')},
-    oxy: {title: 'Wikipedia, Oxyrhynchus', url: W('Oxyrhynchus')},
+    oxy: {title: 'オックスフォード大学オクシリンコス・パピルス研究班『The Site: Excavations and Finds』', url: 'https://oxyrhynchus.site.ox.ac.uk/site-excavations-and-finds'},
+    oxyDaily: {title: 'オックスフォード大学オクシリンコス・パピルス研究班「日々の暮らし」', url: 'https://oxyrhynchus.site.ox.ac.uk/daily-life'},
+    oxyFeast: {title: 'Papyri.info, P.Oxy. LXII 4339（祭宴の招待状・ギリシア語原文）', url: 'https://papyri.info/hgv/28950'},
+    oxyFeastPhoto: {title: 'オックスフォード大学公開画像：祭宴の招待状（表・裏）', url: 'https://doi.org/10.25446/oxford.21178399.v1'},
+    oxyLetterPhoto: {title: 'オックスフォード大学公開画像：手紙の表と宛名のある裏面', url: 'https://doi.org/10.25446/oxford.21167161.v1'},
+    oxyLetter: {title: 'Papyri.info, P.Oxy. XLIII 3094（表の本文と裏の宛名・ギリシア語原文）', url: 'https://papyri.info/hgv/15973'},
     hermop: {title: 'Wikipedia, Hermopolis', url: W('Hermopolis')},
     strom6: {title: 'アレクサンドリアのクレメンス『ストロマテイス』6.4（ANF英訳, New Advent）', url: 'https://www.newadvent.org/fathers/02106.htm'},
     eighth: {title: 'Wikipedia, Discourse on the Eighth and Ninth（ナグ・ハマディ写本第6写本）', url: W('Discourse_on_the_Eighth_and_Ninth')},
@@ -189,7 +194,7 @@ const WORLD_EXPANSION = (() => {
 
   // ------------------------------------------------------------ zones
   function city(def) {
-    const z = makeRegionZone(def.id, def.name, def.sub, cityRows(def.layout || {}), def.theme || 'levant');
+    const z = makeRegionZone(def.id, def.name, def.sub, def.rows || cityRows(def.layout || {}), def.theme || 'levant');
     registerExplorationSite({id: def.id, name: def.name, ancientName: def.ancient, region: def.region, lat: def.lat, lng: def.lng, mapLabel: def.label || def.name,
       mapDx: def.dx ?? 12, mapDy: def.dy ?? -8, mapAnchor: def.anchor, mapNote: def.note || ('副探索地域。' + def.region + '。' + SCOPE), historyDesc: def.desc + ' ' + SCOPE,
       title: def.ref.title, url: def.ref.url, sourceTitle: def.ref.title, sourceUrl: def.ref.url, sources: [{title: def.ref.title, url: def.ref.url}], hasInteriors: def.id !== 'w_hatra', worldExpansion: true, worldArea: def.area}, z, {...PROFILES[def.profile || 'levant'], ...(def.mode ? {mode: def.mode} : {})});
@@ -555,10 +560,54 @@ const WORLD_EXPANSION = (() => {
     const egyProf = typeof CITY_VISUAL_PROFILES !== 'undefined' && CITY_VISUAL_PROFILES.panopolis ? {...CITY_VISUAL_PROFILES.panopolis, mode: 'town'} : PROFILES.africa;
     PROFILES.egypt = egyProf;
     const oxy = city({id: 'w_oxyrhynchus', name: 'オクシリンコス', ancient: 'Oxyrhynchos / Pemdje（現バフナサ）', region: '中エジプト・ナイル西方のバフル・ユースフ沿い', area: 'エジプト', lat: 28.536, lng: 30.656, profile: 'egypt', theme: 'egypt', bg: 'egypt',
-      sub: 'ごみの山からパピルスが出た町', layout: {seed: 51, river: {dir: 'v', at: 12}, green: 4},
-      desc: 'ナイルの西の運河（バフル・ユースフ）沿いの州都。町の外のごみの山から、膨大なパピルス文書が見つかった。東の道からナイル西岸の街道へ戻れます。', ref: SRC.oxy, dx: -14, dy: -4, anchor: 'end'});
-    rec(oxy, 'logia', [4, 3], '「イエスの語録」の断片', '1897年1月、グレンフェルとハントはこの町のごみの山からギリシア語の冊子の一葉（P.Oxy. 1）を見つけた。3世紀前半の写本で、1945年にナグ・ハマディでコプト語の完全な写本が見つかってから、『トマスによる福音書』の語録26〜33と同定された。', SRC.poxy1, '3世紀前半の写本', 'archive', [SRC.poxy1, SRC.thomas]);
-    rec(oxy, 'libellus', [4, 8], '犠牲の証明書（250年）', 'デキウス帝の命令で、人々は役人の前で神々に犠牲を捧げ、その証明書（リベッルス）を受け取った。オクシリンコスからはそうした証明書が4通見つかっている（P.Oxy. 658など）。証明書を手に信仰を捨てた人々の復帰が、のちに教会を割る問題となる。', SRC.poxy658, '250年', 'archive', [SRC.poxy658, SRC.libellus]);
+      sub: 'バフル・ユースフの西岸に広がる郡都', mode: 'river',
+      rows: [
+        'RRRRRRR^RRRRRU~~', 'W.U...#:.##..U~~', 'W.....#:...#.U~~',
+        'W..:...:.....U~~', 'W.##...:..#..U~~', 'W::::::::::::::>',
+        'W.FFF..:...#.U~~', 'W.FFF..:....UU~~', 'W.FFF......UU~~~',
+        'W..FF..:..#.U~~~', 'RRRRRRRRRRRRU~~~'
+      ],
+      desc: 'バフル・ユースフはナイル川の分流。その西岸にオクシリンコス郡の中心都市がありました。南西の劇場から東の船着き場へ延びる通りを歩き、住民の書き残した文書を調べられます。北の道はナルムティス、東の渡しはナイル西岸の街道へ通じます。',
+      note: '中エジプトのパピルスの出土地。ナルムティスの南にある「オクシリンコスへの道」、またはナイル西岸の街道の北西口から訪ねられます。市街図は劇場と分流の位置関係を縮約したものです。',
+      ref: SRC.oxy, dx: -22, dy: 10, anchor: 'end'});
+    ARCH_PLAN_DATA[oxy.id] = {
+      name: 'オクシリンコス', period: 'ローマ期の市街と近現代の発掘',
+      scope: '劇場の位置、東を流れる分流、西側の城壁を手がかりに、3世紀の街を歩くための配置に縮約しました。',
+      basis: 'バルセロナ大学を中心とする発掘調査団の都市図と、オクスフォード大学が紹介する出土地点の図を参照しています。',
+      phaseNote: '文書が書かれた時期、廃棄された時期、近代の発掘で見つかった時期はそれぞれ異なります。',
+      unknowns: ['城壁の高さや、3世紀の河岸の細かな形は分かっていません。', 'ゲームの船着き場・住居・店の位置、各施設の間を歩く距離は探索のために補っています。'],
+      sources: [
+        {key:'city', title:'オクシリンコス考古学調査団「都市」', url:'https://www.oxirrinc.com/en/el-yacimiento/la-ciudad/'},
+        {key:'wall', title:'オクシリンコス考古学調査団「城壁と街路」', url:'https://www.oxirrinc.com/en/el-yacimiento/muralla/'},
+        {key:'finds', title:'オクスフォード大学「発掘と出土品」', url:'https://oxyrhynchus.site.ox.ac.uk/site-excavations-and-finds'}
+      ],
+      features: [
+        {id:'theatre', label:'南西の劇場', x:3, y:7, evidence:'observed', sourceKeys:['city','finds'], detail:'発掘で劇場の位置と平面が知られています。舞台と客席を市街の南西に置き、ゲーム内で歩ける広さに縮めました。'},
+        {id:'river', label:'東を流れるバフル・ユースフ', x:14, y:3, evidence:'observed', sourceKeys:['finds'], detail:'市街はナイル川から分かれたバフル・ユースフの西岸にあります。古代の河岸から対岸へは舟で渡りました。', geometry:{type:'line', points:[[14.5,.2],[14.5,5],[13.6,9.6]]}},
+        {id:'wall', label:'西の砂漠に面した城壁', x:0, y:4, evidence:'observed', sourceKeys:['wall'], detail:'市街を囲んだ城壁は、砂漠に向いた西側でその線をたどることができます。ここでは砂漠と街を分ける位置関係を示しています。'},
+        {id:'avenue', label:'劇場と河岸を結ぶ南の大通り', x:8, y:5, evidence:'reconstructed', sourceKeys:['wall'], detail:'調査団は、南の大通りが劇場から東の水路へ向かうと説明しています。道幅や脇道はゲームに合わせて補いました。', geometry:{type:'line', points:[[3,6],[5,5],[13,5]]}},
+        {id:'homes', label:'住民や文書に出会う場所', x:9, y:3, evidence:'game', sourceKeys:[], detail:'旅人が文書を読み、住民と話す場所を大通りの周囲に設けました。'}
+      ]
+    };
+    oxy.archaeologyCaption = '北が上。南西の劇場と東の分流を結ぶ大通りを縮約。住居・写字の場・渡し場の細部はゲーム用の復元。';
+    oxy.detailProps = [
+      {kind:'boat', x:14.24, y:4.78, scale:1.05}, {kind:'rope', x:13.18, y:5.46, scale:.66},
+      {kind:'amphora', x:12.65, y:6.3, scale:.66}, {kind:'basket', x:9.32, y:2.72, scale:.62},
+      {kind:'reedmat', x:8.65, y:3.22, scale:.7}, {kind:'pottery', x:6.52, y:8.68, scale:.59}
+    ];
+    const theatreReport = {title:'ペトリー『Tombs of the Courtiers and Oxyrhynkhos』第5章・図版XXXVIII（1925年）',url:'https://egyptartefacts.griffith.ox.ac.uk/sites/default/files/Tombs%20of%20the%20Courtiers%20report.pdf#page=20'};
+    rec(oxy, 'theatre', [5,7], '半円の客席と花崗岩の柱 ― オクシリンコスの劇場',
+      '客席の曲線に沿って目を動かすと、その両端の間にまっすぐな舞台が見える。舞台の両脇には螺旋階段があった。1922年にペトリーが部分的に発掘し、客席の外径をおよそ122メートルと推定した。劇場に残された赤い花崗岩の柱や石灰岩の建築部材が、かつての舞台装飾を伝えている。下の発掘図面を開いて、客席と舞台の形を見比べよう。',
+      theatreReport, 'ローマ時代の劇場（発掘は1922年）', 'oxyrhynchusTheatre',
+      [theatreReport,{title:'オックスフォード大学「The Site: Excavations and Finds」',url:'https://oxyrhynchus.site.ox.ac.uk/site-excavations-and-finds'}]);
+    rec(oxy, 'logia', [4, 3], '「イエスの語録」の断片', 'パピルスの表から裏へギリシア語の語録が続く。これは巻物の切れ端ではなく、頁をめくる冊子の一葉だった。1897年にオクシリンコスで発見され、後にナグ・ハマディで見つかったコプト語写本と比べて『トマスによる福音書』の一部と分かった。原資料は現在オックスフォードのボドリアン図書館にある。', SRC.poxy1, '紀元200年ごろと推定される写本', 'archive', [SRC.poxy1, SRC.thomas]);
+    rec(oxy, 'libellus', [7, 8], '犠牲の証明書（250年）', '父親が、息子ディオスコロスと娘ライスと一緒に、役人の前で献酒と供犠を行い、供え物を口にしたと申告している。末尾では、そのことを書き添えて証明してほしいと願い出る。デキウス帝の治世に、儀礼を行ったことを家族の名前まで挙げて記した一枚。', SRC.poxy658, '250年6月14日', 'archive', [SRC.poxy658, SRC.oxyDaily]);
+    rec(oxy, 'invitation', [8, 2], 'サラピス神の宴への招待状', 'この小さな招待状にはギリシア語が四行だけ並ぶ。差出人のアンモニオスは、サラピス神殿の一室で開く宴へ相手を招いている。最後の行では、ギリシア文字の θ が二度現れる。一つ目は日付の「9日」、次は集まる刻限の「第9時」。何月か、また招かれた人の名は紙に記されていない。', SRC.oxyFeast, '紀元2〜3世紀', 'archive', [SRC.oxyFeast, SRC.oxyFeastPhoto, SRC.oxyDaily]);
+    rec(oxy, 'letter', [11, 7], '神殿の門で花輪を配る人への手紙', '手紙の裏には、サラピス神殿の門の下、大きな像のそばで花輪を配るエウテュケス宛てとある。別の箇所には、神殿のアンモニオスに預ければ本人へ渡してくれるという言づてがある。人の仕事と、その人を知る別の人の名が、手紙を届ける手がかりになった。表には差出人ガイアの訴えをめぐる経緯が続く。', SRC.oxyLetter, '217〜218年ごろ', 'archive', [SRC.oxyLetter, SRC.oxyLetterPhoto, SRC.oxyDaily]);
+    person(oxy, 'courier', '手紙を預かる旅人', 'palmyra_noble', [10, 8], '手紙を一通、頼まれてね。畳んだときに表に出るところに、宛名をもう一度書いてもらっているんだ。', [
+      ['相手をどうやって見つけるの？', '名前を聞いたら、いつも立っている場所も尋ねるよ。神殿の門、と言われるより、門の下で花輪を配る人、と教わる方がずっと探しやすい。'],
+      ['見つからなかったら？', '手紙を預けてもいい人の名を、先に聞いておくさ。預かった言葉が、違う人の手に渡っては困るからね。'],
+      ['何をそんなに丁寧に結んでいるの？', '細く畳んだ手紙を紐で結んで、粘土で封をするんだ。これなら中の文を広げずに、外の宛名だけ確かめられるよ。']]);
     person(oxy, 'seller', 'パピルス売りの娘 タイス', 'oasis_healer', [9, 3], '新しいパピルスは高いの。古い帳簿の裏に書けば安くすむわ。', [
       ['ごみの山には何が？', '捨てた手紙、帳簿、本の切れ端。乾いているから、何でも残るのよ。'],
       ['証明書のことを知っている？', '……隣の家のおじさんは、役人の前で香をたいて紙をもらったの。教会には、もう来ないわ。']]);
@@ -777,6 +826,7 @@ const WORLD_EXPANSION = (() => {
     ['w_bostra', 'down', 'road_via_nova', 'up', {bDoor: true, bAt: 11, bTitle: '北東・ボストラ（新道の起点）'}],
     // Egypt
     ['road_koma', 'up', 'w_oxyrhynchus', 'right', {aDoor: true, aAt: 2, aTitle: '北西・オクシリンコス'}],
+    ['narmouthis', 'down', 'w_oxyrhynchus', 'up', {aDoor: true, aAt: 5, aTitle: 'オクシリンコスへの道'}],
     ['road_koma', 'left', 'w_hermopolis', 'right', {aDoor: true, aAt: 7, aTitle: '西・ヘルモポリス'}],
     ['route_oasis', 'down', 'w_kharga', 'up', {aAt: 11}],
     // Africa
@@ -943,11 +993,11 @@ const WORLD_EXPANSION = (() => {
       label: '語録の試問', accolade: '隠された言葉', type: '語録伝承', theme: 'イエスの語録・トマス・写本', period: '3世紀中葉の場面（創作の人物）',
       intro: '「これらの言葉の解き明かしを見いだす者は、死を味わわない」。わたしは、この言葉を写して暮らしているの。',
       stance: 'P.Oxy. 1 とナグ・ハマディ写本、エルサレムのキュリロスの記述にもとづいて答える。',
-      evidence: 'Wikipedia「Papyrus Oxyrhynchus 1」「Gospel of Thomas」、キュリロス『洗礼志願者のための講話』6.31。人物は創作です。', sources: [SRC.poxy1, SRC.thomas, SRC.cyril6],
+      evidence: 'ボドリアン図書館の P.Oxy. I 1 とスミソニアンの展示解説、キュリロス『洗礼志願者のための講話』6.31。人物は創作です。', sources: [SRC.poxy1, SRC.thomas, SRC.cyril6],
       look: look({sex: 'f', skin: '#a27a58', hair: '#24190f', hairStyle: 'long', beard: 'none', tunic: '#e4dac4', mantle: {style: 'shawl', color: '#6e7f8a'}}),
       qs: [
-        ['1897年にこの町で見つかった「イエスの語録」のギリシア語断片（P.Oxy. 1）は、のちに何の一部と分かった？', ['トマスによる福音書', 'ヨハネによる福音書', 'ヘルマスの牧者'], 0, 'ナグ・ハマディの発見で同定されました。', 'グレンフェルとハントが1897年に見つけた P.Oxy. 1 は、3世紀前半の冊子の一葉で、1945年にナグ・ハマディでコプト語の完全な写本が見つかってから、『トマスによる福音書』の語録26〜33と分かった。', 'Wikipedia, Papyrus Oxyrhynchus 1', 'まず、ごみの山の一葉を。', 0],
-        ['『トマスによる福音書』の書き方の特徴は？', ['イエスの言葉（語録）を並べる', '受難と復活の物語を中心にする', '使徒の手紙を集める'], 0, '「イエスは言った」で始まる言葉が続きます。', 'トマス福音書は、イエスの奇跡や十字架の物語をほとんど含まず、「イエスは言った」で始まる114の語録を並べる。共観福音書と共通する言葉も、独自の神秘的な言葉も含む。', 'Wikipedia, Gospel of Thomas', '次に、書物の形を。', 1],
+        ['1897年にこの町で見つかった「イエスの語録」のギリシア語断片（P.Oxy. 1）は、のちに何の一部と分かった？', ['トマスによる福音書', 'ヨハネによる福音書', 'ヘルマスの牧者'], 0, 'ナグ・ハマディの発見で同定されました。', 'グレンフェルとハントが1897年に見つけた P.Oxy. 1 は、3世紀前半の冊子の一葉で、1945年にナグ・ハマディでコプト語の完全な写本が見つかってから、『トマスによる福音書』の語録と照合できるようになった。', 'ボドリアン図書館 P.Oxy. I 1', 'まず、ごみの山の一葉を。', 0],
+        ['『トマスによる福音書』の書き方の特徴は？', ['イエスの言葉（語録）を並べる', '受難と復活の物語を中心にする', '使徒の手紙を集める'], 0, '「イエスは言った」で始まる言葉が続きます。', 'トマス福音書は、イエスの奇跡や十字架の物語をほとんど含まず、「イエスは言った」で始まる114の語録を並べる。共観福音書と共通する言葉も、独自の神秘的な言葉も含む。', 'スミソニアン国立アジア美術館『The Sayings of Jesus』展', '次に、書物の形を。', 1],
         ['4世紀のエルサレムのキュリロスは、「トマスによる福音書」を誰の作だと非難したか？', ['マニの三人の悪しき弟子の一人', 'オリゲネス', 'ウァレンティノス'], 0, 'その弟子たちの名は、トマス、バッダス、ヘルマスとされます。', 'キュリロス『洗礼志願者のための講話』6.31は、「誰もトマスによる福音書を読んではならない。それは十二使徒の一人の作ではなく、マネス（マニ）の三人の悪しき弟子の一人の作である」と述べる。しかし P.Oxy. 1 はマニより前か同じ頃の写本であり、この非難は成り立たない。', 'キュリロス『講話』6.31', '最後に、後世の非難を。', 2]],
       scene: {opening: '運河沿いの家の戸口で、女性が葦のペンで小さな冊子に文字を写していた。\n\n「イエスは言った。『探す者は、見いだすまで探すのをやめてはならない』……ここは何度写しても、手が止まるの。」',
         choices: [{id: 'words', label: 'どんな言葉を写しているの？', reply: 'イエスが語った言葉だけを集めた本よ。奇跡の話はないの。言葉の意味を見いだす人が、命を得る。', trust: 2},
@@ -1084,6 +1134,9 @@ const WORLD_EXPANSION = (() => {
     add('v15_syrian_crossroads', '南の門はダマスカスへ、北の門はアパメイアへ（副探索）。');
     add('levant_caesarea', '北の門から、海沿いにテュロス・ベリュトスへ（副探索）。');
     add('road_via_nova', '北の分かれ道からボストラへ（副探索）。');
+    add('narmouthis', '南の「オクシリンコスへの道」を進むと、バフル・ユースフの西岸にある劇場とパピルスの街へ着きます。');
+    const from = NODES.find(node => node.id === 'narmouthis'), to = REGION_SITES.w_oxyrhynchus;
+    REGION_ROADS.push({label:'ナルムティスからオクシリンコスへ（模式）', coords:[[from.lng,from.lat],[to.lng,to.lat]]});
     add('road_koma', '北の縁の西寄りからオクシリンコス（北西）へ、西の縁からヘルモポリスへ（副探索）。');
     add('route_oasis', '南の門からカルガ・オアシスへ（副探索）。');
     add('road_libya_coast', '西の門から、マルマリカの海岸を経てキュレネ・レプティス・マグナ・カルタゴへ（副探索）。');

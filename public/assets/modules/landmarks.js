@@ -2,6 +2,8 @@
 /* Archaeological reconstruction paintings are loaded only when requested. */
 const landmarkGallery = (() => {
   const recordKeys = {
+    w_oxyrhynchus_theatre: 'plate_w_oxyrhynchus_theatre',
+    w_oxyrhynchus_logia: 'plate_w_oxyrhynchus_logia',
     lm_ctes_round: 'weh_ardashir_river',
     lm_alex_pharos: 'pharos', lm_pel_fort: 'pelusium_theatre',
     lm_pal_bel: 'palmyra_bel', lm_dura_synagogue: 'dura_synagogue',
@@ -27,6 +29,7 @@ const landmarkGallery = (() => {
   // Every discovery has an illustration. Related scenery and writing-table
   // illustrations are labelled as context, never as a recovered artefact.
   function artKeyForDiscovery(data = {}) {
+    if (recordKeys[data.id]?.startsWith('plate_')) return recordKeys[data.id];
     const exact = [data.studyId, data.artId, data.id, (data.id||'').replace(/^conversation-/, '')].map(studyRowFor).find(Boolean);
     if (exact) return exact.key;
     if (data.artworkKey) return data.artworkKey;
@@ -131,6 +134,7 @@ const landmarkGallery = (() => {
         ]) {
           data.landmarks.push({...place, image: regionalImageSource(place.cityId)});
         }
+        data.landmarks.push(...[{"key":"plate_w_oxyrhynchus_theatre","record":"w_oxyrhynchus_theatre","cityId":"w_oxyrhynchus","cityName":"オクシリンコス","title":"オクシリンコスの劇場実測図","medium":"資料図版","period":"","width":672,"height":863,"study":true,"caption":"半円形の客席と舞台を測った発掘図面。黒い部分が調査で確認された壁体を示します。","evidence":["1922年の発掘で、客席の曲線、舞台の遺構、柱の部材が確認されました。"],"imagination":["部分発掘から得られた平面です。模型では見学しやすいように街区を縮め、座席の段数・建物の高さや細部を補っています。"],"alt":"劇場の平面図。左に円弧を描く客席、右に細長い舞台。","credit":"W. M. F. Petrie, Tombs of the Courtiers and Oxyrhynkhos（1925年）、図版XXXVIII。オックスフォード大学公開画像。","imageUrl":"https://oxyrhynchus.site.ox.ac.uk/site-excavations-and-finds","fileTitle":"図版・所蔵資料","sources":[{"title":"W. M. F. Petrie, Tombs of the Courtiers and Oxyrhynkhos（1925年）、図版XXXVIII。オックスフォード大学公開画像。","url":"https://oxyrhynchus.site.ox.ac.uk/site-excavations-and-finds","evidence":"半円形の客席と舞台を測った発掘図面。黒い部分が調査で確認された壁体を示します。"}],"image":"./assets/illustrations/028f24691a62902d4dd49425cdc4a8bf850b491c1abe45d873cb8e93ad4a5f96.webp"},{"key":"plate_w_oxyrhynchus_logia","record":"w_oxyrhynchus_logia","cityId":"w_oxyrhynchus","cityName":"オクシリンコス","title":"ギリシア語で書かれたイエスの語録","medium":"資料図版","period":"","width":941,"height":1480,"study":true,"caption":"P.Oxy. I 1 の片面。1897年の初刊に掲載された写真。","evidence":["オクシリンコスで出土したパピルス冊子の一葉。両面にギリシア語の語録が続く。","コプト語で伝わる『トマスによる福音書』の語録と対応し、語順や配列に違いもある。"],"imagination":["街でこの葉を調べる場所と、語録を読む住人は、ゲームのために設定した。"],"alt":"左側の一部がかすれ、右端が細かく欠けた縦長のパピルス。ギリシア語の字が横に並ぶ。","credit":"B. P. Grenfell・A. S. Hunt『Logia Iesou』ロンドン、1897年、Recto 図版（パブリックドメイン）。原資料はボドリアン図書館蔵、MS. Gr. th. e. 7 (P)。","imageUrl":"https://digital.bodleian.ox.ac.uk/objects/4faa79a7-de92-4b0e-99ce-359203cdf724/","fileTitle":"図版・所蔵資料","sources":[{"title":"B. P. Grenfell・A. S. Hunt『Logia Iesou』ロンドン、1897年、Recto 図版（パブリックドメイン）。原資料はボドリアン図書館蔵、MS. Gr. th. e. 7 (P)。","url":"https://digital.bodleian.ox.ac.uk/objects/4faa79a7-de92-4b0e-99ce-359203cdf724/","evidence":"P.Oxy. I 1 の片面。1897年の初刊に掲載された写真。"}],"image":"./assets/illustrations/ecf02aee1ef1cb4aa69dc953996046cf728920aadc5de86b6267a4d43e63418a.webp"}]);
         data.landmarks.push(...FIELD_PAINTINGS.values(), ...studyCatalogue.items);
         catalogue = data;
         return data;

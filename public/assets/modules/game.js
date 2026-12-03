@@ -1311,8 +1311,60 @@ const legacyDiorama = (() => {
     for(const sign of [-1,1])box(x+sign*(r+w/2)/2,0,z,w/2-r,roof,d,col);
     box(x,roof,z,w+.06,.08,d+.06,col);
   }
+  // Petrie, pl. XXXVIII. The orchestra is roughly one quarter of the
+  // auditorium's diameter. Its rows and elevations are schematic at map scale.
+  function oxyrhynchusTheatre() {
+    const cx=3.76, cz=7.52, outer=1.86, inner=.49;
+    const seat='#dcc9a6', riser='#af9676', landing='#c6aa80', facing='#b79977', granite='#a16c57';
+    const point=(r,t,h)=>[cx-r*Math.cos(t), h, cz+r*Math.sin(t)];
+    const spans=32, rows=10;
+    for(let i=0;i<spans;i++){
+      const a=(i/spans-.5)*Math.PI*1.055, b=((i+1)/spans-.5)*Math.PI*1.055;
+      // Paved orchestra, then the rising seats with a transverse passage.
+      face([cx,.055,cz],point(inner,a,.055),point(inner,b,.055),landing);
+      for(let j=0;j<rows;j++){
+        const r=inner+j*(outer-inner)/rows, R=inner+(j+1)*(outer-inner)/rows;
+        const stair=(i+2)%5===0, h=.14+.083*j-(stair?.033:0);
+        quad(point(r,a,h),point(R,a,h),point(R,b,h),point(r,b,h),j===5||stair?landing:seat,.96+.035*((i+j)%3)/2);
+        quad(point(r,b,h-.12),point(r,a,h-.12),point(r,a,h),point(r,b,h),riser);
+        if(j===rows-1){
+          quad(point(R,a,.025),point(R,b,.025),point(R,b,h),point(R,a,h),facing);
+        }
+        if(i===0)quad(point(R,a,.025),point(R,a,h),point(r,a,h),point(r,a,.025),riser);
+        if(i===spans-1)quad(point(r,b,.025),point(r,b,h),point(R,b,h),point(R,b,.025),riser);
+      }
+    }
+    // The straight stage faces the curved auditorium. Red granite shafts
+    // and limestone elements were recovered in the excavated stage area.
+    box(cx+.21,.025,cz,.48,.035,1.09,landing);
+    box(cx+.55,.03,cz,.49,.24,1.88,seat);
+    for(const offset of [-.86,-.36,.36,.86]){
+      box(cx+.77,.27,cz+offset,.09,.50,.15,facing);
+    }
+    box(cx+.77,.77,cz,.14,.055,1.99,seat);
+    for(let k=0;k<8;k++){
+      const z=cz+(k-3.5)*.233;
+      box(cx+.622,.27,z,.112,.047,.112,seat);
+      cone(cx+.622,.317,z,.040,.034,.37,granite,12);
+      cone(cx+.622,.687,z,.039,.062,.061,seat,12);
+      box(cx+.622,.748,z,.122,.031,.122,seat);
+    }
+    box(cx+.643,.779,cz,.159,.05,1.84,seat);
+    // Paired staircases at the stage ends, shown in cutaway.
+    for(const sign of [-1,1]){
+      const x=cx+.58, z=cz+sign*1.09;
+      cone(x,.02,z,.154,.154,.08,facing,18);
+      for(let k=0;k<13;k++){
+        const a=k*Math.PI/6.5, b=(k+1)*Math.PI/6.5, h=.11+k*.019;
+        const rim=(t,y)=>[x+.145*Math.cos(t),y,z+.145*Math.sin(t)];
+        face([x,h,z],rim(b,h),rim(a,h),seat);
+        quad(rim(a,.10),rim(a,h),rim(b,h),rim(b,.10),riser);
+      }
+    }
+  }
   function landmark(x,z,lm,zone,stone,trim){
     const type=lm.model||'archive';
+    if(type==='oxyrhynchusTheatre'){oxyrhynchusTheatre();return .55;}
     if(type==='detail'){detailProp({id:lm.id,x:x+(lm.propOffsetX||0),y:z+(lm.propOffsetY||0),kind:lm.propKind,scale:lm.detailScale||.85},profile(zone));return .85;}
     box(x,0,z,.98,.08,.96,stone);
     if(window.__field3dActive&&['pharos','pyramid','temple','theatre'].includes(type)){
@@ -1940,6 +1992,7 @@ const legacyDiorama = (() => {
         else withMaterial(4,()=>landmark(x,z,lm,zone,stone,trim));
         continue;
       }
+      if(ch==='F'&&zone.id==='w_oxyrhynchus')continue;
       if(ch==='F'){if(window.__mh3dMesh&&realF(x,z,zone,p,seed))continue;withMaterial(4,()=>{box(x,.01,z,.94,.40,.94,p.stone);box(x,.41,z,.98,.045,.98,p.roof);});continue;}
       if(ch==='U'){withMaterial(7,()=>{box(x,-.004,z,.98,.012,.98,p.earth);});}
       if(ch==='R'){if(zone.id==='lycopolis'&&x<3){withMaterial(9,()=>taperedBlock(x,.01,z,.99,.35+(3-x)*.25+seed*.2,.99,.75,p.stone));}else if(p.terrain==='granite')rock(x,z,seed,p.stone);else withMaterial(7,()=>box(x,.01,z,1,.012,1,p.terrain==='redsea'?p.roof:p.earth));continue;}
@@ -2584,6 +2637,12 @@ function paintFieldLandmarks(ctx,zone){
    // Stacked masses follow the same schematic form as the 3D model, not an exact elevation.
    poly([[x+28,y+42],[x+108,y+81],[x+130,y+56],[x+57,y-42]],'#284d422b');block(x+11,y+30,47,33,13);block(x+17,y-19,35,49,10);block(x+18,y-22,38,6,10);block(x+25,y-48,22,28,7);block(x+22,y-51,27,5,9);
    rect(x+31,y-71,15,24,stone);for(const xx of [32,42])rect(x+xx,y-66,3,13,dark);poly([[x+25,y-72],[x+38,y-86],[x+51,y-72]],light);line(x+30,y-71,x+47,y-71,shade,2);rect(x+29,y+10,8,17,dark);rect(x+25,y+39,13,25,'#53604f');for(let j=0;j<3;j++)line(x+22,y-10+j*13,x+50,y-10+j*13,'#a99d8088');
+  }else if(m==='oxyrhynchusTheatre'){
+   const cx=4.26*S,cy=8.02*S;
+   ctx.fillStyle=stone;ctx.beginPath();ctx.arc(cx,cy,1.86*S,.47*Math.PI,1.53*Math.PI);ctx.closePath();ctx.fill();
+   for(let j=0;j<=10;j++){ctx.beginPath();ctx.arc(cx,cy,(.49+j*.137)*S,.47*Math.PI,1.53*Math.PI);ctx.strokeStyle=j===5?dark:shade;ctx.lineWidth=j===5?3:2;ctx.stroke();}
+   rect(cx+.31*S,cy-.94*S,.49*S,1.88*S,light);
+   for(let j=0;j<8;j++)oval(cx+.62*S,cy+(j-3.5)*.233*S,4,4,'#a16c57');
   }else if(m==='theatre'){
    ctx.save();ctx.translate(x+40,y+55);for(let r=5;r>=1;r--){ctx.beginPath();ctx.ellipse(0,-r*3,r*7,r*6,0,Math.PI,Math.PI*2);ctx.lineTo(r*7,-r*3+8);ctx.ellipse(0,-r*3+8,r*7,r*6,0,0,Math.PI,true);ctx.closePath();ctx.fillStyle=r%2?shade:stone;ctx.fill();ctx.beginPath();ctx.ellipse(0,-r*3,r*7,r*6,0,Math.PI,Math.PI*2);ctx.strokeStyle=light;ctx.lineWidth=2;ctx.stroke();}oval(0,3,13,8,'#b3a079');rect(-33,14,66,6,stone);line(-34,13,34,13,light,2);ctx.restore();
   }else if(m==='courtyard'||m==='temple'){
@@ -2700,7 +2759,7 @@ function drawFieldPlanScenery(ctx, zone) {
         poly([[a+5,b+2],[a+r*.2,b-r*.7],[a+r*.8,b-r*.25],[a+r,b+7],[a+5,b+r*.38]],'#82785e');
       }
     }
-    if(c==='F'){rect(px+7,py+13,S-8,S-10,'#37433835');rect(px+3,py+5,S-6,S-10,p.wall);rect(px+3,py+3,S-6,S-13,p.roof);rect(px+3,py+3,S-6,5,p.edge);for(let k=0;k<3;k++)line(px+8,py+17+k*17,px+S-8,py+17+k*17,'#82775f77');}
+    if(c==='F'&&zone.id!=='w_oxyrhynchus'){rect(px+7,py+13,S-8,S-10,'#37433835');rect(px+3,py+5,S-6,S-10,p.wall);rect(px+3,py+3,S-6,S-13,p.roof);rect(px+3,py+3,S-6,5,p.edge);for(let k=0;k<3;k++)line(px+8,py+17+k*17,px+S-8,py+17+k*17,'#82775f77');}
     if(c==='W'){
       rect(px+7,py+12,S,S-9,'#273b373d');rect(px,py+5,S,S-12,p.wall);rect(px,py,S,S-18,p.roof);
       for(let r=0;r<4;r++){line(px,py+12+r*13,px+S,py+12+r*13,'#7b715b70');for(let k=0;k<4;k++)line(px+k*24+(r%2)*12,py+r*13,px+k*24+(r%2)*12,py+(r+1)*13,'#8b7b604c')}
@@ -6465,7 +6524,7 @@ function archaeologyData(cityId){
   sources:c.sources.map((s,i)=>({...s,key:'context-'+i}))};
 }
 function archaeologyEntry(cityId,label='考古学的な配置を読む'){
- return Object.prototype.hasOwnProperty.call(CITY_EVIDENCE,cityId)?`<button type="button" class="archaeologyEntry" data-action="archaeology-open" data-arch-city="${escapeHTML(cityId)}">${escapeHTML(label)}<span aria-hidden="true"> ↗</span></button>`:'';
+ return archaeologyData(cityId)?`<button type="button" class="archaeologyEntry" data-action="archaeology-open" data-arch-city="${escapeHTML(cityId)}">${escapeHTML(label)}<span aria-hidden="true"> ↗</span></button>`:'';
 }
 function archaeologySafeSources(plan){return (plan.sources||[]).filter(s=>s&&typeof s.url==='string'&&/^https?:\/\//i.test(s.url)).map(s=>({key:String(s.key||s.url),title:String(s.title||s.label||'参照資料'),url:s.url}));}
 function archaeologyFeatures(plan){const rank={observed:0,reconstructed:1,game:2};return (plan.features||[]).filter(f=>f&&typeof f.id==='string').map(f=>({...f,evidence:Object.prototype.hasOwnProperty.call(ARCHAEOLOGY_LABELS,f.evidence)?f.evidence:'reconstructed'})).sort((a,b)=>rank[a.evidence]-rank[b.evidence]);}
@@ -6502,7 +6561,8 @@ function archaeologyPlanMarkup(cityId){
  const plan=archaeologyData(cityId);if(!plan)return '<p>このエリアは都市間の接続を示すゲーム上の街道です。都市の配置は、周辺案内または地図で都市を選んで確認できます。</p>';
  const features=archaeologyFeatures(plan);if(!features.some(f=>f.id===archaeologyFeature))archaeologyFeature=features[0]?.id||null;
  const selected=features.find(f=>f.id===archaeologyFeature),sources=archaeologySafeSources(plan);
- return `<header class="archPlanHeader"><div><p class="archEyebrow">地形・街路・遺構</p><h3>${escapeHTML(plan.name)}</h3><p>${escapeHTML(plan.period||'各遺構・史料の年代を参照')}</p></div><div class="archPlanTools"><label for="archCitySelect">都市を選ぶ</label><select id="archCitySelect">${NODES.filter(n=>CITY_EVIDENCE[n.id]).map(n=>`<option value="${escapeHTML(n.id)}"${n.id===cityId?' selected':''}>${escapeHTML(CITY_EVIDENCE[n.id].label)}</option>`).join('')}</select>${archaeologyReturn?`<button type="button" data-action="archaeology-return">${archaeologyReturn.evidence?'史料ノートへ戻る':archaeologyReturn.reader==='local-guide'?'周辺案内へ戻る':'土地の記録へ戻る'}</button>`:''}</div></header>
+ const cities=(typeof getAtlasSites==='function'?getAtlasSites():NODES).filter(n=>archaeologyData(n.id));
+ return `<header class="archPlanHeader"><div><p class="archEyebrow">地形・街路・遺構</p><h3>${escapeHTML(plan.name)}</h3><p>${escapeHTML(plan.period||'各遺構・史料の年代を参照')}</p></div><div class="archPlanTools"><label for="archCitySelect">都市を選ぶ</label><select id="archCitySelect">${cities.map(n=>`<option value="${escapeHTML(n.id)}"${n.id===cityId?' selected':''}>${escapeHTML(CITY_EVIDENCE[n.id]?.label||n.name)}</option>`).join('')}</select>${archaeologyReturn?`<button type="button" data-action="archaeology-return">${archaeologyReturn.evidence?'史料ノートへ戻る':archaeologyReturn.reader==='local-guide'?'周辺案内へ戻る':'土地の記録へ戻る'}</button>`:''}</div></header>
  <p class="archPlanScope">${escapeHTML(plan.scope||plan.basis||'資料を参照した、探索用の模式的な配置です。')}</p>
  <div class="archPlanLegend" aria-label="根拠の区分">${Object.entries(ARCHAEOLOGY_LABELS).map(([key,label])=>`<span class="${key}"><i aria-hidden="true"></i>${label}</span>`).join('')}</div>
  <p class="archLegendNote">区分は要素の存在や相対関係の根拠を示します。記号の座標・線の長さ・建物の輪郭は測量値ではありません。背景は、現在の探索マップの地形と通行区画です。斜線の領域では、街路や個別建物の位置を復元していません。</p>
@@ -6511,8 +6571,8 @@ function archaeologyPlanMarkup(cityId){
  <section class="archPlanSources"><h4>配置を検討するための参照資料</h4><ol>${sources.map(s=>`<li><a href="${escapeHTML(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(s.title)} ↗</a></li>`).join('')}</ol></section>`;
 }
 function openArchaeologyPlan(cityId){
- const id=typeof cityId==='string'&&Object.prototype.hasOwnProperty.call(CITY_EVIDENCE,cityId)?cityId:state.selectedNodeId;
- if(!Object.prototype.hasOwnProperty.call(CITY_EVIDENCE,id))return false;
+ const id=typeof cityId==='string'&&archaeologyData(cityId)?cityId:state.selectedNodeId;
+ if(!archaeologyData(id))return false;
  const already=readerIsOpen()&&readerActive?.node.id==='archaeologyPlanDocument';
  if(!already){
   const evidence=!document.getElementById('evidenceModal').classList.contains('hidden');
