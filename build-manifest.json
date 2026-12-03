@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 286391329,
-  "standalone_sha256": "9eeee071f5b2e386ee98777549bd38736f02d3e1f4d9292dcc4d31e4d9961a0c",
+  "standalone_bytes": 291856858,
+  "standalone_sha256": "e668b5e8b5e06f7d8f2eeffe6edd3a0879b2611faf4afe3d7616d8576bf7eed2",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -13,9 +13,9 @@
       "hosted_bytes": 8153
     },
     "mihr3d-engine.js": {
-      "standalone_sha256": "91d8baa08f1da90c8696ebfcc0d1b2a8ff24cb46cb9a5365d60f88e1481a6b8f",
-      "hosted_sha256": "50ca801f11f18e2d9e14e71e53a845fdec0ad8d55c02af681185be123fefacbe",
-      "hosted_bytes": 1101775
+      "standalone_sha256": "892db02e125ef5948d717dbeef8278b606116a61bf7f937b7867ff0ae3f515b3",
+      "hosted_sha256": "d0c61860c844b1b7488c3b6bb00809e839f673d2c0c6744d225615bbd5f03de2",
+      "hosted_bytes": 1109625
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -23,9 +23,9 @@
       "hosted_bytes": 1007333
     },
     "game.js": {
-      "standalone_sha256": "5c1c13dd4f701af3536dd6dba9e6e1df14edf2e87eaa75f87d735d63c253d46b",
-      "hosted_sha256": "565c6f03ba7219fb5399595ecf4e9c0684733b3dde1d7ab1ca13a7929998fb64",
-      "hosted_bytes": 903615
+      "standalone_sha256": "101b694e3890bb332f6c575c77bd13605de03de1e7b1b9b24d6c28ad34164287",
+      "hosted_sha256": "6ea0b5e827506fa0d14223930178e3e3f8fe5004c9d6df9b88d0fab3fcb89096",
+      "hosted_bytes": 903700
     },
     "regions-expansion.js": {
       "standalone_sha256": "fd505a76b9130b1ca8c5fed1b5c3e87fb471ffdc4c40fe4d988cffd4187fe876",
@@ -38,9 +38,9 @@
       "hosted_bytes": 28482
     },
     "modal-accessibility.js": {
-      "standalone_sha256": "849eda5cd7a0f3bbd5344da33db77136daa18af47a70befaf19c25645778d632",
-      "hosted_sha256": "849eda5cd7a0f3bbd5344da33db77136daa18af47a70befaf19c25645778d632",
-      "hosted_bytes": 4694
+      "standalone_sha256": "d8658d01cbd87832d77bccb62d6999a7b96115745afed12eac84ce79d31550f7",
+      "hosted_sha256": "d8658d01cbd87832d77bccb62d6999a7b96115745afed12eac84ce79d31550f7",
+      "hosted_bytes": 4743
     },
     "battle-feedback.js": {
       "standalone_sha256": "557f3a674bfd4e48c8e7983d24fc63c23eb9ea220730aeaf19e9730ab75b95c7",
@@ -66,6 +66,11 @@
       "standalone_sha256": "88ce149266ada6b806d5b6ec99f46822632c158d06d878d43fa9a2db3b4c1a3e",
       "hosted_sha256": "080a0e4b694a30713651b0ea222e857c26854a0c4b6f0e1d13da3c722e456165",
       "hosted_bytes": 41883
+    },
+    "temple-photos.js": {
+      "standalone_sha256": "d4c2b3d046f15404b3b8d51ae17b7b509c17f2faf6481a2eb04b05c9418b886e",
+      "hosted_sha256": "ff7c67c9a1a38932eaefdb3f7e05bb1f460ac482aa9dee628a65aa323cdd6dc3",
+      "hosted_bytes": 16514
     },
     "temple-expansion.js": {
       "standalone_sha256": "597d461bd122150afd05e93bc02294be3855b7bbf2219a15c9d99d861de842af",
@@ -204,5 +209,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "d14a39b0cbb5914e4ebff527aec787148384030dac6c2d14cdada2e8abd21989"
+  "index_sha256": "e22f06a3cd8eeb6918c84d9df3509fe167a34e223215f38b43e094ec5c3070ec"
 }

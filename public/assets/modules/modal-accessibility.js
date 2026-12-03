@@ -68,7 +68,7 @@
   for(const dialog of dialogs)observer.observe(dialog,{attributes:true,attributeFilter:['class','hidden','style']});
   document.addEventListener('keydown',event=>{
    if(event.key!=='Tab')return;
-   const dialog=sync();if(!dialog)return;
+   const dialog=document.activeElement?.closest('dialog[open]')||sync();if(!dialog)return;
    const items=controls(dialog),current=document.activeElement,index=items.indexOf(current);
    if(!items.length){event.preventDefault();event.stopPropagation();focusWithin(dialog);return;}
    if(index<0||(event.shiftKey&&index===0)||(!event.shiftKey&&index===items.length-1)){
