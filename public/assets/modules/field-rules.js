@@ -219,6 +219,7 @@ const FIELD_RULES = (() => {
   function relocatable(z, d, special) {
     const t = zoneOf(d.target); if (!t) return false;
     if (special) return /^temple_/.test(d.target) || d.target === 'library_alexandria';
+    if (d.fixedEntrance) return false;
     if (/^room_/.test(d.target)) return false;
     return true;
   }

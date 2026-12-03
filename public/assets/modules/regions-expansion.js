@@ -439,6 +439,9 @@ function buildRegionExtraGeometry(api,zone) {
     if(record.regionRecord){
       data.kind='遺跡と史料';
       if(record.sources?.length)data.sources=record.sources;
+      if(zone.id==='w_athens')data.nextStep='神殿の東扉から、アテナ像のある神室へ入れます。南の道はピレウスへ続きます。';
+      if(zone.id==='w_athens_cella')data.nextStep='神像を見終えたら、入ってきた扉に戻るとアクロポリスへ出ます。';
+      if(zone.id==='w_rome')data.nextStep='北西のパンテオンと南東のフォルムを回れます。南の船着き場はピレウス行きです。';
       if(zone.id==='w_amarna')data.nextStep='北の道はアンティノオポリスへ、西の渡しはヘルモポリスへ通じます。周辺案内から次の史料も選べます。';
       if(zone.id==='w_oxyrhynchus')data.nextStep='周辺案内で、次に訪ねる史料や住人を選べます。';
     }

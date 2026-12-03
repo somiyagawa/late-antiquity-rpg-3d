@@ -150,6 +150,8 @@ const WORLD_EXPANSION = (() => {
 
   // ------------------------------------------------------------ map generator for the new towns
   const PROFILES = {
+    attica: {mode:'town',wall:'#d5cdb8',roof:'#ab7158',earth:'#a6a08e',stone:'#dcd9cb',accent:'#818a7a',material:4,terrain:'limestone'},
+    rome: {mode:'town',wall:'#ad7861',roof:'#a66047',earth:'#979286',stone:'#c7c1af',accent:'#807b70',material:4,terrain:'limestone'},
     anatolia: {mode: 'town', wall: '#d7cfbd', roof: '#b77a52', earth: '#a39370', stone: '#dad3c3', accent: '#7f909a', material: 4, terrain: 'alluvium'},
     levant: {mode: 'town', wall: '#cbbd9f', roof: '#c9b08a', earth: '#a89a78', stone: '#d3c6aa', accent: '#7f9a7a', material: 4, terrain: 'alluvium'},
     meso: {mode: 'town', wall: '#c8b38d', roof: '#bea47b', earth: '#a8936c', stone: '#cbb994', accent: '#8a7b5c', material: 4, terrain: 'alluvium'},
@@ -329,6 +331,124 @@ const WORLD_EXPANSION = (() => {
   const T = {eus: 'エウセビオス『教会史』', npnf: 'NPNF英訳（New Advent）からの日本語訳', anf: 'ANF英訳（New Advent）からの日本語訳'};
 
   // ================================================================= Asia Minor
+  function buildAthensAndRome() {
+    const refs={
+      parthenon:{title:'アクロポリス博物館「パルテノン展示室」',url:'https://www.theacropolismuseum.gr/en/exhibit-halls/parthenon-gallery'},
+      athena:{title:'パウサニアス『ギリシア案内記』1.24.5–7（ウプサラ大学）',url:'https://periegesis.abm.uu.se/en/reports.php?reportid=24'},
+      copy:{title:'アテネ国立考古学博物館「古典期の彫刻」ヴァルヴァケイオンのアテナ（129番）',url:'https://www.namuseum.gr/en/collection/klasiki-periodos-2/'},
+      agora:{title:'アテネ・アメリカ古典学研究所「アテネのアゴラ発掘」',url:'https://www.ascsa.edu.gr/excavations/athenian-agora/about-the-excavations'},
+      era:{title:'アテネ・アメリカ古典学研究所「アゴラ年表」',url:'https://www.ascsa.edu.gr/excavations/athenian-agora/about-the-excavations/agorahistory'},
+      piraeus:{title:'パウサニアス『ギリシア案内記』1.1（ウプサラ大学）',url:'https://periegesis.abm.uu.se/en/reports.php?reportid=1'},
+      pantheon:{title:'イタリア文化省ローマ国立博物館局「パンテオン」',url:'https://direzionemuseiroma.cultura.gov.it/pantheon/'},
+      arch:{title:'コロッセオ考古学公園「セプティミウス・セウェルスの凱旋門」',url:'https://colosseo.it/evento/l-arco-di-settimio-severo-si-racconta-il-cantiere-di-manutenzione-straordinaria/'},
+      inscription:{title:'サー・ジョン・ソーン博物館「セウェルス凱旋門の碑文」CIL VI 1033',url:'https://collections.soane.org/OBJECT5581'},
+      portus:{title:'オスティア・アンティカ考古学公園「クラウディウスとトラヤヌスの港」',url:'https://ostiaantica.cultura.gov.it/en/sites/imperial-harbours-of-claudius-and-trajan/'}
+    };
+    const athens=city({id:'w_athens',name:'アテネ',ancient:'Ἀθῆναι / Athenae（アテナイ）',region:'アカイア属州・アッティカ',area:'地中海',lat:37.9715,lng:23.7267,profile:'attica',theme:'levant',
+      sub:'アゴラからアクロポリスへ',badge:'アカイア属州 · 自由探索',hasInteriors:false,ref:refs.parthenon,
+      desc:'北西のアゴラから、岩の丘に立つパルテノン神殿へ。列柱に沿って東正面に回ると、奥の神室で黄金と象牙の女神像に出会えます。市街は267年のヘルール人襲撃より前の姿を想定しました。',
+      note:'アレクサンドリアかエフェソスでピレウス行きの船に乗り、港の北口から市街へ。ローマ行きの船はピレウス西の桟橋から出ます。',
+      rows:[
+        'RRRRRRRRRRRRRRRR','R....FFFFFFFF..R','R....FFFFFFFF..R',
+        'R.:..FFFFFFFF..R','R.:..FFFFFFFF..R','R.:::::::......R',
+        'R...G...::::::.R','R##.....:...G..R','R##..G..:......R',
+        'R.....:::......R','RRRRRRRvRRRRRRRR'
+      ]});
+    const cella=makeRegionZone('w_athens_cella','パルテノン神殿の神室','東の扉から、アテナ・パルテノス像の前へ',[
+      'FFFFFFFFFFFFFFFF','FF............FF','FF............FF',
+      'FF............FF','FF............FF','FF............FF',
+      'FF............FF','FF............FF','FF............FF',
+      'FFFFFF...FFFFFFF','FFFFFFFvFFFFFFFF'
+    ],'levant');
+    Object.assign(cella,{isDistrict:true,parentCity:athens.id,cityNodeId:athens.id,worldExpansion:true,mapUp:270,
+      badgeType:'アテネ · アクロポリス',archaeologyCaption:'東の入口から神像を望む神室の断面復元',
+      hint:'東の入口から列柱の奥へ歩くと、アテナ・パルテノス像を間近で調べられます。入口は画面の下です。ここから同じ扉を通って丘へ戻れます。',
+      localMap:{northUp:false,revision:1,note:'入口を手前にした神室の模式図',limit:'神像と人物の縮尺・採光・彩色は探索用に補いました。',features:['女神像','東の出入口']},
+      exits:{down:{target:athens.id,x:14,y:3}}});
+    OVERWORLD_ZONES[cella.id]=cella;report.zones.push(cella.id);
+    athens.districtDoors=[{x:13,y:3,target:cella.id,title:'東扉からアテナ像の神室に入る',label:'パルテノン神殿の神室へ',spawn:{x:7,y:8},fixedEntrance:true,regionConnection:true}];
+    const piraeus=makeRegionZone('w_piraeus','ピレウス港','アテネ市街と地中海の航路が出会う港',[
+      'RRRRRRR^RRRRRRRR','R..##..:..##...R','R..##..:..##...R','RU.....:......UR',
+      '~~UU...:....UU~~','==UU::::::::UU==','~~UU...:....UU~~','~~~UU..:...UU~~~',
+      '~~~~~UU:UUU~~~~~','~~~~~~~=~~~~~~~~','~~~~~~~=~~~~~~~~'
+    ],'levant');
+    Object.assign(piraeus,{parentCity:athens.id,cityNodeId:athens.id,isDistrict:true,worldExpansion:true,
+      badgeType:'アテネの港',archaeologyCaption:'アテネの南西にある外港 · 航路の選択',
+      hint:'北の陸路はアテネ市街へ。南の桟橋からアレクサンドリア、東の桟橋からエフェソス、西の桟橋からローマの外港ポルトゥスへ出航します。',
+      detailProps:[{kind:'boat',x:4.4,y:7.8,scale:.88},{kind:'boat',x:12.7,y:7.85,scale:.89},{kind:'rope',x:8.52,y:6.91,scale:.54}]});
+    OVERWORLD_ZONES[piraeus.id]=piraeus;report.zones.push(piraeus.id);
+    const rome=city({id:'w_rome',name:'ローマ',ancient:'Roma',region:'イタリア・ティベリス河畔',area:'地中海',lat:41.895,lng:12.482,profile:'rome',theme:'levant',hasInteriors:false,ref:refs.pantheon,
+      sub:'マルスの野とフォルム・ロマヌム',badge:'帝都 · 自由探索',
+      note:'ピレウス港の西桟橋でイタリア行きの船に乗り、ポルトゥス経由で市街の南口に着きます。',
+      desc:'川沿いからマルスの野へ進むと、パンテオンの正面に出ます。南東のフォルム・ロマヌムでは、セウェルス帝の凱旋門の浮彫を調べられます。',
+      rows:[
+        '~~URRRRRRRRRRRRR','~~U.:::::::....R','~~U.::::::..##.R',
+        '~~U.FFFF::..##.R','~~U.FFFF::.....R','~~U.FFFF::::::.R',
+        '~~U.FFFF::::::.R','~~U.....::FFF::R','~~U.....:::::::R',
+        '~~U...::::::...R','~~URRRRvRRRRRRRR'
+      ]});
+    // Fields occupy the exact surveyed parts of each compressed plan. These
+    // records are fixed to the geometry rather than distributed like NPCs.
+    function monument(zone,key,x,y,title,desc,ref,period,model,sources) {
+      const id=zone.id+'_'+key;regionRecord(zone,id,x,y,title,desc,ref,period,model,{sources});report.records.push(id);
+    }
+    monument(athens,'parthenon',13,5,'パルテノン神殿の列柱と破風',
+      '短い正面には8本、長い側面には17本のドリス式の柱が並ぶ。屋根瓦までペンテリコン産大理石で造られた神殿だ。東の破風はアテナの誕生、西はアッティカをめぐるアテナとポセイドンの争いを表す。女神像を見るなら、列柱に沿って東端の扉へ。',
+      refs.parthenon,'前447〜432年の建造・3世紀中葉を想定した再現','athensParthenon',[refs.parthenon,refs.athena,refs.era]);
+    monument(cella,'athena',7,4,'黄金と象牙のアテナ・パルテノス像',
+      '衣の深いひだは黄金に輝き、顔や腕は象牙の淡い色をしている。右の掌には翼のある勝利の女神ニケ。左側には大盾と蛇があり、胸元にはメドゥサの顔がのぞく。フェイディアスが手がけた原像は失われた。2世紀の旅行者パウサニアスが記した姿と、ローマ時代の大理石の模刻がこの復元の手掛かりとなる。',
+      refs.athena,'前5世紀の原像・2世紀の記述とローマ時代の模刻','athenaParthenos',[refs.athena,refs.copy,refs.parthenon]);
+    rec(athens,'agora',[2,2],'アゴラの広場とアテネのものさし',
+      'アクロポリスの北西には、人が集まり、売買や裁判が行われた広場がある。発掘では公文書を刻んだ石、重さや容量の基準器、陪審員の身分票や投票用具も出土した。都市が同じ量を量り、裁きを行うための道具から、古典期に広場を使った人々の暮らしが見えてくる。',
+      refs.agora,'古典期の遺物・ローマ期まで続いた広場','athensAgoraWeights',[refs.agora,refs.era]);
+    monument(rome,'pantheon',6,2,'パンテオンの列柱玄関と円堂',
+      '広場からは三角の破風を支える列柱が見え、その背後に巨大な円堂が続く。今に残る形は主として2世紀前半のもの。ドームの内径は約43.3メートルで、床から頂部までの高さもほぼ等しい。頂の丸い天窓を通して光が入る。正面には以前の建物を築いたアグリッパの名が残る。模型の円堂は南側の一部を切り開き、天井の格間と色大理石の床をのぞけるようにした。',
+      refs.pantheon,'ローマ帝政期・2世紀の建築','romePantheon',[refs.pantheon]);
+    monument(rome,'severan_arch',11,8,'フォルムのセプティミウス・セウェルス凱旋門',
+      '広場の北西端に、大きな中央通路と左右の小さな通路を持つ門が立つ。203年、セプティミウス・セウェルス帝とその息子たちの時代に建てられ、パルティアとの戦いの場面が大きな浮彫に刻まれた。城壁や人々を探しながら、ローマが東方の戦争をどう語ったか眺めてみよう。',
+      refs.arch,'203年建立・3世紀の記念建築','romeSeveranArch',[refs.arch,refs.inscription]);
+    rec(rome,'portus',[3,8],'ポルトゥスからティベリスを上る荷',
+      '海の大船は川口の北に整備された港に荷を下ろした。クラウディウスの大きな外港に、トラヤヌスは六角形の内港を加えた。倉庫のそばで小船に積み替えた荷は、川を上って都へ届いた。この川岸から港の設備を振り返ることができる。',
+      refs.portus,'1〜2世紀に整備されたローマの海港','romeRiverCargo',[refs.portus]);
+    person(athens,'guide','アクロポリスの石工','greek_philosopher',[4,6],'柱の溝に沿って、目を上げてごらん。',[
+      ['女神像を見たい','神殿の長い側面に沿って東へ。正面に回り込んで扉を抜ければ、神室の奥の黄金の像が見える。'],
+      ['西と東の破風はどう違う？','西はこの土地を争ったアテナとポセイドンの物語だ。東ではアテナが生まれる。両方を見比べるなら柱の外を歩くといい。'],
+      ['ピレウスへ戻るには？','南の道を下りておいで。港では行き先ごとに桟橋が違うよ。']]);
+    person(piraeus,'sailor','ピレウスの船乗り','palmyra_noble',[8,4],'出る船かい、それとも丘への道をお探しかい。',[
+      ['アテネ市街へ行きたい','北の陸路を上るとアテネだ。アクロポリスに着いたら、パルテノンの東扉を探しな。'],
+      ['ローマ行きの船は？','西の桟橋へ。イタリアのポルトゥスで下り、川沿いに都へ上るんだ。'],
+      ['エジプトと小アジアへ戻るには？','アレクサンドリア行きなら南の桟橋。エフェソス行きなら東へおいで。']]);
+    person(rome,'porter','ティベリス河岸の荷運び人','palmyra_noble',[8,8],'荷を降ろしたところだ。今なら道を教えられるよ。',[
+      ['パンテオンへ行きたい','川から東へ、円い建物を回って北の広場に出ると、列柱とその上の名がよく見える。'],
+      ['フォルムの門はどこ？','南東の広場へお行き。三つの通り口がある大きな門だ。小さい通り口の上まで彫り物でいっぱいだよ。'],
+      ['アテネに戻りたい','南の道でポルトゥスへ出れば、ピレウスへ渡る船がある。']]);
+    const plans=[
+      [athens,'3世紀中葉、267年の襲撃以前を想定','丘と広場の位置関係を示す。古典期の神殿とローマ期の証言を参照した。',[refs.parthenon,refs.agora,refs.athena,refs.piraeus],[
+        ['parthenon','アクロポリスのパルテノン神殿',9,3,0,'東西に長い建物の周囲を列柱が取り巻く。東側の入口は女神像を収める大きな部屋へ通じる。'],
+        ['cella','東正面とアテナ像の神室',13,3,2,'入口の奥に女神の立像を据える。町と神室を分けて探索できる。'],
+        ['agora','アクロポリス北西のアゴラ',2,2,1,'丘の北西側に広場が広がった。発掘された重さの基準器や裁判の道具から、その用途を知ることができる。'],
+        ['harbour','ピレウスへ下る道',7,9,3,'港は市街の南西にある。丘と岸の距離を短くし、南口から港へつないだ。']]],
+      [rome,'3世紀中葉の帝都','マルスの野、フォルムと河岸の距離を縮め、2世紀と3世紀の記念建築を配置した。',[refs.pantheon,refs.arch,refs.portus],[
+        ['pantheon','マルスの野のパンテオン',6,4,0,'北を向いた列柱玄関の背後に、コンクリートのドームを載せた円堂が続く。'],
+        ['forum','フォルム・ロマヌムの凱旋門',11,7,1,'フォルムの北西端に203年の凱旋門が建つ。パンテオンからみると南東に位置する。'],
+        ['tiber','西のティベリスと港への道',2,8,2,'河口に近いポルトゥスと都の間を小船や道路が結んだ。']]]
+    ];
+    for(const [z,period,basis,refsList,places] of plans){
+      ARCH_PLAN_DATA[z.id]={name:z.title,period,orientation:'north-up',scope:z.sub,basis,
+        phaseNote:period,unknowns:['建物の間隔と港への移動を縮めました。アッダーの訪問と出会う住人は物語上の設定です。'],
+        sources:refsList.map((ref,i)=>({...ref,key:'s'+i})),
+        features:places.map(([id,label,x,y,i,detail])=>({id,label,x,y,evidence:id==='harbour'?'game':'observed',sourceKeys:['s'+i],detail}))};
+    }
+    // Round Crete and Cape Sounion before reaching Piraeus. The Italian leg
+    // rounds the Peloponnese and passes the Strait of Messina.
+    const sounion=[[24.13,37.53],[24.02,37.61],[23.91,37.66],[23.73,37.78],[23.68,37.87],[23.64,37.94]];
+    for(const [label,coords] of [
+      ['アレクサンドリアからピレウスへ',[[29.90,31.20],[29.78,31.50],[28.17,33.45],[26.85,35.55],[25.70,36.38],[24.75,37.12],...sounion]],
+      ['エフェソスからピレウスへ',[[27.34,37.94],[27.18,37.94],[26.79,37.92],[26.25,37.85],[25.85,37.52],[25.22,37.37],[24.84,37.34],[24.47,37.55],...sounion]],
+      ['ピレウスからポルトゥスを経てローマへ',[[23.64,37.94],[23.85,37.48],[23.20,36.39],[22.86,36.29],[22.45,36.20],[21.90,36.40],[16.21,37.85],[15.83,37.82],[15.63,37.96],[15.59,38.14],[15.65,38.25],[15.57,38.30],[14.73,39.51],[12.21,41.76],[12.48,41.89]]]
+    ])REGION_ROADS.push({label:label+'（模式）',coords,world:true});
+  }
+
   function buildAsiaMinor() {
     const byz = city({id: 'w_byzantion', name: 'ビュザンティオン', ancient: 'Byzantion / Byzantium（現イスタンブル）', region: 'ボスポロス海峡の西岸', area: '小アジアと海峡', lat: 41.008, lng: 28.977, profile: 'anatolia',
       sub: 'ボスポロス海峡と金角湾にはさまれた岬の町', layout: {seed: 11, sea: [{side: 'right', w: 3}, {side: 'up', w: 1}], green: 3},
@@ -901,7 +1021,11 @@ const WORLD_EXPANSION = (() => {
     ['w_road_bayuda', 'down', 'w_meroe', 'up'], ['w_meroe', 'right', 'w_road_atbara', 'left'], ['w_road_atbara', 'right', 'w_aksum', 'left'],
     ['berenike', 'down', 'w_redsea_south', 'up'], ['w_redsea_south', 'down', 'w_road_adulis', 'up'], ['w_road_adulis', 'down', 'w_aksum', 'up'],
     ['w_aksum', 'right', 'w_babelmandeb', 'left'], ['w_babelmandeb', 'right', 'w_sanaa', 'left'],
-    ['w_sanaa', 'right', 'w_road_incense', 'left'], ['w_road_incense', 'right', 'w_shibam', 'left']
+    ['w_sanaa', 'right', 'w_road_incense', 'left'], ['w_road_incense', 'right', 'w_shibam', 'left'],
+    ['alexandria','up','w_piraeus','down',{aDoor:true,aAt:9,bDoor:true,bAt:7,aTitle:'アテネ・ピレウス行きの船',bTitle:'南桟橋・アレクサンドリア行き'}],
+    ['w_ephesus','left','w_piraeus','right',{aDoor:true,aAt:5,bDoor:true,bAt:5,aTitle:'アテネ・ピレウス行きの船',bTitle:'東桟橋・エフェソス行き'}],
+    ['w_piraeus','up','w_athens','down'],
+    ['w_piraeus','left','w_rome','down',{aDoor:true,aAt:5,aTitle:'西桟橋・ポルトゥス経由ローマ行き'}]
   ];
 
   // ================================================================= debate opponents
@@ -1166,6 +1290,7 @@ const WORLD_EXPANSION = (() => {
     if (ready) return; ready = true;
     if (typeof MONUMENT_SITES === 'undefined' || !MONUMENT_SITES.kit) { console.warn('[world] prerequisites missing'); return; }
     deferred = [];
+    buildAthensAndRome();
     buildAsiaMinor(); buildMesopotamia(); buildLevant(); buildEgypt(); buildAfricaArabia();
     buildRoads();
     const later = deferred; deferred = null;
@@ -1197,6 +1322,8 @@ const WORLD_EXPANSION = (() => {
     add('v15_syrian_crossroads', '南の門はダマスカスへ、北の門はアパメイアへ（副探索）。');
     add('levant_caesarea', '北の門から、海沿いにテュロス・ベリュトスへ（副探索）。');
     add('road_via_nova', '北の分かれ道からボストラへ（副探索）。');
+    add('alexandria','北のピレウス行き乗船口から、アテネの外港へ渡れます。ピレウスではローマ行きにも乗り継げます。');
+    add('w_ephesus','西のピレウス行き乗船口から、エーゲ海を越えてアテネへ向かえます。');
     add('narmouthis', '南の「オクシリンコスへの道」を進むと、バフル・ユースフの西岸にある劇場とパピルスの街へ着きます。');
     const from = NODES.find(node => node.id === 'narmouthis'), to = REGION_SITES.w_oxyrhynchus;
     REGION_ROADS.push({label:'ナルムティスからオクシリンコスへ（模式）', coords:[[from.lng,from.lat],[to.lng,to.lat]]});
