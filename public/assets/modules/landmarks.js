@@ -320,6 +320,12 @@ const landmarkGallery = (() => {
     const version = ++previewVersion;
     const slot = byId('discoveryReconstruction');
     if (window.TEMPLE_PHOTOS?.showDiscovery(slot, data.id)) return;
+    if (data.sanctuaryPainting) {
+      const image=new Image(), caption=document.createElement('figcaption');
+      image.className='discoveryReconstructionImage'; image.src=data.sanctuaryPainting; image.alt=data.title+'の彩色復元図';
+      caption.className='discoveryReconstructionFooter'; caption.textContent='聖舟聖所の彩色復元図。修復で確認された部分をもとにした描き起こし。';
+      slot.replaceChildren(image,caption); slot.setAttribute('aria-label',image.alt); slot.classList.remove('hidden'); return;
+    }
     if (data.studyIds?.length) {
       slot.classList.remove('hidden');
       slot.setAttribute('aria-label', '話題別の図と史料');

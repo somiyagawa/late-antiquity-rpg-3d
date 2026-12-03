@@ -1426,6 +1426,7 @@ const MONUMENT_SITES = (() => {
     st46: {title: 'ストラボン『地理書』17.1.46（Hamilton & Falconer訳）', url: 'https://biblioteca.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/46'},
     st47: {title: 'ストラボン『地理書』17.1.47（Hamilton & Falconer訳）', url: 'https://biblioteca.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/47'},
     dendBrit: {title: 'Encyclopaedia Britannica 第11版（1911）「Dendera」（Wikisource）', url: 'https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Dendera'},
+    denderaCeilingPigments: {title:'Sylvie Cauville, The Astronomical Ceilings of Dendara (2022), pp. 11–15', url:'https://roell-verlag.de/WebRoot/Store28/Shops/bffcc1fb-060d-4066-bf9c-ddec607b2cb7/MediaGallery/Neuer_Ordner/1631-Leseprobe-en-Cauville.pdf#page=11'},
     hathorPronaos: {title: 'Institut français d’archéologie orientale — Dendara, le temple d’Hathor', url: 'https://www.ifao.egnet.net/recherche/archeologie/dendara/'},
     karnakRams: {title: 'Digital Karnak — Western Processional Way', url: 'https://digitalkarnak.ucsc.edu/western-processional-way/'},
     dendSI: {title: 'Smithsonian, Eliot Elisofon Photographic Archives: The pronaos of Tiberius for Hathor of Dendera', url: 'https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref33375'},
@@ -1825,7 +1826,8 @@ const MONUMENT_SITES = (() => {
       inner: {id: 'dendera_hall', title: 'デンデラのハトホル神殿 — 前室', sub: '24本のハトホル柱と、空を描いた天井', columnH: 4.2, badge: 'ハトホル神殿の内部',
         doorTitle: '前室の入口', doorLabel: '前室に入る', hint: '奥へ進むと聖所への扉。南の出口から神殿の前へ戻れます。',
         rows: hallRows(grid6x4(), [[7, 1, 'N']]),
-        lores: [['hathorcapital', 5, 8, 'columnbase', '四方を見つめるハトホルの柱頭', '柱を見上げると、女神の顔が四方を向く。鬘の両脇から、牛の耳が張り出している。その上の小さな祠形の部分までが一組で、女神の祭祀で鳴らす楽器シストルムをかたどっている。模型の顔立ちと彩色は現地の彫刻をもとにした再構成。', SRC.hathorPronaos, 'ローマ時代の大前室'],
+        lores: [['hathorcapital', 5, 8, 'columnbase', '四方を見つめるハトホルの柱頭', '柱を見上げると、女神の顔が四方を向く。鬘の両脇から、牛の耳が張り出している。その上の小さな祠形の部分までが一組で、女神の祭祀で鳴らす楽器シストルムをかたどっている。現地に残る鬘には青と白の縞、端には赤が見える。上の祠の下には多色の帯が巡る。模型の顔立ち・色の濃さ・帯の幅は写真を参照した復元。', SRC.hathorPronaos, 'ローマ時代の大前室'],
+          ['solarceiling', 10, 8, 'columnbase', '前室の彩色天井を見上げる', '大前室の天井には、青い空を横切る太陽と月の旅が描かれている。中央の帯では翼を広げた鳥やコブラが太陽円盤に伴う。東側の太陽の旅を描いた区画では、朝の空の淡い青が昼に濃くなり、夕方にはさらに暗くなる。写真では清掃後に現れた天井中央の色を観察できる。', SRC.denderaCeilingPigments, 'ローマ時代の大前室'],
           ['zodiac', 1, 1, 'stoneblock', '黄道十二宮の天井', '屋上のオシリスの祠の前室の天井には、牡牛や天秤など、今日も知られる黄道十二宮をふくむ円形の星図の浮彫（デンデラの黄道帯）があった。ルーヴル美術館は前50年ごろの作とする。1821年に天井から切り出されてパリへ運ばれたもので、アッダーの時代にはまだ天井にあった。', SRC.dendZod, '前50年ごろ'],
           ['crypts', 14, 1, 'columnbase', '屋上の祠と壁の中の秘室', 'ブリタニカ百科事典（1911）によれば、屋上へは二つの階段で上り、そこにはオシリスを祀る小さな建物と部屋があった。壁の厚みの中には、浮彫で飾られた隠し通路と秘密の部屋（クリプト）が造られている。', SRC.dendBrit, 'プトレマイオス朝末期']],
         props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
@@ -1868,7 +1870,8 @@ const MONUMENT_SITES = (() => {
       inner: {id: 'karnak_hypostyle', title: 'カルナク — 大列柱室', sub: '柱の森と、中央の高い通路', columnH: 3.7, badge: 'アメン大神殿の内部', camPitch: .92,
         doorTitle: '大列柱室への門', doorLabel: '大列柱室へ入る', hint: '中央の通路の奥へ。南の出口から塔門の前へ戻れます。（柱の数と並びは模式表現です。）',
         rows: hallRows([[2, 2], [4, 2], [11, 2], [13, 2], [2, 4], [4, 4], [11, 4], [13, 4], [2, 6], [4, 6], [11, 6], [13, 6], [2, 8], [4, 8], [11, 8], [13, 8], [6, 2], [9, 2], [6, 4], [9, 4], [6, 6], [9, 6], [6, 8], [9, 8]], [[7, 1, 'N']]),
-        lores: [['clerestory', 1, 1, 'stoneblock', '高窓の光', '中央の通路の12本の大円柱は、両側より一段高い屋根（クリアストーリー）を支えるためのものだった。高い屋根と低い屋根の段差には、石の格子をはめた窓が並び、薄暗い広間に光を入れた。', SRC.karnakCols, '前13世紀'],
+        lores: [['capPaint', 5, 8, 'columnbase', 'パピルスの柱に残った彩色', '通路の両側で柱頭の形が変わる。中央の背の高い柱は開いたパピルス、側列の低い柱はつぼみを表す。第59・68柱の修復記録には、赤い日輪や黄地の王名枠が見える。中央柱の植物文は別の彩色浮彫にも残る植物の緑を参考に描いた。葉の一枚ごとの配色、彩度、3世紀の退色の程度は推定を含む。', {title:'エジプト観光考古省「カルナク大列柱室の修復」2022年8月号・15頁（第59・68柱）',url:'https://www.mota.gov.eg/media/1gnnpogq/mota-newslatter-august-2022.pdf#page=15'}, '新王国期の列柱・現代の保存修復記録'],
+          ['clerestory', 1, 1, 'stoneblock', '高窓の光', '中央の通路の12本の大円柱は、両側より一段高い屋根（クリアストーリー）を支えるためのものだった。高い屋根と低い屋根の段差には、石の格子をはめた窓が並び、薄暗い広間に光を入れた。', SRC.karnakCols, '前13世紀'],
           ['sety', 14, 1, 'columnbase', '二つの塔門のあいだ', '大列柱室は、すでにあった第二塔門と第三塔門のあいだの空地を埋めて造られた。メンフィス大学の大列柱室プロジェクトは、これを実質的にセティ1世の事業とみる。', SRC.karnakMem, '前13世紀']],
         props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
       boss: {id: 'site_karnak_priest', name: 'アメンの神官 ホルシアセ', role: 'アメン大神殿の神官（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'III', level: 25,
@@ -2008,8 +2011,8 @@ const MONUMENT_SITES = (() => {
         ['crocs', 11, 8, 'ワニと戦う町', 'ストラボン『地理書』17.1.47によれば、アポロノスポリスの人々はワニと戦っていた。', SRC.st47, '前1世紀末の記述']],
       talk: [['pilgrim', '巡礼の男 ハルシエシス', 'pattig', [10, 9], 'ホルスさまの塔門は、遠くの舟からでも見える。あれを見ると、エドフに着いたと分かるのさ。', [['祭りのこと', 'ハトホルさまの舟が北から着く日は、町じゅうが川べりに出る。'], ['砂漠の道のこと', '東へ行く隊商は、ここで水と食糧を積み込む。'], bye('塔門を見上げてごらん。旗竿のための溝が四つあるよ。')]]],
       inner: {id: 'edfu_court', title: 'エドフ — 列柱の中庭と前室', sub: '三方を柱に囲まれた中庭', columnH: 4, badge: 'ホルス神殿の内部',
-        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '奥の前室の扉の前に祭壇。南の出口から塔門の前へ戻れます。',
-        rows: hallRows([[2, 2], [2, 4], [2, 6], [2, 8], [13, 2], [13, 4], [13, 6], [13, 8], [4, 1], [6, 1], [9, 1], [11, 1], [3, 9], [5, 9], [10, 9], [12, 9]], [[7, 3, 'A']]),
+        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '北の前室の扉から、青と金の浮彫が残る聖舟聖所へ。途中の列柱室と供物の間はゲームでは短縮しています。南の出口は塔門へ戻ります。',
+        rows: hallRows([[2, 2], [2, 4], [2, 6], [2, 8], [13, 2], [13, 4], [13, 6], [13, 8], [4, 1], [6, 1], [9, 1], [11, 1], [3, 9], [5, 9], [10, 9], [12, 9]], [[7, 3, 'A'], [7, 0, '^'], [8, 0, '^']]),
         lores: [['horus', 5, 3, 'horusfalcon', '二重冠をかぶったホルスの隼像', '黒色花崗岩を彫り出した隼が、ホルス神の姿で前室の入口に立つ。頭には上下エジプトの王権を表す二重冠を戴く。石の表面をたどると、曲がったくちばしから張り出した胸、胴に沿って閉じた翼、尾を支える厚い石までが一つの輪郭を作っている。', {title:'Smithsonian Institution, Eliot Elisofon Photographic Archives — 前室前の隼像',url:'https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref33398'}, 'エドフの神殿中庭・前室入口の石像'],
           ['falcon', 4, 8, 'stoneblock', 'はじめの神殿', '神殿は前237年8月23日に着工され、はじめは列柱室、二つの横長の間、聖舟の聖所とそれを囲む礼拝室から成っていた。いまの神殿は南北の軸をもつ。', SRC.edfuWiki, '前3世紀'],
           ['doors', 11, 8, 'columnbase', '杉の扉', '入口の木の扉は、前57年にプトレマイオス12世が取りつけた。これで神殿は公式に完成した。', SRC.edfuYale, '前57年']],
@@ -2029,6 +2032,36 @@ const MONUMENT_SITES = (() => {
             {id: 'desert', label: '東の砂漠の道は？', reply: '紅海の港へ続いている。昔の王は、あの道でゾウを運ばせたそうだ。', trust: 1},
             {id: 'pass', label: '試問を受けたい。', reply: '門と、年月と、祭り。三つだ。', trust: 1}],
           closing: '三つ問おう。'}}, bossAt: [9, 3]});
+
+    {
+      const source={title:'ヴュルツブルク大学・エジプト考古当局による聖舟聖所の修復（2024年）',url:'https://www.uni-wuerzburg.de/en/news-and-events/news/detail/news/restoration-edfu/'};
+      const scope='彩色模型は聖舟聖所の修復記録に基づく。展示する二場面は色の残る部分をもとに描き起こし、壁での位置・大きさ、色の鮮やかさと聖舟の形はゲーム用に補った。';
+      const court=INTERIOR_ZONES.edfu_court;
+      court.exits.up={target:'edfu_barque_sanctuary', x:7, y:8};
+      court.exitLook['^']='door';
+      const room=interiorZone('edfu_barque_sanctuary','エドフ — 聖舟聖所','青いナイルの神と王の金の襟飾り',rowsOk([
+        '    ########    ','    #......#    ','    #......#    ','    #......#    ','    #......#    ',
+        '    #......#    ','    #......#    ','    #......#    ','    #......#    ','    #......#    ','    ###vv###    '
+      ]),{parentZone:'edfu_court',parentCity:'elephantine',cityNodeId:'elephantine',theme:'egypt_delta',arch3d:'hall',archStyle:'egypt',
+        wallH:3.9,camYaw:0,camPitch:.55,camDist:13.5,alwaysLit:true,interiorKind:'temple',siteArtwork:null,
+        badgeType:'ホルス神殿の奥',loreKind:'聖舟聖所の彩色',siteScope:scope,historyNote:scope,exitLook:{v:'door'},
+        archOverrides:{wall:'#cfbc94',wall2:'#c8b28a',band:'#a79472',floor:'#b9a88d',floor2:'#b09d80'}});
+      room.exits.down={target:'edfu_court',x:7,y:1};
+      room.hint='北の壁でナイルの神の青、東の壁で王の襟飾りの金を調べられる。南の出口から中庭の前室へ戻る。';
+      room.sanctuaryPaint={nile:'./assets/illustrations/c678f9bca1643bad8efaa62fd2eb51c61753ea1ef4959e002ebca1c431e2aaf8.webp',collar:'./assets/illustrations/bf787c5b7545f7680487e52aca8d6d41a1275eb7a0b7ce0342adb7f8cc5dc75b.webp'};
+      lore(room,'nile',7,1,'relief','供物をささげるナイルの神の青',
+        '聖舟聖所を洗浄すると、供物盆を持つナイルの神の体に青が残っていた。濃い青の髪と明るい青の肌に加え、目の瞳、宝飾、供物盆の花に絵筆の仕事が見える。色を置くことで、石に彫り込まれていない細部まで表していた。',
+        source,'プトレマイオス朝の装飾。2024年春に聖所の修復作業が完了');
+      lore(room,'collar',10,5,'relief','金箔を施した王の襟飾り',
+        '修復隊は壁の高い位置で神像の浮彫に金箔の微粒子を見つけ、王の襟飾りにも金の痕跡を記録した。顔料を塗った面のそばで、薄く延ばした金はわずかな光でも輝いた。模型では金が実際に確認された襟飾りに色を置いている。',
+        source,'プトレマイオス朝の装飾。エジプト・ドイツ合同調査');
+      for(const f of room.furniture)if(f.lore){
+        f.lore.sanctuaryPainting=room.sanctuaryPaint[f.id.endsWith('_nile')?'nile':'collar'];
+        f.lore.evidence=scope;
+      }
+      // The central support and boat occupy this cell in every renderer.
+      prop(room,7,5,'altar','聖舟を安置する台');
+    }
 
     templeDungeon({id: 'komombo_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'コム・オンボの二重神殿', sub: 'ソベクとハロエリスの二つの門', scope: '二重の構成と建造の年代は史料に基づき、塔門・中庭・列柱室・聖所の大きさと柱の数は推定です。神官・会話・試問は学習用の創作です。',
       anchor: {key: 'komombo', x: 11, y: 9, title: 'コム・オンボ（オンボス）への道', desc: 'コム・オンボ（古代エジプト語でネビト）は、ナイルの屈曲部の崖の上、肥沃な土地の北側にある。', src: SRC.komGEM, period: '地理'},
