@@ -319,6 +319,7 @@ const landmarkGallery = (() => {
   async function preview(data) {
     const version = ++previewVersion;
     const slot = byId('discoveryReconstruction');
+    if (window.TEMPLE_PHOTOS?.showDiscovery(slot, data.id)) return;
     if (data.studyIds?.length) {
       slot.classList.remove('hidden');
       slot.setAttribute('aria-label', '話題別の図と史料');

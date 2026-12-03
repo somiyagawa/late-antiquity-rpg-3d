@@ -1759,7 +1759,25 @@ const legacyDiorama = (() => {
     // V9 attested object finishes: a glazed vessel and plaster-framed storage are distinct materials.
     const x=f.x,z=f.y,s=f.scale||1,start=triangles.length,wood='#796044',clay=String(f.id||'').includes('dura_glazedjar')?'#6d9174':'#ac7752',linen='#cbbd94',stone=p.stone;
     const B=(dx,y,dz,w,h,d,c)=>box(x+dx,y,z+dz,w,h,d,c);
-    if(['pottery','amphora','tray'].includes(f.kind)){
+    if(f.kind==='horusfalcon'){
+      // A low-poly outline for the software renderer, preserving the crown, beak and folded tail.
+      const granite='#575653';
+      B(0,.01,-.06,.78,.14,1.12,'#9f8c70');
+      for(const dx of [-.105,.105]) B(dx,.15,.17,.13,.34,.26,granite);
+      const profile=[[.15,.16,-.49,.14],[.43,.23,-.46,.23],[.80,.3,-.30,.36],[1.14,.255,-.06,.39],[1.33,.195,.00,.33],[1.52,.16,.055,.34]];
+      let ring;
+      for(const [h,r,back,front] of profile){
+        const next=Array.from({length:12},(_,i)=>{const angle=i*Math.PI/6;return [x+r*Math.cos(angle),h,z+(back+front+(front-back)*Math.sin(angle))/2];});
+        if(ring)for(let i=0;i<12;i++){const j=(i+1)%12;quad(ring[j],ring[i],next[i],next[j],granite);}
+        ring=next;
+      }
+      const beak=[x,1.32,z+.46];
+      face([x-.105,1.43,z+.30],beak,[x,1.47,z+.30],'#494847');
+      face([x,1.47,z+.30],beak,[x+.105,1.43,z+.30],'#5e5c56');
+      cone(x,1.49,z+.18,.15,.18,.30,granite,12);
+      cone(x,1.79,z+.13,.16,.095,.19,granite,12);
+      cone(x,1.98,z+.13,.095,.026,.06,granite,12);
+    }else if(['pottery','amphora','tray'].includes(f.kind)){
       withMaterial(0,()=>{
         if(f.kind==='tray'){cone(x,.025,z,.25,.28,.06,clay,12);cone(x,.087,z,.23,.23,.006,'#776146',12);for(let i=0;i<3;i++)cone(x-.11+i*.11,.09,z,.05,.04,.035,linen,8);}
         else {jar(x,.025,z,f.kind==='amphora'?1.55:1.1,clay);jar(x+.23,.02,z+.18,.58,'#c0966a');if(f.kind==='amphora')for(const dx of [-.15,.15]){B(dx,.27,0,.035,.17,.04,clay);B(dx*.73,.42,0,.07,.035,.04,clay);}}
@@ -2524,6 +2542,12 @@ function paintSceneDetails(ctx,zone){
    rect(-30,4,60,13,'#817a60');poly([[-31,-9],[22,-14],[31,5],[-27,11]],rock);line(-29,-8,21,-13,'#e1d0ab',2);if(f.kind==='stoneblock'){rect(-23,-23,47,27,'#a89e81');poly([[-23,-23],[17,-29],[25,-22],[-15,-16]],'#c9bd9c');line(-20,-21,-20,2,'#d8c8a4',2);}
   }else if(f.kind==='sphinx'){
    rect(-29,13,59,9,'#8c8166');poly([[-30,10],[22,4],[30,13],[-23,19]],rock);oval(-2,1,24,12,'#b5a484');rect(11,-13,12,22,'#c6b490');oval(17,-16,8,10,'#d3c09b');rect(5,10,25,5,'#caba97');line(-15,-3,1,-4,'#ded0ad',2);
+  }else if(f.kind==='horusfalcon'){
+   poly([[-20,19],[15,12],[30,18],[-4,28],[-20,25]],'#97846d');
+   poly([[-17,18],[-12,9],[-14,-5],[-11,-15],[-15,-18],[-21,-17],[-18,-23],[-13,-25],[-12,-30],[0,-30],[3,-23],[5,-16],[11,-7],[19,5],[25,14],[13,15],[3,10],[2,17],[-3,20],[-6,19],[-5,11],[-9,12],[-10,18]],'#545350');
+   poly([[-12,-28],[-15,-41],[-8,-40],[-7,-46],[-3,-49],[0,-47],[1,-42],[2,-29]],'#67635b');
+   line(-12,-29,2,-30,'#b4a68c',1.5);oval(-11,-22,2.1,1.3,'#292c2b');
+   poly([[-1,-16],[4,-12],[8,-6],[14,2],[21,11],[10,6],[2,-3]],'#736c61');
   }else if(f.kind==='tray'){
    oval(0,3,25,15,'#886745');oval(0,0,25,14,'#c09b66');oval(0,0,21,10,'#9f7b4f');for(const [x,y]of [[-10,-2],[4,4],[11,-3]]){oval(x,y,6,4,'#d9bc81');line(x-3,y,x+3,y,'#ad8e5d',1)}
   }else if(f.kind==='boat'){

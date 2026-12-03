@@ -1426,6 +1426,8 @@ const MONUMENT_SITES = (() => {
     st46: {title: 'ストラボン『地理書』17.1.46（Hamilton & Falconer訳）', url: 'https://biblioteca.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/46'},
     st47: {title: 'ストラボン『地理書』17.1.47（Hamilton & Falconer訳）', url: 'https://biblioteca.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/47'},
     dendBrit: {title: 'Encyclopaedia Britannica 第11版（1911）「Dendera」（Wikisource）', url: 'https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/Dendera'},
+    hathorPronaos: {title: 'Institut français d’archéologie orientale — Dendara, le temple d’Hathor', url: 'https://www.ifao.egnet.net/recherche/archeologie/dendara/'},
+    karnakRams: {title: 'Digital Karnak — Western Processional Way', url: 'https://digitalkarnak.ucsc.edu/western-processional-way/'},
     dendSI: {title: 'Smithsonian, Eliot Elisofon Photographic Archives: The pronaos of Tiberius for Hathor of Dendera', url: 'https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref33375'},
     dendWiki: {title: 'Wikipedia, Dendera Temple complex', url: 'https://en.wikipedia.org/wiki/Dendera_Temple_complex'},
     karnakDK: {title: 'Digital Karnak（UCLA）, Hypostyle Hall — 寸法', url: 'https://digitalkarnak.ucsc.edu/?p=735'},
@@ -1443,6 +1445,7 @@ const MONUMENT_SITES = (() => {
     esnaArch: {title: 'Archaeology 2025年3・4月号, An Egyptian Temple Reborn', url: 'https://archaeology.org/issues/march-april-2025/features/an-egyptian-temple-reborn/'},
     esnaAhram: {title: 'Al-Ahram Weekly, Restoration of the Esna Temple', url: 'https://english.ahram.org.eg/NewsContent/50/1207/536360/AlAhram-Weekly/Heritage/Restoration-of-the-Esna-Temple.aspx'},
     edfuISAC: {title: 'ISAC（シカゴ大学）, Tell Edfu Project — Temple of Horus', url: 'https://isac.uchicago.edu/research/projects/tell-edfu/temple-horus'},
+    edfuSurvey: {title: 'Ulrike Fauerbach, Der große Pylon des Horus-Tempels von Edfu（建築実測、2009年）', url: 'https://fis.uni-bamberg.de/handle/uniba/230'},
     edfuYale: {title: 'Yale Egyptology, Tell Edfu Project — Overview of other Edfu monuments', url: 'https://egyptology.yale.edu/expeditions/current-expeditions/tell-edfu-project/overview-other-edfu-monuments'},
     edfuMem: {title: 'University of Memphis, Egypt Color Tour: Edfu', url: 'https://www.memphis.edu/egypt/resources/colortour/edfu.php'},
     komWiki: {title: 'Wikipedia, Temple of Kom Ombo', url: 'https://en.wikipedia.org/wiki/Temple_of_Kom_Ombo'},
@@ -1630,7 +1633,7 @@ const MONUMENT_SITES = (() => {
     A.archaeologyCaption = D.caption || '神殿の外形は記録の寸法と推定による復元';
     A.siteEvidence = '記録の内容は示した史料の要約です。' + D.scope;
     A.localMap.limit = D.scope;
-    A.camYaw = 0; A.camPitch = .22; A.camDist = 12.5; A.landMax = D.landMax || 140; A.landFovMax = 60;
+    A.camYaw = 0; A.camPitch = D.model?.edfuPylon ? .32 : .22; A.camDist = D.model?.edfuPylon ? 18 : 12.5; A.landMax = D.landMax || 140; A.landFovMax = 60;
     enterFrom(D.parent, anchorId, A, D.title, D.enterLabel || D.title + 'へ歩く');
     const back = parent.districtDoors[parent.districtDoors.length - 1]; back.spawn = {x: 7, y: 9};
     for (const r of D.records) record(A, ...r);
@@ -1812,7 +1815,7 @@ const MONUMENT_SITES = (() => {
       hint: '正面のハトホル柱の並ぶ前室から、神殿の中へ入れます。南の出口から街道へ戻れます。',
       court: {fill: 'R', set: [[2, 5, 'T'], [13, 5, 'T'], [2, 8, 'G'], [13, 8, 'G']]},
       model: {name: 'デンデラのハトホル神殿', stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
-        hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'hathor', screen: true, screenH: 7.5, roofKiosk: {dx: -13, dz: 40, w: 9, h: 5}},
+        hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'dendera-hathor', screen: true, screenH: 7.5, roofKiosk: {dx: -13, dz: 40, w: 9, h: 5}},
         inner: [{W: 34, D: 20, H: 15}, {W: 34, D: 46, H: 13}]},
       records: [
         ['pronaos', 3, 5, 'ティベリウスの前室', '大きな列柱室（前室）は1世紀にティベリウス帝が加えた。それまでの神殿と違って、正面は柱のあいだを低い仕切り壁でつないだ造りで、天井と、ハトホルの顔をもつシストルム形の柱頭が外から見える。柱は24本ある。', SRC.dendSI, '1世紀'],
@@ -1822,7 +1825,8 @@ const MONUMENT_SITES = (() => {
       inner: {id: 'dendera_hall', title: 'デンデラのハトホル神殿 — 前室', sub: '24本のハトホル柱と、空を描いた天井', columnH: 4.2, badge: 'ハトホル神殿の内部',
         doorTitle: '前室の入口', doorLabel: '前室に入る', hint: '奥へ進むと聖所への扉。南の出口から神殿の前へ戻れます。',
         rows: hallRows(grid6x4(), [[7, 1, 'N']]),
-        lores: [['zodiac', 1, 1, 'stoneblock', '黄道十二宮の天井', '屋上のオシリスの祠の前室の天井には、牡牛や天秤など、今日も知られる黄道十二宮をふくむ円形の星図の浮彫（デンデラの黄道帯）があった。ルーヴル美術館は前50年ごろの作とする。1821年に天井から切り出されてパリへ運ばれたもので、アッダーの時代にはまだ天井にあった。', SRC.dendZod, '前50年ごろ'],
+        lores: [['hathorcapital', 5, 8, 'columnbase', '四方を見つめるハトホルの柱頭', '柱を見上げると、女神の顔が四方を向く。鬘の両脇から、牛の耳が張り出している。その上の小さな祠形の部分までが一組で、女神の祭祀で鳴らす楽器シストルムをかたどっている。模型の顔立ちと彩色は現地の彫刻をもとにした再構成。', SRC.hathorPronaos, 'ローマ時代の大前室'],
+          ['zodiac', 1, 1, 'stoneblock', '黄道十二宮の天井', '屋上のオシリスの祠の前室の天井には、牡牛や天秤など、今日も知られる黄道十二宮をふくむ円形の星図の浮彫（デンデラの黄道帯）があった。ルーヴル美術館は前50年ごろの作とする。1821年に天井から切り出されてパリへ運ばれたもので、アッダーの時代にはまだ天井にあった。', SRC.dendZod, '前50年ごろ'],
           ['crypts', 14, 1, 'columnbase', '屋上の祠と壁の中の秘室', 'ブリタニカ百科事典（1911）によれば、屋上へは二つの階段で上り、そこにはオシリスを祀る小さな建物と部屋があった。壁の厚みの中には、浮彫で飾られた隠し通路と秘密の部屋（クリプト）が造られている。', SRC.dendBrit, 'プトレマイオス朝末期']],
         props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
       boss: {id: 'site_dendera_singer', name: 'ハトホルの歌い手 タシェリトイシス', role: 'シストルムを奏でる神殿の女性楽師（創作の人物）', sprite: 'oasis_healer', portrait: 'priest', rank: 'II', level: 22,
@@ -1846,14 +1850,16 @@ const MONUMENT_SITES = (() => {
     templeDungeon({id: 'karnak_amun', parent: 'thebes', city: 'thebes', title: 'カルナクのアメン大神殿', sub: '未完成の第一塔門と第一中庭、その奥の大列柱室', scope: EST + ' 第一中庭の中の祠堂・神殿・タハルカの列柱は省略しています。第一塔門の背後の日干し煉瓦の足場の大きさは推定です。',
       anchor: {key: 'karnak', x: 12, y: 1, free: true, title: 'アメン大神殿への参道', desc: 'カルナクのアメン=ラーの神域では、東西の軸に六つの塔門が並び、いちばん新しいのが第一塔門である。南へ向かう別の軸にも、塔門を備えた四つの中庭が続く。', src: SRC.karnakMem, period: '新王国時代〜前4世紀'},
       hint: '第一塔門をくぐると、大中庭を経て大列柱室へ。南の出口からテーベへ戻れます。塔門と大列柱室は記録の寸法による実寸です。',
-      court: {fill: 'R', set: [[3, 6, 'F'], [12, 6, 'F'], [3, 8, 'F'], [12, 8, 'F']]},
+      court: {fill: 'R', set: [[3, 6, 'R'], [12, 6, 'R'], [3, 8, 'R'], [12, 8, 'R']]},
       model: {name: 'カルナクのアメン大神殿', stone: '#cdb38a', stone2: '#b9996f', capital: '#d6bf96', zf: 3.5, footY: -.04,
         pylon: {w: 113, h: 31.65, hL: 21.7, hR: 31.65, unfinished: true, t: 14.5, gate: 12, gateH: 27.5, doorW: 7.4, doorH: 19.36, batter: 5, ramp: {L: 34, H: 19}},
         court: {L: 82, W: 101, cols: 12, colH: 10, colR: 1, kind: 'bud', back: false},
         hall: {W: 103, D: 52, H: 17, nx: 16, nz: 9, colH: 15, colR: 1.8, kind: 'bud', nave: {w: 8, n: 6, adj: 7, colH: 21, colR: 1.9, H: 24}},
         inner: [{W: 70, D: 30, H: 14}, {W: 46, D: 60, H: 10}],
+        ramAvenue: true,
         sphinxes: [{dx: -8.3, dz: 4.6}, {dx: 8.3, dz: 4.6}, {dx: -8.3, dz: 8.3}, {dx: 8.3, dz: 8.3}]},
       records: [
+        ['rams', 4, 6, '前脚の間に王を守る羊頭スフィンクス', '西の参道の両側には、羊の頭をもつ砂岩のスフィンクスが向かい合う。像の長さは約3.6〜3.8メートル。長くそろえた前脚の間をのぞくと、胸の前で腕を組んだラメセス2世の小像が立つ。西参道の像はローマ時代にも並べ替えられた。ゲームでは参道の一部を示している。', SRC.karnakRams, '新王国期の像・ローマ時代の配置'],
         ['pylon', 3, 4, '未完成の第一塔門', '第一塔門は幅113 m、基部の厚さ14.5 m。ネクタネボ1世が神域を囲む大周壁とともに建てたが、ついに完成しなかった。北の塔は32段・約21.70 m、南の塔は45段・31.65 mで工事が止まり、完成していれば38〜40 mに達したとみられる。', SRC.karnakP1, '前4世紀（未完成）'],
         ['court', 11, 8, '第一中庭', '塔門の奥の第一中庭はシェションク1世が造ったもので、およそ101 m×82 m。セティ2世の祠堂とラメセス3世の神殿の北の部分を囲む。ネクタネボは中庭の西の壁を壊して、第一塔門の工事を始めた。', SRC.karnakCourt, '前10世紀・前4世紀'],
         ['hall', 12, 4, '大列柱室', '大列柱室は幅103 m、奥行き52 m。134本の柱が立ち、中央の通路の両側の12本は高さ21 m、上に1.4 mの板石をのせ、柱頭の直径は5.4 m。ほかの柱は高さ15 mのつぼみ形のパピルス柱である。', SRC.karnakDK, '前13世紀'],
@@ -1985,26 +1991,27 @@ const MONUMENT_SITES = (() => {
             {id: 'pass', label: '試問を受けたい。', reply: '柱と、皇帝と、町の神。三つだ。', trust: 1}],
           closing: '三つ問おう。'}}, bossAt: [9, 1]});
 
-    templeDungeon({id: 'edfu_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'エドフのホルス神殿', sub: '高さ約36 mの塔門と、列柱の中庭', scope: '塔門の高さ（約36 m）、旗竿の高さ（40 m）、建設の年代は史料に基づき、塔門の幅、中庭・前室・聖所の大きさと柱の数は推定です。神官・会話・試問は学習用の創作です。',
+    templeDungeon({id: 'edfu_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'エドフのホルス神殿', sub: '砂岩の双塔門と、列柱の中庭', scope: '塔門はファウアーバッハの実測（基壇幅69.75 m、復元高33.53 m）をもとに造形しました。正面には旗竿用の溝が四つ残ります。内庭は三方に柱廊が回る配置を縮約しています。神官・会話・試問は学習用の創作です。',
       anchor: {key: 'edfu', x: 5, y: 7, title: 'エドフ（アポロノスポリス）への道', desc: 'ホルスの神殿は、ナイル西岸のエドフにある。保存の良さから、プトレマイオス朝の神殿建築の最良の例とされる。', src: SRC.edfuISAC, period: '前237〜前57年'},
       hint: '塔門をくぐると、列柱の中庭へ。南の出口から街道へ戻れます。',
-      court: {fill: '#', side: '#', set: [[2, 4, 'F'], [13, 4, 'F'], [2, 6, 'T'], [13, 6, 'T'], [3, 9, 'G'], [12, 9, 'G']]},
+      court: {fill: 'M', side: 'M', set: [[2, 4, 'M'], [13, 4, 'M'], [6, 4, 'M'], [9, 4, 'M'], [6, 5, 'M'], [9, 5, 'M'], [2, 6, 'M'], [13, 6, 'M'], [3, 9, 'G'], [12, 9, 'G']]},
       model: {name: 'エドフのホルス神殿', stone: '#d3ba8f', stone2: '#bea277', capital: '#dcc59c', zf: 3.5,
         enclosure: {W: 54, L: 120, H: 13, stone: true, front: -12, frontWall: false, t: 2.5},
-        pylon: {w: 64, h: 36, t: 12, gate: 7, flags: true, flagH: 40},
-        court: {L: 46, W: 44, cols: 8, colH: 11, colR: 1, kind: 'open', back: false},
+        edfuPylon: true, pylon: {w: 69.745, h: 33.53, t: 11.55, gate: 7.25},
+        court: {L: 46, W: 44, cols: 12, colH: 11, colR: 1, kind: 'open', back: false},
         hall: {W: 38, D: 20, H: 16, nx: 6, nz: 3, colH: 13, colR: 1.1, kind: 'open', screen: true, screenH: 6.5},
         inner: [{W: 34, D: 15, H: 13}, {W: 34, D: 40, H: 11}]},
       records: [
-        ['pylon', 3, 5, '高さ約36 mの塔門', 'ホルス神殿の入口は、高さおよそ36 mの二つの塔からなる門である。レバノン杉の扉は前57年に取りつけられた。正面の四つのくぼみは、高さ40 mの木の旗竿の跡である。塔の中には四層の部屋と倉があり、階段で屋上に通じていた。', SRC.edfuISAC, '前1世紀'],
+        ['pylon', 3, 5, '四つの溝が刻まれた塔門', '入口には、上ほど幅を狭めた二つの塔が立つ。実測調査では基壇幅69.75 m、軒を含む復元高は33.53 m。レバノン杉の扉は前57年に取りつけられた。正面の四つのくぼみは、高さ約40 mの旗竿を受けるための溝である。実際に旗竿が立ったかは分かっていない。塔の中には四層の部屋と倉があり、階段で屋上に通じていた。', SRC.edfuSurvey, '前1世紀'],
         ['years', 12, 5, '180年かかった神殿', 'いまのホルス神殿はプトレマイオス3世が前237年に着工し、前57年に入口の扉の取りつけで公式に完成した。建物と装飾の完成まで、あわせて180年かかった。', SRC.edfuYale, '前237〜前57年'],
         ['meeting', 4, 8, '美しい出会いの祭り', '毎年、女神ハトホルは北にあるデンデラからナイルをさかのぼり、エドフを訪れ、夫ホルスと再会した。到着は新月の日の午後と決まっていた。', SRC.edfuMem, '祭りの暦'],
         ['crocs', 11, 8, 'ワニと戦う町', 'ストラボン『地理書』17.1.47によれば、アポロノスポリスの人々はワニと戦っていた。', SRC.st47, '前1世紀末の記述']],
-      talk: [['pilgrim', '巡礼の男 ハルシエシス', 'pattig', [10, 9], 'ホルスさまの塔門は、遠くの舟からでも見える。あれを見ると、エドフに着いたと分かるのさ。', [['祭りのこと', 'ハトホルさまの舟が北から着く日は、町じゅうが川べりに出る。'], ['砂漠の道のこと', '東へ行く隊商は、ここで水と食糧を積み込む。'], bye('塔門の前で、旗の音を聞いてごらん。')]]],
+      talk: [['pilgrim', '巡礼の男 ハルシエシス', 'pattig', [10, 9], 'ホルスさまの塔門は、遠くの舟からでも見える。あれを見ると、エドフに着いたと分かるのさ。', [['祭りのこと', 'ハトホルさまの舟が北から着く日は、町じゅうが川べりに出る。'], ['砂漠の道のこと', '東へ行く隊商は、ここで水と食糧を積み込む。'], bye('塔門を見上げてごらん。旗竿のための溝が四つあるよ。')]]],
       inner: {id: 'edfu_court', title: 'エドフ — 列柱の中庭と前室', sub: '三方を柱に囲まれた中庭', columnH: 4, badge: 'ホルス神殿の内部',
         doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '奥の前室の扉の前に祭壇。南の出口から塔門の前へ戻れます。',
-        rows: hallRows([[2, 2], [2, 4], [2, 6], [2, 8], [13, 2], [13, 4], [13, 6], [13, 8], [4, 1], [6, 1], [9, 1], [11, 1]], [[7, 3, 'A']]),
-        lores: [['falcon', 4, 8, 'stoneblock', 'はじめの神殿', '神殿は前237年8月23日に着工され、はじめは列柱室、二つの横長の間、聖舟の聖所とそれを囲む礼拝室から成っていた。いまの神殿は南北の軸をもつ。', SRC.edfuWiki, '前3世紀'],
+        rows: hallRows([[2, 2], [2, 4], [2, 6], [2, 8], [13, 2], [13, 4], [13, 6], [13, 8], [4, 1], [6, 1], [9, 1], [11, 1], [3, 9], [5, 9], [10, 9], [12, 9]], [[7, 3, 'A']]),
+        lores: [['horus', 5, 3, 'horusfalcon', '二重冠をかぶったホルスの隼像', '黒色花崗岩を彫り出した隼が、ホルス神の姿で前室の入口に立つ。頭には上下エジプトの王権を表す二重冠を戴く。石の表面をたどると、曲がったくちばしから張り出した胸、胴に沿って閉じた翼、尾を支える厚い石までが一つの輪郭を作っている。', {title:'Smithsonian Institution, Eliot Elisofon Photographic Archives — 前室前の隼像',url:'https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref33398'}, 'エドフの神殿中庭・前室入口の石像'],
+          ['falcon', 4, 8, 'stoneblock', 'はじめの神殿', '神殿は前237年8月23日に着工され、はじめは列柱室、二つの横長の間、聖舟の聖所とそれを囲む礼拝室から成っていた。いまの神殿は南北の軸をもつ。', SRC.edfuWiki, '前3世紀'],
           ['doors', 11, 8, 'columnbase', '杉の扉', '入口の木の扉は、前57年にプトレマイオス12世が取りつけた。これで神殿は公式に完成した。', SRC.edfuYale, '前57年']],
         props: [[4, 9, 'lamp', '灯明'], [11, 9, 'lamp', '灯明']]},
       boss: {id: 'site_edfu_priest', name: 'ホルスの神官 パハトル', role: 'ホルス神殿の神官（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'III', level: 24,
@@ -2012,9 +2019,9 @@ const MONUMENT_SITES = (() => {
         intro: '鷹の神の家に入った者よ。この神殿の門と、その年月を答えてもらおう。',
         stance: '塔門の大きさ、建設の年代、ハトホルとの祭りを述べる。',
         evidence: 'シカゴ大学 ISAC とイェール大学のエドフ調査の解説、メンフィス大学のエジプト解説。',
-        sources: [SRC.edfuISAC, SRC.edfuYale, SRC.edfuMem], look: priestLook(),
+        sources: [SRC.edfuISAC, SRC.edfuYale, SRC.edfuMem, SRC.edfuSurvey], look: priestLook(),
         questions: qs([
-          ['塔門の二つの塔の高さは、およそ何メートル？', ['約36 m', '約12 m', '約100 m'], 0, '旗竿は40 mでした。', '塔門の二つの塔は高さ約36 m。', 'ISAC, Temple of Horus', 'まず、門の高さを。', 0],
+          ['実測調査による塔門の復元高は、およそ何メートル？', ['約34 m', '約12 m', '約100 m'], 0, '扉口だけでも14 mを超えます。', '軒を含む復元高は33.53 m。', 'Fauerbach, Der große Pylon von Edfu', 'まず、門の高さを。', 3],
           ['いまの神殿の建設が始まったのは？', ['前237年', '前1500年ごろ', '後130年'], 0, 'プトレマイオス3世の時代です。', 'プトレマイオス3世が前237年に着工し、前57年に完成した。', 'Yale, Tell Edfu Project', '次に、建設の始まりを。', 1],
           ['毎年デンデラから訪れて、ホルスと再会する女神は？', ['ハトホル', 'ネイト', 'イシス'], 0, 'デンデラの女神です。', '毎年ハトホルがデンデラからエドフを訪れた。', 'University of Memphis, Egypt Color Tour', '最後に、祭りの女神を。', 2]]),
         scene: {opening: '祭壇の前で、神官が乳香を焚いていた。\n\n「ホルスの神官、パハトルだ。この中庭では、毎朝、神に食事をお出しする。」',
