@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 233372331,
-  "standalone_sha256": "be40c46f9c79125d73f630df7f0daca9a7ad3baddadd082ddf42ddb36bdafc61",
+  "standalone_bytes": 257462408,
+  "standalone_sha256": "2bcedb02517d6ee3126c4f104934d6442f14c5b38b24438827e4ec37131951ac",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -13,9 +13,9 @@
       "hosted_bytes": 8153
     },
     "mihr3d-engine.js": {
-      "standalone_sha256": "42eee3fe9e1369ad657827007cd1621fdecfb9a25a54a30125009c1f950be744",
-      "hosted_sha256": "42eee3fe9e1369ad657827007cd1621fdecfb9a25a54a30125009c1f950be744",
-      "hosted_bytes": 1167916
+      "standalone_sha256": "91d8baa08f1da90c8696ebfcc0d1b2a8ff24cb46cb9a5365d60f88e1481a6b8f",
+      "hosted_sha256": "91d8baa08f1da90c8696ebfcc0d1b2a8ff24cb46cb9a5365d60f88e1481a6b8f",
+      "hosted_bytes": 1168629
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -23,9 +23,9 @@
       "hosted_bytes": 1007333
     },
     "game.js": {
-      "standalone_sha256": "9f2f834c3e71d8986eb24aec022d2536c7b7c70044a0eeab98ea50068b55990c",
-      "hosted_sha256": "9f2f834c3e71d8986eb24aec022d2536c7b7c70044a0eeab98ea50068b55990c",
-      "hosted_bytes": 6735944
+      "standalone_sha256": "8c129d5bf6b0107324be2c647ad1fa78655cda98e73329af6347257ca242154c",
+      "hosted_sha256": "8c129d5bf6b0107324be2c647ad1fa78655cda98e73329af6347257ca242154c",
+      "hosted_bytes": 6855840
     },
     "regions-expansion.js": {
       "standalone_sha256": "fd505a76b9130b1ca8c5fed1b5c3e87fb471ffdc4c40fe4d988cffd4187fe876",
@@ -118,9 +118,9 @@
       "hosted_bytes": 12182
     },
     "prologue.js": {
-      "standalone_sha256": "d25937d43cf63fae50c2a102e00e4e7f8e177f3ceaa27945fa0e5be82eadea57",
-      "hosted_sha256": "d25937d43cf63fae50c2a102e00e4e7f8e177f3ceaa27945fa0e5be82eadea57",
-      "hosted_bytes": 2987244
+      "standalone_sha256": "f966b40edf076386dbe1ac638e67d30798ce8206098be62183e9f77ffb7624bd",
+      "hosted_sha256": "f966b40edf076386dbe1ac638e67d30798ce8206098be62183e9f77ffb7624bd",
+      "hosted_bytes": 2985976
     },
     "battle-reactions.js": {
       "standalone_sha256": "4b23d9dceaa391f310bf60a5af12dbcce474f010e8a018b5fbd01dadf2e5ab4f",
@@ -138,9 +138,9 @@
       "hosted_bytes": 24533
     },
     "history-conversations.js": {
-      "standalone_sha256": "32f7b8c4626e5c7b025f8ad2f315f9144521e0e2796abf2bdf9928a79f33e332",
-      "hosted_sha256": "32f7b8c4626e5c7b025f8ad2f315f9144521e0e2796abf2bdf9928a79f33e332",
-      "hosted_bytes": 118541
+      "standalone_sha256": "7d5b6becb616e0933419a8fce7adbfb81048789e045c1c552ea2b040948f16b8",
+      "hosted_sha256": "7d5b6becb616e0933419a8fce7adbfb81048789e045c1c552ea2b040948f16b8",
+      "hosted_bytes": 118911
     },
     "landmarks.js": {
       "standalone_sha256": "e1686f90b480a84005bfcb02bd0e8335f45f7d84dd8690ebd39d678a93ab0929",
@@ -158,14 +158,14 @@
       "hosted_bytes": 1850
     },
     "voice-pack.js": {
-      "standalone_sha256": "197cca9998c09b880762b513cd352c7dc1f0c7f90512ceda3d7a3235acf6349b",
-      "hosted_sha256": "e5104506cc059d08082cdd0eabe26ad05e6f3da9d2bdac3f09098866fdb32a41",
-      "hosted_bytes": 334712
+      "standalone_sha256": "ead9210f271db2144ec4fae96dafcafa19bc440a9fa45edba792de628eff808b",
+      "hosted_sha256": "c1b09f19f5b55f78a86ca8865b0edef910a3ff296a1042ef1929c0fdc4463423",
+      "hosted_bytes": 472807
     },
     "realistic-voices.js": {
-      "standalone_sha256": "f67bf5c6c4ceff0885fc77bff640fc8efdb9edbde1a84025de9fc15a703bb868",
-      "hosted_sha256": "2f2ad597d98a56b3c62d77bc5225931eb19bb9b4415c9aa2a80cabcb61553ac9",
-      "hosted_bytes": 46101
+      "standalone_sha256": "3a01b4536fe873339caeea54fdd0660dbb4aa7accdfa0f5f716812288f37bc3e",
+      "hosted_sha256": "ed85cb4f193cbf3675877fb4e870737226ba154d52b22bd014892661f60a5370",
+      "hosted_bytes": 49655
     }
   },
   "media": {
@@ -174,9 +174,9 @@
       "sha256": "b44bb9b2775ce7036d9569010851acd465589755df7861c1cebcda2c47bd32e2"
     },
     "voice-pack.js": {
-      "count": 3570,
-      "sha256": "003ad53cc80193bdefb5aa4ec9c0a35ececb9dbb0017f6c654efdee0279c40cc"
+      "count": 5144,
+      "sha256": "1e101e0ab09b8d8a07f63afa47b9f8ed527fa431d36ee30094fadd29c9f93550"
     }
   },
-  "index_sha256": "111b4dbedccc4226201910084f4a714a248aebb9a034788a14239ac7d01fd731"
+  "index_sha256": "f790db61c26e6cd1c6f27c483cfe457c50a1b5247b873bc38db356bb795be91a"
 }

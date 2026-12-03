@@ -1,31 +1,74 @@
 
-/* Prologue animation: the Manichaean world-view and Mani's commission to Addā.
- * An illustrated sequence in ten scenes, shown once at the start of a new game and replayable from the menu.
- * Doctrine follows W. Sundermann (Encyclopaedia Iranica) and Wikipedia (Manichaeism); the commission scene,
- * the route and the debate-and-conversion mechanic are the game's own framing and are labelled as such.
- */
+/* The title, camp and atlas share this illustrated prologue. */
 const PROLOGUE = (() => {
   const SRC = {
-    eir: {t: 'Sundermann, “Manicheism i. General survey”, Encyclopaedia Iranica', u: 'https://www.iranicaonline.org/articles/manicheism-1-general-survey'},
-    wiki: {t: 'Wikipedia, Manichaeism', u: 'https://en.wikipedia.org/wiki/Manichaeism'},
-    adda: {t: 'Wikipedia, Mar Adda', u: 'https://en.wikipedia.org/wiki/Mar_Adda'},
-    conf: {t: 'アウグスティヌス『告白』3.10.18', u: 'https://www.ccel.org/ccel/schaff/npnf101.vi.III.X.html'},
-    faustus: {t: 'アウグスティヌス『ファウストゥス駁論』5.10', u: 'https://bkv.unifr.ch/works/cpl-321/versions/reply-to-faustus-the-manichaean/divisions/33'}
+    "psalm": {
+      "t": "コプト語『マニ教詩篇』第223篇（G. Wurst校訂）",
+      "u": "https://www.brepols.net/products/IS-9782503505268-1"
+    },
+    "fig": {
+      "t": "アウグスティヌス『告白』3巻10章",
+      "u": "https://ccel.org/ccel/augustine/confess.iv.x.html"
+    },
+    "m2": {
+      "t": "中期ペルシア語の宣教史断片 M 2 I（原文・訳）",
+      "u": "https://www.manichaeism.de/wp-content/uploads/2024/10/DB-Antholog.-1-Hist..pdf#page=21"
+    }
   };
   const SCENES = [
-    {k: 'worlds', index: 'マニ教が語る、世界のはじまり', head: '光と闇、二つの世界。', text: 'はじめに、神的な光の世界と、悪魔的な闇の世界があった。二つの世界は互いに境を接していた。光は平らかで満ち足り、闇は乱れて、光へ攻め込もうとする。', src: ['eir'], cap: '教説をもとにした象徴画'},
-    {k: 'firstman', index: '最初の戦い', head: '光が、闇に呑まれる。', text: '偉大なる父は、子である「最初の人」を送り出して闇の攻撃を防いだ。最初の人は敗れ、その五人の子——エーテル・風・光・水・火の五つの光の元素——は悪魔たちに呑み込まれた。こうして光と闇が混じり合う。', src: ['eir', 'wiki'], cap: '五つの元素の名は伝承によって表し方が異なります'},
-    {k: 'world', index: 'この世界のしくみ', head: '世界は、光を解き放つ仕掛け。', text: '生ける霊は最初の人を救い出したが、その子らをすぐには救えなかった。そこで、殺した悪魔たちの屍からこの世界を造った。世界は生き残った悪魔たちの牢獄であり、同時に、閉じ込められた光の粒子を解き放つ仕掛けでもある。', src: ['eir'], cap: '天と地の重なりは象徴的な表現です'},
-    {k: 'ships', index: '光の帰り道', head: '月と太陽の舟。', text: '解き放たれた光は、月と太陽という「舟」に運ばれて天へ帰る。月は光で満ちていき、その光を太陽へ渡す。魂が光の世界へ昇っていく道は、天の川にあたるとされた。', src: ['wiki'], cap: '天体は崇拝の対象ではなく、光を運ぶ乗り物と考えられた'},
-    {k: 'elect', index: '選ばれた者と聴聞者', head: '施しの食事が、光を解き放つ。', text: '選ばれた者は肉も酒も断ち、教えと祈りと宣教に生きる。聴聞者は、選ばれた者にだけ食べ物・衣・住まいを施す。選ばれた者は自分では実を摘まず、施されたメロンやキュウリ、ブドウを食べて、そこに閉じ込められた光の粒子を解き放つ。光は讃歌と祈りとともに昇っていく。', src: ['eir', 'conf', 'faustus'], cap: 'アウグスティヌスはマニ教を離れたのちの批判者として書いています'},
-    {k: 'end', index: '終わりの時', head: '大いなる火と、ふたたびの分離。', text: '終わりには、輝けるイエスが人々を裁く。世界はやがて崩れ、1468年燃え続ける大いなる火のうちに悪魔たちと救いえない罪人は罰せられ、封じ込められる。光と闇はふたたび分かたれる——ただ、光のわずかな部分は永遠に失われる、と説かれた。', src: ['eir'], cap: '終末の年数はマニ教の伝承によります'},
-    {k: 'mani', index: '光の使徒', head: 'マニ、真理の弁護者。', text: '3世紀、メソポタミアに現れたマニは、自らを「イエス・キリストの使徒」と名のり、イエスが約束した「真理の弁護者（パラクレートス）」だと語った。彼の教えは、東はインドへ、西はローマ帝国へと伝えられていく。', src: ['wiki'], cap: 'マニの姿と台詞の場面は創作です'},
-    {k: 'mission', index: 'マニの命令', head: 'エジプトへ。目指すはアレクサンドリア。', text: '伝承によれば、マニは司教アッダーを西方、ローマ帝国の地へ送り、使徒パッティーグとガブリヤーブが同行した。のちにマニは三人の書記に『生ける福音』などの書物を持たせて送り、アッダーはアレクサンドリアで多くの人を改宗させたとも伝えられる（派遣は244〜261/262年ごろ、または241年ごろとされ、確定していない）。このゲームでは、マニがアッダーに、シリアを経てエジプトの町々に光の福音を宣べ伝え、最後にアレクサンドリアで宣教するよう命じる。', src: ['adda', 'wiki'], cap: '地図は実際の座標による。経路は13の町を巡るゲームの旅程で、史料上の行程ではありません'},
-    {k: 'debate', index: '旅の掟', head: '論戦に勝ち、聴聞者を得よ。', text: '街道や町々では、哲学者、キリスト教の諸派、ミトラス教徒、ユダヤの人々、洗礼者、エジプトの神官たちが待っている。彼らと目が合えば論戦が始まる。史料に基づく問いに答えて勝てば、相手は光の教えに耳を傾けて聴聞者となり、施しを差し出す。', src: [], cap: '論戦と改宗はゲームの仕組みです。実在の人物（カルティール、ディオニュシオスなど）は改宗せず、論戦の記録だけが残ります'},
-    {k: 'meal', index: '旅の支度', head: '施しを食べ、光を天へ。', text: '聴聞者から施されたメロンとキュウリを食べると、仲間の力（HP）が戻り、実に閉じ込められていた光の粒子が解き放たれる。知識を集め、書物の言葉を手がかりに、西へ——アレクサンドリアへ。', src: ['eir'], cap: 'HPの回復と数値はゲームの仕組みです'}
+    {
+      "k": "worlds",
+      "index": "三世紀中ごろ、メソポタミア",
+      "head": "光と闇のはじまり",
+      "text": "ティグリス河畔で、司教アッダーは師マニの話に耳を傾けた。「はじめ、光と闇は別々の国にあった。あるとき闇が境を越え、光の国に襲いかかったのだ」",
+      "src": [
+        "psalm"
+      ],
+      "cap": "マニの言葉は、コプト語で伝わる詩篇をもとにした創作です。"
+    },
+    {
+      "k": "world",
+      "index": "マニが説いた世界",
+      "head": "川辺の葦にも、人の魂にも",
+      "text": "光の国は「最初の人」を送り出した。戦いで光の一部が闇に呑み込まれ、今も人の魂や草木に宿っている。マニは、世界に散った光を解き放ち、もとの国へ帰す道があると説いた。",
+      "src": [
+        "psalm"
+      ],
+      "cap": "「最初の人」は、マニ教の創世神話で光の国を守る存在です。"
+    },
+    {
+      "k": "elect",
+      "index": "信徒の暮らし",
+      "head": "ひと籠の果実",
+      "text": "ひとりの信徒がアッダーに果実の籠を手渡した。「聴聞者」と呼ばれる信徒は、修行を担う「選ばれた者」に食べ物を届けた。選ばれた者が祈りとともに食べると、果実に宿る光が天に帰ると信じられていた。",
+      "src": [
+        "fig"
+      ],
+      "cap": "かつて聴聞者だったアウグスティヌスは、離教後にイチジクを例にこの信仰を記しています。"
+    },
+    {
+      "k": "mani",
+      "index": "西方への派遣",
+      "head": "マニがアッダーに託したもの",
+      "text": "「アッダー、ローマの領地を通ってエジプトへ向かいなさい。町の人々の問いに耳を傾け、あの果実にどんな光が宿るのかを語っておくれ。おまえが次の町へ発ったあとも、皆が集まって教えを聞ける場所を残してほしい」",
+      "src": [
+        "m2"
+      ],
+      "cap": "宣教史の断片はアッダーの西方での活動を伝えます。出発の日の対話は物語として描きました。"
+    },
+    {
+      "k": "mission",
+      "index": "アッダーとして旅立つ",
+      "head": "目指すはアレクサンドリア",
+      "text": "旅の仲間を一人選んだら、クテシフォンで「目的地へ」を押し、「西方宣教の史料」を調べよう。町々で人と語り、史料を読み、論戦で十三の調査印を集めると、港町アレクサンドリアで旅の結末を迎えられる。",
+      "src": [
+        "m2"
+      ],
+      "cap": "アレクサンドリアは宣教史に名が残る町です。地図に示す十三の町を結ぶ道筋は、ゲームのために構成しました。"
+    }
   ];
-  const DUR = 13000;
-  let root = null, idx = 0, timer = null, paused = false, ready = false, onDone = null;
+  let root = null, idx = 0, timer = null, autoAdvance = false;
+  let journey = false, onDone = null, returnFocus = null;
 
   // ------------------------------------------------------------ map (real coordinates, equirectangular with a cos(30°) aspect)
   // 42 px per degree of latitude, 42·cos30° per degree of longitude; lng 24–46, lat 23.5–37.5 inside the frame
@@ -91,8 +134,13 @@ const PROLOGUE = (() => {
 .plCap a { color:#bcdbe6; text-decoration:underline; }
 .plBar { display:flex; align-items:center; gap:9px; padding:9px max(18px,calc((100vw - 1120px)/2)) max(10px,env(safe-area-inset-bottom)); background:#172422; color:#f4ecd8; font:13px sans-serif; }
 .plBar button { min-height:40px; padding:6px 12px; color:#f7ecd4; background:#253731; border:1px solid #ad9770; border-radius:4px; }
+.plOptions,.plNav { display:flex;flex-wrap:wrap;align-items:center;gap:6px; }
+.plNav { margin-left:auto;justify-content:flex-end; }
+.plBar button:disabled { opacity:.45; }
+.plBar :focus-visible { outline:2px solid #ead89d;outline-offset:2px; }
 .plBar button:hover { background:#385248; }
 .plBar .plStart { color:#1b2922; background:#dcc49a; }
+.plBar .plStart:hover,.plBar .plStart:focus-visible { color:#17231d;background:#efdeb6; }
 .plDots { display:flex; gap:4px; flex:1; }
 .plDots i { flex:1; height:3px; background:#526056; }
 .plDots i.on { background:#d8bc86; }
@@ -116,7 +164,11 @@ const PROLOGUE = (() => {
 @media (max-width:560px) {
   .plBar { gap:5px; padding:7px 9px max(9px,env(safe-area-inset-bottom)); }
   .plBar button { padding:5px 9px; min-height:42px; font-size:12px; }
-  .plDots { gap:2px; }
+  .plBar { flex-direction:column;align-items:stretch;gap:4px; }
+  .plNav { margin-left:0; }
+  .plNav button:last-child { min-width:76px; }
+  .plOptions { justify-content:flex-start; }
+  .plOptions button { min-height:36px; }
 }
 @media (max-height:490px) and (orientation:landscape) {
   .plPanel { max-height:37dvh; padding:6px 17px; }
@@ -130,93 +182,158 @@ const PROLOGUE = (() => {
 }
 `;
 
+ // The original opening score follows the illustrated pages.
+ const voices = new Set();
+ function hush(){
+  for(const v of voices){try{v.osc.onended=null;v.osc.stop();v.osc.disconnect();v.gain.disconnect();}catch{}}
+  voices.clear();
+ }
+ function tone(ctx,freq,offset,duration,volume){
+  const osc=ctx.createOscillator(),gain=ctx.createGain(),at=ctx.currentTime+offset;
+  const v={osc,gain};voices.add(v);osc.type='sine';osc.frequency.setValueAtTime(freq,at);
+  gain.gain.setValueAtTime(.0001,at);gain.gain.linearRampToValueAtTime(volume,at+Math.min(.32,duration*.2));gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+  osc.connect(gain);gain.connect(ctx.destination);osc.onended=()=>{voices.delete(v);osc.disconnect();gain.disconnect();};osc.start(at);osc.stop(at+duration+.05);
+ }
+ // An original underscore, scheduled from the current playhead after a pause.
+ const score=[];
+ [[0,[146.83,220,293.66]],[4,[174.61,261.63,349.23]],[8.3,[130.81,196,293.66]],[12.6,[146.83,220,293.66,440]]].forEach(([at,notes])=>{
+  notes.forEach((f,i)=>score.push({at:at+i*.12,f,d:Math.min(5,17-at-i*.12),v:.013/(1+i*.3)}));
+ });
+ [[.8,440],[2.1,587.33],[4.65,523.25],[6.15,440],[8.9,392],[10.4,587.33],[13.2,440],[14.1,587.33],[15.2,880]].forEach(([at,f])=>score.push({at,f,d:Math.min(2.6,17-at),v:.014}));
+ score.forEach(n=>{n.at*=49/17;n.d*=49/17;});
+ function cue(){
+  hush();if(document.hidden||!state.bgmEnabled||(state.bgmVolume??70)<=0)return;
+  const ctx=ensureAudio();if(!ctx)return;
+  try{
+   const now=49*idx/SCENES.length;
+   for(const n of score){const end=n.at+n.d;if(end<=now+.06)continue;const delay=Math.max(0,n.at-now),remaining=end-Math.max(now,n.at);tone(ctx,n.f,delay,remaining,n.v*(state.bgmVolume??70)/70*(state.voiceEnabled?.45:1));}
+  }catch{hush();}
+ }
+  function control(id) { return root.querySelector('#' + id); }
+  function visible() { return !!root && !root.classList.contains('hidden'); }
+  function updateControls() {
+    control('plPrev').disabled = idx === 0;
+    control('plPause').textContent = autoAdvance ? '自動送り ON' : '自動送り OFF';
+    control('plPause').setAttribute('aria-pressed', String(autoAdvance));
+    const voiced = !!state.voiceEnabled;
+    control('plVoice').textContent = voiced ? '声 ON' : '声 OFF';
+    control('plVoice').setAttribute('aria-pressed', String(voiced));
+    const last = idx === SCENES.length - 1;
+    control('plNext').textContent = last ? (journey ? '旅の友を選ぶ' : '戻る') : '次へ';
+    control('plSkip').hidden = last;
+    control('plSkip').textContent = journey ? '序章を飛ばす' : '閉じる';
+  }
   function build() {
-    if (root) return root;
-    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    if (root) return;
+    const style = document.createElement('style');
+    style.textContent = CSS;
+    document.head.appendChild(style);
     root = document.getElementById('prologueRoot');
-    root.innerHTML = `<div class="plPlate" id="plPlate"><img class="plPicture" id="plPicture" alt="" /><svg id="plSvg" viewBox="376 8 980 644" preserveAspectRatio="xMidYMid meet" role="img" aria-label="メソポタミアからアレクサンドリアへ至るゲームの旅程図" hidden><g id="plStage"></g></svg></div>
-<div class="plPanel"><p class="plIndex" id="plIndex"></p><h2 class="plHead" id="plHead"></h2><p class="plText" id="plText" aria-live="polite"></p><p class="plCap" id="plCap"></p></div>
-<div class="plBar"><button type="button" id="plPrev">前へ</button><button type="button" id="plPause" aria-pressed="false">一時停止</button><button type="button" id="plVoice" class="rvPrologueBtn" aria-pressed="true">🔊 声 ON</button><button type="button" id="plReplay" class="rvPrologueBtn" title="この場面の音声をもう一度聞く">↻ 聴く</button><div class="plDots" id="plDots">${SCENES.map(() => '<i></i>').join('')}</div><span id="plCount"></span><button type="button" id="plNext">次へ</button><button type="button" id="plSkip">スキップ</button></div>`;
-    function syncPlVoice() { const vb = root.querySelector('#plVoice'); if (!vb) return; const on = !!state.voiceEnabled; vb.textContent = on ? '🔊 声 ON' : '🔇 声 OFF'; vb.setAttribute('aria-pressed', String(on)); }
-    root.querySelector('#plPrev').addEventListener('click', () => go(idx - 1));
-    root.querySelector('#plNext').addEventListener('click', () => idx >= SCENES.length - 1 ? close() : go(idx + 1));
-    root.querySelector('#plSkip').addEventListener('click', close);
-    root.querySelector('#plVoice').addEventListener('click', () => { state.voiceEnabled = !state.voiceEnabled; syncPlVoice(); if (typeof renderHUD === 'function') renderHUD(); try { saveState(); } catch {} if (!state.voiceEnabled) { window.REALISTIC_VOICE?.stop(); schedule(false); } else { speakScene(); } });
-    root.querySelector('#plReplay').addEventListener('click', () => { state.voiceEnabled = true; syncPlVoice(); if (typeof renderHUD === 'function') renderHUD(); speakScene(true); });
-    root.querySelector('#plPause').addEventListener('click', e => { paused = !paused; root.classList.toggle('paused', paused); e.target.textContent = paused ? '再生' : '一時停止'; e.target.setAttribute('aria-pressed', String(paused)); if (paused) { clearTimeout(timer); window.REALISTIC_VOICE?.pause(); } else if (window.REALISTIC_VOICE?.mode === 'prologue') { window.REALISTIC_VOICE.resume(); } else { schedule(false); } });
-    root.addEventListener('keydown', e => {
-      e.stopPropagation();
-      if (['Escape', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-        e.preventDefault();
-        if (e.repeat) return;
-        if (e.key === 'Escape') close();
-        else go(idx + (e.key === 'ArrowRight' ? 1 : -1));
+    root.innerHTML = `<div class="plPlate" id="plPlate"><img class="plPicture" id="plPicture" alt="" /><svg id="plSvg" viewBox="376 8 980 644" preserveAspectRatio="xMidYMid meet" role="img" aria-label="クテシフォンからアレクサンドリアまで、ゲームで訪ねる十三の町" hidden><g id="plStage"></g></svg></div>
+<div class="plPanel"><p class="plIndex" id="plIndex"></p><div aria-live="polite" aria-atomic="true"><h2 class="plHead" id="plHead"></h2><p class="plText" id="plText"></p></div><p class="plCap" id="plCap"></p></div>
+<div class="plBar"><div class="plOptions"><button type="button" id="plPause" aria-pressed="false">自動送り OFF</button><button type="button" id="plVoice" aria-pressed="true">声 ON</button><button type="button" id="plReplay" aria-label="この場面の音声をもう一度聞く">もう一度聞く</button></div><div class="plNav"><button type="button" id="plSkip">序章を飛ばす</button><button type="button" id="plPrev">前へ</button><button type="button" class="plStart" id="plNext">次へ</button></div></div>`;
+    control('plPrev').addEventListener('click', () => go(idx - 1));
+    control('plNext').addEventListener('click', next);
+    control('plSkip').addEventListener('click', close);
+    control('plPause').addEventListener('click', () => {
+      autoAdvance = !autoAdvance;
+      updateControls();
+      if (!autoAdvance || window.REALISTIC_VOICE?.mode !== 'prologue') schedule();
+    });
+    control('plVoice').addEventListener('click', () => {
+      state.voiceEnabled = !state.voiceEnabled;
+      updateControls(); renderHUD(); saveState(); speak();
+    });
+    control('plReplay').addEventListener('click', () => {
+      if (!state.voiceEnabled) { state.voiceEnabled = true; updateControls(); renderHUD(); saveState(); }
+      speak();
+    });
+    root.addEventListener('keydown', event => {
+      event.stopPropagation();
+      if (['Escape','ArrowLeft','ArrowRight'].includes(event.key)) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (event.key === 'Escape') close();
+        else if (event.key === 'ArrowLeft' && idx > 0) go(idx - 1);
+        else if (event.key === 'ArrowRight') next();
       }
     });
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !root.classList.contains('hidden')) FIELD_RULES.rewardReading('prologue:' + SCENES[idx].k);
+      if (!visible()) return;
+      if (document.hidden) { clearTimeout(timer); hush(); window.REALISTIC_VOICE?.stop(); }
+      else { remember(); speak(); cue(); }
     });
-    root._syncPlVoice = syncPlVoice;
-    return root;
   }
-  function schedule(waitVoice = false) { clearTimeout(timer); if (!paused && !waitVoice && idx < SCENES.length - 1) timer = setTimeout(() => go(idx + 1), DUR); }
-  function speakScene(force = false) { const s = SCENES[idx]; if (!s) return false; const playing = window.REALISTIC_VOICE?.playPrologue(idx, (s.head ? s.head + '。' : '') + s.text, ok => { if (ok && !paused && root && !root.classList.contains('hidden') && idx < SCENES.length - 1) { clearTimeout(timer); timer = setTimeout(() => go(idx + 1), 1400); } }, force); schedule(!!playing); return !!playing; }
-  function go(i) {
-    idx = Math.max(0, Math.min(SCENES.length - 1, i));
-    const s = SCENES[idx], stage = root.querySelector('#plStage');
-    setPainting(root.querySelector('#plPicture'), s.k);
-    const showMap = s.k === 'mission';
-    root.querySelector('#plPlate').classList.toggle('withMap', showMap);
-    root.querySelector('#plSvg').toggleAttribute('hidden', !showMap);
-    stage.innerHTML = showMap ? routeMap() : '';
+  function schedule(delay = 13000) {
+    clearTimeout(timer);
+    if (visible() && autoAdvance && !document.hidden && idx < SCENES.length - 1)
+      timer = setTimeout(next, delay);
+  }
+  function speak() {
+    clearTimeout(timer);
+    window.REALISTIC_VOICE?.stop();
+    if (document.hidden) return;
+    const page = idx, scene = SCENES[idx];
+    const playing = window.REALISTIC_VOICE?.playPrologue(idx, scene.head + '。' + scene.text, success => {
+      if (visible() && idx === page) schedule(success ? 1800 : 13000);
+    });
+    if (!playing) schedule();
+  }
+  function remember() {
+    if (document.hidden || !visible()) return;
+    const key = SCENES[idx].k, changed = journey && state.prologuePage !== key;
+    if (changed) state.prologuePage = key;
+    if (!FIELD_RULES.rewardReading('prologue:' + key) && changed) saveState();
+  }
+  function go(page) {
+    idx = page;
+    const scene = SCENES[idx];
+    setPainting(control('plPicture'), scene.k);
+    const showMap = scene.k === 'mission';
+    control('plPlate').classList.toggle('withMap', showMap);
+    control('plSvg').toggleAttribute('hidden', !showMap);
+    control('plStage').innerHTML = showMap ? routeMap() : '';
     root.querySelector('.plPanel').scrollTop = 0;
-    root.querySelector('#plIndex').textContent = s.index + '　' + (idx + 1) + ' / ' + SCENES.length;
-    root.querySelector('#plHead').textContent = s.head;
-    root.querySelector('#plText').textContent = s.text;
-    const links = s.src.map(k => `<a href="${SRC[k].u}" target="_blank" rel="noopener noreferrer">${SRC[k].t}</a>`).join('　');
-    root.querySelector('#plCap').innerHTML = escapeHTML(s.cap) + (links ? '　出典：' + links : '');
-    root.querySelectorAll('#plDots i').forEach((d, j) => d.classList.toggle('on', j <= idx));
-    root.querySelector('#plCount').textContent = '';
-    const next = root.querySelector('#plNext'); next.textContent = idx >= SCENES.length - 1 ? '旅を始める' : '次へ'; next.classList.toggle('plStart', idx >= SCENES.length - 1);
-    root._syncPlVoice?.();
-    if (!document.hidden) FIELD_RULES.rewardReading('prologue:' + s.k);
-    speakScene();
+    control('plIndex').textContent = `序章　${idx + 1} / ${SCENES.length}　${scene.index}`;
+    control('plHead').textContent = scene.head;
+    control('plText').textContent = scene.text;
+    const links = scene.src.map(key => `<a href="${escapeHTML(SRC[key].u)}" target="_blank" rel="noopener noreferrer">${escapeHTML(SRC[key].t)}</a>`);
+    control('plCap').innerHTML = escapeHTML(scene.cap) + (links.length ? '　出典：' + links.join('　') : '');
+    updateControls(); remember(); speak(); cue();
   }
-  function open(done) {
-    build(); haltNavigation(); onDone = done || null; paused = false; root.classList.remove('paused');
-    root.querySelector('#plPause').textContent = '一時停止';
-    root.classList.remove('hidden'); go(0); root.querySelector('#plNext').focus({preventScroll: true});
+  function next() { if (idx === SCENES.length - 1) close(); else go(idx + 1); }
+  function open(options = {}) {
+    build();
+    if (visible()) return;
+    haltNavigation(); stopCurrentSpeech(); stopAmbientBgm();
+    returnFocus = document.activeElement;
+    journey = !!options.journey;
+    onDone = options.onDone || null;
+    autoAdvance = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.classList.remove('hidden');
+    go(journey ? Math.max(0, SCENES.findIndex(scene => scene.k === state.prologuePage)) : 0);
+    control('plNext').focus({preventScroll:true});
   }
   function close() {
-    clearTimeout(timer); window.REALISTIC_VOICE?.stop(); if (!root) return;
+    if (!visible()) return;
+    clearTimeout(timer); hush(); window.REALISTIC_VOICE?.stop();
     root.classList.add('hidden');
-    try { state.prologueSeen = true; saveState(); } catch (e) { /* before a game */ }
-    const f = onDone; onDone = null; if (f) f();
-  }
-  function install() {
-    // after the companion is chosen in a new game, the prologue plays once
-    document.addEventListener('click', e => {
-      if (!e.target.closest || !e.target.closest('[data-action="starter-confirm"]')) return;
-      setTimeout(() => { if (!state.prologueSeen && !navigator.webdriver) open(); }, 900);
-    });
-    // replay from the travel menu
-    const alms = document.getElementById('almsMealBtn');
-    if (alms && !document.getElementById('prologueReplayBtn')) {
-      const b = document.createElement('button'); b.type = 'button'; b.id = 'prologueReplayBtn';
-      b.className = 'p-2 rounded-xl bg-stone-900/80 border border-amber-500/50 text-left';
-      b.innerHTML = '<div class="text-xs font-bold text-amber-200">序章「光と闇、そして使命」を見る</div><div class="text-[10px] text-amber-100/80">マニ教の世界観と、マニによる西方への派遣（挿絵と地図）</div>';
-      b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); open(); });
-      alms.parentNode.insertBefore(b, alms);
+    const finish = onDone, target = returnFocus;
+    onDone = null; returnFocus = null;
+    window.REALISTIC_VOICE?.syncOpeningVoiceButton?.();
+    if (finish) finish();
+    else {
+      requestAnimationFrame(() => { if (target?.isConnected && target.getClientRects().length && !target.closest('[inert]')) target.focus({preventScroll:true}); });
+      updateAmbientBgm();
     }
   }
-  function init() { if (ready) return; ready = true; install(); }
   function setPainting(image, key) {
     const shared = SHARED_PAINTINGS[key];
     image.alt = PAINTING_DESCRIPTIONS[key];
     image.src = shared ? document.getElementById(shared).src : PAINTED_SCENES[key];
     return image;
   }
-  return {init, open, close, SCENES, SRC, setPainting};
+  return {open, close, SCENES, SRC, setPainting};
 })();
-function initPrologueWorld() { PROLOGUE.init(); }
+
 

@@ -10,13 +10,17 @@
 (() => {
   'use strict';
 
-  const PACK = window.REALISTIC_VOICE_PACK || { version: 3, mime: 'audio/mp4', count: 0, clips: {}, durs: {} };
+  const PACK = window.REALISTIC_VOICE_PACK || { version: 4, mime: 'audio/mp4', count: 0, clips: {}, durs: {} };
   const CLIPS = PACK.clips || {};
   const DURS = PACK.durs || {};
   const MIME = PACK.mime || 'audio/mp4';
   const NAME_GROUP = PACK.nameGroup || {};
   const SCENE_GROUP = PACK.sceneGroup || {};
   const PORTRAIT_GROUP = PACK.portraitGroup || {};
+  const SCENE_PROFILE = PACK.sceneProfile || {};
+  const NAME_PROFILE = PACK.nameProfile || {};
+  const PROFILE_GROUP = PACK.profileGroup || {};
+  const BATTLE_GROUP_PROFILE = PACK.battleGroupProfile || { em: 'elder_deep', ym: 'young_male', am: 'stern_scholar', af: 'female_scholar' };
   const FEMALE_NAMES = new Set(PACK.femaleNames || []);
   const FEMALE_SCENES = new Set(PACK.femaleScenes || []);
 
@@ -93,16 +97,71 @@
     return null;
   }
 
-  function lookupQuizText(raw) {
+  function lookupQuizKey(prefix, raw) {
     const norm = normalizeKey(raw);
     if (!norm) return null;
-    const h = hashKey('quiz|' + norm);
+    const h = hashKey(prefix + '|' + norm);
     return Object.prototype.hasOwnProperty.call(CLIPS, h) ? h : null;
   }
 
-  function lookupQuizLabel(choiceIdx) {
-    const h = hashKey('quiz_lbl|' + choiceIdx);
-    return Object.prototype.hasOwnProperty.call(CLIPS, h) ? h : null;
+  function lookupQuizText(raw, prof = '', grp = '') {
+    if (prof) {
+      const k = lookupQuizKey('quiz:' + prof, raw);
+      if (k) return k;
+    }
+    if (grp) {
+      const normGrp = (grp === 'ef' || grp === 'yf') ? 'af' : grp;
+      const k = lookupQuizKey('quiz_g:' + normGrp, raw);
+      if (k) return k;
+    }
+    return lookupQuizKey('quiz', raw);
+  }
+
+  function lookupQuizLabel(choiceIdx, prof = 'stern_scholar') {
+    if (prof) {
+      const h = hashKey('quiz_lbl:' + prof + '|' + choiceIdx);
+      if (Object.prototype.hasOwnProperty.call(CLIPS, h)) return h;
+    }
+    const hDef = hashKey('quiz_lbl:stern_scholar|' + choiceIdx);
+    if (Object.prototype.hasOwnProperty.call(CLIPS, hDef)) return hDef;
+    const hLegacy = hashKey('quiz_lbl|' + choiceIdx);
+    return Object.prototype.hasOwnProperty.call(CLIPS, hLegacy) ? hLegacy : null;
+  }
+
+  function resolveBattleOpponentProfile(b) {
+    if (!b) return { oppId: '', profile: 'stern_scholar', group: 'am' };
+    let oppId = '';
+    if (b.finaleChapter) {
+      oppId = 'finale-dionysius';
+    } else if (typeof getOpponentProfile === 'function') {
+      oppId = getOpponentProfile(b)?.id || '';
+    }
+    if (!oppId) oppId = b.nodeId || b.mode || 'practice';
+
+    let profile = SCENE_PROFILE[oppId] || NAME_PROFILE[b.enemyName] || '';
+    if (!profile) {
+      const g = resolveVoiceGroup(b.enemyName || '', oppId);
+      const normG = (g === 'ef' || g === 'yf') ? 'af' : g;
+      profile = BATTLE_GROUP_PROFILE[normG] || 'stern_scholar';
+    }
+    const rawGroup = PROFILE_GROUP[profile] || 'am';
+    const group = (rawGroup === 'ef' || rawGroup === 'yf') ? 'af' : rawGroup;
+    return { oppId, profile, group };
+  }
+
+  function inferQuestionOwnerProfile(qObj) {
+    if (!qObj) return '';
+    const qid = String(qObj.id || '');
+    if (qid.startsWith('finale-dionysius')) return 'elder_deep';
+    let bestKey = '';
+    for (const k of Object.keys(SCENE_PROFILE)) {
+      if ((qid === k || qid.startsWith(k + '-') || qid.startsWith(k + '_')) && k.length > bestKey.length) {
+        bestKey = k;
+      }
+    }
+    if (bestKey) return SCENE_PROFILE[bestKey];
+    if (qObj.nodeId && SCENE_PROFILE[qObj.nodeId]) return SCENE_PROFILE[qObj.nodeId];
+    return '';
   }
 
   function splitSegments(str) {
@@ -191,7 +250,7 @@
   let activeQueue = []; // array of { key, gapAfter }
   let activeIndex = 0;
   let activeOnEnd = null;
-  let activeMode = ''; // 'opening' | 'prologue' | 'dialogue' | 'finale' | 'starter' | 'battle' | 'sample'
+  let activeMode = ''; // 'prologue' | 'dialogue' | 'finale' | 'starter' | 'battle' | 'sample'
   let lastConversationSpeech = null;
   let lastFinaleSpeech = null;
 
@@ -623,16 +682,67 @@
 
   function buildBattleQuizQueue(b, qObj) {
     if (!qObj || !qObj.q) return null;
-    const qKey = lookupQuizText(qObj.q);
+    const opp = resolveBattleOpponentProfile(b);
+    let qKey = null;
+    let voiceProf = opp.profile;
+    let matchKind = 'prof'; // 'prof' | 'grp' | 'owner'
+
+    // 1) Exact opponent character voice (56 historical bosses, city bosses with distinct voices, finale, optional opponents)
+    qKey = lookupQuizKey('quiz:' + opp.profile, qObj.q);
+    if (!qKey) {
+      // 2) Opponent's exact gender x age group voice (shared questionPool across city bosses, wild, trainers, practice, review)
+      qKey = lookupQuizKey('quiz_g:' + opp.group, qObj.q);
+      if (qKey) {
+        matchKind = 'grp';
+        voiceProf = BATTLE_GROUP_PROFILE[opp.group] || opp.profile;
+      }
+    }
+    if (!qKey) {
+      // 3) Owner fallback (e.g., review mode replaying a missed historical boss or optional opponent question)
+      const ownerProf = inferQuestionOwnerProfile(qObj);
+      const candidates = ownerProf
+        ? [ownerProf, 'stern_scholar', 'elder_deep', 'old_man', 'calm_male', 'artisan_male', 'young_male', 'boy_youth', 'soldier_guard', 'mani', 'female_scholar', 'female_calm', 'female_young']
+        : ['stern_scholar', 'elder_deep', 'old_man', 'calm_male', 'artisan_male', 'young_male', 'boy_youth', 'soldier_guard', 'mani', 'female_scholar', 'female_calm', 'female_young'];
+      for (const p of candidates) {
+        const k = lookupQuizKey('quiz:' + p, qObj.q);
+        if (k) {
+          qKey = k;
+          matchKind = 'owner';
+          voiceProf = p;
+          break;
+        }
+      }
+    }
+    if (!qKey) {
+      qKey = lookupQuizKey('quiz', qObj.q);
+      if (qKey) {
+        matchKind = 'owner';
+        voiceProf = inferQuestionOwnerProfile(qObj) || opp.profile;
+      }
+    }
     if (!qKey) return null;
+
     const queue = [{ key: qKey, gapAfter: 320 }];
     const choices = Array.isArray(qObj.choices) ? qObj.choices : [];
     const hidden = Array.isArray(b.hiddenChoiceIndices) ? b.hiddenChoiceIndices : [];
     for (let i = 0; i < choices.length; i++) {
       if (hidden.includes(i)) continue;
-      const cKey = lookupQuizText(choices[i]);
-      if (!cKey) return null; // Fall back cleanly if any choice isn't in pack
-      const lblKey = lookupQuizLabel(i);
+      let cKey = null;
+      if (matchKind === 'prof') {
+        cKey = lookupQuizKey('quiz:' + opp.profile, choices[i])
+          || lookupQuizKey('quiz_g:' + opp.group, choices[i])
+          || lookupQuizKey('quiz', choices[i]);
+      } else if (matchKind === 'grp') {
+        cKey = lookupQuizKey('quiz_g:' + opp.group, choices[i])
+          || lookupQuizKey('quiz:' + voiceProf, choices[i])
+          || lookupQuizKey('quiz', choices[i]);
+      } else {
+        cKey = lookupQuizKey('quiz:' + voiceProf, choices[i])
+          || lookupQuizKey('quiz_g:' + (PROFILE_GROUP[voiceProf] || 'am'), choices[i])
+          || lookupQuizKey('quiz', choices[i]);
+      }
+      if (!cKey) return null;
+      const lblKey = lookupQuizLabel(i, voiceProf);
       if (lblKey) queue.push({ key: lblKey, gapAfter: 80 });
       queue.push({ key: cKey, gapAfter: 250 });
     }
@@ -907,7 +1017,7 @@
     obs.observe(doc, { childList: true, subtree: true });
   }
 
-  // 7. Opening Cinema Voice Toggle & Hooks
+  // 7. Title-screen voice preference
   function syncOpeningVoiceButton() {
     const btn = document.getElementById('openingVoice');
     if (!btn) return;
@@ -931,14 +1041,7 @@
       syncOpeningVoiceButton();
       if (typeof renderHUD === 'function') renderHUD();
       if (typeof saveState === 'function') saveState();
-      if (!state.voiceEnabled) {
-        window.stopCurrentSpeech();
-      } else {
-        const sceneIdx = Number(document.getElementById('prologueModal')?.dataset?.scene);
-        if (Number.isFinite(sceneIdx) && sceneIdx >= 0 && window.REALISTIC_VOICE._lastOpeningText) {
-          window.REALISTIC_VOICE.playOpening(sceneIdx, window.REALISTIC_VOICE._lastOpeningText);
-        }
-      }
+      if (!state.voiceEnabled) window.stopCurrentSpeech();
     });
     if (soundBtn.parentNode) soundBtn.parentNode.insertBefore(btn, soundBtn);
     syncOpeningVoiceButton();
@@ -996,7 +1099,7 @@
     const sampleGrid = document.createElement('div');
     sampleGrid.className = 'rvSampleGrid';
     const samples = [
-      ['オープニング（渋い語り）', 'マニ教が語る、世界のはじまり。光と闇。世界に混じり合った光を、ふたたび、故郷へ。', ''],
+      ['序章の語り', PROLOGUE.SCENES[0].head + '。' + PROLOGUE.SCENES[0].text, ''],
       ['女性（青のパッポス）', '私はパッポス。話したいことがあれば聞こう。答えを急がず、何を問うているのか、一緒に考えてみよう。', 'starter_blue'],
       ['老人（長老）', '「封を解く前に、あなたに問う。残された言葉を、誰かに都合のよい結論へ曲げずに読めるか。」', 'finale-dionysius'],
       ['若者（赤のパッポス）', '呼んでくれてありがとう。少し足を休めようか。僕はパッポス。困った時には、遠慮なく声をかけてくれ。', 'starter_red'],
@@ -1098,15 +1201,16 @@
     };
   }
 
-  // 10. Public API used by Opening Cinema, Prologue, and QA
+  // 10. Recorded speech for the prologue and the game
   window.REALISTIC_VOICE = {
-    version: PACK.version || 3,
+    version: PACK.version || 4,
     count: PACK.count || Object.keys(CLIPS).length,
-    _lastOpeningText: '',
     hasClip,
     lookupQuizText,
     lookupQuizLabel,
     resolveVoiceGroup,
+    resolveBattleOpponentProfile,
+    buildBattleQuizQueue,
     totalDurationMs,
     get isPlaying() { return isAudioPlaying && !isAudioPaused; },
     get mode() { return activeMode; },
@@ -1114,23 +1218,6 @@
     pause: pauseAudio,
     resume: resumeAudio,
     stop: () => window.stopCurrentSpeech(),
-    playOpening(sceneIdx, text) {
-      this._lastOpeningText = text || '';
-      ensureOpeningVoiceButton();
-      syncOpeningVoiceButton();
-      if (!state?.voiceEnabled) {
-        stopAudioOnly();
-        return false;
-      }
-      const shotKey = Number.isFinite(sceneIdx) ? hashKey('opening_shot|' + sceneIdx) : '';
-      if (shotKey && Object.prototype.hasOwnProperty.call(CLIPS, shotKey)) {
-        return playKeys([shotKey], { mode: 'opening' });
-      }
-      if (!text) return false;
-      const keys = resolveClips(text);
-      if (!keys.length) return false;
-      return playKeys(keys, { mode: 'opening' });
-    },
     playPrologue(sceneIdx, text, onDone, force = false) {
       if ((!state?.voiceEnabled && !force) || !text) {
         stopAudioOnly();
@@ -1150,7 +1237,7 @@
       if (!state.voicePackVersion) {
         state.voiceEnabled = true;
       }
-      state.voicePackVersion = 3;
+      state.voicePackVersion = 4;
     }
     ensureOpeningVoiceButton();
     ensureBattleQuizVoiceButton();
