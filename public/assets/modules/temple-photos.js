@@ -75,6 +75,7 @@ window.TEMPLE_PHOTOS = (() => {
     const close = document.createElement('button');
     close.type = 'button';
     close.textContent = '閉じる';
+    close.setAttribute('aria-label', '閉じる');
     close.autofocus = true;
     close.onclick = () => dialog.close();
     const image = new Image();

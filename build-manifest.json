@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 291856858,
-  "standalone_sha256": "e668b5e8b5e06f7d8f2eeffe6edd3a0879b2611faf4afe3d7616d8576bf7eed2",
+  "standalone_bytes": 291856909,
+  "standalone_sha256": "f17324a76c352720021512272433206b65489686796098d01bf24b6a5bc5ab98",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -68,9 +68,9 @@
       "hosted_bytes": 41883
     },
     "temple-photos.js": {
-      "standalone_sha256": "d4c2b3d046f15404b3b8d51ae17b7b509c17f2faf6481a2eb04b05c9418b886e",
-      "hosted_sha256": "ff7c67c9a1a38932eaefdb3f7e05bb1f460ac482aa9dee628a65aa323cdd6dc3",
-      "hosted_bytes": 16514
+      "standalone_sha256": "9a94c8356369904c0067720af2c6196227db081361fe51f79629a4131348ddc1",
+      "hosted_sha256": "533a053d7f7658952438c5d29abe072b8e914e4aa76fab4590d9b9ab188cb32c",
+      "hosted_bytes": 16565
     },
     "temple-expansion.js": {
       "standalone_sha256": "597d461bd122150afd05e93bc02294be3855b7bbf2219a15c9d99d861de842af",
@@ -209,5 +209,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "e22f06a3cd8eeb6918c84d9df3509fe167a34e223215f38b43e094ec5c3070ec"
+  "index_sha256": "0b49d67df8945116d2bd1781c7f05794e79fd276109cd8ee1c91d288e16d46f3"
 }
