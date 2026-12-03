@@ -12,6 +12,8 @@ import re
 import tempfile
 from pathlib import Path
 
+from release_art import html_illustrations, illustrations
+
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'public'
 MANIFEST = ROOT / 'build-manifest.json'
@@ -41,8 +43,12 @@ def digest(content):
     return hashlib.sha256(content).hexdigest()
 
 
-def tag(name):
-    return f'<script data-offline-module="{name}" src="./assets/modules/{name}"></script>'.encode()
+def tag(name, version='', *, lazy=True):
+    url = f'./assets/modules/{name}' + (f'?v={version}' if version else '')
+    if lazy and name in ('kuromoji-dict.js', 'kuromoji.js'):
+        # FURIGANA loads these after the game starts, only when readings are enabled.
+        return f'<script type="application/json" data-offline-module="{name}" data-src="{url}"></script>'.encode()
+    return f'<script data-offline-module="{name}" src="{url}"></script>'.encode()
 
 
 def adapt(name, body, restore=False):
@@ -104,6 +110,7 @@ def build(source, public):
     modules = public / 'assets' / 'modules'
     modules.mkdir(parents=True)
     manifest = {'standalone_bytes': len(raw), 'standalone_sha256': digest(raw), 'modules': {}, 'media': {}}
+    manifest['illustrations'] = 1
     parts = []
     cursor = 0
     for match in OPEN.finditer(raw):
@@ -115,15 +122,15 @@ def build(source, public):
         original_hash = digest(body)
         if name in MEDIA:
             body, manifest['media'][name] = media_map(body, name, public)
-        body = adapt(name, body)
+        body = illustrations(adapt(name, body), public)
         (modules / name).write_bytes(body)
         manifest['modules'][name] = {'standalone_sha256': original_hash, 'hosted_sha256': digest(body), 'hosted_bytes': len(body)}
-        parts.extend([raw[cursor:match.start()], tag(name)])
+        parts.extend([raw[cursor:match.start()], tag(name, manifest['modules'][name]['hosted_sha256'][:12])])
         cursor = end + len(CLOSE)
     if not MEDIA.keys() <= manifest['modules'].keys() or not CHANGES.keys() <= manifest['modules'].keys():
         raise ValueError('Missing expected game modules')
     parts.append(raw[cursor:])
-    index = b''.join(parts)
+    index = html_illustrations(b''.join(parts), public)
     (public / 'index.html').write_bytes(index)
     manifest['index_sha256'] = digest(index)
     return manifest
@@ -133,18 +140,27 @@ def restore(public, manifest, output):
     index = (public / 'index.html').read_bytes()
     if digest(index) != manifest['index_sha256']:
         raise ValueError('Hosted HTML differs from the build manifest')
+    if manifest.get('illustrations'):
+        index = html_illustrations(index, public, restore=True)
     pos = 0
     checksum = hashlib.sha256()
     def emit(data):
         checksum.update(data)
         output.write(data)
     for name, record in manifest['modules'].items():
-        start = index.index(tag(name), pos)
+        hosted_tag = tag(name, record['hosted_sha256'][:12])
+        start = index.find(hosted_tag, pos)
+        if start == -1:
+            # Older releases used unversioned URLs and eagerly loaded the dictionary.
+            hosted_tag = tag(name, lazy=False)
+            start = index.index(hosted_tag, pos)
         emit(index[pos:start])
         emit(f'<script data-offline-module="{name}">'.encode())
         body = (public / 'assets' / 'modules' / name).read_bytes()
         if digest(body) != record['hosted_sha256']:
             raise ValueError(f'Hosted module differs from manifest: {name}')
+        if manifest.get('illustrations'):
+            body = illustrations(body, public, restore=True)
         body = adapt(name, body, restore=True)
         if name in MEDIA:
             body, summary = media_map(body, name, public, restoring=True)
@@ -154,7 +170,7 @@ def restore(public, manifest, output):
             raise ValueError(f'Standalone module differs from manifest: {name}')
         emit(body)
         emit(CLOSE)
-        pos = start + len(tag(name))
+        pos = start + len(hosted_tag)
     emit(index[pos:])
     if checksum.hexdigest() != manifest['standalone_sha256']:
         raise ValueError('Recovered HTML differs from original')

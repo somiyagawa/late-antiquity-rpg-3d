@@ -71,7 +71,7 @@ const FURIGANA = (() => {
     '間|ま': prev => /の$/.test(prev) ? 'あいだ' : 'ま',
     '語|かたり': () => 'ご', '解|ほぐ': () => 'かい', '降|ふ': () => 'くだ'
   };
-  let tokenizer = null, loading = false, enabled = readPref(), observer = null;
+  let tokenizer = null, loading = false, failed = false, enabled = readPref(), observer = null;
   const cache = new Map();
   const pending = new Map();
   let timer = 0;
@@ -218,7 +218,8 @@ const FURIGANA = (() => {
 
   function setEnabled(on) {
     enabled = !!on; writePref(enabled);
-    if (enabled) { annotate(document.body); if (observer) observer.takeRecords(); }
+    if (enabled && !tokenizer) start();
+    else if (enabled) { annotate(document.body); if (observer) observer.takeRecords(); }
     else strip();
     syncButtons();
     if (typeof showToast === 'function') showToast(enabled ? '振り仮名を表示します' : '振り仮名を消しました');
@@ -226,7 +227,8 @@ const FURIGANA = (() => {
   function syncButtons() {
     for (const b of document.querySelectorAll('[data-furigana-toggle]')) {
       b.setAttribute('aria-pressed', String(enabled));
-      b.textContent = enabled ? 'ふりがな：入' : 'ふりがな：切';
+      b.textContent = enabled && failed ? 'ふりがな：未読込' : enabled ? 'ふりがな：入' : 'ふりがな：切';
+      b.title = enabled && failed ? '辞書を読み込めませんでした。一度「切」にしてから「入」にすると再試行します。' : '振り仮名の表示を切り替える';
     }
   }
 
@@ -254,24 +256,63 @@ const FURIGANA = (() => {
     syncButtons();
   }
 
-  function start() {
-    if (loading || tokenizer) return; loading = true;
-    if (typeof kuromoji === 'undefined') { console.warn('[furigana] kuromoji missing'); return; }
-    const t0 = performance.now();
-    kuromoji.builder({dicPath: 'dict/'}).build((err, tk) => {
-      if (err) { console.warn('[furigana] dictionary failed', err); return; }
-      tokenizer = tk;
+  const pendingScripts = new Map();
+  function loadDependency(name, available) {
+    if (available()) return Promise.resolve();
+    if (pendingScripts.has(name)) return pendingScripts.get(name);
+    const entry = document.querySelector('script[data-offline-module="' + name + '"][data-src]');
+    if (!entry) return Promise.reject(new Error(name + ' is unavailable'));
+    const promise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      // A slow optional download must leave gameplay responsive and allow a later retry.
+      const timeout = setTimeout(() => finish(false), 180000);
+      function finish(ok) {
+        clearTimeout(timeout);
+        script.onload = script.onerror = null;
+        script.remove();
+        if (ok && available()) resolve();
+        else reject(new Error('Could not load ' + name));
+      }
+      script.onload = () => finish(true);
+      script.onerror = () => finish(false);
+      script.fetchPriority = 'low';
+      script.src = entry.dataset.src;
+      document.head.appendChild(script);
+    }).finally(() => pendingScripts.delete(name));
+    pendingScripts.set(name, promise);
+    return promise;
+  }
+
+  async function start() {
+    if (!enabled || loading || tokenizer) return;
+    loading = true;
+    failed = false;
+    syncButtons();
+    try {
+      await Promise.all([
+        loadDependency('kuromoji-dict.js', () => !!window.KUROMOJI_DICT),
+        loadDependency('kuromoji.js', () => typeof window.kuromoji?.builder === 'function')
+      ]);
+      if (!enabled) return;
+      tokenizer = await new Promise((resolve, reject) => {
+        kuromoji.builder({dicPath: 'dict/'}).build((err, tk) => err ? reject(err) : resolve(tk));
+      });
       window.FURIGANA_READY = true;
-      console.log('[furigana] ready in ' + Math.round(performance.now() - t0) + 'ms');
       if (enabled) annotate(document.body);
       watch();
-    });
+    } catch (err) {
+      failed = true;
+      console.warn('[furigana] dictionary unavailable', err);
+    } finally {
+      loading = false;
+      syncButtons();
+    }
   }
 
   function init() {
     addButtons();
-    const go = () => setTimeout(start, 300);
-    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, {once: true});
+    if (window.requestIdleCallback) window.requestIdleCallback(start, {timeout: 1500});
+    else setTimeout(start, 150);
   }
 
   function addOverrides(map) { Object.assign(OVERRIDES, map); overrideRe = null; cache.clear(); }
