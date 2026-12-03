@@ -442,6 +442,9 @@ function buildRegionExtraGeometry(api,zone) {
       if(zone.id==='w_athens')data.nextStep='神殿の東扉から、アテナ像のある神室へ入れます。南の道はピレウスへ続きます。';
       if(zone.id==='w_athens_cella')data.nextStep='神像を見終えたら、入ってきた扉に戻るとアクロポリスへ出ます。';
       if(zone.id==='w_rome')data.nextStep='北西のパンテオンと南東のフォルムを回れます。南の船着き場はピレウス行きです。';
+      if(record.id==='w_hermopolis_tuna')data.nextStep='町の西口でトゥナ・エル＝ゲベルへの道を選び、聖域の石段から地下へ進めます。';
+      if(zone.id==='w_tuna_el_gebel')data.nextStep='すぐ北西の石段からトキの地下回廊へ下りられます。町へ戻る道は東口です。';
+      if(zone.id==='w_tuna_galleries')data.nextStep=record.model==='tunaIbisBurials'?'東の壁際で、トキを納めた壺も調べられます。':'北の壁際でトキのミイラを眺められます。地上へ戻る階段は南です。';
       if(zone.id==='w_amarna')data.nextStep='北の道はアンティノオポリスへ、西の渡しはヘルモポリスへ通じます。周辺案内から次の史料も選べます。';
       if(zone.id==='w_oxyrhynchus')data.nextStep='周辺案内で、次に訪ねる史料や住人を選べます。';
     }

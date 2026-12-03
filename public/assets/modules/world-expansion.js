@@ -93,7 +93,7 @@ const WORLD_EXPANSION = (() => {
     hermop: {title: 'Wikipedia, Hermopolis', url: W('Hermopolis')},
     strom6: {title: 'アレクサンドリアのクレメンス『ストロマテイス』6.4（ANF英訳, New Advent）', url: 'https://www.newadvent.org/fathers/02106.htm'},
     eighth: {title: 'Wikipedia, Discourse on the Eighth and Ninth（ナグ・ハマディ写本第6写本）', url: W('Discourse_on_the_Eighth_and_Ninth')},
-    tuna: {title: 'Wikipedia, Tuna el-Gebel', url: W('Tuna_el-Gebel')},
+    tuna: {title:'トゥナ・エル＝ゲベル発掘調査団「遺跡の概要」',url:'https://tuna-el-gebel.com/en/site.html'},
     hibis: {title: 'Wikipedia, Temple of Hibis', url: W('Temple_of_Hibis')},
     tja: {title: 'Wikipedia, Tiberius Julius Alexander（ヒビス神殿の門の布告、68年）', url: W('Tiberius_Julius_Alexander')},
     bagawat: {title: 'Wikipedia, Bagawat', url: W('Bagawat')},
@@ -676,6 +676,75 @@ const WORLD_EXPANSION = (() => {
   }
 
   // ================================================================= Egypt: Oxyrhynchus, Hermopolis, Kharga
+  function buildTunaNecropolis() {
+    const survey = {...SRC.tuna,key:'survey'};
+    const inscription = {key:'inscription', title:'M. Ebeid「トゥナ・エル＝ゲベル出土のデモティック碑文六点」', url:'https://www.ifao.egnet.net/bifao/108/05/'};
+    const birds = {key:'birds', title:'A. von den Driesch ほか「トゥナ・エル＝ゲベルの聖鳥」特に228頁', url:'https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=26'};
+    const pottery = {key:'pottery', title:'F. Steinmann「トゥナ・エル＝ゲベルの土器」', url:'https://www.ibaes.de/ibaes4/steinmann/text.pdf'};
+    const site = city({
+      id:'w_tuna_el_gebel', name:'トゥナ・エル＝ゲベルのネクロポリス', label:'トゥナ', ancient:'トキとヒヒの安息の地（Tuna el-Gebel）',
+      region:'中エジプト・ヘルモポリス西方', area:'エジプト', lat:27.738, lng:30.704, dx:-14, dy:25, anchor:'end',
+      profile:'egypt', mode:'ruin', theme:'desert', bg:'egypt', hasInteriors:false, ref:survey,
+      sub:'トト神の聖域と動物墓地', badge:'トゥナ · 地上',
+      rows:[
+        'RRRRRRRRRRRRRRRR','RR.........RR..R','R..R..........RR',
+        'R......:::.....R','RR.....:::.....R','R......::::::::>',
+        'R.........:....R','R....R.........R','R...........R..R',
+        'RR............RR','RRRRRRRRRRRRRRRR'
+      ],
+      desc:'ヘルモポリスの西約10キロ、耕地が尽きるところにトト（トート）神の聖域があります。地上の参道から石段を下り、トキのミイラを納めた回廊を歩けます。',
+      note:'ヘルモポリス（現アシュムネイン）の西口から陸路で到着します。聖域の石段が地下回廊の入口です。'
+    });
+    const galleries = makeRegionZone('w_tuna_galleries', 'トキのミイラの地下回廊', 'トゥナ・エル＝ゲベルの動物墓地', [
+      'FFFFFFFFFFFFFFFF','FFFFFFFFFFFFFFFF','FFFFFFFFFFFFFFFF',
+      'FFF..........FFF','FFF..........FFF','FFF..........FFF',
+      'FFF..........FFF','FFF..........FFF','FFF..........FFF',
+      'FFFFFF...FFFFFFF','FFFFFFFvFFFFFFFF'
+    ], 'desert');
+    Object.assign(galleries, {
+      isDistrict:true, parentCity:site.id, cityNodeId:site.id, worldExpansion:true, mapUp:0,
+      badgeType:'トゥナ · 地下', archaeologyCaption:'地下に延びる通路と埋葬室の断面図',
+      hint:'奥に並ぶトキの包みと、東側に積まれた埋葬壺を調べられます。南の階段を上ると聖域の地上に戻れます。',
+      localMap:{northUp:true, revision:1, note:'トキの回廊と埋葬室', limit:'複数の回廊から知られる埋葬例を、一つの断面にまとめています。', features:['トキのミイラ','埋葬壺','地上への階段']},
+      exits:{down:{target:site.id, x:8, y:4}}
+    });
+    OVERWORLD_ZONES[galleries.id] = galleries;
+    report.zones.push(galleries.id);
+    site.archaeologyCaption = '聖域への参道と地下回廊の入口';
+    site.districtDoors = [{x:8, y:3, target:galleries.id, title:'トキのミイラの地下回廊へ', label:'石段を下りて地下回廊へ', spawn:{x:7,y:8}, fixedEntrance:true, regionConnection:true}];
+    const sanctum = '砂地の参道を進むと、動物たちの墓に下りる石段がある。古代の文書には「ヘルモポリスの西にあるトキとヒヒの安息の地」という名が残る。どちらの動物も、知恵と文字の神トトと結びついていた。遺跡の北側にこの聖域があり、神官ペトシリスら人々の墓はその南に広がる。';
+    const ibises = '積み上げた壺の上に、長い首を折り、頭とくちばしを胸に寄せたトキの包みが横たわる。発掘されたプトレマイオス朝後期の支廊にも、壺がいっぱいになると最上段に直接置かれたミイラがあった。大きいものは長さ80センチほどで、金箔を貼った木のくちばしが付いていた。ここでは、その姿を手がかりに昔の埋葬を再現した。';
+    const vessels = '回廊の壁に沿って、口をふさいだ土器が幾段も重なる。多くのトキは、ナイルの泥から作った壺に納められた。一つの壺にいくつもの包みが入った例もある。発掘された容器には、杯形や卵形の土器のほかに、選ばれた鳥の石棺や木棺もある。東壁の手前で、開いた壺と蓋をした壺を見比べてみよう。';
+    for (const [zone,key,x,y,title,desc,ref,period,model,sources] of [
+      [site,'sanctuary',9,4,'トト神の聖域と動物墓地',sanctum,survey,'末期王朝時代〜ローマ時代','tunaThothSanctuary',[survey,inscription]],
+      [galleries,'ibises',7,3,'壺の上に眠るトキのミイラ',ibises,birds,'プトレマイオス朝後期の埋葬例','tunaIbisBurials',[birds,pottery]],
+      [galleries,'vessels',12,5,'トキを納めた埋葬壺',vessels,pottery,'末期王朝〜プトレマイオス朝の土器と棺','tunaBurialVessels',[pottery,birds]]
+    ]) {
+      const id = zone.id + '_' + key;
+      regionRecord(zone,id,x,y,title,desc,ref,period,model,{sources});
+      report.records.push(id);
+    }
+    person(site,'guide','墓域の案内人','egyptian_priest',[11,6],'西の砂地をよく来たね。聖鳥の眠っている場所を訪ねるのかい。',[
+      ['トキのミイラはどこに？','参道を北へ折れると石段がある。下りたら、まっすぐ奥へ。積み重ねた壺の上に、昔の人が布で包んだ鳥たちが横たわっているよ。'],
+      ['壺の中にもトキがいるの？','そうだ。東の壁際に、鳥を納めた壺が並んでいる。一つの壺に、いくつも包みを納めることがあったそうだよ。'],
+      ['町へ戻るには？','地上の参道を東へたどりなさい。畑の向こうがヘルモポリスだ。']
+    ]);
+    ARCH_PLAN_DATA[site.id] = {
+      name:site.title, period:'末期王朝時代以降の聖域と3世紀中葉の旅', orientation:'north-up',
+      scope:'ナイル流域から聖域に延びる参道と、その地下の動物墓地。', basis:'地上の調査と、発掘された地下回廊・容器・鳥の報告を参照しました。',
+      phaseNote:'この地での祭祀は少なくとも紀元3世紀まで続きました。聖鳥を大量に埋葬する習慣は紀元1世紀のうちに終わったと考えられます。旅人が訪れるのは、それ以前の埋葬です。',
+      unknowns:['複数の時期と回廊の発見を、一つの歩ける空間にまとめました。','古代にアッダーがここを歩いたという記録はなく、道順と見学場面は物語用に設けました。'],
+      sources:[survey,inscription,birds,pottery],
+      features:[
+        {id:'approach',label:'ヘルモポリスからの参道',x:14,y:5,evidence:'reconstructed',sourceKeys:['survey'],detail:'地磁気調査で、ナイル流域から北の聖域に向かう道の跡が確かめられた。町までの約10キロをゲームでは一画面に縮めた。'},
+        {id:'sanctuary',label:'トト神の聖域',x:9,y:4,evidence:'observed',sourceKeys:['survey','inscription'],detail:'共同墓地の北側に動物墓地と神域が広がる。古代の碑文は、トキとヒヒの眠る地の名を伝える。'},
+        {id:'galleries',label:'トキの地下回廊',x:8,y:3,evidence:'reconstructed',sourceKeys:['birds','pottery'],detail:'回廊から枝分かれした空間に埋葬容器が幾段も積まれていた。地上の石段を下りると、古い壺とトキの包みを調べられる。'}
+      ]
+    };
+    const town = REGION_SITES.w_hermopolis;
+    REGION_ROADS.push({label:'ヘルモポリスからトゥナの聖域へ（模式）',coords:[[town.lng,town.lat],[REGION_SITES[site.id].lng,REGION_SITES[site.id].lat]]});
+  }
+
   function buildEgypt() {
     const egyProf = typeof CITY_VISUAL_PROFILES !== 'undefined' && CITY_VISUAL_PROFILES.panopolis ? {...CITY_VISUAL_PROFILES.panopolis, mode: 'town'} : PROFILES.africa;
     PROFILES.egypt = egyProf;
@@ -732,14 +801,16 @@ const WORLD_EXPANSION = (() => {
       ['ごみの山には何が？', '捨てた手紙、帳簿、本の切れ端。乾いているから、何でも残るのよ。'],
       ['証明書のことを知っている？', '……隣の家のおじさんは、役人の前で香をたいて紙をもらったの。教会には、もう来ないわ。']]);
 
-    const her = city({id: 'w_hermopolis', name: 'ヘルモポリス', ancient: 'Hermoupolis Megalē / Khemenu / Ϣⲙⲟⲩⲛ（現アシュムネイン）', region: '中エジプト・ナイル西岸', area: 'エジプト', lat: 27.781, lng: 30.803, profile: 'egypt', theme: 'egypt', bg: 'egypt',
+    const her = city({id: 'w_hermopolis', name: 'ヘルモポリス（アシュムネイン）', label:'ヘルモポリス', ancient: 'Hermoupolis Megalē / Khemenu / Ϣⲙⲟⲩⲛ（現アシュムネイン）', region: '中エジプト・ナイル西岸', area: 'エジプト', lat: 27.781, lng: 30.803, profile: 'egypt', theme: 'egypt', bg: 'egypt',
       sub: 'トート神の町', layout: {seed: 52, temple: [9, 1], green: 4},
       desc: '知恵の神トートの町。ギリシア人はトートをヘルメスと同一視し、町をヘルモポリスと呼んだ。東の道からナイル西岸の街道へ戻れます。対岸にはアンティノオポリスがある。', ref: SRC.hermop, dx: -14, dy: 6, anchor: 'end'});
     rec(her, 'thoth', [5, 3], 'トートとヘルメス', 'エジプト語でこの町はクメヌ（「八の町」、原初の八柱の神々にちなむ）と呼ばれ、トート神の信仰の中心だった。コプト語の名シュムーン（Ϣⲙⲟⲩⲛ）も「八」に由来し、現在のアシュムネインに続く。', SRC.hermop, '古代を通じて');
-    rec(her, 'tuna', [11, 7], 'トゥナ・エル＝ゲベルのトキ', '西の砂漠の縁のトゥナ・エル＝ゲベルには、トートの聖鳥トキやヒヒのミイラを納めた地下回廊と、神官ペトシリスの墓がある。', SRC.tuna, '末期王朝〜ローマ期');
+    rec(her, 'tuna', [11, 7], 'トゥナ・エル＝ゲベルのトキ', '町の西口を出て、砂漠の縁のトゥナ・エル＝ゲベルへ。トト（トート）神の聖域に着いたら、参道の石段を下りよう。地下回廊にはトキのミイラと埋葬壺が眠っている。聖域の南には神官ペトシリスの墓もある。', SRC.tuna, '末期王朝〜ローマ期');
     person(her, 'ibis', 'トキの世話人 パヘム', 'egyptian_priest', [9, 7], 'トキは神の鳥だ。餌を欠かすと、神官に叱られる。', [
       ['トートはどんな神？', '文字と計算と月の神。書記はみな、筆を執る前にトートに祈る。'],
-      ['対岸の町は？', 'アンティノオポリス。ハドリアヌス帝が、ナイルで溺れた若者を記念して建てたギリシア風の町だ。']]);
+      ['対岸の町は？', 'アンティノオポリス。ハドリアヌス帝が、ナイルで溺れた若者を記念して建てたギリシア風の町だ。'],
+      ['トキのミイラを見に行きたい','西口からトゥナの墓地へ向かうといい。聖域で参道を北に折れ、石段を下りてごらん。奥の壺の上に、布に包まれたトキたちが眠っているよ。']]);
+    buildTunaNecropolis();
 
     const amarnaProject={title:'アマルナ・プロジェクト「Discover Amarna」',url:'https://www.amarnaproject.com/discover-amarna/'};
     const amar=city({
@@ -1011,6 +1082,7 @@ const WORLD_EXPANSION = (() => {
     ['road_koma', 'left', 'w_hermopolis', 'right', {aDoor: true, aAt: 7, aTitle: '西・ヘルモポリス'}],
     ['antinoopolis','down','w_amarna','up',{aDoor:true,aAt:8,aTitle:'南・ナイル東岸のアマルナ遺跡'}],
     ['w_hermopolis','down','w_amarna','left',{aDoor:true,aAt:7,aTitle:'南東・アマルナ遺跡への渡し'}],
+    ['w_hermopolis','left','w_tuna_el_gebel','right',{aAt:5}],
     ['route_oasis', 'down', 'w_kharga', 'up', {aAt: 11}],
     // Africa
     ['road_libya_coast', 'left', 'w_road_marmarica', 'right'], ['w_road_marmarica', 'left', 'w_cyrene', 'right'],
@@ -1329,7 +1401,7 @@ const WORLD_EXPANSION = (() => {
     REGION_ROADS.push({label:'ナルムティスからオクシリンコスへ（模式）', coords:[[from.lng,from.lat],[to.lng,to.lat]]});
     add('road_koma', '北の縁の西寄りからオクシリンコス（北西）へ、西の縁からヘルモポリスへ（副探索）。');
     add('antinoopolis','南の道からナイル東岸を上流へ進むと、アマルナの旧王都跡へ着きます。');
-    add('w_hermopolis','南の渡し舟の道標から、ナイル東岸のアマルナ遺跡へ向かえます。');
+    add('w_hermopolis','西口からトゥナ・エル＝ゲベルのネクロポリスへ向かえます。トキのミイラは、聖域の石段を下りた地下回廊に眠っています。南の渡し舟はナイル東岸のアマルナ遺跡へ向かいます。');
     for(const id of ['antinoopolis','w_hermopolis']){
       const origin=REGION_SITES[id], site=REGION_SITES.w_amarna;
       REGION_ROADS.push({label:origin.name+'からアマルナ遺跡へ（模式）',coords:[[origin.lng,origin.lat],[site.lng,site.lat]]});

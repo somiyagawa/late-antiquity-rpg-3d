@@ -2024,6 +2024,182 @@ const legacyDiorama = (() => {
 
   // The Records Office had small mudbrick rooms in the Central City.
   // Show discontinuous brick footings at the archive stop, at map scale.
+  // Reconstructed viewing section of the sacred animal galleries at Tuna el-Gebel.
+  // The excavators describe jars filled in layers and exceptional wrapped
+  // ibises deposited on the final layer (von den Driesch et al. 2005, p. 228).
+  function tunaRock(x,y,z,w,h,d,seed,col){
+    // Irregular sections follow the horizontal cut of the limestone beds.
+    const pts=[[-.49,-.39],[-.36,-.51],[.40,-.48],[.51,-.30],[.49,.36],[.35,.50],[-.38,.48],[-.51,.28]];
+    const ring=(level,scale)=>pts.map(([dx,dz],i)=>{
+      const shift=Math.sin(seed*4+i*19+level)*.016;
+      return [x+(dx+shift)*w*scale,y+h*level,z+(dz-shift)*d*scale];
+    });
+    const rings=[ring(0,1),ring(.78,1.02),ring(1,.92)];
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8;
+      for(let l=0;l<2;l++)quad(rings[l][j],rings[l][i],rings[l+1][i],rings[l+1][j],col,.95+.05*Math.sin(seed+i));
+      face([x,y+h,z],rings[2][j],rings[2][i],col);
+    }
+  }
+  function tunaEntrance(){
+    const palette=['#aa8561','#c39c73','#ceb088','#d8bc90'];
+    withMaterial(9,()=>{
+      for(const side of [-1,1]){
+        const x=8+side*1.72;
+        tunaRock(x,.015,2.08,2.55,1.18,2.30,side+2,palette[1]);
+        tunaRock(x,.97,1.90,2.38,.35,1.94,side+4,palette[2]);
+        tunaRock(x+side*1.36,.02,2.03,1.46,.72,2.05,side+5,palette[0]);
+        tunaRock(x+side*1.64,.52,1.79,1.06,.34,1.56,side+12,palette[1]);
+        tunaRock(8+side*.86,.015,3.05,.40,.50,1.65,side+15,palette[2]);
+        tunaRock(8+side*.86,.015,3.80,.37,.24,.77,side+16,palette[3]);
+      }
+      box(8,.02,2.03,1.45,1.02,.32,'#32271f');
+      for(const side of [-1,1])box(8+side*.62,.02,2.47,.26,.98,.65,'#ac8c6b');
+      tunaRock(8,.96,2.24,1.85,.34,1.04,10,palette[2]);
+      tunaRock(8,1.24,2.00,2.06,.19,.86,11,palette[1]);
+      for(let j=0;j<6;j++)box(8,.016,2.65+j*.245,1.32,.012+j*.022,.242,j%2?'#c3a17a':'#b19476');
+    });
+  }
+  function tunaJar(x,y,z,h,seed,open=false){
+    const clay=['#ab724e','#be845c','#c9986c','#b78262','#a3694f'][seed%5];
+    const r=h*(.41+(seed%3)*.012);
+    const profile=[[0,.32],[.13,.55],[.56,1],[.80,.97],[.94,.76],[1,.81]];
+    const segments=8,offset=(seed%4)*.19;
+    const pt=(height,radius,i)=>[x+r*radius*Math.cos(i*2*Math.PI/segments+offset),y+h*height,z+r*radius*Math.sin(i*2*Math.PI/segments+offset)];
+    for(let i=0;i<segments;i++)for(let j=1;j<profile.length;j++){
+      const [a,b]=profile[j-1],[c,d]=profile[j];
+      quad(pt(a,b,i+1),pt(a,b,i),pt(c,d,i),pt(c,d,i+1),clay,j===4?.90:1);
+    }
+    if(open){
+      for(let i=0;i<segments;i++){
+        quad(pt(1,.81,i),pt(1,.68,i),pt(1,.68,i+1),pt(1,.81,i+1),'#d7a77d');
+        quad(pt(1,.68,i),pt(.79,.61,i),pt(.79,.61,i+1),pt(1,.68,i+1),'#674936');
+        face([x,y+.78*h,z],pt(.79,.61,i+1),pt(.79,.61,i),'#392c25');
+      }
+    }else{
+      const cap=seed%3?'#ba926e':'#d8bd94';
+      cone(x,y+h-.008,z,r*.81,r*.64,h*.044,cap,8);
+    }
+  }
+  function tunaBundle(x,y,z,length,yaw,style){
+    // The head lies back on the breast. A few surviving long bundles had
+    // a carved, gilded bill. Keep its downcurve close to the wrapped body.
+    const co=Math.cos(yaw),si=Math.sin(yaw),gold=style===3;
+    const place=(u,v,w)=>[x+length*(co*u-si*w),y+length*v,z+length*(si*u+co*w)];
+    const linen=['#dfc7a1','#efe0bc','#b89165','#f1dab1'][style];
+    const edge=['#aa8660','#b29a73','#896444','#ba9570'][style];
+    const outline=[[0,.014],[.13,.069],[.36,.125],[.63,.165],[.78,.155],[.92,.106],[1,.015]];
+    const radius=t=>{
+      for(let i=1;i<outline.length;i++)if(t<=outline[i][0]){
+        const [a,r]=outline[i-1],[b,s]=outline[i];return r+(s-r)*(t-a)/(b-a);
+      }return .014;
+    };
+    const pt=(t,a,pad=0)=>{
+      const r=radius(t)+pad;
+      return place(t-.5,.048+.09*t+r*(.80+.82*Math.sin(a)),r*Math.cos(a));
+    };
+    const n=8;
+    for(let j=1;j<outline.length;j++)for(let i=0;i<n;i++){
+      const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;
+      quad(pt(outline[j-1][0],a),pt(outline[j][0],a),pt(outline[j][0],b),pt(outline[j-1][0],b),linen);
+    }
+    for(const slope of (style===1||gold?[.042,-.042]:[.039])){
+      for(let k=0;k<5;k++)for(let i=0;i<n;i++){
+        const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;
+        const ta=.16+k*.162+Math.cos(a)*slope,tb=.16+k*.162+Math.cos(b)*slope;
+        quad(pt(ta,a,.004),pt(ta+.023,a,.004),pt(tb+.023,b,.004),pt(tb,b,.004),edge);
+      }
+    }
+    const ring=(u,v,ry,rz)=>Array.from({length:8},(_,i)=>place(u,v+ry*Math.sin(i*Math.PI/4),rz*Math.cos(i*Math.PI/4)));
+    function loft(rings,col){
+      for(let j=1;j<rings.length;j++)for(let i=0;i<8;i++){
+        const k=(i+1)%8;quad(rings[j-1][i],rings[j][i],rings[j][k],rings[j-1][k],col);
+      }
+    }
+    loft([ring(.16,.347,.026,.033),ring(.235,.377,.080,.085),ring(.32,.389,.079,.087),ring(.40,.357,.019,.030)],linen);
+    // Form the tucked bill as a tapered wedge on the near side of the head.
+    const bill=[[.30,.391,.067,.028],[.22,.394,.117,.034],[.14,.358,.148,.029],[.055,.295,.161,.017],[-.015,.231,.148,.003]];
+    for(let j=1;j<bill.length;j++){
+      const [a,b,c,r]=bill[j-1],[d,e,f,s]=bill[j],col=gold?'#deb45b':'#9f8063';
+      quad(place(a,b+r,c),place(d,e+s,f),place(d,e,f+s),place(a,b,c+r),col);
+      quad(place(a,b,c+r),place(d,e,f+s),place(d,e-s,f),place(a,b-r,c),col,.84);
+    }
+  }
+  function tunaCatacomb(){
+    const rock=['#8e7157','#b0906d','#a38160','#c1a17f'];
+    withMaterial(9,()=>{
+      box(7.5,-.19,5,65,.17,65,'#40362f');
+      box(7.5,-.095,5.4,11.20,.095,7.10,'#b99d7b');
+      box(7,-.097,9.06,1.65,.097,3.15,'#b69c7a');
+      for(let s=0;s<3;s++){
+        const x=4.1+s*3.42;
+        tunaRock(x,0,1.38,3.52,1.65,1.55,s+1,rock[s%4]);
+        box(x,.08,2.01,3.13,1.45,.25,'#614d3d');
+        tunaRock(x,1.62,1.53,3.48,.30,1.31,4+s,rock[(s+1)%4]);
+        for(let k=0;k<3;k++)tunaRock(x,.02+k*.17,2.44,3.25,.21,1.10-k*.15,10+s*3+k,rock[(k+s)%4]);
+      }
+      for(let i=0;i<4;i++){
+        const x=2.41+i*3.42;
+        tunaRock(x,.02,2.12,.47,1.54,1.42,13+i,rock[1]);
+        tunaRock(x,1.32,2.06,.65,.41,1.30,17+i,rock[2]);
+      }
+      for(const side of [-1,1]){
+        const x=7.54+side*5.40;
+        for(let j=0;j<3;j++){
+          const z=3.52+j*1.72;
+          if(j===2){
+            // A branch continues beyond the camera cut: its darker inner
+            // end and receding jambs reveal the depth of the side galleries.
+            box(x+side*1.9,.00,z,.20,1.12,1.68,'#463b32');
+            for(const end of [-1,1])tunaRock(x+side*.88,.00,z+end*.78,2.16,1.06,.39,41+end,rock[2]);
+            tunaRock(x+side*.83,.99,z,2.12,.29,1.78,46,rock[1]);
+          }else tunaRock(x,-.01,z,.85,1.07,1.88,19+j+side,rock[(j+1)%4]);
+          tunaRock(x,1.04,z,.91,.32,1.86,25+j+side,rock[j]);
+          tunaRock(x-side*.17,.01,z,.89,.23,1.68,29+j,rock[1]);
+        }
+        for(let j=0;j<3;j++)tunaRock(x-side*.38,.23,2.73+j*1.70,.45,.87,.24,35+j,rock[1]);
+      }
+      for(let j=0;j<7;j++){
+        box(7,.003,8.83+j*.22,1.57,.024+j*.028,.22,j%2?'#b19a7d':'#c3ad90');
+      }
+      // Discontinuous bedding and small quarry marks in the shadows of the cuts.
+      for(let i=0;i<39;i++){
+        const x=2.76+i*.245,z=1.95+(i%3)*.006,y=.69+((i*17)%15)*.044;
+        quad([x,y,z+.19],[x+.08,y+.05,z+.19],[x+.085,y+.058,z+.19],[x+.005,y+.008,z+.19],'#7c6552');
+      }
+    });
+    let seed=0;
+    withMaterial(0,()=>{
+      for(let s=0;s<3;s++)for(let tier=0;tier<2;tier++)for(let j=0;j<7-tier;j++){
+        const x=2.82+s*3.42+j*.422+tier*.20;
+        tunaJar(x,.54+tier*.345,2.34-tier*.055,.46+(j%2)*.025,seed++);
+      }
+      for(const side of [-1,1])for(let bay=0;bay<3;bay++){
+        for(let j=0;j<4;j++){
+          const z=2.95+bay*1.71+j*.37;
+          tunaJar(7.54+side*(bay===2?5.83:5.04),bay===2?.008:.233,z,.45+(j%2)*.04,seed++);
+        }
+        for(let j=0;j<3;j++)tunaJar(7.54+side*(bay===2?5.88:5.09),bay===2?.35:.575,3.13+bay*1.71+j*.37,.44,seed++);
+      }
+      // A partially filled side chamber shows the different closing practices.
+      tunaJar(12.05,.006,4.39,.64,seed++,true);
+      tunaJar(12.40,.006,4.80,.53,seed++);
+      tunaJar(12.22,.006,5.35,.59,seed++,true);
+      cone(11.83,.01,4.80,.17,.20,.07,'#b58462',9);
+    });
+    withMaterial(6,()=>{
+      for(let s=0;s<3;s++)for(let j=0;j<4;j++){
+        const label=j+s*4;
+        tunaBundle(2.96+s*3.42+j*.756,1.29,2.48,.73+.04*(j%3),.18+(j%2)*.19+(j===2?Math.PI:0),label===5||label===10?3:label%3);
+      }
+      // The foremost layer is shown in section, with a handful of bundles
+      // large enough to inspect from the passage without disturbing the pots.
+      for(let s=0;s<3;s++)for(let j=0;j<3;j++){
+        tunaBundle(3.07+s*3.42+j*1.01,.535,2.85,.87+(j%2)*.055,-.23+j*.17+((j+s)%3===0?Math.PI:0),(s+j)%3);
+      }
+    });
+  }
+
   function amarnaRecordRooms() {
     const clay=['#bfa17c','#bea583','#c8ac88','#b49b79'];
     const brick=(x,z,w,d,i)=>taperedBlock(x,.021,z,w,.068+(i%3)*.018,d,.87,clay[i%4]);
@@ -2097,6 +2273,7 @@ const legacyDiorama = (() => {
     if(type==='athensParthenon'){withMaterial(0,athensParthenon);return .33;}
     if(type==='athenaParthenos'){withMaterial(0,()=>athenaParthenos(x,z));return 3.23;}
     if(type==='athensAgoraWeights'){withMaterial(0,()=>athensAgoraWeights(x,z));return .53;}
+    if(type==='tunaThothSanctuary'){tunaEntrance();return 1.28;}
     if(type==='amarnaRecordRooms'){amarnaRecordRooms();return .14;}
     if(type==='amarnaTempleFootings'){amarnaTempleFootings();return .27;}
     if(type==='amarnaCliffStela'){amarnaCliffStela();return 1.97;}
@@ -2762,6 +2939,7 @@ const legacyDiorama = (() => {
   }
   function buildGround(zone) {
     triangles=[];material=0;const p=profile(zone),stone=p.stone,trim=p.roof,coveredHouses=new Set();
+    if(zone.id==='w_tuna_galleries'){tunaCatacomb();commitGround();return;}
     if(zone.indoor){buildInteriorGround(zone);commitGround();return;}
     if(zone.isSeaVoyage&&typeof buildSeaVoyageScene==='function'){
       buildSeaVoyageScene({box,quad,cone,withMaterial},zone);
@@ -2784,8 +2962,8 @@ const legacyDiorama = (() => {
         if(p.terrain==='granite'&&seed>.92)rock(x,z,seed,'#8e8980');
         continue;
       }
-      const paving=zone.archaeologyRevision?(ch===':'||Boolean(lm)):(p.mode==='colonnade'&&z===5)||(p.mode==='harbor'&&z===5)||(p.mode==='temenos'&&x===7&&z>=3)||lm;
-      withMaterial(paving?2:7,()=>box(x,-.012,z,1.002,.025,1.002,ch==='G'?'#9a9d78':paving?p.stone:p.earth));
+      const paving=zone.id==='w_tuna_el_gebel'?false:zone.archaeologyRevision?(ch===':'||Boolean(lm)):(p.mode==='colonnade'&&z===5)||(p.mode==='harbor'&&z===5)||(p.mode==='temenos'&&x===7&&z>=3)||lm;
+      withMaterial(paving?2:7,()=>box(x,-.012,z,1.002,.025,1.002,zone.id==='w_tuna_el_gebel'&&ch===':'?'#c6ad8c':ch==='G'?'#9a9d78':paving?p.stone:p.earth));
       if(lm){
         if(lm.id==='lm_ele_nilometer'){
           // A riverbank stair quotes the surviving stepped nilometer approach, not a surveyed reconstruction.
@@ -3023,6 +3201,7 @@ const legacyDiorama = (() => {
     scale=follow?Math.min(w/(w<660?6.6:9.4),h/5.9):Math.min(w*.93/(16*cs+11*ss),h*.77/((16*ss+11*cs)*sp+1.5));
     const isCella=zone.id==='w_athens_cella';
     let newX=follow?visualPlayer.x:7.5,newZ=follow?visualPlayer.y:5;
+    if(follow&&zone.id==='w_tuna_galleries'){newX+=(7.3-newX)*.12;newZ+=(2.70-newZ)*.53;scale*=.89;}
     if(follow&&isCella){
       newX+=(7-newX)*.18;newZ+=(4-newZ)*.40;
       scale*=.90;
@@ -3494,6 +3673,55 @@ function paintFieldLandmarks(ctx,zone){
   }else if(m==='athensAgoraWeights'){
    rect(x+.07*S,y+.39*S,.82*S,.24*S,'#d9cbb1');
    for(let i=0;i<3;i++)rect(x+(.16+i*.21)*S,y+.43*S,(.13-i*.02)*S,(.13-i*.02)*S,'#788278');
+  }else if(m==='tunaThothSanctuary'){
+   const cx=8.50*S,cy=3.10*S;
+   for(const side of [-1,1]){
+    const xx=cx+side*1.33*S;
+    poly([[xx-1.04*S,cy+.48*S],[xx-1.13*S,cy-.37*S],[xx-.62*S,cy-.78*S],[xx+.78*S,cy-.71*S],[xx+1.03*S,cy-.20*S],[xx+.91*S,cy+.46*S]],'#aa8664');
+    line(xx-.79*S,cy-.35*S,xx+.70*S,cy-.48*S,'#d3b48b',4);
+    rect(cx+(side*.82-.13)*S,cy+.12*S,.26*S,1.0*S,'#c5a981');
+   }
+   rect(cx-.57*S,cy-.36*S,1.14*S,.55*S,'#46392f');
+   rect(cx-.72*S,cy-.57*S,1.44*S,.23*S,'#dac09a');
+   for(let j=0;j<6;j++)rect(cx-.61*S,cy+(.22+j*.16)*S,1.22*S,.14*S,j%2?'#d6b995':'#bc9e7c');
+  }else if(m==='tunaIbisBurials'){
+   for(let j=0;j<7;j++){
+    const yy=(9.33+j*.22)*S;
+    rect(6.72*S,yy,1.56*S,.22*S,j%2?'#ab9070':'#bea483');line(6.72*S,yy,8.28*S,yy,'#d4b995',1.8);
+   }
+   const clay=(cx,cy,r,k)=>{
+    ctx.fillStyle=['#b77c55','#cb9064','#a76e52'][k%3];ctx.beginPath();
+    ctx.moveTo(cx-r*.8,cy-r*.72);ctx.quadraticCurveTo(cx-r*1.39,cy+r*.14,cx-r*.35,cy+r*1.14);
+    ctx.quadraticCurveTo(cx,cy+r*1.29,cx+r*.34,cy+r*1.14);ctx.quadraticCurveTo(cx+r*1.39,cy+r*.14,cx+r*.8,cy-r*.72);ctx.fill();
+    oval(cx,cy-r*.72,r*.82,r*.28,k%3?'#d2a77e':'#e2c6a0');
+   };
+   const bird=(cx,cy,k)=>{
+    ctx.save();ctx.translate(cx,cy);ctx.rotate((k%3-1)*.12+(k%3===0?Math.PI:0));ctx.scale(S,S);
+    ctx.beginPath();ctx.moveTo(-.46,.06);ctx.bezierCurveTo(-.34,-.04,-.02,-.20,.20,-.18);
+    ctx.bezierCurveTo(.42,-.18,.47,-.03,.29,.06);ctx.bezierCurveTo(.06,.18,-.34,.10,-.46,.06);
+    ctx.fillStyle=k%3===2?'#d3ae82':'#ead1a8';ctx.fill();ctx.save();ctx.clip();
+    for(let i=0;i<7;i++){const x=-.43+i*.13;line(x,-.24,x+.17,.18,'#a68a68',.027);if(k%3===1)line(x+.13,-.23,x-.07,.19,'#b49972',.022);}
+    ctx.restore();oval(.244,-.14,.092,.066,'#ead0a4');
+    ctx.strokeStyle=k%7===1?'#d7ae58':'#9f7d5e';ctx.lineWidth=.038;ctx.beginPath();ctx.moveTo(.24,-.135);ctx.quadraticCurveTo(.14,-.155,.053,-.045);ctx.stroke();ctx.restore();
+   };
+   for(let s=0;s<3;s++){
+    const left=(2.79+s*3.42)*S;
+    rect(left,1.91*S,3.30*S,1.61*S,'#8c7159');rect(left+.14*S,2.10*S,3.00*S,1.15*S,'#635040');
+    line(left-.02*S,2.03*S,left+3.27*S,1.98*S,'#c1a381',5);
+    for(let j=0;j<14;j++)clay(left+(.29+j%7*.44)*S,(2.48+Math.floor(j/7)*.37)*S,.205*S,j+s);
+    for(let j=0;j<4;j++)bird(left+(.40+j*.79)*S,2.28*S,j+s);
+    for(let j=0;j<3;j++)bird(left+(.55+j*1.06)*S,3.26*S,j+s+6);
+   }
+   for(const side of [-1,1])for(let bay=0;bay<3;bay++){
+    const cx=(8+side*5.03)*S,cy=(3.38+bay*1.70)*S;
+    rect(cx-.36*S,cy-.20*S,.72*S,1.63*S,'#84684f');
+    for(let j=0;j<6;j++)clay(cx+(j%2-.5)*.29*S,cy+Math.floor(j/2)*.45*S,.182*S,j+bay);
+   }
+  }else if(m==='tunaBurialVessels'){
+   for(let j=0;j<3;j++){
+    const xx=(12.75+(j%2)*.34)*S,yy=(4.97+j*.40)*S;
+    oval(xx,yy,.22*S,.238*S,'#b87e59');oval(xx,yy-.11*S,.20*S,.13*S,'#d0a17a');oval(xx,yy-.11*S,.143*S,.086*S,j===1?'#cfb08b':'#594636');
+   }
   }else if(m==='amarnaRecordRooms'){
    for(const z of [6.77,7.62])for(let i=0;i<8;i++){
     if(i!==3)rect((6.65+i*.23)*S,(z+.43)*S,.215*S,.135*S,'#ae9473');
@@ -3632,7 +3860,8 @@ function drawFieldPlanScenery(ctx, zone) {
         poly([[a+5,b+2],[a+r*.2,b-r*.7],[a+r*.8,b-r*.25],[a+r,b+7],[a+5,b+r*.38]],'#82785e');
       }
     }
-    if(c==='F'&&zone.id!=='w_athens'&&zone.id!=='w_athens_cella'&&!(zone.id==='w_rome'&&((x>=4&&x<=7&&y>=3&&y<=6)||(x>=10&&x<=12&&y===7)))&&zone.id!=='w_oxyrhynchus'&&zone.id!=='w_amarna'){rect(px+7,py+13,S-8,S-10,'#37433835');rect(px+3,py+5,S-6,S-10,p.wall);rect(px+3,py+3,S-6,S-13,p.roof);rect(px+3,py+3,S-6,5,p.edge);for(let k=0;k<3;k++)line(px+8,py+17+k*17,px+S-8,py+17+k*17,'#82775f77');}
+    if(c==='F'&&zone.id==='w_tuna_galleries'){rect(px,py,S+1,S+1,'#675442');for(let j=0;j<3;j++)line(px+2,py+(j+.33)*S/3,px+S-2,py+(j+.48)*S/3,'#92785b',1.5);}
+    if(c==='F'&&zone.id!=='w_tuna_galleries'&&zone.id!=='w_athens'&&zone.id!=='w_athens_cella'&&!(zone.id==='w_rome'&&((x>=4&&x<=7&&y>=3&&y<=6)||(x>=10&&x<=12&&y===7)))&&zone.id!=='w_oxyrhynchus'&&zone.id!=='w_amarna'){rect(px+7,py+13,S-8,S-10,'#37433835');rect(px+3,py+5,S-6,S-10,p.wall);rect(px+3,py+3,S-6,S-13,p.roof);rect(px+3,py+3,S-6,5,p.edge);for(let k=0;k<3;k++)line(px+8,py+17+k*17,px+S-8,py+17+k*17,'#82775f77');}
     if(c==='W'){
       rect(px+7,py+12,S,S-9,'#273b373d');rect(px,py+5,S,S-12,p.wall);rect(px,py,S,S-18,p.roof);
       for(let r=0;r<4;r++){line(px,py+12+r*13,px+S,py+12+r*13,'#7b715b70');for(let k=0;k<4;k++)line(px+k*24+(r%2)*12,py+r*13,px+k*24+(r%2)*12,py+(r+1)*13,'#8b7b604c')}
@@ -4002,20 +4231,25 @@ function updateFieldPlanCamera(canvas){
 
       document.getElementById("fieldZoneBadge").textContent = target.badgeType;
       document.getElementById("fieldZoneTitle").textContent = target.title;
-      const lookAtStatue=document.getElementById('fieldAthenaView');
-      if(target.id==='w_athens_cella' && !lookAtStatue){
-        const button=document.createElement('button');
-        button.type='button';
-        button.id='fieldAthenaView';
-        button.style.cssText='min-height:44px;padding:8px 10px;border:1px solid #c9ae77;background:#24312eea;color:#fff1ce;font:500 14px/1.4 sans-serif;cursor:pointer';
-        button.textContent='神像を見上げる';
-        button.dataset.galleryAction='open';
-        button.dataset.galleryKey='plate_w_athens_cella_athena';
-        button.setAttribute('aria-haspopup','dialog');
-        button.setAttribute('aria-controls','landmarkGalleryModal');
+      const detailView = {
+        w_athens_cella: ['fieldAthenaView', '神像を見上げる', 'plate_w_athens_cella_athena'],
+        w_tuna_galleries: ['fieldTunaView', 'トキのミイラを間近で見る', 'plate_w_tuna_galleries_ibises']
+      }[target.id];
+      const previousView = document.querySelector('[data-field-detail]');
+      if (previousView && previousView.id !== detailView?.[0]) previousView.remove();
+      if (detailView && !document.getElementById(detailView[0])) {
+        const [id, label, key] = detailView;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = id;
+        button.dataset.fieldDetail = '';
+        button.textContent = label;
+        button.style.cssText = 'min-height:44px;padding:8px 10px;border:1px solid #c9ae77;background:#24312eea;color:#fff1ce;font:500 14px/1.4 sans-serif;cursor:pointer';
+        button.dataset.galleryAction = 'open';
+        button.dataset.galleryKey = key;
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-controls', 'landmarkGalleryModal');
         document.getElementById('fieldExitBtn').before(button);
-      }else if(target.id!=='w_athens_cella'){
-        lookAtStatue?.remove();
       }
 
       document.getElementById("zoneSignpost").textContent = `${target.title} — ${target.sub}`;
@@ -6259,6 +6493,33 @@ function openDiscoveryCard(data){
  document.getElementById('discoveryOtherSources').innerHTML=otherSources.map(x=>`<a href="${escapeHTML(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(x.title||'出典を開く')}</a>`).join('');
  const diagram=document.getElementById('discoveryDiagram');diagram.innerHTML=discoveryDiagramMarkup(data.diagram);diagram.classList.toggle('hidden',!diagram.innerHTML);
  set('discoveryNextStep',data.nextStep||'ほかの史料や室内の道具も調べてみましょう。');
+ document.getElementById('discoveryOnward')?.remove();
+ const onward = {
+  w_hermopolis_tuna: ['w_hermopolis', 'w_tuna_el_gebel', '西口からトゥナの墓地へ向かう'],
+  w_tuna_el_gebel_sanctuary: ['w_tuna_el_gebel', 'w_tuna_galleries', '石段を下りてトキのミイラを見に行く']
+ }[data.id];
+ if (onward && state.currentTab === 'field' && !discoveryReturnReader && getCurrentZone().id === onward[0]) {
+  const zone = getCurrentZone();
+  const point = fieldGuidePoints(zone).find(p => p.id === 'district:' + onward[1] ||
+   (p.kind === 'exit' && gateDestination(zone,p.x,p.y)?.target === onward[1]));
+  if (point) {
+   const button = document.createElement('button');
+   button.type = 'button';
+   button.id = 'discoveryOnward';
+   button.textContent = onward[2];
+   button.style.cssText = 'grid-column:1/-1;min-height:44px;padding:8px 12px;cursor:pointer';
+   button.addEventListener('click', () => {
+    closeDiscoveryCard(false);
+    const gate = gateDestination(zone,point.x,point.y);
+    if (gate?.target === onward[1]) travelThroughExit(gate.direction, zone.id);
+    else {
+     document.getElementById('fieldInvestigateBtn')?.focus({preventScroll:true});
+     walkTowardTile(point.x, point.y, point.id);
+    }
+   });
+   document.getElementById('discoveryJournalBtn').before(button);
+  }
+ }
  set('discoveryContinueBtn',state.currentTab==='field'?'探索に戻る':'手帳に戻る');
  document.getElementById('discoveryJournalBtn').classList.toggle('hidden',state.currentTab==='codex'||data.recorded===false);
  if(typeof renderDiscoveryReconstruction==='function')renderDiscoveryReconstruction(data);
