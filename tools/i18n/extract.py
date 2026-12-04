@@ -7,8 +7,8 @@ import html, json, re, sys
 src, out = sys.argv[1], sys.argv[2]
 d = open(src, encoding='utf-8').read()
 J = re.compile(r'[ぁ-んァ-ヶ一-龯々]')
-SKIP = {'kuromoji-dict.js', 'kuromoji.js', 'voice-pack.js', 'study-art.js', 'field-paintings.js', 'people-portraits.js', 'mihr3d-engine.js',
-        'i18n.js', 'i18n-en.js'}
+SKIP = {'kuromoji-dict.js', 'kuromoji.js', 'voice-pack.js', 'voice-pack-en.js', 'study-art.js', 'field-paintings.js', 'people-portraits.js', 'mihr3d-engine.js',
+        'i18n.js', 'i18n-en.js', 'game-juice.js'}
 PHASE1_MODULES = {'game.js', 'prologue.js', 'battle-reactions.js', 'battle-feedback.js', 'field-rules.js', 'light-meal.js', 'map-geography.js',
                   'narrative-era.js', 'web-app.js', 'realistic-voices.js', 'furigana.js', 'modal-accessibility.js'}
 PHASE2_CONSTS = {'ARCH_PLAN_DATA', 'DISTRICT_CONTENT', 'CITY_EVIDENCE', 'CODEX_ARTICLES', 'LANDSCAPE_CAPTIONS', 'DISTRICT_LAYOUTS', 'HISTORICAL_PLACES', 'SANCTUARY_ROOMS'}

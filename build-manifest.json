@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 496462126,
-  "standalone_sha256": "ad82447397978baa013bd710ceb132b5777c7831f42af9cf9b6a3d757c465175",
+  "standalone_bytes": 497081537,
+  "standalone_sha256": "8ebb3b195be70add58bd73a194875307ff8036708cf3c0bf9dd8489327a8cd39",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -153,14 +153,14 @@
       "hosted_bytes": 11357
     },
     "i18n-en.js": {
-      "standalone_sha256": "1640a54f7cbf2e1b822ddb78caf06b6e4976085e82c9f659aa88caecf7bfef35",
-      "hosted_sha256": "1640a54f7cbf2e1b822ddb78caf06b6e4976085e82c9f659aa88caecf7bfef35",
-      "hosted_bytes": 2185539
+      "standalone_sha256": "f77b2952f2720e1c87a337cd4a926cd9c01c1c3c8379d45821a056b990919deb",
+      "hosted_sha256": "f77b2952f2720e1c87a337cd4a926cd9c01c1c3c8379d45821a056b990919deb",
+      "hosted_bytes": 2185676
     },
     "i18n.js": {
-      "standalone_sha256": "872ff8e2e83df49a9855c206dc52f0476ba9992e19ebef6a8530a50fc188be7e",
-      "hosted_sha256": "872ff8e2e83df49a9855c206dc52f0476ba9992e19ebef6a8530a50fc188be7e",
-      "hosted_bytes": 14925
+      "standalone_sha256": "3801fdf6b0f2c63cf0befcf2091bc4ef52bec6c5deaf4511b8777e7cfe43b32d",
+      "hosted_sha256": "3801fdf6b0f2c63cf0befcf2091bc4ef52bec6c5deaf4511b8777e7cfe43b32d",
+      "hosted_bytes": 19523
     },
     "kuromoji-dict.js": {
       "standalone_sha256": "f27cb486c50b54870eec514a86a78757ca7a9ce4d9020f723b0baf2989ea7c0f",
@@ -208,14 +208,19 @@
       "hosted_bytes": 560796
     },
     "voice-pack-en.js": {
-      "standalone_sha256": "894fda2d00e4bf6970b49feb7d810c8c018531874d483d91daec12643b63b130",
-      "hosted_sha256": "51ad5f1640e7b6f0364ed4b51fb5c72ebaa86f85a76aa88524365ab9227af7c3",
-      "hosted_bytes": 516729
+      "standalone_sha256": "8b9d8ea51d65a496baac77f07cd0a6a04beecb19577ad64e4449cb83184cc0bc",
+      "hosted_sha256": "d062f1208ac9d579a39ce2a530948eb6feeab3bd11e5d23356c1c7c0cff4b595",
+      "hosted_bytes": 519189
     },
     "realistic-voices.js": {
-      "standalone_sha256": "8e2a7a7d84d04741c7b892a9523935194bcf1f72d99562e8a19bcb054d20d50e",
-      "hosted_sha256": "b6dabb8461f4d90c429c443bb8a4639ffdff6e779f838a2443ad8bcb41453347",
-      "hosted_bytes": 52000
+      "standalone_sha256": "f6bfa2c5e27be0f518a5a5d8cd9ae01842177d60c3552577b50d833397dad9bb",
+      "hosted_sha256": "8ad27cbaf8537cdfd6d85560cb866002c544f08a1afbc0053e381642efa94b5e",
+      "hosted_bytes": 53912
+    },
+    "game-juice.js": {
+      "standalone_sha256": "a4978dd38312829863fcdc2e7a778c947d8ccc153a839215ef2d9a27bb0389e3",
+      "hosted_sha256": "a4978dd38312829863fcdc2e7a778c947d8ccc153a839215ef2d9a27bb0389e3",
+      "hosted_bytes": 66813
     }
   },
   "media": {
@@ -228,10 +233,10 @@
       "sha256": "5823a4f342387ac50912ea7c1b6d46e02f454c0e49dffcf8584cca32e16f6c9d"
     },
     "voice-pack-en.js": {
-      "count": 6071,
-      "sha256": "72e13de26f4bed3968beaf014d5b2f11879f9b1082de5f0f0a02a8e967a0c61f"
+      "count": 6100,
+      "sha256": "c0a6672ce978873c33aa179b14a80c1cb41327c54389640bdd1e07133ee748b8"
     }
   },
   "illustrations": 1,
-  "index_sha256": "1a0241be31bd44782cf4e7cd7828d4f0a67f336de570dba562df912c734a8524"
+  "index_sha256": "4e07bfa87ba2f0413113dd458976f266fed785003be5efac52202e7dbc494fe2"
 }

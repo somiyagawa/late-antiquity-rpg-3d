@@ -169,6 +169,7 @@ const I18N = (() => {
   function watch() {
     if (observer) return;
     observer = new MutationObserver(records => {
+      if (!document.getElementById('prologueLangToggle') && document.getElementById('plVoice')) addButtons();
       if (busy || lang !== 'en') return;
       busy = true;
       try {
@@ -245,18 +246,49 @@ const I18N = (() => {
   }
   function syncButtons() {
     for (const b of document.querySelectorAll('[data-lang-toggle]')) {
-      b.textContent = lang === 'en' ? '日本語' : 'English';
-      b.setAttribute('aria-label', lang === 'en' ? '日本語表示に切り替える' : 'Switch to English');
-      b.setAttribute('lang', lang === 'en' ? 'ja' : 'en');
+      const segJa = b.querySelector('[data-seg="ja"]');
+      const segEn = b.querySelector('[data-seg="en"]');
+      if (segJa && segEn) {
+        segJa.classList.toggle('isActive', lang === 'ja');
+        segEn.classList.toggle('isActive', lang === 'en');
+      } else {
+        b.textContent = lang === 'en' ? '日本語' : 'English';
+      }
+      b.dataset.langState = lang;
+      b.setAttribute('aria-pressed', String(lang === 'en'));
+      b.setAttribute('aria-label', lang === 'en' ? '日本語表示・日本語音声に切り替える (Switch to Japanese)' : '英語表示・英語音声に切り替える (Switch to English)');
+      b.title = lang === 'en' ? '日本語 / English (Click to switch to Japanese)' : '日本語 / English (クリックで英語に切替)';
     }
   }
-  function button(id, like) {
-    if (document.getElementById(id) || !like) return;
+  function makeLangPill(id, extraClass = '') {
     const b = document.createElement('button');
-    b.id = id; b.type = 'button'; b.className = like.className;
-    b.setAttribute('data-lang-toggle', ''); b.setAttribute('data-no-i18n', ''); b.setAttribute('data-no-furigana', '');
-    b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); setLang(lang === 'en' ? 'ja' : 'en'); });
-    like.parentNode.insertBefore(b, like.nextSibling);
+    b.id = id;
+    b.type = 'button';
+    b.className = ('i18nLangPill ' + extraClass).trim();
+    b.setAttribute('data-lang-toggle', '');
+    b.setAttribute('data-no-i18n', '');
+    b.setAttribute('data-no-furigana', '');
+    b.innerHTML = '<span class="langSeg" data-seg="ja">日本語</span><span class="langSep" aria-hidden="true">/</span><span class="langSeg" data-seg="en">EN</span>';
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      e.preventDefault();
+      const seg = e.target && e.target.closest ? e.target.closest('[data-seg]') : null;
+      const chosen = seg ? seg.getAttribute('data-seg') : null;
+      if (chosen === 'ja' || chosen === 'en') {
+        setLang(chosen === lang ? (lang === 'en' ? 'ja' : 'en') : chosen);
+      } else {
+        setLang(lang === 'en' ? 'ja' : 'en');
+      }
+    });
+    return b;
+  }
+  function button(id, like, pos = 'after', extraClass = '') {
+    if (document.getElementById(id) || !like || !like.parentNode) return null;
+    const b = makeLangPill(id, extraClass);
+    if (pos === 'before') like.parentNode.insertBefore(b, like);
+    else if (pos === 'append') like.appendChild(b);
+    else like.parentNode.insertBefore(b, like.nextSibling);
+    return b;
   }
   // The title logo is a picture of Japanese lettering; in English an English wordmark replaces it.
   function englishLogo() {
@@ -266,7 +298,19 @@ const I18N = (() => {
         + '.addaLogoEn{font-family:Georgia,"Times New Roman",serif;line-height:1.05;color:#e8cf8f;background:linear-gradient(180deg,#fff1c4 0%,#e6c47a 48%,#b98a3e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 9px #0009);text-align:left}'
         + '.addaLogoEn .l1{display:block;font-size:clamp(15px,1.6vw,22px);letter-spacing:.42em;font-weight:700;margin-bottom:.35em}'
         + '.addaLogoEn .l2{display:block;font-size:clamp(38px,4.6vw,66px);font-weight:700;letter-spacing:.01em}'
-        + '.addaLogoEn .l3{display:block;font-size:clamp(17px,1.9vw,27px);letter-spacing:.28em;font-weight:700;margin-top:.45em}';
+        + '.addaLogoEn .l3{display:block;font-size:clamp(17px,1.9vw,27px);letter-spacing:.28em;font-weight:700;margin-top:.45em}'
+        + '.i18nLangPill{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;min-height:34px;border-radius:999px;border:1px solid #d7c39a77;background:rgba(16,27,27,.84);color:#e9dfc8;font:600 12px/1 sans-serif;letter-spacing:.04em;cursor:pointer;white-space:nowrap;flex:none;backdrop-filter:blur(8px);transition:background .15s,border-color .15s}'
+        + '.i18nLangPill:hover{background:rgba(32,52,49,.94);border-color:#efd69b}'
+        + '.i18nLangPill .langSeg{padding:3px 6px;border-radius:999px;opacity:.68;transition:all .15s}'
+        + '.i18nLangPill .langSeg.isActive{opacity:1;background:#d9bc7c;color:#14211f;font-weight:700}'
+        + '.i18nLangPill .langSep{opacity:.42;font-size:10px}'
+        + '.i18nLangPill.isOpening{position:absolute;z-index:13;top:max(28px,env(safe-area-inset-top));right:max(274px,calc(env(safe-area-inset-right) + 242px));min-height:44px;padding:4px 9px;font-size:12px}'
+        + '.i18nLangPill.isHeader{min-height:32px;padding:3px 6px;font-size:11px;margin-left:auto}'
+        + '.i18nLangPill.isBattle{min-height:36px;padding:4px 8px;margin-left:auto;margin-right:8px}'
+        + '.i18nLangPill.isReader{min-height:36px;padding:4px 8px;margin-left:auto}'
+        + '.i18nLangPill.isPrologue{min-height:38px;padding:4px 8px}'
+        + '.i18nLangPill.isField{min-height:36px;padding:4px 8px;box-shadow:0 2px 10px #0006}'
+        + '@media (max-width:767px){.i18nLangPill.isOpening{top:max(14px,env(safe-area-inset-top));right:max(204px,calc(env(safe-area-inset-right) + 194px));min-height:36px;padding:3px 6px;font-size:11px}.i18nLangPill.isHeader{padding:2px 5px;font-size:10px;min-height:30px}.i18nLangPill .langSeg{padding:2px 5px}}';
       document.head.appendChild(st);
     }
     for (const img of document.querySelectorAll('img.addaRasterLogo')) {
@@ -278,9 +322,27 @@ const I18N = (() => {
     document.documentElement.classList.toggle('lang-en', lang === 'en');
   }
   function addButtons() {
-    button('titleLangToggle', document.getElementById('titleCreditsBtn') || document.getElementById('titleSettingsBtn'));
-    button('campLangToggle', document.getElementById('campFurigana') || document.getElementById('starterMenuButton'));
-    button('conversationLangToggle', document.getElementById('conversationFurigana') || document.getElementById('conversationInstant'));
+    // 1. Title screen top-right (next to Voice ON & Music ON) + utility bar
+    button('openingLangToggle', document.getElementById('openingSound'), 'before', 'isOpening');
+    button('titleLangToggle', document.getElementById('titleCreditsBtn') || document.getElementById('titleSettingsBtn'), 'after');
+    // 2. Always-visible main game header (Field / Map / Codex / Chronicle)
+    const gameHeader = document.querySelector('#gameConsoleRoot > header.gameHeader');
+    if (gameHeader && !document.getElementById('headerLangToggle')) {
+      gameHeader.appendChild(makeLangPill('headerLangToggle', 'isHeader'));
+    }
+    // 3. 3D Field utility bar (top-right beside Area Guide)
+    button('fieldLangToggle', document.getElementById('fieldGuideBtn'), 'after', 'isField');
+    // 4. Battle header (beside Back to exploring)
+    button('battleLangToggle', document.getElementById('battleExitButton'), 'before', 'isBattle');
+    // 5. Conversation modal header
+    button('conversationLangToggle', document.getElementById('conversationFurigana') || document.getElementById('conversationInstant'), 'after');
+    // 6. Prologue bar (dynamically mounted when Prologue opens)
+    button('prologueLangToggle', document.getElementById('plVoice'), 'after', 'isPrologue');
+    // 7. Camp menu Sound & Display settings (beside Voice/Music/SFX) + Starter modal + Reader/Finale modal + Voice modal
+    button('campAudioLangToggle', document.getElementById('campSound') || document.getElementById('campVoice'), 'after');
+    button('readerLangToggle', document.getElementById('readerCloseBtn'), 'before', 'isReader');
+    button('starterLangToggle', document.getElementById('starterChoiceClose'), 'before', 'isReader');
+    button('voiceLangToggle', document.getElementById('voiceSettingsTitle'), 'after');
     syncButtons();
   }
 

@@ -284,6 +284,7 @@
   let activeMode = ''; // 'prologue' | 'dialogue' | 'finale' | 'starter' | 'battle' | 'sample'
   let lastConversationSpeech = null;
   let lastFinaleSpeech = null;
+  let lastPrologueSpeech = null;
 
   // Strict battle audio isolation state
   let battleAudioLocked = false;
@@ -1267,6 +1268,7 @@
     resume: resumeAudio,
     stop: () => window.stopCurrentSpeech(),
     playPrologue(sceneIdx, text, onDone, force = false) {
+      lastPrologueSpeech = text ? { sceneIdx, text, onDone } : null;
       if ((!state?.voiceEnabled && !force) || !text) {
         stopAudioOnly();
         return false;
@@ -1279,11 +1281,44 @@
   };
 
   window.addEventListener('adda-lang-change', () => {
+    const wasPlaying = isAudioPlaying && !isAudioPaused;
+    const prevMode = activeMode;
     window.stopCurrentSpeech();
     syncOpeningVoiceButton();
     if (typeof renderBrowserVoiceControls === 'function') {
       try { renderBrowserVoiceControls(); } catch {}
     }
+    if (!state?.voiceEnabled) return;
+    // Seamlessly restart active voice in the newly chosen language!
+    try {
+      const proRoot = document.getElementById('prologueRoot');
+      if (proRoot && !proRoot.classList.contains('hidden') && lastPrologueSpeech) {
+        window.REALISTIC_VOICE.playPrologue(lastPrologueSpeech.sceneIdx, lastPrologueSpeech.text, lastPrologueSpeech.onDone, true);
+        return;
+      }
+      if (state?.currentTab === 'battle' && state?.battle && !state.battle.finished && !state.battle.answeredCurrent) {
+        window.speakCurrentBattleQuestion();
+        return;
+      }
+      const convModal = document.getElementById('conversationModal');
+      if (convModal && !convModal.classList.contains('hidden') && lastConversationSpeech) {
+        const btn = document.getElementById('conversationVoiceBtn');
+        window.speakDialogue(lastConversationSpeech.speaker, lastConversationSpeech.text, null, {
+          button: btn, mode: 'dialogue', sceneId: lastConversationSpeech.sceneId || ''
+        });
+        return;
+      }
+      const starterModal = document.getElementById('starterChoiceModal');
+      if (starterModal && !starterModal.classList.contains('hidden')) {
+        const sp = sourceTextOf(document.getElementById('starterManiSpeech'));
+        if (sp) window.speakDialogue('マニ', sp, 'Charon', { mode: 'starter', sceneId: 'mani' });
+        return;
+      }
+      const readerModal = document.getElementById('readerModal');
+      if (readerModal && !readerModal.classList.contains('hidden') && readerModal.classList.contains('hasFinale') && lastFinaleSpeech) {
+        window.speakDialogue('終章', lastFinaleSpeech, null, { mode: 'finale' });
+      }
+    } catch {}
   });
 
   function initRealisticVoices() {
