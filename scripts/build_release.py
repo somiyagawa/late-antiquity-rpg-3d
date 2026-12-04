@@ -21,6 +21,7 @@ OPEN = re.compile(rb'<script data-offline-module="([a-z0-9-]+\.js)">')
 CLOSE = b'</script>'
 MEDIA = {
     'voice-pack.js': ('voices', 'm4a', 'clips', 16),
+    'voice-pack-en.js': ('voices-en', 'm4a', 'clips', 16),
     'study-art.js': ('study', 'webp', 'assets', 20),
 }
 

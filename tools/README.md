@@ -28,6 +28,28 @@ cmp -s mihr-rpg-3d.html /tmp/base.html && cp /tmp/out.html mihr-rpg-3d.html
 
 `insert_modules.py` は、同名のモジュールがあれば置き換え、なければ `history-conversations.js` の直後に入れます。振り仮名を入れ直す時は、先に `python3 tools/modules/make_kuromoji_dict.py /tmp/kuromoji-dict.js` で辞書を作り、`kuromoji-dict.js=/tmp/kuromoji-dict.js kuromoji.js=tools/modules/kuromoji.embedded.js furigana.js=tools/modules/furigana.js` を渡します。
 
+## 建物と場面のパッチ（patches/）
+
+3Dエンジン（mihr3d-engine.js）、game.js、monument-sites.js への変更は、目印の文字列を置き換えるスクリプトで当てます。目印が1か所に定まらない時は、何も書かずに止まります。
+
+| スクリプト | 内容 |
+|---|---|
+| patch_monuments.py | ターク・イ・キスラー、ベール神殿、ペトラ、カイサリアの劇場 |
+| patch_reliefs.py | エジプト神殿の浮彫（塔門・門・中庭と前室の壁・奥の建物）、ルクソールの旗竿とカデシュの戦いの場面、アエリア北門の正面（柱・アーチの縁取り・梁・塔の帯石） |
+| patch_sites.py | アビュドスのセティ1世神殿とオシレイオン、セラペイオンのセラピス神殿と列柱の実寸、コム・エル＝シュカーファの地下墓 |
+
+浮彫は写真ではなく、`relief-painter.js` がキャンバスに描く絵です（王が敵を打つ場面、カデシュの戦い、供物の場面、門の書、翼のある日輪、地下墓の浮彫）。壁の主題は記録に合わせていますが、一つ一つの人物の形は再現ではありません。
+
+```sh
+cp mihr-rpg-3d.html /tmp/base.html
+python3 tools/patches/patch_reliefs.py /tmp/base.html /tmp/p1.html
+python3 tools/patches/patch_sites.py /tmp/p1.html /tmp/p2.html
+python3 tools/insert_modules.py /tmp/p2.html /tmp/out.html site-scenes.js=tools/modules/site-scenes.js
+cmp -s mihr-rpg-3d.html /tmp/base.html && cp /tmp/out.html mihr-rpg-3d.html
+```
+
+`modules/site-scenes.js` は、オシレイオンと地下墓の部屋の形（`zone.customScene`）と、その壁の浮彫を持ちます。
+
 ## 英語辞書を更新する
 
 日本語の文章を足したり直したりすると、その部分は英語表示でも日本語のまま出ます。

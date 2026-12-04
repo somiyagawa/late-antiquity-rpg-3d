@@ -19,7 +19,16 @@ const I18N = (() => {
   const origAttr = new WeakMap();      // element -> {attr: {ja, en}}
   let observer = null, busy = false;
 
-  function readPref() { try { return localStorage.getItem(KEY) === 'en' ? 'en' : 'ja'; } catch (e) { return 'ja'; } }
+  function readPref() {
+    try {
+      const q = new URLSearchParams(window.location.search).get('lang');
+      if (q === 'en' || q === 'ja') return q;
+      const h = String(window.location.hash || '');
+      if (/(?:^|[#&?])lang=en(?:$|&)/.test(h)) return 'en';
+      if (/(?:^|[#&?])lang=ja(?:$|&)/.test(h)) return 'ja';
+      return localStorage.getItem(KEY) === 'en' ? 'en' : 'ja';
+    } catch (e) { return 'ja'; }
+  }
   function writePref(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* per-viewer setting */ } }
 
   function load(dict) {
@@ -191,6 +200,25 @@ const I18N = (() => {
     P.__i18n = true;
   }
 
+  function originalText(target) {
+    if (!target) return '';
+    if (target.nodeType === 3) {
+      const rec = origText.get(target);
+      return rec ? rec.ja : (target.nodeValue || '');
+    }
+    if (target.nodeType === 1) {
+      let out = '';
+      const w = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = w.nextNode())) {
+        const rec = origText.get(n);
+        out += rec ? rec.ja : (n.nodeValue || '');
+      }
+      return out;
+    }
+    return String(target);
+  }
+
   let titleJa = '';
   function setLang(v) {
     v = v === 'en' ? 'en' : 'ja';
@@ -200,7 +228,7 @@ const I18N = (() => {
     englishLogo();
     if (v === 'en') {
       if (typeof FURIGANA !== 'undefined' && FURIGANA.strip) FURIGANA.strip();
-      titleJa = document.title;
+      if (!titleJa && document.title && JP.test(document.title)) titleJa = document.title;
       walk(document.body);
     } else {
       restore();
@@ -208,8 +236,12 @@ const I18N = (() => {
     }
     cache.clear();
     syncButtons();
+    try { window.dispatchEvent(new CustomEvent('adda-lang-change', {detail: {lang: v}})); } catch (e) {}
     try { if (typeof renderHUD === 'function') renderHUD(); } catch (e) { /* the HUD redraws on its own too */ }
-    if (typeof showToast === 'function') showToast(v === 'en' ? 'English display. Recorded voices stay in Japanese.' : '日本語表示に戻しました');
+    if (typeof showToast === 'function') {
+      const hasEnVoice = typeof window !== 'undefined' && window.REALISTIC_VOICE_PACK_EN && Object.keys(window.REALISTIC_VOICE_PACK_EN.clips || {}).length > 0;
+      showToast(v === 'en' ? (hasEnVoice ? 'Switched to English (text & voices).' : 'English display enabled.') : '日本語表示に戻しました');
+    }
   }
   function syncButtons() {
     for (const b of document.querySelectorAll('[data-lang-toggle]')) {
@@ -271,7 +303,7 @@ const I18N = (() => {
     }
     window.I18N_READY = true;
   }
-  return {init, setLang, lang: () => lang, translate, load, stats: () => ({exact: exact.size, templates: templates.length})};
+  return {init, setLang, lang: () => lang, translate, originalText, load, stats: () => ({exact: exact.size, templates: templates.length})};
 })();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => I18N.init(), {once: true});
 else I18N.init();

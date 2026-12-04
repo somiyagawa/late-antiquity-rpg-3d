@@ -3462,6 +3462,7 @@ const legacyDiorama = (() => {
   function buildGround(zone) {
     triangles=[];material=0;const p=profile(zone),stone=p.stone,trim=p.roof,coveredHouses=new Set();
     if(zone.id==='w_tuna_galleries'){tunaCatacomb();commitGround();return;}
+    if(zone.customScene&&typeof window.MH_CUSTOM_SCENES?.[zone.customScene]==='function'){window.MH_CUSTOM_SCENES[zone.customScene]({box,quad,cone,withMaterial},zone);commitGround();return;}
     if(zone.indoor){buildInteriorGround(zone);commitGround();return;}
     if(zone.isSeaVoyage&&typeof buildSeaVoyageScene==='function'){
       buildSeaVoyageScene({box,quad,cone,withMaterial},zone);
@@ -4411,14 +4412,14 @@ function northernTempleScene(id, {box:B, cone:C, quad:Q, fieldFront=false}) {
       // lined on three sides by a double file of grey granite columns.
       const shaft='#89908a',red='#a37267';
       for(const z of [1.21,1.94,8.55,9.28]){
-        for(let j=0;j<8;j++){const x=3.03+j*1.38;if(z<2&&x<6)continue;column(x,z,1.75,.134,shaft,'granite');}
-        const left=z<2?7.17:3.03;B((left+12.69)/2,1.80,z,12.69-left+.30,.18,.37,pale);
+        for(let j=0;j<8;j++){const x=3.03+j*1.38;if(z<2&&x<6)continue;column(x,z,3.84,.2,shaft,'granite');}
+        const left=z<2?7.17:3.03;B((left+12.69)/2,3.89,z,12.69-left+.30,.24,.44,pale);
       }
-      for(const x of [13.55,14.27])for(const z of [2.68,3.68,6.34,7.34])column(x,z,1.75,.14,shaft,'granite');
+      for(const x of [13.55,14.27])for(const z of [2.68,3.68,6.34,7.34])column(x,z,3.84,.2,shaft,'granite');
       // East stair follows the hill outside the compressed courtyard.
       for(let j=0;j<10;j++)B(14.74+j*.21,-.05-j*.10,5.02,.23,.052,2.42,j%2?pale:sand);
-      for(const z of [3.83,6.20]){column(14.73,z,2.07,.21,red,'granite');B(14.73,.026,z,.57,.22,.52,red);}
-      B(14.73,2.11,5.02,.56,.27,2.96,pale);
+      for(const z of [3.83,6.20]){column(14.73,z,4.6,.26,red,'granite');B(14.73,.026,z,.57,.22,.52,red);}
+      B(14.73,4.65,5.02,.6,.32,2.96,pale);
       // North-western temple: model the exterior of its eastern porch. Its
       // inner room plan is incomplete in the excavation; leave it enclosed.
       masonry(2.21,.54,2.81,1.28,.34,pale);

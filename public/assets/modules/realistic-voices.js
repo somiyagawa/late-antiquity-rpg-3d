@@ -24,6 +24,30 @@
   const FEMALE_NAMES = new Set(PACK.femaleNames || []);
   const FEMALE_SCENES = new Set(PACK.femaleScenes || []);
 
+  function isEnLang() {
+    return typeof I18N !== 'undefined' && typeof I18N.lang === 'function' && I18N.lang() === 'en';
+  }
+  function enClips() {
+    return (window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.clips) || null;
+  }
+  function enDurs() {
+    return (window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.durs) || null;
+  }
+  function hasClipKey(k) {
+    if (isEnLang()) {
+      const ec = enClips();
+      if (ec && Object.prototype.hasOwnProperty.call(ec, k)) return true;
+    }
+    return Object.prototype.hasOwnProperty.call(CLIPS, k);
+  }
+  function sourceTextOf(el) {
+    if (!el) return '';
+    if (typeof I18N !== 'undefined' && typeof I18N.originalText === 'function') {
+      return I18N.originalText(el);
+    }
+    return el.textContent || '';
+  }
+
   function normalizeKey(text) {
     return String(text || '')
       .replace(/[「」『』★👑💎🎨🪙🔥🪨🏺⚗🌊♥⚔✦]/gu, '')
@@ -85,15 +109,15 @@
     if (!norm) return null;
     if (group) {
       const gh = hashKey('g:' + group + '|' + norm);
-      if (Object.prototype.hasOwnProperty.call(CLIPS, gh)) return gh;
+      if (hasClipKey(gh)) return gh;
       // Legacy fallback for female prefix if ever present
       if (group === 'af' || group === 'ef' || group === 'yf') {
         const fh = hashKey('f|' + norm);
-        if (Object.prototype.hasOwnProperty.call(CLIPS, fh)) return fh;
+        if (hasClipKey(fh)) return fh;
       }
     }
     const h = hashKey(norm);
-    if (Object.prototype.hasOwnProperty.call(CLIPS, h)) return h;
+    if (hasClipKey(h)) return h;
     return null;
   }
 
@@ -101,7 +125,7 @@
     const norm = normalizeKey(raw);
     if (!norm) return null;
     const h = hashKey(prefix + '|' + norm);
-    return Object.prototype.hasOwnProperty.call(CLIPS, h) ? h : null;
+    return hasClipKey(h) ? h : null;
   }
 
   function lookupQuizText(raw, prof = '', grp = '') {
@@ -120,12 +144,12 @@
   function lookupQuizLabel(choiceIdx, prof = 'stern_scholar') {
     if (prof) {
       const h = hashKey('quiz_lbl:' + prof + '|' + choiceIdx);
-      if (Object.prototype.hasOwnProperty.call(CLIPS, h)) return h;
+      if (hasClipKey(h)) return h;
     }
     const hDef = hashKey('quiz_lbl:stern_scholar|' + choiceIdx);
-    if (Object.prototype.hasOwnProperty.call(CLIPS, hDef)) return hDef;
+    if (hasClipKey(hDef)) return hDef;
     const hLegacy = hashKey('quiz_lbl|' + choiceIdx);
-    return Object.prototype.hasOwnProperty.call(CLIPS, hLegacy) ? hLegacy : null;
+    return hasClipKey(hLegacy) ? hLegacy : null;
   }
 
   function resolveBattleOpponentProfile(b) {
@@ -213,29 +237,36 @@
     const keys = resolveClips(rawText, speaker, sceneId);
     if (!keys.length) return 0;
     const rate = Math.max(0.7, Math.min(1.3, Number(state?.voiceRate) || 1));
+    const ed = isEnLang() ? enDurs() : null;
     let sec = 0;
-    for (const k of keys) sec += Number(DURS[k]) || 0;
+    for (const k of keys) sec += Number((ed && ed[k]) || DURS[k]) || 0;
     sec += Math.max(0, keys.length - 1) * 0.24;
     return Math.round((sec / rate) * 1000);
   }
 
-  // Decode base64 to cached Blob Object URL
+  // Decode base64 to cached Blob Object URL (bilingual JA + EN voice pack aware)
   const urlCache = new Map();
   function clipUrl(key) {
-    if (urlCache.has(key)) return urlCache.get(key);
-    const b64 = CLIPS[key];
+    const useEn = isEnLang();
+    const ec = useEn ? enClips() : null;
+    const fromEn = !!(ec && Object.prototype.hasOwnProperty.call(ec, key));
+    const cacheKey = (fromEn ? 'en:' : 'ja:') + key;
+    if (urlCache.has(cacheKey)) return urlCache.get(cacheKey);
+    const b64 = fromEn ? ec[key] : CLIPS[key];
     if (!b64) return '';
     if (b64.startsWith('./assets/voices/')) return b64;
+    if (b64.startsWith('./assets/voices-en/')) return b64;
+    const mime = (fromEn && window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.mime) || MIME;
     try {
       const bin = atob(b64);
       const len = bin.length;
       const bytes = new Uint8Array(len);
       for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes], { type: MIME }));
-      urlCache.set(key, url);
+      const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+      urlCache.set(cacheKey, url);
       return url;
     } catch {
-      return 'data:' + MIME + ';base64,' + b64;
+      return 'data:' + mime + ';base64,' + b64;
     }
   }
 
@@ -453,13 +484,23 @@
       if (typeof onEnd === 'function') onEnd(false);
       return false;
     }
+    const enMode = isEnLang();
+    const spoken = enMode && typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(cleanText) : cleanText;
     const gen = typeof speechGeneration === 'number' ? speechGeneration : 0;
     try {
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      const voices = typeof availableJapaneseVoices === 'function' ? availableJapaneseVoices() : [];
-      utter.lang = 'ja-JP';
-      const selected = voices.find(v => v.voiceURI === state.browserVoiceURI) || voices.find(v => v.localService) || voices[0];
-      if (selected) utter.voice = selected;
+      const utter = new SpeechSynthesisUtterance(spoken);
+      if (enMode) {
+        utter.lang = 'en-US';
+        const allVoices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const enVoice = allVoices.find(v => /^en[-_](GB|US)/i.test(v.lang) && v.localService)
+          || allVoices.find(v => /^en/i.test(v.lang));
+        if (enVoice) utter.voice = enVoice;
+      } else {
+        const voices = typeof availableJapaneseVoices === 'function' ? availableJapaneseVoices() : [];
+        utter.lang = 'ja-JP';
+        const selected = voices.find(v => v.voiceURI === state.browserVoiceURI) || voices.find(v => v.localService) || voices[0];
+        if (selected) utter.voice = selected;
+      }
       utter.rate = Math.max(0.7, Math.min(1.3, Number(state.voiceRate) || 1));
       utter.pitch = PERSONA_PITCH[personaOverride] || 1;
       utter.volume = Math.max(0, Math.min(1, Number(state?.voiceVolume ?? 92) / 100));
@@ -607,7 +648,7 @@
       btn = createVoiceBtn('マニの声を聞く', b => {
         state.voiceEnabled = true;
         if (typeof renderHUD === 'function') renderHUD();
-        window.speakDialogue('マニ', speech.textContent, 'Charon', { force: true, button: b, mode: 'starter', sceneId: 'mani' });
+        window.speakDialogue('マニ', sourceTextOf(speech), 'Charon', { force: true, button: b, mode: 'starter', sceneId: 'mani' });
       });
       btn.id = 'starterManiVoiceBtn';
       row.appendChild(btn);
@@ -621,7 +662,7 @@
       const res = origOpenStarter.apply(this, arguments);
       try {
         const btn = ensureStarterVoiceButton();
-        const speech = document.getElementById('starterManiSpeech')?.textContent;
+        const speech = sourceTextOf(document.getElementById('starterManiSpeech'));
         if (state?.voiceEnabled && speech && hasClip(speech, 'マニ', 'mani')) {
           setTimeout(() => {
             if (!document.getElementById('starterChoiceModal')?.classList.contains('hidden')) {
@@ -770,13 +811,17 @@
     }
 
     // Safety fallback via browser speech synthesis if an unknown quiz ever appears
-    const labels = ['エー', 'ビー', 'シー', 'ディー'];
+    const enMode = isEnLang();
+    const tr = s => (enMode && typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(s) : s);
+    const labels = enMode ? ['A', 'B', 'C', 'D'] : ['エー', 'ビー', 'シー', 'ディー'];
+    const sep = enMode ? '. ' : '。';
+    const comma = enMode ? ', ' : '、';
     const hidden = Array.isArray(b.hiddenChoiceIndices) ? b.hiddenChoiceIndices : [];
     const choiceText = (qObj.choices || [])
-      .map((c, i) => (hidden.includes(i) ? '' : `${labels[i] || (i + 1)}、${c}`))
+      .map((c, i) => (hidden.includes(i) ? '' : `${labels[i] || (i + 1)}${comma}${tr(c)}`))
       .filter(Boolean)
-      .join('。');
-    const fullQ = qObj.q + (choiceText ? '。' + choiceText : '');
+      .join(sep);
+    const fullQ = tr(qObj.q) + (choiceText ? sep + choiceText : '');
     return speakBrowserFallback(fullQ, b.voicePersona || 'Orus', null, true);
   };
 
@@ -935,19 +980,19 @@
 
     const mainText = (() => {
       const paraBox = doc.querySelector('.finaleParagraphs');
-      if (paraBox) return [...paraBox.querySelectorAll('p')].map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+      if (paraBox) return [...paraBox.querySelectorAll('p')].map(p => sourceTextOf(p).trim()).filter(Boolean).join('\n\n');
       const speech = doc.querySelector('.finaleSpeech');
-      if (speech) return [...speech.querySelectorAll(':scope > p')].filter(p => !p.classList.contains('finaleSpeaker') && !p.classList.contains('finaleHint')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+      if (speech) return [...speech.querySelectorAll(':scope > p')].filter(p => !p.classList.contains('finaleSpeaker') && !p.classList.contains('finaleHint')).map(p => sourceTextOf(p).trim()).filter(Boolean).join('\n\n');
       const arrival = doc.querySelector('.finaleArrival > div');
-      if (arrival) return [...arrival.querySelectorAll(':scope > p')].map(p => p.textContent.trim()).filter(Boolean).join('');
+      if (arrival) return [...arrival.querySelectorAll(':scope > p')].map(p => sourceTextOf(p).trim()).filter(Boolean).join('');
       const ending = doc.querySelector('.finaleEnding');
-      if (ending) return ending.querySelector('p')?.textContent.trim() || '';
+      if (ending) return sourceTextOf(ending.querySelector('p')).trim() || '';
       return '';
     })();
 
     const replyBox = doc.querySelector('.finaleReply');
     const replyText = replyBox
-      ? [...replyBox.querySelectorAll('p')].filter(p => !p.classList.contains('finaleSpeaker')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n')
+      ? [...replyBox.querySelectorAll('p')].filter(p => !p.classList.contains('finaleSpeaker')).map(p => sourceTextOf(p).trim()).filter(Boolean).join('\n\n')
       : '';
 
     if (mainText && hasClip(mainText)) {
@@ -1201,10 +1246,13 @@
     };
   }
 
-  // 10. Recorded speech for the prologue and the game
+  // 10. Recorded speech for the prologue and the game (bilingual JA + EN)
   window.REALISTIC_VOICE = {
     version: PACK.version || 4,
     count: PACK.count || Object.keys(CLIPS).length,
+    get enCount() { const ec = enClips(); return ec ? Object.keys(ec).length : 0; },
+    get lang() { return isEnLang() ? 'en' : 'ja'; },
+    hasEnPack: () => { const ec = enClips(); return !!(ec && Object.keys(ec).length); },
     hasClip,
     lookupQuizText,
     lookupQuizLabel,
@@ -1230,6 +1278,14 @@
     syncOpeningVoiceButton,
   };
 
+  window.addEventListener('adda-lang-change', () => {
+    window.stopCurrentSpeech();
+    syncOpeningVoiceButton();
+    if (typeof renderBrowserVoiceControls === 'function') {
+      try { renderBrowserVoiceControls(); } catch {}
+    }
+  });
+
   function initRealisticVoices() {
     if (typeof state === 'object' && state) {
       if (state.voiceVolume === undefined) state.voiceVolume = 92;
@@ -1252,4 +1308,3 @@
     initRealisticVoices();
   }
 })();
-
