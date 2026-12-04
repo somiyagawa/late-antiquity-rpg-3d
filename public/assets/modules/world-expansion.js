@@ -62,7 +62,7 @@ const WORLD_EXPANSION = (() => {
     hatraEIr: {title: 'Encyclopaedia Iranica, “Shapur I”（ケルン・マニ写本の証言）', url: 'https://iranicaonline.org/articles/shapur-i'},
     hatraUN: {title: 'UNESCO, Hatra', url: UN(277)},
     seleucia: {title: 'Wikipedia, Seleucia（165年のアウィディウス・カッシウスによる破壊）', url: W('Seleucia')},
-    vehArd: {title: 'Wikipedia, Veh-Ardashir', url: W('Veh-Ardashir')},
+    vehArd: {title: 'トリノ発掘隊「ヴェー・アルダシールの城壁と南西街区」', url: 'https://www.centroscavitorino.it/en/siti-di-scavo/veh-ardashir-2/'},
     adda: {title: 'Werner Sundermann, “Addā”, Encyclopaedia Iranica (1983)', url: 'https://www.iranicaonline.org/articles/adda-one-of-the-earliest-disciples-of-mani-to-judge-from-the-cologne-mani-codex-p/'},
     jupDam: {title: 'Wikipedia, Temple of Jupiter, Damascus', url: W('Temple_of_Jupiter,_Damascus')},
     straight: {title: 'Wikipedia, Street Called Straight（『使徒言行録』9.11）', url: W('Street_Called_Straight')},
@@ -338,6 +338,14 @@ const WORLD_EXPANSION = (() => {
       copy:{title:'アテネ国立考古学博物館「古典期の彫刻」ヴァルヴァケイオンのアテナ（129番）',url:'https://www.namuseum.gr/en/collection/klasiki-periodos-2/'},
       agora:{title:'アテネ・アメリカ古典学研究所「アテネのアゴラ発掘」',url:'https://www.ascsa.edu.gr/excavations/athenian-agora/about-the-excavations'},
       era:{title:'アテネ・アメリカ古典学研究所「アゴラ年表」',url:'https://www.ascsa.edu.gr/excavations/athenian-agora/about-the-excavations/agorahistory'},
+      stoa:{title:'アテネ・アゴラ発掘隊「アッタロスのストアの東側街区」',url:'https://www.ascsa.edu.gr/publications/book/?i=9780876612279'},
+      palatine:{title:'コロッセオ考古学公園「ドムス・ティベリアナ」',url:'https://colosseo.it/en/area/domus-tiberiana/'},
+      propylon:{title:'アクロポリス修復事業団「前門」',url:'https://www.ysma.gr/en/monuments/propylaia/'},
+      circuit:{title:'アクロポリス修復事業団「周壁と岩山の造成」',url:'https://www.ysma.gr/en/monuments/circuit-walls/'},
+      processional:{title:'アテネ・アゴラ発掘隊のパンアテナイア街道調査',url:'https://www.ascsa.edu.gr/uploads/media/hesperia/148377.pdf'},
+      piazza:{title:'コロッセオ考古学公園「円形闘技場周囲の敷石」',url:'https://colosseo.it/en/restauri/colosseum/restoration-of-the-floor-surfaces-in-piazza-del-colosseo/'},
+      cavea:{title:'コロッセオ考古学公園「観客席と上層回廊」',url:'https://colosseo.it/en/marvels/the-cavea-of-the-colosseum-and-the-belvedere-terrace/'},
+      basilica:{title:'コロッセオ考古学公園「バシリカ・ユリアの建築」',url:'https://colosseo.it/sito/wp-content/uploads/2019/06/Basilica-Giulia-Larchitettura.pdf'},
       piraeus:{title:'パウサニアス『ギリシア案内記』1.1（ウプサラ大学）',url:'https://periegesis.abm.uu.se/en/reports.php?reportid=1'},
       pantheon:{title:'イタリア文化省ローマ国立博物館局「パンテオン」',url:'https://direzionemuseiroma.cultura.gov.it/pantheon/'},
       arch:{title:'コロッセオ考古学公園「セプティミウス・セウェルスの凱旋門」',url:'https://colosseo.it/evento/l-arco-di-settimio-severo-si-racconta-il-cantiere-di-manutenzione-straordinaria/'},
@@ -354,6 +362,13 @@ const WORLD_EXPANSION = (() => {
         'R...G...::::::.R','R##.....:...G..R','R##..G..:......R',
         'R.....:::......R','RRRRRRRvRRRRRRRR'
       ]});
+    athens.grid[1]=athens.grid[1].slice(0,3)+'F'+athens.grid[1].slice(4);
+    athens.acropolisHeight=(x,z)=>{
+      const smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+      const south=5.14+.12*Math.sin(x*1.43)+.048*Math.sin(x*3.60);
+      const west=smooth((x-1.60)/3.26)*(1-(1-smooth((z-1.38)/1.3))*(1-smooth((x-3.48)/1.22))), east=smooth((16.05-x)/1.55);
+      return 1.48*west*east*smooth((z+1.35)/1.8)*smooth((south+1.02-z)/1.02);
+    };
     const cella=makeRegionZone('w_athens_cella','パルテノン神殿の神室','東の扉から、アテナ・パルテノス像の前へ',[
       'FFFFFFFFFFFFFFFF','FF............FF','FF............FF',
       'FF............FF','FF............FF','FF............FF',
@@ -380,7 +395,7 @@ const WORLD_EXPANSION = (() => {
     const rome=city({id:'w_rome',name:'ローマ',ancient:'Roma',region:'イタリア・ティベリス河畔',area:'地中海',lat:41.895,lng:12.482,profile:'rome',theme:'levant',hasInteriors:false,ref:refs.pantheon,
       sub:'マルスの野とフォルム・ロマヌム',badge:'帝都 · 自由探索',
       note:'ピレウス港の西桟橋でイタリア行きの船に乗り、ポルトゥス経由で市街の南口に着きます。',
-      desc:'川沿いからマルスの野へ進むと、パンテオンの正面に出ます。南東のフォルム・ロマヌムでは、セウェルス帝の凱旋門の浮彫を調べられます。',
+      desc:'川沿いからマルスの野へ進むと、パンテオンの正面に出ます。南東のフォルムでセウェルス帝の凱旋門をくぐる道をたどると、東の谷にフラウィウス円形闘技場が見えます。',
       rows:[
         '~~URRRRRRRRRRRRR','~~U.:::::::....R','~~U.::::::..##.R',
         '~~U.FFFF::..##.R','~~U.FFFF::.....R','~~U.FFFF::::::.R',
@@ -392,6 +407,10 @@ const WORLD_EXPANSION = (() => {
     function monument(zone,key,x,y,title,desc,ref,period,model,sources) {
       const id=zone.id+'_'+key;regionRecord(zone,id,x,y,title,desc,ref,period,model,{sources});report.records.push(id);
     }
+    monument(athens,'west_ascent',3,2,'パンアテナイア街道とアクロポリスの前門',
+      'アゴラを横切る道は、下手では踏み固めた砂利道。広場の東を二階建てのアッタロスのストアが縁取る。岩山の西の登り口では、石を敷いた斜面と石段の先に前門の柱が並ぶ。南側の周壁は斜面を支え、頂上に神殿を建てる平場を広げた。街路と坂の距離は探索用に縮めている。',refs.propylon,'古典期の前門・ローマ期の参道','athensWestAscent',[refs.propylon,refs.circuit,refs.processional,refs.stoa]);
+    monument(rome,'amphitheatre',14,8,'聖道の先に立つフラウィウス円形闘技場',
+      'フォルムの石敷きの広場を東へ抜けると、谷に楕円形の円形闘技場が立つ。広場の南では、パラティヌス丘の宮殿を支えるアーチが斜面に重なる。闘技場の外ではトラヴェルティーノの敷石が周囲をめぐり、観客は番号のあるアーチを通って決められた席へ向かった。下から三段のアーチ、その上の小窓、内部の階段状の客席を見比べよう。フォルムと闘技場の間の街路は短縮した。',refs.piazza,'1世紀の建築・3世紀中葉の市街','romeAmphitheatre',[refs.piazza,refs.cavea,refs.basilica,refs.palatine]);
     monument(athens,'parthenon',13,5,'パルテノン神殿の列柱と破風',
       '短い正面には8本、長い側面には17本のドリス式の柱が並ぶ。屋根瓦までペンテリコン産大理石で造られた神殿だ。東の破風はアテナの誕生、西はアッティカをめぐるアテナとポセイドンの争いを表す。女神像を見るなら、列柱に沿って東端の扉へ。',
       refs.parthenon,'前447〜432年の建造・3世紀中葉を想定した再現','athensParthenon',[refs.parthenon,refs.athena,refs.era]);
@@ -616,8 +635,8 @@ const WORLD_EXPANSION = (() => {
     const sel = city({id: 'w_seleucia', name: 'セレウキアとヴェー・アルダシール', label: 'セレウキア', ancient: 'Seleukeia hē epi tō Tigrei / Veh-Ardaxšīr', region: 'ティグリス川の西岸（クテシフォンの対岸）', area: '上メソポタミア', lat: 33.10, lng: 44.52, profile: 'meso', theme: 'mesopotamia',
       sub: '165年に焼かれた古い大都市と、その隣に築かれた新しい町', layout: {seed: 34, sea: [{side: 'right', w: 3}], ruin: true, green: 2},
       desc: 'ティグリス川の西岸、クテシフォンの対岸。セレウコス朝の大都市セレウキアの廃墟の隣に、アルダシール1世が新しい町ヴェー・アルダシールを築いた。東の渡し場からクテシフォンへ戻れます。', ref: SRC.vehArd, dx: -14, dy: 10, anchor: 'end'});
-    rec(sel, 'sack', [4, 3], '焼かれた大都市', 'セレウキアは前305年ごろセレウコス1世が築いた大都市だったが、165年にローマの将軍アウィディウス・カッシウスに焼かれ、その後は衰えた。', SRC.seleucia, '前4世紀末〜165年');
-    rec(sel, 'veh', [10, 7], 'ヴェー・アルダシール', 'サーサーン朝のアルダシール1世は、ティグリス西岸に新しい町ヴェー・アルダシールを築いた。中期イラン語の宣教史は、アッダーらがこの町から西方へ派遣されたと伝える。', SRC.vehArd, '3世紀前半', 'archive', [SRC.vehArd, SRC.adda]);
+    rec(sel, 'sack', [4, 3], 'セレウキアの旧市街と北広場', '165年のローマ軍による焼き討ちを経て、セレウキアは衰えた。北広場の西には文書庫、東には列柱廊があった。床に残る小部屋の並びと、向かい合う柱の根元を探せる。遺構の間隔と3世紀の残存高は推定。', {title:'トリノ発掘隊「ティグリス河畔のセレウキア」',url:'https://www.centroscavitorino.it/en/siti-di-scavo/seleucia-2/'}, 'ヘレニズム・パルティア期の都市の跡');
+    rec(sel, 'veh', [10, 7], 'ヴェー・アルダシール', 'アルダシール1世の新都市を囲む壁は、日干し煉瓦の短い直線をつなぎ、継ぎ目から細長い半円形の塔が張り出す。南西街区では井戸・炉・排水路も発掘された。中期イラン語の宣教史は、アッダーらがこの町から西方へ派遣されたと伝える。', SRC.vehArd, '3世紀以降の囲郭・街区', 'archive', [SRC.vehArd, SRC.adda]);
     person(sel, 'potter', '廃墟で瓦を拾う男 マハヤ', 'pattig', [9, 3], '昔の町の煉瓦は焼きがいい。新しい町の家に、こうして使うんだ。', [
       ['マニの弟子を見た？', '新しい町から、白い衣の人たちが西へ出て行ったよ。遠いエジプトまで行くのだと言っていた。'],
       ['対岸へはどう行く？', '東の渡し場から舟で。クテシフォンの王宮が、川の向こうに見えるだろう。']]);
@@ -1295,10 +1314,11 @@ const WORLD_EXPANSION = (() => {
     let h = '<title>3世紀の地中海東部・中東・北東アフリカの広域図</title><desc>海岸線は Natural Earth の陸地データ（1:50m）を簡略化したもの。点線は遊べる地域間の模式的な接続で、アッダーの実証された旅程ではありません。</desc>';
     h += '<rect width="1000" height="880" class="atlasSea" style="stroke:none"/>';
     h += '<path d="' + LAND + '" fill="#eee9de" stroke="#b7c2bd" stroke-width="0.8" fill-rule="evenodd"/>';
+    h+=atlasTerrainSheet(true);atlasTerrainCredit();
     for (let lat = 15; lat <= 40; lat += 5) { const y = WY(lat); h += `<path d="M30 ${y}H976" class="atlasGrid"/><text x="6" y="${y + 4}" class="atlasCoordinate" style="font-size:10px">${lat}°</text>`; }
     for (let lon = 10; lon <= 50; lon += 5) { const x = WX(lon); h += `<path d="M${x} 30V824" class="atlasGrid"/><text x="${x}" y="22" text-anchor="middle" class="atlasCoordinate" style="font-size:10px">${lon}°E</text>`; }
-    const rivers = (typeof ANCIENT_RIVERS_GEO !== 'undefined' ? ANCIENT_RIVERS_GEO : []).map(r => r.coords).concat([NILE_SOUTH]);
-    for (const c of rivers) h += `<path d="${path(c)}" fill="none" class="atlasRiver" style="stroke-width:1.4"/>`;
+    const rivers = (typeof ANCIENT_RIVERS_GEO !== 'undefined' ? ANCIENT_RIVERS_GEO : []).concat([{coords:NILE_SOUTH}]);
+    for (const r of rivers) h += `<path d="${path(r.coords)}" fill="none" class="atlasRiver${r.reconstructed?' atlasRiverApprox':''}" style="stroke-width:1.4"/>`;
     for (const [t, lo, la, a] of [['地中海', 19, 34.2, 0], ['黒海', 34.5, 43.2, 0], ['紅海', 38.6, 20.2, -58], ['小アジア', 31.5, 38.6, 0], ['メソポタミア', 43.2, 34.4, 0], ['エジプト', 28.6, 26.8, 0], ['アラビア', 45.5, 23.5, 0], ['ヌビア', 30.2, 20.2, 0], ['アフリカ', 15.5, 29.5, 0]])
       h += `<text transform="translate(${WX(lo)} ${WY(la)}) rotate(${a})" class="${/海$/.test(t) ? 'atlasWaterName' : 'atlasRegion'}" text-anchor="middle" style="font-size:13px">${t}</text>`;
     h += '<g aria-label="地域を結ぶ探索路">' + REGION_ROADS.map(r => `<path d="${path(r.coords)}" class="regionAtlasRoad" style="stroke-width:1.2"><title>${escapeHTML(r.label)}</title></path>`).join('') + '</g>';
@@ -1349,7 +1369,7 @@ const WORLD_EXPANSION = (() => {
         b.addEventListener('click', () => { state.atlasWide = !state.atlasWide; window.loadAndRenderD3VectorMap(); if (typeof saveState === 'function') saveState(); });
         host.append(b);
       }
-      b.textContent = state.atlasWide ? '詳細図に戻る' : '広域図（小アジア〜アラビア）';
+      b.textContent = state.atlasWide ? '詳細図に戻る' : '広域図を開く';
       b.setAttribute('aria-pressed', String(!!state.atlasWide));
     }
     const baseNorm = window.normaliseSave;

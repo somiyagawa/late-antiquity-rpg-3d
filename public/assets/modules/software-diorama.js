@@ -23,14 +23,26 @@ window.SOFTWARE_DIORAMA = (() => {
       const nx=data[i+3],ny=data[i+4],nz=data[i+5],r=data[i+6],g=data[i+7],b=data[i+8];
       // Quantising only the lighting cache key keeps moving actors inexpensive.
       // World positions and projected vertices are never quantised.
-      const key=[Math.round(nx*32),Math.round(ny*32),Math.round(nz*32),Math.round(r*255),Math.round(g*255),Math.round(b*255)].join(',');
+      const key=[data[i+9],Math.round(nx*32),Math.round(ny*32),Math.round(nz*32),Math.round(r*255),Math.round(g*255),Math.round(b*255)].join(',');
       let colour=colourCache.get(key);if(colour)return colour;
+      if(data[i+9]===13){
+        // Diffuse light reflected off the excavation floor reaches the limestone.
+        const sun=.76+.30*(nx*.66+ny*.72+nz*.18);
+        const channel=c=>Math.round(clamp(c*sun,0,1)*255);
+        colour='rgb('+channel(r)+','+channel(g)+','+channel(b)+')';
+        if(colourCache.size>8192)colourCache.clear();
+        colourCache.set(key,colour);return colour;
+      }
       const lit=Math.max(0,nx*LX+ny*LY+nz*LZ),sky=.86+.14*Math.max(0,ny);
       const channel=(c,ambient,sun)=>{
         const value=Math.max(0,c*(ambient*sky+sun*lit));
         return Math.round(Math.pow(clamp(value/(value*.30+.82),0,1),.98)*255);
       };
-      colour='rgb('+channel(r,.39,.89)+','+channel(g,.48,.76)+','+channel(b,.50,.55)+')';
+      if(data[i+9]===14){
+        // Diffuse light reflected from the sand reaches the limestone on both faces.
+        const sun=.77+.14*ny+.12*nx-.10*nz;
+        colour='rgb('+[r,g,b].map(c=>Math.round(255*Math.min(1,c*sun))).join(',')+')';
+      }else colour='rgb('+channel(r,.39,.89)+','+channel(g,.48,.76)+','+channel(b,.50,.55)+')';
       if(colourCache.size>8192)colourCache.clear();
       colourCache.set(key,colour);return colour;
     }
@@ -58,13 +70,13 @@ window.SOFTWARE_DIORAMA = (() => {
     function projectFace(f,p){
       if(!f.valid)return false;
       // Vector from the surface toward the orthographic camera.
-      if(f.nx*(-p.sa*CP)+f.ny*SP+f.nz*(p.ca*CP)<=.00001)return false;
+      if(f.nx*(-p.sa*p.cp)+f.ny*p.sp+f.nz*(p.ca*p.cp)<=.00001)return false;
       const au=p.ca*(f.ax-p.cx)+p.sa*(f.az-p.cz),av=-p.sa*(f.ax-p.cx)+p.ca*(f.az-p.cz);
       const bu=p.ca*(f.bx-p.cx)+p.sa*(f.bz-p.cz),bv=-p.sa*(f.bx-p.cx)+p.ca*(f.bz-p.cz);
       const cu=p.ca*(f.cx-p.cx)+p.sa*(f.cz-p.cz),cv=-p.sa*(f.cx-p.cx)+p.ca*(f.cz-p.cz);
-      f.x1=p.ox+au*p.scale;f.y1=p.oy+(av*SP-(f.ay-p.cy)*CP)*p.scale;
-      f.x2=p.ox+bu*p.scale;f.y2=p.oy+(bv*SP-(f.by-p.cy)*CP)*p.scale;
-      f.x3=p.ox+cu*p.scale;f.y3=p.oy+(cv*SP-(f.cy-p.cy)*CP)*p.scale;
+      f.x1=p.ox+au*p.scale;f.y1=p.oy+(av*p.sp-(f.ay-p.cy)*p.cp)*p.scale;
+      f.x2=p.ox+bu*p.scale;f.y2=p.oy+(bv*p.sp-(f.by-p.cy)*p.cp)*p.scale;
+      f.x3=p.ox+cu*p.scale;f.y3=p.oy+(cv*p.sp-(f.cy-p.cy)*p.cp)*p.scale;
       f.left=Math.min(f.x1,f.x2,f.x3);f.right=Math.max(f.x1,f.x2,f.x3);
       f.top=Math.min(f.y1,f.y2,f.y3);f.bottom=Math.max(f.y1,f.y2,f.y3);
       if(f.right<-.5||f.left>p.width+.5||f.bottom<-.5||f.top>p.height+.5)return false;
@@ -72,8 +84,8 @@ window.SOFTWARE_DIORAMA = (() => {
       if(f.area<.045)return false;
       // Larger camera depth is closer (the WebGL clip-space z is its negative).
       // Sorting ascending therefore paints far faces first, near faces last.
-      f.depth=((f.ay+f.by+f.cy)*SP+(av+bv+cv)*CP)/3;
-      f.frontMax=Math.max((f.ay-.45)*SP+(av-p.focusV)*CP,(f.by-.45)*SP+(bv-p.focusV)*CP,(f.cy-.45)*SP+(cv-p.focusV)*CP);
+      f.depth=((f.ay+f.by+f.cy)*p.sp+(av+bv+cv)*p.cp)/3;
+      f.frontMax=Math.max((f.ay-.45)*p.sp+(av-p.focusV)*p.cp,(f.by-.45)*p.sp+(bv-p.focusV)*p.cp,(f.cy-.45)*p.sp+(cv-p.focusV)*p.cp);
       return true;
     }
     function cutaway(f,p){
@@ -92,7 +104,7 @@ window.SOFTWARE_DIORAMA = (() => {
       ctx.fillStyle=f.colour;ctx.beginPath();ctx.moveTo(f.x1,f.y1);ctx.lineTo(f.x2,f.y2);ctx.lineTo(f.x3,f.y3);ctx.closePath();ctx.fill();
       // Matching strokes seal subpixel antialiasing gaps in the large terrain
       // and building meshes without thickening the small moving figure meshes.
-      if(f.ground&&f.area>8){ctx.strokeStyle=f.colour;ctx.stroke();}
+      if(f.ground&&(f.area>8||(f.kind===13&&f.area>.25))){ctx.strokeStyle=f.colour;ctx.stroke();}
       if(clipped)ctx.restore();
     }
     function render(input){
@@ -102,15 +114,15 @@ window.SOFTWARE_DIORAMA = (() => {
       if(w!==pixelW||h!==pixelH){canvas.width=pixelW=w;canvas.height=pixelH=h;projectionKey='';}
       ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.lineWidth=.35;ctx.lineJoin='round';
       ctx.fillStyle='#182723';ctx.fillRect(0,0,width,height);
-      const p={width,height,scale,ca:Math.cos(input.angle),sa:Math.sin(input.angle),cx:input.cx,cy:input.cy,cz:input.cz,ox:width/2,oy:height*.50};
+      const p={width,height,scale,cp:input.cp??CP,sp:input.sp??SP,ca:Math.cos(input.angle),sa:Math.sin(input.angle),cx:input.cx,cy:input.cy,cz:input.cz,ox:width/2,oy:height*.50};
       if(!finite(p.cx)||!finite(p.cy)||!finite(p.cz)||!finite(p.ca)||!finite(p.sa))return false;
       const fx=finite(input.focusX)?input.focusX:p.cx,fz=finite(input.focusZ)?input.focusZ:p.cz;
       p.focusV=-p.sa*(fx-p.cx)+p.ca*(fz-p.cz);
       p.heroX=p.ox+(p.ca*(fx-p.cx)+p.sa*(fz-p.cz))*scale;
-      p.heroY=p.oy+(p.focusV*SP-(.45-p.cy)*CP)*scale;
+      p.heroY=p.oy+(p.focusV*p.sp-(.45-p.cy)*p.cp)*scale;
       p.holeX=Math.max(6,.34*scale);p.holeY=Math.max(9,.53*scale);
       if(input.ground!==groundSource)prepareGround(input.ground);
-      const key=[width,height,scale,input.angle,p.cx,p.cy,p.cz,fx,fz].join('|');
+      const key=[width,height,scale,p.sp,input.angle,p.cx,p.cy,p.cz,fx,fz].join('|');
       if(key!==projectionKey){
         baseVisible.length=0;groundVisible.length=0;
         for(const f of groundFaces)if(projectFace(f,p))(f.base?baseVisible:groundVisible).push(f);

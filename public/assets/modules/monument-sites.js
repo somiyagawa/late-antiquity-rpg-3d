@@ -94,6 +94,11 @@ const MONUMENT_SITES = (() => {
   // ------------------------------------------------------------ the Pharos
   function buildPharos() {
     const alex = OVERWORLD_ZONES.alexandria;
+    Object.assign(alex,{camYaw:.11,camPitch:.54,camDist:16.5});
+    const quay=OVERWORLD_ZONES.district_alexandria_harbour;
+    if(quay){
+      Object.assign(quay,{camYaw:.13,camPitch:.52,camDist:16.1});
+    }
     // 1. The upper end of the ramp: the deck (x 6–9) climbs to the raised door in the south face.
     const court = districtZone('pharos_court', 'alexandria', 'ファロス大灯台 — 入口への斜路', 'アーチの上を通る斜路を、南面の高い扉へ', [
       'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR', 'RRRRRR::::RRRRRR',
@@ -307,6 +312,29 @@ const MONUMENT_SITES = (() => {
           {id: 'climb', label: '上に登れる？', reply: 'やめておけ。化粧石は滑らかで、足をかけるところがない。見上げるだけで十分だ。', trust: 1}],
         closing: '三つ問おう。年数と、入口と、遠くの黒い石だ。'}
     }, z, [12, 7]);
+    // A separate terrace keeps the Sphinx north of Khafre's causeway and
+    // southeast of Khufu, without relocating the existing pyramid visit.
+    const sphinxGrid=[
+      'RRRRRRRRRRRRRRRR','RRRRRRRRRRRRR...', '................',
+      '..RRRRRRRRRR....','..RRRRRRRRRRR...', '..RRRRRRRRRR....',
+      '................','................', '..::::::::::::..',
+      '................','..............vv'
+    ];
+    const sphinx = districtZone('giza_sphinx','babylon','ギザ — 大スフィンクスの岩窟','東を向く王の顔と、岩盤から彫り残された獅子の体',sphinxGrid,{
+      theme:'egypt',monumentSite:false,camYaw:.84,camDist:13.9,camPitch:.41,
+      archaeologyCaption:'ギザ台地東縁 · 発掘図と彫刻模型に基づく縮尺復元',
+      siteEvidence:'岩窟と参道の関係はギザ台地調査隊の図面を参照。像の形は1903年出品の青銅模型をもとに、3世紀の砂の高さと石の色を推定した。',
+      localMap:{revision:1,northUp:true,note:'東が前足、西が後ろ足。南にカフラー王の参道、東に神殿の石壁がある。',limit:'距離と石段は探索用に短縮。',features:[]}
+    });
+    // Pairs are explicit so map corrections for the older Babylon ferry keep their own entry.
+    z.districtDoors=z.districtDoors||[];
+    z.districtDoors.push({x:14,y:5,target:sphinx.id,title:'大スフィンクスの岩窟',label:'南東の岩窟へ下りる',spawn:{x:12,y:7}});
+    sphinx.exits.down={target:z.id,x:14,y:6,guideLabel:'クフ王の大ピラミッドへ戻る'};
+    sphinx.hint='南側の参道を東に歩くと王の横顔と前足が見える。南東の出口で大ピラミッドへ戻れます。';
+    z.hint+='　南東の岩窟に下りると、大スフィンクスの南側を歩けます。';
+    record(sphinx,'lion',10,6,'岩盤から彫り出した獅子','働き手は像の周囲を掘り下げ、中央に残った石灰岩から獅子の体と王の顔を彫り出した。胴に走るほぼ水平な帯は、硬さの違う石灰岩の層に対応する。',{title:'AERA ギザ台地調査隊「スフィンクスの地質」',url:'https://aeraweb.org/geology-of-the-sphinx/'},'古王国の像・地質調査','stoneblock');
+    record(sphinx,'stela',13,4,'東を向く前足と夢の碑','王の顔が向く東側に長い前足が並ぶ。その間に後世の王トトメス四世が立てた「夢の碑」がある。岩盤の体と、修理で加えられた石積みとの境を見てみよう。',{title:'AERA ギザ台地調査隊「スフィンクスの実測」',url:'https://aeraweb.org/mapping-the-sphinx/'},'新王国時代の碑・後代の修理','stele');
+    record(sphinx,'quarry',4,7,'岩窟の南を通る参道','スフィンクスを囲む岩窟の南縁に沿って、カフラー王の河岸神殿と上方の葬祭殿を結ぶ参道が走る。東のスフィンクス神殿の壁には、岩窟から切り出された石と層がつながる大きな石材がある。',{title:'AERA ギザ台地調査隊「カフラー王の建築群」',url:'https://aeraweb.org/khafres-monuments/'},'古王国の神殿配置','stoneblock');
   }
 
   // ------------------------------------------------------------ Saqqara

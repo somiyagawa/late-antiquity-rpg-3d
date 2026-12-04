@@ -416,6 +416,20 @@ const FIELD_RULES = (() => {
     if (ready) return;
     let moved = 0;
     for (const z of Object.values(OVERWORLD_ZONES)) moved += moveDoorsToEdges(z);
+    const alex=OVERWORLD_ZONES.alexandria;
+    if(alex){
+      // Place these local visits at the quays after street and NPC allocation.
+      // The long-distance ferry retains its separate landing on the island.
+      for(const [target,x,y,backX,backY] of [['district_alexandria_harbour',4,4,4,5],['pharos_court',10,0,10,1]]){
+        const d=alex.districtDoors.find(door=>door.target===target), area=zoneOf(target);
+        if(!d||!area)continue;
+        const oldX=d.x,oldY=d.y;
+        Object.assign(d,{x,y,fixedEntrance:true});
+        if(oldY===0&&alex.grid[0][oldX]==='='&&!alex.districtDoors.some(o=>o.x===oldX&&o.y===0))setTile(alex,oldX,0,'~');
+        if(y===0)setTile(alex,x,y,'=');
+        if(area.exits.down?.target===alex.id)Object.assign(area.exits.down,{x:backX,y:backY});
+      }
+    }
     install(); ready = true;
     window.FIELD_RULES_REPORT = {moved, quotes: Object.keys(QUOTES).length};
   }

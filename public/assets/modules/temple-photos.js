@@ -9,6 +9,9 @@ window.TEMPLE_PHOTOS = (() => {
   sites.push({"name":"ヒビス神殿","zones":["w_kharga"],"photos":[{"title":"ハルガ・オアシス、ヒビス神殿の柱廊","record":"w_kharga_hibis","caption":"砂地から石敷きの基壇を見上げたところ。柱と柱頭が石の梁を支え、その奥に神殿の壁が続く。","author":"撮影 ASartan（2008年）。縮小してWebPに変換。","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/","sourceUrl":"https://commons.wikimedia.org/wiki/File:Temple_of_Hibis.jpg","image":"./assets/illustrations/a8be2b4b5c9ba6012ff192621c783655db727115446b9c97dc834731481bf671.webp"}]});
   sites.push({"name":"ケリスのトゥトゥ神殿","zones":["kellis","temple_kellis"],"photos":[{"title":"ケリスの西神殿からトゥトゥ神殿を望む","record":"lm_kel_tutu","caption":"西神殿から東北東を向いた発掘隊の写真。乾いた砂の中に、低く残った壁の列が続いている。","author":"撮影・著作権 NYU Excavations at Amheida Staff（2006年）。公開 NYU Institute for the Study of the Ancient World／Ancient World Image Bank。縮小してWebPに変換。","license":"CC BY 2.0","licenseUrl":"https://creativecommons.org/licenses/by/2.0/","sourceUrl":"https://commons.wikimedia.org/wiki/File:Kellis_(I)_(4523710951).jpg","image":"./assets/illustrations/ed5a008deb816b2e634c441009737908d4d26a2193cd09044d785ee14b1f26a4.webp"}]});
   sites.push({"name":"テブトゥニスのソベク神殿","zones":["tebtunis_temple"],"photos":[{"title":"テブトゥニスのソベク神殿跡","record":"tebtunis_temple_dromos","caption":"発掘で姿を現した神殿域。砂の高さと見比べると、明るい石の柱の基部と低い壁の列が見える。","author":"撮影 Roland Unger（2003年）。WebPに変換。","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/","sourceUrl":"https://commons.wikimedia.org/wiki/File:UmmBurigatSobekTemple.jpg","image":"./assets/illustrations/27505a285a27e64cc829b3dc8692167aee4ec5c960678ba4620b55d19071faa8.webp"}]});
+  sites.push({"name":"ローマのフラウィウス円形闘技場","zones":[],"photos":[{"record":"w_rome_amphitheatre","title":"フラウィウス円形闘技場の外壁とアーチ","caption":"夕刻の現地写真。外壁が残る部分では、三層のアーチの上に窓のある最上層が載る。","author":"撮影 DAVID ILIFF（2007年4月）。縮小・WebP変換。","license":"CC BY-SA 2.5","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.5/","sourceUrl":"https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg","image":"./assets/illustrations/e36a059ce382cb57253f6f5c8e072aaff6c701666af815f226e74d86603c167f.webp"}]});
+  sites.push({"name":"アテネのアクロポリス","zones":[],"photos":[{"record":"w_athens_west_ascent","title":"アクロポリスの前門を通る参道","caption":"現地の通路から、前門の柱の間と頭上に渡された石の梁を見上げる。","author":"撮影 Philip Mallis（2023年4月）。縮小・WebP変換。","license":"CC BY-SA 2.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.0/","sourceUrl":"https://commons.wikimedia.org/wiki/File:Entrance_through_the_Propylaea_at_the_Acropolis_in_Athens,_Greece.jpg","image":"./assets/illustrations/93ce5567da2a93fc9fd3189e14acf23ba5ec1f9e455cbcb551e22954592f6187.webp"}]});
+  sites.push({"name":"大スフィンクス","zones":["giza_sphinx"],"photos":[{"title":"大スフィンクスの横顔","record":"giza_sphinx_lion","author":"撮影 Emőke Dénes（2018年）。縮小しWebPに変換。","license":"CC BY-SA 2.5","licenseUrl":"https://creativecommons.org/licenses/by-sa/2.5/","sourceUrl":"https://commons.wikimedia.org/wiki/File:Great_Sphinx_of_Giza_-_1.jpg","caption":"現在のギザで撮影された王の横顔。頭巾が肩に広がる形と、頬から顎にかけての輪郭を見比べられる。","image":"./assets/illustrations/d8ef0e90a24ef3f6872e2f7769870c04629c8ff422fac24c8d6fa3901135d7ff.webp"}]});
   const byZone = new Map();
   const byRecord = new Map();
   const surfaces = Object.create(null);
@@ -117,15 +120,22 @@ window.TEMPLE_PHOTOS = (() => {
   function addGuide(guide, zone) {
     addColorGuide(guide, zone.id);
     addArchitectureGuide(guide,zone);
+    if(zone.id==='giza_sphinx'){
+      const d=document.createElement('details'),summary=document.createElement('summary'),body=document.createElement('p');
+      d.className='templePhotoGuide';summary.textContent='スフィンクスの復元と出典';
+      body.append('像の輪郭は、1903年に出品された B. W. Longworth の青銅模型をデジタル化した ',link('https://sketchfab.com/3d-models/the-great-sphinx-of-giza-c126509af31142a9a0d116e264e7b629','The Watt Institution の3D資料'),'（',link('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0'),'）から採り、面数を減らし、台座と材質を変更しました。岩窟と参道の配置は ',link('https://aeraweb.org/khafres-monuments/','ギザ台地調査隊の発掘図'),'を参照しました。石の色と3世紀の砂の堆積は推定です。');
+      d.append(summary,body);guide.querySelector('.guideIntro')?.after(d);
+    }
+
     const site = byZone.get(zone.id);
     if (!site) return;
     const details = document.createElement('details');
     details.className = 'templePhotoGuide';
     const summary = document.createElement('summary');
-    summary.textContent = 'この神殿の写真・図面（' + site.photos.length + '点）';
+    summary.textContent = (zone.id==='giza_sphinx'?'この遺跡の写真（':'この神殿の写真・図面（') + site.photos.length + '点）';
     details.append(summary);
     const note = document.createElement('p');
-    note.textContent = site.photos.every(p => !p.surface) ? 'この神殿の遺構や出土品を記録した資料です。' : 'この神殿の装飾や石材を写した写真です。模型に使用した写真の配置と縮尺はゲーム用です。';
+    note.textContent = zone.id==='giza_sphinx' ? '現在の像と復元した姿を見比べられます。' : site.photos.every(p => !p.surface) ? 'この神殿の遺構や出土品を記録した資料です。' : 'この神殿の装飾や石材を写した写真です。模型に使用した写真の配置と縮尺はゲーム用です。';
     details.append(note);
     // The map and its index can be opened without fetching the full set of photographs.
     details.addEventListener('toggle', () => {
@@ -286,6 +296,12 @@ window.TEMPLE_PHOTOS = (() => {
   }
 
   function showDiscovery(slot, id, relatedPhoto) {
+    if(id==='giza_sphinx_stela'||id==='giza_sphinx_quarry'){
+      const stela=id==='giza_sphinx_stela',caption=document.createElement('figcaption');
+      caption.className='discoveryReconstructionFooter';
+      caption.append(stela?'前足の間の碑と補修石を実測図で確認できます。':'岩窟、参道、神殿の位置を発掘図で確認できます。',link(stela?'https://aeraweb.org/mapping-the-sphinx/':'https://aeraweb.org/khafres-monuments/','ギザ台地調査隊の図面を見る'));
+      slot.replaceChildren(caption);slot.classList.remove('hidden');return true;
+    }
     const photo = relatedPhoto || byRecord.get(id);
     if (!photo) return false;
     const host = document.getElementById('discoveryModal');
@@ -314,7 +330,7 @@ window.TEMPLE_PHOTOS = (() => {
     const details = document.createElement('details');
     details.className = 'templePhotoGuide';
     const summary = document.createElement('summary');
-    summary.textContent = '神殿の壁画・碑文・彫刻写真の出典';
+    summary.textContent = '神殿・街路・記念建築の写真と図版の出典';
     const note = document.createElement('p');
     note.textContent = '写真はゲーム用に切り抜き・縮小し、一部は台形補正を施してWebPに変換しました。加工した画像にも各項目に示すライセンスを適用しています。';
     details.append(summary, note);
