@@ -386,6 +386,25 @@ const MONUMENT_SITES = (() => {
   };
 
   // ------------------------------------------------------------ Ctesiphon: the Ayvān-e Kesrā
+  function buildDuraSynagogue() {
+    const city=OVERWORLD_ZONES.dura;
+    const plan={title:'Yale University Art Gallery, Synagogue',url:'https://duraeuropos.artgallery.yale.edu/Synagogue'};
+    const report={title:'C. H. Kraeling, The Synagogue, Yale–French Excavations, Final Report VIII.1',url:'https://upload.wikimedia.org/wikipedia/commons/3/37/The_Excavations_at_Dura-Europos%2C_Conducted_by_Yale_University_and_the_French_Academy_of_Inscriptions_and_Letters_Final_Report%2C_v_8_pt_1_Synagogue.pdf#page=48'};
+    const scope='前庭・集会室・西壁の位置関係は発掘平面図に基づきます。部屋の縮尺と屋根の高さは探索用の復元です。';
+    const hall=interiorZone('dura_synagogue_hall','ドゥラのシナゴーグ','住宅の前庭から壁画のある集会室へ',[
+      '################','#.....#####....#','#.....#....#...#','#..........#...#','#.....#....#...#','#.....#....#...#',
+      '#.....#........#','#..............>','#.....#....#...#','#.....#####....#','################'
+    ],{parentZone:'dura',parentCity:'dura',cityNodeId:'dura',theme:'levant',interiorKind:'synagogue',badgeType:'244／245年以後のシナゴーグ',siteArtwork:null,siteScope:scope,
+      loreKind:'ドゥラのシナゴーグ',loreNext:'前庭を抜けて東の通りへ戻れます。',historyNote:scope,hint:'前庭を西へ抜けると集会室です。東の通りへ戻るには住宅を通り抜けます。',camYaw:-.80,camPitch:.53,camDist:10.8});
+    const entrance={x:2,y:5};
+    door(city,entrance.x,entrance.y,hall.id,hall.title,'シナゴーグの前庭へ',{x:14,y:7});
+    city.districtDoors[city.districtDoors.length-1].fixedEntrance=true;
+    hall.exits.right={target:'dura',x:entrance.x,y:entrance.y,guideLabel:'東の通りへ戻る'};
+    lore(hall,'exodus',1,2,'wallpanel','西壁上段の「出エジプト」','エジプト脱出から海を渡るまでを一枚に収めた壁画です。杖を手にしたモーセが繰り返し描かれ、人物のそばにはアラム語の説明が添えられています。',report,'3世紀中葉');
+    lore(hall,'shrine',1,5,'niche','西壁の律法壁龕','エルサレムの方角にあたる西壁の中央に、貝殻形の天蓋をいただく壁龕があります。縁には果実や幾何学模様、大理石をまねた彩色が残ります。',plan,'3世紀中葉');
+    lore(hall,'court',9,2,'wallpanel','住宅から入る前庭','道路から住宅を通り抜け、前庭を経て集会室へ入る構成でした。アラム語の銘文は、建物の拡張と内装を244／245年に位置づけます。',plan,'244／245年の改装');
+  }
+
   function buildCtesiphon() {
     const DATE = '建立年代は決着していない。パフラヴィー語の年代記はシャープール1世（241–272年）に帰し、ロイターらは様式からホスロー1世（531–579年）の6世紀とする。ゲームでは、アッダーの時代にこの姿で建っていたとは断定せずに表している。';
     const A = districtZone('ctesiphon_iwan', 'ctesiphon', 'ターク・イ・キスラー — 大アイヴァーンの口', '東に開く煉瓦の大ヴォールトの下へ', rowsOk([
@@ -934,9 +953,23 @@ const MONUMENT_SITES = (() => {
       '~~~RRRRRRRRRRRRR', '~~~U..##.:..##.R', '~====.##.:..##.R', '~~~U.....:.....R', '~~~U.FFF.:..GG.R', '~~~::::::::::::>',
       '~~~U..##.:..##.R', '~~~U..##.:.....R', '~~~U.....:..##.R', '~~~U.....:.....R', '~~~RRRRRRvRRRRRR']), 'levant',
       {...CITY_VISUAL_PROFILES.alexandria, mode: 'harbor', earth: '#b9ad8e', wall: '#c9bea6', terrain: 'limestone'});
+    // Add the southern shore without obstructing any original road or entrance.
+    // Seating occupies blocked tiles, with two openings from the shore road.
+    for(const z of [5,6,7,8])regionSetTile(cae,1,z,'.');
+    for(const z of [5,6,7,8])regionSetTile(cae,2,z,z===5||z===7?'.':'F');
+    for(const x of [0,1,2])regionSetTile(cae,x,9,'.');
+    Object.assign(cae,{camYaw:-1.48,camPitch:.60,camDist:11.5});
     cae.detailProps = [{kind: 'rope', x: 4.2, y: 3.2, scale: .7}, {kind: 'amphora', x: 4.4, y: 6.8, scale: .6}, {kind: 'crate', x: 11.6, y: 3.2, scale: .6}];
     rec(cae, 'harbour', 5, 3, 'ペイライエウスより大きな港', 'ヨセフス『ユダヤ戦記』1.21.5–7によれば、ヘロデは良港のない海岸に、アテナイのペイライエウスより大きな港を造った。約20尋の海に巨石を沈め、入口は穏やかな風を受ける北に向けられた。', SRC.josephusWar1, '前1世紀末の建設（1世紀末の記述）', 'temple');
     rec(cae, 'temple', 8, 4, 'カエサルとローマの像', '同じくヨセフスによれば、港の入口に向かう高台にカエサルの神殿が立ち、カエサルの巨像とローマの像が置かれていた。ヘロデはこの町をカエサレアと名づけた。', SRC.josephusWar1, '前1世紀末');
+    const sebastosSurvey={title:'Caesarea SubMaritima (2025), Journal of Marine Science and Engineering',url:'https://www.mdpi.com/2077-1312/13/5/940'};
+    const coastalPark={title:'Israel Nature and Parks Authority, Caesarea National Park',url:'https://static-en.parks.org.il/wp-content/uploads/2026/02/ENG_Caesarea-Park.pdf'};
+    const cornellPalace={title:'Cornell University Archaeology Program, Caesarea Maritima',url:'https://archaeology.cornell.edu/caesarea-maritima'};
+    const poolExcavation={title:'Ehud Netzer, The Palaces Built by Herod',url:'https://herodium.org/wp-content/uploads/2014/nezer/Netzer_The_Palaces_Built_by_Herod.pdf'};
+    rec(cae,'outer_moles',1,1,"セバストス港の二つの防波堤","水中測量では、南西の主防波堤は約650メートル、北の防波堤は約250メートル。長い堤が沖で北へ折れ、短い堤との間に港口が開いていた。ローマ期の難破船や水没した構造物は外港が傷んでいたことを示す。中央の泊地の岸壁では荷を移せた。画面の堤の欠け方は推定。",sebastosSurvey,"前1世紀末の築港・ローマ帝政期の改修と損傷",'detail');
+    rec(cae,'shore_arena',2,6,"海を望む競技場の段席","港から海岸を南へ歩くと、砂地の長い競技場に出る。陸側の石の段席からは海が見え、西側に客席はなかった。ヘロデの時代には馬や陸上の競技を催し、のちには剣闘士などの見世物にも使われた。2世紀には東の内陸に別の競馬場が造られた。",coastalPark,"ヘロデの沿岸競技場・ローマ帝政期の利用",'detail');
+    rec(cae,'promontory',0,9,"岬の宮殿と岩を掘った水盤","海へ突き出た岩の岬に宮殿がある。下段では列柱が岩を掘り抜いた約35×18メートルの水盤を囲む。東の陸側には上段の中庭が続き、すぐ南東には劇場があった。発掘で確認された位置関係をもとに街の距離を縮め、列柱や屋根の高さを補っている。",cornellPalace,"ヘロデ期の建築・ローマ総督の宮殿",'detail');
+    cae.landmarks[cae.landmarks.length-1].sources=[cornellPalace,poolExcavation];
     const caeTheatre = rec(cae, 'theatre', 7, 9, '海に向かう劇場へ', 'ヘロデは円形闘技場・劇場・市場も造り、5年ごとの競技会を開いた（ヨセフス『ユダヤ戦記』1.21.8）。劇場は港の南にあり、海を背景にしている。', SRC.josephusWar1, '前1世紀末の建設', 'temple');
     rec(cae, 'library', 12, 7, 'オリゲネスの書物と図書館', 'オリゲネス（185/186–254年）は後半生をカエサレアで過ごした。その蔵書はのちに司祭パンフィロス（310年ごろ没）が管理する図書館の核となり、彼はオリゲネスの著作の大部分を自ら写したという。アッダーの時代、オリゲネスの書物はこの町にあった。', SRC.hartog, '3世紀中葉〜4世紀初め');
     rec(cae, 'eusebius', 11, 9, 'のちの時代のマニ教への非難', 'この町の司教となるエウセビオス（260–265年ごろ生まれ）は、『教会史』7.31でマニを狂人と呼び、その教えがペルシアからローマ世界に広がった毒だと非難した。4世紀初めの見方で、アッダーの時代の出来事の記録ではない。', SRC.eus731, '4世紀初めの著作');
@@ -1062,8 +1095,26 @@ const MONUMENT_SITES = (() => {
       archaeologyCaption: 'ファサードの幅と高さは実寸 · 柱と装飾の比例は推定', siteEvidence: '記録の内容は示した史料の要約です。ファサードの幅（24.9 m）と高さ（38.77 m）は実寸で、柱の高さ・各層の比例・彫刻の形と広場の広さは推定です。'});
     kz.localMap.limit = 'ファサードの全体の幅と高さは記録に基づく実寸です。柱の高さ、各層の比例、彫刻の形、広場と崖の位置は推定です。人物・会話・試問は学習用の再構成です。';
     kz.hint = '北にハズネ、南東にシーク、西に町へ続く外側のシーク。中央の柱のあいだから中に入れます。ファサードの幅と高さは実寸です。';
-    enterFrom('levant_petra', petSiq, kz, 'ハズネ', 'シークを抜けてハズネへ');
-    kz.exits.left = {...kz.exits.down};
+    // The last bends of the Siq are compressed into this walking map. The
+    // sandstone mesh and tile collision share these centreline samples.
+    const siqCentre=[7.5,7.55,7.8,8.5,10.1,11.35,11.4,10.1,8.5,7.65,7.5];
+    const siqWidth=[1.58,1.60,1.54,1.66,1.80,1.76,1.68,1.80,1.72,1.68,1.65];
+    const passage=siqCentre.map((cx,z)=>Array.from({length:16},(_,x)=>
+      Math.abs(x-cx)>siqWidth[z]?'R':z===0&&x===8?'^':z===10&&(x===7||x===8)?'v':':').join(''));
+    const gorge=districtZone('petra_siq_walk','levant_petra','ペトラ — シークの岩の裂け目','屈曲した石畳と両岸の導水路',passage,{
+      siqSection:{centre:siqCentre,width:siqWidth},siteArtwork:null,camYaw:0,camPitch:.40,camDist:6.4,
+      badgeType:'シークの道',archaeologyCaption:'シーク終端の屈曲と導水路を縮約',
+      siteEvidence:'砂岩の割れ目・舗装・導水路は現地で確認されます。屈曲の間隔、岩壁の高さと色は探索用の復元です。'});
+    gorge.hint='石畳に沿って右へ回り、次の屈曲で左へ。岩の切れ間にハズネが見えたら、そのまま前庭へ歩けます。';
+    gorge.localMap.note='シークの終端を歩く図。道の曲がり方は探索用に縮約しています。';
+    gorge.localMap.limit=gorge.siteEvidence;
+    enterFrom('levant_petra',petSiq,gorge,'シークとハズネ','シークの石畳へ');
+    pet.districtDoors.find(d=>d.target===gorge.id).spawn={x:8,y:9};
+    kz.exits.left={...gorge.exits.down};
+    gorge.exits.up={target:kz.id,x:8,y:7};
+    door(kz,13,9,gorge.id,'シークの岩の裂け目','シークの石畳へ',{x:8,y:1});
+    record(gorge,'water',13,6,'岩に沿う二本の導水路','岩壁をたどると、開いた溝と、陶管を収めた水路が見つかる。ナバテア人は、町の外の泉の水を、わずかな高低差を使ってペトラへ導いた。',{title:'Petra Development and Tourism Region Authority, The Siq',url:'https://pdtra.gov.jo/EN/ListDetails/Historical_Location/1234/1'},'ナバテア時代','stoneblock');
+    record(gorge,'cleft',6,2,'割れ目から見える正面','砂岩の自然の割れ目に沿って続くシークは、急な曲がり角を抜けた先でハズネの前庭に開く。正面の上段には、左右に分かれた破風と、その間に壺を載せた円堂が見える。',{title:'Jordan Department of Antiquities, Annual 60, figs. 17–20',url:'https://publication.doa.gov.jo/uploads/publications/216/ADAJ%2060%20English-347-365.pdf#page=7'},'ナバテア時代','stoneblock');
     regionExit('petra_khazneh', 'down', 'v15_syrian_crossroads');
     door(kz, 7, 0, 'khazneh_chamber', 'ハズネの入口', '岩の中に入る', {x: 7, y: 9});
     door(kz, 8, 0, 'khazneh_chamber', 'ハズネの入口', '岩の中に入る', {x: 8, y: 9});
@@ -2609,7 +2660,7 @@ const MONUMENT_SITES = (() => {
   function init() {
     if (ready) return;
     if (!['alexandria', 'babylon', 'memphis', 'ctesiphon', 'palmyra', 'elephantine', 'v15_syrian_crossroads', 'v15_gaza_port', 'lycopolis', 'narmouthis', 'kellis'].every(id => OVERWORLD_ZONES[id])) throw Error('Monument sites require the initialized world.');
-    buildPharos(); buildGiza(); buildSaqqara(); buildCtesiphon(); buildPalmyra(); buildElephantine(); buildMouseion(); buildLevant(); buildOrigenLibrary(); buildDaphne(); buildSiwa(); buildScetis(); buildKomaRoad(); buildRoadsAndTemples(); installHooks();
+    buildPharos(); buildGiza(); buildSaqqara(); buildDuraSynagogue(); buildCtesiphon(); buildPalmyra(); buildElephantine(); buildMouseion(); buildLevant(); buildOrigenLibrary(); buildDaphne(); buildSiwa(); buildScetis(); buildKomaRoad(); buildRoadsAndTemples(); installHooks();
     ready = true;
   }
   return {init, report, SRC, SCOPE, challenger, qs, kit: {roadRows, rowsOk, besidePath, arrivalNear}};

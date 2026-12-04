@@ -3614,7 +3614,7 @@ const legacyDiorama = (() => {
 
   function cityDetails(zone){
     const p=profile(zone);
-    if(zone.id==='dura'&&zone.archaeologyRevision)sceneGate(4,6,zone,p,'<');
+    if(zone.id==='dura'&&zone.archaeologyRevision){duraGate();duraStreetBlocks();}
     // Colonnades quote a documented building type; their placement is schematic and avoids tile centres.
     if(p.mode==='colonnade'&&zone.archaeologyRevision&&!zone.isDistrict){
       const path=ARCH_PLAN_DATA[zone.id].features.find(f=>f.id==='colonnade')?.geometry?.points||[];
@@ -3638,7 +3638,7 @@ const legacyDiorama = (() => {
     let boats=0,trees=0;
     for(let z=1;z<10;z++)for(let x=1;x<15;x++){
       const ch=zone.grid[z][x],seed=Math.abs(Math.sin(x*29+z*113)*491)%1;
-      if(!['ctesiphon','w_seleucia','v13_ctes_river'].includes(zone.id)&&zone.id!=='alexandria'&&zone.id!=='district_alexandria_harbour'&&ch==='~'&&boats<2&&x%3===0&&z%3===2&&['river','harbor','marshport','island','nile'].includes(p.mode)&&zone.grid[z-1]?.[x]==='~'&&zone.grid[z+1]?.[x]==='~'){riverboat(x+.06,z);boats++;}
+      if(!['ctesiphon','w_seleucia','v13_ctes_river','levant_caesarea'].includes(zone.id)&&zone.id!=='alexandria'&&zone.id!=='district_alexandria_harbour'&&ch==='~'&&boats<2&&x%3===0&&z%3===2&&['river','harbor','marshport','island','nile'].includes(p.mode)&&zone.grid[z-1]?.[x]==='~'&&zone.grid[z+1]?.[x]==='~'){riverboat(x+.06,z);boats++;}
       if(zone.id==='w_athens')continue;
       if((ch==='T'||ch==='G')&&trees<5&&seed>.7){palm(x+.12,z+.10,1.18+seed*.4,seed*4);trees++;}
     }
@@ -4020,6 +4020,7 @@ const legacyDiorama = (() => {
   }
 
   function buildInteriorGround(zone){
+    if(zone.id==='dura_synagogue_hall'){drawDuraSynagogue(zone);return;}
     if(zone.surveyedCourt){drawEgyptianCourt(zone,profile(zone));return;}
     withMaterial(4,()=>nileTempleInterior(zone));
     const p=profile(zone);
@@ -4037,6 +4038,165 @@ const legacyDiorama = (() => {
     withMaterial(4,()=>box(8,.025,10,.92,.045,1.0,p.stone));
     zone.furniture.forEach(f=>interiorFurniture(f,p));
     detailDressing(zone,p);districtWayposts(zone,p);
+  }
+
+  function duraStreetBlocks(){
+    // Flat roofs around interior courts follow the blocks set behind the gate.
+    // Their individual footprints stand in for unsurveyed game houses.
+    withMaterial(3,()=>{
+      for(const [x,z,w,d,h] of [[4.55,.55,2.5,1.36,1.13],[7.9,.65,2.75,1.32,.87],[11.0,.7,2.35,1.33,1.08],[7.8,9.45,1.65,1.12,.76],[10.35,9.5,2.45,1.10,1.02],[12.65,9.6,1.27,1.28,.84]]){
+        const wall='#bca385',edge='#d2bfa0';
+        box(x-w*.37,.005,z,w*.26,h,d,wall);box(x+w*.36,.005,z,w*.28,h*.87,d,wall);
+        box(x,.01,z-d*.39,w*.60,h*.87,d*.22,'#c6ad90');
+        box(x,.02,z+d*.39,w*.52,h*.49,d*.22,'#d0b99a');
+        box(x-w*.37,h+.006,z,w*.27,.057,d*1.015,edge);
+        box(x+w*.36,h*.87+.006,z,w*.3,.057,d*1.015,edge);
+        for(let j=0;j<3;j++)box(x-w*.37-.22+j*.20,h-.12,z+d*.505,.086,.12,.048,'#6a5340');
+        box(x+.12,h*.22,z+d*.285,.25,h*.26,.035,'#6a5140');
+        jar(x-w*.10,.021,z,.60,'#b08263');
+      }
+    });
+  }
+
+  function duraEscarpment(){
+    // The city stands above the river on its western bank. The narrow tongue
+    // below the northern street supports the existing regional exit at (15,2).
+    const banks=[[-26,8.9],[-10,10.7],[-3,12.15],[-.5,13.55],[.8,13.74],[1.55,15.6],[2.48,15.6],[3.24,13.84],[4.1,13.62],[5,13.72],[6.25,13.86],[7.2,13.65],[8.15,13.87],[9.35,13.6],[10.55,13.55],[12,12.2],[14,10.9],[19,10.6],[33,12.3]];
+    const strata=[[0,0], [.04,-.16],[.19,-.48],[.13,-.55],[.42,-1.05],[.46,-1.16],[.58,-1.46],[.85,-1.68],[1.82,-1.99],[2.44,-2.02]];
+    const stone=['#d8c59e','#ae9778','#e7d8b4','#c2ab90','#e2cda7','#bda286','#ae9578','#cdb18c','#bbaa82'];
+    withMaterial(7,()=>{
+      for(let i=1;i<banks.length;i++){
+        const [za,xa]=banks[i-1],[zb,xb]=banks[i];
+        quad([-25,-.015,zb],[xb,-.015,zb],[xa,-.015,za],[-25,-.015,za],'#bda681');
+        for(let j=1;j<strata.length;j++){
+          const [lo,yl]=strata[j],[hi,yh]=strata[j-1];
+          withMaterial(13,()=>quad([xa+hi,yh,za],[xb+hi,yh,zb],[xb+lo,yl,zb],[xa+lo,yl,za],stone[j-1],.95+((i+j)%5)*.014));
+        }
+      }
+      for(const [x,z,r,h] of [[15.00,4.12,.28,.11],[15.72,4.27,.18,.07],[15.21,5.18,.19,.08],[15.85,7.53,.22,.12],[15.2,7.21,.31,.12],[16.48,9.18,.23,.10]])cone(x,-2.04,z,r,.09,h,'#bcab88',6,1.27);
+      const shore=[[-26,24],[-8,22],[1,22.75],[7,22.15],[14,23.7],[32,25]];
+      for(let i=1;i<shore.length;i++){
+        const [za,xa]=shore[i-1],[zb,xb]=shore[i];
+        quad([xa,-1.94,za],[xb,-1.94,zb],[48,-1.94,zb],[48,-1.94,za],'#aea886');
+        quad([xa-.75,-2.04,za],[xb-.75,-2.04,zb],[xb,-1.94,zb],[xa,-1.94,za],'#c8b68f');
+      }
+    });
+    withMaterial(1,()=>quad([10,-2.035,34],[40,-2.035,34],[40,-2.035,-27],[10,-2.035,-27],'#648d88'));
+  }
+
+  function duraGate(){
+    const gateBox=(x,y,z,w,h,d,c)=>box(x-1.55,y,z,w,h,d,c);
+    const stone=['#c4ad89','#c6b696','#bea686','#d0bfa2'];
+    // The stone gate's twin oblong bastions bracket a passage with three
+    // thresholds. Upper courses and the gate's reduced height are conjectural.
+    withMaterial(4,()=>{
+      for(const side of [-1,1]){
+        const z=6+side*.95, start=1.01, end=3.30;
+        gateBox((start+end)/2,.015,z,end-start,1.48,.98,'#a89475');
+        for(let course=0;course<8;course++){
+          const h=.17,y=.045+course*.18,offset=(course%2)*.21;
+          for(let j=-1;j<7;j++){
+            const l=Math.max(start,start+j*.44+offset),r=Math.min(end,start+(j+1)*.44+offset);
+            if(r-l>.035)for(const face of [-1,1])gateBox((r+l)/2,y,z+face*.49,r-l-.012,h,.032,stone[(j+course+5)%4]);
+          }
+          for(const x of [start-.01,end+.01])for(let j=0;j<3;j++)
+            gateBox(x,y,z-.34+j*.34,.04,h,.33,stone[(j+course)%4]);
+        }
+        gateBox(2.155,1.492,z,2.34,.10,1.03,'#d5c3a1');
+        gateBox(2.155,1.587,z,2.25,.06,.94,'#a49375');
+      }
+      for(const x of [1.04,2.11,3.24]){
+        gateBox(x,.019,6,.14,.018,.91,'#a79880');
+        for(const s of [-1,1])gateBox(x,.028,6+s*.407,.14,1.12,.11,'#d4c3a3');
+      }
+      // A short section above the outer threshold keeps the internal court visible.
+      gateBox(1.06,1.16,6,.22,.27,.98,'#b5a07f');
+      gateBox(1.06,1.43,6,.24,.085,1.0,'#d1bb96');
+    });
+  }
+
+  function duraHousing(x,z,kind){
+    // Only the east side of each compact court is open to the street.
+    const len=kind==='church'?1.36:1.05,syn=kind==='synagogue';
+    withMaterial(3,()=>{
+      const h=syn?.83:.65;
+      box(x-.4,.02,z,.22,h,len,'#c5ad8e');
+      box(x,.02,z-len*.42,.96,h,.21,'#b9a282');
+      box(x,.02,z+len*.40,.96,syn?.38:.32,.20,'#c9b398');
+      box(x+.39,.02,z-.24,.19,.57,.40,'#ceb89a');
+      box(x-.32,h+.02,z,.38,.05,len+.04,'#b6a07d');
+      box(x,h+.02,z-len*.42,1.02,.052,.28,'#ceba94');
+      for(const xx of [x-.04,x+.17])box(xx,.60,z-len*.30,.093,.18,.013,'#514637');
+      if(kind==='mithras'){box(x-.18,.03,z,.22,.16,len*.64,'#a48e73');box(x+.15,.03,z,.13,.16,len*.64,'#bda98c');}
+    });
+  }
+
+  function duraCityTile(zone,x,z,ch,lm){
+    if(zone.id!=='dura')return false;
+    if(lm){if(lm.id!=='lm_dura_cliff')duraHousing(x,z,lm.id.replace('lm_dura_',''));return true;}
+    if(ch==='S'&&x<=3&&(z===5||z===7)||ch==='='&&z===2&&x===14)return true;
+    if(ch==='F'){duraHousing(x,z,'house');return true;}
+    if(ch==='W'){withMaterial(4,()=>{const col='#bba588',h=1.0;
+      box(x,.02,z,.63,h,.96,col);for(let i=0;i<5;i++)box(x,.04+i*.20,z,.65,.025,.99,'#a59072');
+      box(x,1.02,z,.67,.075,1.02,'#cfb893');});return true;}
+    return false;
+  }
+
+  function drawDuraSynagogue(zone) {
+    const plaster='#cebaa1',ochre='#ab815b',red='#934e38',chalk='#dcc8a6',deep='#645348';
+    const west=.52;
+    withMaterial(7,()=>{
+      box(7.5,-.22,5,16,.22,11,'#ac987b');
+      box(3.0,.001,5,5,.017,9,'#cdbda2');
+      box(9,.001,5,5,.02,8,'#c5b094');
+      for(let i=0;i<15;i++)box(7.1+(i%4)*.9,.021,2.48+Math.floor(i/4)*1.4,.8,.009,.036,'#b9a488');
+    });
+    withMaterial(3,()=>{
+      for(let z=0;z<11;z++)for(let x=0;x<16;x++){
+        if(zone.grid[z][x]!=='#')continue;
+        const tall=x===0?2.59:z===0&&x<7?1.6:z===10?.30:x===15?.47:x===6?.73:1.02;
+        box(x,.015,z,.999,tall,.999,plaster);
+        if(x!==0&&z!==0&&z!==10)box(x,tall+.015,z,1.01,.040,1.01,'#b5a183');
+      }
+      // Benches follow the room's perimeter; leave the eastern entrances clear.
+      box(.72,.02,5,.40,.20,8.92,'#b99f87');
+      box(.62,.22,5,.23,.18,8.92,'#cfb59b');
+      for(const z of [.73,9.27])box(3,.02,z,4.94,.22,.42,'#b99f87');
+      for(const [z,depth]of [[1.58,1.95],[5.0,2.92],[8.89,1.20]])box(5.33,.02,z,.34,.20,depth,'#b99f87');
+      // Pale dado panels with a painted border under the three narrative registers.
+      box(west,.40,5,.045,.37,9.02,red);
+      for(let j=0;j<16;j++)box(west+.021,.445,.79+j*.56,.03,.27,.48,j%2?'#c09a77':'#b6a38c');
+      for(const y of [.78,1.37,1.96,2.54])box(west+.024,y,5,.045,.057,9.03,deep);
+      for(let row=0;row<3;row++)for(let j=0;j<6;j++){
+        const z=1.28+j*1.49;
+        box(west+.03,.85+row*.59,z,.035,.48,1.40,[ochre,'#bf9c81','#ad9279'][(row+j)%3]);
+      }
+      const front=.635,z=5.0;
+      box(front-.04,.32,z,.20,1.16,1.18,'#bf9d77');
+      box(front+.08,.49,z,.035,.70,.79,'#715244');
+      for(const side of [-1,1]){
+        const zz=z+side*.49;
+        cone(front+.11,.47,zz,.108,.091,.66,'#c59c7e',10);
+        box(front+.12,1.13,zz,.21,.095,.23,'#e0c4a4');
+      }
+      for(let j=0;j<14;j++){
+        const a=Math.PI*j/14,b=Math.PI*(j+1)/14,cy=1.20;
+        face([front+.16,cy,z],[front+.16,cy+.47*Math.sin(a),z+.52*Math.cos(a)],[front+.16,cy+.47*Math.sin(b),z+.52*Math.cos(b)],j%2?'#c8a083':'#aa715c');
+      }
+      box(front+.11,.36,z,.32,.12,1.18,'#c8a485');
+      // Roof removed for the walkable cutaway; a short span retains support beams.
+      for(const zz of [1.04,1.58,2.12]){
+        box(3,2.62,zz,5.10,.11,.115,'#6d5340');
+        for(let t=0;t<9;t++)box(.80+t*.51,2.74,zz,.48,.047,.47,(t+Math.round(zz*3))%3?'#bc8b66':'#c6ae8e');
+      }
+    });
+    withMaterial(15,()=>{
+      // A few slices keep the textured plane in depth order on the fallback renderer.
+      for(let i=0;i<4;i++){
+        const z1=1.020+i*1.61/4,z2=z1+1.61/4;
+        quad([.578,1.52,z2],[.578,1.52,z1],[.578,2.52,z1],[.578,2.52,z2],'#c29172');
+      }
+    });
   }
 
   function amarnaEscarpment() {
@@ -4062,7 +4222,13 @@ const legacyDiorama = (() => {
   }
   function landscape(zone){
     const p=profile(zone),sea=p.terrain==='redsea'?'#496f77':p.terrain==='marsh'?'#657e70':'#547c79';
+    if(zone.id==='dura'){duraEscarpment();return;}
     // Ground continues beyond the navigable area; no floating board or implied extra route.
+    if(zone.id==='levant_caesarea'){
+      withMaterial(1,()=>quad([-64,-.034,44],[2.51,-.034,44],[2.51,-.034,-48],[-64,-.034,-48],'#538488'));
+      withMaterial(7,()=>box(30,-.21,5,55,.207,76,p.earth));
+      return;
+    }
     if(zone.id==='district_alexandria_harbour'){
       withMaterial(1,()=>quad([-24,-.038,30],[40,-.038,30],[40,-.038,-25],[-24,-.038,-25],'#547c79'));
       withMaterial(7,()=>box(7.5,-.16,16.6,64,.155,24,p.earth));
@@ -4142,6 +4308,134 @@ const legacyDiorama = (() => {
   // Geometry adapted from The Watt Institution's scan of B. W. Longworth's
   // bronze model (CC BY 4.0). Model, source and licence are linked in the guide.
   let gizaSphinxMesh;
+  function drawPetraSiq(zone) {
+    const {centre,width}=zone.siqSection;
+    const compact=!window.__mh3dMesh;
+    function sample(list,z){
+      const f=Math.max(0,Math.min(10,z)),i=Math.floor(f);
+      return list[i]+((list[i+1]??list[i])-list[i])*(f-i);
+    }
+    // The channel and cliff share their contour. Broad bands dip along the
+    // gorge and narrow bands follow the same dip through projecting spurs.
+    function wallPoint(side,z,h) {
+      const ridge=.12*Math.sin(z*2.05+side)+.28*Math.sin(z*.73+side*3);
+      const edge=sample(centre,z)+side*(sample(width,z)+.30+ridge);
+      const cut=compact?Math.max(.22,Math.min(1,1-(z-state.py-.25)*.52)):1;
+      const crown=((compact?3.8:6.5)+.42*Math.sin(z*.73+side)+.37*Math.cos(z*1.51))*cut;
+      const course=.075*Math.sin(z*.85+side)*Math.sin(h*Math.PI);
+      const outward=h*(.74+.21*Math.sin(z*.71+side))
+        +.18*Math.sin(h*15+z*.40+side)*Math.min(1,h*2.5);
+      return [edge+side*outward,crown*(h+course),z];
+    }
+    const levels=[0,.065,.155,.173,.267,.345,.373,.397,.529,.557,.70,.737,.842,1];
+    const tones=['#a25c4b','#bd775d','#ddad86','#ca8a70','#d09c7e','#ae705b','#d6a180','#c68b6f','#b67561','#d39877','#e2b394','#cb9075','#dca882'];
+    function ribbon(a,b,c,d,side,color,shade=1) {
+      if(side<0)quad(b,a,d,c,color,shade);else quad(a,b,c,d,color,shade);
+    }
+    withMaterial(compact?13:9,()=>{
+      for(const side of [-1,1]){
+        for(let k=0;k<27;k++){
+          const z=-.25+k*.40,next=z+.40;
+          for(let j=0;j<levels.length-1;j++){
+            const h=levels[j],up=levels[j+1];
+            ribbon(wallPoint(side,z,h),wallPoint(side,next,h),wallPoint(side,next,up),wallPoint(side,z,up),side,tones[j],.97+.038*Math.sin(z*.82+side));
+          }
+          const a=wallPoint(side,z,1),b=wallPoint(side,next,1);
+          ribbon(a,b,[b[0]+side*6,b[1]+.5,b[2]],[a[0]+side*6,a[1]+.5,a[2]],side,'#d9a586');
+        }
+      }
+    });
+    withMaterial(7,()=>box(7.5,-.23,4.4,49,.22,40,'#c69674'));
+    // Irregular courses of slabs follow the bends. Joints are exposed only
+    // between the slabs; the continuous bed keeps the path visually unbroken.
+    withMaterial(4,()=>{
+      const stones=['#b39179','#c2a189','#b89b84','#c9aa91','#b59984'];
+      for(let row=0;row<24;row++){
+        const z=-.42+row*.465,next=z+.456,count=4+(row%2);
+        const at=(t,zz,jitter)=>[sample(centre,zz)+(2*t-1)*(sample(width,zz)+.29),.012,zz+jitter];
+        for(let col=0;col<count;col++){
+          const left=col/count+.003,right=(col+1)/count-.003;
+          const joint=t=>.036*Math.sin((row+1)*3+t*8);
+          quad(at(left,next,joint(left)),at(right,next,joint(right)),at(right,z,.03*Math.sin(row*3+right*8)),at(left,z,.03*Math.sin(row*3+left*8)),stones[(row*3+col)%5]);
+        }
+      }
+    });
+    // A rock-cut trough has two lips and a lowered dark bed. Across the path,
+    // socketed ceramic pipes sit in a second ledge with short covered lengths.
+    withMaterial(4,()=>{
+      for(const side of [-1,1])for(let k=0;k<22;k++){
+        const z=-.12+k*.47,end=z+.47;
+        const pt=(zz,offset,h)=>{const p=wallPoint(side,zz,0);return [p[0]-side*offset,h,zz];};
+        const strip=(inner,outer,low,high,color)=>ribbon(pt(z,inner,low),pt(end,inner,low),pt(end,outer,high),pt(z,outer,high),side,color);
+        strip(.22,.22,.26,.38,'#9e715b');
+        strip(.22,0,.38,.39,'#d3a27d');
+        if(side<0){
+          strip(.165,.04,.387,.397,'#775848');
+          strip(.15,.06,.396,.399,'#819089');
+        }else{
+          const socket=k%4===0,r=socket?.084:.059;
+          for(let arc=0;arc<6;arc++){
+            const a=arc*Math.PI/6,b=(arc+1)*Math.PI/6;
+            strip(.115+r*Math.cos(a),.115+r*Math.cos(b),.405+r*Math.sin(a),.405+r*Math.sin(b),socket?'#985c49':'#b67654');
+          }
+          if(k%8===2||k%8===3)strip(.23,0,.513,.519,'#c19473');
+        }
+      }
+    });
+    withMaterial(window.__mh3dMesh?9:13,()=>drawPetraEscarpment(7.48,-3.50,.37));
+    drawPetraFacade(7.48,-3.50,.37);
+  }
+  function drawPetraFacade(x,z,scale) {
+    if(window.Mihr3D?.appendPetraFacade){
+      const first=triangles.length;
+      window.Mihr3D.appendPetraFacade(triangles,x,z,scale);
+      if(!window.__mh3dMesh)for(let i=first+9;i<triangles.length;i+=10)triangles[i]=13;
+      return;
+    }
+    // The standalone software fallback retains the lower six-column order,
+    // split upper pediment and central tholos even without the 3D module.
+    const s=scale,red='#bc8066',light='#dba281',dark='#5f4134';
+    const slab=(xx,y,zz,w,h,d,color)=>box(x+xx*s,y*s,z+zz*s,w*s,h*s,d*s,color);
+    const shaft=(xx,y,zz,r,h)=>{cone(x+xx*s,y*s,z+zz*s,r*s,r*.89*s,h*s,light,9);slab(xx,y+h-.14,zz,r*3.2,.27,r*3.2,light);};
+    const ped=(a,b,c)=>face([x+a[0]*s,a[1]*s,z+.16*s],[x+b[0]*s,b[1]*s,z+.16*s],[x+c[0]*s,c[1]*s,z+.16*s],light);
+    slab(0,0,-1.5,16,21,1,red);slab(0,.35,-.8,2.3,4.5,.26,dark);
+    slab(0,0,0,13.5,.55,1.2,red);
+    for(const xx of [-6,-3.55,-1.55,1.55,3.55,6])shaft(xx,.5,0,.31,6.7);
+    slab(0,7.15,-.1,13.6,1.2,1.1,light);ped([-4.3,8.32],[4.3,8.32],[0,10.22]);
+    for(const side of [-1,1]){
+      for(const xx of [2.80,5.94])shaft(side*xx,8.62,-.25,.23,5.8);
+      slab(side*4.5,14.43,-.3,4.1,.78,.85,light);
+      ped([side*6.5,15.18],[side*2.5,15.18],[side*2.5,16.95]);
+    }
+    for(let k=0;k<8;k++)shaft(1.24*Math.cos(k*Math.PI/4),9.3,-.38+.63*Math.sin(k*Math.PI/4),.18,5.6);
+    cone(x,14.93*s,z,1.64*s,.20*s,2.27*s,light,12);
+    cone(x,17.2*s,z,.3*s,.9*s,1.05*s,red,10);cone(x,18.25*s,z,.9*s,.18*s,1.18*s,light,10);
+  }
+  // Cut rock beside and above the carved front. The vertical socket rows on
+  // either side are shown as recesses without assigning them a single purpose.
+  function drawPetraEscarpment(cx,cz,s) {
+    const levels=[0,.12,.24,.258,.38,.55,.59,.72,.85,1],tones=['#b77d63','#c2886d','#e2ad88','#c18a72','#c78e71','#d8aa87','#bf8067','#d29876','#daa789'];
+    for(let col=-11;col<11;col++){
+      const inCut=col>=-4&&col<4;
+      function at(k,t){
+        const x=k*1.91;
+        const bottom=inCut?21.65:0;
+        const top=25+1.85*Math.sin(k*.68)+1.15*Math.cos(k*1.34);
+        const h=bottom+(top-bottom)*t;
+        const zz=-1.33+.58*Math.sin(k*.76+h*.13)+.29*Math.sin(k*1.28-h*.32);
+        return [cx+x*s,h*s,cz+zz*s];
+      }
+      for(let row=1;row<levels.length;row++){
+        const h=levels[row-1],u=levels[row];
+        quad(at(col,h),at(col+1,h),at(col+1,u),at(col,u),tones[row-1],.98+.03*Math.sin(col*2));
+      }
+    }
+    for(const side of [-1,1])for(let j=0;j<15;j++){
+      const x=cx+side*(7.11+.10*Math.sin(j*.37))*s,y=(1.3+j*1.16)*s,z=cz-1.12*s;
+      box(x,y,z,.30*s,.38*s,.09*s,'#956750');
+      box(x,y+.07*s,z+.051*s,.22*s,.24*s,.025*s,'#684a3f');
+    }
+  }
   function drawSphinxTerrace(zone){
     const limestone='#ccb18a',cap='#e4d0a8',sand='#d5be96';
     function loadMesh(){
@@ -4201,6 +4495,204 @@ const legacyDiorama = (() => {
     for(const lm of zone.landmarks)withMaterial(4,()=>{box(lm.x,.005,lm.y,.53,.13,.37,limestone);});
   }
 
+  // The Roman rebuilding of the Admiralty Island follows Hurst, figs. 4–5.
+  // All dimensions here are in field cells. North is negative Z and the gulf is east.
+  function carthageHarbour(){
+    const cx=8,cz=5.85,quay=4.90,islet=2.55,count=64;
+    const stone='#c6b596',edge='#e3d5b5',sea='#50898c',shadow='#b4a082';
+    const pt=(r,a,y)=>[cx+r*Math.cos(a),y,cz+r*Math.sin(a)];
+    function ring(inner,outer,y1,y2,a,b,colour){
+      quad(pt(inner,a,y1),pt(inner,b,y1),pt(outer,b,y2),pt(outer,a,y2),colour);
+    }
+    function wall(r,y,h,a,b,colour,out){
+      const q=[pt(r,b,y),pt(r,a,y),pt(r,a,y+h),pt(r,b,y+h)];
+      if(!out)q.reverse();quad(q[0],q[1],q[2],q[3],colour);
+    }
+    withMaterial(1,()=>quad([-60,-.21,65],[65,-.21,65],[65,-.21,-65],[-60,-.21,-65],sea));
+    withMaterial(4,()=>{
+      // Lay out the south opening into the outer commercial basin. The land
+      // outside the bowed quay is a continuous surface, including the north approach.
+      for(let i=0;i<count;i++){
+        const a=2*Math.PI*i/count,b=2*Math.PI*(i+1)/count,m=(a+b)/2;
+        const south=Math.abs(m-Math.PI/2)<.21;
+        if(!south){
+          wall(quay,-.23,.26,a,b,shadow,false);
+          ring(quay,quay+.26,.025,.026,a,b,i%3?edge:'#daceb2');
+          const southernEdge=quay*Math.cos(Math.PI*4/count);
+          const end=t=>Math.max(quay+.26,Math.min(75,Math.sin(t)>.01?southernEdge/Math.sin(t):75,Math.cos(t)>.01?8.18/Math.cos(t):75));
+          quad(pt(quay+.26,a,.020),pt(quay+.26,b,.020),pt(end(b),b,.020),pt(end(a),a,.020),'#cbbb9e');
+        }
+        wall(islet,-.23,.28,a,b,i%4?stone:'#c9bba3',true);
+        ring(islet-.16,islet,.043,.043,a,b,edge);
+        face(pt(0,a,.028),pt(islet-.16,b,.028),pt(islet-.16,a,.028),'#cdbf9f');
+        if(i%2===0){
+          const x=cx+(quay+.40)*Math.cos(a),z=cz+(quay+.40)*Math.sin(a);
+          if(!south&&i%4===0)cone(x,.015,z,.075,.07,.12,'#a8997e',8);
+        }
+      }
+      // North causeway from the workshops to the axial entrance on the island.
+      box(cx,-.196,2.11,1.02,.24,2.61,stone);
+      for(let j=0;j<10;j++)box(cx,.046,.89+j*.27,1.03,.023,.267,j%3?edge:'#cebea2');
+      // Two rings of columns carry a narrow covered walk, interrupted by the gates.
+      const islandStart=triangles.length,bays=36;
+      for(let j=0;j<bays;j++){
+        const a=2*Math.PI*j/bays,b=2*Math.PI*(j+1)/bays;
+        if(j===8||j===9||j===26||j===27)continue;
+        for(const r of [1.99,2.39]){
+          const [x,y,z]=pt(r,a,.045);
+          cone(x,y,z,.079,.065,.045,edge,8);
+          cone(x,y+.045,z,.047,.040,.47,'#dfcfb0',9);
+          cone(x,.56,z,.046,.076,.07,edge,9);
+          wall(r,.619,.085,a,b,edge,r>2);
+        }
+        ring(1.90,2.18,.75,.86,a,b,'#c4a488');
+        ring(2.18,2.47,.86,.75,a,b,'#bc977a');
+        wall(2.47,.69,.062,a,b,edge,true);
+      }
+      // In the museum reconstruction the small temple and octagon stand free of each other.
+      box(8.18,.031,4.82,.88,.13,.99,edge);box(8.18,.162,4.70,.69,.46,.66,'#d1b797');
+      for(const side of [-1,1])column(8.18+side*.24,5.21,.47,edge,.164);
+      const front=5.34,back=4.30,left=7.70,right=8.66,ridge=8.18;
+      for(const z of [front,back]){const a=[left,.68,z],b=[right,.68,z],t=[ridge,.91,z];z===front?face(a,b,t,edge):face(b,a,t,edge);}
+      quad([left,.68,front],[ridge,.91,front],[ridge,.91,back],[left,.68,back],'#b97152');
+      quad([ridge,.91,front],[right,.68,front],[right,.68,back],[ridge,.91,back],'#b3654e');
+      cone(7.88,.033,6.14,.55,.55,.095,stone,8);
+      for(let i=0;i<8;i++){
+        const a=Math.PI*i/4+.19;
+        cone(7.88+.43*Math.cos(a),.125,6.14+.43*Math.sin(a),.049,.038,.50,edge,8);
+      }
+      cone(7.88,.625,6.14,.58,.58,.075,edge,8);cone(7.88,.70,6.14,.59,.13,.31,'#d8c8af',8);
+      // The island buildings take a larger vertical scale than the compressed basin.
+      for(let i=islandStart;i<triangles.length;i+=10){
+        triangles[i+1]=.044+(triangles[i+1]-.044)*1.46;
+        const nx=triangles[i+3],ny=triangles[i+4]/1.46,nz=triangles[i+5],length=Math.hypot(nx,ny,nz)||1;
+        triangles[i+3]=nx/length;triangles[i+4]=ny/length;triangles[i+5]=nz/length;
+      }
+      for(const z of [-1.48,-3.38])for(let k=0;k<8;k++){
+        if(k===4)continue;
+        const x=1.10+k*1.57,roof=k%3?'#b87658':'#bd805e';
+        box(x,.02,z,1.48,.82,1.12,'#d4bba0');const e=z+.62,n=z-.62,west=x-.76,east=x+.76;
+        quad([west,.835,e],[east,.835,e],[east,1.07,z],[west,1.07,z],roof);
+        quad([west,1.07,z],[east,1.07,z],[east,.835,n],[west,.835,n],roof);
+        for(let q=0;q<8;q++){
+          const t=west+.05+q*.195;
+          quad([t,.84,e],[t+.023,.84,e],[t+.023,1.08,z],[t,1.08,z],'#c78c6d');
+        }
+        box(x,.04,z+.565,.63,.60,.025,'#705e4e');box(x-.42,.01,z+.63,.28,.24,.22,'#b99876');
+      }
+      // The circular basin drains south into a narrow throat, then a much longer outer harbour.
+      const banks=[[cz+quay*Math.cos(Math.PI*4/count),7.05,8.95],[11.85,6.77,9.22],[13.5,5.2,11.0],[19,5.10,11.40],[23,5.55,11.25],[25.60,7.30,10.43]];
+      for(let k=1;k<banks.length;k++){
+        const [a,l,r]=banks[k-1],[b,L,R]=banks[k];
+        for(const [j,J,far] of [[l,L,-60],[r,R,16.18]]){
+          quad([far,.02,b],[J,.02,b],[j,.02,a],[far,.02,a],stone);
+          quad([far,.02,a],[j,.02,a],[J,.02,b],[far,.02,b],stone);
+          const offs=far<0?-.13:.13;
+          quad([j,.06,a],[J,.06,b],[J+offs,.06,b],[j+offs,.06,a],edge);
+          quad([j+offs,.06,a],[J+offs,.06,b],[J,.06,b],[j,.06,a],edge);
+        }
+      }
+      for(let i=0;i<34;i++){
+        const a=i*2.3999,r=2.83+((i*23)%19)*.088;
+        const x=cx+r*Math.cos(a),z=cz+r*Math.sin(a);
+        if(z<4&&Math.abs(x-cx)<.65)continue;
+        quad([x-.18,-.197,z],[x-.02,-.197,z+.022],[x+.24,-.197,z+.006],[x-.01,-.197,z-.014],i%3?'#68999a':'#85acab');
+      }
+    });
+    withMaterial(5,()=>{carthageBoat(3.9,4.3,.75);carthageBoat(11.9,6.30,.82);carthageBoat(8.9,12.25,1.2);});
+  }
+  function carthageBoat(x,z,s){
+    const stations=[[-1,0],[-.78,.28],[-.24,.36],[.43,.34],[.79,.21],[1.03,0]];
+    const p=(t,w,y)=>[x+t*s,y*s-.18,z+w*s];
+    for(let i=1;i<stations.length;i++){
+      const [a,r]=stations[i-1],[b,v]=stations[i];
+      const sheer=t=>.28+.14*Math.pow(Math.abs(t),3);
+      for(const side of [-1,1]){
+        const pts=[p(a,0,.02),p(a,r*side,sheer(a)),p(b,v*side,sheer(b)),p(b,0,.02)];
+        if(side<0)pts.reverse();quad(...pts,'#795a40');
+      }
+      quad(p(a,-r,sheer(a)),p(a,r,sheer(a)),p(b,v,sheer(b)),p(b,-v,sheer(b)),'#ac8e65');
+    }
+    cone(x-.07*s,.09,z,.031*s,.023*s,1.02*s,'#765941',8);
+    box(x-.07*s,1.01*s-.10,z,.89*s,.055*s,.06*s,'#977958');
+    for(const t of [-.40,-.18,.24,.45])box(x+t*s,.11*s,z,.19*s,.13*s,.26*s,'#aa7451');
+  }
+
+  function carthageBaths(city){
+    const origin=city?[10.92,.01,1.65]:[7.8,0,4.0],scale=city?.43:1;
+    // Build in local coordinates; the exterior on the town map and the accessible hall share a model.
+    const first=triangles.length,ivory='#ecdec3',stone='#cfb899',red='#b67860',grey='#979588';
+    const granite=(x,z,h)=>{
+      box(x,.02,z,.57,.12,.57,ivory);cone(x,.14,z,.257,.201,h-.49,grey,18);
+      cone(x,h-.35,z,.21,.25,.12,ivory,12);cone(x,h-.24,z,.24,.33,.13,ivory,12);
+      box(x,h-.11,z,.68,.14,.66,ivory);
+    };
+    const vault=(x,z,r,len,y)=>{
+      for(let k=0;k<18;k++){
+        const a=k*Math.PI/18,b=(k+1)*Math.PI/18;
+        const v=(t,at)=>[x+r*Math.cos(t),y+r*Math.sin(t)*.78,at];
+        quad(v(b,z+len/2),v(a,z+len/2),v(a,z-len/2),v(b,z-len/2),k%5===0?'#c89172':'#c28569');
+        quad(v(a,z+len/2),v(b,z+len/2),[x+r*Math.cos(b),y,z+len/2],[x+r*Math.cos(a),y,z+len/2],stone);
+      }
+    };
+    withMaterial(4,()=>{
+      for(const side of [-1,1]){
+        const z=side*3.75;box(-.38,.01,z,5.80,.10,1.68,'#d7c8ab');
+        for(let i=0;i<6;i++){column(-2.85+i*.97,z+side*.53,.98,ivory,.10);}
+        box(-.40,1.09,z+side*.53,5.96,.15,.27,stone);
+        cone(-2.85,.05,z-side*.43,.70,.70,.75,stone,16);dome(-2.85,.80,z-side*.43,.72,.39,red);
+      }
+      // Eight granite supports frame the three bays of the frigidarium.
+      for(const x of [-1.36,1.36])for(let j=0;j<4;j++)granite(x,-2.76+j*1.84,2.15);
+      for(let j=0;j<3;j++){
+        const z=-1.84+j*1.84;
+        for(const x of [-1.36,1.36]){
+          // Pale stone arches spring from the capitals and leave the central aisle open.
+          for(let k=0;k<13;k++){
+            const a=Math.PI*k/13,b=Math.PI*(k+1)/13;
+            const v=(r,t,off)=>[x+off,2.17+r*.67*Math.sin(t),z+r*Math.cos(t)];
+            const col=k%4===0?'#dccab1':ivory;
+            quad(v(.90,a,.10),v(.90,b,.10),v(1.05,b,.10),v(1.05,a,.10),col);
+            quad(v(1.05,a,-.10),v(1.05,b,-.10),v(.90,b,-.10),v(.90,a,-.10),col);
+            quad(v(.90,a,-.10),v(.90,b,-.10),v(.90,b,.10),v(.90,a,.10),'#c1ab8d');
+          }
+        }
+        // The cutaway on the walkable map opens the south two bays to the player.
+        if(city||j===0){
+          for(const x of [-1.36,1.36])box(x,2.37,z,.40,.22,1.84,stone);
+          vault(0,z,1.59,1.83,2.53);
+        }
+      }
+      if(!city){
+        for(let j=0;j<10;j++)for(let k=0;k<5;k++){
+          const x=-1.23+k*.62,z=-2.80+j*.62;
+          box(x,.011,z,.61,.024,.61,(j+k)%2?'#dfd2b8':'#bda78e');
+          if((j+k)%2===0){
+            const y=.039;quad([x-.20,y,z],[x,y,z+.20],[x+.20,y,z],[x,y,z-.20],'#a38368');
+          }
+        }
+      }
+      for(const z of [-2.90,2.90])box(4.12,.016,z,2.18,.12,.21,ivory);
+      for(const x of [3.03,5.21])box(x,.018,0,.20,.12,5.96,ivory);
+      for(let k=0;k<3;k++)box(3.17+.13*k,.054-k*.017,0,.14,.028,5.52,'#cdbfa5');
+      box(-3.60,.015,.03,2.50,.89,2.82,stone);cone(-4.16,.90,.03,1.20,1.20,.55,'#d2b59b',20);
+      dome(-4.16,1.45,.03,1.21,.63,red);
+    });
+    withMaterial(1,()=>box(4.13,.032,0,1.98,.018,5.63,'#80b8ac'));
+    for(let i=first;i<triangles.length;i+=10){
+      triangles[i]=origin[0]+triangles[i]*scale;
+      triangles[i+1]=origin[1]+triangles[i+1]*scale;
+      triangles[i+2]=origin[2]+triangles[i+2]*scale;
+    }
+  }
+  function carthageShore(){
+    withMaterial(7,()=>box(-32,-.15,4,92,.14,90,'#d4c6a5'));
+    withMaterial(1,()=>box(54,-.20,4,80,.04,90,'#588e92'));
+    withMaterial(4,()=>{
+      for(let k=-19;k<30;k++){box(13.63,-.22,k,.65,.24,.99,k%3?'#cabc9e':'#ddd0b3');}
+      for(let k=0;k<9;k++)box(8.12,.002,8.52-k*.96,1.17,.022,.94,k%3?'#d7c8ac':'#d0c2a6');
+    });
+  }
   function drawPyramidFoot(zone){
     // On the gridded field, the actual corner and direction match the collision
     // tiles. The remainder tapers into the background at the overview scale.
@@ -4246,8 +4738,224 @@ const legacyDiorama = (() => {
     });
   }
 
+  // Caesarea Maritima. North is -Z and the Mediterranean is to the west.
+  // The game shortens distances between the harbour, seaside arena and palace.
+  function caesareaShore(){
+    const kurkar='#bdab85',light='#d6c8a7',limestone='#dfd2b4',honey='#b59d76';
+    const plaster='#e0d3b8',tile='#ab735b',wet='#877f6b';
+    // Four-sided courses with sloping sides; used for concrete caissons, quays
+    // and the exposed local sandstone. The upper vertices wind towards +Y.
+    function bank(a,b,w0,w1,bottom,top,col,batter=0){
+      const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
+      const pt=(s,w,h)=>[s[0]+nx*w,h,s[1]+nz*w];
+      const f=[pt(a,w0,top),pt(b,w1,top),pt(b,-w1,top),pt(a,-w0,top)];
+      const g=[pt(a,w0+batter,bottom),pt(b,w1+batter,bottom),pt(b,-w1-batter,bottom),pt(a,-w0-batter,bottom)];
+      quad(...f,col);
+      for(let i=0;i<4;i++){const k=(i+1)%4;quad(g[i],g[k],f[k],f[i],col,(i===1||i===3)?.90:.97);}
+    }
+    const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    // Narrow broken crests mark the open sea in the flat-shaded fallback;
+    // its desktop counterpart already has animated ocean normals and foam.
+    if(!window.__mh3dMesh)withMaterial(0,()=>{
+      for(let i=0;i<99;i++){
+        const x=-14+(i*4.153)%16.15,z=-13+(i*1.681)%26;
+        if(x>-.28&&z>4.12&&z<12.52)continue;
+        const len=.18+(i%7)*.061,y=-.014;
+        quad([x,y,z],[x+.050,y,z+len*.48],[x-.028,y,z+len],
+          [x+.012,y,z+len*.45],i%3===0?'#83a59e':'#719993');
+      }
+    });
+    // Submerged cores alternate with worn exposed copings. The long mole hooks
+    // north; the shorter northern arm leaves a navigable northern opening.
+    function mole(points,width){
+      withMaterial(9,()=>{for(let j=1;j<points.length;j++){
+        const [a,b]=[points[j-1],points[j]],length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        const n=Math.ceil(length/.41);
+        for(let k=0;k<n;k++){
+          const p=lerp(a,b,k/n),q=lerp(a,b,(k+1)/n),edge=lerp(p,q,.96),seed=(j*17+k*5)%11;
+          const damaged=j>=points.length-2&&seed%3!==1;
+          const top=damaged?.035+(seed%3)*.038:.18+(seed%4)*.023;
+          bank(p,q,width*.83,width*.86,-.24,top,damaged?wet:honey,.14);
+          if(!damaged)bank(p,edge,width*.72,width*.70,top,top+.092,seed%3===1?light:kurkar);
+          if(seed%2===0){
+            const t=lerp(p,q,.53),dx=(q[0]-p[0])/length*n,dz=(q[1]-p[1])/length*n;
+            const side=seed%4<2?1:-1,x=t[0]+dz*(width+.04)*side,z=t[1]-dx*(width+.04)*side;
+            cone(x,-.11,z,.18,.13,.15+(seed%3)*.027,wet,5,.78,.025);
+          }
+        }
+      }});
+    }
+    mole([[2.86,3.68],[1.43,3.78],[-.17,3.56],[-1.64,3.18],[-2.8,2.39],[-3.31,1.37],[-3.44,.26],[-3.41,-.47]],.265);
+    mole([[2.76,-.56],[1.60,-.73],[.48,-.99],[-.68,-1.11],[-1.67,-1.13]],.214);
+    // Working quay against the east bank, surfaced in stone even where the
+    // player walks. Narrow bollards flank the existing landing at z=2.
+    withMaterial(4,()=>{
+      for(let z=-.24;z<4;z+=.47)box(2.53,-.12,z,.20,.24,.46,z<2?kurkar:light);
+      for(let i=0;i<9;i++){const x=.63+i*.445;box(x,-.08,2,.438,.123,.75,i%3?light:kurkar);}
+      for(const x of [.78,1.70,2.72,3.73]){
+        for(const z of [1.66,2.34]){cone(x,.043,z,.063,.049,.14,wet,7);cone(x,.177,z,.070,.064,.036,kurkar,7);}
+      }
+    });
+    // Quay steps were found near a mooring stone in the eastern basin.
+    for(let k=0;k<5;k++)withMaterial(4,()=>box(2.07+.104*k,-.055,3.05,.106,.064+k*.025,.72,k%2?light:kurkar));
+    // Loaded merchantman and a harbour lighter. Hulls taper at the stem and
+    // stern; the furled sail on the moored vessel keeps the mast legible.
+    function merchant(x,z,s,underWay){
+      const p=(xx,y,zz)=>[x+xx*s,y*s-.075,z+zz*s];
+      const stations=[[-.85,.015,.34],[-.68,.205,.21],[-.34,.30,.18],[.20,.31,.18],[.56,.22,.22],[.78,.04,.38]];
+      withMaterial(5,()=>{for(let j=1;j<stations.length;j++){
+        const [a,w,h]=stations[j-1],[b,v,t]=stations[j];
+        for(const side of [-1,1]){
+          quad(p(side*w,h,a),p(side*v,t,b),p(side*v*.65,.025,b),p(side*w*.65,.025,a),'#86644c');
+          quad(p(side*w,h+.035,a),p(side*v,t+.035,b),p(side*v,t,b),p(side*w,h,a),'#cab18a');
+        }
+        quad(p(-w,h-.012,a),p(-v,t-.012,b),p(v,t-.012,b),p(w,h-.012,a),'#b19a73');
+      }
+      cone(x,.06*s,z,.038*s,.022*s,1.26*s,'#735b43',7);
+      box(x,1.21*s,z,1.14*s,.053*s,.04*s,'#8b6d4b');
+      const y=underWay?.68:1.145;
+      for(let i=0;i<6;i++){
+        const a=-.51+i*.17,b=a+.17,c=i===1||i===4?'#b79874':'#e2d4af';
+        quad(p(a,1.29,0),p(b,1.29,0),p(b*.88,y,.075),p(a*.88,y,.075),c);
+      }
+      for(const dz of [-.70,.64])quad(p(-.009,1.34,0),p(.009,1.34,0),p(.009,.21,dz),p(-.009,.21,dz),'#786749');
+      });
+    }
+    merchant(.40,1.00,.95,false);merchant(-3.2,-1.98,1.02,true);
+    // The former hippodrome runs along the shore south of the port. Its west
+    // edge remains open to the sea. No carceres or active racing spina are
+    // projected onto its later Roman arrangement.
+    const seaEdge=.00,east=1.58,north=4.50,curveZ=7.78,mid=(seaEdge+east)/2,rad=(east-seaEdge)/2;
+    withMaterial(7,()=>{
+      box(mid,-.15,(north+curveZ)/2,east-seaEdge,.171,curveZ-north,'#ceb78a');
+      for(let i=0;i<15;i++){
+        const a=i*Math.PI/15,b=(i+1)*Math.PI/15;
+        face([mid,.021,curveZ],[mid+rad*Math.cos(b),.021,curveZ+rad*Math.sin(b)],[mid+rad*Math.cos(a),.021,curveZ+rad*Math.sin(a)],'#ceb78a');
+      }
+    });
+    withMaterial(4,()=>{
+      // Coastal retaining wall, with the rows on the landward/east side.
+      bank([-.10,4.39],[-.10,7.84],.09,.09,-.15,.18,kurkar,.10);
+      for(const [lo,hi] of [[4.52,4.72],[5.28,6.68],[7.29,7.79]]){
+        for(let row=0;row<5;row++){
+          const x=1.59+(row+.5)*.184,height=.16+row*.137;
+          const bayCount=Math.ceil((hi-lo)/.64);
+          for(let i=0;i<bayCount;i++)box(x,.018,lo+(i+.5)*(hi-lo)/bayCount,.193,height,(hi-lo)/bayCount-.013,(i+row)%4===0?kurkar:limestone);
+        }
+        box(2.50,.02,(lo+hi)/2,.11,.89,hi-lo,kurkar);
+      }
+      for(const z of [5,7]){
+        for(let j=0;j<4;j++)box(2.19,.020+j*.096,z+.285,.66,.082,.065,light);
+      }
+      // Southern sphendone follows the bend; the outer row dies away by the water.
+      for(let row=0;row<5;row++){
+        const r=rad+.14+row*.16,extent=Math.PI*(1-.070*row);
+        for(let i=0;i<12;i++){
+          const a=extent*i/12,b=extent*(i+1)/12-.006;
+          bank([mid+r*Math.cos(a),curveZ+r*Math.sin(a)],[mid+r*Math.cos(b),curveZ+r*Math.sin(b)],.080,.080,-.085,.125+row*.130,(i+row)%4?limestone:kurkar);
+        }
+      }
+    });
+    // Lower palace on an eroded kurkar promontory, adjoining the theatre.
+    // Keep the approach from x=3,z=9 clear all the way to the record by the pool.
+    const poolX=-1.32,poolZ=10.79;
+    withMaterial(9,()=>{
+      bank([2.64,10.65],[.10,10.65],1.61,1.63,-.25,.05,kurkar,.16);
+      bank([.10,10.65],[-2.94,10.70],1.63,1.24,-.25,.051,kurkar,.22);
+      bank([-2.94,10.70],[-3.42,10.69],1.24,.62,-.25,.04,honey,.17);
+    });
+    withMaterial(4,()=>{
+      box(poolX,.053,poolZ,3.42,.061,2.31,limestone);
+      // Distinct stone coping and dark inner faces around the water cut into bedrock.
+      for(let k=0;k<2;k++){
+        const w=1.90+k*.20,d=.94+k*.17;const yy=.118+(1-k)*.015;
+        for(const side of [-1,1]){
+          box(poolX,yy,poolZ+side*d/2,w,.030,.088,k?light:'#8f8f79');
+          box(poolX+side*w/2,yy,poolZ,.088,.03,d,k?light:'#8f8f79');
+        }
+      }
+      withMaterial(0,()=>box(poolX,.114,poolZ,1.86,.005,.910,'#548c88'));
+      for(const s of [-1,1])for(let j=0;j<7;j++){
+        const x=poolX+(j-3)*.443,z=poolZ+s*.96;
+        // Columns of the lower peristyle open onto the pool and the sea.
+        box(x,.115,z,.144,.059,.144,light);
+        cone(x,.174,z,.067,.054,.62,plaster,8);cone(x,.794,z,.056,.077,.085,light,8);
+      }
+      for(const s of [-1,1]){box(poolX,.88,poolZ+s*.96,2.86,.090,.18,light);box(poolX,.968,poolZ+s*1.02,2.98,.062,.28,tile);}
+      for(let i=0;i<3;i++)column(.27,poolZ+(i-1)*.65,.90,light,.12);
+      box(.73,.105,11.39,.69,.71,.90,plaster);box(.73,.815,11.39,.79,.11,1.00,tile);
+      box(.77,.045,9.92,.8,.09,.18,kurkar);
+    });
+    // Compress the adjacent street fronts to one or two visible levels. These
+    // are schematic courtyard houses and shops on the original blocked lots.
+    function streetFront(x,z,w,d,floors){
+      const h=.49+floors*.29,wall='#cfb994',lintel='#ac926f',sill='#b49a76';
+      const left=x-w/2,right=x+w/2,front=z+d/2,back=z-d/2;
+      withMaterial(4,()=>{
+        box(x,.015,z,w,h,d,plaster);
+        box(x,.018,z,w+.013,.17,d+.013,sill);box(x,h+.015,z,w+.06,.066,d+.06,wall);
+        for(const [xx,zz,ww,dd] of [[x,front-.045,w,.09],[x,back+.045,w,.09],[left+.045,z,.09,d],[right-.045,z,.09,d]])
+          box(xx,h+.08,zz,ww,.12,dd,wall);
+        box(x,h+.083,z,w-.19,.012,d-.19,'#b9aa90');
+        let i=0;
+        for(const xx of [x-w*.30,x+w*.28]){
+          const doorway=i++===0;
+          const dw=doorway?.225:.185,dh=doorway?.38:.20,y=doorway?.019:.27;
+          box(xx,y,front+.018,dw,dh,.031,'#72624f');
+          box(xx,y+dh,front+.023,dw+.065,.052,.060,lintel);
+          if(floors>1)box(xx,.70,front+.018,.166,.16,.033,'#786b59');
+          box(xx,.35,back-.016,.171,.20,.027,'#786b59');
+        }
+        for(const sign of [-1,1])for(const zz of [z-d*.28,z+d*.28]){
+          box(x+sign*w*.505,.26,zz,.034,.20,.19,'#786b59');
+          box(x+sign*w*.505,.467,zz,.049,.044,.24,lintel);
+        }
+      });
+    }
+    streetFront(6.5,1.5,1.78,1.69,1);
+    streetFront(6.5,6.5,1.78,1.76,1);
+    streetFront(12.5,1.5,1.80,1.76,2);
+    streetFront(12.5,6,1.77,.81,1);
+    streetFront(12.5,8,1.78,.82,1);
+    // The harbour-facing podium of the temple of Roma and Augustus. The
+    // columns occupy the existing non-walkable strip, with the front to the sea.
+    withMaterial(4,()=>{
+      for(let k=0;k<5;k++)box(4.59+k*.113,.013,4,.128,.10+k*.098,.92,limestone);
+      box(6.35,.014,4,2.82,.47,.99,honey);
+      box(6.35,.485,4,2.87,.08,1.03,light);
+      const wallX=6.83;
+      box(wallX,.565,4,1.07,.845,.58,plaster);
+      box(6.275,.565,4,.035,.60,.3,'#655b4f');
+      for(const z of [3.65,3.88,4.12,4.35]){cone(5.44,.568,z,.063,.053,.79,plaster,9);box(5.44,1.36,z,.145,.1,.141,light);}
+      for(const z of [3.65,4.35])for(let j=1;j<6;j++){const x=5.44+j*.375;cone(x,.568,z,.063,.053,.79,plaster,9);box(x,1.36,z,.145,.10,.141,light);}
+      box(6.38,1.46,4,2.09,.120,.93,limestone);
+      const xl=5.29,xr=7.47,nz=3.46,sz=4.54,eave=1.59,ridge=1.86;
+      for(const [a,b] of [[nz,4],[4,sz]]){
+        const ay=a===4?ridge:eave,by=b===4?ridge:eave;
+        quad([xl,by,b],[xr,by,b],[xr,ay,a],[xl,ay,a],tile);
+        for(let j=0;j<21;j++){
+          const x=xl+j*(xr-xl)/20;quad([x,by+.011,b],[x+.018,by+.011,b],[x+.018,ay+.011,a],[x,ay+.011,a],'#c38a6b');
+        }
+      }
+      face([xl,eave,nz],[xl,eave,sz],[xl,ridge,4],plaster);
+      face([xr,eave,sz],[xr,eave,nz],[xr,ridge,4],plaster);
+    });
+  }
+
   function buildGround(zone) {
     triangles=[];material=0;const p=profile(zone),stone=p.stone,trim=p.roof,coveredHouses=new Set();
+    if(zone.siqSection){drawPetraSiq(zone);commitGround();return;}
+    if(zone.id==='petra_khazneh'){
+      const scale=window.__mh3dMesh?1:.53;
+      withMaterial(window.__mh3dMesh?9:13,()=>drawPetraEscarpment(7.5,0,scale));
+      if(!window.__mh3dMesh)drawPetraFacade(7.5,0,scale);
+    }
+    if(zone.id==='w_carthage_cothon'||zone.id==='w_carthage_thermae'){
+      if(zone.id==='w_carthage_cothon')carthageHarbour();
+      else{carthageShore();carthageBaths(false);}
+      for(const lm of zone.landmarks)withMaterial(4,()=>box(lm.x,.045,lm.y,.31,.095,.22,'#d0bc97'));
+      commitGround();return;
+    }
     if(zone.id==='giza_sphinx'){drawSphinxTerrace(zone);commitGround();return;}
     if(zone.id==='w_tuna_galleries'){tunaCatacomb();commitGround();return;}
     if(zone.customScene&&typeof window.MH_CUSTOM_SCENES?.[zone.customScene]==='function'){window.MH_CUSTOM_SCENES[zone.customScene]({box,quad,cone,withMaterial},zone);commitGround();return;}
@@ -4267,6 +4975,7 @@ const legacyDiorama = (() => {
     for(let z=0;z<GRID_H;z++)for(let x=0;x<GRID_W;x++){
       const ch=zone.grid[z][x],seed=Math.abs(Math.sin(x*93.7+z*77.3)*344.12)%1;
       const lm=zone.landmarks.find(l=>l.x===x&&l.y===z);
+      if(zone.id==='dura'&&ch==='~')continue;
       if((zone.id==='ctesiphon'||zone.id==='w_seleucia'||zone.id==='v13_ctes_river')&&ch==='~')continue;
       if(zone.id==='v13_ctes_river'&&x>=13&&ch==='R')continue;
       if(zone.id==='w_seleucia'&&x>=13&&(z===0||z===10)&&ch==='R')continue;
@@ -4279,6 +4988,9 @@ const legacyDiorama = (() => {
         if(p.terrain==='granite'&&seed>.92)rock(x,z,seed,'#8e8980');
         continue;
       }
+      if(zone.id==='levant_caesarea'&&lm?.id==='levant_caesarea_outer_moles'){
+        withMaterial(1,()=>box(x,-.095,z,1.002,.07,1.002,'#538488'));continue;
+      }
       if(zone.id==='alexandria'&&z===1&&ch==='S')continue;
       if(ch==='='&&x===6&&(zone.id==='alexandria'&&z>=2&&z<=3||zone.id==='district_alexandria_harbour'&&z<=2)){
         withMaterial(1,()=>box(x,-.095,z,1.002,.07,1.002,'#547c79'));continue;
@@ -4287,7 +4999,9 @@ const legacyDiorama = (() => {
       const alluvialStreet=(zone.id==='ctesiphon'||zone.id==='w_seleucia'||zone.id==='district_ctesiphon_crafts'||zone.id==='v13_ctes_river')&&(ch===':'||paving);
       if(alluvialStreet)withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,'#c4ac85'));
       else withMaterial(paving?2:7,()=>box(x,-.012,z,1.002,.025,1.002,zone.id==='w_tuna_el_gebel'&&ch===':'?'#c6ad8c':ch==='G'?'#9a9d78':paving?p.stone:p.earth));
+      if(duraCityTile(zone,x,z,ch,lm))continue;
       if(lm){
+        if(zone.id==='levant_caesarea'&&['levant_caesarea_harbour','levant_caesarea_temple','levant_caesarea_shore_arena','levant_caesarea_promontory','levant_caesarea_outer_moles'].includes(lm.id))continue;
         if(tigrisRecord(x,z,lm,zone))continue;
         if(lm.id==='lm_ele_nilometer'){
           // A riverbank stair quotes the surviving stepped nilometer approach, not a surveyed reconstruction.
@@ -4298,6 +5012,7 @@ const legacyDiorama = (() => {
       }
       if(zone.id==='alexandria'&&(ch==='F'||ch==='#'&&(x===4&&z===6||x===12&&z===8)))continue;
       if(zone.id==='district_alexandria_harbour'&&ch==='#'&&z>=6&&z<=7&&(x>=2&&x<=5||x>=11&&x<=13))continue;
+      if(zone.id==='w_carthage'&&ch==='#'&&x>=10&&z<=4)continue;
       if(ch==='#'&&zone.templeModel&&['esna_temple','komombo_temple','antinoe_temple','gebelein_hathor','philae_isis'].includes(zone.id)){
         if(z>=4)box(x,.015,z,1.00,.34,1.00,'#bea481');
         continue;
@@ -4321,6 +5036,7 @@ const legacyDiorama = (() => {
       if(ch==='F'&&zone.id==='kellis'&&x<=5&&z>=3&&z<=7){
         box(x,.01,z,.99,1.03,.99,'#ab8a67');continue;
       }
+      if(zone.id==='levant_caesarea'&&(ch==='F'||ch==='='||ch==='#'))continue;
       if(ch==='F'&&(zone.id==='w_athens'||zone.id==='w_athens_cella'))continue;
       if(ch==='F'&&(zone.id==='w_oxyrhynchus'||zone.id==='w_amarna'))continue;
       if(ch==='F'&&northernTempleFootprint(zone.id,x,z))continue;
@@ -4357,7 +5073,9 @@ const legacyDiorama = (() => {
         withMaterial(2,()=>box(x,.02,z,.8,.012,.8,p.stone));
       }
     }
+    if(zone.id==='w_carthage')carthageBaths(true);
     tigrisOutdoor(zone);
+    if(zone.id==='levant_caesarea')caesareaShore();
     if(zone.id==='w_athens')withMaterial(4,()=>atticStreet(zone));
     if(zone.id==='w_rome')withMaterial(4,()=>{romanForumStreet();romanPalatineFront();flavianAmphitheatre();});
     addNorthernTemple(zone);
@@ -4425,9 +5143,10 @@ const legacyDiorama = (() => {
     }
     const ca=Math.cos(heading),sa=Math.sin(heading);
     const streetY=getCurrentZone().acropolisHeight?.(originX,originZ)||0;
+    const figureScale=getCurrentZone().fieldFigureScale||1;
     for(let i=startVertex;i<triangles.length;i+=10){
       const px=triangles[i],pz=triangles[i+2],nx=triangles[i+3],nz=triangles[i+5];
-      triangles[i]=originX+(px*ca+pz*sa)*.80;triangles[i+1]=triangles[i+1]*.87+streetY;triangles[i+2]=originZ+(-px*sa+pz*ca)*.80;
+      triangles[i]=originX+(px*ca+pz*sa)*.80*figureScale;triangles[i+1]=triangles[i+1]*.87*figureScale+streetY;triangles[i+2]=originZ+(-px*sa+pz*ca)*.80*figureScale;
       triangles[i+3]=nx*ca+nz*sa;triangles[i+5]=-nx*sa+nz*ca;
     }
   }
@@ -4564,14 +5283,15 @@ const legacyDiorama = (() => {
     const dpr=Math.min(smallScreen?1.25:1.6,devicePixelRatio||1);
     if(w!==width||h!==height){ width=w;height=h;for(const c of [canvas,overlay]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);} }
     ink.setTransform(dpr,0,0,dpr,0,0);ink.clearRect(0,0,w,h);
-    if(zoneKey!==zone.id+'|'+(zone.archaeologyRevision||0)){buildGround(zone);zoneKey=zone.id+'|'+(zone.archaeologyRevision||0);}
+    const groundKey=zone.id+'|'+(zone.archaeologyRevision||0)+(zone.siqSection?'|'+state.py:'');
+    if(zoneKey!==groundKey){buildGround(zone);zoneKey=groundKey;}
     const ease=(v,end)=>{const f=Math.min(1,(t-v.moveStart)/v.moveDur);return 1-(1-f)*(1-f);};
     const pp=ease(visualPlayer),fp=ease(visualFollower);
     visualPlayer.x=visualPlayer.fromX+(state.px-visualPlayer.fromX)*pp;visualPlayer.y=visualPlayer.fromY+(state.py-visualPlayer.fromY)*pp;
     visualFollower.x=visualFollower.fromX+(followerPos.x-visualFollower.fromX)*fp;visualFollower.y=visualFollower.fromY+(followerPos.y-visualFollower.fromY)*fp;
     const sphinxProfile=rendererMode==='software'&&zone.id==='giza_sphinx';
     cp=sphinxProfile?.94275:.81965;sp=sphinxProfile?.33349:.57287;
-    angle+=(targetAngle-(sphinxProfile?.24:0)-angle)*(1-Math.exp(-dt*12));
+    angle+=(targetAngle+(zone.siqSection||zone.id==='petra_khazneh'?.46:0)-(sphinxProfile?.24:zone.id==='dura_synagogue_hall'?.62:0)-angle)*(1-Math.exp(-dt*12));
     const follow=closeView, cs=Math.abs(Math.cos(angle)),ss=Math.abs(Math.sin(angle));
     scale=follow?Math.min(w/(w<660?6.6:9.4),h/5.9):Math.min(w*.93/(16*cs+11*ss),h*.77/((16*ss+11*cs)*sp+1.5));
     const isCella=zone.id==='w_athens_cella';
@@ -4582,6 +5302,13 @@ const legacyDiorama = (() => {
       scale*=w<660?.52:.69;
     }
     if(follow&&['ctesiphon','w_seleucia','v13_ctes_river','district_ctesiphon_crafts'].includes(zone.id)){scale*=.84;newX+=((zone.id==='v13_ctes_river'?12.3:zone.id==='w_seleucia'?5.8:7.5)-newX)*.12;}
+    if(follow&&zone.id==='dura'){newX+=(newX>9?1.35: .75);scale*=.77;}
+    if(follow&&zone.id==='dura_synagogue_hall'){newX+=(2.5-newX)*.25;newZ+=(4.7-newZ)*.25;scale*=.78;}
+    if(follow&&zone.id==='levant_caesarea'){
+      const byPalace=newZ>7&&newX<4;
+      newX+=((byPalace?-.55:2.3)-newX)*(byPalace?.62:.42);
+      newZ+=((byPalace?9.3:5.2)-newZ)*.20;scale*=w<660?.67:.78;
+    }
     if(follow&&zone.id==='w_athens'){newZ+=(3.15-newZ)*.26;newX+=(7.3-newX)*.18;scale*=.82;}
     if(follow&&zone.id==='w_rome'&&newZ>5.5){
       const near=Math.max(0,Math.min(1,(newX-9.5)/4.0));newX+=(18.3-newX)*.48*near;scale*=1-.18*near;
@@ -4591,7 +5318,12 @@ const legacyDiorama = (() => {
     }else if(follow&&zone.id==='pharos_court'){
       newX+=(7.5-newX)*.30;newZ+=(1.5-newZ)*.56;scale*=w<660?.59:.68;
     }
+    if(follow&&zone.id==='w_carthage_cothon'){newX+=(8-newX)*.82;newZ+=(5.0-newZ)*.80;scale=Math.min(scale*.80,w*.88/12.1);}
+    if(follow&&zone.id==='w_carthage_thermae'){newX+=(8.1-newX)*.69;newZ+=(4.0-newZ)*.68;scale=Math.min(scale*.86,w*.86/9.7);}
+    if(follow&&zone.id==='w_carthage'){newX+=(10.1-newX)*.24;newZ+=(3.7-newZ)*.31;scale*=.80;}
     if(follow&&(zone.id==='giza_plateau'||zone.id==='saqqara_court')){const step=zone.id==='saqqara_court';newX+=((step?7.5:3.1)-newX)*.86;newZ+=(-1.8-newZ)*.85;scale*=step?.40:.279;}
+    if(follow&&zone.siqSection){newZ-=.92;newX+=(7.5-newX)*Math.max(0,.65-newZ*.12);scale*=w<660?.70:.77;}
+    if(follow&&zone.id==='petra_khazneh'){newX+=(7.5-newX)*.56;newZ+=(.5-newZ)*.61;scale*=w<660?.58:.62;}
     if(follow&&zone.id==='giza_sphinx'){
       // Fit the full head-to-tail section at any settled camera rotation.
       newX+=(7.02-newX)*.90;newZ+=(4.22-newZ)*.81;
@@ -4605,7 +5337,7 @@ const legacyDiorama = (() => {
     }
 
     if(sceneZone!==zone.id || lastFocusX===undefined){lastFocusX=newX;lastFocusZ=newZ;sceneZone=zone.id;}
-    const speed=1-Math.exp(-dt*10);cx=lastFocusX+=(newX-lastFocusX)*speed;cz=lastFocusZ+=(newZ-lastFocusZ)*speed;cy=follow?(['giza_plateau','saqqara_court'].includes(zone.id)?2.6:isCella?1.47:zone.templeModel?1.55:zone.id==='pharos_court'?1.62:zone.id==='alexandria'||zone.id==='district_alexandria_harbour'?1.20:.42):.38;
+    const speed=1-Math.exp(-dt*10);cx=lastFocusX+=(newX-lastFocusX)*speed;cz=lastFocusZ+=(newZ-lastFocusZ)*speed;cy=follow?(zone.id==='petra_khazneh'?3.02:zone.siqSection?1.12+Math.max(0,5-visualPlayer.y)*.33:['giza_plateau','saqqara_court'].includes(zone.id)?2.6:isCella?1.47:zone.templeModel?1.55:zone.id==='pharos_court'?1.62:zone.id==='alexandria'||zone.id==='district_alexandria_harbour'?1.20:.42):.38;
     if(zone.acropolisHeight)cy+=follow?zone.acropolisHeight(visualPlayer.x,visualPlayer.y)+.16:.60;
     triangles=[];material=0;
     const activeNpcs=zone.npcs.filter(n=>n.role!=='chest'||!state.openedChests.includes(n.id));
@@ -4981,7 +5713,38 @@ function paintTigrisPlan(ctx,zone){
  ctx.restore();
 }
 
+function paintDuraPlan(ctx,zone){
+ if(zone.id!=='dura'&&zone.id!=='dura_synagogue_hall')return;
+ ctx.save();ctx.scale(TILE,TILE);ctx.translate(.5,.5);
+ const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+ const line=(pts,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()};
+ if(zone.id==='dura'){
+  ctx.save();ctx.translate(-1.55,0);
+  for(const s of [-1,1]){
+   const z=6+s*.95;rect(1.01,z-.49,2.29,.98,'#b7a080');rect(1.08,z-.42,2.15,.84,'#cebb98');
+   for(let j=0;j<6;j++)line([[1.11+j*.40,z-.49],[1.11+j*.40,z-.38]],'#8d785f',.033);
+  }
+  for(const x of [1.04,2.11,3.24])line([[x,5.54],[x,6.46]],'#a28d72',.08);
+  ctx.restore();
+  for(const [y1,y2] of [[-.5,1.30],[3.08,10.48]]){
+    const pts=Array.from({length:24},(_,i)=>[13.64+Math.cos(i*.69)*.084,y1+(y2-y1)*i/23]);
+    for(const [offset,col,w] of [[.51,'#7d8a79',.29],[.33,'#a59173',.19],[.18,'#c4aa83',.15],[0,'#e2cba6',.09]])line(pts.map(([x,y])=>[x+offset,y]),col,w);
+  }
+ }else{
+  rect(.49,.5,.19,9,'#a96c55');rect(.48,4.49,.42,1.08,'#b48b68');rect(.74,4.64,.10,.75,'#71534a');
+  rect(.5,1.02,.13,1.61,'#a65d43');for(const z of [.68,9.19])rect(.55,z,4.9,.18,'#b29b81');
+ }
+ ctx.restore();
+}
+
 function paintSceneDetails(ctx,zone){
+ if(zone.id==='w_carthage_cothon'||zone.id==='w_carthage_thermae'){
+   ctx.save();ctx.scale(TILE,TILE);ctx.lineWidth=.07;
+   for(const [d,fill,stroke] of carthageSurveyPlan(zone)){const v=new Path2D(d);if(fill!=='none'){ctx.fillStyle=fill;ctx.fill(v);}ctx.strokeStyle=stroke;ctx.stroke(v);}
+   ctx.restore();
+ }
+
+ paintDuraPlan(ctx,zone);
  paintTigrisPlan(ctx,zone);
  const S=TILE,city=zone.parentCity||zone.cityNodeId||zone.id,stone=['dura','palmyra','alexandria','elephantine','narmouthis'].includes(city);
  const ink='#65543d',wood='#997a50',pale='#d7c59b',clay='#b17951',rock=stone?'#b9af94':'#ba9c73',accent=['ctesiphon','kirkuk'].includes(city)?'#7c8c78':['kellis','myoshormos'].includes(city)?'#a6714e':'#7a8d88';
@@ -9806,6 +10569,23 @@ function guidePointText(p,path){
  const label=p.done?'確認済み':GUIDE_GROUPS[p.kind];
  return label+' · '+(path?path.length<=2?'すぐ近く':(path.length-1)+'歩先':'道がつながっていません');
 }
+function carthageSurveyPlan(zone){
+ const water='#6d9da1',stone='#cbb89a',edge='#b49e7f',cream='#e4d6b7';
+ if(zone.id==='w_carthage_cothon'){
+   // Half-cell offset aligns each path with the centres of the walking grid.
+   const circle=(x,y,r)=>'M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+(2*r)+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0z';
+   return [[circle(8.5,6.35,4.90),water,edge],['M7.47 10.65h2.06V11h-2.06z',water,water],
+    [circle(8.5,6.35,2.55),cream,edge],[circle(8.5,6.35,2.18),'none',edge],
+    ['M8 1.15h1v2.74H8z',stone,edge],['M8.18 4.83h.97v1.08h-.97z','#c49070',edge],
+    ['M7.85 6.4l.30-.26h.46l.30.26v.45l-.30.28h-.46l-.30-.28z',stone,edge]];
+ }
+ if(zone.id==='w_carthage_thermae'){
+   const paths=[['M5.95 1.45h4.65v6.1H5.95z',cream,edge],['M11.43 1.7h2.06v5.6h-2.06z',water,edge],['M2.66 3.18h2.6v2.6h-2.6z','#c7987b',edge]];
+   for(const x of [6.94,9.66])for(const y of [1.74,3.58,5.42,7.26])paths.push(['M'+(x-.15)+' '+(y-.15)+'h.3v.3h-.3z','#8d8b80',edge]);
+   return paths;
+ }
+ return [];
+}
 function localTerrainPlan(zone,ox,oy,unit){
  const indoor=!!zone.indoor,city=zone.parentCity||zone.id;
  const p=typeof CITY_VISUAL_PROFILES!=='undefined'&&CITY_VISUAL_PROFILES[city];
@@ -9845,6 +10625,7 @@ function localTerrainPlan(zone,ox,oy,unit){
 
  // Projected height contours from the same digitised sculpture used in the field.
  if(zone.id==='giza_sphinx')details+='<path d="M3.88,6.84 3.25,6.74 2.42,6.80 1.88,6.67 1.82,4.67 1.86,2.67 1.96,2.47 4.00,2.47 4.44,3.00 4.56,3.58 4.86,4.00 5.08,4.08 6.71,3.87 7.71,3.89 8.54,3.69 9.29,3.64 9.67,3.49 9.98,3.62 10.22,4.71 10.18,5.42 9.96,5.77 8.50,5.84 7.42,5.68 5.96,5.68 5.17,5.50 4.57,5.67 4.50,6.25 4.75,6.44 5.50,6.56 5.66,6.71 3.88,6.84zM9.71,3.13 9.04,3.12 8.38,2.87 7.96,2.58 9.21,2.40 11.07,2.54 11.04,2.72 10.64,2.96 9.71,3.13z" fill="#c4a882" stroke="#a6906e" stroke-width=".04"/><path d="M4.00,5.80 3.38,5.61 3.17,5.29 3.07,4.83 3.43,3.92 3.79,3.71 3.50,3.33 3.55,3.12 3.71,3.02 4.25,3.06 4.36,3.38 4.23,3.71 4.75,3.96 5.04,4.30 5.62,4.15 7.38,4.06 8.12,3.82 9.58,3.76 10.09,4.54 9.85,5.58 9.71,5.71 5.25,5.37 4.88,5.55 4.58,5.46 4.29,5.74 4.00,5.80zM2.38,6.72 2.04,6.58 2.04,6.31 2.33,6.27 2.64,6.50 2.64,6.62 2.38,6.72z" fill="#ceb692" stroke="#a6906e" stroke-width=".04"/><path d="M9.08,5.42 8.41,5.21 8.28,5.00 8.41,4.29 8.62,4.06 9.00,3.93 9.58,4.58 9.08,5.42z" fill="#dbc4a2" stroke="#a6906e" stroke-width=".04"/><path d="M9.08,5.39 8.58,5.21 8.36,4.75 8.51,4.21 9.00,3.96 9.58,4.62 9.46,4.86 9.16,5.04 9.08,5.39z" fill="#e7d3b1" stroke="#a6906e" stroke-width=".04"/>';
+ for(const [d,fill,stroke] of carthageSurveyPlan(zone))details+='<path d="'+d+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width=".09"/>';
  return start+base+details+'</g>';
 }
 

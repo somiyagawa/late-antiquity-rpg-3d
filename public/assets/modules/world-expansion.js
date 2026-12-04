@@ -905,6 +905,41 @@ const WORLD_EXPANSION = (() => {
   }
 
   // ================================================================= Africa and Arabia
+  function buildCarthageWaterfront(car){
+    const portReport={title:'H. Hurst「ローマ時代のカルタゴ港」図4・5',url:'https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/NorthAfrica/Carthage-Hurst2010.pdf'};
+    const bathsReport={title:'チュニジア文化遺産庁「アントニヌス浴場」',url:'https://www.patrimoinedetunisie.com.tn/fr/monuments/les-thermes-dantonin/apercu/'};
+    const portRows=Array.from({length:11},(_,z)=>Array.from({length:16},(_,x)=>{
+      const r=Math.hypot(x-8,z-5.85);
+      if(x===8&&z===0)return '^';
+      if(x===8&&z<4)return '=';
+      if((x===8||x===9)&&z>=10)return '~';
+      return r<=2.55?'.':r<4.90?'~':'U';
+    }).join(''));
+    const harbour=makeRegionZone('w_carthage_cothon','カルタゴの円形港','北岸の工房から、列柱がめぐる中央島へ',portRows,'levant');
+    const baths=makeRegionZone('w_carthage_thermae','海辺のアントニヌス浴場','花崗岩の列柱と海に面した露天の水泳池',[
+      '..............~~','...F..........~~','...FF......~~.~~','...FF......~~.~~',
+      '...FFF.....~~.~~','...FF......~~.~~','...F.......~~.~~','..............~~',
+      '..............~~','..............~~','RRRRRRRvRRRRRR~~'
+    ],'levant');
+    car.districtDoors=car.districtDoors||[];
+    const sites=[
+      [harbour,8,8,8,'円形港の北岸へ','北の連絡路から島へ渡ると、神殿と八角形の建物の間を歩けます。',portReport,-.23,15.6,'up'],
+      [baths,8,7,7,'海岸の大浴場へ','南から冷浴室へ入り、東の露天水泳池まで歩けます。屋根を一部開いて室内を示しています。',bathsReport,-.62,15.2,'down']
+    ];
+    for(const [site,x,y,gateX,label,hint,source,yaw,dist,exit] of sites){
+      const spawnY=exit==='up'?1:8;
+      Object.assign(site,{isDistrict:true,parentCity:car.id,cityNodeId:car.id,worldExpansion:true,archaeologyCaption:site.sub,hint,sourceTitle:source.title,sourceUrl:source.url,
+        badgeType:'ローマ時代のカルタゴ',camYaw:yaw,camPitch:.58,camDist:dist,fieldFigureScale:site===harbour?.51:.84,
+        localMap:{northUp:true,revision:1,note:site.sub,limit:'発掘平面をもとに、距離を縮約して復元。上部構造と色は推定。',features:[]},
+        exits:{[exit]:{target:car.id,x:exit==='up'?8:7,y:exit==='up'?9:7,guideLabel:'カルタゴの市街に戻る'}}});
+      OVERWORLD_ZONES[site.id]=site;report.zones.push(site.id);
+      car.districtDoors.push({x,y,target:site.id,title:site.title,label,spawn:{x:gateX,y:spawnY},fixedEntrance:true,regionConnection:true});
+    }
+    rec(harbour,'quay',[6,1],'円形港の北岸','北岸の発掘では、石積みの岸壁と、その背後の通りに面した工房の跡が見つかった。水面越しに見える島へは、北から連絡路が延びていた。',portReport,'ローマ時代');
+    rec(harbour,'island',[9,5],'中央島の列柱広場','かつて船を引き上げた島は、紀元200年前後に列柱が囲む広場へ姿を変えた。中央には小神殿と八角形の建物が並んだ。広場の用途には複数の説がある。',portReport,'2世紀末〜3世紀');
+    rec(baths,'columns',[8,5],'冷浴室の花崗岩柱','大きな柱がヴォールト天井を支えた冷浴室は、海に向かって開いていた。浴場は左右対称に造られ、建材には花崗岩や、チュニジアのシェムトゥで採れた黄色い大理石も使われた。',bathsReport,'2世紀〜4世紀');
+    rec(baths,'pool',[10,3],'海に面した水泳池','いちばん海側にある細長いプールは、空の下で泳ぐナタティオ。地下には巨大な浴場を働かせるための設備があり、海岸線の上に浴室を支えていた。',bathsReport,'2世紀〜4世紀');
+  }
   function buildAfricaArabia() {
     const cyr = city({id: 'w_cyrene', name: 'キュレネ', ancient: 'Kyrēnē / Cyrene（現シャッハート）', region: 'キュレナイカ（ペンタポリス）の高台', area: '北アフリカ', lat: 32.825, lng: 21.858, profile: 'africa',
       sub: '高台のギリシア植民市と、ゼウスの大神殿', layout: {seed: 61, temple: [9, 1], marks: [[1, 9, 'R'], [2, 9, 'R'], [13, 9, 'R'], [14, 9, 'R']], green: 4},
@@ -1450,6 +1485,7 @@ const WORLD_EXPANSION = (() => {
       }
     }
     installAtlas();
+    buildCarthageWaterfront(Z('w_carthage'));
     window.WORLD_EXPANSION_REPORT = report;
   }
   return {init, report, SRC, QUOTES, link, cityRows};

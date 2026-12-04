@@ -14,7 +14,7 @@ window.REAL_SCALE_BACKDROPS = (() => {
     // Thebes: Luxor temple south of the town; its pylon (65 m wide, 24 m high) faces north toward Karnak.
     thebes: () => { const lux = Z('luxor_temple')?.templeModel; return lux ? [{kind: 'temple', model: lux, x: 12, z: 10.5 + m(30), rot: Math.PI, name: lux.name}] : []; },
     // Caesarea: the theatre at the south end of the city, its stage toward the sea in the west.
-    levant_caesarea: () => [{kind: 'theatre', x: 14, z: 13.5 + m(50), name: 'カエサレアの劇場'}],
+    levant_caesarea: () => [{kind: 'theatre', x: 9, z: 29 + m(50), name: 'カエサレアの劇場'}],
     // Aelia Capitolina: the north gate in the city wall, north of the town.
     levant_aelia: () => [{kind: 'gate', dx: -1.5, dz: -m(42), name: 'アエリア・カピトリーナの北門'}]
   };

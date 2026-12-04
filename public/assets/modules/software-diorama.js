@@ -94,7 +94,26 @@ window.SOFTWARE_DIORAMA = (() => {
       const nearestX=clamp(p.heroX,f.left,f.right),nearestY=clamp(p.heroY,f.top,f.bottom);
       return ((nearestX-p.heroX)/p.holeX)**2+((nearestY-p.heroY)/p.holeY)**2<1;
     }
+    // Orthographic projection is affine on the flat surface of the west wall.
+    // Clip per mesh triangle so actors and the Torah niche retain depth order.
+    let duraWallImage=null;
+    function drawDuraWallPhoto(f,p){
+      if(f.kind!==15)return false;
+      if(!duraWallImage){
+        const url=window.TEMPLE_PHOTO_SURFACES?.dura_synagogue_hall?.exodus?.[0];
+        if(!url)return false;
+        duraWallImage=new Image();duraWallImage.src=url;
+      }
+      if(!duraWallImage.complete||!duraWallImage.naturalWidth)return false;
+      const x=.578,z=2.630,top=2.52,w=1.61,h=1;
+      const sx=p.ox+(p.ca*(x-p.cx)+p.sa*(z-p.cz))*p.scale;
+      const sy=p.oy+((-p.sa*(x-p.cx)+p.ca*(z-p.cz))*p.sp-(top-p.cy)*p.cp)*p.scale;
+      ctx.save();ctx.beginPath();ctx.moveTo(f.x1,f.y1);ctx.lineTo(f.x2,f.y2);ctx.lineTo(f.x3,f.y3);ctx.closePath();ctx.clip();
+      ctx.transform(-p.sa*w*p.scale,-p.ca*p.sp*w*p.scale,0,p.cp*h*p.scale,sx,sy);
+      ctx.drawImage(duraWallImage,0,0,1,1);ctx.restore();return true;
+    }
     function drawFace(f,p){
+      if(drawDuraWallPhoto(f,p))return;
       const clipped=cutaway(f,p);
       if(clipped){
         ctx.save();ctx.beginPath();ctx.rect(-2,-2,p.width+4,p.height+4);
