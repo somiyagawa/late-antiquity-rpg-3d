@@ -1,40 +1,52 @@
-/* V21: English display. The game keeps its Japanese source text; when English is chosen, every text
- * node, a few attributes (title, aria-label, placeholder, alt), the page title and canvas-drawn text are
- * looked up in window.I18N_EN_DICT (module i18n-en.js: {japanese: english}) and replaced on screen.
- * The original Japanese of each node is remembered, so switching back restores it exactly.
- * Lookup order for one line of text: exact entry → ${...} template entry → a sequence of known pieces
- * (only when the whole line is covered; otherwise the line stays Japanese). Recorded voices stay Japanese.
+/* V24: Quadrilingual display (Japanese / English / Koine Greek / Sahidic Coptic).
+ * The game keeps its Japanese source text; when English ('en'), Koine Greek ('grc'), or
+ * Sahidic Coptic ('cop') is chosen, every text node, key attributes (title, aria-label,
+ * aria-description, placeholder, alt), the page title, CSS pseudo-labels and canvas-drawn text
+ * are looked up in window.I18N_EN_DICT / I18N_GRC_DICT / I18N_COP_DICT and replaced on screen.
+ * Original Japanese of each node is preserved, so switching freely among ja / en / grc / cop is exact & instant.
  */
 const I18N = (() => {
   'use strict';
   const KEY = 'adda_lang';
+  const LANGS = ['ja', 'en', 'grc', 'cop'];
   const JP = /[ぁ-ゖァ-ヺ一-鿿々〆ヶ]/;
-  const ATTRS = ['title', 'aria-label', 'placeholder', 'alt'];
+  const ATTRS = ['title', 'aria-label', 'aria-description', 'placeholder', 'alt'];
   const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT', 'TEMPLATE', 'CODE', 'PRE', 'RT']);
-  const PUNCT = {'。': '. ', '、': ', ', '，': ', ', '（': ' (', '）': ') ', '「': '“', '」': '”', '『': '', '』': '', '・': ' · ', '：': ': ', '／': ' / ', '　': ' ', '！': '! ', '？': '? ', '〜': '–', '～': '–', '…': '…', '〔': '[', '〕': '] ', '【': '[', '】': '] ', '《': '“', '》': '”'};
+  const PUNCT_EN = {'。': '. ', '、': ', ', '，': ', ', '（': ' (', '）': ') ', '「': '“', '」': '”', '『': '', '』': '', '・': ' · ', '：': ': ', '／': ' / ', '｜': ' | ', '　': ' ', '！': '! ', '？': '? ', '〜': '–', '～': '–', '…': '…', '〔': '[', '〕': '] ', '【': '[', '】': '] ', '《': '“', '》': '”', '＋': '+', '－': '−'};
+  const PUNCT_GRC = {'。': '. ', '、': ', ', '，': ', ', '（': ' (', '）': ') ', '「': '«', '」': '»', '『': '«', '』': '»', '・': ' · ', '：': ': ', '／': ' / ', '｜': ' | ', '　': ' ', '！': '! ', '？': '· ', '〜': '–', '～': '–', '…': '…', '〔': '[', '〕': '] ', '【': '[', '】': '] ', '《': '«', '》': '»', '＋': '+', '－': '−'};
+  const PUNCT_COP = {'。': '. ', '、': ', ', '，': ', ', '（': ' (', '）': ') ', '「': '«', '」': '»', '『': '«', '』': '»', '・': ' · ', '：': ': ', '／': ' / ', '｜': ' | ', '　': ' ', '！': '! ', '？': '? ', '〜': '–', '～': '–', '…': '…', '〔': '[', '〕': '] ', '【': '[', '】': '] ', '《': '«', '》': '»', '＋': '+', '－': '−'};
+
   let lang = readPref();
-  let exact = new Map(), byFirst = new Map(), templates = [];
-  const cache = new Map();
-  const origText = new WeakMap();      // text node -> {ja, en}
-  const origAttr = new WeakMap();      // element -> {attr: {ja, en}}
+  const tables = { en: null, grc: null, cop: null }; // lazily compiled { exact, byFirst, templates, cache }
+  const origText = new WeakMap();         // text node -> { ja, cur }
+  const origAttr = new WeakMap();         // element -> { attr: { ja, cur } }
   let observer = null, busy = false;
+  let titleJa = '';
+
+  function normaliseLang(v) {
+    if (v === 'en' || v === 'grc' || v === 'cop' || v === 'ja') return v;
+    if (v === 'el' || v === 'gr' || v === 'koine') return 'grc';
+    if (v === 'coptic' || v === 'sah' || v === 'sahidic') return 'cop';
+    return 'ja';
+  }
 
   function readPref() {
     try {
       const q = new URLSearchParams(window.location.search).get('lang');
-      if (q === 'en' || q === 'ja') return q;
+      if (q) return normaliseLang(q.toLowerCase());
       const h = String(window.location.hash || '');
-      if (/(?:^|[#&?])lang=en(?:$|&)/.test(h)) return 'en';
-      if (/(?:^|[#&?])lang=ja(?:$|&)/.test(h)) return 'ja';
-      return localStorage.getItem(KEY) === 'en' ? 'en' : 'ja';
+      const hm = h.match(/(?:^|[#&?])lang=([a-z]+)(?:$|&)/i);
+      if (hm) return normaliseLang(hm[1].toLowerCase());
+      const saved = localStorage.getItem(KEY);
+      return saved ? normaliseLang(saved) : 'ja';
     } catch (e) { return 'ja'; }
   }
-  function writePref(v) { try { localStorage.setItem(KEY, v); } catch (e) { /* per-viewer setting */ } }
+  function writePref(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
 
-  function load(dict) {
-    exact = new Map(); byFirst = new Map(); templates = [];
-    for (const [ja, en] of Object.entries(dict || {})) {
-      if (typeof en !== 'string' || !en) continue;
+  function compileDict(dict) {
+    const exact = new Map(), byFirst = new Map(), templates = [];
+    for (const [ja, tr] of Object.entries(dict || {})) {
+      if (typeof tr !== 'string' || !tr) continue;
       const k = ja.trim();
       if (/\$\{[^}]*\}|\{(?:to|from|s)\}/.test(k)) {
         const names = [];
@@ -42,13 +54,14 @@ const I18N = (() => {
           if (/^(\$\{[^}]*\}|\{(?:to|from|s)\})$/.test(p)) { names.push(p); return '(.+?)'; }
           return p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         }).join('') + '$', 's');
-        const fixedLen = k.replace(/\$\{[^}]*\}|\{(?:to|from|s)\}/g, '').replace(/\s/g, '').length;
-        if (fixedLen < 2) continue;   // a template that is only slots would match anything
-        templates.push({re, names, en, fixed: k.replace(/\$\{[^}]*\}|\{(?:to|from|s)\}/g, '').length});
+        const fixed = k.replace(/\$\{[^}]*\}|\{(?:to|from|s)\}/g, '');
+        const fixedLen = fixed.replace(/\s/g, '').length;
+        // Keep any template that has at least 1 Japanese char (e.g. 声 ${0}, ${0}件, ${0}倍)
+        if (fixedLen < 1 || (fixedLen < 2 && !JP.test(fixed))) continue;
+        templates.push({ re, names, tr, fixed: fixed.length });
         continue;
       }
-      exact.set(k, en);
-      // pieces used to cover a line made by joining fragments; skip particles and single characters
+      exact.set(k, tr);
       if (k.length >= 2 && !/^[ぁ-ゖー]{1,3}$/.test(k)) {
         const c = k[0];
         if (!byFirst.has(c)) byFirst.set(c, []);
@@ -57,61 +70,186 @@ const I18N = (() => {
     }
     for (const list of byFirst.values()) list.sort((a, b) => b.length - a.length);
     templates.sort((a, b) => b.fixed - a.fixed);
-    cache.clear();
+    return { exact, byFirst, templates, cache: new Map() };
   }
 
-  const needsSpace = (a, b) => /[A-Za-z0-9.,;:!?)”’]$/.test(a) && /^[A-Za-z0-9(“‘]/.test(b);
+  function dictFor(code) {
+    if (code === 'en') return window.I18N_EN_DICT || {};
+    if (code === 'grc') return window.I18N_GRC_DICT || {};
+    if (code === 'cop') return window.I18N_COP_DICT || {};
+    return {};
+  }
+
+  function getTable(code) {
+    if (code !== 'en' && code !== 'grc' && code !== 'cop') return null;
+    if (!tables[code]) tables[code] = compileDict(dictFor(code));
+    return tables[code];
+  }
+
+  function load(dict, code = 'en') {
+    tables[code] = compileDict(dict);
+  }
+
+  const WORD_END = /[A-Za-z0-9\u0370-\u03FF\u1F00-\u1FFF\u2C80-\u2CFF\u0304.,;:!?)”’»]$/;
+  const WORD_START = /^[A-Za-z0-9\u0370-\u03FF\u1F00-\u1FFF\u2C80-\u2CFF(“‘«]/;
+  const needsSpace = (a, b) => WORD_END.test(a) && WORD_START.test(b);
   function join(parts) {
     let s = '';
     for (const p of parts) { if (!p) continue; s += (s && needsSpace(s, p) ? ' ' : '') + p; }
-    return s.replace(/ {2,}/g, ' ').replace(/ ([.,;:!?)\]])/g, '$1').trim();
+    return s.replace(/ {2,}/g, ' ').replace(/ ([.,;:!?)\]»])/g, '$1').replace(/([(\[«]) /g, '$1').trim();
   }
 
-  function line(text, depth = 0) {
+  function translateLine(text, code, tbl, depth = 0) {
     const t = text.trim();
     if (!t || !JP.test(t)) return text;
-    if (exact.has(t)) return exact.get(t);
-    for (const tp of templates) {
+    if (tbl.exact.has(t)) return tbl.exact.get(t);
+
+    // 1. Template match
+    for (const tp of tbl.templates) {
       const m = tp.re.exec(t);
       if (!m) continue;
-      let out = tp.en;
-      tp.names.forEach((n, i) => { const v = m[i + 1]; out = out.split(n).join(JP.test(v) && depth < 3 && v !== t ? (line(v, depth + 1) ?? v) : v); });
+      let out = tp.tr;
+      tp.names.forEach((n, i) => {
+        const v = m[i + 1];
+        const tv = JP.test(v) && depth < 4 && v !== t ? (translateLine(v, code, tbl, depth + 1) ?? v) : v;
+        out = out.split(n).join(tv);
+      });
       if (!JP.test(out)) return out;
     }
-    // cover the line with known pieces, longest first
+
+    // 2. Clause / delimiter decomposition (handles runtime + concatenations like "A。B", "A ｜ B", "A：B", "A　B")
+    if (depth < 4) {
+      const SPLITTERS = [
+        { re: /(?<=。)\s+/, sep: ' ' },
+        { re: /(?<=。)(?=[^」』）\]])/, sep: ' ' },
+        { re: /\s*[｜|]\s*/, sep: ' | ' },
+        { re: /\s+／\s+/, sep: ' / ' },
+        { re: /\s+·\s+/, sep: ' · ' },
+        { re: /\s+—\s+/, sep: ' — ' },
+        { re: /　+/, sep: ' ' },
+        { re: /(?<=[^\s])・(?=[^\s])/, sep: ' · ' },
+      ];
+      for (const sp of SPLITTERS) {
+        if (!sp.re.test(t)) continue;
+        const pieces = t.split(sp.re);
+        if (pieces.length < 2) continue;
+        let ok = true;
+        const mapped = pieces.map(p => {
+          const pt = p.trim();
+          if (!pt) return '';
+          if (!JP.test(pt)) return pt;
+          const r = translateLine(pt, code, tbl, depth + 1);
+          if (r == null || JP.test(r)) { ok = false; return pt; }
+          return r;
+        });
+        if (ok) return mapped.filter(Boolean).join(sp.sep);
+      }
+
+      // 3. Colon split: "Label：Value"
+      const colIdx = t.indexOf('：');
+      if (colIdx > 0 && colIdx < t.length - 1) {
+        const left = t.slice(0, colIdx).trim(), right = t.slice(colIdx + 1).trim();
+        const tl = JP.test(left) ? translateLine(left, code, tbl, depth + 1) : left;
+        const tr = JP.test(right) ? translateLine(right, code, tbl, depth + 1) : right;
+        if (tl != null && tr != null && !JP.test(tl) && !JP.test(tr)) return tl + ': ' + tr;
+      }
+
+      // 4. Parenthetical suffix: "X（Y）"
+      const parM = t.match(/^(.+?)（([^（）]+)）$/);
+      if (parM) {
+        const tl = JP.test(parM[1]) ? translateLine(parM[1], code, tbl, depth + 1) : parM[1];
+        const tr = JP.test(parM[2]) ? translateLine(parM[2], code, tbl, depth + 1) : parM[2];
+        if (tl != null && tr != null && !JP.test(tl) && !JP.test(tr)) return tl + ' (' + tr + ')';
+      }
+
+      // 5. Structural Japanese connectors ("AのB" -> "B of A", "AとB" -> "A and B", "A、B" -> "A, B")
+      const noM = t.match(/^([^の、。]{2,})の([^の、。]{1,})$/);
+      if (noM) {
+        const ta = translateLine(noM[1], code, tbl, depth + 1);
+        const tb = translateLine(noM[2], code, tbl, depth + 1);
+        if (ta != null && tb != null && !JP.test(ta) && !JP.test(tb)) {
+          return code === 'cop' ? (tb + ' ⲛ̄ⲧⲉ ' + ta) : code === 'grc' ? (tb + ' (' + ta + ')') : (tb + ' of ' + ta);
+        }
+      }
+      const toM = t.match(/^([^と、。]{2,})と([^と、。]{2,})$/);
+      if (toM) {
+        const ta = translateLine(toM[1], code, tbl, depth + 1);
+        const tb = translateLine(toM[2], code, tbl, depth + 1);
+        if (ta != null && tb != null && !JP.test(ta) && !JP.test(tb)) {
+          return ta + (code === 'cop' ? ' ⲙⲛ̄ ' : code === 'grc' ? ' καὶ ' : ' and ') + tb;
+        }
+      }
+      if (t.includes('、')) {
+        const parts = t.split('、');
+        if (parts.length >= 2) {
+          let ok = true;
+          const mapped = parts.map(p => {
+            const pt = p.trim();
+            if (!pt) return '';
+            if (!JP.test(pt)) return pt;
+            const r = translateLine(pt, code, tbl, depth + 1);
+            if (r == null || JP.test(r)) { ok = false; return pt; }
+            return r;
+          });
+          if (ok) return mapped.filter(Boolean).join(', ');
+        }
+      }
+    }
+
+    // 6. Longest-first token cover (including exact 1-char tokens when bounded by non-JP/punct)
+    const punct = code === 'cop' ? PUNCT_COP : code === 'grc' ? PUNCT_GRC : PUNCT_EN;
     const parts = []; let i = 0, plain = '';
     while (i < t.length) {
-      const list = byFirst.get(t[i]);
+      const list = tbl.byFirst.get(t[i]);
       let hit = null;
       if (list) for (const k of list) if (t.startsWith(k, i)) { hit = k; break; }
-      if (hit) { if (plain) { parts.push(plain); plain = ''; } parts.push(exact.get(hit)); i += hit.length; continue; }
+      if (hit) { if (plain) { parts.push(plain); plain = ''; } parts.push(tbl.exact.get(hit)); i += hit.length; continue; }
       const c = t[i];
-      if (JP.test(c)) return null;
-      plain += PUNCT[c] !== undefined ? PUNCT[c] : c; i++;
+      if (JP.test(c)) {
+        const one = tbl.exact.get(c);
+        const prevJp = i > 0 && JP.test(t[i - 1]);
+        const nextJp = i + 1 < t.length && JP.test(t[i + 1]);
+        if (one !== undefined && !prevJp && !nextJp) {
+          if (plain) { parts.push(plain); plain = ''; }
+          if (one) parts.push(one);
+          i++;
+          continue;
+        }
+        return null;
+      }
+      plain += punct[c] !== undefined ? punct[c] : c; i++;
     }
     if (plain) parts.push(plain);
     return join(parts);
   }
 
-  function translate(text) {
-    if (lang !== 'en' || text == null) return text;
+  function translate(text, targetLang) {
+    const code = targetLang || lang;
+    if (code === 'ja' || text == null) return text;
     const s = String(text);
     if (!JP.test(s)) return s;
-    if (cache.has(s)) return cache.get(s);
+    const tbl = getTable(code);
+    if (!tbl) return s;
+    if (tbl.cache.has(s)) return tbl.cache.get(s);
     const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
-    // One-character map and room markers (宿, 殿, 話 …) must stay icon-sized.
-    if (s.trim().length === 1) {
-      const w = exact.get(s.trim());
-      const res = w ? lead + (w.length <= 4 ? w : w[0].toUpperCase()) + trail : s;
-      cache.set(s, res);
+    const trimmed = s.trim();
+    if (trimmed.length === 1) {
+      const w = tbl.exact.get(trimmed);
+      const res = w ? lead + (w.length <= 6 ? w : w[0].toUpperCase()) + trail : s;
+      tbl.cache.set(s, res);
       return res;
     }
-    const lines = s.trim().split('\n');
+    const lines = trimmed.split('\n');
     let changed = false;
-    const out = lines.map(l => { const r = line(l); if (r == null) return l; if (r !== l) changed = true; return r; }).join('\n');
+    const out = lines.map(l => {
+      const r = translateLine(l, code, tbl, 0);
+      if (r == null) return l;
+      if (r !== l) changed = true;
+      return r;
+    }).join('\n');
     const res = changed ? lead + out + trail : s;
-    if (cache.size > 6000) cache.clear();
-    cache.set(s, res);
+    if (tbl.cache.size > 8000) tbl.cache.clear();
+    tbl.cache.set(s, res);
     return res;
   }
 
@@ -123,27 +261,38 @@ const I18N = (() => {
   }
 
   function doText(n) {
+    if (lang === 'ja' || skipped(n.parentElement)) return;
     const v = n.nodeValue;
     const rec = origText.get(n);
-    if (rec && v === rec.en) return;
-    if (!JP.test(v) || skipped(n.parentElement)) return;
-    const en = translate(v);
-    if (en !== v) { origText.set(n, {ja: v, en}); n.nodeValue = en; }
-  }
-  function doAttrs(el) {
-    if (!el.getAttribute || skipped(el)) return;
-    for (const a of ATTRS) {
-      const v = el.getAttribute(a);
-      if (!v || !JP.test(v)) continue;
-      const en = translate(v);
-      if (en === v) continue;
-      const rec = origAttr.get(el) || {};
-      rec[a] = {ja: v, en}; origAttr.set(el, rec);
-      el.setAttribute(a, en);
+    const sourceJa = (rec && v === rec.cur) ? rec.ja : v;
+    if (!JP.test(sourceJa)) return;
+    const tr = translate(sourceJa, lang);
+    if (tr !== v) {
+      origText.set(n, { ja: sourceJa, cur: tr });
+      n.nodeValue = tr;
     }
   }
+  function doAttrs(el) {
+    if (lang === 'ja' || !el.getAttribute || skipped(el)) return;
+    const rec = origAttr.get(el) || {};
+    let touched = false;
+    for (const a of ATTRS) {
+      const v = el.getAttribute(a);
+      if (!v) continue;
+      const entry = rec[a];
+      const sourceJa = (entry && v === entry.cur) ? entry.ja : v;
+      if (!JP.test(sourceJa)) continue;
+      const tr = translate(sourceJa, lang);
+      if (tr === v) continue;
+      rec[a] = { ja: sourceJa, cur: tr };
+      el.setAttribute(a, tr);
+      touched = true;
+    }
+    if (touched) origAttr.set(el, rec);
+  }
+
   function walk(root) {
-    if (lang !== 'en' || !root) return;
+    if (lang === 'ja' || !root) return;
     busy = true;
     try {
       if (root.nodeType === 3) { doText(root); return; }
@@ -152,25 +301,40 @@ const I18N = (() => {
       if (root.nodeType === 1) doAttrs(root);
       let n;
       while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
-      if (document.title && JP.test(document.title)) document.title = translate(document.title);
+      if (titleJa) document.title = translate(titleJa, lang);
+      else if (document.title && JP.test(document.title)) { titleJa = document.title; document.title = translate(titleJa, lang); }
     } finally { busy = false; if (observer) observer.takeRecords(); }
   }
+
   function restore() {
-    const w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-    let n;
-    while ((n = w.nextNode())) {
-      if (n.nodeType === 3) { const r = origText.get(n); if (r && n.nodeValue === r.en) n.nodeValue = r.ja; origText.delete(n); continue; }
-      const rec = origAttr.get(n);
-      if (rec) { for (const [a, r] of Object.entries(rec)) if (n.getAttribute(a) === r.en) n.setAttribute(a, r.ja); origAttr.delete(n); }
-    }
-    if (titleJa) document.title = titleJa;
+    busy = true;
+    try {
+      const w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+      let n;
+      while ((n = w.nextNode())) {
+        if (n.nodeType === 3) {
+          const r = origText.get(n);
+          if (r && n.nodeValue === r.cur) n.nodeValue = r.ja;
+          origText.delete(n);
+          continue;
+        }
+        const rec = origAttr.get(n);
+        if (rec) {
+          for (const [a, r] of Object.entries(rec)) {
+            if (n.getAttribute(a) === r.cur) n.setAttribute(a, r.ja);
+          }
+          origAttr.delete(n);
+        }
+      }
+      if (titleJa) document.title = titleJa;
+    } finally { busy = false; if (observer) observer.takeRecords(); }
   }
 
   function watch() {
     if (observer) return;
     observer = new MutationObserver(records => {
       if (!document.getElementById('prologueLangToggle') && document.getElementById('plVoice')) addButtons();
-      if (busy || lang !== 'en') return;
+      if (busy || lang === 'ja') return;
       busy = true;
       try {
         for (const r of records) {
@@ -187,7 +351,7 @@ const I18N = (() => {
         }
       } finally { busy = false; observer.takeRecords(); }
     });
-    observer.observe(document.documentElement, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS});
+    observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   }
 
   // Canvas text (2D map labels, textures of 3D labels) is translated when it is drawn.
@@ -196,7 +360,7 @@ const I18N = (() => {
     if (!P || P.__i18n) return;
     for (const fn of ['fillText', 'strokeText', 'measureText']) {
       const orig = P[fn];
-      P[fn] = function (text, ...rest) { return orig.call(this, lang === 'en' ? translate(text) : text, ...rest); };
+      P[fn] = function (text, ...rest) { return orig.call(this, lang !== 'ja' ? translate(text, lang) : text, ...rest); };
     }
     P.__i18n = true;
   }
@@ -220,46 +384,64 @@ const I18N = (() => {
     return String(target);
   }
 
-  let titleJa = '';
   function setLang(v) {
-    v = v === 'en' ? 'en' : 'ja';
+    v = normaliseLang(v);
     if (v === lang) { syncButtons(); return; }
     lang = v; writePref(v);
     document.documentElement.lang = v;
-    englishLogo();
-    if (v === 'en') {
+    applyLogosAndClasses();
+    if (v === 'ja') {
+      restore();
+      if (typeof FURIGANA !== 'undefined' && FURIGANA.enabled && FURIGANA.enabled()) FURIGANA.annotate(document.body);
+    } else {
       if (typeof FURIGANA !== 'undefined' && FURIGANA.strip) FURIGANA.strip();
       if (!titleJa && document.title && JP.test(document.title)) titleJa = document.title;
       walk(document.body);
-    } else {
-      restore();
-      if (typeof FURIGANA !== 'undefined' && FURIGANA.enabled && FURIGANA.enabled()) FURIGANA.annotate(document.body);
     }
-    cache.clear();
     syncButtons();
-    try { window.dispatchEvent(new CustomEvent('adda-lang-change', {detail: {lang: v}})); } catch (e) {}
-    try { if (typeof renderHUD === 'function') renderHUD(); } catch (e) { /* the HUD redraws on its own too */ }
+    try { window.dispatchEvent(new CustomEvent('adda-lang-change', { detail: { lang: v } })); } catch (e) {}
+    try { if (typeof renderHUD === 'function') renderHUD(); } catch (e) {}
+    try {
+      if (typeof state !== 'undefined' && state) {
+        if (state.currentTab === 'battle' && typeof renderBattleState === 'function') renderBattleState();
+        else if (state.currentTab === 'map' && typeof renderMap === 'function') renderMap();
+      }
+    } catch (e) {}
     if (typeof showToast === 'function') {
-      const hasEnVoice = typeof window !== 'undefined' && window.REALISTIC_VOICE_PACK_EN && Object.keys(window.REALISTIC_VOICE_PACK_EN.clips || {}).length > 0;
-      showToast(v === 'en' ? (hasEnVoice ? 'Switched to English (text & voices).' : 'English display enabled.') : '日本語表示に戻しました');
+      if (v === 'en') {
+        const hasEnVoice = typeof window !== 'undefined' && window.REALISTIC_VOICE_PACK_EN && Object.keys(window.REALISTIC_VOICE_PACK_EN.clips || {}).length > 0;
+        showToast(hasEnVoice ? 'Switched to English (text & voices).' : 'English display enabled.');
+      } else if (v === 'grc') {
+        showToast('Μετετράπη εἰς τὴν Κοινὴν Ἑλληνικήν (Koine Greek).');
+      } else if (v === 'cop') {
+        const hasCopVoice = typeof window !== 'undefined' && window.REALISTIC_VOICE_PACK_COP && Object.keys(window.REALISTIC_VOICE_PACK_COP.clips || {}).length > 0;
+        showToast(hasCopVoice ? 'Ⲁϥⲕⲧⲟ ⲉⲧⲙⲛ̄ⲧⲣⲙ̄ⲛ̄ⲕⲏⲙⲉ ⲛ̄ⲥⲁϩⲓⲇ (Sahidic Coptic — reconstructed 3rd–4th c. speech).' : 'Ⲁϥⲕⲧⲟ ⲉⲧⲙⲛ̄ⲧⲣⲙ̄ⲛ̄ⲕⲏⲙⲉ ⲛ̄ⲥⲁϩⲓⲇ (Sahidic Coptic).');
+      } else {
+        showToast('日本語表示に戻しました');
+      }
     }
   }
+
   function syncButtons() {
     for (const b of document.querySelectorAll('[data-lang-toggle]')) {
-      const segJa = b.querySelector('[data-seg="ja"]');
-      const segEn = b.querySelector('[data-seg="en"]');
-      if (segJa && segEn) {
-        segJa.classList.toggle('isActive', lang === 'ja');
-        segEn.classList.toggle('isActive', lang === 'en');
-      } else {
-        b.textContent = lang === 'en' ? '日本語' : 'English';
+      for (const code of LANGS) {
+        const seg = b.querySelector('[data-seg="' + code + '"]');
+        if (seg) seg.classList.toggle('isActive', lang === code);
       }
       b.dataset.langState = lang;
-      b.setAttribute('aria-pressed', String(lang === 'en'));
-      b.setAttribute('aria-label', lang === 'en' ? '日本語表示・日本語音声に切り替える (Switch to Japanese)' : '英語表示・英語音声に切り替える (Switch to English)');
-      b.title = lang === 'en' ? '日本語 / English (Click to switch to Japanese)' : '日本語 / English (クリックで英語に切替)';
+      b.setAttribute('aria-label',
+        lang === 'en' ? 'Language: English (日本語 / EN / Κοινή / Ⲕⲏⲙⲉ)' :
+        lang === 'grc' ? 'Γλῶσσα: Κοινὴ Ἑλληνική (日本語 / EN / Κοινή / Ⲕⲏⲙⲉ)' :
+        lang === 'cop' ? 'Ⲧⲁⲥⲡⲉ: Ⲙⲛ̄ⲧⲣⲙ̄ⲛ̄ⲕⲏⲙⲉ ⲛ̄ⲥⲁϩⲓⲇ (日本語 / EN / Κοινή / Ⲕⲏⲙⲉ)' :
+        '言語切替：日本語 / English / コイネー・ギリシア語 / コプト語サイード方言（Ⲕⲏⲙⲉ）');
+      b.title = '日本語 / English / Κοινὴ Ἑλληνική / Ⲕⲏⲙⲉ (Sahidic Coptic)';
     }
   }
+
+  function nextLang(cur) {
+    return LANGS[(LANGS.indexOf(cur) + 1) % LANGS.length];
+  }
+
   function makeLangPill(id, extraClass = '') {
     const b = document.createElement('button');
     b.id = id;
@@ -268,20 +450,28 @@ const I18N = (() => {
     b.setAttribute('data-lang-toggle', '');
     b.setAttribute('data-no-i18n', '');
     b.setAttribute('data-no-furigana', '');
-    b.innerHTML = '<span class="langSeg" data-seg="ja">日本語</span><span class="langSep" aria-hidden="true">/</span><span class="langSeg" data-seg="en">EN</span>';
+    b.innerHTML =
+      '<span class="langSeg" data-seg="ja">日本語</span>' +
+      '<span class="langSep" aria-hidden="true">/</span>' +
+      '<span class="langSeg" data-seg="en">EN</span>' +
+      '<span class="langSep" aria-hidden="true">/</span>' +
+      '<span class="langSeg" data-seg="grc">Κοινή</span>' +
+      '<span class="langSep" aria-hidden="true">/</span>' +
+      '<span class="langSeg" data-seg="cop">Ⲕⲏⲙⲉ</span>';
     b.addEventListener('click', e => {
       e.stopPropagation();
       e.preventDefault();
       const seg = e.target && e.target.closest ? e.target.closest('[data-seg]') : null;
       const chosen = seg ? seg.getAttribute('data-seg') : null;
-      if (chosen === 'ja' || chosen === 'en') {
-        setLang(chosen === lang ? (lang === 'en' ? 'ja' : 'en') : chosen);
+      if (chosen && LANGS.includes(chosen)) {
+        setLang(chosen === lang ? nextLang(lang) : chosen);
       } else {
-        setLang(lang === 'en' ? 'ja' : 'en');
+        setLang(nextLang(lang));
       }
     });
     return b;
   }
+
   function button(id, like, pos = 'after', extraClass = '') {
     if (document.getElementById(id) || !like || !like.parentNode) return null;
     const b = makeLangPill(id, extraClass);
@@ -290,55 +480,79 @@ const I18N = (() => {
     else like.parentNode.insertBefore(b, like.nextSibling);
     return b;
   }
-  // The title logo is a picture of Japanese lettering; in English an English wordmark replaces it.
-  function englishLogo() {
+
+  function applyLogosAndClasses() {
     if (!document.getElementById('i18nStyle')) {
       const st = document.createElement('style'); st.id = 'i18nStyle';
-      st.textContent = '.addaLogoEn{display:none}html.lang-en img.addaRasterLogo{display:none!important}html.lang-en .addaLogoEn{display:block}html.lang-en [data-furigana-toggle]{display:none!important}'
-        + '.addaLogoEn{font-family:Georgia,"Times New Roman",serif;line-height:1.05;color:#e8cf8f;background:linear-gradient(180deg,#fff1c4 0%,#e6c47a 48%,#b98a3e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 9px #0009);text-align:left}'
-        + '.addaLogoEn .l1{display:block;font-size:clamp(15px,1.6vw,22px);letter-spacing:.42em;font-weight:700;margin-bottom:.35em}'
-        + '.addaLogoEn .l2{display:block;font-size:clamp(38px,4.6vw,66px);font-weight:700;letter-spacing:.01em}'
-        + '.addaLogoEn .l3{display:block;font-size:clamp(17px,1.9vw,27px);letter-spacing:.28em;font-weight:700;margin-top:.45em}'
-        + '.i18nLangPill{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;min-height:34px;border-radius:999px;border:1px solid #d7c39a77;background:rgba(16,27,27,.84);color:#e9dfc8;font:600 12px/1 sans-serif;letter-spacing:.04em;cursor:pointer;white-space:nowrap;flex:none;backdrop-filter:blur(8px);transition:background .15s,border-color .15s}'
-        + '.i18nLangPill:hover{background:rgba(32,52,49,.94);border-color:#efd69b}'
-        + '.i18nLangPill .langSeg{padding:3px 6px;border-radius:999px;opacity:.68;transition:all .15s}'
-        + '.i18nLangPill .langSeg.isActive{opacity:1;background:#d9bc7c;color:#14211f;font-weight:700}'
-        + '.i18nLangPill .langSep{opacity:.42;font-size:10px}'
-        + '.i18nLangPill.isOpening{position:absolute;z-index:13;top:max(28px,env(safe-area-inset-top));right:max(274px,calc(env(safe-area-inset-right) + 242px));min-height:44px;padding:4px 9px;font-size:12px}'
-        + '.i18nLangPill.isHeader{min-height:32px;padding:3px 6px;font-size:11px;margin-left:auto}'
-        + '.i18nLangPill.isBattle{min-height:36px;padding:4px 8px;margin-left:auto;margin-right:8px}'
-        + '.i18nLangPill.isReader{min-height:36px;padding:4px 8px;margin-left:auto}'
-        + '.i18nLangPill.isPrologue{min-height:38px;padding:4px 8px}'
-        + '.i18nLangPill.isField{min-height:36px;padding:4px 8px;box-shadow:0 2px 10px #0006}'
-        + '@media (max-width:767px){.i18nLangPill.isOpening{top:max(14px,env(safe-area-inset-top));right:max(204px,calc(env(safe-area-inset-right) + 194px));min-height:36px;padding:3px 6px;font-size:11px}.i18nLangPill.isHeader{padding:2px 5px;font-size:10px;min-height:30px}.i18nLangPill .langSeg{padding:2px 5px}}';
+      st.textContent =
+        '.addaLogoEn,.addaLogoGrc,.addaLogoCop{display:none}' +
+        'html:not(.lang-en) .addaLogoEn,html:not(.lang-grc) .addaLogoGrc,html:not(.lang-cop) .addaLogoCop{display:none!important}' +
+        'html.lang-en img.addaRasterLogo,html.lang-grc img.addaRasterLogo,html.lang-cop img.addaRasterLogo{display:none!important}' +
+        'html.lang-en .addaLogoEn{display:block}' +
+        'html.lang-grc .addaLogoGrc{display:block}' +
+        'html.lang-cop .addaLogoCop{display:block}' +
+        'html.lang-en [data-furigana-toggle],html.lang-grc [data-furigana-toggle],html.lang-cop [data-furigana-toggle]{display:none!important}' +
+        'html.lang-en #viewBattle #quizChoicesGrid .choice-btn[data-truncated="true"]:after{content:"Full"}' +
+        'html.lang-grc #viewBattle #quizChoicesGrid .choice-btn[data-truncated="true"]:after{content:"Ὅλον"}' +
+        'html.lang-cop #viewBattle #quizChoicesGrid .choice-btn[data-truncated="true"]:after{content:"Ⲧⲏⲣϥ̄"}' +
+        'html.lang-grc{--serif:"Gentium Plus","Palatino Linotype","Palatino","Cardo","New Athena Unicode","Noto Serif","Times New Roman",Georgia,serif}' +
+        'html.lang-grc body{font-family:"Gentium Plus","Palatino Linotype","Palatino","Noto Serif","Helvetica Neue",Arial,sans-serif}' +
+        'html.lang-cop{--serif:"Antinoou","Noto Sans Coptic","Segoe UI Historic","New Athena Unicode","Apple Symbols",Georgia,serif}' +
+        'html.lang-cop body{font-family:"Antinoou","Noto Sans Coptic","Segoe UI Historic","New Athena Unicode","Apple Symbols",sans-serif}' +
+        '.addaLogoEn,.addaLogoGrc,.addaLogoCop{font-family:var(--serif,"Gentium Plus","Palatino Linotype",Georgia,serif);line-height:1.08;color:#e8cf8f;background:linear-gradient(180deg,#fff1c4 0%,#e6c47a 48%,#b98a3e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 9px #0009);text-align:left}' +
+        '.addaLogoEn .l1,.addaLogoGrc .l1,.addaLogoCop .l1{display:block;font-size:clamp(15px,1.6vw,22px);letter-spacing:.3em;font-weight:700;margin-bottom:.35em}' +
+        '.addaLogoEn .l2,.addaLogoGrc .l2,.addaLogoCop .l2{display:block;font-size:clamp(34px,4.2vw,62px);font-weight:700;letter-spacing:.01em}' +
+        '.addaLogoEn .l3,.addaLogoGrc .l3,.addaLogoCop .l3{display:block;font-size:clamp(16px,1.8vw,25px);letter-spacing:.2em;font-weight:700;margin-top:.45em}' +
+        '.i18nLangPill{display:inline-flex;align-items:center;gap:2px;padding:4px 6px;min-height:34px;border-radius:999px;border:1px solid #d7c39a77;background:rgba(16,27,27,.84);color:#e9dfc8;font:600 11px/1 "Antinoou","Noto Sans Coptic","Segoe UI Historic","Apple Symbols",sans-serif;letter-spacing:.01em;cursor:pointer;white-space:nowrap;flex:none;backdrop-filter:blur(8px);transition:background .15s,border-color .15s}' +
+        '.i18nLangPill:hover{background:rgba(32,52,49,.94);border-color:#efd69b}' +
+        '.i18nLangPill .langSeg{padding:3px 5px;border-radius:999px;opacity:.68;transition:all .15s}' +
+        '.i18nLangPill .langSeg.isActive{opacity:1;background:#d9bc7c;color:#14211f;font-weight:700}' +
+        '.i18nLangPill .langSep{opacity:.38;font-size:9.5px}' +
+        '.i18nLangPill.isOpening{position:absolute;z-index:13;top:max(28px,env(safe-area-inset-top));right:max(274px,calc(env(safe-area-inset-right) + 242px));min-height:44px;padding:4px 8px;font-size:11px}' +
+        '.i18nLangPill.isHeader{min-height:32px;padding:3px 5px;font-size:10px;margin-left:auto}' +
+        '.i18nLangPill.isBattle{min-height:36px;padding:4px 6px;margin-left:auto;margin-right:8px}' +
+        '.i18nLangPill.isReader{min-height:36px;padding:4px 6px;margin-left:auto}' +
+        '.i18nLangPill.isPrologue{min-height:38px;padding:4px 6px}' +
+        '.i18nLangPill.isField{min-height:36px;padding:4px 6px;box-shadow:0 2px 10px #0006}' +
+        '@media (max-width:767px){.i18nLangPill.isOpening{top:max(14px,env(safe-area-inset-top));right:max(180px,calc(env(safe-area-inset-right) + 170px));min-height:34px;padding:2px 4px;font-size:9.5px}.i18nLangPill.isHeader{padding:2px 4px;font-size:9px;min-height:28px}.i18nLangPill .langSeg{padding:2px 4px}}';
       document.head.appendChild(st);
     }
     for (const img of document.querySelectorAll('img.addaRasterLogo')) {
-      if (img.nextElementSibling && img.nextElementSibling.classList.contains('addaLogoEn')) continue;
-      const span = document.createElement('span'); span.className = 'addaLogoEn'; span.setAttribute('data-no-i18n', ''); span.setAttribute('lang', 'en');
-      span.innerHTML = '<span class="l1">LATE ANTIQUITY</span><span class="l2">Egypt &amp; Mesopotamia</span><span class="l3">AN ADVENTURE RPG</span>';
-      img.parentNode.insertBefore(span, img.nextSibling);
+      if (!img.parentNode.querySelector('.addaLogoEn')) {
+        const en = document.createElement('span');
+        en.className = 'addaLogoEn'; en.setAttribute('data-no-i18n', ''); en.setAttribute('lang', 'en');
+        en.innerHTML = '<span class="l1">LATE ANTIQUITY</span><span class="l2">Egypt &amp; Mesopotamia</span><span class="l3">AN ADVENTURE RPG</span>';
+        img.parentNode.insertBefore(en, img.nextSibling);
+      }
+      if (!img.parentNode.querySelector('.addaLogoGrc')) {
+        const gr = document.createElement('span');
+        gr.className = 'addaLogoGrc'; gr.setAttribute('data-no-i18n', ''); gr.setAttribute('lang', 'grc');
+        gr.innerHTML = '<span class="l1">ὙΣΤΕΡΑ ΑΡΧΑΙΟΤΗΣ</span><span class="l2">Αἴγυπτος καὶ Μεσοποταμία</span><span class="l3">ἹΣΤΟΡΙΚΗ ΠΕΡΙΗΓΗΣΙΣ</span>';
+        img.parentNode.insertBefore(gr, img.nextSibling);
+      }
+      if (!img.parentNode.querySelector('.addaLogoCop')) {
+        const cp = document.createElement('span');
+        cp.className = 'addaLogoCop'; cp.setAttribute('data-no-i18n', ''); cp.setAttribute('lang', 'cop');
+        cp.innerHTML = '<span class="l1">ⲦϨⲀⲈ Ⲛ̄ⲦⲘⲚ̄ⲦⲀⲢⲬⲀⲒⲞⲤ</span><span class="l2">Ⲕⲏⲙⲉ ⲙⲛ̄ Ⲙⲉⲥⲟⲡⲟⲧⲁⲙⲓⲁ</span><span class="l3">ⲠⲘⲞⲞϢⲈ Ⲛ̄ϨⲒⲤⲦⲞⲢⲒⲀ</span>';
+        img.parentNode.insertBefore(cp, img.nextSibling);
+      }
     }
     document.documentElement.classList.toggle('lang-en', lang === 'en');
+    document.documentElement.classList.toggle('lang-grc', lang === 'grc');
+    document.documentElement.classList.toggle('lang-cop', lang === 'cop');
   }
+
   function addButtons() {
-    // 1. Title screen top-right (next to Voice ON & Music ON) + utility bar
     button('openingLangToggle', document.getElementById('openingSound'), 'before', 'isOpening');
     button('titleLangToggle', document.getElementById('titleCreditsBtn') || document.getElementById('titleSettingsBtn'), 'after');
-    // 2. Always-visible main game header (Field / Map / Codex / Chronicle)
     const gameHeader = document.querySelector('#gameConsoleRoot > header.gameHeader');
     if (gameHeader && !document.getElementById('headerLangToggle')) {
       gameHeader.appendChild(makeLangPill('headerLangToggle', 'isHeader'));
     }
-    // 3. 3D Field utility bar (top-right beside Area Guide)
     button('fieldLangToggle', document.getElementById('fieldGuideBtn'), 'after', 'isField');
-    // 4. Battle header (beside Back to exploring)
     button('battleLangToggle', document.getElementById('battleExitButton'), 'before', 'isBattle');
-    // 5. Conversation modal header
     button('conversationLangToggle', document.getElementById('conversationFurigana') || document.getElementById('conversationInstant'), 'after');
-    // 6. Prologue bar (dynamically mounted when Prologue opens)
     button('prologueLangToggle', document.getElementById('plVoice'), 'after', 'isPrologue');
-    // 7. Camp menu Sound & Display settings (beside Voice/Music/SFX) + Starter modal + Reader/Finale modal + Voice modal
     button('campAudioLangToggle', document.getElementById('campSound') || document.getElementById('campVoice'), 'after');
     button('readerLangToggle', document.getElementById('readerCloseBtn'), 'before', 'isReader');
     button('starterLangToggle', document.getElementById('starterChoiceClose'), 'before', 'isReader');
@@ -347,25 +561,31 @@ const I18N = (() => {
   }
 
   function init() {
-    load(window.I18N_EN_DICT);
+    if (lang !== 'ja') getTable(lang);
     patchCanvas();
-    // The typewriter shows partial Japanese lines that cannot be looked up; in English show whole lines.
-    // The Japanese text itself is kept, so the recorded Japanese voice still matches it.
     if (typeof conversationInstant === 'function') {
       const prevInstant = conversationInstant;
-      window.conversationInstant = function () { return lang === 'en' || prevInstant.apply(this, arguments); };
+      window.conversationInstant = function () { return lang !== 'ja' || prevInstant.apply(this, arguments); };
     }
     addButtons();
-    englishLogo();
+    applyLogosAndClasses();
     watch();
-    if (lang === 'en') {
-      document.documentElement.lang = 'en';
+    if (lang !== 'ja') {
+      document.documentElement.lang = lang;
       titleJa = document.title;
       walk(document.body);
     }
     window.I18N_READY = true;
   }
-  return {init, setLang, lang: () => lang, translate, originalText, load, stats: () => ({exact: exact.size, templates: templates.length})};
+
+  return {
+    init, setLang, lang: () => lang, translate, originalText, load,
+    t: (s, code) => translate(s, code || lang),
+    stats: (code = 'en') => {
+      const tbl = getTable(code);
+      return tbl ? { exact: tbl.exact.size, templates: tbl.templates.length } : { exact: 0, templates: 0 };
+    },
+  };
 })();
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => I18N.init(), {once: true});
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => I18N.init(), { once: true });
 else I18N.init();

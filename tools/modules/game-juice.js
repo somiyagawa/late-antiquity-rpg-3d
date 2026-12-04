@@ -14,8 +14,14 @@ const GAME_JUICE = (() => {
   'use strict';
   if (typeof window === 'undefined') return null;
 
-  const isEn = () => typeof I18N !== 'undefined' && typeof I18N.lang === 'function' && I18N.lang() === 'en';
-  const T = (ja, en) => (isEn() ? en : ja);
+  const curLang = () => (typeof I18N !== 'undefined' && typeof I18N.lang === 'function' ? I18N.lang() : 'ja');
+  const isEn = () => curLang() === 'en';
+  const isGrc = () => curLang() === 'grc';
+  const isCop = () => curLang() === 'cop';
+  const T = (ja, en, grc, cop) => {
+    const l = curLang();
+    return l === 'cop' ? (cop || en) : l === 'grc' ? (grc || en) : l === 'en' ? en : ja;
+  };
   const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const esc = s => (typeof escapeHTML === 'function' ? escapeHTML(s) : String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
 
@@ -33,7 +39,7 @@ const GAME_JUICE = (() => {
     blessings: {},       // { lamp, sandals, flame, amulet, caravan }
     missions: [],        // 3 active mission slots: { id, kind, target, start, rewardExp, rewardLight, rewardCoin }
     missionsDone: 0,
-    langTried: { ja: false, en: false },
+    langTried: { ja: false, en: false, grc: false, cop: false },
   });
 
   function getJ() {
@@ -45,7 +51,7 @@ const GAME_JUICE = (() => {
     if (!Array.isArray(j.medals)) j.medals = [];
     if (!j.blessings || typeof j.blessings !== 'object') j.blessings = {};
     if (!Array.isArray(j.missions)) j.missions = [];
-    if (!j.langTried || typeof j.langTried !== 'object') j.langTried = { ja: false, en: false };
+    if (!j.langTried || typeof j.langTried !== 'object') j.langTried = { ja: false, en: false, grc: false, cop: false };
     j.quickInsights = Number(j.quickInsights) || 0;
     j.battleWins = Number(j.battleWins) || 0;
     j.perfectWins = Number(j.perfectWins) || 0;
@@ -76,7 +82,7 @@ const GAME_JUICE = (() => {
         clean.missions = src.missions.filter(m => m && typeof m.kind === 'string' && Number(m.target) > 0).slice(0, 3);
       }
       if (src.langTried && typeof src.langTried === 'object') {
-        clean.langTried = { ja: !!src.langTried.ja, en: !!src.langTried.en };
+        clean.langTried = { ja: !!src.langTried.ja, en: !!src.langTried.en, grc: !!src.langTried.grc, cop: !!src.langTried.cop };
       }
       st.juice = clean;
       return st;
@@ -280,46 +286,56 @@ const GAME_JUICE = (() => {
   // 4. CATALOGS: RANKS, BLESSINGS, MEDALS & DYNAMIC MISSIONS
   // =========================================================================
   const RANKS = [
-    { pts: 0,    ja: '見習い書記',       en: 'Apprentice Scribe',            icon: '🪶' },
-    { pts: 80,   ja: '旅の聴聞者',       en: 'Wandering Hearer',             icon: '🧭' },
-    { pts: 200,  ja: '史料の探究者',     en: 'Seeker of Sources',            icon: '📜' },
-    { pts: 400,  ja: '光の論客',         en: 'Debater of Light',             icon: '🔥' },
-    { pts: 700,  ja: '諸国の記録官',     en: 'Chronicler of Realms',         icon: '🏛️' },
-    { pts: 1100, ja: '黄金の弁証家',     en: 'Golden Dialectician',          icon: '⚖️' },
-    { pts: 1600, ja: 'アレクサンドリアの賢者', en: 'Sage of Alexandria',     icon: '🌟' },
-    { pts: 2300, ja: '古代末期の碩学',   en: 'Grand Scholar of Late Antiquity', icon: '👑' },
+    { pts: 0,    ja: '見習い書記',       en: 'Apprentice Scribe',               grc: 'Μαθητὴς Γραμματεύς',            cop: 'Ⲙⲁⲑⲏⲧⲏⲥ ⲛ̄ⲅⲣⲁⲙⲙⲁⲧⲉⲩⲥ',         icon: '🪶' },
+    { pts: 80,   ja: '旅の聴聞者',       en: 'Wandering Hearer',                grc: 'Περιηγητὴς Ἀκροατής',           cop: 'Ⲣⲉϥⲥⲱⲧⲙ̄ ⲛ̄ⲧⲉϩⲓⲏ',             icon: '🧭' },
+    { pts: 200,  ja: '史料の探究者',     en: 'Seeker of Sources',               grc: 'Ζητητὴς Μαρτυριῶν',             cop: 'Ⲣⲉϥϣⲓⲛⲉ ⲛ̄ⲛ̄ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ',       icon: '📜' },
+    { pts: 400,  ja: '光の論客',         en: 'Debater of Light',                grc: 'Διαλεκτικὸς τοῦ Φωτός',         cop: 'Ⲣⲉϥϣⲁϫⲉ ⲙ̄ⲡⲟⲩⲟⲉⲓⲛ',            icon: '🔥' },
+    { pts: 700,  ja: '諸国の記録官',     en: 'Chronicler of Realms',            grc: 'Χρονογράφος τῶν Ἐθνῶν',         cop: 'Ⲥⲁϩ ⲛ̄ⲛ̄ⲭⲱⲣⲁ',                 icon: '🏛️' },
+    { pts: 1100, ja: '黄金の弁証家',     en: 'Golden Dialectician',             grc: 'Χρυσοῦς Διαλεκτικός',           cop: 'Ⲥⲟⲫⲟⲥ ⲛ̄ⲛⲟⲩⲃ',                 icon: '⚖️' },
+    { pts: 1600, ja: 'アレクサンドリアの賢者', en: 'Sage of Alexandria',        grc: 'Σοφὸς Ἀλεξανδρείας',            cop: 'Ⲡⲥⲟⲫⲟⲥ ⲛ̄Ⲣⲁⲕⲟⲧⲉ',              icon: '🌟' },
+    { pts: 2300, ja: '古代末期の碩学',   en: 'Grand Scholar of Late Antiquity', grc: 'Μέγας Πολυμαθὴς τῆς Ἀρχαιότητος', cop: 'Ⲡⲛⲟϭ ⲛ̄ⲥⲁϩ ⲛ̄ⲧⲁⲣⲭⲁⲓⲟⲧⲏⲥ',     icon: '👑' },
   ];
 
   const BLESSINGS = [
     {
       id: 'lamp', icon: '📜', cost: 80,
-      ja: '速読の灯', en: 'Lamp of Swift Reading',
+      ja: '速読の灯', en: 'Lamp of Swift Reading', grc: 'Λύχνος Ταχείας Ἀναγνώσεως', cop: 'Ⲡϩⲏⲃⲥ̄ ⲙ̄ⲡⲱϣ ⲛ̄ϭⲉⲡⲏ',
       descJa: '早押し閃き判定を 8秒→12秒 に延長し、閃きボーナス +50%',
       descEn: 'Extends Quick Insight window from 8s to 12s & boosts speed bonus +50%',
+      descGrc: 'Παρατείνει τὸν χρόνον ἀγχινοίας ἀπὸ 8 εἰς 12 δευτ. καὶ αὐξάνει τὸ δῶρον +50%',
+      descCop: 'Ϥⲟⲩⲱϣⲥ̄ ⲙ̄ⲡⲉⲟⲩⲟⲉⲓϣ ⲛ̄ϭⲉⲡⲏ ϫⲓⲛ 8 ϣⲁ 12 ⲇⲉⲩⲧ. ⲁⲩⲱ ϥⲧⲁϣⲟ ⲙ̄ⲡⲧⲁⲉⲓⲟ +50%',
     },
     {
       id: 'sandals', icon: '🧭', cost: 100,
-      ja: '旅人の健脚', en: "Strider's Sandals",
+      ja: '旅人の健脚', en: "Strider's Sandals", grc: 'Σανδάλια τοῦ Ὁδοιπόρου', cop: 'Ⲛⲧⲟⲟⲩⲉ ⲙ̄ⲡⲣⲉϥⲙⲟⲟϣⲉ',
       descJa: '駆け足移動をさらに高速化（超快足）＆ 発見時の光粒子 +15%',
       descEn: 'Unlocks Turbo Dash speed & grants +15% Light Particles on discoveries',
+      descGrc: 'Ταχυτέρα πορεία δρόμου καὶ +15% μόρια φωτὸς ἐν ταῖς εὑρέσεσιν',
+      descCop: 'Ⲡⲱⲧ ϩⲛ̄ ⲟⲩϭⲉⲡⲏ ⲉⲙⲁⲧⲉ ⲙⲛ̄ +15% ⲛ̄ϣⲏⲙ ⲛ̄ⲟⲩⲟⲉⲓⲛ ϩⲛ̄ ⲛ̄ϭⲓⲛⲉ',
     },
     {
       id: 'flame', icon: '🔥', cost: 120,
-      ja: '論勢の炎', en: 'Flame of Eloquence',
+      ja: '論勢の炎', en: 'Flame of Eloquence', grc: 'Φλὸξ Εὐγλωττίας', cop: 'Ⲡϣⲁϩ ⲙ̄ⲡϣⲁϫⲉ',
       descJa: '霊知高揚/フィーバー倍率を ×1.75 / ×2.5 に強化',
       descEn: 'Upgrades Insight Surge & Fever multipliers to ×1.75 / ×2.5 EXP & Light',
+      descGrc: 'Αὐξάνει τοὺς πολλαπλασιαστὰς Γνώσεως εἰς ×1.75 / ×2.5',
+      descCop: 'Ϥⲧⲁϣⲟ ⲛ̄ⲧϭⲟⲙ ⲙ̄ⲡⲥⲟⲟⲩⲛ ϣⲁ ×1.75 / ×2.5',
     },
     {
       id: 'amulet', icon: '💎', cost: 150,
-      ja: '知恵の護符', en: 'Amulet of Insight',
+      ja: '知恵の護符', en: 'Amulet of Insight', grc: 'Φυλακτήριον Σοφίας', cop: 'Ⲡⲫⲩⲗⲁⲕⲧⲏⲣⲓⲟⲛ ⲛ̄ⲧⲥⲟⲫⲓⲁ',
       descJa: '1回の論戦で1度だけ不正解時の連勝ストップを防ぐ「連勝ガード」',
       descEn: 'Streak Shield: protects your combo streak from 1 wrong answer per debate',
+      descGrc: 'Ἀσπὶς σειρᾶς: φυλάττει τὰς συνεχεῖς ὀρθὰς ἅπαξ καθ᾽ ἑκάστην διάλεξιν',
+      descCop: 'Ⲑⲩⲣⲱⲛ: ϥϩⲁⲣⲉϩ ⲉⲛⲉⲕϣⲁϫⲉ ⲉⲧⲥⲟⲩⲧⲱⲛ ⲛ̄ⲟⲩⲥⲟⲡ ϩⲛ̄ ⲧⲇⲓⲁⲗⲉⲝⲓⲥ ⲧⲏⲣⲥ̄',
     },
     {
       id: 'caravan', icon: '🪙', cost: 180,
-      ja: '隊商の縁', en: 'Caravan Favour',
+      ja: '隊商の縁', en: 'Caravan Favour', grc: 'Χάρις τῆς Συνοδίας', cop: 'Ⲧⲉⲭⲁⲣⲓⲥ ⲛ̄ⲧⲥⲩⲛⲟⲇⲓⲁ',
       descJa: '★★★完全勝利・エリア完全踏破ごとに旅費の金貨 +1 を追加獲得',
       descEn: 'Grants +1 bonus gold coin on every ★★★ perfect debate & Zone Mastery',
+      descGrc: 'Χαρίζει +1 χρυσοῦν νόμισμα ἐπὶ πάσῃ ★★★ νίκῃ καὶ τελείᾳ ἐρεύνη τόπου',
+      descCop: 'Ϥϯ +1 ⲛ̄ⲛⲟⲩⲃ ϩⲓϫⲛ̄ ϫⲣⲟ ⲛⲓⲙ ⲙⲛ̄ ★★★ ⲁⲩⲱ ϫⲱⲕ ⲛⲓⲙ ⲙ̄ⲡⲙⲁ',
     },
   ];
 
@@ -337,40 +353,40 @@ const GAME_JUICE = (() => {
   }
 
   const MEDALS = [
-    { id: 'disc_1',   icon: '🔍', reward: 20, ja: 'はじめの一歩',     en: 'First Discovery',        dJa: '史料を1つ発見する',           dEn: 'Discover 1 source',                  prog: () => (state.discoveredLandmarks?.length || 0), goal: 1 },
-    { id: 'disc_10',  icon: '📜', reward: 35, ja: '碑文の収集家',     en: 'Collector of Inscriptions', dJa: '史料を10個発見する',       dEn: 'Discover 10 sources',                prog: () => (state.discoveredLandmarks?.length || 0), goal: 10 },
-    { id: 'disc_30',  icon: '📚', reward: 55, ja: '書庫の案内人',     en: 'Archivist of the East',  dJa: '史料を30個発見する',          dEn: 'Discover 30 sources',                prog: () => (state.discoveredLandmarks?.length || 0), goal: 30 },
-    { id: 'disc_75',  icon: '🏛️', reward: 90, ja: '大図書館の継承者', en: 'Heir of the Great Library', dJa: '史料を75個発見する',       dEn: 'Discover 75 sources',                prog: () => (state.discoveredLandmarks?.length || 0), goal: 75 },
-    { id: 'win_1',    icon: '⚔️', reward: 25, ja: '初論戦の勝者',     en: 'First Debate Won',       dJa: '論戦で1回勝利する',           dEn: 'Win 1 debate',                       prog: () => getJ().battleWins, goal: 1 },
-    { id: 'win_10',   icon: '🛡️', reward: 50, ja: '百戦の弁論家',     en: 'Seasoned Debater',       dJa: '論戦で10回勝利する',          dEn: 'Win 10 debates',                     prog: () => getJ().battleWins, goal: 10 },
-    { id: 'str_3',    icon: '🔥', reward: 25, ja: '霊知高揚',         en: 'Insight Surge',          dJa: '3問連続で正解する',           dEn: 'Reach a 3-answer streak',            prog: () => (state.maxStreak || 0), goal: 3 },
-    { id: 'str_5',    icon: '✨', reward: 40, ja: '霊知フィーバー',   en: 'Insight Fever',          dJa: '5問連続で正解する',           dEn: 'Reach a 5-answer streak',            prog: () => (state.maxStreak || 0), goal: 5 },
-    { id: 'str_10',   icon: '🌟', reward: 70, ja: '不敗の論客',       en: 'Unbroken Chain',         dJa: '10問連続で正解する',          dEn: 'Reach a 10-answer streak',           prog: () => (state.maxStreak || 0), goal: 10 },
-    { id: 'str_20',   icon: '👑', reward: 120,ja: '光の宗師',         en: 'Master of Light',        dJa: '20問連続で正解する',          dEn: 'Reach a 20-answer streak',           prog: () => (state.maxStreak || 0), goal: 20 },
-    { id: 'quick_3',  icon: '⚡', reward: 30, ja: '電光石火の閃き',   en: 'Quick Mind',             dJa: '閃き正解を3回決める',         dEn: 'Land 3 Quick Insight answers',       prog: () => getJ().quickInsights, goal: 3 },
-    { id: 'quick_15', icon: '🌩️', reward: 65, ja: '即断の賢者',       en: 'Lightning Scholar',      dJa: '閃き正解を15回決める',        dEn: 'Land 15 Quick Insight answers',      prog: () => getJ().quickInsights, goal: 15 },
-    { id: 'perf_1',   icon: '⭐', reward: 40, ja: '完全論破',         en: 'Flawless Debate',        dJa: '全問正解(★★★)で1勝する',     dEn: 'Win a debate with ★★★',             prog: () => Math.max(getJ().perfectWins, countPerfectStars()), goal: 1 },
-    { id: 'perf_5',   icon: '🌠', reward: 85, ja: '五つ星の知性',     en: 'Five-Star Mastery',      dJa: '★★★評価を5回達成する',       dEn: 'Achieve 5 perfect ★★★ ratings',     prog: () => Math.max(getJ().perfectWins, countPerfectStars()), goal: 5 },
-    { id: 'seal_1',   icon: '🏺', reward: 35, ja: '第一の調査印',     en: 'First Survey Seal',      dJa: '都市ボスを1人撃破する',       dEn: 'Earn 1 City Survey Seal',            prog: () => (state.clearedNodes?.length || 0), goal: 1 },
-    { id: 'seal_6',   icon: '🧭', reward: 75, ja: '西方宣教の半ば',   en: 'Halfway to Alexandria',  dJa: '調査印を6つ集める',           dEn: 'Collect 6 City Survey Seals',        prog: () => (state.clearedNodes?.length || 0), goal: 6 },
-    { id: 'seal_13',  icon: '👑', reward: 200,ja: '十三都の踏破者',   en: 'Conqueror of 13 Cities', dJa: '全13都市の調査印を集める',    dEn: 'Collect all 13 City Survey Seals',   prog: () => (state.clearedNodes?.length || 0), goal: 13 },
-    { id: 'talk_10',  icon: '💬', reward: 25, ja: '街角の聞き手',     en: 'Listener in the Agora',  dJa: '10人の人々と会話する',        dEn: 'Speak with 10 different people',     prog: () => getJ().talkedNpcs.length, goal: 10 },
-    { id: 'talk_35',  icon: '🗣️', reward: 60, ja: '諸民族の対話者',   en: 'Voice of Many Peoples',  dJa: '35人の人々と会話する',        dEn: 'Speak with 35 different people',     prog: () => getJ().talkedNpcs.length, goal: 35 },
-    { id: 'visit_5',  icon: '🗺️', reward: 30, ja: '旅路の始まり',     en: 'Roads of Antiquity',     dJa: '5つのエリアを訪れる',         dEn: 'Visit 5 different locations',        prog: () => (state.visitedZones?.length || 0), goal: 5 },
-    { id: 'visit_20', icon: '⛵', reward: 70, ja: '地中海の大旅行家', en: 'Grand Traveller',        dJa: '20のエリアを訪れる',          dEn: 'Visit 20 different locations',       prog: () => (state.visitedZones?.length || 0), goal: 20 },
-    { id: 'zmas_1',   icon: '🎯', reward: 40, ja: 'エリア完全踏破',   en: 'Zone Mastered',          dJa: '1エリアの全史料を発見する',   dEn: 'Master 100% of sources in 1 zone',   prog: () => getJ().masteredZones.length, goal: 1 },
-    { id: 'zmas_5',   icon: '🏆', reward: 95, ja: '徹底調査の達人',   en: 'Master Surveyor',        dJa: '5エリアの全史料を発見する',   dEn: 'Master 100% of sources in 5 zones',  prog: () => getJ().masteredZones.length, goal: 5 },
-    { id: 'biling',   icon: '🌐', reward: 30, ja: '二言語の書記',     en: 'Bilingual Scribe',       dJa: '日本語と英語の両方で遊ぶ',    dEn: 'Experience both Japanese & English', prog: () => ((getJ().langTried.ja ? 1 : 0) + (getJ().langTried.en ? 1 : 0)), goal: 2 },
+    { id: 'disc_1',   icon: '🔍', reward: 20, ja: 'はじめの一歩',     en: 'First Discovery',          grc: 'Πρώτη Εὕρεσις',           cop: 'Ⲡϣⲟⲣⲡ̄ ⲛ̄ϭⲓⲛⲉ',            dJa: '史料を1つ発見する',           dEn: 'Discover 1 source',                  dGrc: 'Εὑρεῖν 1 μαρτυρίαν',                dCop: 'Ϭⲓⲛⲉ ⲛ̄1 ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ',            prog: () => (state.discoveredLandmarks?.length || 0), goal: 1 },
+    { id: 'disc_10',  icon: '📜', reward: 35, ja: '碑文の収集家',     en: 'Collector of Inscriptions', grc: 'Συλλέκτης Ἐπιγραφῶν',    cop: 'Ⲣⲉϥⲥⲱⲟⲩϩ ⲛ̄ⲛ̄ⲥϩⲁⲓ',       dJa: '史料を10個発見する',          dEn: 'Discover 10 sources',                dGrc: 'Εὑρεῖν 10 μαρτυρίας',               dCop: 'Ϭⲓⲛⲉ ⲛ̄10 ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ',           prog: () => (state.discoveredLandmarks?.length || 0), goal: 10 },
+    { id: 'disc_30',  icon: '📚', reward: 55, ja: '書庫の案内人',     en: 'Archivist of the East',    grc: 'Βιβλιοφύλαξ τῆς Ἀνατολῆς', cop: 'Ⲣⲉϥϩⲁⲣⲉϩ ⲉⲛ̄ϫⲱⲱⲙⲉ',      dJa: '史料を30個発見する',          dEn: 'Discover 30 sources',                dGrc: 'Εὑρεῖν 30 μαρτυρίας',               dCop: 'Ϭⲓⲛⲉ ⲛ̄30 ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ',           prog: () => (state.discoveredLandmarks?.length || 0), goal: 30 },
+    { id: 'disc_75',  icon: '🏛️', reward: 90, ja: '大図書館の継承者', en: 'Heir of the Great Library', grc: 'Κληρονόμος τῆς Βιβλιοθήκης', cop: 'Ⲕⲗⲏⲣⲟⲛⲟⲙⲟⲥ ⲛ̄ⲧⲃⲓⲃⲗⲓⲟⲑⲏⲕⲏ', dJa: '史料を75個発見する',     dEn: 'Discover 75 sources',                dGrc: 'Εὑρεῖν 75 μαρτυρίας',               dCop: 'Ϭⲓⲛⲉ ⲛ̄75 ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ',           prog: () => (state.discoveredLandmarks?.length || 0), goal: 75 },
+    { id: 'win_1',    icon: '⚔️', reward: 25, ja: '初論戦の勝者',     en: 'First Debate Won',         grc: 'Πρώτη Νίκη Διαλέξεως',    cop: 'Ⲡϣⲟⲣⲡ̄ ⲛ̄ϫⲣⲟ',            dJa: '論戦で1回勝利する',           dEn: 'Win 1 debate',                       dGrc: 'Νικῆσαι ἐν 1 διαλέξει',             dCop: 'Ϫⲣⲟ ϩⲛ̄ 1 ⲇⲓⲁⲗⲉⲝⲓⲥ',             prog: () => getJ().battleWins, goal: 1 },
+    { id: 'win_10',   icon: '🛡️', reward: 50, ja: '百戦の弁論家',     en: 'Seasoned Debater',         grc: 'Δόκιμος Ῥήτωρ',           cop: 'Ⲣⲏⲧⲱⲣ ⲉⲧⲥⲟⲧⲡ̄',           dJa: '論戦で10回勝利する',          dEn: 'Win 10 debates',                     dGrc: 'Νικῆσαι ἐν 10 διαλέξεσιν',          dCop: 'Ϫⲣⲟ ϩⲛ̄ 10 ⲇⲓⲁⲗⲉⲝⲓⲥ',            prog: () => getJ().battleWins, goal: 10 },
+    { id: 'str_3',    icon: '🔥', reward: 25, ja: '霊知高揚',         en: 'Insight Surge',            grc: 'Ὁρμὴ Γνώσεως',            cop: 'Ⲧϭⲟⲙ ⲙ̄ⲡⲥⲟⲟⲩⲛ',           dJa: '3問連続で正解する',           dEn: 'Reach a 3-answer streak',            dGrc: '3 συνεχεῖς ὀρθαὶ ἀποκρίσεις',       dCop: '3 ⲛ̄ϣⲁϫⲉ ⲉⲧⲥⲟⲩⲧⲱⲛ ⲉⲩⲟⲩⲏϩ',       prog: () => (state.maxStreak || 0), goal: 3 },
+    { id: 'str_5',    icon: '✨', reward: 40, ja: '霊知フィーバー',   en: 'Insight Fever',            grc: 'Ζῆλος Γνώσεως',           cop: 'Ⲡⲕⲱϩ ⲙ̄ⲡⲥⲟⲟⲩⲛ',           dJa: '5問連続で正解する',           dEn: 'Reach a 5-answer streak',            dGrc: '5 συνεχεῖς ὀρθαὶ ἀποκρίσεις',       dCop: '5 ⲛ̄ϣⲁϫⲉ ⲉⲧⲥⲟⲩⲧⲱⲛ ⲉⲩⲟⲩⲏϩ',       prog: () => (state.maxStreak || 0), goal: 5 },
+    { id: 'str_10',   icon: '🌟', reward: 70, ja: '不敗の論客',       en: 'Unbroken Chain',           grc: 'Ἀήττητος Σειρά',          cop: 'Ⲧⲙⲛ̄ⲧⲁⲧϫⲣⲟ',              dJa: '10問連続で正解する',          dEn: 'Reach a 10-answer streak',           dGrc: '10 συνεχεῖς ὀρθαὶ ἀποκρίσεις',      dCop: '10 ⲛ̄ϣⲁϫⲉ ⲉⲧⲥⲟⲩⲧⲱⲛ ⲉⲩⲟⲩⲏϩ',      prog: () => (state.maxStreak || 0), goal: 10 },
+    { id: 'str_20',   icon: '👑', reward: 120,ja: '光の宗師',         en: 'Master of Light',          grc: 'Διδάσκαλος τοῦ Φωτός',    cop: 'Ⲡⲥⲁϩ ⲙ̄ⲡⲟⲩⲟⲉⲓⲛ',          dJa: '20問連続で正解する',          dEn: 'Reach a 20-answer streak',           dGrc: '20 συνεχεῖς ὀρθαὶ ἀποκρίσεις',      dCop: '20 ⲛ̄ϣⲁϫⲉ ⲉⲧⲥⲟⲩⲧⲱⲛ ⲉⲩⲟⲩⲏϩ',      prog: () => (state.maxStreak || 0), goal: 20 },
+    { id: 'quick_3',  icon: '⚡', reward: 30, ja: '電光石火の閃き',   en: 'Quick Mind',               grc: 'Ἀγχίνοια',                cop: 'Ⲡϩⲏⲧ ⲛ̄ϭⲉⲡⲏ',             dJa: '閃き正解を3回決める',         dEn: 'Land 3 Quick Insight answers',       dGrc: '3 ταχεῖαι ὀρθαὶ ἀποκρίσεις',        dCop: '3 ⲛ̄ⲟⲩⲱϣⲃ̄ ⲛ̄ϭⲉⲡⲏ',              prog: () => getJ().quickInsights, goal: 3 },
+    { id: 'quick_15', icon: '🌩️', reward: 65, ja: '即断の賢者',       en: 'Lightning Scholar',        grc: 'Ὀξύνους Σοφός',           cop: 'Ⲥⲟⲫⲟⲥ ⲛ̄ϭⲉⲡⲏ',            dJa: '閃き正解を15回決める',        dEn: 'Land 15 Quick Insight answers',      dGrc: '15 ταχεῖαι ὀρθαὶ ἀποκρίσεις',       dCop: '15 ⲛ̄ⲟⲩⲱϣⲃ̄ ⲛ̄ϭⲉⲡⲏ',             prog: () => getJ().quickInsights, goal: 15 },
+    { id: 'perf_1',   icon: '⭐', reward: 40, ja: '完全論破',         en: 'Flawless Debate',          grc: 'Τελεία Διάλεξις',         cop: 'Ⲇⲓⲁⲗⲉⲝⲓⲥ ⲉⲧϫⲏⲕ',          dJa: '全問正解(★★★)で1勝する',     dEn: 'Win a debate with ★★★',             dGrc: 'Νικῆσαι μετὰ ★★★',                 dCop: 'Ϫⲣⲟ ⲙⲛ̄ ★★★',                    prog: () => Math.max(getJ().perfectWins, countPerfectStars()), goal: 1 },
+    { id: 'perf_5',   icon: '🌠', reward: 85, ja: '五つ星の知性',     en: 'Five-Star Mastery',        grc: 'Πεντάκις Τέλειος',        cop: 'Ⲡϫⲱⲕ ⲛ̄ϯⲟⲩ',              dJa: '★★★評価を5回達成する',       dEn: 'Achieve 5 perfect ★★★ ratings',     dGrc: '5 νῖκαι μετὰ ★★★',                 dCop: '5 ⲛ̄ϫⲣⲟ ⲙⲛ̄ ★★★',                prog: () => Math.max(getJ().perfectWins, countPerfectStars()), goal: 5 },
+    { id: 'seal_1',   icon: '🏺', reward: 35, ja: '第一の調査印',     en: 'First Survey Seal',        grc: 'Πρώτη Σφραγὶς Ἐρεύνης',   cop: 'Ⲧϣⲟⲣⲡ̄ ⲛ̄ⲥⲫⲣⲁⲅⲓⲥ',         dJa: '都市ボスを1人撃破する',       dEn: 'Earn 1 City Survey Seal',            dGrc: 'Λαβεῖν 1 Σφραγῖδα Ἐρεύνης',        dCop: 'Ϫⲓ 1 ⲥⲫⲣⲁⲅⲓⲥ ⲙ̄ⲡϣⲓⲛⲉ',           prog: () => (state.clearedNodes?.length || 0), goal: 1 },
+    { id: 'seal_6',   icon: '🧭', reward: 75, ja: '西方宣教の半ば',   en: 'Halfway to Alexandria',    grc: 'Μέσον τῆς Ὁδοιπορίας',    cop: 'Ⲧⲙⲏⲧⲉ ⲛ̄ⲧⲉϩⲓⲏ',           dJa: '調査印を6つ集める',           dEn: 'Collect 6 City Survey Seals',        dGrc: 'Συλλέξαι 6 Σφραγῖδας Ἐρεύνης',     dCop: 'Ⲥⲱⲟⲩϩ ⲛ̄6 ⲥⲫⲣⲁⲅⲓⲥ',              prog: () => (state.clearedNodes?.length || 0), goal: 6 },
+    { id: 'seal_13',  icon: '👑', reward: 200,ja: '十三都の踏破者',   en: 'Conqueror of 13 Cities',   grc: 'Περιηγητὴς τῶν ΙΓ΄ Πόλεων', cop: 'Ⲡϫⲱⲕ ⲛ̄ⲧ13 ⲙ̄ⲡⲟⲗⲓⲥ',     dJa: '全13都市の調査印を集める',  dEn: 'Collect all 13 City Survey Seals',   dGrc: 'Συλλέξαι πάσας τὰς 13 Σφραγῖδας',  dCop: 'Ⲥⲱⲟⲩϩ ⲛ̄ⲛ̄13 ⲥⲫⲣⲁⲅⲓⲥ ⲧⲏⲣⲟⲩ',     prog: () => (state.clearedNodes?.length || 0), goal: 13 },
+    { id: 'talk_10',  icon: '💬', reward: 25, ja: '街角の聞き手',     en: 'Listener in the Agora',    grc: 'Ἀκροατὴς ἐν τῇ Ἀγορᾷ',    cop: 'Ⲣⲉϥⲥⲱⲧⲙ̄ ϩⲛ̄ ⲧⲁⲅⲟⲣⲁ',     dJa: '10人の人々と会話する',        dEn: 'Speak with 10 different people',     dGrc: 'Διαλεχθῆναι μετὰ 10 ἀνθρώπων',     dCop: 'Ϣⲁϫⲉ ⲙⲛ̄ 10 ⲣⲱⲙⲉ',               prog: () => getJ().talkedNpcs.length, goal: 10 },
+    { id: 'talk_35',  icon: '🗣️', reward: 60, ja: '諸民族の対話者',   en: 'Voice of Many Peoples',    grc: 'Φωνὴ Πολλῶν Ἐθνῶν',       cop: 'Ⲧⲉⲥⲙⲏ ⲛ̄ϩⲁϩ ⲛ̄ⲗⲁⲟⲥ',      dJa: '35人の人々と会話する',        dEn: 'Speak with 35 different people',     dGrc: 'Διαλεχθῆναι μετὰ 35 ἀνθρώπων',     dCop: 'Ϣⲁϫⲉ ⲙⲛ̄ 35 ⲣⲱⲙⲉ',               prog: () => getJ().talkedNpcs.length, goal: 35 },
+    { id: 'visit_5',  icon: '🗺️', reward: 30, ja: '旅路の始まり',     en: 'Roads of Antiquity',       grc: 'Ὁδοὶ τῆς Ἀρχαιότητος',    cop: 'Ⲛⲉϩⲓⲟⲟⲩⲉ ⲛ̄ⲁⲣⲭⲁⲓⲟⲛ',      dJa: '5つのエリアを訪れる',         dEn: 'Visit 5 different locations',        dGrc: 'Ἐπισκέψασθαι 5 τόπους',            dCop: 'Ⲃⲱⲕ ⲉ5 ⲙⲁ',                       prog: () => (state.visitedZones?.length || 0), goal: 5 },
+    { id: 'visit_20', icon: '⛵', reward: 70, ja: '地中海の大旅行家', en: 'Grand Traveller',          grc: 'Μέγας Περιηγητής',        cop: 'Ⲡⲛⲟϭ ⲛ̄ⲣⲉϥⲙⲟⲟϣⲉ',         dJa: '20のエリアを訪れる',          dEn: 'Visit 20 different locations',       dGrc: 'Ἐπισκέψασθαι 20 τόπους',           dCop: 'Ⲃⲱⲕ ⲉ20 ⲙⲁ',                      prog: () => (state.visitedZones?.length || 0), goal: 20 },
+    { id: 'zmas_1',   icon: '🎯', reward: 40, ja: 'エリア完全踏破',   en: 'Zone Mastered',            grc: 'Τελεία Ἔρευνα Τόπου',     cop: 'Ⲡϫⲱⲕ ⲙ̄ⲡⲙⲁ',              dJa: '1エリアの全史料を発見する',   dEn: 'Master 100% of sources in 1 zone',   dGrc: 'Εὑρεῖν πάσας τὰς μαρτυρίας 1 τόπου', dCop: 'Ϭⲓⲛⲉ ⲛ̄ⲛ̄ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ ⲧⲏⲣⲟⲩ ⲛ̄1 ⲙⲁ', prog: () => getJ().masteredZones.length, goal: 1 },
+    { id: 'zmas_5',   icon: '🏆', reward: 95, ja: '徹底調査の達人',   en: 'Master Surveyor',          grc: 'Δόκιμος Ἐρευνητής',       cop: 'Ⲣⲉϥϣⲓⲛⲉ ⲉⲧϫⲏⲕ',           dJa: '5エリアの全史料を発見する',   dEn: 'Master 100% of sources in 5 zones',  dGrc: 'Εὑρεῖν πάσας τὰς μαρτυρίας 5 τόπων', dCop: 'Ϭⲓⲛⲉ ⲛ̄ⲛ̄ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ ⲧⲏⲣⲟⲩ ⲛ̄5 ⲙⲁ', prog: () => getJ().masteredZones.length, goal: 5 },
+    { id: 'biling',   icon: '🌐', reward: 30, ja: '多言語の書記',     en: 'Polyglot Scribe',          grc: 'Πολύγλωσσος Γραμματεύς',  cop: 'Ⲥⲁϩ ⲛ̄ϩⲁϩ ⲛ̄ⲁⲥⲡⲉ',        dJa: '複数の言語で遊ぶ',            dEn: 'Play in 2 or more languages',        dGrc: 'Παῖξαι ἐν δυσὶν ἢ πλείοσι γλώσσαις', dCop: 'Ⲥⲱⲃⲉ ϩⲛ̄ ⲥⲛ̄ⲧⲉ ⲛ̄ⲁⲥⲡⲉ',           prog: () => ((getJ().langTried.ja ? 1 : 0) + (getJ().langTried.en ? 1 : 0) + (getJ().langTried.grc ? 1 : 0) + (getJ().langTried.cop ? 1 : 0)), goal: 2 },
   ];
 
   const MISSION_TEMPLATES = [
-    { kind: 'discover', baseStep: 2, exp: 45, light: 25, coin: 0, ja: n => `史料をあと ${n} つ発見する`,         en: n => `Discover ${n} more sources` },
-    { kind: 'talk',     baseStep: 3, exp: 40, light: 25, coin: 0, ja: n => `新しい人物と ${n} 人話す`,          en: n => `Speak with ${n} new people` },
-    { kind: 'correct',  baseStep: 4, exp: 50, light: 30, coin: 0, ja: n => `論戦で合計 ${n} 問正解する`,        en: n => `Answer ${n} debate questions right` },
-    { kind: 'quick',    baseStep: 2, exp: 55, light: 35, coin: 0, ja: n => `早押し「閃き」正解を ${n} 回決める`, en: n => `Land ${n} Quick Insight answers` },
-    { kind: 'visit',    baseStep: 2, exp: 45, light: 30, coin: 0, ja: n => `新しいエリアを ${n} か所訪れる`,     en: n => `Visit ${n} new locations` },
-    { kind: 'win',      baseStep: 1, exp: 65, light: 35, coin: 1, ja: n => `論戦で ${n} 回勝利する`,            en: n => `Win ${n} debate${n > 1 ? 's' : ''}` },
-    { kind: 'perfect',  baseStep: 1, exp: 80, light: 45, coin: 1, ja: n => `全問正解(★★★)で ${n} 回勝利する`,   en: n => `Win ${n} debate with ★★★` },
+    { kind: 'discover', baseStep: 2, exp: 45, light: 25, coin: 0, ja: n => `史料をあと ${n} つ発見する`,         en: n => `Discover ${n} more sources`,         grc: n => `Εὑρεῖν ἔτι ${n} μαρτυρίας`,         cop: n => `Ϭⲓⲛⲉ ⲛ̄ⲕⲉ ${n} ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ` },
+    { kind: 'talk',     baseStep: 3, exp: 40, light: 25, coin: 0, ja: n => `新しい人物と ${n} 人話す`,          en: n => `Speak with ${n} new people`,         grc: n => `Διαλεχθῆναι μετὰ ${n} νέων ἀνθρώπων`, cop: n => `Ϣⲁϫⲉ ⲙⲛ̄ ${n} ⲣⲱⲙⲉ ⲛ̄ⲃⲣ̄ⲣⲉ` },
+    { kind: 'correct',  baseStep: 4, exp: 50, light: 30, coin: 0, ja: n => `論戦で合計 ${n} 問正解する`,        en: n => `Answer ${n} debate questions right`, grc: n => `Ἀποκριθῆναι ὀρθῶς εἰς ${n} ἐρωτήσεις`, cop: n => `Ⲟⲩⲱϣⲃ̄ ϩⲛ̄ ⲟⲩⲙⲉ ⲉ${n} ϣⲓⲛⲉ` },
+    { kind: 'quick',    baseStep: 2, exp: 55, light: 35, coin: 0, ja: n => `早押し「閃き」正解を ${n} 回決める`, en: n => `Land ${n} Quick Insight answers`,    grc: n => `Κατορθῶσαι ${n} ταχείας ὀρθάς`,       cop: n => `Ⲟⲩⲱϣⲃ̄ ⲛ̄ϭⲉⲡⲏ ⲛ̄${n} ⲥⲟⲡ` },
+    { kind: 'visit',    baseStep: 2, exp: 45, light: 30, coin: 0, ja: n => `新しいエリアを ${n} か所訪れる`,     en: n => `Visit ${n} new locations`,           grc: n => `Ἐπισκέψασθαι ${n} νέους τόπους`,     cop: n => `Ⲃⲱⲕ ⲉ${n} ⲙⲁ ⲛ̄ⲃⲣ̄ⲣⲉ` },
+    { kind: 'win',      baseStep: 1, exp: 65, light: 35, coin: 1, ja: n => `論戦で ${n} 回勝利する`,            en: n => `Win ${n} debate${n > 1 ? 's' : ''}`, grc: n => `Νικῆσαι ἐν ${n} διαλέξει`,           cop: n => `Ϫⲣⲟ ϩⲛ̄ ${n} ⲇⲓⲁⲗⲉⲝⲓⲥ` },
+    { kind: 'perfect',  baseStep: 1, exp: 80, light: 45, coin: 1, ja: n => `全問正解(★★★)で ${n} 回勝利する`,   en: n => `Win ${n} debate with ★★★`,          grc: n => `Νικῆσαι ${n} φορὰν μετὰ ★★★`,         cop: n => `Ϫⲣⲟ ${n} ⲥⲟⲡ ⲙⲛ̄ ★★★` },
   ];
 
   function metricFor(kind) {
@@ -486,7 +502,7 @@ const GAME_JUICE = (() => {
         if (typeof window.grantPartyExp === 'function') window.grantPartyExp(Math.round(m.reward * 0.8));
         sfxMedal();
         spawnBurst(window.innerWidth * 0.5, 92, 26);
-        pushBanner('medal', m.icon, T('勲章を獲得！', 'MEDAL UNLOCKED!'), T(m.ja, m.en), `+${m.reward} ✦`);
+        pushBanner('medal', m.icon, T('勲章を獲得！', 'MEDAL UNLOCKED!', 'ΣΤΕΦΑΝΟΣ ΕΛΗΦΘΗ!', 'ⲠⲔⲖⲞⲘ ⲀϤϢⲰⲠⲈ!'), T(m.ja, m.en, m.grc, m.cop), `+${m.reward} ✦`);
         changed = true;
       }
     }
@@ -506,7 +522,8 @@ const GAME_JUICE = (() => {
         sfxMedal();
         spawnBurst(window.innerWidth * 0.5, 110, 22, ['#69d4c0', '#f6d57a', '#fff4cc']);
         const rStr = `+${m.rewardExp} EXP · +${m.rewardLight} ✦` + (m.rewardCoin ? ` · +${m.rewardCoin} 🪙` : '');
-        pushBanner('mission', '🎯', T('旅の目標を達成！', 'GOAL COMPLETE!'), tpl ? (isEn() ? tpl.en(m.target) : tpl.ja(m.target)) : '', rStr);
+        const mLabel = tpl ? (isCop() ? tpl.cop(m.target) : isGrc() ? tpl.grc(m.target) : isEn() ? tpl.en(m.target) : tpl.ja(m.target)) : '';
+        pushBanner('mission', '🎯', T('旅の目標を達成！', 'GOAL COMPLETE!', 'ΣΤΟΧΟΣ ΕΠΛΗΡΩΘΗ!', 'ⲠⲤⲔⲞⲠⲞⲤ ⲀϤϪⲰⲔ!'), mLabel, rStr);
         changed = true;
       }
     }
@@ -552,14 +569,14 @@ const GAME_JUICE = (() => {
       const prevLv = lead ? lead.lv : 0;
       const leveled = _origGrantPartyExp.apply(this, arguments);
       if (leveled && lead && lead.lv > prevLv) {
-        const leadName = isEn() && typeof I18N !== 'undefined' && typeof I18N.t === 'function' ? I18N.t(lead.name) : lead.name;
+        const leadName = curLang() !== 'ja' && typeof I18N !== 'undefined' && typeof I18N.t === 'function' ? I18N.t(lead.name) : lead.name;
         sfxLevelUp();
         spawnConfetti(48);
         pushBanner(
           'level', '⬆️',
-          T('レベルアップ！', 'LEVEL UP!'),
+          T('レベルアップ！', 'LEVEL UP!', 'ΑΝΑΒΑΣΙΣ ΒΑΘΜΟΥ!', 'ⲀϤⲂⲰⲔ ⲈϨⲢⲀⲒ!'),
           `${leadName}  Lv.${prevLv} → Lv.${lead.lv}`,
-          T('最大HP上昇＆全回復！', 'Max HP Up & Full Recovery!')
+          T('最大HP上昇＆全回復！', 'Max HP Up & Full Recovery!', 'Μέγιστον HP ηὐξήθη καὶ τελεία ἴασις!', 'ⲀⲡHP ⲁⲓⲁⲓ ⲁⲩⲱ ⲁϥⲗⲟ ⲧⲏⲣϥ̄!')
         );
       }
       return leveled;
@@ -608,7 +625,7 @@ const GAME_JUICE = (() => {
           spawnConfetti(55);
           if (j.blessings.caravan) {
             grantCoins(1);
-            spawnFloat(T('🪙 隊商の縁：金貨 +1', '🪙 Caravan Favour: +1 Coin'), window.innerWidth * 0.5, window.innerHeight * 0.34, '#ffe17d', 18);
+            spawnFloat(T('🪙 隊商の縁：金貨 +1', '🪙 Caravan Favour: +1 Coin', '🪙 Χάρις Συνοδίας: +1 Χρυσοῦς', '🪙 Ⲧⲉⲭⲁⲣⲓⲥ: +1 Ⲛⲟⲩⲃ'), window.innerWidth * 0.5, window.innerHeight * 0.34, '#ffe17d', 18);
           }
         } else {
           spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.4, 30);
@@ -684,12 +701,12 @@ const GAME_JUICE = (() => {
             isFever ? ['#ffe17d', '#fff7d4', '#ff9f43', '#63d2be'] : ['#f6d57a', '#fff2c2', '#69d4c0']);
 
           if (isQuick) {
-            spawnFloat(T(`⚡ 閃き！ (${elapsedSec.toFixed(1)}s)`, `⚡ QUICK INSIGHT! (${elapsedSec.toFixed(1)}s)`), cx, cy - 34, '#7bf2dc', 20);
+            spawnFloat(T(`⚡ 閃き！ (${elapsedSec.toFixed(1)}s)`, `⚡ QUICK INSIGHT! (${elapsedSec.toFixed(1)}s)`, `⚡ ἈΓΧΙΝΟΙΑ! (${elapsedSec.toFixed(1)}s)`, `⚡ Ⲛ̄ϬⲈⲠⲎ! (${elapsedSec.toFixed(1)}s)`), cx, cy - 34, '#7bf2dc', 20);
           }
           if (isFever) {
-            spawnFloat(T(`✨ 霊知フィーバー ×${streak}！`, `✨ INSIGHT FEVER ×${streak}!`), cx, cy - (isQuick ? 64 : 34), '#ffe17d', 22);
+            spawnFloat(T(`✨ 霊知フィーバー ×${streak}！`, `✨ INSIGHT FEVER ×${streak}!`, `✨ ΖΗΛΟΣ ΓΝΩΣΕΩΣ ×${streak}!`, `✨ ⲠⲔⲰϨ Ⲙ̄ⲠⲤⲞⲞⲨⲚ ×${streak}!`), cx, cy - (isQuick ? 64 : 34), '#ffe17d', 22);
           } else if (isSurge) {
-            spawnFloat(T(`🔥 霊知高揚 ×${streak}`, `🔥 SURGE ×${streak}`), cx, cy - (isQuick ? 62 : 32), '#ffc266', 19);
+            spawnFloat(T(`🔥 霊知高揚 ×${streak}`, `🔥 SURGE ×${streak}`, `🔥 ὉΡΜΗ ×${streak}`, `🔥 ⲦϬⲞⲘ ×${streak}`), cx, cy - (isQuick ? 62 : 32), '#ffc266', 19);
           }
           if (bonusExp || bonusLight) {
             spawnFloat(`+${bonusExp} EXP  +${bonusLight} ✦`, cx, cy + 8, '#fff2be', 16);
@@ -701,7 +718,7 @@ const GAME_JUICE = (() => {
             state.currentStreak = prevStreak;
             sfxShield();
             spawnBurst(cx, cy, 24, ['#8be8ff', '#d6f7ff', '#f6d57a']);
-            spawnFloat(T(`💎 連勝ガード発動！（×${prevStreak} 維持）`, `💎 STREAK SHIELD! (×${prevStreak} SAVED)`), cx, cy - 30, '#8be8ff', 19);
+            spawnFloat(T(`💎 連勝ガード発動！（×${prevStreak} 維持）`, `💎 STREAK SHIELD! (×${prevStreak} SAVED)`, `💎 ἈΣΠΙΣ ΣΕΙΡΑΣ! (×${prevStreak})`, `💎 ⲐⲨⲢⲰⲚ! (×${prevStreak})`), cx, cy - 30, '#8be8ff', 19);
           } else if (!reduceMotion()) {
             const stage = document.getElementById('battleStageWrap');
             if (stage) {
@@ -762,7 +779,7 @@ const GAME_JUICE = (() => {
         const extraL = j.blessings.sandals ? 5 : 0;
         if (extraL) state.lightParticles = (state.lightParticles || 0) + extraL;
         spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.46, 26);
-        spawnFloat(T(`✨ 新史料を発見！ +25 EXP · +${30 + extraL} ✦`, `✨ SOURCE DISCOVERED! +25 EXP · +${30 + extraL} ✦`), window.innerWidth * 0.5, window.innerHeight * 0.42, '#ffe596', 18);
+        spawnFloat(T(`✨ 新史料を発見！ +25 EXP · +${30 + extraL} ✦`, `✨ SOURCE DISCOVERED! +25 EXP · +${30 + extraL} ✦`, `✨ ΝΕΑ ΜΑΡΤΥΡΙΑ! +25 EXP · +${30 + extraL} ✦`, `✨ ⲘⲚ̄ⲦⲘⲚ̄ⲦⲢⲈ Ⲛ̄ⲂⲢ̄ⲢⲈ! +25 EXP · +${30 + extraL} ✦`), window.innerWidth * 0.5, window.innerHeight * 0.42, '#ffe596', 18);
         checkZoneMastery();
         checkProgressAndRewards();
       }
@@ -781,7 +798,7 @@ const GAME_JUICE = (() => {
         if (uid && !j.talkedNpcs.includes(uid)) {
           j.talkedNpcs.push(uid);
           state.lightParticles = (state.lightParticles || 0) + 10;
-          spawnFloat(T('💬 新たな対話 +10 ✦', '💬 New Conversation +10 ✦'), window.innerWidth * 0.5, 95, '#9be8d8', 15);
+          spawnFloat(T('💬 新たな対話 +10 ✦', '💬 New Conversation +10 ✦', '💬 Νέος Διάλογος +10 ✦', '💬 Ϣⲁϫⲉ ⲛ̄ⲃⲣ̄ⲣⲉ +10 ✦'), window.innerWidth * 0.5, 95, '#9be8d8', 15);
           checkProgressAndRewards();
         }
       }
@@ -798,7 +815,7 @@ const GAME_JUICE = (() => {
       const afterV = state?.visitedZones?.length || 0;
       if (afterV > beforeV) {
         state.lightParticles = (state.lightParticles || 0) + 15;
-        spawnFloat(T('🗺️ 新天地を踏破！ +15 ✦', '🗺️ New Location Reached! +15 ✦'), window.innerWidth * 0.5, 118, '#ffe596', 16);
+        spawnFloat(T('🗺️ 新天地を踏破！ +15 ✦', '🗺️ New Location Reached! +15 ✦', '🗺️ Νέος Τόπος! +15 ✦', '🗺️ Ⲙⲁ ⲛ̄ⲃⲣ̄ⲣⲉ! +15 ✦'), window.innerWidth * 0.5, 118, '#ffe596', 16);
       }
       checkZoneMastery();
       checkProgressAndRewards();
@@ -832,8 +849,8 @@ const GAME_JUICE = (() => {
     spawnConfetti(65);
     pushBanner(
       'zone', '✨',
-      T('エリア完全踏破！', 'ZONE MASTERED!'),
-      T(`この場所の全 ${st.lmTotal} 史料を発見`, `All ${st.lmTotal} sources discovered here`),
+      T('エリア完全踏破！', 'ZONE MASTERED!', 'ΤΕΛΕΙΑ ἘΡΕΥΝΑ ΤΟΠΟΥ!', 'ⲠⲘⲀ ⲀϤϪⲰⲔ!'),
+      T(`この場所の全 ${st.lmTotal} 史料を発見`, `All ${st.lmTotal} sources discovered here`, `Πᾶσαι αἱ ${st.lmTotal} μαρτυρίαι εὑρέθησαν`, `Ⲛ̄ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ ⲧⲏⲣⲟⲩ (${st.lmTotal}) ⲁⲩϭⲓⲛⲉ ⲙ̄ⲙⲟⲟⲩ`),
       `+60 EXP · +40 ✦ · +${coinBonus} 🪙`
     );
   }
@@ -961,7 +978,9 @@ const GAME_JUICE = (() => {
           syncUtilButtons();
           try { if (typeof saveState === 'function') saveState(); } catch {}
           if (typeof showToast === 'function') {
-            showToast(j.dashOn ? T('🏃 駆け足 ON（移動スピードアップ！）', '🏃 Dash ON (Faster stride!)') : T('🚶 通常歩調に戻しました', '🚶 Normal walking pace'));
+            showToast(j.dashOn
+              ? T('🏃 駆け足 ON（移動スピードアップ！）', '🏃 Dash ON (Faster stride!)', '🏃 Δρόμος ON (Ταχυτέρα πορεία!)', '🏃 Ⲡⲱⲧ ON (Ⲙⲟⲟϣⲉ ⲛ̄ϭⲉⲡⲏ!)')
+              : T('🚶 通常歩調に戻しました', '🚶 Normal walking pace', '🚶 Συνήθης βάδισις', '🚶 Ⲙⲟⲟϣⲉ ⲕⲁⲧⲁ ⲧⲥⲩⲛⲏⲑⲓⲁ'));
           }
         });
         bar.appendChild(dash);
@@ -989,12 +1008,12 @@ const GAME_JUICE = (() => {
     if (dash) {
       dash.classList.toggle('isOn', !!j.dashOn);
       dash.setAttribute('aria-pressed', String(!!j.dashOn));
-      dash.textContent = j.dashOn ? T('🏃 駆け足 ON', '🏃 Dash ON') : T('🏃 駆け足', '🏃 Dash');
-      dash.title = T('駆け足切替（Shift長押しでも駆け足）', 'Toggle Dash (or hold Shift while walking)');
+      dash.textContent = j.dashOn ? T('🏃 駆け足 ON', '🏃 Dash ON', '🏃 Δρόμος ON', '🏃 Ⲡⲱⲧ ON') : T('🏃 駆け足', '🏃 Dash', '🏃 Δρόμος', '🏃 Ⲡⲱⲧ');
+      dash.title = T('駆け足切替（Shift長押しでも駆け足）', 'Toggle Dash (or hold Shift while walking)', 'Δρόμος (ἢ Shift)', 'Ⲡⲱⲧ (ⲏ Shift)');
     }
     const lbl = document.getElementById('gjHubLabel');
     if (lbl) {
-      lbl.innerHTML = `🏆 <span class="gjHubLong">${T('目標・勲章 ', 'Goals ')}</span>(${j.medals.length}/${MEDALS.length})`;
+      lbl.innerHTML = `🏆 <span class="gjHubLong">${T('目標・勲章 ', 'Goals ', 'Στόχοι ', 'Ⲥⲕⲟⲡⲟⲥ ')}</span>(${j.medals.length}/${MEDALS.length})`;
     }
   }
 
@@ -1020,10 +1039,10 @@ const GAME_JUICE = (() => {
     const pct = st.lmTotal ? Math.round((st.lmDone / st.lmTotal) * 100) : Math.round((st.npcDone / Math.max(1, st.npcTotal)) * 100);
     const mastered = st.lmTotal > 0 && st.lmDone >= st.lmTotal;
     pill.classList.toggle('isMaster', mastered);
-    const lmPart = st.lmTotal ? T(`史料 ${st.lmDone}/${st.lmTotal}`, `Sources ${st.lmDone}/${st.lmTotal}`) : '';
-    const npcPart = st.npcTotal ? T(`人物 ${st.npcDone}/${st.npcTotal}`, `People ${st.npcDone}/${st.npcTotal}`) : '';
+    const lmPart = st.lmTotal ? T(`史料 ${st.lmDone}/${st.lmTotal}`, `Sources ${st.lmDone}/${st.lmTotal}`, `Μαρτυρίαι ${st.lmDone}/${st.lmTotal}`, `Ⲙⲛ̄ⲧⲙⲛ̄ⲧⲣⲉ ${st.lmDone}/${st.lmTotal}`) : '';
+    const npcPart = st.npcTotal ? T(`人物 ${st.npcDone}/${st.npcTotal}`, `People ${st.npcDone}/${st.npcTotal}`, `Ἄνθρωποι ${st.npcDone}/${st.npcTotal}`, `Ⲣⲱⲙⲉ ${st.npcDone}/${st.npcTotal}`) : '';
     const sep = lmPart && npcPart ? ' · ' : '';
-    const crown = mastered ? T(' ✨踏破', ' ✨100%') : '';
+    const crown = mastered ? T(' ✨踏破', ' ✨100%', ' ✨Τέλειον', ' ✨Ϫⲱⲕ') : '';
     pill.innerHTML = `<span>${lmPart}${sep}${npcPart}${crown}</span><span class="gjZoneBar"><i style="width:${pct}%"></i></span>`;
   }
 
@@ -1058,20 +1077,20 @@ const GAME_JUICE = (() => {
     let label;
     if (isFever) {
       const m = j.blessings.flame ? '×2.5' : '×2.0';
-      label = T(`✨ 霊知フィーバー ×${streak} (${m})${shieldIcon}`, `✨ INSIGHT FEVER ×${streak} (${m})${shieldIcon}`);
+      label = T(`✨ 霊知フィーバー ×${streak} (${m})${shieldIcon}`, `✨ INSIGHT FEVER ×${streak} (${m})${shieldIcon}`, `✨ ΖΗΛΟΣ ΓΝΩΣΕΩΣ ×${streak} (${m})${shieldIcon}`, `✨ ⲠⲔⲰϨ Ⲙ̄ⲠⲤⲞⲞⲨⲚ ×${streak} (${m})${shieldIcon}`);
     } else if (isSurge) {
       const m = j.blessings.flame ? '×1.75' : '×1.5';
-      label = T(`🔥 霊知高揚 ×${streak} (${m})${shieldIcon}`, `🔥 SURGE ×${streak} (${m})${shieldIcon}`);
+      label = T(`🔥 霊知高揚 ×${streak} (${m})${shieldIcon}`, `🔥 SURGE ×${streak} (${m})${shieldIcon}`, `🔥 ὉΡΜΗ ×${streak} (${m})${shieldIcon}`, `🔥 ⲦϬⲞⲘ ×${streak} (${m})${shieldIcon}`);
     } else {
       const left = 3 - streak;
-      label = T(`⚡ 連勝 ${streak}（あと${left}問で高揚）${shieldIcon}`, `⚡ Streak ${streak} (${left} to Surge)${shieldIcon}`);
+      label = T(`⚡ 連勝 ${streak}（あと${left}問で高揚）${shieldIcon}`, `⚡ Streak ${streak} (${left} to Surge)${shieldIcon}`, `⚡ Σειρά ${streak} (ἔτι ${left})${shieldIcon}`, `⚡ Ⲟⲩⲏϩ ${streak} (ⲕⲉ ${left})${shieldIcon}`);
     }
     let quickHtml = '';
     if (!b.answeredCurrent) {
       const limit = j.blessings.lamp ? 12.0 : 8.0;
       const rem = limit - (performance.now() - questionShownAt) / 1000;
       if (rem > 0.1) {
-        quickHtml = `<span class="gjQuickTag">⚡ ${T('閃き', 'Quick')} ${Math.ceil(rem)}s</span>`;
+        quickHtml = `<span class="gjQuickTag">⚡ ${T('閃き', 'Quick', 'Ἀγχίνοια', 'Ϭⲉⲡⲏ')} ${Math.ceil(rem)}s</span>`;
       }
     }
     bar.innerHTML = `<span>${label}</span><span class="gjFeverMeter"><i style="width:${pct}%"></i></span>${quickHtml}`;
@@ -1097,7 +1116,7 @@ const GAME_JUICE = (() => {
       const row = panel.querySelector('.flex.flex-wrap') || panel;
       row.appendChild(btn);
     }
-    btn.textContent = T('⚡ もう1戦！（早押し論戦）', '⚡ Quick Duel Again!');
+    btn.textContent = T('⚡ もう1戦！（早押し論戦）', '⚡ Quick Duel Again!', '⚡ Ἄλλη Διάλεξις!', '⚡ Ⲕⲉⲇⲓⲁⲗⲉⲝⲓⲥ!');
   }
 
   // =========================================================================
@@ -1140,55 +1159,56 @@ const GAME_JUICE = (() => {
     const rk = currentRank();
     const lp = state?.lightParticles || 0;
     const nextHint = rk.next
-      ? T(`次の称号「${rk.next.ja}」まであと ${Math.max(0, rk.next.pts - rk.score)} pt`, `${Math.max(0, rk.next.pts - rk.score)} pts to "${rk.next.en}"`)
-      : T('最高位の称号に到達！', 'Highest scholar rank reached!');
+      ? T(`次の称号「${rk.next.ja}」まであと ${Math.max(0, rk.next.pts - rk.score)} pt`, `${Math.max(0, rk.next.pts - rk.score)} pts to "${rk.next.en}"`, `Ἔτι ${Math.max(0, rk.next.pts - rk.score)} pt πρὸς «${rk.next.grc}»`, `Ⲕⲉ ${Math.max(0, rk.next.pts - rk.score)} pt ϣⲁ «${rk.next.cop}»`)
+      : T('最高位の称号に到達！', 'Highest scholar rank reached!', 'Ἔφθασας τὸν ὕπατον βαθμόν!', 'Ⲁⲕⲡⲱϩ ⲉⲡϫⲓⲥⲉ ⲛ̄ⲧⲥⲟⲫⲓⲁ!');
 
     let bodyHtml = '';
     if (activeTab === 'goals') {
       bodyHtml += `<div class="gjSummaryRow">
-        <div><strong>${T('⚡ 今すぐ腕試ししたい？', '⚡ In the mood for a quick duel?')}</strong><div style="font-size:12px;color:#b8c7be;margin-top:2px">${T(`現在の連勝：×${state?.currentStreak || 0} ／ 最高連勝：×${state?.maxStreak || 0} ／ 光粒子：${lp} ✦`, `Current Streak: ×${state?.currentStreak || 0} · Best: ×${state?.maxStreak || 0} · Light: ${lp} ✦`)}</div></div>
-        <button type="button" class="gjQuickDuelBtn" id="gjHubQuickDuel" style="margin:0">${T('⚡ 早押し論戦へ', '⚡ Quick Duel')}</button>
+        <div><strong>${T('⚡ 今すぐ腕試ししたい？', '⚡ In the mood for a quick duel?', '⚡ Βούλει ταχεῖαν διάλεξιν;', '⚡ Ⲕⲟⲩⲱϣ ⲛ̄ⲟⲩⲇⲓⲁⲗⲉⲝⲓⲥ ⲛ̄ϭⲉⲡⲏ?')}</strong><div style="font-size:12px;color:#b8c7be;margin-top:2px">${T(`現在の連勝：×${state?.currentStreak || 0} ／ 最高連勝：×${state?.maxStreak || 0} ／ 光粒子：${lp} ✦`, `Current Streak: ×${state?.currentStreak || 0} · Best: ×${state?.maxStreak || 0} · Light: ${lp} ✦`, `Σειρά: ×${state?.currentStreak || 0} · Ἄριστον: ×${state?.maxStreak || 0} · Φῶς: ${lp} ✦`, `Ⲟⲩⲏϩ: ×${state?.currentStreak || 0} · Ⲡϫⲓⲥⲉ: ×${state?.maxStreak || 0} · Ⲟⲩⲟⲉⲓⲛ: ${lp} ✦`)}</div></div>
+        <button type="button" class="gjQuickDuelBtn" id="gjHubQuickDuel" style="margin:0">${T('⚡ 早押し論戦へ', '⚡ Quick Duel', '⚡ Ταχεῖα Διάλεξις', '⚡ Ⲇⲓⲁⲗⲉⲝⲓⲥ ⲛ̄ϭⲉⲡⲏ')}</button>
       </div>`;
       for (const m of j.missions) {
         const tpl = MISSION_TEMPLATES.find(t => t.kind === m.kind);
         const cur = Math.min(m.target, Math.max(0, metricFor(m.kind) - m.start));
         const pct = Math.round((cur / Math.max(1, m.target)) * 100);
         const rStr = `+${m.rewardExp} EXP · +${m.rewardLight} ✦` + (m.rewardCoin ? ` · +${m.rewardCoin} 🪙` : '');
+        const mLabel = tpl ? (isCop() ? tpl.cop(m.target) : isGrc() ? tpl.grc(m.target) : isEn() ? tpl.en(m.target) : tpl.ja(m.target)) : m.kind;
         bodyHtml += `<div class="gjCard">
           <div class="gjCardInfo">
-            <strong>🎯 ${esc(tpl ? (isEn() ? tpl.en(m.target) : tpl.ja(m.target)) : m.kind)}</strong>
-            <small>${T('達成報酬：', 'Reward: ')}${rStr}</small>
+            <strong>🎯 ${esc(mLabel)}</strong>
+            <small>${T('達成報酬：', 'Reward: ', 'Μισθός: ', 'Ⲃⲉⲕⲉ: ')}${rStr}</small>
             <div class="gjProgRow"><span class="gjProgTrack"><i style="width:${pct}%"></i></span><span class="gjProgNum">${cur} / ${m.target}</span></div>
           </div>
         </div>`;
       }
-      bodyHtml += `<div style="font-size:12px;color:#9eb0a6;padding:2px 4px">${T(`これまでに達成した目標：${j.missionsDone} 件（達成すると自動で新しい目標が追加されます）`, `Goals completed so far: ${j.missionsDone} (a fresh goal rolls in automatically on completion)`)}</div>`;
+      bodyHtml += `<div style="font-size:12px;color:#9eb0a6;padding:2px 4px">${T(`これまでに達成した目標：${j.missionsDone} 件（達成すると自動で新しい目標が追加されます）`, `Goals completed so far: ${j.missionsDone} (a fresh goal rolls in automatically on completion)`, `Πεπληρωμένοι στόχοι: ${j.missionsDone} (νέος στόχος προστίθεται αὐτομάτως)`, `Ⲥⲕⲟⲡⲟⲥ ⲉⲛⲧⲁⲩϫⲱⲕ: ${j.missionsDone} (ϣⲁⲣⲉ ⲟⲩⲃⲣ̄ⲣⲉ ϣⲱⲡⲉ ⲙⲁⲩⲁⲁϥ)`)}</div>`;
     } else if (activeTab === 'medals') {
-      bodyHtml += `<div style="font-size:12px;color:#c2d0c7">${T(`獲得済み勲章：${j.medals.length} / ${MEDALS.length}（各勲章の達成で光粒子✦と経験値を獲得）`, `Unlocked Medals: ${j.medals.length} / ${MEDALS.length} (each unlock awards Light Particles ✦ & EXP)`)}</div><div class="gjMedalGrid">`;
+      bodyHtml += `<div style="font-size:12px;color:#c2d0c7">${T(`獲得済み勲章：${j.medals.length} / ${MEDALS.length}（各勲章の達成で光粒子✦と経験値を獲得）`, `Unlocked Medals: ${j.medals.length} / ${MEDALS.length} (each unlock awards Light Particles ✦ & EXP)`, `Κεκτημένοι στέφανοι: ${j.medals.length} / ${MEDALS.length} (ἕκαστος δίδωσι μόρια φωτὸς ✦ καὶ EXP)`, `Ⲛ̄ⲕⲗⲟⲙ: ${j.medals.length} / ${MEDALS.length} (ⲡⲟⲩⲁ ⲡⲟⲩⲁ ϯ ⲛ̄ϣⲏⲙ ⲛ̄ⲟⲩⲟⲉⲓⲛ ✦ ⲙⲛ̄ EXP)`)}</div><div class="gjMedalGrid">`;
       for (const m of MEDALS) {
         const owned = j.medals.includes(m.id);
         const cur = Math.min(m.goal, m.prog());
         const pct = Math.round((cur / Math.max(1, m.goal)) * 100);
         bodyHtml += `<div class="gjMedalCard ${owned ? 'isOn' : ''}">
-          <div class="gjMedalHead"><span>${m.icon}</span><strong>${esc(T(m.ja, m.en))}</strong></div>
-          <small>${esc(T(m.dJa, m.dEn))}</small>
+          <div class="gjMedalHead"><span>${m.icon}</span><strong>${esc(T(m.ja, m.en, m.grc, m.cop))}</strong></div>
+          <small>${esc(T(m.dJa, m.dEn, m.dGrc, m.dCop))}</small>
           <div class="gjProgRow"><span class="gjProgTrack"><i style="width:${pct}%"></i></span><span class="gjProgNum">${owned ? '✓' : `${cur}/${m.goal}`}</span></div>
         </div>`;
       }
       bodyHtml += '</div>';
     } else {
       bodyHtml += `<div class="gjSummaryRow">
-        <div><strong>✨ ${T(`所持している光粒子：${lp} ✦`, `Available Light Particles: ${lp} ✦`)}</strong><div style="font-size:12px;color:#b8c7be;margin-top:2px">${T('集めた光粒子で探索・論戦がもっと快適になるゲーム上の恒久強化を解放できます。', 'Spend Light Particles on permanent game-mechanic perks for exploration & debates.')}</div></div>
+        <div><strong>✨ ${T(`所持している光粒子：${lp} ✦`, `Available Light Particles: ${lp} ✦`, `Μόρια Φωτός: ${lp} ✦`, `Ϣⲏⲙ ⲛ̄ⲟⲩⲟⲉⲓⲛ: ${lp} ✦`)}</strong><div style="font-size:12px;color:#b8c7be;margin-top:2px">${T('集めた光粒子で探索・論戦がもっと快適になるゲーム上の恒久強化を解放できます。', 'Spend Light Particles on permanent game-mechanic perks for exploration & debates.', 'Δαπάνησον μόρια φωτὸς εἰς διαρκεῖς χάριτας τοῦ παιγνίου δι᾽ ἔρευναν καὶ διάλεξιν.', 'Ⲭⲣⲱ ⲛ̄ⲛ̄ϣⲏⲙ ⲛ̄ⲟⲩⲟⲉⲓⲛ ⲉϩⲉⲛⲭⲁⲣⲓⲥ ⲙ̄ⲡⲥⲱⲃⲉ ⲉⲧⲙⲏⲛ ⲉⲃⲟⲗ.')}</div></div>
       </div>`;
       for (const b of BLESSINGS) {
         const owned = !!j.blessings[b.id];
         const canAfford = lp >= b.cost;
         bodyHtml += `<div class="gjCard ${owned ? 'isDone' : ''}">
           <div class="gjCardInfo">
-            <strong>${b.icon} ${esc(T(b.ja, b.en))}</strong>
-            <small>${esc(T(b.descJa, b.descEn))}</small>
+            <strong>${b.icon} ${esc(T(b.ja, b.en, b.grc, b.cop))}</strong>
+            <small>${esc(T(b.descJa, b.descEn, b.descGrc, b.descCop))}</small>
           </div>
-          <button type="button" class="gjBuyBtn ${owned ? 'isOwned' : ''}" data-gj-buy="${b.id}" ${(owned || !canAfford) ? 'disabled' : ''}>${owned ? T('✓ 解放済み', '✓ Active') : `${b.cost} ✦`}</button>
+          <button type="button" class="gjBuyBtn ${owned ? 'isOwned' : ''}" data-gj-buy="${b.id}" ${(owned || !canAfford) ? 'disabled' : ''}>${owned ? T('✓ 解放済み', '✓ Active', '✓ Ἐνεργόν', '✓ Ⲉϥⲉⲛⲉⲣⲅⲉⲓ') : `${b.cost} ✦`}</button>
         </div>`;
       }
     }
@@ -1198,17 +1218,17 @@ const GAME_JUICE = (() => {
         <div class="gjRankBox">
           <span class="gjRankIcon">${rk.rank.icon}</span>
           <div class="gjRankMeta">
-            <small>${T('学者ランク', 'SCHOLAR RANK')} · ${rk.score} pt</small>
-            <strong>${esc(T(rk.rank.ja, rk.rank.en))}</strong>
+            <small>${T('学者ランク', 'SCHOLAR RANK', 'ΒΑΘΜΟΣ ΣΟΦΙΑΣ', 'ⲂⲀⲐⲘⲞⲤ Ⲛ̄ⲦⲤⲞⲪⲒⲀ')} · ${rk.score} pt</small>
+            <strong>${esc(T(rk.rank.ja, rk.rank.en, rk.rank.grc, rk.rank.cop))}</strong>
             <small style="color:#8cdbc9">${esc(nextHint)}</small>
           </div>
         </div>
-        <button type="button" class="gjDrawerClose" id="gjDrawerCloseBtn">${T('閉じる ×', 'Close ×')}</button>
+        <button type="button" class="gjDrawerClose" id="gjDrawerCloseBtn">${T('閉じる ×', 'Close ×', 'Κλεῖσον ×', 'Ϣⲧⲁⲙ ×')}</button>
       </header>
       <div class="gjDrawerTabs">
-        <button type="button" class="gjTabBtn ${activeTab === 'goals' ? 'isOn' : ''}" data-gj-tab="goals">${T('🎯 旅の目標', '🎯 Active Goals')}</button>
-        <button type="button" class="gjTabBtn ${activeTab === 'medals' ? 'isOn' : ''}" data-gj-tab="medals">${T(`🏆 勲章 (${j.medals.length}/${MEDALS.length})`, `🏆 Medals (${j.medals.length}/${MEDALS.length})`)}</button>
-        <button type="button" class="gjTabBtn ${activeTab === 'shop' ? 'isOn' : ''}" data-gj-tab="shop">${T(`✨ 光の祝福 (${lp}✦)`, `✨ Blessings (${lp}✦)`)}</button>
+        <button type="button" class="gjTabBtn ${activeTab === 'goals' ? 'isOn' : ''}" data-gj-tab="goals">${T('🎯 旅の目標', '🎯 Active Goals', '🎯 Στόχοι', '🎯 Ⲥⲕⲟⲡⲟⲥ')}</button>
+        <button type="button" class="gjTabBtn ${activeTab === 'medals' ? 'isOn' : ''}" data-gj-tab="medals">${T(`🏆 勲章 (${j.medals.length}/${MEDALS.length})`, `🏆 Medals (${j.medals.length}/${MEDALS.length})`, `🏆 Στέφανοι (${j.medals.length}/${MEDALS.length})`, `🏆 Ⲕⲗⲟⲙ (${j.medals.length}/${MEDALS.length})`)}</button>
+        <button type="button" class="gjTabBtn ${activeTab === 'shop' ? 'isOn' : ''}" data-gj-tab="shop">${T(`✨ 光の祝福 (${lp}✦)`, `✨ Blessings (${lp}✦)`, `✨ Χάριτες (${lp}✦)`, `✨ Ⲭⲁⲣⲓⲥ (${lp}✦)`)}</button>
       </div>
       <div class="gjDrawerBody">${bodyHtml}</div>
     </div>`;
@@ -1227,7 +1247,7 @@ const GAME_JUICE = (() => {
       j.blessings[id] = true;
       sfxBlessing();
       spawnConfetti(36);
-      pushBanner('medal', item.icon, T('光の祝福を解放！', 'BLESSING UNLOCKED!'), T(item.ja, item.en), T(item.descJa, item.descEn));
+      pushBanner('medal', item.icon, T('光の祝福を解放！', 'BLESSING UNLOCKED!', 'ΧΑΡΙΣ ΕΛΗΦΘΗ!', 'ⲦⲈⲬⲀⲢⲒⲤ ⲀⲤϢⲰⲠⲈ!'), T(item.ja, item.en, item.grc, item.cop), T(item.descJa, item.descEn, item.descGrc, item.descCop));
       try { if (typeof saveState === 'function') saveState(); } catch {}
       try { if (typeof renderHUD === 'function') renderHUD(); } catch {}
       updateHubBadge();
@@ -1250,15 +1270,17 @@ const GAME_JUICE = (() => {
   }
 
   window.addEventListener('adda-lang-change', ev => {
-    const l = ev?.detail?.lang || (isEn() ? 'en' : 'ja');
+    const l = ev?.detail?.lang || curLang();
     const j = getJ();
     if (l === 'en') j.langTried.en = true;
+    else if (l === 'grc') j.langTried.grc = true;
+    else if (l === 'cop') j.langTried.cop = true;
     else j.langTried.ja = true;
     syncUtilButtons();
     updateZoneMasteryBar();
     updateBattleFeverUI();
     const qd = document.getElementById('gjQuickDuelBtn');
-    if (qd) qd.textContent = T('⚡ もう1戦！（早押し論戦）', '⚡ Quick Duel Again!');
+    if (qd) qd.textContent = T('⚡ もう1戦！（早押し論戦）', '⚡ Quick Duel Again!', '⚡ Ἄλλη Διάλεξις!', '⚡ Ⲕⲉⲇⲓⲁⲗⲉⲝⲓⲥ!');
     if (drawerOpen) renderDrawer();
     checkProgressAndRewards();
   });
@@ -1268,7 +1290,7 @@ const GAME_JUICE = (() => {
     ensureFieldWidgets();
     ensureMissions();
     const j = getJ();
-    j.langTried[isEn() ? 'en' : 'ja'] = true;
+    j.langTried[curLang()] = true;
     updateZoneMasteryBar();
     updateHubBadge();
   }

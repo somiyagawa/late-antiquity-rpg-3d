@@ -24,8 +24,26 @@
   const FEMALE_NAMES = new Set(PACK.femaleNames || []);
   const FEMALE_SCENES = new Set(PACK.femaleScenes || []);
 
+  function curVoiceLang() {
+    return typeof I18N !== 'undefined' && typeof I18N.lang === 'function' ? I18N.lang() : 'ja';
+  }
   function isEnLang() {
-    return typeof I18N !== 'undefined' && typeof I18N.lang === 'function' && I18N.lang() === 'en';
+    return curVoiceLang() === 'en';
+  }
+  function isGrcLang() {
+    return curVoiceLang() === 'grc';
+  }
+  function isCopLang() {
+    return curVoiceLang() === 'cop';
+  }
+  function findGreekBrowserVoice() {
+    try {
+      if (!('speechSynthesis' in window) || !window.speechSynthesis.getVoices) return null;
+      const all = window.speechSynthesis.getVoices() || [];
+      return all.find(v => /^el([-_]|$)/i.test(v.lang) && v.localService)
+        || all.find(v => /^el([-_]|$)/i.test(v.lang))
+        || null;
+    } catch { return null; }
   }
   function enClips() {
     return (window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.clips) || null;
@@ -33,7 +51,17 @@
   function enDurs() {
     return (window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.durs) || null;
   }
+  function copClips() {
+    return (window.REALISTIC_VOICE_PACK_COP && window.REALISTIC_VOICE_PACK_COP.clips) || null;
+  }
+  function copDurs() {
+    return (window.REALISTIC_VOICE_PACK_COP && window.REALISTIC_VOICE_PACK_COP.durs) || null;
+  }
   function hasClipKey(k) {
+    if (isCopLang()) {
+      const cc = copClips();
+      if (cc && Object.prototype.hasOwnProperty.call(cc, k)) return true;
+    }
     if (isEnLang()) {
       const ec = enClips();
       if (ec && Object.prototype.hasOwnProperty.call(ec, k)) return true;
@@ -237,26 +265,32 @@
     const keys = resolveClips(rawText, speaker, sceneId);
     if (!keys.length) return 0;
     const rate = Math.max(0.7, Math.min(1.3, Number(state?.voiceRate) || 1));
-    const ed = isEnLang() ? enDurs() : null;
+    const ld = isCopLang() ? copDurs() : isEnLang() ? enDurs() : null;
     let sec = 0;
-    for (const k of keys) sec += Number((ed && ed[k]) || DURS[k]) || 0;
+    for (const k of keys) sec += Number((ld && ld[k]) || DURS[k]) || 0;
     sec += Math.max(0, keys.length - 1) * 0.24;
     return Math.round((sec / rate) * 1000);
   }
 
-  // Decode base64 to cached Blob Object URL (bilingual JA + EN voice pack aware)
+  // Decode base64 to cached Blob Object URL (multilingual JA + EN + COP voice pack aware)
   const urlCache = new Map();
   function clipUrl(key) {
-    const useEn = isEnLang();
+    const useCop = isCopLang();
+    const cc = useCop ? copClips() : null;
+    const fromCop = !!(cc && Object.prototype.hasOwnProperty.call(cc, key));
+    const useEn = !fromCop && isEnLang();
     const ec = useEn ? enClips() : null;
     const fromEn = !!(ec && Object.prototype.hasOwnProperty.call(ec, key));
-    const cacheKey = (fromEn ? 'en:' : 'ja:') + key;
+    const cacheKey = (fromCop ? 'cop:' : fromEn ? 'en:' : 'ja:') + key;
     if (urlCache.has(cacheKey)) return urlCache.get(cacheKey);
-    const b64 = fromEn ? ec[key] : CLIPS[key];
+    const b64 = fromCop ? cc[key] : fromEn ? ec[key] : CLIPS[key];
     if (!b64) return '';
     if (b64.startsWith('./assets/voices/')) return b64;
     if (b64.startsWith('./assets/voices-en/')) return b64;
-    const mime = (fromEn && window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.mime) || MIME;
+    if (b64.startsWith('./assets/voices-cop/')) return b64;
+    const mime = (fromCop && window.REALISTIC_VOICE_PACK_COP && window.REALISTIC_VOICE_PACK_COP.mime)
+      || (fromEn && window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.mime)
+      || MIME;
     try {
       const bin = atob(b64);
       const len = bin.length;
@@ -485,12 +519,27 @@
       if (typeof onEnd === 'function') onEnd(false);
       return false;
     }
-    const enMode = isEnLang();
-    const spoken = enMode && typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(cleanText) : cleanText;
+    const vLang = curVoiceLang();
+    const ttsLang = vLang === 'cop' ? 'en' : vLang;
+    const rawSpoken = ttsLang !== 'ja' && typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(cleanText, ttsLang) : cleanText;
+    const spoken = ttsLang === 'ja'
+      ? rawSpoken
+          .replace(/上下エジプト/g, 'じょうげエジプト')
+          .replace(/上エジプト/g, 'かみエジプト')
+          .replace(/下エジプト/g, 'しもエジプト')
+          .replace(/上ヌビア/g, 'かみヌビア')
+          .replace(/下ヌビア/g, 'しもヌビア')
+          .replace(/上メソポタミア/g, 'かみメソポタミア')
+          .replace(/下メソポタミア/g, 'しもメソポタミア')
+      : rawSpoken;
     const gen = typeof speechGeneration === 'number' ? speechGeneration : 0;
     try {
       const utter = new SpeechSynthesisUtterance(spoken);
-      if (enMode) {
+      if (ttsLang === 'grc') {
+        utter.lang = 'el-GR';
+        const elVoice = findGreekBrowserVoice();
+        if (elVoice) utter.voice = elVoice;
+      } else if (ttsLang === 'en') {
         utter.lang = 'en-US';
         const allVoices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
         const enVoice = allVoices.find(v => /^en[-_](GB|US)/i.test(v.lang) && v.localService)
@@ -546,6 +595,11 @@
         return playKeys(rKeys, { ...opts, mode: 'battle', allowInBattle: true });
       }
       return false;
+    }
+
+    if (isGrcLang() && findGreekBrowserVoice()) {
+      if (typeof window.stopCurrentSpeech === 'function') window.stopCurrentSpeech();
+      return speakBrowserFallback(rawText, personaOverride, opts.onEnd, true);
     }
 
     const keys = resolveClips(rawText, speaker || '', opts.sceneId || '');
@@ -807,16 +861,28 @@
 
     const btn = ensureBattleQuizVoiceButton();
     const queue = buildBattleQuizQueue(b, qObj);
+    const vLang = curVoiceLang();
+    if (vLang === 'grc' && findGreekBrowserVoice()) {
+      const trG = s => (typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(s, 'grc') : s);
+      const gLabels = ['Α', 'Β', 'Γ', 'Δ'];
+      const hidden = Array.isArray(b.hiddenChoiceIndices) ? b.hiddenChoiceIndices : [];
+      const choiceText = (qObj.choices || [])
+        .map((c, i) => (hidden.includes(i) ? '' : `${gLabels[i] || (i + 1)}, ${trG(c)}`))
+        .filter(Boolean)
+        .join('. ');
+      const fullQ = trG(qObj.q) + (choiceText ? '. ' + choiceText : '');
+      return speakBrowserFallback(fullQ, b.voicePersona || 'Orus', null, true);
+    }
     if (queue && queue.length) {
       return playKeys(queue, { mode: 'battle', allowInBattle: true, button: btn });
     }
 
     // Safety fallback via browser speech synthesis if an unknown quiz ever appears
-    const enMode = isEnLang();
-    const tr = s => (enMode && typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(s) : s);
-    const labels = enMode ? ['A', 'B', 'C', 'D'] : ['エー', 'ビー', 'シー', 'ディー'];
-    const sep = enMode ? '. ' : '。';
-    const comma = enMode ? ', ' : '、';
+    const nonJa = vLang !== 'ja';
+    const tr = s => (nonJa && typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(s, vLang) : s);
+    const labels = vLang === 'grc' ? ['Α', 'Β', 'Γ', 'Δ'] : vLang === 'en' ? ['A', 'B', 'C', 'D'] : ['エー', 'ビー', 'シー', 'ディー'];
+    const sep = nonJa ? '. ' : '。';
+    const comma = nonJa ? ', ' : '、';
     const hidden = Array.isArray(b.hiddenChoiceIndices) ? b.hiddenChoiceIndices : [];
     const choiceText = (qObj.choices || [])
       .map((c, i) => (hidden.includes(i) ? '' : `${labels[i] || (i + 1)}${comma}${tr(c)}`))
@@ -1252,8 +1318,10 @@
     version: PACK.version || 4,
     count: PACK.count || Object.keys(CLIPS).length,
     get enCount() { const ec = enClips(); return ec ? Object.keys(ec).length : 0; },
-    get lang() { return isEnLang() ? 'en' : 'ja'; },
+    get copCount() { const cc = copClips(); return cc ? Object.keys(cc).length : 0; },
+    get lang() { return curVoiceLang(); },
     hasEnPack: () => { const ec = enClips(); return !!(ec && Object.keys(ec).length); },
+    hasCopPack: () => { const cc = copClips(); return !!(cc && Object.keys(cc).length); },
     hasClip,
     lookupQuizText,
     lookupQuizLabel,
@@ -1272,6 +1340,9 @@
       if ((!state?.voiceEnabled && !force) || !text) {
         stopAudioOnly();
         return false;
+      }
+      if (isGrcLang() && findGreekBrowserVoice()) {
+        return speakBrowserFallback(text, 'Charon', onDone, true);
       }
       const keys = resolveClips(text);
       if (!keys.length) return false;

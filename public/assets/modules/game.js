@@ -932,7 +932,7 @@ function initSanctuaryWorld(){
   const candidates=queue.filter(p=>p.x>0&&p.x<15&&p.y>0&&p.y<10&&!gateDestination(out,p.x,p.y)&&!out.landmarks.some(l=>l.x===p.x&&l.y===p.y)&&![out.innDoor,out.houseDoor].some(d=>d?.x===p.x&&d?.y===p.y));
   candidates.sort((a,b)=>(Math.abs(a.x-anchor.x)+Math.abs(a.y-anchor.y))-(Math.abs(b.x-anchor.x)+Math.abs(b.y-anchor.y))||b.y-a.y||a.x-b.x);
   const entrance=candidates[0];if(!entrance)continue;
-  out.specialDoors=[...(out.specialDoors||[]).filter(d=>d.target!==id),{...entrance,kind:def.kind,target:id,title:def.title,label:def.title+'に入る',symbol:def.kind==='temple'?'殿':'書'}];
+  out.specialDoors=[...(out.specialDoors||[]).filter(d=>d.target!==id),{...entrance,kind:def.kind,target:id,title:def.title,label:def.title+'に入る',symbol:def.kind==='temple'?'名所':'書'}];
   const rows=Array.from({length:11},(_,y)=>Array.from({length:16},(_,x)=>(!x||x===15||!y||y===10)?'#':'.'));rows[10][8]='v';
   const furniture=[];
   const add=(x,y,type,label,extra={})=>{if(!furniture.some(f=>f.x===x&&f.y===y))furniture.push({x,y,type,label,id:`${id}_${type}_${x}_${y}`,...extra});};
@@ -2863,6 +2863,69 @@ const legacyDiorama = (() => {
     withMaterial(5,()=>{box(x,y-.03,z+.02,w+.08,.04,.07,frame);box(x,y+h,z+.02,w+.08,.05,.07,frame);
       for(const k of [-1,0,1])box(x+k*w/3,y,z+.02,.016,h,.016,'#7f6c50');});
   }
+  // Street life for the city maps: market stalls with awnings and goods, bread ovens (tannur) and water jars at
+  // house fronts, washing on lines, donkeys with panniers (camels in desert and Syrian towns), goats, and shade
+  // trees of the region (sycamore fig in Egypt, olive in Syria and Palestine, tamarisk in Mesopotamia).
+  // Objects stand off the tile centres and below the walk-height threshold, so the walkable ground is unchanged.
+  function townLife(zone,p){
+    if(zone.indoor||zone.isDistrict||zone.monumentSite||zone.isSeaVoyage||!zone.grid)return;
+    const th=zone.theme||'',egypt=/egypt|alexandria|redsea/.test(th)||['egypt','alexandria'].includes(p.mode),levant=/levant/.test(th),meso=/mesopotamia/.test(th),desert=/desert|arabia/.test(th)||p.mode==='oasis';
+    let s=[...zone.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+    const taken=new Set([...(zone.landmarks||[]),...(zone.npcs||[]),...(zone.districtDoors||[]),...(zone.specialDoors||[]),zone.innDoor,zone.houseDoor].filter(Boolean).map(q=>q.x+','+q.y));
+    const at=(x,y)=>zone.grid[y]?.[x]||'',isHouse=c=>'#BMHC'.includes(c)&&c!=='',free=c=>'.SG'.includes(c)&&c!=='';
+    const fronts=[],opens=[],greens=[];
+    for(let y=1;y<10;y++)for(let x=1;x<15;x++){
+      const c=at(x,y);if(!free(c)||taken.has(x+','+y))continue;
+      if(isHouse(at(x,y-1)))fronts.push({x,y});else if(c==='G')greens.push({x,y});else opens.push({x,y});
+    }
+    const pick=(list)=>list.length?list.splice(Math.floor(rnd()*list.length),1)[0]:null;
+    const cloth=egypt?['#c9b48a','#9c4f3a','#ecdfc4','#4f6f7a']:meso?['#7d3b32','#c7a46c','#3f5b6e','#e2d3b4']:['#a8483a','#d8c9a4','#56707a','#8a6d3a'];
+    // market stalls (2–3) in front of houses nearest the main path
+    const byPath=fronts.slice().sort((a,b)=>Math.abs(a.x-7.5)-Math.abs(b.x-7.5)+(rnd()-.5)*3);
+    for(let k=0;k<Math.min(3,byPath.length);k++){
+      const f=byPath[k];fronts.splice(fronts.indexOf(f),1);const x=f.x,z=f.y-.18,col=cloth[k%cloth.length];
+      withMaterial(5,()=>{for(const dx of [-.38,.38])for(const dz of [-.22,.22])cone(x+dx,0,z+dz,.022,.02,mt(2.1),'#6b5236',6);
+        box(x,mt(.8),z,.84,.05,.44,'#7a6448');for(const dx of [-.3,.3])box(x+dx,0,z+.18,.05,mt(.8),.05,'#6b5236');});
+      withMaterial(6,()=>{for(let i=0;i<6;i++)quad([x-.43+i*.143,mt(2.1),z-.26],[x-.43+(i+1)*.143,mt(2.1),z-.26],[x-.43+(i+1)*.143,mt(1.85),z+.3],[x-.43+i*.143,mt(1.85),z+.3],i%2?col:'#e6d8b8');});
+      withMaterial(0,()=>{const goods=k%3;for(let i=0;i<4;i++){const gx=x-.3+i*.2;
+        if(goods===0)cone(gx,mt(.8)+.025,z,.08,.06,.07,'#8a6a3c',9),cone(gx,mt(.8)+.095,z,.06,.02,.05,i%2?'#a33f2c':'#c7a24a',8);
+        else if(goods===1)jar(gx,mt(.8)+.025,z,.55,i%2?'#a06a48':'#8d5c40');
+        else box(gx,mt(.8)+.025,z,.15,.06+.03*(i%2),.3,cloth[(i+1)%cloth.length]);}});
+    }
+    // bread ovens and water jars by doors
+    for(let k=0;k<Math.min(4,fronts.length);k++){
+      const f=pick(fronts);if(!f)break;const x=f.x+(rnd()<.5?-.32:.32),z=f.y-.3;
+      withMaterial(0,()=>{if(k%2===0){cone(x,0,z,.17,.12,.32,'#9b6a48',12);cone(x,.32,z,.07,.07,.02,'#2b211b',10);}
+        else{jar(x,.02,z,1.05,'#a06a48');jar(x+.16,.02,z+.08,.8,'#b08661');}});
+    }
+    // washing on a line between two poles
+    for(let k=0;k<Math.min(2,fronts.length);k++){
+      const f=pick(fronts);if(!f)break;const x=f.x,z=f.y-.36;
+      withMaterial(5,()=>{for(const dx of [-.42,.42])cone(x+dx,0,z,.016,.014,mt(1.9),'#6b5236',6);box(x,mt(1.85),z,.86,.008,.008,'#5a4834');});
+      withMaterial(6,()=>{for(let i=0;i<3;i++)box(x-.26+i*.26,mt(1.2),z,.18,mt(.62),.012,cloth[(i+k)%cloth.length]);});
+    }
+    // animals on open ground at the edges of tiles
+    const animal=(x,z,camel,dir)=>withMaterial(6,()=>{
+      const body=camel?'#b48a5c':'#8a7d6e',H=camel?mt(1.9):mt(1.0),L=camel?.62:.42;
+      for(const a of [-1,1])for(const b of [-1,1])box(x+a*L*.32*dir,0,z+b*.07,.035,H*.62,.035,body);
+      box(x,H*.62,z,L,H*.3,.2,body);
+      if(camel){cone(x-.05*dir,H*.92,z,.09,.02,mt(.45),body,8);box(x+L*.55*dir,H*.75,z,.07,H*.45,.07,body);box(x+L*.7*dir,H*1.15,z,.18,.08,.09,body);}
+      else{box(x+L*.55*dir,H*.75,z,.07,H*.35,.08,body);box(x+L*.68*dir,H*1.0,z,.18,.1,.1,body);for(const e of [-1,1])box(x+L*.62*dir,H*1.1,z+e*.03,.02,.1,.02,body);
+        for(const e of [-1,1])box(x,H*.5,z+e*.16,.22,.2,.08,'#9a7a4c');}
+    });
+    const nAn=Math.min(opens.length,desert||meso||levant?3:2);
+    for(let k=0;k<nAn;k++){const o=pick(opens);if(!o)break;animal(o.x+(rnd()<.5?-.3:.3),o.y+(rnd()<.5?-.28:.28),(desert||meso||zone.id==='palmyra')&&k===0,rnd()<.5?1:-1);}
+    if(opens.length&&!meso){const o=pick(opens);for(let i=0;i<3;i++)withMaterial(6,()=>{const x=o.x-.25+i*.22,z=o.y+.3-(i%2)*.12,c=i===1?'#3a332c':'#d9cfbd';for(const a of [-1,1])for(const b of [-1,1])box(x+a*.06,0,z+b*.035,.02,.12,.02,c);box(x,.12,z,.17,.09,.09,c);box(x+.1,.17,z,.06,.06,.05,c);});}
+    // shade trees of the region on green tiles
+    for(let k=0;k<Math.min(3,greens.length);k++){
+      const g=pick(greens);if(!g)break;const x=g.x+(rnd()<.5?-.28:.28),z=g.y+(rnd()<.5?-.28:.28);
+      withMaterial(8,()=>{
+        if(levant){cone(x,0,z,.07,.05,mt(1.6),'#6f6656',7);cone(x,mt(1.4),z,.36,.05,mt(1.7),'#7d8a63',9);cone(x+.1,mt(1.9),z+.05,.24,.04,mt(1.1),'#8a9670',8);} // olive
+        else if(meso){cone(x,0,z,.05,.04,mt(1.4),'#6a5a44',6);cone(x,mt(1.1),z,.3,.08,mt(2.4),'#7b8460',9);} // tamarisk
+        else{cone(x,0,z,.09,.07,mt(2.2),'#6c5a42',8);cone(x,mt(2),z,.5,.1,mt(2.2),'#5f7a46',10);cone(x-.12,mt(2.6),z+.1,.32,.06,mt(1.3),'#6b8650',9);} // sycamore fig
+      });
+    }
+  }
   function realHouse(x,z,base,seed,col,zone,wide=1,deep=1){
     const p=profile(zone),w=.93*wide,d=.91*deep,big=wide*deep>=4,n=realStoreys(p,big,seed);
     const kind=seed>.32?6:p.material,alex=p.mode==='harbor',mud=!alex&&kind!==4,taper=mud?.985:.995;
@@ -2871,6 +2934,7 @@ const legacyDiorama = (() => {
     const terrace=n>=2&&!alex&&seed<.7,ud=terrace?d*.58:d*.985,uz=terrace?z-d/2+ud/2+.01:z,upH=U*(n-1),roofY=base+G+upH;
     withMaterial(kind,()=>{
       taperedBlock(x,base,z,w,G,d,taper,col);
+      if(mud)box(x,base+.004,front+.003,w*.996,mt(.5+seed*.3),.012,seed>.5?'#8a7458':'#7f6b50'); // damp at the foot of the wall
       if(n>1)taperedBlock(x,base+G,uz,w*.975,upH,ud,taper,col);
       if(terrace)parapet(x,base+G,z,w*.985,d*.985,par,col,p.roof);
       parapet(x,roofY,uz,w*.975*taper,ud*taper,par,col,p.roof);
@@ -5079,7 +5143,7 @@ const legacyDiorama = (() => {
     if(zone.id==='w_athens')withMaterial(4,()=>atticStreet(zone));
     if(zone.id==='w_rome')withMaterial(4,()=>{romanForumStreet();romanPalatineFront();flavianAmphitheatre();});
     addNorthernTemple(zone);
-    cityDetails(zone);detailDressing(zone,p);districtWayposts(zone,p);
+    cityDetails(zone);detailDressing(zone,p);districtWayposts(zone,p);townLife(zone,p);
     alexandrianHarbour(zone);
     if(zone.id==='berenike_isis')berenikeEntrance();
     if(typeof buildRegionExtraGeometry==='function')buildRegionExtraGeometry({box,quad,cone,withMaterial},zone);
@@ -5470,7 +5534,7 @@ const diorama = (() => {
       markers.push({ x: l.x, z: l.y, y: (l.model === 'pharos' || l.model === 'pyramid') ? 1.2 : l.model === 'temple' ? 1.38 : l.model === 'courtyard' ? 1.38 : 1.02, symbol: done ? '✓' : '◇', color: '#f9dd93', kind: 'landmark', done, pulse: !done });
     }
     for (const d of zone.specialDoors || []) markers.push({ x: d.x, z: d.y, y: 1.3, symbol: d.symbol, color: '#e4d6ad' });
-    for (const d of zone.districtDoors || []) markers.push({ x: d.x, z: d.y, y: 1.0, symbol: d.edgeGate ? '門' : '↗', color: '#dce7bd' });
+    for (const d of zone.districtDoors || []) markers.push({ x: d.x, z: d.y, y: 1.0, symbol: (z=>!!z&&(z.monumentSite||z.templeModel||z.siteEntrance||z.customScene))(resolveGameZone(d.target)) ? '名所' : d.edgeGate ? '門' : '↗', color: '#dce7bd' });
     if (zone.innDoor) markers.push({ x: zone.innDoor.x, z: zone.innDoor.y, y: 1.3, symbol: '宿', color: '#f3e5bd' });
     if (zone.houseDoor) markers.push({ x: zone.houseDoor.x, z: zone.houseDoor.y, y: 1.3, symbol: '戸', color: '#f3e5bd' });
     if (zone.indoor) for (const f of zone.furniture) {
@@ -10495,9 +10559,9 @@ function fieldGuidePoints(zone=getCurrentZone()){
  const add=(id,x,y,title,kind,done=false,detail='')=>{if(Number.isInteger(x)&&Number.isInteger(y))points.push({id,x,y,title,kind,done,detail});};
  for(const l of zone.landmarks||[])add('record:'+l.id,l.x,l.y,l.label,'record',state.discoveredLandmarks.includes(l.id),'年代と出典を確認する');
  for(const f of zone.furniture||[])if(f.lore||f.task||f.type==='bed')add('furniture:'+f.id,f.x,f.y,f.label,f.type==='bed'?'building':'record',state.roomFinds.includes(f.id),f.type==='bed'?'宿泊と回復を相談する':f.lore?'室内の調査地点':'書付を照合する');
- for(const d of zone.districtDoors||[])add('district:'+d.target,d.x,d.y,d.title,'building',false,resolveGameZone(d.target)?.indoor?'部屋の中へ入る':'地区を歩く');
+ for(const d of zone.districtDoors||[]){add('district:'+d.target,d.x,d.y,d.title,'building',false,resolveGameZone(d.target)?.indoor?'部屋の中へ入る':'地区を歩く');if((z=>!!z&&(z.monumentSite||z.templeModel||z.siteEntrance||z.customScene))(resolveGameZone(d.target)))points[points.length-1].site=true;}
  if(!zone.indoor){
-  for(const d of zone.specialDoors||[])add('door:'+d.target,d.x,d.y,d.title,'building',false,d.kind==='temple'?'神殿の中へ入る':'書庫の中へ入る');
+  for(const d of zone.specialDoors||[]){add('door:'+d.target,d.x,d.y,d.title,'building',false,d.kind==='temple'?'神殿の中へ入る':'書庫の中へ入る');if(d.kind==='temple')points[points.length-1].site=true;}
   if(zone.innDoor)add('door:inn',zone.innDoor.x,zone.innDoor.y,'旅人の宿','building',false,'宿泊・回復・旅費の仕事');
   if(zone.houseDoor)add('door:house',zone.houseDoor.x,zone.houseDoor.y,'書簡を預かる家','building',false,'家人の依頼と室内探索');
  }
@@ -10634,8 +10698,8 @@ function localGuideMap(zone,points,selected,path){
  const line=path?.length>1?`<polyline points="${path.map(p=>(ox+p.x*unit+12)+','+(oy+p.y*unit+12)).join(' ')}" fill="none" stroke="#f5d38e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:'';
  let marks='';
  for(const [i,p]of points.entries()){
-  const chosen=p.id===selected?.id,cx=ox+p.x*unit+12,cy=oy+p.y*unit+12,symbol=p.kind==='exit'?'門':p.kind==='building'?'入':p.kind==='person'?'人':p.kind==='object'?'箱':p.done?'✓':'◇';
-  marks+=`<g role="button" tabindex="0" data-action="guide-select" data-guide-id="${escapeHTML(p.id)}" aria-label="${escapeHTML(p.title)}" aria-pressed="${chosen}" class="guideMapPoint"><circle cx="${cx}" cy="${cy}" r="${chosen?11:9}" fill="${chosen?'#e4c18a':'#152b2c'}" stroke="${chosen?'#fff3c4':p.done?'#a4b78d':'#c9bf9d'}" stroke-width="${chosen?2:1}"/><text x="${cx}" y="${cy+4}" text-anchor="middle" fill="${chosen?'#102224':'#ece6ce'}" font-size="11" aria-hidden="true">${symbol}</text></g>`;
+  const chosen=p.id===selected?.id,cx=ox+p.x*unit+12,cy=oy+p.y*unit+12,symbol=p.site?'名所':p.kind==='exit'?'門':p.kind==='building'?'入':p.kind==='person'?'人':p.kind==='object'?'箱':p.done?'✓':'◇';
+  marks+=`<g role="button" tabindex="0" data-action="guide-select" data-guide-id="${escapeHTML(p.id)}" aria-label="${escapeHTML(p.title)}" aria-pressed="${chosen}" class="guideMapPoint"><circle cx="${cx}" cy="${cy}" r="${chosen?11:9}" fill="${chosen?'#e4c18a':'#152b2c'}" stroke="${chosen?'#fff3c4':p.done?'#a4b78d':'#c9bf9d'}" stroke-width="${chosen?2:1}"/><text x="${cx}" y="${cy+4}" text-anchor="middle" fill="${chosen?'#102224':'#ece6ce'}" font-size="${symbol.length>1?8:11}" aria-hidden="true">${symbol}</text></g>`;
  }
  const px=ox+state.px*unit+12,py=oy+state.py*unit+12;
  return `<svg viewBox="0 0 ${w} ${h}" class="guideMap" role="group" aria-label="${escapeHTML(zone.shortTitle||zone.title)}の探索用略図"><text x="385" y="18" fill="#d8c9a1" font-size="12" text-anchor="end">北</text>${terrain}${line}${marks}<circle cx="${px}" cy="${py}" r="6" fill="#fff7df" stroke="#263432" stroke-width="2" pointer-events="none"/><text x="16" y="302" fill="#b7c5b5" font-size="11">白丸：現在地　金の線：選んだ目的地までの道</text></svg>`;

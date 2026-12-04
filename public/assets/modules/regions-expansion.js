@@ -347,7 +347,7 @@ function buildRegionalRooms() {
     const room={id,parentCity:city,cityNodeId:city,indoor:true,interiorKind:kind,title:zone.title+'・'+title,shortTitle:title,sub:'史料を比較する創作の読解空間',hint:'三つの資料を読み、南の入口から街へ戻れます。部屋の形と家具の配置は学習用の創作です。',historyNote:'特定の古代図書館・家屋の実測復元ではありません。',badgeType:kind==='temple'?'神域の室内':'家の中',theme:zone.theme,grid:regionGrid(['################','#..............#','#..............#','#..............#','#..............#','#..............#','#..............#','#..............#','#..............#','#..............#','########v#######']),landmarks:[],npcs:[],furniture,exits:{down:{target:city,...findSafeZoneSpawn(zone)}},wildEncounters:[]};
     INTERIOR_ZONES[id]=room;
     const entry=districtFindEntrance(zone,zone.landmarks[0].id);
-    zone.specialDoors=[...(zone.specialDoors||[]),{...entry,kind,target:id,title,label:title+'に入る',symbol:kind==='temple'?'殿':'書'}];
+    zone.specialDoors=[...(zone.specialDoors||[]),{...entry,kind,target:id,title,label:title+'に入る',symbol:kind==='temple'?'名所':'書'}];
   }
 }
 

@@ -2104,6 +2104,285 @@ const MONUMENT_SITES = (() => {
       rec(serapeum, 'serapis_temple', 1, 5, 'セラピスの神殿（推定復元）', 'ローマ時代のセラペイオンは、181年の火災の後に建て直され、217年ごろまでに完成した。ロウの発掘報告によれば、プトレマイオス朝の神域は173.70 × 77.00 m、ローマ時代には北へ32 m広げられ、灰色の花崗岩の列柱は高さ7.10〜7.15 m。ここでは中庭を縮めて表し、セラピスの神殿を西の端に置いた。神殿の柱の様式、大きさ、基壇の高さは推定である。', SHO.rowe, '3世紀初め（推定復元）', 'temple');
     }
 
+    // ---- New Egyptian sites (batch A): districts with a forecourt and true-scale monuments to the north
+    function siteDistrict(D) {
+      const parent = Z(D.parent); if (!parent) return null;
+      parent._taken = parent._taken || new Set();
+      const a = D.anchor, p = a.free ? {x: a.x, y: a.y} : besidePath(parent, a.x, a.y, parent._taken);
+      const anchorId = rec(parent, a.key, p.x, p.y, a.title, a.desc, a.src, a.period, 'temple');
+      parent.localMap?.features?.push(a.title);
+      const A = districtZone(D.id, D.parent, D.title, D.sub, rowsOk(D.rows || forecourtRows(D.court || {})), {badgeType: D.badge || '遺跡を歩く', siteArtwork: null,
+        ...(D.city ? {parentCity: D.city, cityNodeId: D.city} : {}), camYaw: 0, camPitch: D.camPitch ?? .3, camDist: D.camDist ?? 14, landMax: 200, landFovMax: 60, ...(D.extra || {})});
+      A.hint = D.hint + D.scope; A.archaeologyCaption = D.caption; A.siteEvidence = '記録の内容は示した史料の要約です。' + D.scope; A.localMap.limit = D.scope;
+      enterFrom(D.parent, anchorId, A, D.title, D.enterLabel || D.title + 'へ歩く');
+      const back = parent.districtDoors[parent.districtDoors.length - 1]; back.spawn = {x: 7, y: 9};
+      for (const r of D.records) record(A, ...r);
+      for (const t of D.talk || []) talker(A, ...t);
+      return A;
+    }
+    const NS = {
+      tebIFAO: {title: 'IFAO「Tebtynis」発掘調査の紹介', url: 'https://www.ifao.egnet.net/archeologie/tebtynis/'},
+      tebPDF: {title: 'IFAO「Tebtynis」調査報告（2015）', url: 'https://www.ifao.egnet.net/uploads/docs/sites/IFAO-tebtynis_2015.pdf'},
+      tebBerk: {title: 'カリフォルニア大学バークレー校 バンクロフト図書館「Tebtunis Papyri: About」', url: 'https://www.lib.berkeley.edu/visit/bancroft/tebtunis-papyri/about-us'},
+      tebCroc: {title: 'Berkeley News「Crocodile mummies」（2021）', url: 'https://news.berkeley.edu/2021/03/02/crocodile-mummies/'},
+      narPisa: {title: 'ピサ大学エジプト学「Medinet Madi」発掘調査', url: 'https://egittologia.cfs.unipi.it/en/research/concluded-excavations/eng-medinet-madi/'},
+      narHymn: {title: 'マックス・プランク科学史研究所の叢書（MPRL）に収められたイシドロスの賛歌', url: 'https://mprl-series.mpg.de/studies/10/15/index.html'},
+      narOstr: {title: 'OpenEdition Books（CTHS）所収の「ナルムーティスのオストラコン」', url: 'https://books.openedition.org/cths/1200'},
+      nauEES: {title: 'エジプト調査協会（EES）「Naukratis in its riverine environment」', url: 'https://www.ees.ac.uk/resource/naukratis-in-its-riverine-environment.html'},
+      nauSpencer: {title: 'Spencer によるナウクラティスの大周壁の調査報告（大英博物館エジプト・スーダン研究紀要 BMSAES 17、2011）', url: 'https://ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/NileDelta/Naukratis-Spencer2011.pdf'},
+      nauHdt: {title: 'ヘロドトス『歴史』2.178–179（Rawlinson 英訳、Wikisource）', url: 'https://en.wikisource.org/wiki/History_of_Herodotus/Book_2'},
+      nauWiki: {title: 'Wikipedia「Naucratis」', url: 'https://en.wikipedia.org/wiki/Naucratis'},
+      athTue: {title: 'テュービンゲン大学「Athribis」発掘調査', url: 'https://uni-tuebingen.de/en/80785'},
+      athPast: {title: 'The Past「Athribis: the temple of Ptolemy XII」', url: 'https://the-past.com/review/travel/athribis-the-temple-of-ptolemy-xii/'},
+      athIdw: {title: 'idw「プトレマイオス8世の塔門の発見」', url: 'https://idw-online.de/en/news843532'},
+      athZod: {title: 'The Past「アトリビスの墓の星座図の修復」', url: 'https://the-past.com/news/restoration-work/'},
+      atdWiki: {title: 'Wikipedia「Athribis」', url: 'https://en.wikipedia.org/wiki/Athribis'},
+      atdPAM: {title: 'Myśliwiec「Tell Atrib 1994」Polish Archaeology in the Mediterranean 6（1995）', url: 'https://bazhum.muzhp.pl/media/texts/polish-archaeology-in-the-mediterranean/1995-tom-6/polish_archaeology_in_the_mediterranean-r1995-t6-s37-47.pdf'},
+      akoJP: {title: '古代学協会 アコリス調査団「アコリスについて」', url: 'https://akoris.jp/about.html'},
+      akoFi: {title: 'Holthoer & Ahlqvist によるテヘナ・エル＝ゲベルの「ローマ神殿」の報告（Studia Orientalia、1974）', url: 'https://journal.fi/store/article/view/49826/14864'},
+      akoKaken: {title: '科学研究費助成事業「アコリス遺跡の調査」報告', url: 'https://kaken.nii.ac.jp/grant/KAKENHI-PROJECT-62043089/'}
+    };
+    const NEW_EST = '位置関係と縮約は探索のための補完です。人物・会話は学習用の創作です。';
+    siteDistrict({id: 'tebtunis_town', parent: 'road_fayum_south', city: 'narmouthis', extra: {landEye: [7.5, 12, 1, 4.5], landFovMax: 55}, title: 'テブトゥニスの町とワニの墓地', sub: '神殿へ続く石の道、会食の広間、家並み',
+      scope: '参道の幅、会食の広間（デイプネテリオン）、家並み、穀物倉、ワニのミイラの存在は調査報告に基づきます。広間・家・倉の大きさと並び、墓の位置は推定です。' + NEW_EST,
+      caption: '参道の幅と建物の種類は調査報告に基づく · 配置と大きさは推定',
+      anchor: {key: 'tebtunis_town', x: 9, y: 6, title: 'テブトゥニスの町', desc: 'テブトゥニスは前1800年ごろに始まり、プトレマイオス朝からローマ時代に栄えた。町の文書は3世紀にも書かれ続けている。', src: NS.tebIFAO, period: '前2千年紀〜ローマ時代'},
+      hint: '石の道の北の端に、ソクネブトゥニス神殿の門。道の西に会食の広間、東に家並み。道ばたには開いた墓があります。南の出口から盆地の道へ戻れます。',
+      records: [
+        ['lane', 2, 5, '狭められた参道', 'ヘレニズム時代の参道は全幅33 m あったが、1世紀の終わりからは幅およそ6 m の石敷きの道に狭められ、両側を壁で仕切られた。道沿いには宗教結社が会食をした広間（デイプネテリオン）が並び、ギリシア風の列柱の中庭をもつ大きな家もあった。', NS.tebPDF, '1世紀末からの姿'],
+        ['houses', 12, 5, '家並みと穀物倉', '神殿の東には前3世紀初めから後2世紀末まで住まいの区画が広がり、公衆浴場、大きな穀物倉（テサウロス）、砂漠警察の詰所、イシス＝テルムティスの礼拝所もあった。1世紀の木の窓枠も残っている。', NS.tebPDF, '前3世紀〜後2世紀'],
+        ['crocodiles', 3, 8, 'パピルスに包まれたワニ', '1899年12月3日、グレンフェルとハントはここで千体を超えるワニのミイラを見つけた。作業員が投げ捨てた一体が割れ、中から反古のパピルスが出てきた。パピルスで包まれていたのは、そのうち31体だった。', NS.tebCroc, 'プトレマイオス朝の埋葬・1899年の発見'],
+        ['papyri', 12, 8, '2万6千のパピルス', 'テブトゥニスのパピルスはカリフォルニア大学バークレー校に2万6千点以上が収められている。町の文書の多くは後1〜3世紀のもので、216年12月22日付けの文書（P.Tebt. 333）もある。町は3世紀にも生きていた。', NS.tebBerk, '前3世紀〜後3世紀']],
+      talk: [['scribe', '村の書記 ホロス', 'egyptian_priest', [10, 7], '税の帳簿、畑の測り直し、葬式の届け出。村の書記は忙しいのさ。',
+        [['ワニの墓のこと', 'ソクネブトゥニスさまはワニの姿の神だ。だから死んだワニも、丁寧に布で包んで葬る。古い書付を詰め物にすることもある。'], ['会食の広間のこと', '組合の者が集まって、神さまの祭りの日に食事をする。会費を払わないと、追い出されるよ。'], bye('神殿の門は北の端だ。')]]]});
+    siteDistrict({id: 'narmouthis_dromos', parent: 'narmouthis', city: 'narmouthis', extra: {landEye: [7.5, 9, 1, 3.4], landFovMax: 45}, title: 'ナルムーティスの参道', sub: 'スフィンクスの並ぶ道と、獅子と小祠',
+      scope: '参道の長さ（約230 m）、スフィンクス、獅子4体と雌獅子1体、周壁と南の門、イシドロスの賛歌、中王国の神殿は調査報告に基づきます。小祠・門・前室の大きさ、スフィンクスの数と間隔は推定です。3世紀末のローマ軍の陣営はアッダーの時代より後なので表していません。' + NEW_EST,
+      caption: '参道の長さと神殿の構成は調査報告に基づく · 像の数と間隔は推定',
+      anchor: {key: 'dromos', x: 8, y: 2, title: '神殿への参道', desc: '町の北に、レネヌテトとソベクの神殿がある。南の小祠から、スフィンクスの並ぶ長い参道が神域の南の門へ続く。', src: NS.narPisa, period: '中王国〜プトレマイオス朝'},
+      hint: '南の小祠の脇に獅子の像。参道を北へ進むと、日干し煉瓦の周壁の門と、賛歌を刻んだ門柱の前室。南の出口から町へ戻れます。',
+      records: [
+        ['dromos', 2, 5, 'スフィンクスの参道', 'プトレマイオス朝に、神殿の前に三つの中庭と前室が加えられ、厚い日干し煉瓦の周壁が神域を囲んだ。南の門からはスフィンクスの並ぶ長い参道が小祠まで延び、現在230 m が残る。のちの調査で獅子4体と雌獅子1体も見つかった。', NS.narPisa, 'プトレマイオス朝'],
+        ['hymns', 12, 5, 'イシドロスの賛歌', '第一の中庭の入口の門柱には、イシドロスのギリシア語の賛歌が四つ刻まれている。前96年以後の作で、イシス＝ヘルムーティス（レネヌテト）、ソコノピス、アンコエス、神となったアメンエムハト3世（ポラマンレス）に捧げられた。', NS.narHymn, '前1世紀'],
+        ['temple', 3, 8, '中王国の神殿', '神殿の中心は、アメンエムハト3世が建て、アメンエムハト4世が浮彫に現れる中王国の神殿である。2本の柱の広間と、三つの祠を並べた横長の間からなる。中王国の神殿がこれほど残る例はほかにない。', NS.narPisa, '前19世紀'],
+        ['school', 12, 8, '神殿の学校の陶片', '1938年、神域の東の端の建物で、壺二つに入った1,500点余りの陶片（オストラコン）が見つかった。2世紀のもので、デモティック、ギリシア語、両方を書いたものがあり、神殿で文字や占星術を教えていた様子がわかる。', NS.narOstr, '2世紀']],
+      talk: [['keeper', '参道の番人 パネフレムミス', 'pattig', [10, 6], '祭りの日には、この道をレネヌテトさまの舟が通る。収穫の女神さまだ。',
+        [['獅子の像のこと', '小祠の脇の獅子たちは、道の守りだ。一体だけ雌がいる。わかるかい？'], ['門の文字のこと', 'ギリシア語の歌だよ。昔イシドロスという人が、女神さまと古い王さまを讃えて刻ませた。'], bye('女神さまのご加護を。')]]]});
+    siteDistrict({id: 'naukratis', parent: 'road_delta_west', city: 'memphis', extra: {landEye: [7.5, 14, 8, 14], landFovMax: 62}, title: 'ナウクラティス', sub: 'カノポス支流の河港と、ギリシア人の神域',
+      scope: '河港の位置、北のギリシア人の神域（ヘレニオン、アポロン、ヘラ、ディオスクロイ）、南東のアメン・ラーの大周壁（約265 × 227 m）は調査報告とヘロドトスに基づきます。神域と神殿の大きさ・様式、町の家並みは推定です。' + NEW_EST,
+      caption: '神域と大周壁の配置は調査報告に基づく · 建物の大きさは推定',
+      anchor: {key: 'naukratis', x: 4, y: 6, title: 'ナウクラティスへ', desc: 'カノポス支流に面したギリシア人の交易の町。サイスへの玄関口の港だった。ローマ時代にも町は西の新しい河岸へ広がって栄えた。', src: NS.nauEES, period: '前7世紀〜ローマ時代'},
+      hint: '西に河港、北にギリシア人の神々の神域、東にアメン・ラーの大きな周壁。南の出口からデルタの街道へ戻れます。',
+      records: [
+        ['hellenion', 2, 5, 'ヘレニオン', 'ヘロドトス『歴史』2.178–179によれば、アマシス王はナウクラティスをギリシア人に与えた。イオニア、ドーリス、アイオリスの町々が共同で神域ヘレニオンを建て、アイギナはゼウス、サモスはヘラ、ミレトスはアポロンの神域を持った。かつてはここがエジプトで唯一の交易港だった。', NS.nauHdt, '前6世紀'],
+        ['temenos', 12, 5, 'アメン・ラーの大周壁', '町の南東には、アメン・ラーの神殿を囲む日干し煉瓦の巨大な周壁がある。およそ265 × 227 m で、門の基礎は109.67 × 27.43 m（208 × 52キュビット）あり、プトレマイオス2世の定礎の埋納物が見つかった。', NS.nauSpencer, '第26王朝の創建・プトレマイオス朝の門'],
+        ['harbour', 3, 8, '西へ移る河岸', 'ローマ時代の町は西へ広がり、新しい河岸は後期王朝時代の川岸より100 mほど西にあった。町はビザンツ時代まで栄え、1千年紀の後半に衰えた。', NS.nauEES, 'ローマ時代'],
+        ['athenaeus', 12, 8, 'アテナイオスの故郷', '3世紀初めの著作家アテナイオスはこの町の出身で、宴席での学者たちの会話をつづった『食卓の賢人たち』を書いた。', NS.nauWiki, '3世紀初め']],
+      talk: [['trader', '河港の商人 カリクセネ', 'pattig', [9, 7], 'ここからサイスへも、海へも、船が出る。昔はギリシア人の船は、みんなここに着かなければならなかったのよ。',
+        [['神域のこと', 'アポロンさまはミレトスの人たちの神殿、ヘラさまはサモスの人たち。ヘレニオンは皆のものよ。'], ['東の壁は？', 'エジプトの神アメン・ラーの神域よ。壁の厚さを見て。町ひとつ入るくらい大きいの。'], bye('よい商いを。')]]]});
+    siteDistrict({id: 'athribis_delta', parent: 'road_delta_east', city: 'memphis', title: 'デルタのアトリビス', sub: '第10州の州都、浴場と工房の町',
+      scope: '大きな浴場、タハルカとアマシスの神殿の基礎、転用されたラメセス時代の石材、工房の区画の存在は調査報告と事典に基づきますが、ポーランド調査団の報告の多くは確かめられていません。建物の平面・大きさ・配置はすべて推定です。' + NEW_EST,
+      caption: '遺構の種類は調査報告に基づく · 平面と大きさは推定',
+      anchor: {key: 'athribis', x: 10, y: 3, title: 'アトリビス（テル・アトリブ）', desc: 'ダミエッタ支流の東岸、下エジプト第10州の州都。神殿の跡とローマ時代の浴場が知られる。', src: NS.atdWiki, period: '王朝時代〜ローマ時代'},
+      hint: '北に大きな浴場、北東に神殿の基礎と古い石材、西に工房の窯。南の出口から街道へ戻れます。',
+      records: [
+        ['capital', 2, 5, '第10州の州都', 'アトリビスは下エジプト第10州の州都で、コム・シディ・ユースフの丘に町があった。丘Aにはタハルカとアマシスの神殿の基礎が残る。', NS.atdWiki, '前7〜前6世紀の神殿'],
+        ['workshops', 12, 5, '工房の区画と浴場', '1994年の調査では、丘の南で工房の区画とプトレマイオス6世時代の公衆浴場が見つかり、彩色の漆喰や、セラピス・イシス・ハルポクラテスを表した浮彫の器が出土した。', NS.atdPAM, 'プトレマイオス朝'],
+        ['reuse', 3, 8, '転用された石', 'ローマ、ビザンツ、アラブ時代の層には、ラメセス時代の神殿の石材が建材として使い直されていた。古い神殿の石は、新しい町の材料になった。', NS.atdPAM, 'ローマ時代以降'],
+        ['bath', 12, 8, 'ローマの浴場', 'アトリビスでは大規模なローマ時代の浴場が知られている。ここでは、焼成煉瓦の三つの広間（冷浴・温浴・熱浴）と運動場の柱廊として推定で表した。', NS.atdWiki, 'ローマ時代（平面は推定）']],
+      talk: [['potter', '工房の陶工 テオン', 'pattig', [5, 7], '窯の火は絶やさない。器に神さまの姿を型で押すんだ。セラピス、イシス、幼いホルス。よく売れる。',
+        [['古い石のこと', '昔の王さまの神殿の石さ。壁を直すのに、ちょうどいい大きさなんだ。'], ['浴場のこと', '仕事のあとは浴場だ。熱い部屋で汗を流して、冷たい水に飛び込む。'], bye('いい器があったら、買っていってくれ。')]]]});
+    siteDistrict({id: 'akoris', parent: 'road_koma', title: 'アコリス（テヘナ・エル＝ゲベル）', sub: '東岸の崖の神殿と、聖なる道',
+      scope: '崖の半岩窟の神殿（長さ18 m、正面の高さ7 m、階段5 m × 2.10 m）、聖なる道の列柱廊と粘板岩の敷石、ワニのミイラの竪穴、プトレマイオス5世の碑の存在は調査報告に基づきます。列柱廊の長さ、町と崖の距離、碑の大きさは推定です。' + NEW_EST,
+      caption: '岩の神殿の寸法は調査報告に基づく · 位置関係は推定',
+      anchor: {key: 'akoris', x: 11, y: 3, title: '対岸のアコリスへ', desc: 'ナイル東岸、ミニヤの北の石灰岩の崖のふもとの町。南北600 m、東西300 m に広がり、日本の調査団が1981年から発掘している。', src: NS.akoJP, period: 'プトレマイオス朝〜7世紀'},
+      hint: '北の崖に、半ば岩を彫った神殿と、その前の階段。手前に聖なる道の列柱廊。崖の西に王の碑。南の出口から渡し場へ戻れます。',
+      records: [
+        ['temple', 2, 5, '崖の「ローマ神殿」', '崖に半ば彫り込まれた神殿（ヘミスペオス）で、もとの長さは18 m、軸は南北。長さ5 m、幅2.10 m の階段を上ると、高さ7 m の塔門のような正面がある。外側の間（6.70 × 3.50 m）には神々の浮彫がある。報告者はプトレマイオス5世の時代の葬祭の礼拝堂と考えている。', NS.akoFi, '前2世紀（推定）'],
+        ['road', 12, 5, '聖なる道の列柱廊', 'ネロの神殿の一帯では、聖なる道に沿って列柱廊が延び、床には削った粘板岩の板が敷かれていた。岩を掘った竪穴はワニのミイラで満ちており、入口の壁にはソベク神にかかわる神官文字の落書きがある。', NS.akoKaken, '1世紀'],
+        ['nero', 3, 8, 'ネロ帝の礼拝堂とセラピス', 'ネロ帝の時代に、町の南西に列柱をもつ礼拝堂が建てられ、町の中心には小さなセラピス神殿があった。町は700年ごろの火災のあとに終わった。', NS.akoJP, '1世紀〜7世紀'],
+        ['stela', 12, 8, 'プトレマイオス5世の碑', '崖の南西の斜面には、プトレマイオス5世の碑が刻まれている。北の斜面にはネロの神殿、ギリシア・ローマ時代の礼拝堂、岩窟墓が並ぶ。', NS.akoFi, '前2世紀']],
+      talk: [['quarryman', '石切りの親方 ペテシリス', 'pattig', [10, 7], 'この崖の石は白くて柔らかい。昔から、ずいぶん切り出してきたよ。',
+        [['崖の神殿のこと', '階段を上ると、岩の中に部屋がある。神さまの姿が壁に彫ってある。'], ['竪穴のこと', 'ワニのミイラがぎっしり入っている。ソベクさまのお使いだからね。'], bye('崖の上は風が強い。気をつけて。')]]]});
+
+    // Athribis in Upper Egypt: the temple of Repit (Triphis) and Min, near Panopolis
+    templeDungeon({id: 'athribis_temple', parent: 'road_lyco_pano', city: 'panopolis', title: 'アトリビスのレピト神殿', sub: '獅子の女神とミンの神殿（上エジプト）',
+      scope: '神殿の大きさ（75 × 45 m）、建造の時期（プトレマイオス12世〜ハドリアヌス帝）、ハトホル柱の並ぶ正面と仕切り壁は調査報告に基づきます。内部の平面と高さは推定です。3世紀中葉の祭儀の様子は分かっておらず、人物・会話は学習用の創作です。',
+      anchor: {key: 'athribis', x: 4, y: 7, title: 'アトリビス（ワンニーナ）', desc: 'パノポリスの対岸、ナイル西岸の町。獅子の頭の女神レピトとミン神の大きな神殿が建つ。', src: NS.athTue, period: 'プトレマイオス朝〜ローマ時代'},
+      hint: 'ハトホル柱の並ぶ正面から神殿の中へ。南の出口から街道へ戻れます。',
+      court: {fill: 'R', set: [[2, 6, 'T'], [13, 6, 'T']]},
+      model: {name: 'アトリビスのレピト神殿', stone: '#d9cba8', stone2: '#c5b48f', capital: '#e0d2b0', zf: 3.5,
+        hall: {W: 36, D: 16, H: 15, nx: 6, nz: 2, colH: 13, colR: 1, kind: 'hathor', screen: true, screenH: 6}, inner: [{W: 45, D: 59, H: 12}]},
+      records: [
+        ['temple', 2, 5, '75 × 45 m の神殿', 'テュービンゲン大学の調査によれば、神殿は75 × 45 m。プトレマイオス12世が建てて内部を飾り、外壁と柱はティベリウス、カリグラ、クラウディウスの時代に装飾された。短い銘文にはハドリアヌス帝までの名が見える。2012〜19年の調査で、最大34トンの崩れた石約400個が持ち上げられた。', NS.athTue, '前1世紀〜2世紀'],
+        ['repit', 12, 5, '獅子の女神レピト', '神殿の主はミン神と、その妻とされた獅子の頭の女神レピト（ギリシア語でトリフィス）である。神殿の軸は、それより古いプトレマイオス8世・9世の神殿に対して90度回っている。', NS.athPast, 'プトレマイオス朝'],
+        ['pylon', 3, 8, '古い神殿の塔門', 'プトレマイオス8世の塔門は幅51 m、塔の高さ18 m で、いまは5 mほどが残る。北の塔の中には約6 × 3 m の部屋がある。神殿の一帯は前144年から後138年にかけて造られた。', NS.athIdw, '前2世紀'],
+        ['zodiac', 12, 8, '星座図の墓', '近くには、イブペメニとペメヒトの兄弟のローマ時代の墓があり、二人の生まれた日の星の配置を示す二つの黄道十二宮の図が描かれている。', NS.athZod, 'ローマ時代']],
+      talk: [['priestess', '女神の歌い手 タシェリトミン', 'pattig', [10, 7], 'レピトさまは獅子の女神。怒らせると恐ろしいけれど、守ってくださる時は誰よりも強いの。',
+        [['ミン神のこと', 'ミンさまは実りの神。対岸のパノポリスの神さまでもあるのよ。'], ['柱の顔のこと', '柱の上のお顔はハトホルさま。音楽と喜びの女神よ。'], bye('女神さまのご加護を。')]]],
+      inner: {id: 'athribis_hall', title: 'アトリビスのレピト神殿 — 列柱室', sub: 'ハトホル柱の広間', columnH: 3.6, badge: 'レピト神殿の内部', camPitch: .9,
+        doorTitle: '神殿の正面', doorLabel: '列柱室へ進む', hint: '列柱室の奥へ。手前の出口から神殿の前へ戻れます。',
+        rows: hallRows(grid6x4(), [[7, 1, 'N']]),
+        lores: [['blocks', 2, 5, 'stoneblock', '崩れた石を持ち上げる', '神殿の多くの石は崩れ落ちていたが、テュービンゲン大学の調査団は最大34トンの石約400個を持ち上げ、元の位置を確かめた。この広間の柱と壁の高さは推定である。', NS.athTue, '2012〜19年の調査']],
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]}});
+
+    // ---- New Egyptian sites (batch B)
+    const NB = {
+      strabo3: {title: 'ストラボン『地理書』17.1.35–47（LacusCurtius 所収の英訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A3*.html'},
+      strabo2: {title: 'ストラボン『地理書』17.1.17（LacusCurtius 所収の英訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A2*.html'},
+      herLMU: {title: 'ミュンヘン大学 ヘルモポリス・プロジェクト「The Antinoite Road」', url: 'https://www.hermopolis.gwi.uni-muenchen.de/the-antinoite-road/'},
+      herTorok: {title: 'Török によるヘルモポリスのローマ時代の市街の論考（Acta Archaeologica Hungarica 57、2006）', url: 'https://real.mtak.hu/65801/1/aarch.57.2006.1-3.19.pdf'},
+      herStela: {title: 'ネクタネボ1世のヘルモポリスの碑文（Attalus.org の英訳）', url: 'https://www.attalus.org/egypt/hermopolis.html'},
+      her4care: {title: '4CARE 遺跡データベース「Hermopolis Magna」', url: 'https://4care-skos.mf.no/4care-sites/30/'},
+      herBaboon: {title: '大英博物館所蔵「珪岩のヒヒの像」（Google Arts & Culture）', url: 'https://artsandculture.google.com/asset/quartzite-figure-of-a-baboon/NAHqRfj-KszZ2A'},
+      hrkULL: {title: 'Pérez-Die & Gómez Laguna によるヘラクレオポリスのヘリシェフ神殿の報告（Trabajos de Egiptología）', url: 'https://www.ull.es/revistas/index.php/trabajos-egiptologia/es/article/view/5494'},
+      hieFort: {title: 'ヒエラコンポリス調査団「The Fort」', url: 'https://hierakonpolis-online.org/index.php/explore-the-fort'},
+      hieHist: {title: 'ヒエラコンポリス調査団「History of exploration」', url: 'https://hierakonpolis-online.org/index.php/history-of-exploration'},
+      elkab: {title: 'Hendrickx, Huyge & Newton「The Walls of Elkab」', url: 'https://austriaca.at/0xc1aa5576_0x0023894c.pdf'},
+      helBIFAO: {title: 'BIFAO 124（2024）ヘリオポリス（マタリーヤ）の調査報告', url: 'https://www.ifao.egnet.net/bifao/124/6/'},
+      helObel: {title: 'Platner & Ashby『古代ローマ地誌事典』「アウグストゥスのオベリスク」（LacusCurtius）', url: 'https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/_Texts/PLATOP*/Obeliscus_Augusti.html'},
+      helPsam: {title: 'Archaeology「プサメティコス1世の巨像の発見」（2017）', url: 'https://archaeology.org/news/2017/03/17/170317-cairo-psammetich-colossus/'},
+      karTown: {title: 'Gazda『Karanis: An Egyptian Town in Roman Times』（ケルシー博物館）', url: 'https://prod.lsa.umich.edu/content/dam/kelsey-assets/kelsey-publications/pdfs/Karanis_an_Egyptian_Town.pdf'},
+      karRev: {title: 'ケルシー博物館『Karanis Revealed』', url: 'https://lsa.umich.edu/content/dam/kelsey-assets/kelsey-publications/pdfs/karanis-revealed.pdf'},
+      karField: {title: 'ケルシー博物館「Karanis, Egypt」発掘の記録', url: 'https://prod.lsa.umich.edu/kelsey/research/past-field-projects/karanis-egypt.html'},
+      canGoddio: {title: 'Franck Goddio / IEASM「Canopus」', url: 'https://www.franckgoddio.org/projects/sunken-civilizations/canopus/'},
+      canEun: {title: 'エウナピオス『ソフィスト列伝』（英訳）', url: 'https://www.tertullian.org/fathers/eunapius_02_text.htm'},
+      ptoPECS: {title: '『プリンストン古典遺跡事典』「Ptolemais Hermiou」（Internet Archive）', url: 'http://web.archive.org/web/20241213033825/http://www.perseus.tufts.edu/hopper/text?doc=Perseus%3Atext%3A1999.04.0006%3Aentry%3Dptolemais-hermiou'},
+      porCare: {title: '4CARE 遺跡データベース「Mons Porphyrites」', url: 'https://4care-skos.mf.no/4care-sites/65/'},
+      porAramco: {title: 'AramcoWorld「Via Porphyrites」（1998）', url: 'https://archive.aramcoworld.com/issue/199806/via.porphyrites.htm'},
+      porCWA: {title: 'Current World Archaeology「Mons Porphyrites」（2004）', url: 'https://www.world-archaeology.com/features/mons-porphyrites-egypt/'},
+      porPliny: {title: 'プリニウス『博物誌』36.57（Perseus）', url: 'https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.02.0137:book=36:chapter=11'}
+    };
+    // Hermopolis: records for the monuments added beyond the north edge of the town map
+    const herZ = Z('w_hermopolis');
+    if (herZ) {
+      Object.assign(herZ, {landEye: [7.5, 8, 6, 12], landFovMax: 58});
+      rec(herZ, 'tetrastylon', 9, 3, '大テトラステュロン', '町の中央で、東西のアンティノエ通り（長さ約1 km、幅7 m 以上）と、トト神殿へ北へ向かう「ヘルメスの参道」が交わる。交差点には長官パクトゥメイウス・マグヌスがマルクス・アウレリウス帝とコンモドゥス帝に捧げた四本柱の記念碑が立っていた。その様子を記したパピルスは267年のもので、アッダーの時代そのものの町を伝える。ただし、別の町の通りだとみる研究者もいる。', NB.herTorok, '267年のパピルス', 'temple');
+      rec(herZ, 'thoth_temple', 3, 7, 'トト神殿と柱廊', 'ネクタネボ1世の碑は、トトの「住まい」を石灰岩で220 × 110キュビット（およそ115 × 57 m）に建てたと記す。前には、フィリッポス・アッリダイオスの時代の、6本ずつ2列、計12本の柱の柱廊があった。柱廊は19世紀初めまで立っていた。柱の高さはここでは推定である。', NB.her4care, '前4世紀', 'temple');
+      rec(herZ, 'baboons', 13, 5, 'トトのヒヒの巨像', 'アメンヘテプ3世はヘルモポリスに珪岩のヒヒの巨像を4体立てた。ストラボン『地理書』17.1.40は、ヘルモポリスの人々がヒヒ（キュノケファロス）をあがめると記す。像の高さはここでは推定である。', NB.herBaboon, '前14世紀', 'temple');
+    }
+    const hrkCity = (Z('road_koma') || {}).cityNodeId;
+    templeDungeon({id: 'herakleopolis_temple', parent: 'road_koma', city: hrkCity, title: 'ヘラクレオポリスのヘリシェフ神殿', sub: '羊の頭の神の神殿と、ラメセス2世の柱',
+      scope: '神殿の大きさ（南北67.99 m × 東西33 m）、塔門、列柱の中庭、柱廊、24本の柱の列柱室、ローマ時代の修理は調査報告に基づきます。塔門と壁の高さ、柱の高さは推定です。人物・会話は学習用の創作です。',
+      anchor: {key: 'herakleopolis', x: 4, y: 8, title: 'ヘラクレオポリス（イフナシヤ）', desc: 'ベニ・スエフの西およそ15 km、ヘリシェフ神の町。ストラボン『地理書』17.1.35は、この州だけがオリーブの木を植えていると記す。', src: NB.strabo3, period: '王朝時代〜ローマ時代'},
+      hint: '塔門をくぐると、ラメセス2世の像の並ぶ中庭と柱廊、24本の柱の列柱室。南の出口から街道へ戻れます。',
+      court: {fill: 'R', set: [[2, 6, 'T'], [13, 6, 'T']]},
+      model: {name: 'ヘラクレオポリスのヘリシェフ神殿', stone: '#d6c8a6', stone2: '#c2b28e', capital: '#ddcfab', zf: 3.5,
+        pylon: {w: 35, h: 13, t: 9, gate: 6}, colossi: [{dx: -6, dz: 3.2, h: 7}, {dx: 6, dz: 3.2, h: 7}],
+        court: {L: 18, W: 31, cols: 4, colH: 7, colR: .7, kind: 'bud'}, hall: {W: 33, D: 22, H: 11, nx: 6, nz: 4, colH: 9.5, colR: .8, kind: 'bud'}, inner: [{W: 24, D: 19, H: 9}]},
+      records: [
+        ['plan', 2, 5, '南北68 m の神殿', 'スペイン調査団によれば、ヘリシェフ神殿は南北67.99 m（130キュビット）、東西33 m で、カノープス星に向けて南北に軸をとる。入口、中庭、塔門、列柱の中庭、柱廊、列柱室、聖所が続く。塔門の基礎は新王国初め（トトメス3世）にさかのぼる。', NB.hrkULL, '新王国〜'],
+        ['ramesses', 12, 5, 'ラメセス2世の柱と像', '列柱の中庭にはラメセス2世の像が並び、東西に向いた柱廊の柱（ナヴィルが見つけた6本、今は各地の博物館に）には供物を捧げるラメセス2世が刻まれている。列柱室には扉の左右に12本ずつ、計24本の柱があった。', NB.hrkULL, '前13世紀'],
+        ['roman', 3, 8, 'ローマ時代の修理', '神殿はローマ時代にも手入れされ、中庭の床と入口が直された。2世紀の文書は、修理のための石膏と石をブシリスから運んだことを記す。石灰岩が切り出されて失われたのは、ローマ時代の終わりごろである。', NB.hrkULL, '2世紀'],
+        ['ichneumon', 12, 8, 'マングースをあがめる町', 'ストラボン『地理書』17.1.39は、「ヘラクレスの町」ではイクネウモン（マングース）があがめられていると記す。ワニの卵を食べ、ワニを退治すると信じられていた。', NB.strabo3, '前1世紀末の記述']],
+      talk: [['gardener', 'オリーブ園の番人 ハリエウス', 'pattig', [10, 7], 'この州でだけ、オリーブがよく実る。油を搾って、神殿にも納めるのさ。',
+        [['神さまのこと', 'ヘリシェフさまは羊の頭の神だ。ギリシア人はヘラクレスと呼ぶ。'], ['マングースのこと', 'ワニの卵を食べてくれる。だから大事にするんだ。'], bye('よい旅を。')]]],
+      inner: {id: 'herakleopolis_hall', title: 'ヘラクレオポリスのヘリシェフ神殿 — 列柱室', sub: '24本の柱の広間', columnH: 3.4, badge: 'ヘリシェフ神殿の内部', camPitch: .9,
+        doorTitle: '神殿の柱廊', doorLabel: '列柱室へ進む', hint: '24本の柱の列柱室。手前の出口から神殿の前へ戻れます。',
+        rows: hallRows(grid6x4(), [[7, 1, 'N']]),
+        lores: [['hall', 2, 5, 'stoneblock', '24本の柱の列柱室', '列柱室には扉の左右に12本ずつ、計24本の柱があった痕跡が見つかっている。その奥に8本の柱の広間があり、聖所へ通じる。プタハとセクメトとラメセス2世を並べた三体像も二組ある。柱の高さはここでは推定である。', NB.hrkULL, '前13世紀']],
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]}});
+    siteDistrict({id: 'hierakonpolis', parent: 'road_thebes_aswan', title: 'ヒエラコンポリス（ネケン）', sub: '鷹の町の古い砦と、対岸のエルカブの大周壁', extra: {landEye: [7.5, 18, 16, 24], landFovMax: 62},
+      scope: 'カセケムウィ王の「砦」（67 × 57 m、壁の厚さ5 m、高さ約10 m）とエルカブの大周壁（約520 × 590 m、厚さ12 m、高さ約11 m）は調査報告に基づきます。町の丘のプトレマイオス朝の神殿は19世紀に壊されて寸法が残らないため推定です。ネケンの神殿の下の金のホルス像やナルメルのパレットは、3世紀にはすでに地中に埋もれていました。' + NEW_EST,
+      caption: '砦と周壁の寸法は調査報告に基づく · 神殿は推定',
+      anchor: {key: 'hierakonpolis', x: 9, y: 7, title: 'ヒエラコンポリスとエルカブ', desc: 'エスナとエドフのあいだ。西岸の「鷹の町」ネケンと、対岸のエイレイテュイアの町ネケブ（エルカブ）。どちらも最古の王権にかかわる町である。', src: NB.strabo3, period: '先王朝時代〜'},
+      hint: '北西に古い砦の壁、北に町の丘の神殿。東のナイルの対岸にエルカブの巨大な周壁。南の出口から街道へ戻れます。',
+      records: [
+        ['fort', 2, 5, 'カセケムウィの「砦」', '第2王朝のカセケムウィ王の日干し煉瓦の囲いで、67 × 57 m、壁の厚さは基部で5 m、高さはほぼもとのまま10 m 近く残る。外側には「王宮の正面」と呼ばれる凹凸が刻まれ、もとは白い漆喰が塗られていた。', NB.hieFort, '前27世紀ごろ'],
+        ['temple', 12, 5, '町の丘の神殿', 'ネケンの丘にはプトレマイオス朝の砂岩の神殿があり、1798年にドノンがその門を見た。19世紀にエスナの工場のために壊され、寸法は残っていない。古い神殿の床下からは、のちに金と銅のホルス像が見つかった。', NB.hieHist, 'プトレマイオス朝'],
+        ['elkab', 3, 8, 'エルカブの大周壁', '対岸のエルカブの日干し煉瓦の周壁はおよそ520 × 590 m、厚さ12 m 余り、高さ約11 m。煉瓦はおよそ2,500万個で、第30王朝の時代の建造とみられる。中にはネクベトとトトの神殿がある。', NB.elkab, '前4世紀'],
+        ['hawks', 12, 8, '鷹の町', 'ストラボン『地理書』17.1.47は、「エイレイテュイアの町」と神殿、そして川の向こう岸に鷹をあがめる「鷹の町」があると記す。ギリシア語のヒエラコンポリスは「鷹の町」の意味である。', NB.strabo3, '前1世紀末の記述']],
+      talk: [['ferryman', '渡し守 ネケフト', 'pattig', [10, 7], '向こう岸の壁を見てごらん。あれほど大きな壁は、ほかにないだろう。',
+        [['古い壁のこと', 'こちらの砦は、誰も覚えていないほど昔の王さまのものだ。それでもまだ立っている。'], ['鷹のこと', 'ここは鷹の神ホルスの町。だから鷹は大事にするのさ。'], bye('舟が要るなら、声をかけてくれ。')]]]});
+    siteDistrict({id: 'heliopolis', parent: 'road_babylon', title: 'ヘリオポリス（オン）', sub: '人の去った太陽の都と、ひとつ残るオベリスク', extra: {landEye: [7.5, 12, 3, 7], landFovMax: 55},
+      scope: 'ストラボンの伝える荒れた町の姿、立っているセンウセレト1世のオベリスク、ローマへ運ばれたオベリスクは史料に基づきます。神域の周壁の大きさ、神殿の跡の形、倒れたオベリスクと神官の家の位置は推定です。プサメティコス1世の巨像は2017年の発見で、3世紀にどんな状態だったかは分かりません。' + NEW_EST,
+      caption: 'オベリスクと町の状態は史料に基づく · 遺構の配置は推定',
+      anchor: {key: 'heliopolis', x: 10, y: 4, title: 'ヘリオポリス（イウヌ）', desc: 'バビロンの北東、太陽神の古い都。ストラボンの時代にはすでに人が去り、神殿だけが丘の上に残っていた。', src: NB.strabo3, period: '王朝時代〜ローマ時代'},
+      hint: '正面にひとつ立つ赤い花崗岩のオベリスク。奥の丘に神殿の跡、手前に屋根の落ちた神官の家。南の出口から街道へ戻れます。',
+      records: [
+        ['deserted', 2, 5, '人の去った町', 'ストラボン『地理書』17.1.27は、ヘリオポリスは丘の上にあり、太陽神の神殿と聖牛ムネヴィスがいるが、町は「いまやまったく人がいない」と記す。火に焼かれたオベリスクが立ち、ほかのものは地に倒れていた。', NB.strabo3, '前1世紀末の記述'],
+        ['plato', 12, 5, 'プラトンとエウドクソスの家', 'ストラボン『地理書』17.1.29によれば、案内人は神官たちの家と、プラトンとエウドクソスが学んだという建物を見せた。神官たちは天文に通じていたが、多くを語らなかったという。', NB.strabo3, '前1世紀末の記述'],
+        ['obelisks', 3, 8, 'ローマへ運ばれたオベリスク', 'アウグストゥスは前10年に、プサメティコス2世のオベリスク（21.79 m）とセティ1世・ラメセス2世のオベリスク（23.70 m）をローマへ運んだ。カリグラもヴァチカンのオベリスクを運んだ。ここに残って立っているのはセンウセレト1世のオベリスクである。', NB.helObel, '前1世紀〜1世紀'],
+        ['ruin', 12, 8, '崩れた神殿', '近年の調査では、ネクタネボ1世の後に町は衰え、後期ヘレニズムから初期ローマ時代の土器を含む放棄の層が石灰岩の敷石を覆っていた。神殿の石が組織的に切り出されたのはローマ時代の後期である。3世紀には、荒れてはいても石はまだ残っていたことになる。', NB.helBIFAO, 'ローマ時代']],
+      talk: [['guide', '古い神官の子孫 ペトバステト', 'egyptian_priest', [9, 7], '昔はここに、エジプト中の学者が集まった。いまは羊飼いが通るだけさ。',
+        [['オベリスクのこと', 'あれひとつだけが残った。ほかのは、ローマの皇帝さまが船で持っていったよ。'], ['昔の学者のこと', 'ギリシアの賢者たちが、ここの神官に星のことを学んだという。家の跡を見せてあげよう。'], bye('太陽の神のご加護を。')]]]});
+    siteDistrict({id: 'karanis', parent: 'road_fayum', city: 'fayum', title: 'カラニス', sub: 'ファイユーム北東の村、穀物倉と二つの神殿', extra: {landEye: [7.5, 12, 5, 10], landFovMax: 60},
+      scope: '多層の日干し煉瓦の家、二本の大通り、穀物倉の造り、東向きの南神殿、塔門のある北神殿、3世紀の人口の減少は発掘報告に基づきます。家・倉・神殿の大きさと並びは推定です。' + NEW_EST,
+      caption: '建物の種類と町の様子は発掘報告に基づく · 大きさと配置は推定',
+      anchor: {key: 'karanis', x: 11, y: 3, title: 'カラニス（コム・アウシム）', desc: 'ファイユーム盆地の北東の縁、石灰岩の尾根の上の村。前250年ごろに建てられ、ミシガン大学が1924〜35年に発掘した。', src: NB.karField, period: '前3世紀〜7世紀'},
+      hint: '二本の大通りに沿って家並み。正面に穀物倉、右奥に南神殿、左奥に北神殿。南の出口から水路の街道へ戻れます。',
+      records: [
+        ['people', 2, 5, '減っていく村', '2世紀半ばのカラニスにはおよそ4,000人が住んでいたが、2世紀末から3世紀にかけて4割近く減り、4世紀には約700人になった。不況は2世紀末と3世紀第2四半期にもあった。それでも人は7世紀まで住み続けた。', NB.karRev, '2〜4世紀'],
+        ['granary', 12, 5, '穀物倉', 'カラニスには大きな穀物倉が10、小さなものが7あった。通りに面して事務の部屋があり、中庭の三方に高さ約3 m の丸天井の部屋が並び、それぞれが深さ約1 m の4〜6の区画に分かれていた。税の穀物を納め、個人にも貸された。', NB.karTown, 'ローマ時代'],
+        ['temples', 3, 8, '二つの神殿', '南神殿はワニの神プネフェロスとペテスコスの神殿で、正面は東を向き、石敷きの道、列柱の中庭、聖所の高い祭壇を持つ。北神殿は1世紀初めから3世紀半ばまで使われた。3世紀には神官が持ち場を離れることも多く、両神殿はこのころ見捨てられていった。', NB.karTown, '1〜3世紀'],
+        ['banker', 12, 8, '「銀行家の家」', '石の戸口をもつ「銀行家の家」の地下室からは、約2万6千枚の硬貨が見つかった。家は多層で、地下の物置と中庭を持ち、階段がすべての階をつないでいた。鳩小屋も6つ見つかり、二つには少なくとも250羽がいた。', NB.karTown, 'ローマ時代']],
+      talk: [['farmer', '村の農夫 イシドロス', 'pattig', [10, 7], '畑の水が来なくなった。運河の掃除をする人手が足りないのさ。税は変わらないのにね。',
+        [['神殿のこと', '北の神殿の神官は、もういない。南の神殿の祭りには、まだ人が集まるけれど。'], ['穀物倉のこと', '刈り入れのあと、税の麦をあそこに納める。書記が一袋ずつ帳面につける。'], bye('畑の道は、ぬかるんでいるから気をつけて。')]]]});
+    siteDistrict({id: 'canopus', parent: 'road_delta_west', city: 'alexandria', title: 'カノポス', sub: 'セラピスの神殿と、宴の舟の運河', extra: {landEye: [7.5, 22, 10, 16], landFovMax: 60},
+      scope: '運河の宴と、セラピス神殿での「お籠り」（夢で治療を受ける）はストラボンに、長さ103 m・幅3 m の壁は水中調査に基づきます。神殿の形と大きさ、周壁の奥行き、運河沿いの館の並びは推定です。' + NEW_EST,
+      caption: '神域の壁は水中調査に基づく · 神殿の形は推定',
+      anchor: {key: 'canopus', x: 9, y: 2, title: 'カノポスへの運河', desc: 'アレクサンドリアから陸路で120スタディオン、カノポス支流の河口の町。セラピスの神殿へ、運河を舟が行き交う。', src: NB.strabo2, period: 'プトレマイオス朝〜4世紀'},
+      hint: '手前の運河に宴の舟、奥にセラピスの神域の門。南の出口からデルタの街道へ戻れます。',
+      records: [
+        ['serapis', 2, 5, '夢で治すセラピス', 'ストラボン『地理書』17.1.17によれば、カノポスのセラピスの神殿は深く敬われ、病を治す。名のある人々も、自分のため、また人に代わってここに眠り、治療を受けた。その治療と神託を書きとめた本もある。', NB.strabo2, '前1世紀末の記述'],
+        ['canal', 12, 5, '宴の運河', '同じくストラボンは、アレクサンドリアから運河を下ってくる人々が昼も夜も絶えず、舟の上で笛を吹き踊り、運河沿いには宿がある、と記す。', NB.strabo2, '前1世紀末の記述'],
+        ['wall', 3, 8, '海に沈んだ神域', 'アブキール湾の水中調査では、長さ150 m の遺構の列に赤い花崗岩の柱身や石灰岩の石材が見つかり、その北の砂の下に長さ103 m の壁がある。壁は大きな神殿を囲んでいたとみられ、プトレマイオス朝のセラピスの大理石の頭部も出た。', NB.canGoddio, 'プトレマイオス朝〜'],
+        ['end', 12, 8, 'のちの終わり', 'カノポスの神殿は、4世紀末、テオドシウス帝と司教テオフィロスの時代に壊され、修道士が住みつくようになった。アッダーの時代より後の出来事である。', NB.canEun, '4世紀末（アッダーの時代より後）']],
+      talk: [['boatman', '宴の舟の船頭 ディデュモス', 'pattig', [9, 7], '今夜も舟は満員だ。笛と踊りで、朝まで運河を下る。',
+        [['神殿のこと', '病の人は神殿に泊まって、夢でセラピスさまのお告げを待つ。治ったという話はいくらでも聞くよ。'], ['町のこと', 'アレクサンドリアの金持ちは、ここに別荘を持っている。空気がいいからね。'], bye('乗りたくなったら、声をかけてくれ。')]]]});
+    siteDistrict({id: 'ptolemais_hermiou', parent: 'road_nile_thebes', city: 'thebes', title: 'プトレマイス・ヘルミウ', sub: '上エジプトのギリシア人の都市', extra: {landEye: [7.5, 18, 10, 16], landFovMax: 62},
+      scope: '都市の制度（評議会と民会、部族と区）、ゼウスとディオニュソスの崇拝、イシス神殿、ギリシア風の性格はプリンストン古典遺跡事典とストラボンに基づきます。遺跡には丘と岸壁の一部しか残らないため、建物の形・大きさ・配置はすべて推定です。' + NEW_EST,
+      caption: '都市の制度は史料に基づく · 建物はすべて推定',
+      anchor: {key: 'ptolemais', x: 4, y: 6, title: 'プトレマイス・ヘルミウ（マンシャ）', desc: 'プトレマイオス1世がエジプトの村スーイトに代えて建てたギリシア人の都市。ストラボンはテーベ地方で最大の町で、メンフィスにも劣らないと記す。', src: NB.ptoPECS, period: '前4世紀末〜'},
+      hint: '東に川の岸壁、北にゼウスとディオニュソスの神殿、評議会の館、劇場。南の出口から街道へ戻れます。',
+      records: [
+        ['polis', 2, 5, 'ギリシア人の都市', 'プトレマイスはプトレマイオス1世が建てた都市で、評議会と民会、選ばれた役人と裁判官を持ち、市民は部族と区に分かれていた。ローマ時代にもギリシア的な性格を保った。', NB.ptoPECS, '前4世紀末〜ローマ時代'],
+        ['strabo', 12, 5, 'テーベ地方で最大の町', 'ストラボン『地理書』17.1.42は、プトレマイスはテーベ地方で最大の町で、メンフィスより小さくなく、ギリシア風の政体を持つと記す。', NB.strabo3, '前1世紀末の記述'],
+        ['gods', 3, 8, 'ゼウスとディオニュソス', '町ではゼウスやディオニュソスが祀られ、ギリシアの神殿やプトレマイオス家の祭祀もあった。イシスの神殿もあったが、避難所の特権はなかった。町は自分の貨幣を持たなかった。', NB.ptoPECS, 'プトレマイオス朝〜'],
+        ['remains', 12, 8, '残っていない町', '今日この町に残るのは、丘と岸壁の一部だけである。ここに見える建物は、ギリシアの都市の例から組み立てた推定の姿である。', NB.ptoPECS, '現在の遺跡']],
+      talk: [['councillor', '評議員 アポロニオス', 'sasanian_scholar', [10, 7], 'この町の市民は、部族と区に登録されている。評議会では、毎月、町の事を決めるのさ。',
+        [['アレクサンドリアとの違い', 'われわれの町は小さくとも、ギリシアの町だ。体育場もあれば、劇場もある。'], ['エジプト人のこと', '畑を耕すのはエジプトの人たちだ。神殿も、市場も、皆いっしょに使っている。'], bye('評議会の時間だ。失礼するよ。')]]]});
+    siteDistrict({id: 'mons_porphyrites', parent: 'coptos_crossroads', city: 'thebes', title: 'モンス・ポルフュリテス', sub: '東方砂漠の皇帝の石切場、紫の斑岩の山', extra: {landEye: [7.5, 12, 4, 10], landFovMax: 62},
+      scope: '砦、三つの神殿（セラピス、イシス、ミュリオニュモスのイシス）、井戸、長さ1,400 m の石積みの道、積み出しの斜路の存在は調査報告に基づきます。砦と神殿の大きさ・形は推定です。' + NEW_EST,
+      caption: '施設の種類は調査報告に基づく · 大きさと形は推定',
+      anchor: {key: 'porphyrites', x: 12, y: 3, title: '東方砂漠の斑岩の山へ', desc: 'ナイルのカイネ（ケナ）から北東へ、東方砂漠の山へ向かう道。皇帝のための紫の斑岩が切り出され、牛車で川まで運ばれた。', src: NB.porAramco, period: '1〜4世紀'},
+      hint: '左に砦、右に神殿、奥の山へ石積みの道が上ります。積み出しの斜路に斑岩の塊。南の出口から分岐へ戻れます。',
+      records: [
+        ['quarry', 2, 5, '皇帝の斑岩', 'ゲベル・ドハーンの石切場では、1世紀から4世紀末まで紫の斑岩が切り出された。最も古い年代の書付は29年のパンへの祈りである。プリニウス『博物誌』36.57は、エジプトの赤い斑岩がどんな大きさの塊でも切り出せると記す。', NB.porCare, '1〜4世紀'],
+        ['temple', 12, 5, 'セラピスの神殿', 'セラピスの神殿の楣石には、長官ラムミウス・マルティアリスの時代に建てられたとの献辞があり、117〜119年のものとわかる。地面に崩れたまま残る。', NB.porAramco, '2世紀初め'],
+        ['road', 3, 8, '山を上る石の道', '石を積んだ乾いた道が1,400 m にわたって山を上る。山腹の滑り台と、石を橇から荷車に積み替える大きな石の斜路があった。牛車は七つの砦の井戸を経て、ナイルまで運んだ。', NB.porCare, '1〜4世紀'],
+        ['workers', 12, 8, '働く人々', '陶片に書かれた記録からは、ここで働いたのは奴隷ではなく、給料を受け取る熟練の職人だったことがわかる。', NB.porCWA, '1〜4世紀']],
+      talk: [['mason', '石工の親方 アンモニオス', 'pattig', [10, 7], 'この紫の石は、皇帝さまのものだ。かけら一つでも、勝手に持ち出せば罰を受ける。',
+        [['どうやって運ぶの？', '山の上で切った塊を斜路で滑らせ、下で牛車に載せる。川まで何日もかかる。'], ['水はどうするの？', '井戸がある。でも少ないから、兵隊が見張っている。'], bye('日差しが強い。水を忘れるな。')]]]});
+
+    // ---- The twin capital on the Tigris: records for the monuments added beyond the map edges
+    const TG = {
+      vehCRAST: {title: 'トリノ大学考古学調査センター（CRAST）「Veh Ardashir」', url: 'https://www.centroscavitorino.it/en/siti-di-scavo/veh-ardashir-2/'},
+      vehSimpson: {title: 'St John Simpson によるヴェー・アルダシールの論考（パラッツォ・マダーマ美術館紀要 2012–13）', url: 'https://gestione.fondazionetorinomusei.it/media/2023/05/simpson_2.pdf'},
+      selCRAST: {title: 'トリノ大学考古学調査センター（CRAST）「Seleucia」', url: 'https://www.centroscavitorino.it/en/siti-di-scavo/seleucia-2/'},
+      selKelsey: {title: 'ケルシー博物館「Seleucia on the Tigris, Iraq」発掘の記録', url: 'https://prod.lsa.umich.edu/kelsey/research/past-field-projects/seleucia-tigris-iraq-1927-32-1936-37.html'},
+      dio71: {title: 'カッシウス・ディオ『ローマ史』71巻（LacusCurtius 所収の英訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/71*.html'},
+      hdt194: {title: 'ヘロドトス『歴史』1.194（Perseus）', url: 'http://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.01.0126:book=1:chapter=194'},
+      kelek: {title: 'サイエンス・ミュージアム・グループ「アッシリアの皮の筏（ケレク）の模型」', url: 'https://collection.sciencemuseumgroup.org.uk/objects/co8038163/model-of-an-assyrian-kelek-or-raft-of-inflated-ox-hides-one-of-three-models-of-babylonian-vessels-of-skin'},
+      amm24: {title: 'アンミアヌス・マルケリヌス『歴史』24巻（LacusCurtius 所収の英訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ammian/24*.html'}
+    };
+    const selZ = Z('w_seleucia');
+    if (selZ) {
+      Object.assign(selZ, {landEye: [7.5, 12, 8, 16], landFovMax: 62});
+      rec(selZ, 'veh_wall', 2, 4, '円い町の城壁', 'アルダシール1世がセレウキアの向かいに建てたヴェー・アルダシールは、およそ700 ha のほぼ円形の町だった。日干し煉瓦の城壁は厚さ10 m で、30〜35 m ごとの直線の区間をつなぎ、つなぎ目を細長い半円形の塔が隠している。いま残る高さは最大4 m で、もとの高さと門の形はここでは推定である。', TG.vehCRAST, '3世紀前半の創建', 'temple');
+      rec(selZ, 'veh_open', 12, 8, 'まだ空き地の多い新しい町', 'トリノ大学の調査団が発掘した南西の地区では、最初の時期には井戸や排水溝やかまどのある空き地が広がり、日干し煉瓦の家が建ったのはそのあとだった。住まいは3世紀後半から5世紀後半まで続く。アッダーの時代の新しい町は、まだ建てている途中だった。', TG.vehCRAST, '3世紀後半〜5世紀', 'archive');
+      rec(selZ, 'tell_umar', 2, 8, 'テル・ウマルの劇場の丘', 'セレウキアの西のテル・ウマルは、底辺94 × 79 m、高さ13 m の丘で、セレウコス朝の時代には劇場だった。パルティア時代の終わりまで手を加えて使われたらしい。上に建つ大きな塔はずっと後のホスロー2世の時代のものなので、ここでは表していない。', TG.selCRAST, '前3世紀〜パルティア時代', 'temple');
+      rec(selZ, 'abandoned', 13, 3, '見捨てられた旧市街', 'カッシウス・ディオ『ローマ史』71.2は、アウィディウス・カッシウスがセレウキアを焼いたと記す。ミシガン大学の調査によれば、町は200年ごろ、パルティア時代の終わりに見捨てられた。アッダーが見るセレウキアは、崩れた街区の広がる廃墟である。', TG.selKelsey, '165年の略奪・200年ごろの放棄', 'archive');
+    }
+    const rivZ = Z('v13_ctes_river');
+    if (rivZ) {
+      Object.assign(rivZ, {landEye: [7.5, 9, 4, 8], landFovMax: 60});
+      rec(rivZ, 'quffa', 4, 6, '盾のように丸い舟', 'ヘロドトス『歴史』1.194は、川を下ってバビロンへ荷を運ぶ舟が「盾のように丸く」、柳の枠に獣の皮を張って造られ、二人が櫂で操ると記す。流れに逆らっては上れないので、着いたら舟を解いて皮をろばに積んで帰った。のちのティグリスの丸い籠舟（クッファ）は、その流れをくむ。', TG.hdt194, '前5世紀の記述', 'archive');
+      rec(rivZ, 'kelek', 8, 8, '皮袋の筏', '膨らませた牛の皮の上に木を組んだ筏（ケレク）は、前700年ごろのセンナケリブの宮殿（ニネヴェ）の浮彫にも描かれている。', TG.kelek, '前8世紀〜', 'archive');
+      rec(rivZ, 'canal', 8, 3, '王の運河', 'アンミアヌス・マルケリヌス『歴史』24.6.1–2は、ユーフラテスとティグリスを結ぶ運河をナアルマルカ、「王の川」と呼ぶ。363年には干上がっていたが、掘り直すと船団は30スタディオン下ってティグリスに出た。川幅とここに見える舟の数は推定である。', TG.amm24, '4世紀の記述', 'archive');
+    }
+    const ctZ = Z('ctesiphon');
+    if (ctZ) rec(ctZ, 'walls', 13, 8, 'クテシフォンの城壁', 'アンミアヌス・マルケリヌス『歴史』24.6.13は、363年にユリアヌス帝がクテシフォンの城壁の周りに迫ったことを、24.7.1はこの町が「その位置だけで攻め落とせない」ことを記す。東の地図の外に見える城壁の線、高さ、塔の間隔は推定である。', TG.amm24, '4世紀の記述（城壁の形は推定）', 'temple');
+
     // ---- Thebes to Aswan: Gebelein, Esna, Edfu, Kom Ombo
     templeDungeon({id: 'gebelein_hathor', parent: 'road_thebes_aswan', city: 'elephantine', title: 'ゲベレインのハトホルの丘', sub: '二つの岩山の上の女神の神殿（パテュリス）', scope: '丘の高さ、神殿の大きさと平面はすべて推定です。神殿は早くから建て替えられてきたことが知られていますが、3世紀の姿を示す平面は残っていません。軍の陣営が前88年に破壊されたのち、この地は大きな町としては住まわれなかったため、3世紀の場面には小さな聖域と番人だけを置いています。番人・会話・試問は学習用の創作です。',
       anchor: {key: 'gebelein', x: 5, y: 2, title: 'ゲベレイン（アフロディトポリス）', desc: 'ストラボン『地理書』17.1.47は、テーベの南に、ヘルモンティス、クロコディロポリスに続いて「アフロディテの町」アフロディトポリスを挙げ、その先にラトポリスを置く。', src: SRC.st47, period: '前1世紀末の記述'},
