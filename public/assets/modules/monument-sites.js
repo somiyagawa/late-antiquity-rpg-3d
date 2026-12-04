@@ -408,11 +408,11 @@ const MONUMENT_SITES = (() => {
   function buildCtesiphon() {
     const DATE = '建立年代は決着していない。パフラヴィー語の年代記はシャープール1世（241–272年）に帰し、ロイターらは様式からホスロー1世（531–579年）の6世紀とする。ゲームでは、アッダーの時代にこの姿で建っていたとは断定せずに表している。';
     const A = districtZone('ctesiphon_iwan', 'ctesiphon', 'ターク・イ・キスラー — 大アイヴァーンの口', '東に開く煉瓦の大ヴォールトの下へ', rowsOk([
-      '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......',
+      '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......', '<:::::::::......',
       '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::......', '::::::::::..vv..']), {badgeType: '宮殿の遺構', siteArtwork: null});
     A.hint = '西へ進むとアイヴァーンの奥へ。南東の道からクテシフォンの街へ戻ります。ヴォールトの幅25.5 m・奥行43.5 m・高さ約37 mは実寸です。';
     enterFrom('ctesiphon', 'lm_ctes_iwan', A, 'ターク・イ・キスラー', 'ホスローの大アーチへ歩く');
-    A.exits.left = {target: 'ctesiphon_iwan_depths', x: 15, y: 5};
+    A.exits.left = {target: 'ctesiphon_iwan_depths', x: 14, y: 5};
     record(A, 'size', 6, 1, '奥行43.5 m、幅25.5 mのアイヴァーン', 'イラン百科事典（Keall）によれば、アイヴァーンは奥行43.50 m、幅25.50 mで、放物線形のヴォールトに覆われ、側壁の厚さは7 mから4 mへと細くなる。頂までの高さは約37 m。ゲームの建物はこの寸法で置いている。', SRC.kesra, '寸法は現存遺構の実測', 'stoneblock');
     record(A, 'facade', 12, 1, '六層の盲アーケード', 'ヴォールトの両側には、中心線から各約46 mの盲壁のファサードが広がり、コーニスまで35 mの高さがあった。正面は六層に分けられ、付け柱・エンタブラチュア・アーチ形の壁龕で飾られた。ファサードにはスタッコ、ガラスのモザイク片、色大理石の装飾もあったという。', SRC.kesra, '寸法は現存遺構と記録', 'stoneblock');
     record(A, 'date', 12, 8, '誰が建てたのか', DATE + ' 1964年のイタリア隊の試掘でも、6世紀の改修を示す明確な証拠は見つからなかった。', SRC.kesra, '3世紀説と6世紀説', 'pottery');
@@ -424,10 +424,10 @@ const MONUMENT_SITES = (() => {
     talker(A, 'mason', '煉瓦職人 マーフ', 'pattig', [4, 7], 'この煉瓦は川の泥を焼いたものだ。何十万枚も積み重ねてある。', [['ファサードの飾りは？', '六段に分けて、柱と壁龕を並べてある。漆喰で白く仕上げ、色の石も貼るのさ。'], ['ヴォールトは崩れない？', '形が放物線に近いから、重さがうまく足もとへ流れる。それでも地震と洪水は怖い。'], ['どこで働いている？', '川の向こうの新しい都でも窯を焚いている。宮殿の修理はいつでも続いているのさ。']]);
 
     const B = districtZone('ctesiphon_iwan_depths', 'ctesiphon', 'ターク・イ・キスラー — 大アイヴァーンの奥', '玉座の場所と、奥の狭い扉', rowsOk([
-      'R:::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'R:::::::::::::::', 'R:::::::::::::::',
-      'R:::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'R:::::::::::::::']), {badgeType: '宮殿の遺構'});
+      'R:::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'R:::::::::::::::', 'R::::::::::::::>',
+      'R:::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'RF::::::::::::::', 'R:::::::::::v:::']), {badgeType: '宮殿の遺構'});
     B.hint = '奥の壁の中央に、裏の部屋へ通じる狭い扉があります。東へ戻るとアイヴァーンの口へ。';
-    B.exits.right = {target: 'ctesiphon_iwan', x: 0, y: 5};
+    B.exits.right = {target: 'ctesiphon_iwan', x: 1, y: 5};
     B.exits.down = A.exits.down;
     door(B, 1, 5, 'ctesiphon_rooms', '奥の狭い扉', '奥の部屋へ入る', {x: 8, y: 9});
     record(B, 'crown', 3, 1, '吊るされた王冠', '9世紀のタバリーは、ホスローの王冠が重すぎたため、アイヴァーンのヴォールトから吊るしていたと伝える（Archnetによる要約）。6世紀の王についての後代の伝承で、3世紀の宮廷の様子を示すものではない。', SRC.kesraArchnet, '9世紀の歴史書が伝える6世紀の伝承', 'stoneblock');
@@ -504,8 +504,8 @@ const MONUMENT_SITES = (() => {
 
     const cella = (north) => rowsOk(north ? [
       'MMMM########MMMM', 'MMMM#BBNNBB#MMMM', 'MMMM#BBBBBB#MMMM', 'MMMM#^.....#MMMM', 'MMMM#......WMMMM', 'MMMM#......#MMMM',
-      'MMMM#......#MMMM', 'MMMMW......#MMMM', 'MMMM#......#MMMM', 'MMMM#......#MMMM', 'MMMM#......#MMMM'] : [
-      'MMMM#......#MMMM', 'MMMM#......#MMMM', 'MMMM#......WMMMM', 'MMMM#......#MMMM', 'MMMMv......#MMMM', 'MMMM#......#MMMM',
+      'MMMM#......#MMMM', 'MMMMW......#MMMM', 'MMMM#......#MMMM', 'MMMM#......#MMMM', 'MMMM#..v...#MMMM'] : [
+      'MMMM#..^...#MMMM', 'MMMM#......#MMMM', 'MMMM#......WMMMM', 'MMMM#......#MMMM', 'MMMMv......#MMMM', 'MMMM#......#MMMM',
       'MMMM#......#MMMM', 'MMMMW......#MMMM', 'MMMM#BBNNBB#MMMM', 'MMMM#BBBBBB#MMMM', 'MMMM########MMMM']);
     const ext = {parentZone: 'palmyra_bel_court', parentCity: 'palmyra', cityNodeId: 'palmyra', theme: 'desert', interiorKind: 'temple', badgeType: 'ベール神殿の内部', arch3d: 'hall', archStyle: 'palmyra', loreKind: '神殿の記録', siteArtwork: 'palmyra_bel'};
     const B = interiorZone('palmyra_bel_cella_s', 'ベール神殿 — ケラ（身廊）の南', '高さ14 mの壁と南の至聖所', cella(false), {...ext, siteEntrance: true, exitLook: {v: 'door'}});
@@ -602,7 +602,7 @@ const MONUMENT_SITES = (() => {
     B.hint = '奥（西）にクヌムの祠。東の門からテラスへ戻れます。水位計へ下りるには、神官の試問に答える必要があります。';
     lore(B, 'naos', 2, 2, 'stoneblock', '奥の祠', '神殿の奥には神像を納める祠（ナオス）が置かれた。この祠の形と、列柱室の柱の数・配置はゲームの推定で、ネクタネボ2世の神殿の実測平面ではない。', SRC.lyons, '平面は推定');
     lore(B, 'reused', 13, 9, 'columnbase', '基礎に眠る古い石', 'ネクタネボ2世の神殿の基礎からは、トトメス1世・2世やハトシェプスト女王の建物の石材が再利用された状態で見つかっている。神殿は古い神殿を建て替えながら続いてきた。', SRC.khnumPaths, '新王国時代の石材の再利用');
-    for (const [x, y] of [[2, 4], [2, 6], [13, 4], [13, 6]]) prop(B, x, y, 'lamp', '灯明');
+    for (const [x, y] of [[1, 4], [1, 6], [13, 4], [13, 6]]) prop(B, x, y, 'lamp', '灯明');
     challenger({
       id: 'site_petosiris', name: 'クヌムの神官 ペトシリス', role: 'クヌム神殿の神官（創作の人物）', sprite: 'egyptian_priest', portrait: 'priest', rank: 'I', level: 17,
       label: '神殿の試問', accolade: 'クヌムの門', type: '神殿の記録', playerType: '伝承', theme: '神殿の建て替えと神',
@@ -2069,7 +2069,7 @@ const MONUMENT_SITES = (() => {
             {id: 'pass', label: '試問を受けたい。', reply: '神殿の名、正面の扉、地下の柱。三つだ。', trust: 1}],
           closing: '三つ問おう。'}}, bossAt: [10, 5]});
     // the Osireion is a custom underground scene, entered from the north-west of the temple, not through it
-    Object.assign(aby.B, {arch3d: null, customScene: 'osireion', interiorKind: 'tomb', exits: {left: {target: 'abydos_seti', x: 13, y: 5}}});
+    Object.assign(aby.B, {siteEntrance: false, arch3d: null, customScene: 'osireion', interiorKind: 'tomb', exits: {left: {target: 'abydos_seti', x: 13, y: 5}}});
     aby.A.districtDoors = (aby.A.districtDoors || []).filter(d => d.target !== 'abydos_osireion');
     for (const x of [13, 14]) door(aby.A, x, 4, 'abydos_osireion', 'オシレイオンの入口', 'オシレイオンへ下りる', {x: 1, y: 4});
 

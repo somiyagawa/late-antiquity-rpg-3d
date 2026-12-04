@@ -182,11 +182,28 @@ window.TEMPLE_PHOTOS = (() => {
     image.alt = photo.title;
     const title = document.createElement('p');
     title.textContent = photo.title;
-    dialog.append(close, image, title, attribution(photo));
-    dialog.addEventListener('close', () => dialog.remove(), {once:true});
+    dialog.append(close, image, title);
+    if (photo.caption) {
+      const caption = document.createElement('p');
+      caption.textContent = photo.caption;
+      dialog.append(caption);
+    }
+    dialog.append(attribution(photo));
+    function markRead() {
+      if (dialog.open && !document.hidden && image.complete && image.naturalWidth) {
+        FIELD_RULES.rewardReading('photo:' + photo.sourceUrl);
+      }
+    }
+    image.addEventListener('load', markRead, {once:true});
+    document.addEventListener('visibilitychange', markRead);
+    dialog.addEventListener('close', () => {
+      document.removeEventListener('visibilitychange', markRead);
+      dialog.remove();
+    }, {once:true});
     dialog.addEventListener('keydown', event => event.stopPropagation());
     host.append(dialog);
     dialog.showModal();
+    markRead();
   }
 
   function button(text, action) {

@@ -464,7 +464,7 @@ const I18N = (() => {
       const seg = e.target && e.target.closest ? e.target.closest('[data-seg]') : null;
       const chosen = seg ? seg.getAttribute('data-seg') : null;
       if (chosen && LANGS.includes(chosen)) {
-        setLang(chosen === lang ? nextLang(lang) : chosen);
+        setLang(chosen);
       } else {
         setLang(nextLang(lang));
       }

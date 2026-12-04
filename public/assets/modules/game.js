@@ -7242,6 +7242,30 @@ function interactWithTile(tx, ty, pointId=null) {
       return [...extra,...pool.filter(q=>pref.includes(q.nodeId)),...pool.filter(q=>!pref.includes(q.nodeId))].slice(0, 4).map(cloneAndShuffleQuestion);
     }
 
+    function encounterOpponent(kind, zone, sp, enemyLv, customName, voicePersona) {
+      return {
+        voicePersona: voicePersona || "Puck",
+        title: kind === "wild" ? `旅の論戦 — ${zone.title.split("（")[0]}` : "街道の論戦",
+        enemyName: customName || sp.name,
+        enemyRole: sp.origin + "に関する資料",
+        enemyType: sp.enemyType || "洗礼・律法",
+        enemyLv,
+        enemyPortrait: PORTRAITS[sp.portrait] || PORTRAITS.philosopher
+      };
+    }
+
+    function practiceOpponent(mode) {
+      return {
+        voicePersona: "Orus",
+        title: mode === "review" ? "間違えた問題を復習" : "進行に合わせた史料クイズ",
+        enemyName: "諸国巡歴の学者団",
+        enemyRole: "現在の進行に合わせた史料クイズ",
+        enemyType: "プラトン哲学",
+        enemyLv: 14,
+        enemyPortrait: PORTRAITS.philosopher
+      };
+    }
+
     function startWildOrTrainerBattle(speciesId, enemyLv, kind, customName, trainerId, voicePersona) {
       const sp = DEX_SPECIES.find((s) => s.id === speciesId) || DEX_SPECIES[4];
       const zone = getCurrentZone();
@@ -7258,13 +7282,8 @@ function interactWithTile(tx, ty, pointId=null) {
         trainerId: trainerId || null,
         wildSpeciesId: sp.id,
         nodeId: zone.cityNodeId,
-        voicePersona: voicePersona || "Puck",
-        title: kind === "wild" ? `旅の論戦 — ${zone.title.split("（")[0]}` : "街道の論戦",
-        enemyName: customName || sp.name,
-        enemyRole: sp.origin + "に関する資料",
-        enemyType: sp.enemyType || "洗礼・律法",
-        enemyLv,
-        enemyPortrait: PORTRAITS[sp.portrait] || PORTRAITS.philosopher,
+        encounterZoneId: zone.id,
+        ...encounterOpponent(kind, zone, sp, enemyLv, customName, voicePersona),
         enemyMaxHp: maxHp,
         enemyHp: maxHp,
         questions: qs,
@@ -7336,13 +7355,7 @@ function interactWithTile(tx, ty, pointId=null) {
       state.battle = {
         mode: "practice",
         nodeId: null,
-        voicePersona: "Orus",
-        title: "進行に合わせた史料クイズ",
-        enemyName: "諸国巡歴の学者団",
-        enemyRole: "現在の進行に合わせた史料クイズ",
-        enemyType: "プラトン哲学",
-        enemyLv: 14,
-        enemyPortrait: PORTRAITS.philosopher,
+        ...practiceOpponent("practice"),
         enemyMaxHp: 220,
         enemyHp: 220,
         questions: picked,
@@ -9168,6 +9181,9 @@ function pattigSourceCard(){
 }
 function discoveryCatalogue(){
  const out=[pattigSourceCard()];
+ if (typeof LIGHT_MEAL !== 'undefined' && (state.mealNoteSeen || state.readingHistory.includes('discovery:'+LIGHT_MEAL.NOTE.id))) {
+  out.push({...LIGHT_MEAL.NOTE, recorded:true});
+ }
  for(const zone of Object.values(OVERWORLD_ZONES))for(const lm of zone.landmarks||[])out.push(discoveryLandmarkData(lm,zone));
  for(const zone of Object.values(INTERIOR_ZONES))for(const f of zone.furniture||[])if(f.lore)out.push({...f.lore,id:f.id,cityId:zone.parentCity,place:HISTORICAL_PLACES[zone.parentCity]?.name||zone.title,recorded:state.roomFinds.includes(f.id)});
  return out;
@@ -10202,9 +10218,29 @@ function normaliseBattle(raw,st){
   const legacyThree=qs.length===3&&qs.every(q=>node.questions.slice(0,3).some(original=>original.id===q.id));
   if(qs.length!==cityBossQuestionCount(node)&&!legacyThree)return null;
  }
- const b={mode:raw.mode,nodeId:node?.id||null,trainerId:Object.values(OVERWORLD_ZONES).some(z=>z.npcs.some(n=>n.id===raw.trainerId))?raw.trainerId:null,wildSpeciesId:sp?.id||null,
-  title:node?`${node.order}. ${node.name}（史料クイズ）`:raw.mode==='review'?'間違えた問題の復習':'資料クイズ',enemyName:node?.opponentName||sp?.name||'史料案内役',enemyRole:node?.opponentRole||'学習用の案内役',enemyType:node?.enemyType||sp?.enemyType||'洗礼・律法',enemyLv:node?.gymLv||numberIn(raw.enemyLv,1,60,8),enemyPortrait:node?.portrait||PORTRAITS[sp?.portrait]||PORTRAITS.philosopher,voicePersona:node?.voicePersona||'Orus',
+ const b={mode:raw.mode,nodeId:node?.id||null,trainerId:null,wildSpeciesId:null,
   enemyMaxHp:numberIn(raw.enemyMaxHp,1,2000,156),enemyHp:0,questions:qs,currentIndex:numberIn(raw.currentIndex,0,qs.length-1,0),selectedMoveIdx:numberIn(raw.selectedMoveIdx,0,st.party[0].moves.length-1,0),activeMenu:['moves','skills','bag','party'].includes(raw.activeMenu)?raw.activeMenu:'moves',answeredCurrent:raw.answeredCurrent===true,hiddenChoiceIndices:[],hintShown:raw.hintShown===true,ardahangBoost:raw.ardahangBoost===true,correctInBattle:numberIn(raw.correctInBattle,0,qs.length,0),finished:false};
+ if(raw.mode==='wild'||raw.mode==='trainer'){
+  const zones=Object.values(OVERWORLD_ZONES);
+  const savedZone=zones.find(z=>z.id===raw.encounterZoneId);
+  const isTrainer=n=>n.id===raw.trainerId&&n.role==='trainer';
+  const trainerZone=raw.mode==='trainer'&&raw.trainerId?
+   (savedZone?.npcs.some(isTrainer)?savedZone:zones.find(z=>z.npcs.some(isTrainer))):null;
+  const trainer=trainerZone?.npcs.find(isTrainer);
+  const species=sp||DEX_SPECIES.find(s=>s.id===trainer?.speciesId)||DEX_SPECIES[4];
+  // Legacy checkpoints only stored the field name in the wild encounter title.
+  const zone=savedZone||trainerZone||
+   (raw.mode==='wild'&&zones.find(z=>raw.title==='旅の論戦 — '+z.title.split('（')[0]))||
+   resolveGameZone(st.zoneId);
+  b.encounterZoneId=zone.id;b.nodeId=zone.cityNodeId||node?.id||null;
+  b.wildSpeciesId=species.id;b.trainerId=trainer?.id||null;
+  Object.assign(b,encounterOpponent(raw.mode,zone,species,numberIn(raw.enemyLv,1,60,trainer?.lv||8),trainer?.name,boss?'Orus':trainer?.voice));
+ }else if(raw.mode==='node'){
+  Object.assign(b,{title:`${node.order}. ${node.name} — ${node.opponentName}`,enemyName:node.opponentName,enemyRole:node.opponentRole,
+   enemyType:node.enemyType,enemyLv:node.gymLv,enemyPortrait:node.portrait,voicePersona:node.voicePersona||'Charon'});
+ }else{
+  Object.assign(b,practiceOpponent(raw.mode));
+ }
  b.enemyHp=numberIn(raw.enemyHp,0,b.enemyMaxHp,b.enemyMaxHp);
  const q=qs[b.currentIndex];b.hiddenChoiceIndices=Array.isArray(raw.hiddenChoiceIndices)?[...new Set(raw.hiddenChoiceIndices)].filter(i=>Number.isInteger(i)&&i>=0&&i<q.choices.length&&i!==q.answer).slice(0,Math.max(0,q.choices.length-2)):[];
  if(b.answeredCurrent){if(!Number.isInteger(raw.selectedChoice)||raw.selectedChoice<0||raw.selectedChoice>=q.choices.length)return null;b.selectedChoice=raw.selectedChoice;b.lastResultHeadline=b.selectedChoice===q.answer?'✓ 正解！ 解説を確認して次へ進もう。':'もう一度、根拠を確認しよう。';}
@@ -10322,7 +10358,7 @@ function confirmImport(){
 }
 function startReview(){
  const ids=(state.missedQuestions||[]).filter(id=>QUESTION_INDEX[id]);if(!ids.length){showToast('復習する問題はありません');return;}
- startFreePracticeQuiz();state.battle.mode='review';state.battle.title='間違えた問題を復習';state.battle.questions=ids.slice(0,5).map(id=>cloneAndShuffleQuestion(QUESTION_INDEX[id]));state.battle.enemyMaxHp=state.battle.questions.length*52;state.battle.enemyHp=state.battle.enemyMaxHp;renderBattleState();saveState();
+ startFreePracticeQuiz();state.battle.mode='review';state.battle.title=practiceOpponent('review').title;state.battle.questions=ids.slice(0,5).map(id=>cloneAndShuffleQuestion(QUESTION_INDEX[id]));state.battle.enemyMaxHp=state.battle.questions.length*52;state.battle.enemyHp=state.battle.enemyMaxHp;renderBattleState();saveState();
 }
 function updateQuestionProgress(){
  const b=state.battle;if(!b)return;const q=b.questions[b.currentIndex];if(!q)return;
@@ -11162,7 +11198,7 @@ function initBattleFixedViewport(){
             // reuse its finished flags, summary, rewards or recording reaction.
             if (state.party.every((member) => member.hp <= 0)) rescueParty();
             state.battle = {
-              mode: previous.mode, nodeId: previous.nodeId,
+              mode: previous.mode, nodeId: previous.nodeId, encounterZoneId: previous.encounterZoneId,
               trainerId: previous.trainerId || null, wildSpeciesId: previous.wildSpeciesId || null,
               voicePersona: previous.voicePersona, title: previous.title,
               enemyName: previous.enemyName, enemyRole: previous.enemyRole,
