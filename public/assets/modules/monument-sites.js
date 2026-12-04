@@ -321,7 +321,7 @@ const MONUMENT_SITES = (() => {
       '................','..............vv'
     ];
     const sphinx = districtZone('giza_sphinx','babylon','ギザ — 大スフィンクスの岩窟','東を向く王の顔と、岩盤から彫り残された獅子の体',sphinxGrid,{
-      theme:'egypt',monumentSite:false,camYaw:.84,camDist:13.9,camPitch:.41,
+      theme:'egypt',monumentSite:false,camYaw:-.70,camDist:13.9,camPitch:.41,
       archaeologyCaption:'ギザ台地東縁 · 発掘図と彫刻模型に基づく縮尺復元',
       siteEvidence:'岩窟と参道の関係はギザ台地調査隊の図面を参照。像の形は1903年出品の青銅模型をもとに、3世紀の砂の高さと石の色を推定した。',
       localMap:{revision:1,northUp:true,note:'東が前足、西が後ろ足。南にカフラー王の参道、東に神殿の石壁がある。',limit:'距離と石段は探索用に短縮。',features:[]}
