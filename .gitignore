@@ -7,3 +7,4 @@ __pycache__/
 /wide_atlas.png
 /tools/i18n/units.json
 /tools/i18n/todo_*.json
+/.agent-lock

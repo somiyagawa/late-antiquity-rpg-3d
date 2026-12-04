@@ -264,6 +264,17 @@ const MH_RELIEF_SCENES = {
       for (let k = 0; k < Math.round(W / (fig * .14)); k++) mhReliefColumn(c, (k + .5) * fig * .14, base - h * .9, base - fig * 1.18, fig * .13, rnd, paint, MH_RELIEF_PAINT.green, false);
     }
   },
+  // Greek sculptured frieze: pairs of combatants (an Amazonomachy, as on the Mausoleum), blue ground.
+  battle(c, W, H, rnd, o, paint) {
+    if (paint) { c.fillStyle = '#5f87a8'; c.fillRect(0, 0, W, H); }
+    const fig = H * .86, s = fig / 112, n = Math.max(2, Math.round(W / (fig * 1.1)));
+    for (let k = 0; k < n; k++) {
+      const x = (k + .5) * W / n, d = k % 2 ? 1 : -1;
+      mhReliefFigure(c, x - d * fig * .18, H * .97, s, d, {pose: 'smite', crown: 'helmet', armour: true, paint: {skin: '#d9cdb8', kilt: '#e8e0cf'}}, paint);
+      mhReliefFigure(c, x + d * fig * .2, H * .97, s, -d, {pose: rnd() < .4 ? 'kneel' : 'stand', female: true, crown: 'none', staff: false, ankh: false, paint: {fskin: '#e1d6c3', kilt: '#e8e0cf'}}, paint);
+      c.fillStyle = paint ? '#c9b37a' : '#fff'; c.beginPath(); c.ellipse(x + d * fig * .3, H * .55, fig * .12, fig * .16, 0, 0, 7); c.fill(); // shield
+    }
+  },
   // Kom el-Shoqafa: Anubis as a Roman soldier, beside the door of the burial chamber.
   anubisGuard(c, W, H, rnd, o, paint) {
     const base = H * .97, s = H * .86 / 112, dir = o.dir || 1, f = k => paint ? MH_RELIEF_PAINT[k] : '#fff';
