@@ -11,13 +11,40 @@ const I18N = (() => {
   const LANGS = ['ja', 'en', 'grc', 'cop'];
   const JP = /[ぁ-ゖァ-ヺ一-鿿々〆ヶ]/;
   const ATTRS = ['title', 'aria-label', 'aria-description', 'placeholder', 'alt'];
-  const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT', 'TEMPLATE', 'CODE', 'PRE', 'RT']);
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'NOSCRIPT', 'TEMPLATE', 'CODE', 'PRE', 'RUBY', 'RT', 'RP']);
   const PUNCT_EN = {'。': '. ', '、': ', ', '，': ', ', '（': ' (', '）': ') ', '「': '“', '」': '”', '『': '', '』': '', '・': ' · ', '：': ': ', '／': ' / ', '｜': ' | ', '　': ' ', '！': '! ', '？': '? ', '〜': '–', '～': '–', '…': '…', '〔': '[', '〕': '] ', '【': '[', '】': '] ', '《': '“', '》': '”', '＋': '+', '－': '−'};
   const PUNCT_GRC = {'。': '. ', '、': ', ', '，': ', ', '（': ' (', '）': ') ', '「': '«', '」': '»', '『': '«', '』': '»', '・': ' · ', '：': ': ', '／': ' / ', '｜': ' | ', '　': ' ', '！': '! ', '？': '· ', '〜': '–', '～': '–', '…': '…', '〔': '[', '〕': '] ', '【': '[', '】': '] ', '《': '«', '》': '»', '＋': '+', '－': '−'};
   const PUNCT_COP = {'。': '. ', '、': ', ', '，': ', ', '（': ' (', '）': ') ', '「': '«', '」': '»', '『': '«', '』': '»', '・': ' · ', '：': ': ', '／': ' / ', '｜': ' | ', '　': ' ', '！': '! ', '？': '? ', '〜': '–', '～': '–', '…': '…', '〔': '[', '〕': '] ', '【': '[', '】': '] ', '《': '«', '》': '»', '＋': '+', '－': '−'};
 
   let lang = readPref();
   const tables = { en: null, grc: null, cop: null }; // lazily compiled { exact, byFirst, templates, cache }
+  // Hosted build: dictionaries and voice packs of the other languages are fetched only when chosen.
+  const LAZY = { en: ['i18n-en.js', 'voice-pack-en.js'], grc: ['i18n-grc.js', 'voice-pack-grc.js'], cop: ['i18n-cop.js', 'voice-pack-cop.js'] };
+  const fetched = {};
+  const settled = {};
+  let langReqSeq = 0;
+  function fetchModule(name) {
+    if (fetched[name]) return fetched[name];
+    const tag = document.querySelector('script[data-offline-module="' + name + '"][data-src]');
+    if (!tag) { settled[name] = true; return Promise.resolve(); }
+    return (fetched[name] = new Promise(done => {
+      const fin = () => { settled[name] = true; done(); };
+      const s = document.createElement('script');
+      s.src = tag.getAttribute('data-src');
+      s.onload = fin;
+      s.onerror = fin;
+      document.head.appendChild(s);
+    }));
+  }
+  function ensureLang(code) { return Promise.all((LAZY[code] || []).map(fetchModule)); }
+  function langReady(code) {
+    if (code === 'ja') return true;
+    if (Object.keys(dictFor(code)).length === 0) return false;
+    for (const mod of (LAZY[code] || [])) {
+      if (document.querySelector('script[data-offline-module="' + mod + '"][data-src]') && !settled[mod]) return false;
+    }
+    return true;
+  }
   const origText = new WeakMap();         // text node -> { ja, cur }
   const origAttr = new WeakMap();         // element -> { attr: { ja, cur } }
   let observer = null, busy = false;
@@ -376,6 +403,11 @@ const I18N = (() => {
       const w = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
       let n;
       while ((n = w.nextNode())) {
+        let skip = false;
+        for (let p = n.parentElement; p && p !== target; p = p.parentElement) {
+          if (p.tagName === 'RT' || p.tagName === 'RP') { skip = true; break; }
+        }
+        if (skip) continue;
         const rec = origText.get(n);
         out += rec ? rec.ja : (n.nodeValue || '');
       }
@@ -386,6 +418,16 @@ const I18N = (() => {
 
   function setLang(v) {
     v = normaliseLang(v);
+    const seq = ++langReqSeq;
+    if (!langReady(v)) {
+      ensureLang(v).then(() => {
+        if (seq !== langReqSeq) return;
+        tables[v] = null;
+        if (langReady(v)) setLang(v);
+      });
+      return;
+    }
+    ensureLang(v);
     if (v === lang) { syncButtons(); return; }
     lang = v; writePref(v);
     document.documentElement.lang = v;
@@ -412,7 +454,8 @@ const I18N = (() => {
         const hasEnVoice = typeof window !== 'undefined' && window.REALISTIC_VOICE_PACK_EN && Object.keys(window.REALISTIC_VOICE_PACK_EN.clips || {}).length > 0;
         showToast(hasEnVoice ? 'Switched to English (text & voices).' : 'English display enabled.');
       } else if (v === 'grc') {
-        showToast('Μετετράπη εἰς τὴν Κοινὴν Ἑλληνικήν (Koine Greek).');
+        const hasGrcVoice = typeof window !== 'undefined' && window.REALISTIC_VOICE_PACK_GRC && Object.keys(window.REALISTIC_VOICE_PACK_GRC.clips || {}).length > 0;
+        showToast(hasGrcVoice ? 'Μετετράπη εἰς τὴν Κοινὴν Ἑλληνικήν (Koine Greek — Modern Greek neural voices).' : 'Μετετράπη εἰς τὴν Κοινὴν Ἑλληνικήν (Koine Greek).');
       } else if (v === 'cop') {
         const hasCopVoice = typeof window !== 'undefined' && window.REALISTIC_VOICE_PACK_COP && Object.keys(window.REALISTIC_VOICE_PACK_COP.clips || {}).length > 0;
         showToast(hasCopVoice ? 'Ⲁϥⲕⲧⲟ ⲉⲧⲙⲛ̄ⲧⲣⲙ̄ⲛ̄ⲕⲏⲙⲉ ⲛ̄ⲥⲁϩⲓⲇ (Sahidic Coptic — reconstructed 3rd–4th c. speech).' : 'Ⲁϥⲕⲧⲟ ⲉⲧⲙⲛ̄ⲧⲣⲙ̄ⲛ̄ⲕⲏⲙⲉ ⲛ̄ⲥⲁϩⲓⲇ (Sahidic Coptic).');
@@ -561,6 +604,16 @@ const I18N = (() => {
   }
 
   function init() {
+    if (!langReady(lang)) {
+      const want = lang;
+      lang = 'ja';
+      const seq = ++langReqSeq;
+      ensureLang(want).then(() => {
+        if (seq !== langReqSeq) return;
+        tables[want] = null;
+        if (langReady(want)) setLang(want);
+      });
+    } else ensureLang(lang);
     if (lang !== 'ja') getTable(lang);
     patchCanvas();
     if (typeof conversationInstant === 'function') {

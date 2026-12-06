@@ -8,3 +8,5 @@ __pycache__/
 /tools/i18n/units.json
 /tools/i18n/todo_*.json
 /.agent-lock
+/assets-src/
+/tools/modules/site-models.js

@@ -39,3 +39,31 @@
 2026-12-04 23:41 Antigravity 開始: ゲーム内全漢字の読み方総点検（14,681件・90,890語）に基づく furigana.js の大幅修正と書き戻し・ビルド（.agent-lock 設置）
 2026-12-04 23:41 Claude 開始: 利用者の指示で、作業フォルダの未コミットの変更（各エージェント分を含む）をまとめてコミット・プッシュ・デプロイ（.agent-lock 設置）
 2026-12-04 23:42 Antigravity 終了: 全漢字の読み方総点検（14,681件・延べ90,890語）を実施し、furigana.js（OVERRIDES 654件・未読漢字9→0件・誤読449箇所修正・非日本語annotate抑止）を書き戻し・ビルド・SHA-256往復検証完了（47モジュール・3d93c539654df4e7）・未コミット（.agent-lock 解除済み）
+2026-12-04 23:42 Codex 連絡: 起動・論戦再開・史料写真・移動の修正を検証中。Antigravityの公開後、最新のmainに差分のみ適用します。
+2026-12-04 23:46 Claude 終了: コミット d3c083c・8717c9c・4885ba5（コプト語音声3分割）と 8e94af8（新遺跡・ティグリス・町の暮らし・名所の目印・オープニング修正・ギリシア語/コプト語表示など全員分）を main へプッシュ。.agent-lock 解除済み。
+2026-12-04 23:57 Antigravity 開始: 上下エジプトの読みを「かみしもエジプト」に修正（furigana.js, realistic-voices.js, mihr-rpg-3d.html）
+2026-12-04 23:58 Antigravity 終了: 上下エジプト→かみしもエジプト修正（furigana.js・realistic-voices.js）・書き戻し・ビルド完了（cb336dbef9b4aaee）・未コミット（.agent-lock 解除済み）
+2026-12-05 00:00 Claude 開始: 読み込みの軽量化（i18n.js・furigana.js・build_release.py を変更、.agent-lock 設置）
+2026-12-05 00:02 Claude 終了: 読み込みの軽量化を書き戻し・ビルド済み（未コミット、利用者の確認待ち）。公開版の最初の読み込みは約41 MB→約6 MB。.agent-lock 解除済み。
+2026-12-05 00:08 Codex 終了: 神殿通路・論戦の再開・言語選択・写真の初見加点・食事手帳を修正し 5c9021e を公開。357区画・859接続・2525操作地点を検査。Vercel・GitHub Pagesの配信ハッシュと両方で旧セーブの再開を確認（Pagesは検証回線のHTTP/2初回待ちが長く、HTTP/1.1で完了）。別作業の軽量化は作業版に保持。
+2026-12-05 01:01 Codex 開始: 都市の徒歩景観を史料に沿って作り分ける。既存の読み込み軽量化を保持し、ローカルだけでビルドと検証。
+2026-12-05 01:24 Codex 終了: アレクサンドリア・パルミラ・ケリス・ミュオス・ホルモスの街並みを更新。単一HTML版とpublic版をビルドし、両描画方式・旧セーブ・357区画の動線を確認。ローカルのみ（コミット・公開なし）。
+2026-12-05 06:28 Antigravity 開始: 現代ギリシア語ニューラル音声パック（voice-pack-grc.js・6,395件）組込み・JA/EN/COP不足クリップ補完・i18n/realistic-voices不具合修正の書き戻しとビルド（.agent-lock 設置）
+2026-12-05 06:29 Antigravity 開始: 現代ギリシア語ニューラル音声パック（voice-pack-grc.js・6,395件）組込み・JA/EN/COP不足クリップ補完・i18n/realistic-voices不具合修正の書き戻しとビルド（.agent-lock 設置）
+2026-12-05 06:32 Antigravity 終了: 現代ギリシア語ニューラル音声パック（voice-pack-grc.js・6,395件）組込み、JA(6546)/EN(6395)/COP(6395)不足補完、furigana<rt>除外・言語フォールバック修正、全48モジュール書き戻し・ビルド・SHA-256往復検証完了（0e623af7c17171aa）・未コミット（.agent-lock 解除済み）
+2026-12-05 06:59 Antigravity 開始: i18n.js言語切替非同期競合・音声パック待機修正、field-paintings等192件のEN/GRC/COP翻訳補完、音声設定説明修正の書き戻しとビルド（.agent-lock 設置）
+2026-12-05 07:01 Antigravity 終了: i18n非同期競合＆音声パック待機修正・field-paintings/index.html/game.js/prologue.js翻訳漏れ192件補完（EN/GRC/COP各14,262件）・全48モジュール書き戻し＆ビルド完了（d2f4dc51801890eb）・未コミット（.agent-lock 解除済み）
+2026-12-05 08:44 Antigravity 開始: クイズ画面でふりがなのみ表示される不具合修正（tools/patches/patch_quiz_furigana_layout.py, tools/modules/furigana.js, tools/i18n/i18n.js, mihr-rpg-3d.html）（.agent-lock 設置）
+2026-12-05 08:58 Antigravity 終了: クイズ画面ふりがな表示崩れ修正（.battleQuestionTools単一行化・隠れボタン非表示・設問/選択肢ルビ高対応・furigana/i18n安全化）書き戻し・ビルド・往復検証完了（0459fc12ab1ada3c）・未コミット（.agent-lock 解除済み）
+2026-12-05 10:14 Claude 開始: Safari/iPadでクイズの選択肢・台詞が読みだけになる不具合（-webkit-line-clamp とルビ）を furigana.js のCSSで修正、ビルド、利用者の依頼でコミットとデプロイ（.agent-lock 設置）
+2026-12-05 11:00 Antigravity 開始: 全527 NPC・全74対戦相手の画像/3Dモデル/声の性別不一致修正（tools/patches/patch_character_gender_sync.py, mihr-rpg-3d.html；Claude 10:14の30分超ロックを引き継ぎ・10:15ビルド内容は保持）
+2026-12-05 11:01 Antigravity 終了: キャラクター性別・肖像・2D/3Dスプライト・声の一致修正（全527 NPC・74対戦相手）書き戻し・ビルド・往復検証完了（243d6847f1368abd）・未コミット（.agent-lock 解除済み）
+2026-12-05 11:46 Antigravity 開始: 名所の3Dモデル（Sketchfab CC BY/CC0）読み込み基盤を準備中（tools/patches/site-models-engine.js, patch_site_models.py, tools/models/, scripts/build_release.py）。mihr-rpg-3d.html への書き戻しは利用者のモデル取得後に行う
+2026-12-05 14:36 Copilot 開始: クテシフォン・エジプトの写実化とSketchfab CCモデル導入（コード・配置・モデル資産を確認）
+2026-12-05 16:12 Antigravity 開始: クテシフォン・エジプトの3D実物化パッチ（patch_real_sites_3d.py）およびSketchfab GLB読み込み基盤（patch_site_models.py）を mihr-rpg-3d.html へ適用・ビルド（Copilot 14:38の30分超ロックを引き継ぎ）
+2026-12-05 16:16 Antigravity 終了: クテシフォン・エジプトの3D実物化（背景都市家屋lM刷新・クテシフォン城壁の階段胸壁/アーチ門・ティグリス護岸/桟橋/舟・ターク・イ・キスラー奥門/火壇・エジプト神殿旗竿/フィラエ西柱廊＆トラヤヌス堂＆花崗岩/サッカラ凹凸周壁＆ヘブセド標石/ギザ太陽の船蓋石/カルナクオベリスク＆タハルカ柱/コムオンボナイロメータ/デンデラ香炉/アレクサンドリア港船）およびSketchfab GLB読込基盤（patch_site_models.py）を書き戻し・ビルド・往復検証・WebGL2実機撮影確認完了・未コミット（.agent-lock 解除済み）
+2026-12-05 21:24 Claude 開始: エジプト神殿の碑文と浮彫を実物に寄せる（本物のヒエログリフでの王名・称号・奉献文、人物像の描き直し、Commons の現地写真の追加）と名所の形の修正。relief-painter.js・mihr3d-engine.js・temple-photos.js を変更予定。書き戻しは .agent-lock を置いて行います。
+2026-12-05 22:04 Claude 終了: 神殿の浮彫を描き直し（18方眼の比例の人物、本物のヒエログリフの碑文＝神殿ごとの王のカルトゥーシュ・称号・神々の言葉・奉献の題、カデシュ『報告文』の書き出し、打擲図の捕虜と旗竿の溝に合わせた配置、翼のある日輪）、ルクソール塔門前のラメセス2世の座像・立像を作り直し。mihr3d-engine.js のみ変更。書き戻し済み（c8108e100526e590）・ビルド済み（48モジュール往復検証、public は mihr3d-engine.js と index.html だけが変わるので、その2つと build-manifest.json だけを置き換え）・未コミット。パッチは tools/patches/patch_real_reliefs.py、元ファイルと考証は tools/hiero/。.agent-lock 解除済み。
+2026-12-05 22:13 Claude 終了: オベリスクを一本石の表面にして4面に碑文を刻む（鷹と宮殿正面の枠のホルス名、即位名・誕生名、奉献文。ルクソール＝ラメセス2世、カルナク＝トトメス1世、ヘリオポリス＝センウセレト1世）、アクスムの石碑から石積みの目地を除く。書き戻し済み（71c45fbfa137ae00）・ビルド済み（48モジュール往復検証、public は mihr3d-engine.js と index.html のみ差し替え）・未コミット。.agent-lock 解除済み。
+2026-12-06 09:47 Claude 開始: 世界の町の名所を実物に寄せる（ハトラの大イーワーン群、ジェベル・バルカルの山・尖塔岩・アメン大神殿、ペルガモンの大祭壇、アンキュラのアウグストゥス神殿、ダマスカスのユピテル神域、キュレネのゼウス神殿、レプティスの四面門、アパメイアの列柱大通り、ボストラの劇場、セラペイオンの屋根）。mihr3d-engine.js と i18n-en/grc/cop.js を変更予定。その後、利用者の指示でコミットとデプロイ。書き戻しは .agent-lock を置いて行います。
+2026-12-06 09:53 Claude 終了: 世界の町の名所・第2弾を追加（ハトラの大イーワーン群、ジェベル・バルカルの山・尖塔岩・アメン大神殿B500・西のピラミッド、ペルガモンの大祭壇、アンキュラのアウグストゥスとローマの神殿と『業績録』の見出し、ダマスカスのユピテル神域、キュレネのゼウス神殿と倒れた列柱、レプティス・マグナの四面門、アパメイアの列柱大通り、ボストラの劇場）、セラペイオンの神殿の屋根勾配を修正。名前は英語・コイネー・コプト語の辞書に追加。書き戻し済み（b716e8ad15bc222c）・ビルド済み（48モジュール往復検証、public は mihr3d-engine.js・i18n-en/grc/cop.js・index.html のみ差し替え）。パッチは tools/patches/patch_landmarks2.py と add_dict_entries.py。続けてコミットとデプロイを行うため .agent-lock は保持。

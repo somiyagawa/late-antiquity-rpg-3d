@@ -38,8 +38,11 @@ cmp -s mihr-rpg-3d.html /tmp/base.html && cp /tmp/out.html mihr-rpg-3d.html
 | patch_reliefs.py | エジプト神殿の浮彫（塔門・門・中庭と前室の壁・奥の建物）、ルクソールの旗竿とカデシュの戦いの場面、アエリア北門の正面（柱・アーチの縁取り・梁・塔の帯石） |
 | patch_sites.py | アビュドスのセティ1世神殿とオシレイオン、セラペイオンのセラピス神殿と列柱の実寸、コム・エル＝シュカーファの地下墓 |
 | patch_landmarks.py | エフェソスのケルススの図書館、ハリカルナッソスのマウソロス霊廟、メロエの王のピラミッド、アクスムの墓域の石碑（実寸の遠景）、アンティオキアの列柱大通りの視点、エレファンティネの門の浮彫。英語名は `add_en_entries.py` と `landmarks-en.json` で辞書に足す |
+| patch_real_reliefs.py | 浮彫の描き直し（`relief-painter-v2.js`）：18方眼の比例で描く人物、読めるヒエログリフの碑文（各神殿を飾った王のカルトゥーシュ、称号、神々の言葉、奉献の題）、カデシュ『報告文』の書き出し。あわせてルクソール塔門前のラメセス2世の座像と立像（`luxor-colossus.js`）、オベリスクの4面の碑文と一本石の表面、アクスムの石碑の表面。バイト列のまま当てるので 800 MB のファイルでもメモリを食わない。元ファイルと考証は `tools/hiero/` |
+| patch_landmarks2.py | 世界の町の名所・第2弾（実寸の遠景）：ハトラの大イーワーン群、ジェベル・バルカルの山と尖塔岩・アメン大神殿（B 500）・ピラミッド、ペルガモンの大祭壇、アンキュラのアウグストゥスとローマの神殿（『業績録』の見出しつき）、ダマスカスのユピテル神域、キュレネのゼウス神殿（倒れた列柱）、レプティス・マグナの四面門、アパメイアの列柱大通り、ボストラの劇場。あわせてセラペイオンの神殿の屋根勾配を直す。元は `landmarks-world2.js`（形）と `landmarks-world2-register.js`（配置）。寸法の出典と推定の別は `landmarks-world2.js` の先頭の `MH_LANDMARK_DIMS2` に書いてあります。`patch_real_reliefs.py` の後に実行します |
+| add_dict_entries.py | 英語・コイネー・コプト語の辞書（i18n-en/grc/cop.js）に名前を足す（バイト列のまま処理）。第2弾の名所の名前は `landmarks2-i18n.json` |
 
-浮彫は写真ではなく、`relief-painter.js` がキャンバスに描く絵です（王が敵を打つ場面、カデシュの戦い、供物の場面、門の書、翼のある日輪、地下墓の浮彫）。壁の主題は記録に合わせていますが、一つ一つの人物の形は再現ではありません。
+浮彫は写真ではなく、キャンバスに描く絵です（王が敵を打つ場面、カデシュの戦い、供物の場面、門の書、翼のある日輪、地下墓の浮彫）。最初の版は `relief-painter.js`、現在の版は `patch_real_reliefs.py` が入れる `relief-painter-v2.js` です。現在の版では、碑文は実在の書き方に基づく本物のヒエログリフで、王名は神殿ごとに実際にその壁を飾った王のものです（出典は `tools/hiero/README.md` と `tools/hiero/texts.py`）。壁の主題は記録に合わせていますが、場面は典型的な構図で、個々の石材の図像の写しではありません。文字の輪郭は Noto Sans Egyptian Hieroglyphs（SIL OFL 1.1、`third_party/noto-egyptian-hieroglyphs/`）から取っています。
 
 ```sh
 cp mihr-rpg-3d.html /tmp/base.html
@@ -50,6 +53,20 @@ cmp -s mihr-rpg-3d.html /tmp/base.html && cp /tmp/out.html mihr-rpg-3d.html
 ```
 
 `modules/site-scenes.js` は、オシレイオンと地下墓の部屋の形（`zone.customScene`）と、その壁の浮彫を持ちます。
+
+## 名所の3Dモデル（Sketchfab、models/）
+
+CC BY / CC0 の Sketchfab モデルを、手続き的に作った建物の代わりに表示します。読み込めない時は元の建物がそのまま残ります。
+
+1. 取得した `.glb`（または `scene.gltf` を含むフォルダ）を `assets-src/sketchfab/<名前>.glb` に置く（git には入れません）
+2. 面数とテクスチャを減らす：`sh tools/models/optimize_models.sh <名前>` → `assets-src/models/<名前>.glb`
+3. 配置・縮尺・クレジットを `tools/models/site-models.json` に書く（`replace` に建物名を書くと、その位置と地面の高さを使う）
+4. モジュールを作る：`python3 tools/models/build_site_models.py` → `tools/modules/site-models.js`
+5. エンジンへの読み込み処理（初回のみ）とモジュールを入れ直す：
+   `python3 tools/patches/patch_site_models.py /tmp/base.html /tmp/p1.html` のあと
+   `python3 tools/insert_modules.py /tmp/p1.html /tmp/out.html site-models.js=tools/modules/site-models.js`
+
+公開版では、`scripts/build_release.py` がモデルを `public/assets/models/<key>.glb` に取り出します。
 
 ## 英語辞書を更新する
 

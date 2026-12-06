@@ -1,0 +1,57 @@
+{
+  "_comment": "Sketchfab models (CC BY / CC0 only). file = optimized GLB in assets-src/models/. A placement either replaces a named procedural monument (its anchor and ground height are reused) or stands at tile coordinates x,z. heightM is the real height used to scale the model; rotY in degrees. Run tools/models/optimize_models.sh, then tools/models/build_site_models.py.",
+  "models": {
+    "edfu_horus": {
+      "file": "edfu_horus.glb", "source": "edfu_horus.glb",
+      "title": "Templo de Horus (Edfu, Egipto)", "author": "J. Víctor Febles", "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/templo-de-horus-edfu-egipto-32a39e85d6844e328f47b94bb7b41f0f",
+      "note": "図面と写真による復元。前57年完成の神殿",
+      "placements": [{"zone": "edfu_temple", "replace": "エドフのホルス神殿", "heightM": 36, "rotY": 0}]
+    },
+    "djoser_step": {
+      "file": "djoser_step.glb", "source": "djoser_step.glb",
+      "title": "Djoser step by step", "author": "l1d3ddesign", "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/djoser-step-by-step-40c1c0ca88a147158775da89cba361e1",
+      "placements": [{"zone": "memphis", "replace": "ジェセルの階段ピラミッド", "heightM": 62.5, "rotY": 0}]
+    },
+    "palmyra_bel": {
+      "file": "palmyra_bel.glb", "source": "palmyra_bel.glb",
+      "title": "#NEWPALMYRA: Temple of Bel", "author": "#NEWPALMYRA", "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/newpalmyra-temple-of-bel-123ac87bfb1441ae9cc8c8cdd3ca169c",
+      "note": "2015年の破壊以前の写真からの復元",
+      "placements": [{"zone": "palmyra_bel_court", "replace": "ベール神殿", "rotY": 0}]
+    },
+    "memnon_colossus": {
+      "file": "memnon_colossus.glb", "source": "memnon_colossus.glb",
+      "title": "Colossus Of Memnon, Western Thebes, Upper Egypt", "author": "insight", "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/2a30e1459c1345b5959853136f5c4449",
+      "note": "199年ごろの修復後の姿が現在まで残る",
+      "placements": []
+    },
+    "memphis_ramesses": {
+      "file": "memphis_ramesses.glb", "source": "memphis_ramesses.glb",
+      "title": "Colossal Sculpture Of Ramesses II", "author": "danielpett", "license": "CC0 1.0",
+      "url": "https://sketchfab.com/3d-models/colossal-sculpture-of-ramesses-ii-4fdb2b2cb9e14f12ac7c11f385ce0104",
+      "note": "現在は横たわった姿。3世紀の状態は不明",
+      "placements": []
+    },
+    "abydos_kinglist": {
+      "file": "abydos_kinglist.glb", "source": "abydos_kinglist.glb",
+      "title": "Abydos King List", "author": "cismas", "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/aad89bb7b54e41d6aa92bf89bc0f7f56",
+      "placements": []
+    },
+    "karnak_sanctuary_wall": {
+      "file": "karnak_sanctuary_wall.glb", "source": "karnak_sanctuary_wall.glb",
+      "title": "Karnak Holy of Holies South Exterior", "author": "SirCharlesWilson", "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/77e3e1eba8cc49fe8c04d6b3343b9dc4",
+      "placements": []
+    },
+    "karnak_column": {
+      "file": "karnak_column.glb", "source": "karnak_column.glb",
+      "title": "Karnak Temple Column", "author": "Learning-Reality", "license": "CC BY 4.0",
+      "url": "https://sketchfab.com/3d-models/karnak-temple-column-f077413253f44fd49217149648f3c33e",
+      "placements": []
+    }
+  }
+}

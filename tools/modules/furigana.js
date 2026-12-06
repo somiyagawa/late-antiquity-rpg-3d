@@ -69,7 +69,7 @@ const FURIGANA = (() => {
     '河道': 'かどう', '古河道': 'こかどう', '流路': 'りゅうろ', '河谷': 'かこく', '河岸段丘': 'かがんだんきゅう', '氾濫原': 'はんらんげん', '両岸': 'りょうがん', '川向こう': 'かわむこう', 'ハーサ川東側': 'はーさがわひがしがわ', '地下水': 'ちかすい',
     '王都': 'おうと', '郡都': 'ぐんと', '生地': 'せいち', '東帰': 'とうき', '島外': 'とうがい', '峠道': 'とうげみち', '古道': 'こどう', '山道': 'やまみち', '砂利道': 'じゃりみち', '空地': 'あきち', '丘上': 'きゅうじょう', '丘状': 'きゅうじょう', '聖山': 'せいざん', '港景': 'こうけい',
     '小橋': 'こばし', '船着場': 'ふなつきば', '舟着き場': 'ふなつきば', '水場': 'みずば', '荷置場': 'におきば', '置場': 'おきば', '荷役場': 'にやくば', '里程標': 'りていひょう', '灌漑': 'かんがい', '植栽': 'しょくさい',
-    '金角湾': 'きんかくわん', '南アラビア': 'みなみあらびあ', '上下エジプト': 'じょうげえじぷと', '上エジプト': 'かみえじぷと', '下エジプト': 'しもえじぷと', '中エジプト': 'ちゅうえじぷと', '上ヌビア': 'かみぬびあ', '下ヌビア': 'しもぬびあ', '上メソポタミア': 'かみめそぽたみあ', '下メソポタミア': 'しもめそぽたみあ', '古物市場': 'こぶつしじょう', '市場': 'いちば',
+    '金角湾': 'きんかくわん', '南アラビア': 'みなみあらびあ', '上下エジプト': 'かみしもえじぷと', '上エジプト': 'かみえじぷと', '下エジプト': 'しもえじぷと', '中エジプト': 'ちゅうえじぷと', '上ヌビア': 'かみぬびあ', '下ヌビア': 'しもぬびあ', '上メソポタミア': 'かみめそぽたみあ', '下メソポタミア': 'しもめそぽたみあ', '古物市場': 'こぶつしじょう', '市場': 'いちば',
     '右奥手前': 'みぎおくてまえ', '右上': 'みぎうえ', '右下': 'みぎした', '左上': 'ひだりうえ', '左下': 'ひだりした', '一段下の': 'いちだんしたの', '一段下に': 'いちだんしたに', '上方': 'じょうほう', 'いちばん下': 'いちばんした', '下手': 'しもて',
     // ships and crafts
     '横帆': 'おうはん', '帆布': 'はんぷ', '帆装': 'はんそう', '主檣': 'しゅしょう', '絞帆環': 'こうはんかん', '絞帆': 'こうはん', '横桁': 'よこげた', '舟体': 'しゅうたい', '舟頭': 'せんどう', '船数': 'せんすう',
@@ -326,9 +326,15 @@ const FURIGANA = (() => {
   }
 
   function strip(root = document.body) {
+    if (root === document.body) {
+      pending.clear();
+      if (timer) { clearTimeout(timer); timer = 0; }
+    }
     for (const r of [...root.querySelectorAll('ruby.furi')]) {
       const parent = r.parentNode; if (!parent) continue;
-      parent.replaceChild(document.createTextNode(r.firstChild ? r.firstChild.nodeValue : ''), r);
+      let base = '';
+      for (const c of r.childNodes) if (c.nodeType === 3) base += c.nodeValue;
+      parent.replaceChild(document.createTextNode(base), r);
       parent.normalize();
     }
   }
@@ -338,12 +344,17 @@ const FURIGANA = (() => {
   function flush() {
     timer = 0;
     const now = performance.now();
+    let touchedBattle = false;
     for (const [el, t] of [...pending]) {
       if (now - t < 80) continue;
       pending.delete(el);
-      if (el.isConnected) annotate(el);
+      if (el.isConnected) {
+        annotate(el);
+        if (!touchedBattle && el.closest && el.closest('#viewBattle')) touchedBattle = true;
+      }
     }
     if (observer) observer.takeRecords();
+    if (touchedBattle && typeof queueBattleViewportLayout === 'function') queueBattleViewportLayout();
     if (pending.size) timer = setTimeout(flush, 90);
   }
 
@@ -378,8 +389,13 @@ const FURIGANA = (() => {
   function addButtons() {
     const style = document.createElement('style');
     style.textContent = 'ruby.furi{ruby-position:over;ruby-align:center}ruby.furi>rt{font-size:.5em;line-height:1;font-weight:normal;letter-spacing:0;opacity:.92;user-select:none}ruby.furi>rt::before{content:attr(data-r)}'
-      + '#conversationText,.learnNote,#eraNote,#fieldDialogueText,.conversationLogEntry p{line-height:2.05}'
-      + '[data-furigana-toggle]{white-space:nowrap}';
+      + '#conversationText,.learnNote,#eraNote,#fieldDialogueText,.conversationLogEntry p,#battleReadingContent h3,#battleReadingContent p,#battleReadingContent .battleFullChoice,#correctAnswerText,#selectedAnswerText{line-height:2.05}'
+      + '[data-furigana-toggle]{white-space:nowrap}'
+      // WebKit counts the ruby row as a clamped line: boxes with ruby are cut by height, not by line count.
+      + '#viewBattle #quizChoicesGrid .choice-btn>span:last-child:has(ruby.furi),#viewBattle #battleSpeakerLine:has(ruby.furi),#viewBattle #battleOutcomeTitle:has(ruby.furi),#viewField .zoneHead #localName:has(ruby.furi){display:block!important;-webkit-line-clamp:unset!important;line-clamp:unset!important;overflow:hidden!important}'
+      + '#viewBattle #battleSpeakerLine:has(ruby.furi){line-height:2.05!important;max-height:4.1em!important}'
+      + '#viewBattle #battleOutcomeTitle:has(ruby.furi){line-height:1.95!important;max-height:3.9em!important}'
+      + '#viewField .zoneHead #localName:has(ruby.furi){line-height:1.75!important;max-height:3.5em!important}';
     document.head.appendChild(style);
     const instant = document.getElementById('conversationInstant');
     if (instant && !document.getElementById('conversationFurigana')) {
@@ -418,6 +434,12 @@ const FURIGANA = (() => {
   function start() {
     if (loading || tokenizer || !enabled) return;
     if (typeof I18N !== 'undefined' && I18N.lang && I18N.lang() !== 'ja') return;   // no readings in non-Japanese modes
+    // Hosted build: fetch the reading dictionary only after the page has finished loading.
+    if (!window.__furiganaGo && document.querySelector('script[data-offline-module="kuromoji-dict.js"][data-src]')) {
+      if (!window.__furiganaWait) { window.__furiganaWait = 1; const go = () => setTimeout(() => { window.__furiganaGo = 1; start(); }, 3000);
+        if (document.readyState === 'complete') go(); else addEventListener('load', go, {once: true}); }
+      return;
+    }
     loading = true;
     loadKuromoji().then(() => buildTokenizer()).catch(e => { loading = false; console.warn('[furigana]', e.message || e); });
   }

@@ -51,22 +51,37 @@
   function enDurs() {
     return (window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.durs) || null;
   }
+  function grcClips() {
+    return (window.REALISTIC_VOICE_PACK_GRC && window.REALISTIC_VOICE_PACK_GRC.clips) || null;
+  }
+  function grcDurs() {
+    return (window.REALISTIC_VOICE_PACK_GRC && window.REALISTIC_VOICE_PACK_GRC.durs) || null;
+  }
   function copClips() {
     return (window.REALISTIC_VOICE_PACK_COP && window.REALISTIC_VOICE_PACK_COP.clips) || null;
   }
   function copDurs() {
     return (window.REALISTIC_VOICE_PACK_COP && window.REALISTIC_VOICE_PACK_COP.durs) || null;
   }
+  function activePackClips() {
+    if (isCopLang()) return copClips();
+    if (isGrcLang()) return grcClips();
+    if (isEnLang()) return enClips();
+    return CLIPS;
+  }
+  function activePackDurs() {
+    if (isCopLang()) return copDurs();
+    if (isGrcLang()) return grcDurs();
+    if (isEnLang()) return enDurs();
+    return DURS;
+  }
+  function activePackCount() {
+    const c = activePackClips();
+    return c ? Object.keys(c).length : 0;
+  }
   function hasClipKey(k) {
-    if (isCopLang()) {
-      const cc = copClips();
-      if (cc && Object.prototype.hasOwnProperty.call(cc, k)) return true;
-    }
-    if (isEnLang()) {
-      const ec = enClips();
-      if (ec && Object.prototype.hasOwnProperty.call(ec, k)) return true;
-    }
-    return Object.prototype.hasOwnProperty.call(CLIPS, k);
+    const c = activePackClips();
+    return !!(c && Object.prototype.hasOwnProperty.call(c, k));
   }
   function sourceTextOf(el) {
     if (!el) return '';
@@ -265,30 +280,32 @@
     const keys = resolveClips(rawText, speaker, sceneId);
     if (!keys.length) return 0;
     const rate = Math.max(0.7, Math.min(1.3, Number(state?.voiceRate) || 1));
-    const ld = isCopLang() ? copDurs() : isEnLang() ? enDurs() : null;
+    const ld = activePackDurs();
     let sec = 0;
     for (const k of keys) sec += Number((ld && ld[k]) || DURS[k]) || 0;
     sec += Math.max(0, keys.length - 1) * 0.24;
     return Math.round((sec / rate) * 1000);
   }
 
-  // Decode base64 to cached Blob Object URL (multilingual JA + EN + COP voice pack aware)
+  // Decode base64 to cached Blob Object URL (quadrilingual JA + EN + GRC + COP voice pack aware)
   const urlCache = new Map();
   function clipUrl(key) {
-    const useCop = isCopLang();
-    const cc = useCop ? copClips() : null;
-    const fromCop = !!(cc && Object.prototype.hasOwnProperty.call(cc, key));
-    const useEn = !fromCop && isEnLang();
-    const ec = useEn ? enClips() : null;
-    const fromEn = !!(ec && Object.prototype.hasOwnProperty.call(ec, key));
-    const cacheKey = (fromCop ? 'cop:' : fromEn ? 'en:' : 'ja:') + key;
+    const vLang = curVoiceLang();
+    const fromCop = vLang === 'cop';
+    const fromGrc = vLang === 'grc';
+    const fromEn = vLang === 'en';
+    const c = activePackClips();
+    if (!c || !Object.prototype.hasOwnProperty.call(c, key)) return '';
+    const cacheKey = vLang + ':' + key;
     if (urlCache.has(cacheKey)) return urlCache.get(cacheKey);
-    const b64 = fromCop ? cc[key] : fromEn ? ec[key] : CLIPS[key];
+    const b64 = c[key];
     if (!b64) return '';
     if (b64.startsWith('./assets/voices/')) return b64;
     if (b64.startsWith('./assets/voices-en/')) return b64;
+    if (b64.startsWith('./assets/voices-grc/')) return b64;
     if (b64.startsWith('./assets/voices-cop/')) return b64;
     const mime = (fromCop && window.REALISTIC_VOICE_PACK_COP && window.REALISTIC_VOICE_PACK_COP.mime)
+      || (fromGrc && window.REALISTIC_VOICE_PACK_GRC && window.REALISTIC_VOICE_PACK_GRC.mime)
       || (fromEn && window.REALISTIC_VOICE_PACK_EN && window.REALISTIC_VOICE_PACK_EN.mime)
       || MIME;
     try {
@@ -514,17 +531,23 @@
       if (typeof onEnd === 'function') onEnd(false);
       return false;
     }
-    const cleanText = normalizeKey(rawText);
-    if (!cleanText) {
+    const rawStr = String(rawText || '').trim();
+    if (!rawStr) {
       if (typeof onEnd === 'function') onEnd(false);
       return false;
     }
     const vLang = curVoiceLang();
     const ttsLang = vLang === 'cop' ? 'en' : vLang;
-    const rawSpoken = ttsLang !== 'ja' && typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(cleanText, ttsLang) : cleanText;
+    // Translate BEFORE stripping quotes/brackets so exact I18N dictionary lookup succeeds!
+    const translated = ttsLang !== 'ja' && typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(rawStr, ttsLang) : rawStr;
+    const rawSpoken = normalizeKey(translated);
+    if (!rawSpoken) {
+      if (typeof onEnd === 'function') onEnd(false);
+      return false;
+    }
     const spoken = ttsLang === 'ja'
       ? rawSpoken
-          .replace(/上下エジプト/g, 'じょうげエジプト')
+          .replace(/上下エジプト/g, 'かみしもエジプト')
           .replace(/上エジプト/g, 'かみエジプト')
           .replace(/下エジプト/g, 'しもエジプト')
           .replace(/上ヌビア/g, 'かみヌビア')
@@ -597,14 +620,13 @@
       return false;
     }
 
-    if (isGrcLang() && findGreekBrowserVoice()) {
-      if (typeof window.stopCurrentSpeech === 'function') window.stopCurrentSpeech();
-      return speakBrowserFallback(rawText, personaOverride, opts.onEnd, true);
-    }
-
     const keys = resolveClips(rawText, speaker || '', opts.sceneId || '');
     if (keys.length) {
       return playKeys(keys, opts);
+    }
+    if (isGrcLang() && findGreekBrowserVoice()) {
+      if (typeof window.stopCurrentSpeech === 'function') window.stopCurrentSpeech();
+      return speakBrowserFallback(rawText, personaOverride, opts.onEnd, true);
     }
     if (typeof window.stopCurrentSpeech === 'function') window.stopCurrentSpeech();
     return speakBrowserFallback(rawText, personaOverride, opts.onEnd);
@@ -862,6 +884,9 @@
     const btn = ensureBattleQuizVoiceButton();
     const queue = buildBattleQuizQueue(b, qObj);
     const vLang = curVoiceLang();
+    if (queue && queue.length) {
+      return playKeys(queue, { mode: 'battle', allowInBattle: true, button: btn });
+    }
     if (vLang === 'grc' && findGreekBrowserVoice()) {
       const trG = s => (typeof I18N !== 'undefined' && I18N.translate ? I18N.translate(s, 'grc') : s);
       const gLabels = ['Α', 'Β', 'Γ', 'Δ'];
@@ -872,9 +897,6 @@
         .join('. ');
       const fullQ = trG(qObj.q) + (choiceText ? '. ' + choiceText : '');
       return speakBrowserFallback(fullQ, b.voicePersona || 'Orus', null, true);
-    }
-    if (queue && queue.length) {
-      return playKeys(queue, { mode: 'battle', allowInBattle: true, button: btn });
     }
 
     // Safety fallback via browser speech synthesis if an unknown quiz ever appears
@@ -1258,9 +1280,15 @@
         if (out) out.textContent = vVal + '%';
         const fb = document.getElementById('rvBrowserFallbackInput');
         if (fb) fb.checked = !!state?.browserTtsFallback;
+        const badge = document.getElementById('rvPackBadge');
+        const activeCnt = activePackCount() || PACK.count || Object.keys(CLIPS).length;
+        if (badge) {
+          if (!badge.dataset.rvBase) badge.dataset.rvBase = sourceTextOf(badge);
+          badge.textContent = badge.dataset.rvBase.replace(/\d+/, String(activeCnt));
+        }
         const status = document.getElementById('voiceEngineStatusText');
         if (status) {
-          status.textContent = `リアル音声 ${PACK.count || Object.keys(CLIPS).length} クリップ（全セリフ＋全バトルクイズ）を再生できます。`;
+          status.textContent = `リアル音声 ${activeCnt} クリップ（全セリフ＋全バトルクイズ）を再生できます。`;
         }
       } catch {}
       return res;
@@ -1295,7 +1323,7 @@
       if (!raw || !raw.voicePackVersion) {
         st.voiceEnabled = true;
       }
-      st.voicePackVersion = 3;
+      st.voicePackVersion = 4;
       return st;
     };
   }
@@ -1313,14 +1341,16 @@
     };
   }
 
-  // 10. Recorded speech for the prologue and the game (bilingual JA + EN)
+  // 10. Recorded speech for the prologue and the game (quadrilingual JA + EN + GRC + COP)
   window.REALISTIC_VOICE = {
     version: PACK.version || 4,
     count: PACK.count || Object.keys(CLIPS).length,
     get enCount() { const ec = enClips(); return ec ? Object.keys(ec).length : 0; },
+    get grcCount() { const gc = grcClips(); return gc ? Object.keys(gc).length : 0; },
     get copCount() { const cc = copClips(); return cc ? Object.keys(cc).length : 0; },
     get lang() { return curVoiceLang(); },
     hasEnPack: () => { const ec = enClips(); return !!(ec && Object.keys(ec).length); },
+    hasGrcPack: () => { const gc = grcClips(); return !!(gc && Object.keys(gc).length); },
     hasCopPack: () => { const cc = copClips(); return !!(cc && Object.keys(cc).length); },
     hasClip,
     lookupQuizText,
@@ -1341,12 +1371,12 @@
         stopAudioOnly();
         return false;
       }
+      const keys = resolveClips(text);
+      if (keys.length) return playKeys(keys, { mode: 'prologue', onEnd: onDone });
       if (isGrcLang() && findGreekBrowserVoice()) {
         return speakBrowserFallback(text, 'Charon', onDone, true);
       }
-      const keys = resolveClips(text);
-      if (!keys.length) return false;
-      return playKeys(keys, { mode: 'prologue', onEnd: onDone });
+      return false;
     },
     syncOpeningVoiceButton,
   };

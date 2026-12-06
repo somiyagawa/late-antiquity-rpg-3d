@@ -175,19 +175,42 @@ const FIELD_RULES = (() => {
     npc_q_karnak_guide: {res: 'stoneworker'}, npc_q_karnak_farmer: {res: 'miller'}, npc_q_syene_ferry: {res: 'boatwoman'}, npc_q_syene_well: {res: 'householder'},
     npc_q_memphis_donkey: {res: 'pilgrim'}, npc_q_memphis_basket: {res: 'basketweaver'}, npc_q_palmyra_cameleer: {sprite: 'palmyra_noble'}, npc_q_palmyra_weaver: {res: 'weaver'},
     npc_sect_elchasai_elder: {res: 'pilgrim'}, npc_sect_baptist_washer: {res: 'gardener'}, npc_sect_baptist_helper: {res: 'sailor'},
-    npc_sect_valentinian: {sprite: 'greek_philosopher'}, npc_sect_essene_elder: {res: 'householder'}, npc_sect_essene_newcomer: {res: 'stoneworker'}
+    npc_sect_valentinian: {sprite: 'greek_philosopher'}, npc_sect_essene_elder: {res: 'householder'}, npc_sect_essene_newcomer: {res: 'stoneworker'}, district_dura_resident: {res: 'miller'}
   };
-  function portraitByLook(npc) {
-    const label = String(npc.id || '') + ' ' + String(npc.name || ''), f = npc.look && npc.look.sex === 'f';
-    if (/神官|祭司|priest/.test(label)) return null;
-    if (/巡礼|参詣|pilgrim/.test(label)) return f ? {res: 'basketweaver'} : {res: 'pilgrim'};
+  const RES_SEX = {scribe:'m',weaver:'f',sailor:'m',vendor:'f',baker:'m',gardener:'f',student:'m',innkeeper:'f',potter:'m',stoneworker:'m',basketweaver:'f',miller:'f',boatwoman:'f',pilgrim:'m',inkmaker:'f',householder:'m'};
+  const STUDY_FEMALE = new Set(['panopolis','valentinian','site_isidora','site_theodora','site_caes_keeper','site_dendera_singer','w_montanist','w_thomas_reader']);
+  function npcSex(npc, d) {
+    if (!npc) return 'm';
+    if (npc.look && (npc.look.sex === 'f' || npc.look.sex === 'm')) return npc.look.sex;
+    const pid = d && d.profile && d.profile.id;
+    if (pid && typeof studyLiveSource === 'function' && studyLiveSource(pid)) return STUDY_FEMALE.has(pid) ? 'f' : 'm';
+    const sg = window.REALISTIC_VOICE_PACK && window.REALISTIC_VOICE_PACK.sceneGroup;
+    const g = (sg && ((d && d.sceneId && sg[d.sceneId]) || sg[npc.id])) || '';
+    if (g === 'af' || g === 'ef' || g === 'yf') return 'f';
+    if (g === 'am' || g === 'em' || g === 'ym') return 'm';
+    const label = String(npc.id || '') + ' ' + String(npc.name || '');
+    if (/の女|女性|の娘|の妻|女神の歌い手|priestess/.test(label)) return 'f';
+    if (/の男|男性|若者|青年|老人|農夫|船頭(?!女)|水夫/.test(label)) return 'm';
+    if (d && d.residentPortrait && RES_SEX[d.residentPortrait]) return RES_SEX[d.residentPortrait];
+    return npc.sprite === 'oasis_healer' ? 'f' : 'm';
+  }
+  function portraitByLook(npc, d) {
+    const label = String(npc.id || '') + ' ' + String(npc.name || ''), f = npcSex(npc, d) === 'f';
+    if (!f && /神官|祭司|\bpriest\b/.test(label)) return null;
+    if (f && /女神の歌い手|priestess/.test(label)) return {res: 'weaver'};
+    if (/巡礼|参詣|祭りの客|pilgrim/.test(label)) return f ? {res: 'basketweaver'} : {res: 'pilgrim'};
     if (/舟|船|渡し|水夫|sailor|ferry|boat/.test(label)) return f ? {res: 'boatwoman'} : {res: 'sailor'};
-    if (/石|煉瓦|職人|mason|carver/.test(label)) return {res: 'stoneworker'};
-    if (/書記|写字|朗読|速記|scribe|clerk/.test(label)) return f ? {res: 'inkmaker'} : {res: 'scribe'};
-    if (/商|交易|merchant|vendor/.test(label)) return f ? {res: 'vendor'} : {res: 'potter'};
-    if (/門衛|兵|guard|soldier/.test(label)) return {sprite: 'roman_centurion'};
-    if (/学ぶ|学生|若い|student/.test(label)) return f ? {res: 'inkmaker'} : {res: 'student'};
+    if (/陶工|陶器|potter(?!y)/.test(label)) return f ? {res: 'weaver'} : {res: 'potter'};
+    if (/石|煉瓦|職人|mason|carver|scraper/.test(label)) return f ? {res: 'weaver'} : {res: 'stoneworker'};
+    if (/書記|写字|朗読|速記|scribe|clerk|copyist/.test(label)) return f ? {res: 'inkmaker'} : {res: 'scribe'};
+    if (/商|交易|果物売り|売り|merchant|vendor|trader/.test(label)) return f ? {res: 'vendor'} : {res: 'potter'};
+    if (/門衛|兵|guard|soldier/.test(label)) return f ? {res: 'miller'} : {sprite: 'roman_centurion'};
+    if (/学ぶ|学生|若い|若者|student|carrier/.test(label)) return f ? {res: 'inkmaker'} : {res: 'student'};
+    if (/農夫|畑|庭|園|farmer|gardener/.test(label)) return f ? {res: 'gardener'} : {res: 'householder'};
     if (f) return {res: ['weaver', 'miller', 'gardener', 'innkeeper'][Math.abs(hash(npc.id)) % 4]};
+    if (npc.sprite === 'oasis_healer' || /荷役|荷運び|隊商|旅人|縫う|水路|caravan|porter|walker|mender|household/.test(label)) {
+      return {res: ['householder', 'potter', 'pilgrim', 'scribe'][Math.abs(hash(npc.id)) % 4]};
+    }
     return null;
   }
   function hash(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return h; }
@@ -356,8 +379,13 @@ const FIELD_RULES = (() => {
     const prevDesc = conversationNpcDescriptor;
     conversationNpcDescriptor = function (npc) {
       const d = prevDesc.apply(this, arguments);
-      if (!d || !npc || d.residentPortrait || npc.historicalBoss || npc.role === 'gym' || npc.role === 'trainer') return d;
-      const pick = PORTRAIT_FOR[npc.id] || ((npc.monumentPerson || npc.learning || /^npc_/.test(npc.id)) ? portraitByLook(npc) : null);
+      if (!d || !npc || npc.historicalBoss || npc.role === 'gym' || npc.role === 'trainer' || npc.role === 'healer') return d;
+      const sex = npcSex(npc, d);
+      const curResSex = d.residentPortrait ? RES_SEX[d.residentPortrait] : null;
+      if (d.residentPortrait && curResSex === sex) return d;
+      const curSpSex = (d.sprite || npc.sprite) === 'oasis_healer' ? 'f' : 'm';
+      const needsFix = curResSex !== sex || (!d.residentPortrait && curSpSex !== sex);
+      const pick = PORTRAIT_FOR[npc.id] || ((needsFix || npc.monumentPerson || npc.learning || /^(?:npc_|v15_)/.test(npc.id)) ? portraitByLook(npc, d) : null);
       if (!pick) return d;
       if (pick.res) return {...d, residentPortrait: pick.res};
       if (pick.sprite) return {...d, sprite: pick.sprite};
@@ -430,7 +458,31 @@ const FIELD_RULES = (() => {
         if(area.exits.down?.target===alex.id)Object.assign(area.exits.down,{x:backX,y:backY});
       }
     }
-    install(); ready = true;
+    install();
+    // Sync every NPC's 2D map sprite and 3D look.sex with their authoritative portrait & voice gender.
+    const bespokeLooks = {
+      gym_panopolis: {sex: 'f', skin: '#a47552', hair: '#251a12', hairStyle: 'bun', beard: 'none', tunic: '#cfc5b0', len: 'ankle', belt: '#5a4632', head: 'none', mantle: {style: 'shawl', color: '#7a5c44'}, props: ['flask', 'satchel']},
+      teacher_alex_valentinian: {sex: 'f', skin: '#b08262', hair: '#241a14', hairStyle: 'bun', beard: 'none', tunic: '#e6dfd0', len: 'ankle', belt: '#8c6b50', head: 'none', mantle: {style: 'palla', color: '#6b3354'}, props: ['scroll']}
+    };
+    const allZones = [...Object.values(OVERWORLD_ZONES), ...Object.values(INTERIOR_ZONES)];
+    for (const z of allZones) {
+      for (const npc of (z.npcs || [])) {
+        if (!npc || npc.role === 'chest' || npc.historicalBoss) continue;
+        if (bespokeLooks[npc.id] && !npc.look) npc.look = bespokeLooks[npc.id];
+        let d = null;
+        try { d = conversationNpcDescriptor(npc, z); } catch (e) {}
+        const sex = npcSex(npc, d);
+        if (sex === 'f') {
+          if (npc.sprite && npc.sprite !== 'oasis_healer' && npc.sprite !== 'starter_blue') npc.sprite = 'oasis_healer';
+          else if (!npc.sprite && npc.role !== 'gym' && npc.role !== 'trainer') npc.sprite = 'oasis_healer';
+        } else if (npc.sprite === 'oasis_healer') {
+          npc.sprite = /隊商|商|市|caravan|trader|market/.test(String(npc.id || '') + String(npc.name || '')) ? 'palmyra_noble' : 'pattig';
+        }
+        if (!npc.look) npc.look = {sex};
+        else if (!npc.look.sex) npc.look.sex = sex;
+      }
+    }
+    ready = true;
     window.FIELD_RULES_REPORT = {moved, quotes: Object.keys(QUOTES).length};
   }
   return {init, QUOTES, isFoe, addKnowledge, rewardReading, moveDoorsToEdges};

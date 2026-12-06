@@ -11,14 +11,14 @@
   const FRAMES = Object.freeze({scribe:0,weaver:1,sailor:2,vendor:3,baker:4,gardener:5,student:6,innkeeper:7,
     potter:8,stoneworker:9,basketweaver:10,miller:11,boatwoman:12,pilgrim:13,inkmaker:14,householder:15});
   const EXPLICIT = Object.freeze({
-    sarapion:'scribe',theodora:null,didymos:'scribe',demetria:'vendor',petros:'student',
+    sarapion:'scribe',theodora:'inkmaker',didymos:'scribe',demetria:'vendor',petros:'student',
     maria:'inkmaker',isidoros:'scribe',tase:null,heron:'student',dion:'scribe',helene:'gardener',
-    leon:'student',ammonios:'scribe',eudokia:null,philoxenos:'scribe',sara:'weaver',
+    leon:'student',ammonios:'scribe',eudokia:'miller',philoxenos:'scribe',sara:'weaver',
     apollonios:'scribe',kleo:'vendor',makarios:'sailor',dorotheos:'scribe',anna:'innkeeper',
     markos:null,narseh:'sailor',denag:'vendor',yohannan:'scribe',pamon:'sailor',taesis:'weaver',
     victor:'scribe',horion:null,tapis:'basketweaver',paulos:null,v13_ardashir:'sailor',
-    v13_athanasia:null,v13_apion:'sailor',v13_thermouthis:'gardener',
-    town_kirkuk_host:'householder',town_dura_neighbour:'householder',
+    v13_athanasia:'inkmaker',v13_apion:'sailor',v13_thermouthis:'gardener',
+    town_kirkuk_host:'householder',town_dura_neighbour:'householder',town_aila_household:'householder',
     town_palmyra_banquet:'miller',town_alexandria_neighbour:'miller',
     town_memphis_potter:'potter',town_aila_kiln:'potter',
     town_palmyra_stoneworker:'stoneworker',town_wadi_hammamat_stone:'stoneworker',

@@ -23,8 +23,18 @@ MEDIA = {
     'voice-pack.js': ('voices', 'm4a', 'clips', 16),
     'voice-pack-en.js': ('voices-en', 'm4a', 'clips', 16),
     'voice-pack-cop.js': ('voices-cop', 'm4a', 'clips', 16),
+    'voice-pack-grc.js': ('voices-grc', 'm4a', 'clips', 16),
     'study-art.js': ('study', 'webp', 'assets', 20),
+    'site-models.js': ('models', 'glb', 'models', 16),
 }
+# Modules whose media map may be absent (e.g. no site models have been added yet).
+OPTIONAL_MEDIA = {'site-models.js'}
+
+
+def has_media(name, body):
+    if name not in MEDIA:
+        return False
+    return name not in OPTIONAL_MEDIA or f'"{MEDIA[name][2]}":{{'.encode() in body
 
 # Hosted source edits are reversible. The offline version retains all original text.
 CHANGES = {
@@ -47,8 +57,9 @@ def digest(content):
 
 def tag(name, version='', *, lazy=True):
     url = f'./assets/modules/{name}' + (f'?v={version}' if version else '')
-    if lazy and name in ('kuromoji-dict.js', 'kuromoji.js'):
-        # FURIGANA loads these after the game starts, only when readings are enabled.
+    if lazy and name in ('kuromoji-dict.js', 'kuromoji.js', 'i18n-en.js', 'i18n-grc.js', 'i18n-cop.js', 'voice-pack-en.js', 'voice-pack-grc.js', 'voice-pack-cop.js'):
+        # FURIGANA loads the kuromoji files after the page has loaded; I18N loads a language's dictionary and
+        # voice pack when that language is chosen.
         return f'<script type="application/json" data-offline-module="{name}" data-src="{url}"></script>'.encode()
     return f'<script data-offline-module="{name}" src="{url}"></script>'.encode()
 
@@ -95,6 +106,8 @@ def media_map(body, name, public, restoring=False):
                 raise ValueError(f'Invalid WebP asset {key}')
             if ext == 'm4a' and data[4:8] != b'ftyp':
                 raise ValueError(f'Invalid M4A asset {key}')
+            if ext == 'glb' and data[:4] != b'glTF':
+                raise ValueError(f'Invalid GLB asset {key}')
             path.write_bytes(data)
             new = relative
         digests[key] = digest(data)
@@ -122,14 +135,14 @@ def build(source, public):
         end = raw.index(CLOSE, match.end())
         body = raw[match.end():end]
         original_hash = digest(body)
-        if name in MEDIA:
+        if has_media(name, body):
             body, manifest['media'][name] = media_map(body, name, public)
         body = illustrations(adapt(name, body), public)
         (modules / name).write_bytes(body)
         manifest['modules'][name] = {'standalone_sha256': original_hash, 'hosted_sha256': digest(body), 'hosted_bytes': len(body)}
         parts.extend([raw[cursor:match.start()], tag(name, manifest['modules'][name]['hosted_sha256'][:12])])
         cursor = end + len(CLOSE)
-    if not MEDIA.keys() <= manifest['modules'].keys() or not CHANGES.keys() <= manifest['modules'].keys():
+    if not (MEDIA.keys() - OPTIONAL_MEDIA) <= manifest['modules'].keys() or not CHANGES.keys() <= manifest['modules'].keys():
         raise ValueError('Missing expected game modules')
     parts.append(raw[cursor:])
     index = html_illustrations(b''.join(parts), public)
@@ -164,7 +177,7 @@ def restore(public, manifest, output):
         if manifest.get('illustrations'):
             body = illustrations(body, public, restore=True)
         body = adapt(name, body, restore=True)
-        if name in MEDIA:
+        if name in manifest.get('media', {}):
             body, summary = media_map(body, name, public, restoring=True)
             if summary != manifest['media'][name]:
                 raise ValueError(f'Media differs from manifest: {name}')
