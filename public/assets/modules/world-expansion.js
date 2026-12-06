@@ -941,6 +941,26 @@ const WORLD_EXPANSION = (() => {
     rec(baths,'pool',[10,3],'海に面した水泳池','いちばん海側にある細長いプールは、空の下で泳ぐナタティオ。地下には巨大な浴場を働かせるための設備があり、海岸線の上に浴室を支えていた。',bathsReport,'2世紀〜4世紀');
   }
   function buildAfricaArabia() {
+    /*mh-new-towns*/
+    // Paraetonium and Catabathmus Maior on the coast road between Alexandria and Cyrene; Pselchis in the Dodekaschoinos.
+    {
+      const srcP = {title: 'Wikipedia, Mersa Matruh（古代のパライトニオン）', url: W('Mersa_Matruh')};
+      const par = city({id: 'w_paraetonium', name: 'パライトニオン', ancient: 'Paraitonion / Paraetonium（現マルサ・マトルーフ）', region: 'マルマリカの港', area: '北アフリカ', lat: 31.353, lng: 27.237, profile: 'africa',
+        sub: 'シーワへの道が海を離れる港', layout: {seed: 171, sea: [{side: 'up', w: 3}], green: 2},
+        desc: 'アレクサンドリアの西の海岸でいちばんの港。アレクサンドロス大王はここから砂漠へ入り、シーワのアンモンの神託所へ向かったと伝えられます。東の道はアレクサンドリア方面へ、西の道はカタバトモスを経てキュレネへ。', ref: srcP, dx: 0, dy: -14});
+      rec(par, 'siwa_road', [5, 7], 'シーワへ向かう道', 'アリアノスとディオドロスは、アレクサンドロス大王が海岸沿いにパライトニオンまで進み、そこから南の砂漠へ入ってアンモンの神託所へ向かったと記す。', srcP, '前331年の記事');
+      const srcC = {title: 'Wikipedia, Sallum（古代のカタバトモス・マイオル）', url: W('Sallum')};
+      const cat = city({id: 'w_catabathmus', name: 'カタバトモス・マイオル', ancient: 'Katabathmos Megas / Catabathmus Maior（現サッルーム）', region: 'エジプトとキュレナイカの境', area: '北アフリカ', lat: 31.55, lng: 25.16, profile: 'africa',
+        sub: '高原が海へ落ちる「大きな下り坂」', layout: {seed: 172, sea: [{side: 'up', w: 3}], green: 1},
+        desc: '「カタバトモス」は下り坂の意味。リビアの高原が海へ向かって急に落ちる場所で、古代の地理書はここをエジプトとキュレナイカの境に数えました。東の道はパライトニオンへ、西の道はマルマリカの海岸を経てキュレネへ。', ref: srcC, dx: 0, dy: 16});
+      rec(cat, 'border', [10, 3], '境とされた坂', 'サルスティウス『ユグルタ戦記』19は、カタバトモスをエジプトとアフリカを分ける場所と述べる。ストラボンやプリニウスもこの坂を地方の境に挙げる。', srcC, '前1世紀〜1世紀の地理書');
+      const srcD = {title: 'Wikipedia, Temple of Dakka（プセルキスのトト神殿）', url: W('Temple_of_Dakka')};
+      const pse = city({id: 'w_pselchis', name: 'プセルキス', ancient: 'Pselchis（現ダッカ）', region: '下ヌビア（ドデカスコイノス）', area: 'ヌビア', lat: 23.19, lng: 32.76, profile: 'nubia', theme: 'egypt', bg: 'egypt',
+        sub: 'プヌブスのトト神の神殿', layout: {seed: 173, temple: [4, 2], green: 2},
+        desc: 'ドデカスコイノスの町。メロエの王アルカマニ（エルガメネス）とプトレマイオス4世が建て、アウグストゥスの時代に増築されたトト神の神殿がある。総督ペトロニウスがここでメロエの軍を破ったとストラボンは伝える。ナイルは東の街道の向こう。', ref: srcD, dx: -14, dy: 0, anchor: 'end'});
+      rec(pse, 'thoth', [4, 4], 'プヌブスのトトの神殿', '神殿は川と平行に南北の軸を持ち、塔門（高さ約12 m）が本殿から離れて立つ。メロエの王とプトレマイオス朝の王が同じ神殿に名を残している。', srcD, '前3世紀〜1世紀');
+    }
+    /*mh-new-towns-end*/
     const cyr = city({id: 'w_cyrene', name: 'キュレネ', ancient: 'Kyrēnē / Cyrene（現シャッハート）', region: 'キュレナイカ（ペンタポリス）の高台', area: '北アフリカ', lat: 32.825, lng: 21.858, profile: 'africa',
       sub: '高台のギリシア植民市と、ゼウスの大神殿', layout: {seed: 61, temple: [9, 1], marks: [[1, 9, 'R'], [2, 9, 'R'], [13, 9, 'R'], [14, 9, 'R']], green: 4},
       desc: 'ペンタポリス（五つの町）の筆頭の町。東の道はマルマリカの海岸を経てアレクサンドリア方面へ、西の道はシュルティス湾を回ってレプティス・マグナへ通じます。', ref: SRC.cyrene, dx: 4, dy: -14});
@@ -1139,10 +1159,10 @@ const WORLD_EXPANSION = (() => {
     ['w_hermopolis','left','w_tuna_el_gebel','right',{aAt:5}],
     ['route_oasis', 'down', 'w_kharga', 'up', {aAt: 11}],
     // Africa
-    ['road_libya_coast', 'left', 'w_road_marmarica', 'right'], ['w_road_marmarica', 'left', 'w_cyrene', 'right'],
+    ['road_libya_coast', 'left', 'w_paraetonium', 'right'], ['w_paraetonium', 'left', 'w_catabathmus', 'right'], ['w_catabathmus', 'left', 'w_road_marmarica', 'right'], ['w_road_marmarica', 'left', 'w_cyrene', 'right'],
     ['w_cyrene', 'left', 'w_road_syrtis', 'right'], ['w_road_syrtis', 'left', 'w_leptis', 'right'],
     ['w_leptis', 'left', 'w_road_tripolitania', 'right'], ['w_road_tripolitania', 'up', 'w_carthage', 'down'],
-    ['philae', 'down', 'w_road_lower_nubia', 'up', {aAt: 11}], ['w_road_lower_nubia', 'down', 'w_road_middle_nile', 'up'],
+    ['philae', 'down', 'w_road_lower_nubia', 'up', {aAt: 11}], ['w_road_lower_nubia', 'left', 'w_pselchis', 'right'], ['w_road_lower_nubia', 'down', 'w_road_middle_nile', 'up'],
     ['w_road_middle_nile', 'down', 'w_jebel_barkal', 'up'], ['w_jebel_barkal', 'right', 'w_road_bayuda', 'left'],
     ['w_road_bayuda', 'down', 'w_meroe', 'up'], ['w_meroe', 'right', 'w_road_atbara', 'left'], ['w_road_atbara', 'right', 'w_aksum', 'left'],
     ['berenike', 'down', 'w_redsea_south', 'up'], ['w_redsea_south', 'down', 'w_road_adulis', 'up'], ['w_road_adulis', 'down', 'w_aksum', 'up'],
