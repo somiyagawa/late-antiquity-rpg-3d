@@ -35,6 +35,9 @@ const MH_RELIEF_SITES = {
   temple_dime_soknopaios: {kings: ['pharaoh'], gods: ['sobekshedet', 'isis']},
   temple_kellis: {kings: ['pharaoh'], gods: ['neith', 'amun', 'isis']},
   memphis: {kings: ['ramesses2'], gods: ['ptah', 'hathor', 'osiris']},
+  v13_thebes_west: {kings: ['amenhotep3'], gods: ['amun', 'rahorakhty', 'ptah']},
+  // the tomb of Petosiris, high priest of Thoth: a private man makes the offerings, there are no royal names
+  w_tuna_el_gebel: {kings: ['blank'], gods: ['thoth', 'osiris', 'isis'], priest: true},
   // the tombs of Kom el-Shoqafa carry no inscriptions: the bands for the texts were left empty
   alexandria_shoqafa: {kings: ['blank'], gods: [], mute: true}
 };
@@ -262,7 +265,7 @@ const MH_RELIEF_SCENES = {
         const two = sw > fig * 1.75 && gods.length > 1, gk = gifts[(p + r * 2 + seed) % gifts.length];
         const kingX = dir > 0 ? x0 + sw * (two ? .2 : .27) : x0 + sw * (two ? .8 : .73), godX = dir > 0 ? x0 + sw * (two ? .58 : .72) : x0 + sw * (two ? .42 : .28);
         const seat = !two && look.pose !== 'mummy' && (p + r + seed) % 3 === 0;
-        mhReliefFigure(c, kingX, base, s, dir, {pose: gk[0] === 'lotus' ? 'adore' : 'offer', crown: crowns[(p * 2 + r + seed) % crowns.length], gift: gk[0], beard: (p + r) % 2 === 0}, paint);
+        mhReliefFigure(c, kingX, base, s, dir, site.priest ? {pose: gk[0] === 'lotus' ? 'adore' : 'offer', crown: 'none', royal: false, long: true, collar: false, gift: gk[0]} : {pose: gk[0] === 'lotus' ? 'adore' : 'offer', crown: crowns[(p * 2 + r + seed) % crowns.length], gift: gk[0], beard: (p + r) % 2 === 0}, paint);
         mhReliefFigure(c, godX, base, s * (seat ? 1.12 : 1), -dir, seat ? {...look, pose: 'seated'} : look, paint);
         if (two) mhReliefFigure(c, godX + dir * fig * .52, base, s * .97, -dir, mhGodLook(gods[(gi + 1) % gods.length]), paint);
         if (p) { mhReliefInk(c, paint); c.fillRect(x0 - Math.max(.75, h * .006), top + h * .04, Math.max(1.5, h * .012), h * .92); }
@@ -272,9 +275,9 @@ const MH_RELIEF_SCENES = {
           const K = mhHieroKing(site, p + r + seed), ph = T.ph;
           const kn = [...(K.T ? [...ph.nswbit, '<', ...K.T, '>'] : []), ...(K.E ? [...(K.q ? [] : ph.zara), '<', ...K.E, '>'] : []), ...ph.dianx];
           const kw = col * 2, kx = kingX + dir * fig * .03;
-          mhReliefLabel(c, kn, dir > 0 ? kx - kw * .2 : kx - kw * .8, ty, kw, th + fig * .12, col, dir, paint);
+          if (!site.priest) mhReliefLabel(c, kn, dir > 0 ? kx - kw * .2 : kx - kw * .8, ty, kw, th + fig * .12, col, dir, paint);
           const gw = col * (two ? 4 : 3), gx = godX - dir * fig * .1;
-          mhReliefLabel(c, mhHieroSpeech(site, god, 2), dir > 0 ? gx - gw * .75 : gx - gw * .25, ty, gw, th + (look.crown === 'none' || !look.crown ? fig * .12 : 0), col, -dir, paint);
+          mhReliefLabel(c, site.priest ? [...ph.ddmdw, ...(T.gods[god] || T.gods.amun)] : mhHieroSpeech(site, god, 2), dir > 0 ? gx - gw * .75 : gx - gw * .25, ty, gw, th + (look.crown === 'none' || !look.crown ? fig * .12 : 0), col, -dir, paint);
         }
         // the name of the rite, written small between the figures
         const cy = base - fig * .52, cx0 = Math.min(kingX, godX) + fig * .34, cx1 = Math.max(kingX, godX) - fig * .3;
@@ -323,6 +326,23 @@ const MH_RELIEF_SCENES = {
       const txt = [...T.ph.htpdinsw, ...T.gods[names[r % names.length]], ...T.ph.ddmdw, ...T.gods[names[(r + 2) % names.length]]];
       mhHieroBlock(c, txt, 0, base - h * .9, W, h * .9 - fig * 1.22, Math.max(6, fig * .14), {paint, flip: true, rules: true, loop: true});
     }
+  },
+  // The union of the Two Lands on the side of a throne: two Nile gods tie the plants of south and north round
+  // the sign of union; the names of the king above.
+  sematawy(c, W, H, rnd, o, paint) {
+    const site = mhReliefSiteOf(o), base = H * .95, fig = H * .56, s = fig / 100, cx = W / 2;
+    for (const d of [-1, 1]) mhReliefFigure(c, cx - d * fig * .52, base, s, d, {pose: 'adore', crown: d < 0 ? 'lotus' : 'papyrus', divine: true, wig: true, collar: false, staff: false, ankh: false, paint: {skin: d < 0 ? '#3f7d5c' : '#2f5f8f'}}, paint);
+    mhReliefInk(c, paint, 'gold');
+    c.fillRect(cx - fig * .025, base - fig * .98, fig * .05, fig * .98);
+    c.beginPath(); c.ellipse(cx, base - fig * .12, fig * .1, fig * .13, 0, 0, 7); c.fill();
+    c.fillRect(cx - fig * .11, base - fig * 1.0, fig * .22, fig * .035);
+    c.lineWidth = Math.max(1.5, fig * .024); c.strokeStyle = c.fillStyle; c.lineCap = 'round';
+    for (const d of [-1, 1]) {
+      c.beginPath(); c.moveTo(cx - d * fig * .3, base - fig * .62); c.quadraticCurveTo(cx - d * fig * .1, base - fig * .3, cx, base - fig * .5); c.stroke();
+      c.beginPath(); c.moveTo(cx - d * fig * .3, base - fig * .62); c.quadraticCurveTo(cx - d * fig * .28, base - fig * .95, cx - d * fig * .12, base - fig * 1.06); c.stroke();
+    }
+    if (!site.mute) mhHieroBlock(c, mhHieroRoyal(site, 0, true), W * .1, H * .03, W * .8, H * .3, Math.max(8, W * .09), {paint, flip: true, rules: true});
+    mhReliefInk(c, paint); c.fillRect(W * .03, base + H * .006, W * .94, Math.max(2, H * .006));
   },
   // An inscription in Greek or Latin capitals: the heading in words, the body as ruled lines in columns.
   inscription(c, W, H, rnd, o, paint) {
