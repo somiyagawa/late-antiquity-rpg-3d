@@ -10,7 +10,10 @@ const MH_INTERIOR_RELIEFS = {
   gebelein_shrine: {site: 'ゲベレインのハトホル神殿（丘の上）'}, edfu_inner_hall: {site: 'エドフのホルス神殿'},
   tebtunis_sanctuary: {site: 'テブトゥニスのソクネブトゥニス神殿'}, croc_sanctuary: {site: 'クロコディロポリスのソベク神殿', raised: false},
   berenike_isis_cella: {site: 'ベレニケのイシス神殿'}, antinoe_court: {site: 'ラメセス2世の神殿（アンティノオポリス）', raised: false},
-  temple_medinet_habu: {site: 'temple_medinet_habu'}, temple_narmouthis: {site: 'temple_narmouthis'}
+  temple_medinet_habu: {site: 'temple_medinet_habu'}, temple_narmouthis: {site: 'temple_narmouthis'},
+  // replace: the painted reconstruction takes the place of the photographs of the walls as they are today (asked for by the author).
+  // mixed: raised relief (Seti I, north half of the hall) and sunk relief (Ramesses II, south half) both occur.
+  karnak_hypostyle: {site: 'カルナクのアメン大神殿', replace: true, mixed: true}, luxor_colonnade: {site: 'ルクソール神殿', replace: true}
 };
 // A whole wall: the band of the titulary, two registers of offering scenes, the Nile gods on the dado.
 MH_RELIEF_SCENES.interiorWall = function (c, W, H, rnd, o, paint) {
@@ -47,7 +50,7 @@ function mhInteriorPicture(zoneId, part, k, spec) {
     for (let x = ((r * .37) % 1) * step; x < W; x += step) { c.moveTo(Math.round(x) + .5, y); c.lineTo(Math.round(x) + .5, y + H / rows); }
     c.stroke(); }
   c.globalAlpha = 1;
-  c.drawImage(mhPaintRelief(wall ? 'interiorWall' : 'interiorColumn', seed, W, H, {site: spec.site, zone: zoneId, seed, raised: spec.raised !== false, paint: spec.paint ?? .85, wear: .4, depth: .004}), 0, 0);
+  c.drawImage(mhPaintRelief(wall ? 'interiorWall' : 'interiorColumn', seed, W, H, {site: spec.site, zone: zoneId, seed, raised: spec.mixed ? k === 0 : spec.raised !== false, paint: spec.paint ?? .85, wear: .4, depth: .004}), 0, 0);
   const url = cv.toDataURL('image/jpeg', .88);
   mhInteriorPictures.set(key, url); if (mhInteriorPictures.size > 12) mhInteriorPictures.delete(mhInteriorPictures.keys().next().value);
   return url;
@@ -58,8 +61,8 @@ function mhInteriorSurfaces(zone) {
   if (!spec || !zone.indoor || zone.interiorKind !== 'temple' || typeof document === 'undefined') return photos;
   const out = {...(photos || {})};
   try {
-    if (!out.wall?.length) out.wall = [0, 1].map(k => mhInteriorPicture(zone.id, 'wall', k, spec));
-    if (!out.column?.length) out.column = [mhInteriorPicture(zone.id, 'column', 0, spec)];
+    if (spec.replace || !out.wall?.length) out.wall = [0, 1].map(k => mhInteriorPicture(zone.id, 'wall', k, spec));
+    if (spec.replace || !out.column?.length) out.column = [mhInteriorPicture(zone.id, 'column', 0, spec)];
   } catch (err) { console.warn('interior reliefs', zone.id, err); return photos; }
   return out;
 }

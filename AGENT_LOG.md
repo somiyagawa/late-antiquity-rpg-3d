@@ -79,3 +79,7 @@
 2026-12-06 15:58 Claude 開始: 当時の彩色の再現（浮彫と軒蛇腹）と、別の版（利用者が渡した mihr-rpg-3d.html）からエジプトの遠景を取り込む。mihr3d-engine.js を変更予定。
 2026-12-06 16:01 Claude 終了: 当時の彩色を追加（エジプトの浮彫を顔料つきで描く、軒蛇腹の葉の彩色、神殿内部の浮彫を濃く）。別の版（利用者が渡した古い系統の mihr-rpg-3d.html、27モジュール）と突き合わせ、こちらに無いエジプトの遠景3点（カエサレウムのオベリスク、ラコティスの丘のセラペイオン、クッベト・エル＝ハワの岩窟墓）を作り直して取り込んだ。エドフの塔門など一部の浮彫には彩色がまだ載っていない（別経路のパネル。要調査）。追加: tools/patches/patch_polychromy.py, polychromy.js, landmarks-egypt5.js, landmarks-egypt5-register.js, landmarks5-i18n.json。変更: interior-reliefs.js, tools/README.md, tools/i18n/i18n-{en,grc,cop}.js, mihr-rpg-3d.html (1f3f31916157e5fc), public/（engine, i18n-*.js, index.html）, build-manifest.json。ヘッドレス Chrome で確認、コンソールエラーなし。未コミット。
 2026-12-06 16:04 Claude 開始: 神殿内部の浮彫、当時の彩色、別の版からの遠景をコミットしてデプロイする（利用者の指示）。
+2026-12-06 16:17 Claude 終了: 41dd6274 を origin/main へプッシュ（神殿内部の浮彫・当時の彩色・別の版からの遠景）。
+2026-12-06 16:17 Claude 開始: カルナクの大列柱室とルクソール列柱廊を彩色の復元に置き換え、カルナクにオベリスクを置く（利用者の指示）。
+2026-12-06 16:19 Claude 終了: カルナクの大列柱室とルクソール列柱廊の壁と柱を、現地写真から彩色の復元に置き換え（interior-reliefs.js の replace。大列柱室は浮き彫りと沈め彫りの両方）。カルナクのアメン大神殿にオベリスクを5本（トトメス1世の対 21.7 m、ハトシェプストの対 29.6 m、東の単独のオベリスク 32.2 m。位置はおおよそ、銘はすべてトトメス1世の名のまま）。変更: tools/patches/interior-reliefs.js, landmarks-egypt5-register.js, mihr-rpg-3d.html (19cc23eaa03e0e32), public/（engine, index.html）, build-manifest.json。未コミット。
+2026-12-06 16:21 Claude 開始: カルナク・ルクソールの彩色の復元とカルナクのオベリスクをコミットしてデプロイする（利用者の指示）。
