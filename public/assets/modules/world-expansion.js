@@ -942,7 +942,7 @@ const WORLD_EXPANSION = (() => {
   }
   function buildAfricaArabia() {
     /*mh-new-towns*/
-    // Paraetonium and Catabathmus Maior on the coast road between Alexandria and Cyrene; Pselchis in the Dodekaschoinos.
+    // Paraetonium and Catabathmus Maior on the coast road between Alexandria and Cyrene; Talmis and Pselchis in the Dodekaschoinos.
     {
       const srcP = {title: 'Wikipedia, Mersa Matruh（古代のパライトニオン）', url: W('Mersa_Matruh')};
       const par = city({id: 'w_paraetonium', name: 'パライトニオン', ancient: 'Paraitonion / Paraetonium（現マルサ・マトルーフ）', region: 'マルマリカの港', area: '北アフリカ', lat: 31.353, lng: 27.237, profile: 'africa',
@@ -959,6 +959,12 @@ const WORLD_EXPANSION = (() => {
         sub: 'プヌブスのトト神の神殿', layout: {seed: 173, temple: [4, 2], green: 2},
         desc: 'ドデカスコイノスの町。メロエの王アルカマニ（エルガメネス）とプトレマイオス4世が建て、アウグストゥスの時代に増築されたトト神の神殿がある。総督ペトロニウスがここでメロエの軍を破ったとストラボンは伝える。ナイルは東の街道の向こう。', ref: srcD, dx: -14, dy: 0, anchor: 'end'});
       rec(pse, 'thoth', [4, 4], 'プヌブスのトトの神殿', '神殿は川と平行に南北の軸を持ち、塔門（高さ約12 m）が本殿から離れて立つ。メロエの王とプトレマイオス朝の王が同じ神殿に名を残している。', srcD, '前3世紀〜1世紀');
+      const srcK = {title: 'Wikipedia, Temple of Kalabsha（タルミスのマンドゥリス神殿）', url: W('Temple_of_Kalabsha')};
+      const tal = city({id: 'w_talmis', name: 'タルミス', ancient: 'Talmis（現カラブシャ）', region: '下ヌビア（ドデカスコイノス）', area: 'ヌビア', lat: 23.55, lng: 32.87, profile: 'nubia', theme: 'egypt', bg: 'egypt',
+        sub: 'マンドゥリス神の神殿（カラブシャ神殿）', layout: {seed: 174, temple: [4, 2], green: 2},
+        desc: 'ドデカスコイノスの町。アスワンの南およそ50 km、ナイルの西岸にある。ヌビアの太陽神マンドゥリス（エジプト語でメルウル）の神殿は、アウグストゥスの時代にアメンヘテプ2世の古い聖所の上に建てられた。下ヌビアで最も大きい独立した神殿だが、浮彫は仕上がらないまま残った。東の道はナイルの街道へ、西の道は南のプセルキスへ。', ref: srcK, dx: 14, dy: 0});
+      rec(tal, 'mandulis', [4, 4], 'マンドゥリスの神殿', '砂岩の神殿は長さ約76 m、幅約22 m。塔門は神殿の軸に対して少し斜めに立ち、三方に柱廊のある前庭、列柱室、二つの前室と聖所が続く。浮彫の王はアウグストゥスで、塔門と前庭の壁は彫られないまま残った。', srcK, '前1世紀末〜1世紀');
+      rec(tal, 'besarion', [9, 6], '豚を追い出す布告', 'オンボスとエレファンティネの長官アウレリウス・ベサリオンは、神事のために豚をタルミスから追い出すよう命じた。布告は、前庭と列柱室を仕切る壁にギリシア語で刻まれている。', srcK, '249年ごろ');
     }
     /*mh-new-towns-end*/
     const cyr = city({id: 'w_cyrene', name: 'キュレネ', ancient: 'Kyrēnē / Cyrene（現シャッハート）', region: 'キュレナイカ（ペンタポリス）の高台', area: '北アフリカ', lat: 32.825, lng: 21.858, profile: 'africa',
@@ -1162,7 +1168,7 @@ const WORLD_EXPANSION = (() => {
     ['road_libya_coast', 'left', 'w_paraetonium', 'right'], ['w_paraetonium', 'left', 'w_catabathmus', 'right'], ['w_catabathmus', 'left', 'w_road_marmarica', 'right'], ['w_road_marmarica', 'left', 'w_cyrene', 'right'],
     ['w_cyrene', 'left', 'w_road_syrtis', 'right'], ['w_road_syrtis', 'left', 'w_leptis', 'right'],
     ['w_leptis', 'left', 'w_road_tripolitania', 'right'], ['w_road_tripolitania', 'up', 'w_carthage', 'down'],
-    ['philae', 'down', 'w_road_lower_nubia', 'up', {aAt: 11}], ['w_road_lower_nubia', 'left', 'w_pselchis', 'right'], ['w_road_lower_nubia', 'down', 'w_road_middle_nile', 'up'],
+    ['philae', 'down', 'w_road_lower_nubia', 'up', {aAt: 11}], ['w_road_lower_nubia', 'left', 'w_talmis', 'right'], ['w_talmis', 'left', 'w_pselchis', 'right'], ['w_road_lower_nubia', 'down', 'w_road_middle_nile', 'up'],
     ['w_road_middle_nile', 'down', 'w_jebel_barkal', 'up'], ['w_jebel_barkal', 'right', 'w_road_bayuda', 'left'],
     ['w_road_bayuda', 'down', 'w_meroe', 'up'], ['w_meroe', 'right', 'w_road_atbara', 'left'], ['w_road_atbara', 'right', 'w_aksum', 'left'],
     ['berenike', 'down', 'w_redsea_south', 'up'], ['w_redsea_south', 'down', 'w_road_adulis', 'up'], ['w_road_adulis', 'down', 'w_aksum', 'up'],

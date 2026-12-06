@@ -4,7 +4,7 @@
 // for the Graeco-Roman temples the dedication inscriptions of Edfu, Dendera, Kom Ombo, Philae and Esna).
 const MH_RELIEF_SITES = {
   'ルクソール神殿': {obelisk: 'ramesses2', kings: ['ramesses2', 'amenhotep3'], gods: ['amun', 'mut', 'khonsu', 'amunking', 'min']},
-  'カルナクのアメン大神殿': {obelisk: 'thutmose1', kings: ['seti1_karnak', 'ramesses2', 'thutmose3'], gods: ['amunking', 'mut', 'khonsu', 'montu', 'ptah']},
+  'カルナクのアメン大神殿': {obelisk: 'thutmose1', obeliskGod: 'amun', kings: ['seti1_karnak', 'ramesses2', 'thutmose3'], gods: ['amunking', 'mut', 'khonsu', 'montu', 'ptah']},
   'アビュドスのセティ1世神殿': {kings: ['seti1_abydos', 'ramesses2'], gods: ['osiris', 'isis', 'horus', 'amun', 'rahorakhty', 'ptah']},
   'デンデラのハトホル神殿': {kings: ['pharaoh', 'cleopatra7', 'caesarion', 'augustus', 'tiberius'], gods: ['hathor', 'horusbehdety', 'isis', 'osiris']},
   'エドフのホルス神殿': {kings: ['ptolemy12', 'ptolemy8', 'ptolemy4', 'ptolemy3'], gods: ['horusbehdety', 'hathor', 'isis', 'osiris']},
@@ -18,6 +18,14 @@ const MH_RELIEF_SITES = {
   'クロコディロポリスのソベク神殿': {kings: ['amenemhat3', 'ramesses2', 'ptolemy2'], gods: ['sobekshedet', 'horus', 'renenutet']},
   'ラメセス2世の神殿（アンティノオポリス）': {kings: ['ramesses2'], gods: ['thoth', 'rahorakhty', 'amun', 'khnum']},
   'ベレニケのイシス神殿': {kings: ['tiberius', 'pharaoh'], gods: ['isis', 'osiris', 'horus', 'min']},
+  // the hypostyle hall of Karnak: Seti I decorated the north half (raised relief), Ramesses II the south half (sunk relief)
+  karnak_hypostyle_seti: {kings: ['seti1_karnak'], gods: ['amunking', 'mut', 'khonsu', 'ptah']},
+  karnak_hypostyle_ramesses: {kings: ['ramesses2'], gods: ['amunking', 'mut', 'khonsu', 'montu']},
+  // the colonnade of Luxor: built by Amenhotep III; the walls were carved under Tutankhamun, whose names Horemheb
+  // recut for himself, so that the cartouches read Horemheb; Seti I added scenes at the north end
+  luxor_colonnade: {kings: ['horemheb', 'amenhotep3', 'seti1'], gods: ['amun', 'mut', 'khonsu', 'amunking']},
+  // Talmis (Kalabsha): Augustus before Mandulis; many cartouches there say no more than 'Pharaoh'
+  w_talmis: {kings: ['augustus', 'pharaoh'], gods: ['mandulis', 'isis', 'osiris', 'horus']},
   temple_karnak_khonsu: {kings: ['ramesses3', 'ptolemy3'], gods: ['khonsu', 'amun', 'mut', 'thoth']},
   temple_medinet_habu: {kings: ['thutmose3', 'ptolemy8'], gods: ['amun', 'mut', 'min']},
   siwa_oracle: {kings: ['amasis'], gods: ['amun', 'mut', 'khonsu']},
@@ -25,7 +33,7 @@ const MH_RELIEF_SITES = {
   w_jebel_barkal: {kings: ['taharqa', 'ramesses2'], gods: ['amunnapata', 'mut', 'khonsu']},
   w_meroe: {kings: ['blank'], gods: ['amunnapata', 'isis', 'osiris'], quiet: true},
   w_hermopolis: {kings: ['ramesses2', 'philip'], gods: ['thoth', 'amun', 'rahorakhty']},
-  heliopolis: {obelisk: 'senusret1', kings: ['senusret1', 'ramesses2'], gods: ['atum', 'rahorakhty', 'hathor']},
+  heliopolis: {obelisk: 'senusret1', obeliskText: 'helio_obelisk', kings: ['senusret1', 'ramesses2'], gods: ['atum', 'rahorakhty', 'hathor']},
   elephantine_khnum: {kings: ['nectanebo2', 'ptolemy6', 'augustus'], gods: ['khnum', 'isis', 'osiris']},
   khnum_temple: {kings: ['nectanebo2', 'ptolemy6', 'augustus'], gods: ['khnum', 'isis', 'osiris']},
   temple_elephantine: {kings: ['nectanebo2', 'ptolemy6', 'augustus'], gods: ['khnum', 'isis', 'osiris']},
@@ -33,7 +41,8 @@ const MH_RELIEF_SITES = {
   narmouthis_dromos: {kings: ['amenemhat3', 'amenemhat4'], gods: ['renenutet', 'sobekshedet', 'horus']},
   tebtunis_town: {kings: ['ptolemy12', 'pharaoh'], gods: ['sobekshedet', 'isis', 'horus']},
   temple_dime_soknopaios: {kings: ['pharaoh'], gods: ['sobekshedet', 'isis']},
-  temple_kellis: {kings: ['pharaoh'], gods: ['neith', 'amun', 'isis']},
+  // Kellis: the temple of Tutu, decorated under the emperors of the 2nd century (Hadrian to Pertinax)
+  temple_kellis: {kings: ['hadrian', 'pharaoh'], gods: ['tutu', 'neith', 'amun', 'isis']},
   memphis: {kings: ['ramesses2'], gods: ['ptah', 'hathor', 'osiris']},
   v13_thebes_west: {kings: ['amenhotep3'], gods: ['amun', 'rahorakhty', 'ptah']},
   // the tomb of Petosiris, high priest of Thoth: a private man makes the offerings, there are no royal names
@@ -56,7 +65,7 @@ const MH_RELIEF_GODS = {
   haroeris: {head: 'falcon', crown: 'double'}, thoth: {head: 'ibis', crown: 'moon'},
   min: {pose: 'mummy', crown: 'feathers', beard: true, sceptre: 'min', paint: {skin: '#2b2622'}}, montu: {head: 'falcon', crown: 'feathers'},
   atum: {crown: 'double', beard: true, divine: true}, anubis: {head: 'jackal'}, heryshef: {head: 'ram', crown: 'atef'},
-  renenutet: {female: true, crown: 'hathor'}, repit: {female: true, head: 'lion', crown: 'sun'}, maat: {female: true, crown: 'feather'}
+  mandulis: {crown: 'atef', divine: true}, tutu: {crown: 'double', divine: true, beard: true}, renenutet: {female: true, crown: 'hathor'}, repit: {female: true, head: 'lion', crown: 'sun'}, maat: {female: true, crown: 'feather'}
 };
 const mhGodLook = key => MH_RELIEF_GODS[key] || MH_RELIEF_GODS.horus;
 function mhReliefInk(c, paint, key = 'blue') { c.fillStyle = c.strokeStyle = paint ? MH_RELIEF_PAINT[key] : '#fff'; }
@@ -126,8 +135,9 @@ function mhReliefCaptives(c, x, base, s, dir, paint, fist) {
   }
 }
 // The four inscribed faces of an obelisk shaft (square, wb wide at the foot, wt at the top, h high, foot at y).
-function mhObeliskFaces(i, cx, y, cz, wb, wt, h) {
-  const e = .004, o = {wear: .3, depth: .014, ppm: 60 * 1.85};
+// king: whose obelisk it is, where a temple has obelisks of several kings (Karnak); else the king named for the site.
+function mhObeliskFaces(i, cx, y, cz, wb, wt, h, king) {
+  const e = .004, o = {wear: .3, depth: .014, ppm: 60 * 1.85, ...(king ? {king} : {})};
   for (const d of [-1, 1]) {
     mhReliefFace(i, 'obelisk', cx, y, cz + d * (wb / 2 + e), cz + d * (wt / 2 + e), wb, wt, h, {...o, seed: 7 + d}, d, 'z', [.08, .01, .92, .99]);
     mhReliefFace(i, 'obelisk', cz, y, cx + d * (wb / 2 + e), cx + d * (wt / 2 + e), wb, wt, h, {...o, seed: 10 + d}, d, 'x', [.08, .01, .92, .99]);
@@ -178,12 +188,18 @@ const MH_RELIEF_SCENES = {
   },
   // Battle of Kadesh, after the Luxor pylon: camp and council of war on the east tower, the king's chariot charge
   // and the town in the loop of the Orontes on the west tower; the dated heading of the Bulletin below.
+  // Where the tower has channels for flag masts (o.grooves), the picture is laid out in the three fields between
+  // them, as the sculptors did: nothing that matters lies under a mast.
   kadesh(c, W, H, rnd, o, paint) {
     const side = o.side || -1, site = mhReliefSiteOf(o), T = MH_HIERO_TEXTS, col = Math.max(9, W * .024);
+    const g = Array.isArray(o.grooves) && o.grooves.length === 2 ? [...o.grooves].sort((p, q) => p[0] - q[0]) : null;
+    const F = g ? [[.015, g[0][0] - .012], [g[0][1] + .012, g[1][0] - .012], [g[1][1] + .012, .985]] : null; // left, middle, right field
     MH_RELIEF_SCENES.registers(c, W, H, rnd, {...o, n: 2, h: H * .12, y0: H * .025, dirAll: -side}, paint);
     c.save(); c.translate(0, H * .17);
     if (side < 0) {
       // the camp inside its fence of shields: the king's tent, the teams unharnessed, the chariots parked
+      c.save();
+      if (F) { const k = Math.min(1, (F[1][1] - F[1][0]) / .56); c.translate(W * (F[1][0] + (F[1][1] - F[1][0] - .56 * k) / 2), H * .18); c.scale(k, k); c.translate(-W * .03, -H * .18); }
       mhReliefInk(c, paint, 'gold'); c.lineWidth = Math.max(2, W * .004);
       c.strokeRect(W * .05, H * .2, W * .52, H * .3);
       for (const yy of [.183, .487]) for (let n = 0; n < 22; n++) { c.beginPath(); c.roundRect(W * .055 + n * W * .0236, H * yy, W * .018, H * .034, W * .008); c.fill(); }
@@ -193,25 +209,40 @@ const MH_RELIEF_SCENES = {
       for (let n = 0; n < 3; n++) mhReliefHorse(c, W * (.1 + n * .05), H * .33, H * .00115, 1, paint, n % 2 ? 'red' : 'white', true);
       for (let n = 0; n < 3; n++) mhReliefHorse(c, W * (.43 + n * .05), H * .33, H * .00115, -1, paint, n % 2 ? 'white' : 'red', true);
       for (let n = 0; n < 7; n++) mhReliefFigure(c, W * (.09 + n * .072), H * .475, H * .00085, n % 2 ? 1 : -1, {pose: n % 3 ? 'stand' : 'offer', crown: 'none', wig: true, staff: false, ankh: false, collar: false, gift: 'jars'}, paint);
-      // the king on his throne, the officers reporting, the Hittite scouts beaten below
-      mhReliefFigure(c, W * .7, H * .5, H * .002, 1, {pose: 'seated', crown: 'blue', staff: false}, paint);
-      for (let n = 0; n < 4; n++) mhReliefFigure(c, W * (.82 + n * .045), H * .5, H * .0012, -1, {pose: 'adore', crown: 'none', wig: true, collar: false, long: true}, paint);
-      mhReliefLabel(c, mhHieroRoyal(site, 0, true), W * .61, H * .17, col * 4, H * .14, col, 1, paint);
-      for (let n = 0; n < 3; n++) { mhReliefFigure(c, W * (.66 + n * .1), H * .62, H * .001, 1, {pose: 'smite', crown: 'none', wig: true, royal: false, collar: false}, paint); mhReliefFigure(c, W * (.705 + n * .1), H * .62, H * .0008, -1, {pose: 'kneel', collar: false, paint: {skin: '#d9a95e'}, beard: true}, paint); }
+      c.restore();
+      // the king on his throne, the officers reporting, the Hittite scouts beaten
+      const officer = {pose: 'adore', crown: 'none', wig: true, collar: false, long: true}, scout = {pose: 'kneel', collar: false, paint: {skin: '#d9a95e'}, beard: true};
+      const beater = {pose: 'smite', crown: 'none', wig: true, royal: false, collar: false};
+      if (F) { // king and officers left of the first mast, the scouts right of the second
+        const x0 = W * F[0][0], w0 = W * (F[0][1] - F[0][0]), x2 = W * F[2][0], w2 = W * (F[2][1] - F[2][0]);
+        mhReliefFigure(c, x0 + w0 * .3, H * .5, H * .0018, 1, {pose: 'seated', crown: 'blue', staff: false}, paint);
+        for (let n = 0; n < 2; n++) mhReliefFigure(c, x0 + w0 * (.7 + n * .2), H * .5, H * .0011, -1, officer, paint);
+        mhReliefLabel(c, mhHieroRoyal(site, 0, true), x0 + w0 * .04, H * .17, Math.min(col * 4, w0 * .9), H * .13, Math.min(col, w0 * .225), 1, paint);
+        for (let n = 0; n < 2; n++) { mhReliefFigure(c, x2 + w2 * (.2 + n * .48), H * .5, H * .0011, 1, beater, paint); mhReliefFigure(c, x2 + w2 * (.4 + n * .48), H * .5, H * .0009, -1, scout, paint); }
+      } else {
+        mhReliefFigure(c, W * .7, H * .5, H * .002, 1, {pose: 'seated', crown: 'blue', staff: false}, paint);
+        for (let n = 0; n < 4; n++) mhReliefFigure(c, W * (.82 + n * .045), H * .5, H * .0012, -1, officer, paint);
+        mhReliefLabel(c, mhHieroRoyal(site, 0, true), W * .61, H * .17, col * 4, H * .14, col, 1, paint);
+        for (let n = 0; n < 3; n++) { mhReliefFigure(c, W * (.66 + n * .1), H * .62, H * .001, 1, beater, paint); mhReliefFigure(c, W * (.705 + n * .1), H * .62, H * .0008, -1, scout, paint); }
+      }
     } else {
       // Kadesh on its mound in the loop of the Orontes; the river runs on along the foot of the scene
-      const kx = W * .8, ky = H * .3; mhReliefInk(c, paint, 'blue'); c.lineWidth = H * .02; c.lineCap = 'round';
-      c.beginPath(); c.ellipse(kx, ky + H * .02, W * .13, H * .115, 0, .9, Math.PI * 2.25); c.stroke();
-      c.beginPath(); c.moveTo(kx - W * .07, ky + H * .12); c.quadraticCurveTo(W * .62, H * .52, W * .97, H * .6); c.stroke();
-      mhReliefInk(c, paint, 'gold'); c.fillRect(kx - W * .065, ky - H * .05, W * .13, H * .115); for (let n = 0; n < 7; n++) c.fillRect(kx - W * .065 + n * W * .0205, ky - H * .075, W * .011, H * .026);
-      c.fillRect(kx - W * .024, ky - H * .13, W * .048, H * .085); for (let n = 0; n < 3; n++) c.fillRect(kx - W * .024 + n * W * .0185, ky - H * .152, W * .011, H * .024);
-      for (let n = 0; n < 4; n++) mhReliefFigure(c, kx - W * .05 + n * W * .033, ky - H * .05, H * .0005, -1, {pose: 'archer', crown: 'cap', royal: false, collar: false, paint: {skin: '#d9a95e'}}, paint);
-      // the Hittite chariots, three men in each, thrown back on one another
-      for (let n = 0; n < 8; n++) { const col2 = n % 4, row = n / 4 | 0; mhReliefChariot(c, W * (.5 + col2 * .12 + row * .04), H * (.47 + row * .1 + (col2 % 2) * .02), H * .00135, col2 % 3 ? 1 : -1, paint, false, 2); }
-      for (let n = 0; n < 10; n++) { c.save(); c.translate(W * (.44 + rnd() * .5), H * (.3 + rnd() * .3)); c.rotate((rnd() - .5) * 2.6); mhReliefFigure(c, 0, 0, H * .0007, 1, {pose: n % 2 ? 'kneel' : 'adore', collar: false, long: true, paint: {skin: '#d9a95e'}, beard: true}, paint); c.restore(); }
-      // the king alone in his chariot, the reins tied about his waist
-      mhReliefChariot(c, W * .16, H * .61, H * .0058, 1, paint, true);
-      mhReliefLabel(c, mhHieroRoyal(site, 0, true), W * .03, H * .17, col * 4, H * .14, col, 1, paint);
+      const rw = F ? Math.min(.13, (F[2][1] - F[2][0]) / 2 - .012) : .13, k = rw / .13;   // the town fills the field right of the second mast
+      const kx = W * (F ? (F[2][0] + F[2][1]) / 2 : .8), ky = H * .3; mhReliefInk(c, paint, 'blue'); c.lineWidth = H * .02 * Math.max(.7, k); c.lineCap = 'round';
+      c.beginPath(); c.ellipse(kx, ky + H * .02, W * rw, H * .115, 0, .9, Math.PI * 2.25); c.stroke();
+      c.beginPath(); c.moveTo(kx - W * .07 * k, ky + H * .12); c.quadraticCurveTo(W * .62, H * .52, W * .97, H * .6); c.stroke();
+      mhReliefInk(c, paint, 'gold'); c.fillRect(kx - W * .065 * k, ky - H * .05, W * .13 * k, H * .115); for (let n = 0; n < 7; n++) c.fillRect(kx - W * .065 * k + n * W * .0205 * k, ky - H * .075, W * .011 * k, H * .026);
+      c.fillRect(kx - W * .024 * k, ky - H * .13, W * .048 * k, H * .085); for (let n = 0; n < 3; n++) c.fillRect(kx - W * .024 * k + n * W * .0185 * k, ky - H * .152, W * .011 * k, H * .024);
+      for (let n = 0; n < 4; n++) mhReliefFigure(c, kx - W * .05 * k + n * W * .033 * k, ky - H * .05, H * .0005, -1, {pose: 'archer', crown: 'cap', royal: false, collar: false, paint: {skin: '#d9a95e'}}, paint);
+      // the Hittite chariots, three men in each, thrown back on one another (kept clear of the masts)
+      const clear = u => { if (F) for (const [p, q] of g) if (u > p - .05 && u < q + .05) return u < (p + q) / 2 ? p - .05 : q + .05; return u; };
+      for (let n = 0; n < 8; n++) { const col2 = n % 4, row = n / 4 | 0; mhReliefChariot(c, W * clear(.5 + col2 * .12 + row * .04), H * (.47 + row * .1 + (col2 % 2) * .02), H * .00135, col2 % 3 ? 1 : -1, paint, false, 2); }
+      for (let n = 0; n < 10; n++) { c.save(); c.translate(W * clear(.44 + rnd() * .5), H * (.3 + rnd() * .3)); c.rotate((rnd() - .5) * 2.6); mhReliefFigure(c, 0, 0, H * .0007, 1, {pose: n % 2 ? 'kneel' : 'adore', collar: false, long: true, paint: {skin: '#d9a95e'}, beard: true}, paint); c.restore(); }
+      // the king alone in his chariot, the reins tied about his waist: between the masts, his names left of the first
+      if (F) { const s = Math.min(H * .0058, W * (F[1][1] - F[1][0]) / 118); mhReliefChariot(c, W * F[1][0] + s * 13, H * .61, s, 1, paint, true); }
+      else mhReliefChariot(c, W * .16, H * .61, H * .0058, 1, paint, true);
+      const lw = F ? Math.min(col * 4, W * (F[0][1] - F[0][0]) * .92) : col * 4;
+      mhReliefLabel(c, mhHieroRoyal(site, 0, true), W * (F ? F[0][0] + .004 : .03), H * .17, lw, H * .14, lw / 4, 1, paint);
     }
     c.restore();
     mhReliefInk(c, paint); c.fillRect(W * .02, H * .805, W * .96, Math.max(2, H * .004));
@@ -219,12 +250,16 @@ const MH_RELIEF_SCENES = {
   },
   // One face of an obelisk: the Horus name in its palace-front frame under the falcon, then the titulary of the king
   // who raised it and the dedication, in a single deep-cut column down the shaft (as on the obelisks of Luxor,
-  // Karnak and Heliopolis). The king is the one named for the site (obelisk), else its first king.
+  // Karnak and Heliopolis). The king is the one given for this obelisk (o.king), else the one named for the site
+  // (obelisk), else its first king. A queen regnant has the dedication in the feminine (Hatshepsut: jr.n.s m mnw.s
+  // n jt.s). Where the wording of the monument itself is known and short (Heliopolis), that is cut instead (obeliskText).
   obelisk(c, W, H, rnd, o, paint) {
-    const site = mhReliefSiteOf(o), T = MH_HIERO_TEXTS, P = T.ph, K = T.kings[site.obelisk] || mhHieroKing(site, 0);
-    const x = W / 2, god = T.gods[(site.gods || [])[0]] || T.gods.rahorakhty, flip = (o.seed || 0) % 2 === 1;
+    const site = mhReliefSiteOf(o), T = MH_HIERO_TEXTS, P = T.ph, K = T.kings[o.king] || T.kings[site.obelisk] || mhHieroKing(site, 0);
+    const x = W / 2, god = T.gods[site.obeliskGod] || T.gods[(site.gods || [])[0]] || T.gods.rahorakhty, flip = (o.seed || 0) % 2 === 1;
     const names = [...(K.T && K.T.length ? [...P.nswbit, ...P.nbtawy, '<', ...K.T, '>'] : []), ...(K.E && K.E.length ? [...P.zara, ...P.nbkhau, '<', ...K.E, '>'] : [])];
-    const body = [...names, ...P.made, ...god, ...P.irfdianx, ...P.miraDt];
+    const own = !o.king && P[site.obeliskText];
+    const body = mhHieroPack(own || [...names, ...(K.f ? P.made_f : P.made), ...god, ...(K.f ? P.irsdianx : P.irfdianx), ...P.miraDt]);
+    let need = 0; for (let k = 0, rings = 0; k < body.length && rings < 2; k++) if (body[k] === '>') { rings++; need = k + 1; } // both names must find room
     // draws the face at a given size of sign; returns how many groups of the text found room
     const face = (g, Q, ink) => {
       let y = H * .012;
@@ -237,13 +272,13 @@ const MH_RELIEF_SCENES = {
         y = r.y + Q * .56;
       }
       g.restore();
-      const r = mhHieroColumn(g, body, x, y, H * .995, Q, {paint: ink, flip});
-      if (r.i >= body.length) mhHieroColumn(g, body, x, r.y, H * .995, Q, {paint: ink, flip}); // room to spare: the names again
+      const r = mhHieroColumn(g, body, x, y, H * .995, Q, {paint: ink, flip, packed: true});
+      if (r.i >= body.length) mhHieroColumn(g, body, x, r.y, H * .995, Q, {paint: ink, flip, packed: true}); // room to spare: the text again
       return r.i;
     };
     // the sign is made as large as the face allows while both names still find room
     let Q = W * .58;
-    if (typeof document !== 'undefined') { const probe = document.createElement('canvas').getContext('2d'); for (let k = 0; k < 6 && probe && face(probe, Q, false) < names.length; k++) Q *= .9; }
+    if (typeof document !== 'undefined') { const probe = document.createElement('canvas').getContext('2d'); for (let k = 0; k < 6 && probe && face(probe, Q, false) < need; k++) Q *= .9; }
     face(c, Q, paint);
   },
   // Registers of the king offering to the gods (temple walls, pronaos, screen walls, gateways). Each scene: the king
@@ -422,3 +457,11 @@ const MH_RELIEF_SCENES = {
     mhReliefWingDisk(c, W / 2, H * .24, W * .7, paint);
   }
 };
+// Every scene tells the sign painter whether the wall stays bare stone (see mhHieroIncise).
+for (const kind of Object.keys(MH_RELIEF_SCENES)) {
+  const draw = MH_RELIEF_SCENES[kind];
+  MH_RELIEF_SCENES[kind] = function (c, W, H, rnd, o, paint) {
+    const was = mhHieroIncise; mhHieroIncise = !paint && !(o && o.paint);
+    try { return draw.call(MH_RELIEF_SCENES, c, W, H, rnd, o, paint); } finally { mhHieroIncise = was; }
+  };
+}

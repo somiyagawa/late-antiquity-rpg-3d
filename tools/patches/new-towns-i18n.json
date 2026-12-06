@@ -22,7 +22,17 @@
   "神殿は川と平行に南北の軸を持ち、塔門（高さ約12 m）が本殿から離れて立つ。メロエの王とプトレマイオス朝の王が同じ神殿に名を残している。": "The temple has a north-south axis parallel to the river, and its pylon (about 12 m high) stands apart before it. A king of Meroe and the Ptolemies left their names in the same temple.",
   "前3世紀〜1世紀": "3rd century BC to 1st century AD",
   "プセルキスのトト神殿（塔門は幅24.5 m・高さ12 m。ほかは推定）": "The temple of Thoth at Pselchis (pylon 24.5 m wide and 12 m high; the rest estimated)",
-  "カタバトモスの断崖（高さ約200 m。距離は縮約）": "The escarpment of Catabathmus (about 200 m high; distance compressed)"
+  "カタバトモスの断崖（高さ約200 m。距離は縮約）": "The escarpment of Catabathmus (about 200 m high; distance compressed)",
+  "タルミス": "Talmis",
+  "マンドゥリス神の神殿（カラブシャ神殿）": "The temple of the god Mandulis (the temple of Kalabsha)",
+  "ドデカスコイノスの町。アスワンの南およそ50 km、ナイルの西岸にある。ヌビアの太陽神マンドゥリス（エジプト語でメルウル）の神殿は、アウグストゥスの時代にアメンヘテプ2世の古い聖所の上に建てられた。下ヌビアで最も大きい独立した神殿だが、浮彫は仕上がらないまま残った。東の道はナイルの街道へ、西の道は南のプセルキスへ。": "A town of the Dodekaschoinos, on the west bank of the Nile about 50 km south of Aswan. The temple of the Nubian sun god Mandulis (Merul in Egyptian) was built in the time of Augustus over an older sanctuary of Amenhotep II. It is the largest free-standing temple of Lower Nubia, but its reliefs were never finished. The road east leads to the road along the Nile, the road west goes south to Pselchis.",
+  "マンドゥリスの神殿": "The temple of Mandulis",
+  "砂岩の神殿は長さ約76 m、幅約22 m。塔門は神殿の軸に対して少し斜めに立ち、三方に柱廊のある前庭、列柱室、二つの前室と聖所が続く。浮彫の王はアウグストゥスで、塔門と前庭の壁は彫られないまま残った。": "The sandstone temple is about 76 m long and 22 m wide. Its pylon stands a little askew to the axis; behind it come a court with colonnades on three sides, a hall of columns, two antechambers and the sanctuary. The king of the reliefs is Augustus; the pylon and the walls of the court were left uncarved.",
+  "前1世紀末〜1世紀": "End of the 1st century BC to the 1st century AD",
+  "豚を追い出す布告": "The decree that drives out the pigs",
+  "オンボスとエレファンティネの長官アウレリウス・ベサリオンは、神事のために豚をタルミスから追い出すよう命じた。布告は、前庭と列柱室を仕切る壁にギリシア語で刻まれている。": "Aurelius Besarion, governor of Ombos and Elephantine, ordered the pigs to be driven out of Talmis for the sake of the cult. The decree is cut in Greek on the wall that divides the court from the hall of columns.",
+  "249年ごろ": "About AD 249",
+  "タルミスのマンドゥリス神殿（長さ約76 m・幅約22 m。塔門の高さと内部の区分は推定）": "The temple of Mandulis at Talmis (about 76 m long and 22 m wide; height of the pylon and inner division estimated)"
  },
  "grc": {
   "パライトニオン": "Παραιτόνιον",
@@ -41,7 +51,14 @@
   "プヌブスのトトの神殿": "Ὁ ναὸς τοῦ Θὼθ τοῦ ἐκ Πνούψεως",
   "前3世紀〜1世紀": "Ἀπὸ τοῦ γʹ αἰῶνος π.Χ. ἕως τοῦ αʹ μ.Χ.",
   "プセルキスのトト神殿（塔門は幅24.5 m・高さ12 m。ほかは推定）": "Ὁ ναὸς τοῦ Θὼθ ἐν Ψελχίδι (ὁ πυλὼν 24,5 × 12 μ.· τὰ ἄλλα κατ᾽ εἰκασίαν)",
-  "カタバトモスの断崖（高さ約200 m。距離は縮約）": "Ὁ κρημνὸς τοῦ Καταβαθμοῦ (ὕψος περὶ 200 μ.· τὸ διάστημα συνεσταλμένον)"
+  "カタバトモスの断崖（高さ約200 m。距離は縮約）": "Ὁ κρημνὸς τοῦ Καταβαθμοῦ (ὕψος περὶ 200 μ.· τὸ διάστημα συνεσταλμένον)",
+  "タルミス": "Τάλμις",
+  "マンドゥリス神の神殿（カラブシャ神殿）": "Ὁ ναὸς τοῦ θεοῦ Μανδούλιος",
+  "マンドゥリスの神殿": "Ὁ ναὸς τοῦ Μανδούλιος",
+  "前1世紀末〜1世紀": "Ἀπὸ τοῦ τέλους τοῦ αʹ αἰῶνος π.Χ. ἕως τοῦ αʹ μ.Χ.",
+  "豚を追い出す布告": "Τὸ πρόσταγμα περὶ τῶν χοίρων",
+  "249年ごろ": "Περὶ τὸ ἔτος 249 μ.Χ.",
+  "タルミスのマンドゥリス神殿（長さ約76 m・幅約22 m。塔門の高さと内部の区分は推定）": "Ὁ ναὸς τοῦ Μανδούλιος ἐν Τάλμει (μῆκος περὶ 76 μ., πλάτος περὶ 22 μ.· τὰ ἄλλα κατ᾽ εἰκασίαν)"
  },
  "cop": {
   "パライトニオン": "Ⲡⲁⲣⲁⲓⲧⲟⲛⲓⲟⲛ",
@@ -60,6 +77,10 @@
   "プヌブスのトトの神殿": "Ⲡⲣ̄ⲡⲉ ⲛ̄Ⲑⲟⲟⲩⲧ ⲛ̄ⲧⲉ Ⲡⲛⲟⲩⲃⲥ",
   "前3世紀〜1世紀": "ϫⲓⲛ ⲡⲙⲉϩϣⲟⲙⲛ̄ⲧ ⲛ̄ⲁⲓⲱⲛ ϩⲁⲑⲏ ⲙ̄ⲡⲉⲭⲣⲓⲥⲧⲟⲥ",
   "プセルキスのトト神殿（塔門は幅24.5 m・高さ12 m。ほかは推定）": "Ⲡⲣ̄ⲡⲉ ⲛ̄Ⲑⲟⲟⲩⲧ ϩⲛ̄ Ⲯⲉⲗⲭⲓⲥ (ⲡⲕⲉⲥⲉⲉⲡⲉ ⲕⲁⲧⲁ ⲟⲩⲙⲉⲉⲩⲉ)",
-  "カタバトモスの断崖（高さ約200 m。距離は縮約）": "Ⲡϣⲱⲙⲉ ⲛ̄Ⲕⲁⲧⲁⲃⲁⲑⲙⲟⲥ (ⲛⲁ 200 ⲙ. ⲛ̄ϫⲓⲥⲉ· ⲡⲟⲩⲉ ⲥⲃⲟⲕ)"
+  "カタバトモスの断崖（高さ約200 m。距離は縮約）": "Ⲡϣⲱⲙⲉ ⲛ̄Ⲕⲁⲧⲁⲃⲁⲑⲙⲟⲥ (ⲛⲁ 200 ⲙ. ⲛ̄ϫⲓⲥⲉ· ⲡⲟⲩⲉ ⲥⲃⲟⲕ)",
+  "タルミス": "Ⲧⲁⲗⲙⲓⲥ",
+  "マンドゥリス神の神殿（カラブシャ神殿）": "Ⲡⲣ̄ⲡⲉ ⲙ̄ⲡⲛⲟⲩⲧⲉ Ⲙⲁⲛⲇⲟⲩⲗⲓⲥ",
+  "マンドゥリスの神殿": "Ⲡⲣ̄ⲡⲉ ⲙ̄Ⲙⲁⲛⲇⲟⲩⲗⲓⲥ",
+  "タルミスのマンドゥリス神殿（長さ約76 m・幅約22 m。塔門の高さと内部の区分は推定）": "Ⲡⲣ̄ⲡⲉ ⲙ̄Ⲙⲁⲛⲇⲟⲩⲗⲓⲥ ϩⲛ̄ Ⲧⲁⲗⲙⲓⲥ (ⲡⲕⲉⲥⲉⲉⲡⲉ ⲕⲁⲧⲁ ⲟⲩⲙⲉⲉⲩⲉ)"
  }
 }

@@ -167,7 +167,7 @@ function mhReliefFigure(c, X, Y, S, dir, o, paint) {
     else if (g === 'maat') { shape([[hx - .8, hy + .2], [hx + .8, hy + .2], [hx + .55, hy - .25], [hx - .55, hy - .25]], 'gold', .3); limb([[hx - .2, hy + .3, .8], [hx - .1, hy + 1.2, .7], [hx, hy + 1.6, .5]], 'kilt'); disc(hx + .05, hy + 1.95, .3, 'skin'); shape([[hx - .05, hy + 2.2], [hx + .15, hy + 2.2], [hx + .5, hy + 3.2], [hx + .05, hy + 3.3]], 'green', .5); }
     else if (g === 'lotus') { stroke([[hx - .4, hy], [hx + .2, hy + 1.6]], .13, 'green'); shape([[hx + .2, hy + 1.5], [hx - .5, hy + 2.5], [hx + .25, hy + 2.2], [hx + 1.0, hy + 2.6], [hx + .5, hy + 1.5]], 'blue', .3); }
     else if (g === 'field') { shape([[hx - 1.0, hy + .1], [hx + 1.0, hy + .1], [hx + 1.0, hy + .5], [hx - 1.0, hy + .5]], 'green', .1); for (const dx of [-.6, 0, .6]) shape([[hx + dx - .12, hy + .5], [hx + dx - .3, hy + 1.5], [hx + dx + .3, hy + 1.5], [hx + dx + .12, hy + .5]], 'green', .4); }
-    else { shape([[hx - 1.2, hy + .15], [hx + 1.2, hy + .15], [hx + .9, hy - .2], [hx - .9, hy - .2]], 'gold', .3); for (const dx of [-.7, 0, .7]) disc(hx + dx, hy + .55, .36, 'white', .42); }
+    else if (g !== 'none') { shape([[hx - 1.2, hy + .15], [hx + 1.2, hy + .15], [hx + .9, hy - .2], [hx - .9, hy - .2]], 'gold', .3); for (const dx of [-.7, 0, .7]) disc(hx + dx, hy + .55, .36, 'white', .42); }
   }
   // ---- head
   const head = o.head || 'man', hs = mummy && o.paint?.skin ? 'skin' : skin;

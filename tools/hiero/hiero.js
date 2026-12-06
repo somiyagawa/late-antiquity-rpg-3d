@@ -5,17 +5,23 @@
 // A text is a list of groups; a group is a sign code, {v:[...]} (stacked), {h:[...]} (side by side)
 // or {o:[sign, inset]} (a small group tucked into a large sign); '<' and '>' open and close a cartouche.
 const mhHieroPaths = new Map();
-function mhHieroPath(code) { // [silhouette (filled even-odd), drawing with its inner lines]
+function mhHieroPath(code) { // [silhouette (filled even-odd), drawing with its inner lines, the open ground inside the outline]
   let p = mhHieroPaths.get(code);
-  if (p === undefined) { const g = MH_HIERO_GLYPHS[code]; p = g && typeof Path2D !== 'undefined' ? [new Path2D(g[2]), new Path2D(g[2] + g[3])] : null; mhHieroPaths.set(code, p); }
+  if (p === undefined) { const g = MH_HIERO_GLYPHS[code]; p = g && typeof Path2D !== 'undefined' ? [new Path2D(g[2]), new Path2D(g[2] + g[3]), new Path2D(g[3])] : null; mhHieroPaths.set(code, p); }
   return p;
 }
+// A code ending in '!' is the sign turned round (two gods facing each other inside a cartouche).
+const mhHieroCode = n => n.charCodeAt(n.length - 1) === 33 ? n.slice(0, -1) : n;
+// Set while a wall is cut that will not be painted (obelisks, colossi): the ground inside a sign is then cut
+// less deep than its outline and inner lines, so that the drawing of the sign can be read in bare stone.
+let mhHieroIncise = false;
 // where the inset of a ligature sits inside the carrying sign: [x, y, w, h] as fractions of its box
 const MH_HIERO_INSET = {I10: [.3, .5, .5, .42], G39: [.5, 0, .46, .36], G38: [.5, 0, .46, .36]};
 const MH_HIERO_GAP = .07;
 function mhHieroSize(n) { // [width, height] in quadrats
-  if (typeof n === 'string') { const g = MH_HIERO_GLYPHS[n]; return g ? [g[0] / 500, g[1] / 500] : [.4, .4]; }
+  if (typeof n === 'string') { const g = MH_HIERO_GLYPHS[mhHieroCode(n)]; return g ? [g[0] / 500, g[1] / 500] : [.4, .4]; }
   if (n.o) return MH_HIERO_INSET[n.o[0]] ? mhHieroSize(n.o[0]) : mhHieroSize({h: n.o});
+  if (n.s) { const k = mhHieroSize(n.s[0]); return [k[0] * n.s[1], k[1] * n.s[1]]; }
   const vertical = !!n.v, kids = (n.v || n.h).map(mhHieroSize), gaps = MH_HIERO_GAP * (kids.length - 1);
   return vertical ? [Math.max(...kids.map(k => k[0])), kids.reduce((s, k) => s + k[1], gaps)]
     : [kids.reduce((s, k) => s + k[0], gaps), Math.max(...kids.map(k => k[1]))];
@@ -27,12 +33,15 @@ const MH_HIERO_TINT = {A: '#9a4f2f', B: '#c98a4e', C: '#9a4f2f', D: '#9a4f2f', E
 // Draws a group with its top-left corner at (x, y); s = pixels per quadrat.
 function mhHieroDraw(c, n, x, y, s, o) {
   if (typeof n === 'string') {
-    const p = mhHieroPath(n); if (!p) return;
+    const code = mhHieroCode(n), p = mhHieroPath(code); if (!p) return;
     c.save(); c.translate(x, y); c.scale(s / 500, s / 500);
+    if (code !== n) { c.translate(MH_HIERO_GLYPHS[code][0], 0); c.scale(-1, 1); }
     c.fillStyle = !o.paint ? '#fff' : o.colour || MH_HIERO_TINT[n[0]] || '#2f5f8f'; c.fill(p[0], 'evenodd');
     if (o.paint && s > 14) { c.fillStyle = 'rgba(40,28,20,.5)'; c.fill(p[1]); } // the drawing inside the sign
+    else if (!o.paint && mhHieroIncise && s > 18) { c.globalCompositeOperation = 'destination-out'; c.globalAlpha = .5; c.fill(p[2], 'evenodd'); }
     c.restore(); return;
   }
+  if (n.s) return mhHieroDraw(c, n.s[0], x, y, s * n.s[1], o);
   if (n.o) {
     const box = MH_HIERO_INSET[n.o[0]];
     if (!box) return mhHieroDraw(c, {h: n.o}, x, y, s, o);
@@ -52,8 +61,36 @@ function mhHieroDraw(c, n, x, y, s, o) {
 // scale that fits a group into one quadrat (pixels per quadrat unit), and its size in pixels
 function mhHieroFit(n, Q) { const [w, h] = mhHieroSize(n), s = Math.min(1, 1 / w, 1 / h) * Q; return [w * s, h * s, s]; }
 function mhHieroInk(c, o) { return !o.paint ? '#fff' : o.ring || '#b8872f'; }
-// One column, top to bottom, centred on x. Returns {y, i}: where it stopped and the next group.
+// Filling the squares of a column. Written sign after sign, a tall narrow sign would take a line to itself; the
+// draughtsmen set it beside its neighbours instead (the reed beside mn over n, wsr beside Maat, ms beside s,
+// p over t beside the wick). A line is made of up to three groups: tall signs or stacks, at most one small sign,
+// at least one of them narrow; the narrow signs keep their full height and the others are reduced to the room
+// that is left ({s: [group, factor]}), but not below a good half. The order of reading stays that of the text.
+function mhHieroPack(groups) {
+  const out = [], G = MH_HIERO_GAP;
+  const narrow = s => s[0] <= .46 && s[1] >= .75, small = s => s[0] <= .56 && s[1] <= .5;
+  const tall = (s, g) => s[1] >= .75 || (!!g.v && s[1] >= .6);
+  for (let i = 0; i < groups.length;) {
+    const g = groups[i];
+    if (g === '<' || g === '>') { out.push(g); i++; continue; }
+    let best = null;
+    for (let n = 2; n <= 3 && i + n <= groups.length; n++) {
+      const row = groups.slice(i, i + n); if (row.includes('<') || row.includes('>')) break;
+      const sizes = row.map(mhHieroSize);
+      if (!sizes.every((s, k) => tall(s, row[k]) || small(s)) || sizes.filter(small).length > 1 || !sizes.some(narrow)) continue;
+      const fixed = sizes.reduce((w, s) => w + (narrow(s) ? s[0] : 0), G * (n - 1)), rest = sizes.reduce((w, s) => w + (narrow(s) ? 0 : s[0]), 0);
+      const f = rest ? Math.min(1, (1.04 - fixed) / rest) : 1;
+      if (f < .55) continue;
+      best = {h: row.map((r, k) => f < 1 && !narrow(sizes[k]) ? {s: [r, f]} : r)};
+    }
+    if (best) { out.push(best); i += best.h.length; } else { out.push(g); i++; }
+  }
+  return out;
+}
+// One column, top to bottom, centred on x. Returns {y, i}: where it stopped and the next group (counted in the
+// packed list; pass o.packed with a list that mhHieroPack has already seen).
 function mhHieroColumn(c, groups, x, y0, y1, w, o = {}) {
+  if (!o.packed) groups = mhHieroPack(groups);
   let y = y0, i = o.start || 0; const Q = w, gap = Q * .1;
   c.save(); if (o.flip) { c.translate(2 * x, 0); c.scale(-1, 1); }
   while (i < groups.length) {
@@ -83,13 +120,14 @@ function mhHieroColumn(c, groups, x, y0, y1, w, o = {}) {
 // (signs face right, columns run right to left), as on the walls. o.rules draws the dividing lines.
 // o.loop repeats the text until the box is full. Returns the number of columns used.
 function mhHieroBlock(c, groups, x, y, w, h, colW, o = {}) {
+  groups = mhHieroPack(groups);
   const n = Math.max(1, Math.floor(w / colW)), cw = w / n; let i = 0, used = 0;
   c.save(); if (o.flip) { c.translate(2 * x + w, 0); c.scale(-1, 1); }
   for (let k = 0; k < n && groups.length; k++) {
     let yy = y + cw * .08, drew = false;
     for (let pass = 0; pass < 8; pass++) { // with o.loop the text starts again in the same column
       if (i >= groups.length) { if (!o.loop) break; i = 0; }
-      const r = mhHieroColumn(c, groups, x + (k + .5) * cw, yy, y + h - cw * .04, cw * .8, {...o, flip: false, start: i});
+      const r = mhHieroColumn(c, groups, x + (k + .5) * cw, yy, y + h - cw * .04, cw * .8, {...o, flip: false, start: i, packed: true});
       if (r.i === i) break;
       drew = true; i = r.i; yy = r.y; if (i < groups.length) break;
     }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<title>碑文と浮彫の確認 — tools/hiero</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; font: 15px/1.6 "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; background: #f3ecdb; color: #2a241c; }
+  header { padding: 18px 24px 8px; } h1 { font-size: 20px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 28px 24px 8px; border-bottom: 1px solid #c9bd9c; padding-bottom: 4px; }
+  p.note { margin: 4px 24px; max-width: 70em; color: #5b5142; }
+  nav { position: sticky; top: 0; background: #efe6cf; border-bottom: 1px solid #c9bd9c; padding: 8px 24px; z-index: 2; } nav a { margin-right: 16px; color: #2f5f8f; }
+  .item { display: grid; grid-template-columns: 250px 1fr; gap: 12px; padding: 10px 24px; border-bottom: 1px solid #e2d8bd; align-items: start; }
+  .item b { display: block; } .item code { display: block; font: 12px/1.5 ui-monospace, Menlo, monospace; color: #6a5a3c; word-break: break-all; } .item small { color: #7a6d57; display: block; }
+  canvas { max-width: 100%; height: auto; background: #efe6cf; border: 1px solid #d6cbad; } .cols { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .scene { padding: 10px 24px; } .scene canvas { background: #d8c59a; }
+</style>
+<header>
+  <h1>碑文と浮彫の確認</h1>
+  <p class="note" style="margin-left:0">ゲームの壁に描く文字と場面を、ゲームと同じプログラム（hiero.js・figures.js・scenes.js）で大きく描いた確認用のページです。このファイルをブラウザで開くだけで動きます。綴りは texts.py（Manuel de Codage）にあり、<code>sh tools/hiero/build.sh</code> で作り直すとこのページにも反映されます。文字は左を向き、左から右へ読みます（壁では人物の向きに合わせて左右を反転します）。</p>
+</header>
+<nav><a href="#kings">王名</a><a href="#ph">称号と定型文</a><a href="#gods">神名</a><a href="#scenes">場面</a></nav>
+<h2 id="kings">王名（H＝ホルス名、T＝即位名、E＝誕生名）</h2>
+<p class="note">上は横書き、下は縦書き（壁の欄と同じ組み方）。出典は texts.py の src です。</p>
+<div id="kingList"></div>
+<h2 id="ph">称号と定型文</h2><div id="phList"></div>
+<h2 id="gods">神名と形容辞</h2><div id="godList"></div>
+<h2 id="scenes">場面（彩色したもの）</h2>
+<p class="note">神殿ごとの王と神の割り当ては scenes.js の MH_RELIEF_SITES です。オベリスクはゲームでは彩色しませんが、ここでは読みやすいように色をつけています。</p>
+<div id="sceneList"></div>
+<script src="hiero-data.js"></script><script src="review-data.js"></script><script src="hiero.js"></script><script src="figures.js"></script><script src="scenes.js"></script><script>function mhSeedOf() { return 1; }</script><script src="../patches/interior-reliefs.js"></script>
+<script>
+function mhReliefFace() {}
+const INK = {paint: true, colour: '#1c1814', ring: '#1c1814', rule: '#1c1814'}, R = MH_HIERO_REVIEW, T = MH_HIERO_TEXTS;
+const el = (tag, html, cls) => { const e = document.createElement(tag); if (html) e.innerHTML = html; if (cls) e.className = cls; return e; };
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]));
+function rowCanvas(groups, Q = 56) { const c = document.createElement('canvas'), probe = c.getContext('2d'); c.width = 3000; c.height = Q;
+  const r = mhHieroRow(probe, groups, 2, 2990, 0, Q, INK); c.width = Math.max(40, Math.ceil(r.x) + 4); c.height = Q + 4;
+  mhHieroRow(c.getContext('2d'), groups, 2, c.width, 2, Q, INK); return c; }
+function colCanvas(groups, Q = 56) { const c = document.createElement('canvas'), probe = c.getContext('2d'); c.width = Q + 8; c.height = 3000;
+  const r = mhHieroColumn(probe, groups, Q / 2 + 4, 2, 2990, Q, INK); c.height = Math.max(40, Math.ceil(r.y) + 4);
+  mhHieroColumn(c.getContext('2d'), groups, Q / 2 + 4, 2, c.height, Q, INK); return c; }
+const kingList = document.getElementById('kingList');
+for (const [key, K] of Object.entries(T.kings)) { const info = R.kings[key] || {}, item = el('div', '', 'item');
+  item.append(el('div', `<b>${esc(info.ja || key)}</b><small>${esc(key)}</small>` + ['H', 'T', 'E'].filter(f => info[f]).map(f => `<code>${f}: ${esc(info[f])}</code>`).join('') + `<small>${esc(info.src || '')}</small>`));
+  const g = []; if (K.H && K.H.length) g.push('G5', ...K.H); if (K.T) g.push('<', ...K.T, '>'); if (K.E) g.push('<', ...K.E, '>');
+  const right = el('div'); right.append(rowCanvas(g)); const cols = el('div', '', 'cols');
+  for (const f of ['T', 'E']) if (K[f]) cols.append(colCanvas(['<', ...K[f], '>'])); right.append(cols); item.append(right); kingList.append(item); }
+for (const [list, obj, src] of [[document.getElementById('phList'), T.ph, R.ph], [document.getElementById('godList'), T.gods, R.gods]])
+  for (const [key, g] of Object.entries(obj)) { const info = src[key], item = el('div', '', 'item');
+    item.append(el('div', `<b>${esc(info && info.ja || key)}</b><small>${esc(key)}</small><code>${esc(info && info.t || info || '')}</code>`));
+    const right = el('div'); right.append(rowCanvas(g, 48)); item.append(right); list.append(item); }
+const scenes = [['obelisk', 'heliopolis', 200, 2300, {seed: 6}, 'ヘリオポリスのオベリスク（センウセレト1世。実物の文言）'], ['obelisk', 'ルクソール神殿', 200, 2300, {seed: 6}, 'ルクソールのオベリスク（ラメセス2世）'],
+  ['obelisk', 'カルナクのアメン大神殿', 200, 2300, {seed: 6, king: 'hatshepsut'}, 'カルナクのオベリスク（ハトシェプスト）'], ['obelisk', 'カルナクのアメン大神殿', 200, 2300, {seed: 6, king: 'thutmose3'}, 'カルナクの東のオベリスク（トトメス3世）'],
+  ['kadesh', 'ルクソール神殿', 1400, 1160, {side: 1, grooves: [[.215, .285], [.715, .785]], groovesTop: .97}, 'ルクソール塔門：カデシュの戦い（戦闘。灰色の帯は旗竿の溝）'], ['kadesh', 'ルクソール神殿', 1400, 1160, {side: -1, grooves: [[.215, .285], [.715, .785]], groovesTop: .97}, 'ルクソール塔門：カデシュの戦い（陣営）'],
+  ['smite', 'エドフのホルス神殿', 1400, 940, {side: -1}, 'エドフの塔門：敵を打つ王'], ['registers', 'karnak_hypostyle_seti', 1400, 900, {n: 2, seed: 4}, 'カルナク大列柱室・北半分（セティ1世）'], ['registers', 'karnak_hypostyle_ramesses', 1400, 900, {n: 2, seed: 5}, 'カルナク大列柱室・南半分（ラメセス2世）'],
+  ['interiorWall', 'luxor_colonnade', 1500, 1000, {seed: 4, rows: ['barks', 'procession']}, 'ルクソール列柱廊の壁（オペト祭：三柱の聖舟と行列。王名はホルエムヘブ）'],
+  ['interiorWall', 'karnak_hypostyle_seti', 1500, 1000, {seed: 3, rows: [null, 'barks']}, 'カルナク大列柱室の壁・北半分（セティ1世。下の段は聖舟の行列）'],
+  ['interiorWall', 'エドフのホルス神殿', 1500, 1000, {seed: 2, rows: [null, 'foundation']}, 'エドフ・内側の列柱室の壁（下の段は神殿の創建：縄張り、鍬入れ、家をその主に渡す）'],
+  ['interiorWall', 'temple_kellis', 1500, 1000, {seed: 2}, 'ケリスのトゥトゥ神殿の壁'], ['registers', 'w_talmis', 1400, 900, {n: 2, seed: 2}, 'タルミス（カラブシャ）：アウグストゥスとマンドゥリス']];
+const sceneList = document.getElementById('sceneList');
+for (const [kind, site, W, H, o, title] of scenes) { const box = el('div', `<b>${esc(title)}</b><br>`, 'scene'), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); try { MH_RELIEF_SCENES[kind](g, W, H, mhReliefRand((o.seed || 1) + 11), {...o, site, paint: .85}, true);
+    if (o.grooves) { g.fillStyle = 'rgba(60,50,40,.45)'; for (const [a, b] of o.grooves) g.fillRect(a * W, H * (1 - o.groovesTop), (b - a) * W, H * o.groovesTop); } } catch (e) { box.append(el('div', esc(e.message))); }
+  if (kind === 'obelisk') c.style.cssText = 'height:900px;width:auto'; box.append(c); sceneList.append(box); }
+</script>
+</html>

@@ -47,6 +47,7 @@ for k, v in texts.KINGS.items():
     for f in ('H', 'T', 'E'):
         if f in v: js, tr = (comp(v[f], k + '.' + f) if v[f] else ([], [])); o[f] = js; used |= mdc.signs_of(tr)
     if v.get('queen'): o['q'] = 1
+    if v.get('f'): o['f'] = 1
     out['kings'][k] = o
 for k, v in texts.PH.items(): js, tr = comp(v, 'ph.' + k); out['ph'][k] = js; used |= mdc.signs_of(tr)
 for k, v in texts.GODS.items(): js, tr = comp(v['t'], 'god.' + k); out['gods'][k] = js; used |= mdc.signs_of(tr)
@@ -96,5 +97,9 @@ for code in sorted(used):
 js = 'const MH_HIERO_GLYPHS = ' + json.dumps(glyphs, separators=(',', ':')) + ';\n'
 js += 'const MH_HIERO_TEXTS = ' + json.dumps(out, separators=(',', ':'), ensure_ascii=False) + ';\n'
 open(os.path.join(HERE, 'hiero-data.js'), 'w').write(js)
+# what the review page (review.html) prints beside each text: the Manuel de Codage, the name and the source
+review = {'kings': {k: {f: v[f] for f in ('H', 'T', 'E', 'ja', 'src') if f in v} for k, v in texts.KINGS.items()},
+          'ph': dict(texts.PH), 'gods': {k: {'t': v['t'], 'ja': v['ja']} for k, v in texts.GODS.items()}}
+open(os.path.join(HERE, 'review-data.js'), 'w', encoding='utf-8').write('const MH_HIERO_REVIEW = ' + json.dumps(review, separators=(',', ':'), ensure_ascii=False) + ';\n')
 print(len(glyphs), 'glyphs;', len(js), 'bytes')
 

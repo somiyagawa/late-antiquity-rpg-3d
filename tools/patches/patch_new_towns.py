@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""New towns: Paraetonium and Catabathmus Maior on the coast road from Alexandria to Cyrene, Pselchis in Lower Nubia.
+"""New towns: Paraetonium and Catabathmus Maior on the coast road from Alexandria to Cyrene, Talmis and Pselchis in Lower Nubia.
 
 Adds new-towns.js to world-expansion.js (before the definition of Cyrene) and puts the towns into the table of links:
-road_libya_coast - w_paraetonium - w_catabathmus - w_road_marmarica - w_cyrene, and w_road_lower_nubia - w_pselchis.
+road_libya_coast - w_paraetonium - w_catabathmus - w_road_marmarica - w_cyrene, and w_road_lower_nubia - w_talmis - w_pselchis.
 
   python3 tools/patches/patch_new_towns.py mihr-rpg-3d.html out.html
 
@@ -25,10 +25,13 @@ if d.count(anchor0) == 1:
         d = d[:a] + d[b:]
     k = d.index(anchor)
     d = d[:k] + body + d[k:]
+    # an earlier version of this script linked Pselchis straight to the road: take that link out again
+    early = b" ['w_road_lower_nubia', 'left', 'w_pselchis', 'right'],"
+    if early in d: assert d.count(early) == 1; d = d.replace(early, b'')
     steps = [
       (b"['road_libya_coast', 'left', 'w_road_marmarica', 'right'], ['w_road_marmarica', 'left', 'w_cyrene', 'right'],",
        b"['road_libya_coast', 'left', 'w_paraetonium', 'right'], ['w_paraetonium', 'left', 'w_catabathmus', 'right'], ['w_catabathmus', 'left', 'w_road_marmarica', 'right'], ['w_road_marmarica', 'left', 'w_cyrene', 'right'],"),
-      (b"['philae', 'down', 'w_road_lower_nubia', 'up', {aAt: 11}],", b"['philae', 'down', 'w_road_lower_nubia', 'up', {aAt: 11}], ['w_road_lower_nubia', 'left', 'w_pselchis', 'right'],"),
+      (b"['philae', 'down', 'w_road_lower_nubia', 'up', {aAt: 11}],", b"['philae', 'down', 'w_road_lower_nubia', 'up', {aAt: 11}], ['w_road_lower_nubia', 'left', 'w_talmis', 'right'], ['w_talmis', 'left', 'w_pselchis', 'right'],"),
     ]
     for old, new in steps:
         if new in d: print('already applied:', old[:40]); continue
