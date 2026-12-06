@@ -1,0 +1,34 @@
+{
+"en": {
+"巻物を読む": "Reading a scroll",
+"巻物の棚": "A shelf of scrolls",
+"書名札（シリュボス）を見て巻物を選ぶと、開いて読めます。": "Choose a roll by its title tag (sillybos) to unroll and read it.",
+"未読": "Unread",
+"既読": "Read",
+"読んだ巻物": "Rolls read",
+"初めて開いた巻物": "A roll opened for the first time",
+"前にも開いた巻物": "A roll you have opened before",
+"初読 知識 +1 ／ 知識ポイント +1": "First reading: Knowledge +1 / Knowledge points +1",
+"ギリシア語の題名と書き出し。古代の巻物と同じように、大文字を語の切れ目なしに続けて書いています。": "The Greek title and opening words, written as in an ancient roll: capitals with no spaces between the words.",
+"ギリシア語の題名。書き出しは伝わっていないか、ここでは示していません。": "The Greek title. The opening words are lost or are not shown here.",
+"ギリシア語の題名が伝わらない書物です。": "No Greek title is known for this book.",
+"この巻物は、実在の著作を紹介する学習用の小道具です。題名と書き出しの句は伝存する本文にもとづきますが、この写本、棚の並び、書名札は創作で、3世紀半ばのアレクサンドリアにこの一巻があったことを示すものではありません。": "This roll is a teaching prop that introduces a real work. The title and the opening words follow the transmitted text, but this copy, the arrangement of the shelf and the title tag are invented: they do not show that this very roll was in Alexandria in the middle of the 3rd century.",
+"閉じると棚に戻ります。ほかの巻物も開いてみましょう。": "Closing takes you back to the shelf. Try opening the other rolls too.",
+"ほかの巻物も探して、開いてみましょう。": "Look for other rolls and open them too.",
+"巻物を開いて読む": "Open the rolls and read",
+"開いた巻物を読む": "Read the open roll",
+"棚の巻物はどれも実在の著作です。巻物の形、書名札、棚の並びは探索のための創作です。": "Every roll on the shelf is a real work. The form of the rolls, the title tags and their arrangement are invented for the game.",
+"ギリシア語の題名と、本文に引かれた詩句。古代の巻物と同じように、大文字を語の切れ目なしに続けて書いています。": "The Greek title and the verses quoted in the text, written as in an ancient roll: capitals with no spaces between the words."
+},
+"grc": {
+"巻物を読む": "Ἀνάγνωσις βιβλίου",
+"巻物の棚": "Θήκη βιβλίων",
+"未読": "Ἀνάγνωστον",
+"既読": "Ἀνεγνωσμένον",
+"読んだ巻物": "Βιβλία ἀνεγνωσμένα"
+},
+"cop": {
+"巻物を読む": "ⲱϣ ⲛ̄ⲟⲩϫⲱⲱⲙⲉ",
+"巻物の棚": "ⲛ̄ϫⲱⲱⲙⲉ"
+}
+}

@@ -4233,7 +4233,7 @@ const legacyDiorama = (() => {
       withMaterial(4,()=>{cone(1.7,.02,4.35,.18,.18,.16,p.stone,10);cone(1.7,.181,4.35,.125,.125,.007,'#5c6250',10);});
     }
   }
-  function sanctuaryFurniture(f,p){
+  function sanctuaryFurniture(f,p){/*mh-papyrus-furniture*/if(f.papyrus&&window.MH_PAPYRUS)return window.MH_PAPYRUS.furniture(quad,withMaterial,f,p);/*mh-papyrus-furniture-end*/
     const x=f.x,z=f.y,c=p.stone;
     if(f.type==='column'){
       withMaterial(4,()=>{box(x,.015,z,.58,.10,.58,c);cone(x,.115,z,.21,.17,1.22,c,16);cone(x,1.335,z,.18,.28,.12,c,16);box(x,1.455,z,.60,.10,.60,p.roof);});
@@ -4261,7 +4261,7 @@ const legacyDiorama = (() => {
     // V9 attested object finishes: a glazed vessel and plaster-framed storage are distinct materials.
     const x=f.x,z=f.y,s=f.scale||1,start=triangles.length,wood='#796044',clay=String(f.id||'').includes('dura_glazedjar')?'#6d9174':'#ac7752',linen='#cbbd94',stone=p.stone;
     const B=(dx,y,dz,w,h,d,c)=>box(x+dx,y,z+dz,w,h,d,c);
-    if(f.kind==='horusfalcon'){
+    /*mh-papyrus-prop*/if(typeof f.kind==='string'&&f.kind.indexOf('papyrus_')===0&&window.MH_PAPYRUS)window.MH_PAPYRUS.furniture(quad,withMaterial,{x,y:z,papyrus:f.kind.slice(8),id:f.id},p);else /*mh-papyrus-prop-end*/if(f.kind==='horusfalcon'){
       // A low-poly outline for the software renderer, preserving the crown, beak and folded tail.
       const granite='#575653';
       B(0,.01,-.06,.78,.14,1.12,'#9f8c70');
@@ -12204,7 +12204,7 @@ function initBattleFixedViewport(){
       if(typeof initLibraryExpansionWorld==='function')initLibraryExpansionWorld();
       if(typeof initTempleExpansionWorld==='function')initTempleExpansionWorld();
       if(typeof initConnectingRoutesWorld==='function')initConnectingRoutesWorld();
-      if(typeof initMonumentSitesWorld==='function')initMonumentSitesWorld();
+      if(typeof initMonumentSitesWorld==='function')initMonumentSitesWorld();/*mh-papyrus-init*/if(typeof initLibraryScrollsWorld==='function')initLibraryScrollsWorld();/*mh-papyrus-init-end*/
       if(typeof initCityQuartersWorld==='function')initCityQuartersWorld();
       if(typeof initMapGeographyWorld==='function')initMapGeographyWorld();
       if(typeof initLearningDialoguesWorld==='function')initLearningDialoguesWorld();

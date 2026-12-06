@@ -17,50 +17,31 @@ const MH_LANDMARK_DIMS3 = {
 
 // One of the Colossi of Memnon, front toward +z. north = the statue that "sang": its upper half is of sandstone blocks.
 function mhMemnonColossus(mesh, cx, floor, cz, north) {
-  const D = MH_LANDMARK_DIMS3.memnon, u = .049, H = l(D.H - D.pedestal) / (15.15 * u), base = l(D.pedestal) / H;
-  const rose = Ee('#a8805f'), warm = Ee('#b58d6a'), dark = Ee('#8e6a50'), sand = Ee('#cdb388'), sand2 = Ee('#bda27a');
+  // Amenhotep III in quartzite, seated, the hands on the knees, in the royal head-cloth (the crowns are lost). The body is
+  // cut by mhSeatedKing (luxor-colossus.js). The northern statue broke at the waist in antiquity and was rebuilt in
+  // courses of sandstone under Septimius Severus: its upper part is masonry and its head has no features.
+  const D = MH_LANDMARK_DIMS3.memnon, u = .049, H = l(D.H - D.pedestal) / (15.5 * u), base = l(D.pedestal) / H;
+  const P = {body: Ee('#a8805f'), light: Ee('#b58d6a'), dark: Ee('#8e6a50')}, S = {body: Ee('#cdb388'), light: Ee('#d3ba90'), dark: Ee('#bda27a')};
   const project = ([x, y, z]) => [cx + x * H, floor + y * H, cz + z * H];
   const mono = templeStoneCarver(mesh, true, project, U.dark), built = templeStoneCarver(mesh, true, project, U.ashlar);
-  const ring = (axis, [t, a, b, ra0, rb], sides, sq) => Array.from({length: sides}, (_, j) => {
-    const g = j * 2 * Math.PI / sides, f = v => Math.sign(v) * Math.pow(Math.abs(v), sq), p = a + ra0 * f(Math.cos(g)), w = b + rb * f(Math.sin(g));
-    return axis === 'y' ? [p, t, w] : [p, w, t]; });
-  const tubeOf = shape => (axis, stations, color, sides = 14, sq = .8) => shape.join(stations.map(s => ring(axis, s, sides, sq)), color, stations.map(([t, a, b]) => axis === 'y' ? [a, t, b] : [a, b, t]));
-  const tube = tubeOf(mono), top = north ? tubeOf(built) : tube, Y = n => base + n * u;
-  const [tr, tw, td] = north ? [sand, sand, sand2] : [rose, warm, dark];
-  mono.brick(0, 0, .03, .40, base, .58, dark);                                             // the pedestal
-  mono.brick(0, base, -.07, .33, Y(5.3) - base, .3, dark);                                 // the block throne
-  mono.brick(0, Y(5.3), -.2, .33, u * 2.2, .04, dark);
-  mono.brick(0, base, .0, .335, u * .5, .44, rose);
+  const tube = mhColossusTube(mono), top = north ? mhColossusTube(built) : tube, Y = n => base + n * u;
+  mono.brick(0, 0, .03, .40, base, .58, P.dark);                                           // the pedestal
+  mono.brick(0, base, -.075, .33, Y(5.35) - base, .29, P.dark);                            // the block throne
+  mono.brick(0, Y(5.35), -.205, .33, u * 2.4, .035, P.dark);
+  mono.brick(0, base, .0, .335, u * .5, .44, P.body);
+  const crest = mhSeatedKing(mono, tube, top, Y, u, P, {upper: north ? S : P, face: !north});
   for (const s of [-1, 1]) {
-    const x = s * u * 1.25;
-    tube('z', [[.055, x, base + u * .55, u * .75, u * .55], [.12, x, base + u * .55, u * .92, u * .55], [.2, x, base + u * .4, u * .98, u * .4], [.245, x, base + u * .25, u * .9, u * .22]], warm, 10, .7);
-    tube('y', [[Y(.9), x, .095, u * .66, u * .8], [Y(2.6), x, .088, u * .86, u * 1.02], [Y(4.2), x, .09, u * .98, u * 1.14], [Y(5.3), x, .1, u * .84, u * .98], [Y(6.0), x, .108, u * .95, u * 1.02], [Y(6.5), x, .1, u * .9, u * .85]], rose, 14, .85);
-    tube('z', [[-.05, x, Y(5.75), u * 1.4, u * 1.05], [.02, x, Y(5.75), u * 1.3, u * 1.0], [.08, x, Y(5.72), u * 1.1, u * .92], [.125, x, Y(5.6), u * .95, u * .85]], dark, 14, .8);
-    top('y', [[Y(8.6), s * u * 3.25, -.018, u * .66, u * .78], [Y(9.8), s * u * 3.35, -.03, u * .76, u * .95], [Y(10.8), s * u * 3.4, -.038, u * .88, u * 1.08], [Y(11.6), s * u * 3.3, -.04, u * .92, u * 1.02], [Y(12.0), s * u * 2.95, -.04, u * .6, u * .8]], tw, 12, .85);
-    tube('z', [[-.03, s * u * 3.2, Y(8.5), u * .72, u * .78], [.03, s * u * 2.85, Y(7.9), u * .66, u * .66], [.08, s * u * 2.3, Y(7.3), u * .6, u * .52], [.1, s * u * 2.0, Y(7.05), u * .56, u * .4]], warm, 12, .85);
-    tube('z', [[.09, s * u * 1.9, Y(6.92), u * .62, u * .24], [.14, s * u * 1.7, Y(6.86), u * .64, u * .2], [.175, s * u * 1.55, Y(6.78), u * .5, u * .13]], warm, 10, .7);
     // the king's mother (south side) and the queen (north side), standing beside his legs
-    const qx = s * u * 3.1, qz = .14;
-    tube('y', [[base + u * .5, qx, qz, u * .5, u * .45], [Y(2.4), qx, qz, u * .46, u * .42], [Y(3.6), qx, qz, u * .56, u * .46], [Y(4.2), qx, qz, u * .36, u * .34], [Y(4.5), qx, qz, u * .44, u * .44], [Y(5.1), qx, qz, u * .36, u * .38], [Y(6.2), qx, qz, u * .2, u * .2]], warm, 10, .9);
+    const qx = s * u * 2.75, qz = .15;
+    tube('y', [[base + u * .5, qx, qz, u * .42, u * .36], [Y(1.6), qx, qz, u * .36, u * .32], [Y(2.9), qx, qz, u * .46, u * .38], [Y(3.5), qx, qz, u * .4, u * .34], [Y(4.1), qx, qz, u * .5, u * .36], [Y(4.45), qx, qz, u * .3, u * .28]], P.light, 10, .9);
+    tube('y', [[Y(4.4), qx, qz, u * .24, u * .24], [Y(4.75), qx, qz + u * .03, u * .3, u * .32], [Y(5.2), qx, qz + u * .02, u * .28, u * .3]], P.light, 10, .95);
+    tube('y', [[Y(3.9), qx, qz - u * .08, u * .5, u * .3], [Y(4.8), qx, qz - u * .06, u * .46, u * .36], [Y(5.3), qx, qz, u * .36, u * .36]], P.dark, 10, .8);
     // the union of the Two Lands on each side of the throne
-    mhReliefFace(mesh, 'sematawy', cz - .07 * H, floor + (base + u * .3) * H, cx + s * .1665 * H, cx + s * .1665 * H, .27 * H, .27 * H, (Y(5.2) - base - u * .3) * H, {seed: 61 + s, wear: .7}, s, 'x', [.02, .02, .98, .98]);
+    mhReliefFace(mesh, 'sematawy', cz - .075 * H, floor + (base + u * .3) * H, cx + s * .1665 * H, cx + s * .1665 * H, .26 * H, .26 * H, (Y(5.25) - base - u * .3) * H, {seed: 61 + s, wear: .7}, s, 'x', [.02, .02, .98, .98]);
     // the visitors' inscriptions on the legs of the northern statue (too small to draw: ruled lines)
-    if (north) mhReliefFace(mesh, 'inscription', cx + x * H, floor + Y(1.4) * H, cz + .1395 * H, cz + .1395 * H, u * 1.5 * H, u * 1.5 * H, u * 3.4 * H, {columns: 1, lines: 30, seed: 71 + s, wear: .2}, 1, 'z', [0, 0, 1, 1]);
+    if (north) mhReliefFace(mesh, 'inscription', cx + s * u * 1.22 * H, floor + Y(1.4) * H, cz + .1345 * H, cz + .1345 * H, u * 1.4 * H, u * 1.4 * H, u * 3.2 * H, {columns: 1, lines: 30, seed: 71 + s, wear: .2}, 1, 'z', [0, 0, 1, 1]);
   }
-  tube('y', [[Y(5.4), 0, -.045, u * 2.75, u * 2.0], [Y(6.6), 0, -.05, u * 2.45, u * 1.75], [Y(7.4), 0, -.05, u * 2.2, u * 1.5]], dark, 16, .78);
-  top('y', [[Y(7.3), 0, -.05, u * 2.1, u * 1.4], [Y(8.8), 0, -.046, u * 2.3, u * 1.5], [Y(10.2), 0, -.042, u * 2.75, u * 1.7], [Y(11.3), 0, -.044, u * 3.05, u * 1.7], [Y(12.0), 0, -.048, u * 2.9, u * 1.45], [Y(12.4), 0, -.052, u * 1.6, u * 1.1]], tr, 18, .9);
-  // head and head-cloth (the crowns are lost; the rebuilt head has no features)
-  const cy = Y(12.35), zc = -.06;
-  top('y', [[cy - u * .9, 0, zc - u * .1, u * .95, u * .9], [cy + u * .2, 0, zc - u * .05, u * .9, u * .88]], tw, 12, .9);
-  top('y', [[cy - u * .05, 0, zc + u * .42, u * .5, u * .55], [cy + u * .45, 0, zc + u * .34, u * .92, u * .98], [cy + u * 1.0, 0, zc + u * .26, u * 1.08, u * 1.12], [cy + u * 1.6, 0, zc + u * .2, u * 1.08, u * 1.12], [cy + u * 2.2, 0, zc + u * .12, u * .98, u * 1.05]], tw, 16, .92);
-  if (!north) {
-    tube('y', [[cy + u * .78, 0, zc + u * 1.36, u * .2, u * .1], [cy + u * .95, 0, zc + u * 1.42, u * .24, u * .22], [cy + u * 1.38, 0, zc + u * 1.3, u * .13, u * .14]], rose, 8, 1);
-    tube('y', [[cy + u * .42, 0, zc + u * 1.27, u * .26, u * .05], [cy + u * .5, 0, zc + u * 1.28, u * .34, u * .06], [cy + u * .58, 0, zc + u * 1.26, u * .26, u * .04]], dark, 8, 1);
-    for (const s of [-1, 1]) tube('y', [[cy + u * 1.2, s * u * .5, zc + u * 1.22, u * .24, u * .05], [cy + u * 1.29, s * u * .5, zc + u * 1.23, u * .3, u * .06], [cy + u * 1.37, s * u * .5, zc + u * 1.2, u * .24, u * .04]], dark, 8, 1);
-  }
-  for (const s of [-1, 1]) top('y', [[cy - u * 1.9, s * u * 1.25, zc + u * .95, u * .55, u * .22], [cy - u * .8, s * u * 1.35, zc + u * .7, u * .58, u * .3], [cy + u * .3, s * u * 1.5, zc + u * .2, u * .5, u * .55]], td, 10, .7);
-  top('y', [[cy + u * .1, 0, zc - u * .35, u * 2.2, u * .75], [cy + u * .9, 0, zc - u * .3, u * 2.15, u * .95], [cy + u * 1.9, 0, zc - u * .2, u * 1.75, u * 1.15], [cy + u * 2.5, 0, zc - u * .1, u * 1.3, u * 1.2], [cy + u * 2.8, 0, zc, u * 1.0, u * 1.05]], td, 16, .72);
-  return floor + (cy + u * 2.8) * H;
+  return floor + crest * H;
 }
 // The two colossi before the vanished temple of Amenhotep III; built at the origin looking toward +z.
 // After turning to the east, +x here is north: the northern statue is the rebuilt one.
