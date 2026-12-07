@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Animals that live and move: the box-built camels, donkeys, goats and sheep of the town scenes become modelled animals
 with jointed legs, necks, heads, jaws, ears and tails, moved every frame (animals.js in the 3D engine).
+Since 2026-12-08 animals.js also holds hens, a street dog and a cat (their places come from patch_realism.py), camels
+that lie on folded legs, loaded camels and several coats for each kind.
 
 game.js (townLife): when the 3D engine builds the ground, the animals are no longer cast into the ground mesh; their
   places are handed to the engine instead (window.__mhAnimalSpots). Without the 3D engine nothing changes.
