@@ -2868,7 +2868,7 @@ const legacyDiorama = (() => {
   // trees of the region (sycamore fig in Egypt, olive in Syria and Palestine, tamarisk in Mesopotamia).
   // Objects stand off the tile centres and below the walk-height threshold, so the walkable ground is unchanged.
   function townLife(zone,p){
-    if(zone.indoor||zone.isDistrict||zone.monumentSite||zone.isSeaVoyage||!zone.grid)return;
+    if(zone.indoor||zone.isDistrict||zone.monumentSite||zone.isSeaVoyage||!zone.grid)return;/*mh-animals-reset*/if(window.__mh3dMesh&&window.__mhAnimalSpots)window.__mhAnimalSpots[zone.id]=[];/*mh-animals-reset-end*/
     const th=zone.theme||'',egypt=/egypt|alexandria|redsea/.test(th)||['egypt','alexandria'].includes(p.mode),levant=/levant/.test(th),meso=/mesopotamia/.test(th),desert=/desert|arabia/.test(th)||p.mode==='oasis';
     let s=[...zone.id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
     const taken=new Set([...(zone.landmarks||[]),...(zone.npcs||[]),...(zone.districtDoors||[]),...(zone.specialDoors||[]),zone.innDoor,zone.houseDoor].filter(Boolean).map(q=>q.x+','+q.y));
@@ -2905,17 +2905,17 @@ const legacyDiorama = (() => {
       withMaterial(6,()=>{for(let i=0;i<3;i++)box(x-.26+i*.26,mt(1.2),z,.18,mt(.62),.012,cloth[(i+k)%cloth.length]);});
     }
     // animals on open ground at the edges of tiles
-    const animal=(x,z,camel,dir)=>withMaterial(6,()=>{
+    const animal=(x,z,camel,dir)=>{/*mh-animals-a*/if(window.__mh3dMesh&&window.__mhAnimalSpots){window.__mhAnimalSpots[zone.id].push({x,z,kind:camel?'camel':'donkey',dir:dir,s:mt(1)});return;}/*mh-animals-a-end*/withMaterial(6,()=>{
       const body=camel?'#b48a5c':'#8a7d6e',H=camel?mt(1.9):mt(1.0),L=camel?.62:.42;
       for(const a of [-1,1])for(const b of [-1,1])box(x+a*L*.32*dir,0,z+b*.07,.035,H*.62,.035,body);
       box(x,H*.62,z,L,H*.3,.2,body);
       if(camel){cone(x-.05*dir,H*.92,z,.09,.02,mt(.45),body,8);box(x+L*.55*dir,H*.75,z,.07,H*.45,.07,body);box(x+L*.7*dir,H*1.15,z,.18,.08,.09,body);}
       else{box(x+L*.55*dir,H*.75,z,.07,H*.35,.08,body);box(x+L*.68*dir,H*1.0,z,.18,.1,.1,body);for(const e of [-1,1])box(x+L*.62*dir,H*1.1,z+e*.03,.02,.1,.02,body);
         for(const e of [-1,1])box(x,H*.5,z+e*.16,.22,.2,.08,'#9a7a4c');}
-    });
+    });/*mh-animals-b*/};/*mh-animals-b-end*/
     const nAn=Math.min(opens.length,desert||meso||levant?3:2);
     for(let k=0;k<nAn;k++){const o=pick(opens);if(!o)break;animal(o.x+(rnd()<.5?-.3:.3),o.y+(rnd()<.5?-.28:.28),(desert||meso||zone.id==='palmyra')&&k===0,rnd()<.5?1:-1);}
-    if(opens.length&&!meso){const o=pick(opens);for(let i=0;i<3;i++)withMaterial(6,()=>{const x=o.x-.25+i*.22,z=o.y+.3-(i%2)*.12,c=i===1?'#3a332c':'#d9cfbd';for(const a of [-1,1])for(const b of [-1,1])box(x+a*.06,0,z+b*.035,.02,.12,.02,c);box(x,.12,z,.17,.09,.09,c);box(x+.1,.17,z,.06,.06,.05,c);});}
+    if(opens.length&&!meso){const o=pick(opens);for(let i=0;i<3;i++)withMaterial(6,()=>{const x=o.x-.25+i*.22,z=o.y+.3-(i%2)*.12,c=i===1?'#3a332c':'#d9cfbd';/*mh-animals-c*/if(window.__mh3dMesh&&window.__mhAnimalSpots){window.__mhAnimalSpots[zone.id].push({x,z,kind:i===1?'goat':'sheep',dir:i%2?1:-1,s:mt(1)});return;}/*mh-animals-c-end*/for(const a of [-1,1])for(const b of [-1,1])box(x+a*.06,0,z+b*.035,.02,.12,.02,c);box(x,.12,z,.17,.09,.09,c);box(x+.1,.17,z,.06,.06,.05,c);});}
     // shade trees of the region on green tiles
     for(let k=0;k<Math.min(3,greens.length);k++){
       const g=pick(greens);if(!g)break;const x=g.x+(rnd()<.5?-.28:.28),z=g.y+(rnd()<.5?-.28:.28);

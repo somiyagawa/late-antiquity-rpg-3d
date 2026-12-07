@@ -18,28 +18,24 @@ const MH_LANDMARK_DIMS3 = {
 // One of the Colossi of Memnon, front toward +z. north = the statue that "sang": its upper half is of sandstone blocks.
 function mhMemnonColossus(mesh, cx, floor, cz, north) {
   // Amenhotep III in quartzite, seated, the hands on the knees, in the royal head-cloth (the crowns are lost). The body is
-  // cut by mhSeatedKing (luxor-colossus.js). The northern statue broke at the waist in antiquity and was rebuilt in
-  // courses of sandstone under Septimius Severus: its upper part is masonry and its head has no features.
-  const D = MH_LANDMARK_DIMS3.memnon, u = .049, H = l(D.H - D.pedestal) / (15.5 * u), base = l(D.pedestal) / H;
+  // carved by mhSeatedKing (luxor-colossus.js) and weathered: the surface is pitted and the features of the face are all
+  // but gone. The northern statue broke at the waist in antiquity and was rebuilt in courses of sandstone under
+  // Septimius Severus: its upper part is masonry and its head has no features.
+  const D = MH_LANDMARK_DIMS3.memnon, u = .049, H = l(D.H - D.pedestal) / (15.45 * u), base = l(D.pedestal) / H;
   const P = {body: Ee('#a8805f'), light: Ee('#b58d6a'), dark: Ee('#8e6a50')}, S = {body: Ee('#cdb388'), light: Ee('#d3ba90'), dark: Ee('#bda27a')};
   const project = ([x, y, z]) => [cx + x * H, floor + y * H, cz + z * H];
-  const mono = templeStoneCarver(mesh, true, project, U.dark), built = templeStoneCarver(mesh, true, project, U.ashlar);
-  const tube = mhColossusTube(mono), top = north ? mhColossusTube(built) : tube, Y = n => base + n * u;
-  mono.brick(0, 0, .03, .40, base, .58, P.dark);                                           // the pedestal
-  mono.brick(0, base, -.075, .33, Y(5.35) - base, .29, P.dark);                            // the block throne
-  mono.brick(0, Y(5.35), -.205, .33, u * 2.4, .035, P.dark);
-  mono.brick(0, base, .0, .335, u * .5, .44, P.body);
-  const crest = mhSeatedKing(mono, tube, top, Y, u, P, {upper: north ? S : P, face: !north});
+  const mono = templeStoneCarver(mesh, true, project, U.dark), low = mhSculptor(mesh, project, U.dark), top = north ? mhSculptor(mesh, project, U.ashlar) : low, Y = n => base + n * u;
+  mono.brick(0, 0, .9 * u, 8.2 * u, base, 11 * u, P.dark);                                 // the pedestal
+  mono.brick(0, base, -.78 * u, 6.7 * u, Y(5.35) - base, 4.45 * u, P.dark);                // the block throne
+  mono.brick(0, Y(5.35), -2.75 * u, 6.7 * u, u * 2.6, .5 * u, P.dark);
+  const crest = mhSeatedKing(low, top, Y, u, P, {upper: north ? S : P, face: !north, wear: .85, rough: .15 * u * H, shape: mono});
   for (const s of [-1, 1]) {
     // the king's mother (south side) and the queen (north side), standing beside his legs
-    const qx = s * u * 2.75, qz = .15;
-    tube('y', [[base + u * .5, qx, qz, u * .42, u * .36], [Y(1.6), qx, qz, u * .36, u * .32], [Y(2.9), qx, qz, u * .46, u * .38], [Y(3.5), qx, qz, u * .4, u * .34], [Y(4.1), qx, qz, u * .5, u * .36], [Y(4.45), qx, qz, u * .3, u * .28]], P.light, 10, .9);
-    tube('y', [[Y(4.4), qx, qz, u * .24, u * .24], [Y(4.75), qx, qz + u * .03, u * .3, u * .32], [Y(5.2), qx, qz + u * .02, u * .28, u * .3]], P.light, 10, .95);
-    tube('y', [[Y(3.9), qx, qz - u * .08, u * .5, u * .3], [Y(4.8), qx, qz - u * .06, u * .46, u * .36], [Y(5.3), qx, qz, u * .36, u * .36]], P.dark, 10, .8);
+    mhSmallQueen(low, s * u * 2.95, 2.3 * u, Y, u, P, {plumes: false, rough: .1 * u * H});
     // the union of the Two Lands on each side of the throne
-    mhReliefFace(mesh, 'sematawy', cz - .075 * H, floor + (base + u * .3) * H, cx + s * .1665 * H, cx + s * .1665 * H, .26 * H, .26 * H, (Y(5.25) - base - u * .3) * H, {seed: 61 + s, wear: .7}, s, 'x', [.02, .02, .98, .98]);
+    mhReliefFace(mesh, 'sematawy', cz - .78 * u * H, floor + (base + u * .3) * H, cx + s * 3.36 * u * H, cx + s * 3.36 * u * H, 4.2 * u * H, 4.2 * u * H, (Y(5.25) - base - u * .3) * H, {seed: 61 + s, wear: .7}, s, 'x', [.02, .02, .98, .98]);
     // the visitors' inscriptions on the legs of the northern statue (too small to draw: ruled lines)
-    if (north) mhReliefFace(mesh, 'inscription', cx + s * u * 1.22 * H, floor + Y(1.4) * H, cz + .1345 * H, cz + .1345 * H, u * 1.4 * H, u * 1.4 * H, u * 3.2 * H, {columns: 1, lines: 30, seed: 71 + s, wear: .2}, 1, 'z', [0, 0, 1, 1]);
+    if (north) mhReliefFace(mesh, 'inscription', cx + s * u * 1.32 * H, floor + Y(1.4) * H, cz + 3.0 * u * H, cz + 3.0 * u * H, u * 1.4 * H, u * 1.4 * H, u * 3.2 * H, {columns: 1, lines: 30, seed: 71 + s, wear: .2}, 1, 'z', [0, 0, 1, 1]);
   }
   return floor + crest * H;
 }

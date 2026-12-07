@@ -1031,6 +1031,180 @@ const WORLD_EXPANSION = (() => {
       ['どの王さまの町？', 'サバの王だ。南のヒムヤルとは、いつも争っている。'],
       ['東へはどう行く？', 'マアリブの大きなダムを過ぎて、乳香の道をシャブワへ。そこから谷を下るとシバームだ。']]);
 
+    /*mh-mecca*/
+    // Mecca before Islam, with the roads that join it to Sana'a (south, by Najran) and to Petra (north, by Yathrib and Hegra).
+    // No contemporary source describes Mecca in the 3rd century: the valley, the camp and the sanctuary follow what Islamic
+    // tradition of the 8th-9th centuries tells, and every record says so. People and conversations are invented.
+    {
+      const srcCres = {title: 'K. A. C. Creswell, The Kaʿba in A.D. 608, Archaeologia 94 (1951)', url: 'https://resolve.cambridge.org/core/journals/archaeologia/article/ivthe-kaba-inad-608/652CE58FCA029CE44E19F2016B276879'};
+      const srcMorris = {title: 'I. D. Morris, Mecca and Macoraba, Al-ʿUṣūr al-Wusṭā 26 (2018)', url: 'https://doi.org/10.7916/alusur.v26i1.6850'};
+      const srcKaaba = {title: 'Wikipedia, Kaaba', url: W('Kaaba')};
+      const srcKhuz = {title: "Wikipedia, Banu Khuza'ah", url: W("Banu_Khuza'ah")};
+      const srcQur = {title: 'Wikipedia, Quraysh', url: W('Quraysh')};
+      const srcIdols = {title: 'Wikipedia, Book of Idols (Ibn al-Kalbi)', url: W('Book_of_Idols')};
+      const srcHubal = {title: 'Wikipedia, Hubal', url: W('Hubal')};
+      const srcAmr = {title: 'Wikipedia, Amr ibn Luhay', url: W('Amr_ibn_Luhay')};
+      const srcCrone = {title: 'Wikipedia, Meccan Trade and the Rise of Islam (P. Crone, 1987)', url: W('Meccan_Trade_and_the_Rise_of_Islam')};
+      const srcNaj = {title: 'Wikipedia, Najran', url: W('Najran')};
+      const srcHeg = {title: 'Epigraphic Database Heidelberg, HD052268 (Hegra)', url: 'https://edh.ub.uni-heidelberg.de/edh/inschrift/HD052268'};
+      const srcHegUN = {title: 'UNESCO World Heritage, Hegra Archaeological Site (al-Hijr / Madaʾin Salih)', url: UN(1293)};
+      const srcHegW = {title: 'Wikipedia, Hegra', url: W("Mada'in_Saleh")};
+      // the camp: three tents (blocked ground under them) and a well; the trodden track from the north gate to the south gate is drawn by the engine
+      const rows = [
+        'RRRRRRR^RRRRRRRR',
+        'R..............R',
+        'R.RRRR....RRRR.R',
+        'R.RRRR....RRRR.R',
+        'R..............R',
+        'R..U........R..R',
+        'R..............R',
+        'R.RRRR.......U.R',
+        'R.RRRR....U....R',
+        'R..............R',
+        'RRRRRRRvRRRRRRRR'];
+      // dark stone, pale gravel; 'limestone' only keeps the game from planting its date palms beside the records
+      PROFILES.hijaz = {mode: 'town', wall: '#8f8172', roof: '#6f6257', earth: '#c9b089', stone: '#8a7c6c', accent: '#5c5046', material: 4, terrain: 'limestone'};
+      const mec = city({id: 'w_mecca', name: 'メッカ', ancient: 'Makka（プトレマイオスの Makoraba に当てる説には異論がある）', region: 'ヒジャーズの谷', area: 'アクスムとアラビア', lat: 21.4225, lng: 39.8262, profile: 'hijaz', theme: 'desert',
+        sub: '岩山にはさまれた涸れ谷と、石を積んだ囲いの聖所', rows, hasInteriors: false,
+        desc: 'ヒジャーズの岩山にはさまれた、畑のない涸れ谷。イスラーム以前のメッカを伝える同時代の確かな史料はほとんどなく、ここに描く姿は8〜9世紀のイスラームの伝承にもとづく推定です。谷の低いところに、屋根のない石囲いの聖所（カアバ）が見えます。北の道はヤスリブとヘグラを経てペトラへ、南の道はナジュラーンを経てサナアへ。', ref: srcKaaba, dx: -12, dy: 4, anchor: 'end'});
+      mec.detailProps = [{id: 'w_mecca_well', kind: 'well', x: 12, y: 5, evidence: 'game'}, {id: 'w_mecca_rope', kind: 'rope', x: 11.3, y: 4.5, scale: .6, evidence: 'game'},
+        {id: 'w_mecca_jar1', kind: 'pottery', x: 12.7, y: 5.6, scale: .6, evidence: 'game'}, {id: 'w_mecca_jar2', kind: 'pottery', x: 6.2, y: 2.4, scale: .55, evidence: 'game'},
+        {id: 'w_mecca_mat', kind: 'reedmat', x: 6.1, y: 7.5, scale: .8, evidence: 'game'}, {id: 'w_mecca_basket', kind: 'basket', x: 9.4, y: 3.2, scale: .55, evidence: 'game'}];
+      rec(mec, 'kaaba', [8, 9], '屋根のない石囲いの聖所（伝承による推定）', 'クライシュ族が建て直す前（7世紀初め）のカアバを、9世紀のアズラキーは、粗い石をモルタルなしで積んだ屋根のない囲いと伝える。高さは9腕尺（約4.5 m）、四辺は北東32・北西22・南西31・南東20腕尺。イブン・ヒシャームは「人の背より少し高い」とする。今の立方体に近い形になるのは、684年のイブン・アッ＝ズバイルの建て直しからである。発掘による裏づけはなく、南に見える囲いはこの数字からの推定。', srcCres, '7世紀初めより前の姿（9世紀の記述）', 'archive', [srcCres, srcKaaba]);
+      rec(mec, 'macoraba', [4, 5], 'プトレマイオスの「マコラバ」', '2世紀のプトレマイオス『地理学』は、アラビア西部に「マコラバ」という地名を座標つきで挙げる。これをメッカとみなす説は1646年のサミュエル・ボシャールにさかのぼり、長く通説とされてきた。しかし二つの名を結ぶ納得のいく語源の説明はなく、I. D. モリス（2018年）は、通説を捨てるか、もっと厳密に論証し直すべきだと論じた。アラブの征服より前にアラビアの外で書かれた史料に、メッカが確かに現れる例は知られていない。', srcMorris, '2世紀の地理書と近現代の研究', 'archive', [srcMorris, srcCrone]);
+      rec(mec, 'custody', [10, 6], '聖所の番人（伝承）', 'イスラームの伝承では、聖所の番人はジュルフム族からフザーア族へ、さらにクサイイに率いられたクライシュ族へ移った。クサイイはクライシュの氏族に聖所のまわりの土地を割り当てたと伝えられる。伝承どおりなら、アッダーの時代（3世紀）の番人はフザーア族で、聖所のまわりに家並みはまだない。ただし、これらの年代は史料で確かめられない。ゲームの天幕の野営地は、この伝承からの推定。', srcKhuz, '伝承（年代は不確か）', 'archive', [srcKhuz, srcQur]);
+      rec(mec, 'idols', [10, 8], '立石と偶像の伝承', 'イブン・アル＝カルビー『偶像の書』（800年ごろ）は、フザーア族の長アムル・イブン・ルハイイが偶像の崇拝をヒジャーズに持ち込んだと語る。イブン・イスハークの伝える話では、フバルの像をカアバに置いたのもこのアムルである。アムルの年代は定まらず、3〜4世紀とする見方がある。『偶像の書』をイスラーム以前の宗教の確かな史料とは見ない研究者も多い。ゲームでは像を作らず、加工しない立石だけを推定として聖所のそばに置いた。', srcIdols, '8〜9世紀の伝承', 'archive', [srcIdols, srcHubal, srcAmr]);
+      rec(mec, 'trade', [5, 1], '隊商はこの谷を通ったか', '南アラビアの乳香は、ナジュラーンからヒジャーズを北へ運ばれ、ペトラやガザに届いた。メッカをその道の大きな中継地とする見方に対して、P. クローン（1987年）は、メッカは南アラビアとシリアを結ぶ陸路の上になく、扱った品も革や毛織物などだったと論じた。この説には反論もあり、決着していない。3世紀には、乳香の陸の交易そのものが大きく変わったとされる。', srcCrone, '研究上の論争', 'archive', [srcCrone, SRC.incense]);
+      person(mec, 'custodian', '聖所の番人 ハーリス', 'palmyra_noble', [8, 7], 'あの囲いは古い。誰が最初に石を積んだのか、わしの祖父も知らなかった。', [
+        ['屋根はないの？', 'ない。石を積んだだけの囲いだ。雨が来ると谷に水が走って、壁の下まで洗われる。崩れたら、また積み直すのさ。'],
+        ['囲いのそばには誰が住んでいるの？', '誰も住まない。わしらは谷の上手に天幕を張って、昼のあいだだけあそこへ下りていく。']]);
+      person(mec, 'trader', '隊商の男 マーリク', 'pattig', [9, 1], 'ナジュラーンから革と布を運んできた。北のヘグラまでは、まだ長い道のりだ。', [
+        ['どうしてこの谷で休むの？', '井戸があるからさ。荷を運ぶ者は、井戸の場所で道を決める。ここは水が少ない谷だが、ないよりはいい。'],
+        ['南へはどう行く？', '谷を下って、山ぞいに南へ。ナジュラーンを過ぎれば、サバの王の国、サナアだ。']]);
+      person(mec, 'water', '井戸の女 ライラー', 'oasis_healer', [11, 6], 'この井戸は深いよ。雨の来ない年は、水がしょっぱくなる。', [
+        ['雨は降るの？', 'めったに降らない。でも降れば、山の水がいっぺんに谷へ集まって、囲いのあたりは川になるよ。'],
+        ['北へはどう行く？', '谷を上って北へ。ヤスリブの椰子の園を過ぎて、岩に墓を彫った町ヘグラ、それからペトラだよ。']]);
+      road({id: 'w_road_najran', title: 'ナジュラーンを越える道', sub: 'サナアから北へ、ナジュラーンを経てメッカへ', city: 'w_mecca', kind: 'desert', at: {up: 7, down: 7}, seed: 177, geo: [18.3, 43.4], line: [[44.207, 15.353], [43.76, 16.94], [44.13, 17.49], [42.6, 20.0], [39.826, 21.4225]],
+        hint: '南はサナア、北はメッカ。途中にオアシスの町ナジュラーン。',
+        rec: ['najran', [5, 3], 'オアシスの町ナジュラーン', 'ワーディー・ナジュラーンの豊かな谷にある町。ハドラマウトからヒジャーズと地中海へ向かう隊商の道と、北東へヤマーマを経てメソポタミアへ向かう道が、ここで交わった。乳香の中継地で、布と革の産地でもあった。のちにキリスト教徒の共同体が育ち、6世紀にズー・ヌワース王の迫害を受けたことで知られる。', srcNaj, '古代〜6世紀', [srcNaj, SRC.incense]]});
+      road({id: 'w_road_hijaz', title: 'ヒジャーズの道 — ヘグラとヤスリブ', sub: 'ペトラから南へ、ヘグラとヤスリブを経てメッカへ', city: 'w_mecca', kind: 'desert', at: {up: 7, down: 7}, seed: 178, geo: [26.8, 37.95], line: [[35.44, 30.33], [36.57, 28.38], [37.95, 26.79], [39.61, 24.47], [39.826, 21.4225]],
+        hint: '北はペトラ、南はメッカ。途中に、岩に墓を彫った町ヘグラと、椰子のオアシス、ヤスリブ。',
+        rec: ['hegra', [9, 3], 'ヘグラの壁を直した碑文', 'ヘグラ（現マダーイン・サーリフ）は、ペトラの南東およそ500 kmにあるナバテア人の町で、岩に彫った墓で知られる。ナバテア王国は106年にローマのアラビア属州となった。ここで見つかったラテン語の碑文は、マルクス・アウレリウス帝のために、「年を経て崩れた壁」（vallum vetustate dilabsum。vallum は一部復元）を「ヘグラの人々の町」（civitas Hegrenorum）が自費で直したと記す。総督ユリウス・フィルマヌスのもと、第3キュレナイカ軍団の百人隊長たちが工事を督励し、町の第一人者、ハイヤーンの子アムルが作業を受け持った。', srcHeg, '175〜180年（皇帝の称号から）', [srcHeg, srcHegUN, srcHegW]]});
+    }
+    /*mh-mecca-end*/
+    /*mh-east-towns*/
+    // Philadelphia (Amman) beside the Via Nova Traiana; Ecbatana (Hamadan) with the high road from Ctesiphon across the Zagros.
+    // Records summarise the cited sources; the people and what they say are invented.
+    {
+      const srcPh = {title: 'Wikipedia, Philadelphia (Amman)', url: W('Philadelphia_(Amman)')}, srcAm = {title: 'Wikipedia, Amman', url: W('Amman')};
+      const srcTh = {title: 'Wikipedia, Roman Theatre (Amman)', url: W('Roman_Theatre_(Amman)')}, srcThL = {title: 'Wikipedia, List of Roman theatres', url: W('List_of_Roman_theatres')};
+      const srcHe = {title: 'Wikipedia, Temple of Hercules (Amman)', url: W('Temple_of_Hercules_(Amman)')}, srcCit = {title: 'Wikipedia, Amman Citadel', url: W('Amman_Citadel')};
+      const phi = city({id: 'w_philadelphia', name: 'フィラデルフィア', ancient: 'Philadelpheia（現アンマン）', region: 'アラビア属州・デカポリスの町', area: 'レヴァント', lat: 31.953, lng: 35.936, profile: 'levant',
+        sub: '城塞の丘と、谷あいの劇場', layout: {seed: 181, temple: [4, 1], green: 3},
+        desc: 'いまのアンマン。前3世紀にプトレマイオス2世フィラデルフォスが町を建て直して自分の添え名をつけ、ローマ時代を通じてフィラデルフィアと呼ばれた。デカポリスの一つで、106年からはアラビア属州の町。2世紀に劇場やニュンファイオンが建ち、北の丘の上には大神殿が立つ。西の門はトラヤヌスの新道へ。', ref: srcPh, dx: 12, dy: -4});
+      rec(phi, 'name', [4, 6], '「アンマン」に戻る前の名', 'プトレマイオス2世フィラデルフォス（在位前283〜246年）は、アンモン人の古い都を占領して建て直し、自分の添え名からフィラデルフィアと名づけた。前63年にローマの支配下に入ってデカポリスの一つとなり、106年にアラビア属州に組み入れられた。セム語の古い名にもとづく「アンマン」に戻るのは、7世紀のイスラームの征服の後である。', srcPh, '前3世紀〜7世紀', 'archive', [srcPh, srcAm]);
+      rec(phi, 'theatre', [10, 8], '谷あいの劇場', '城塞の丘の向かい、南の丘のふもとに造られた劇場。座席はおよそ6000、観客席の直径は約102 m。柱のギリシア語碑文によれば、アントニヌス・ピウス帝（在位138〜161年）をたたえて建てられた。すぐ隣に小さなオデイオンがある。アッダーの時代には、建ってから百年ほどたっている。', srcTh, '2世紀半ば', 'archive', [srcTh, srcThL]);
+      rec(phi, 'temple', [5, 3], '城塞の丘の大神殿', '北の丘の上に立つ大神殿は、ふつう「ヘラクレス神殿」と呼ばれるが、この呼び名は確かではない。碑文によれば、ゲミニウス・マルキアヌスがアラビア属州の総督だった161〜166年に建てられ、谷の劇場とほぼ同じ時期にあたる。', srcHe, '161〜166年', 'archive', [srcHe, srcCit]);
+      person(phi, 'porter', '隊商宿の荷受け ザブダ', 'palmyra_noble', [9, 5], '新道を行く隊商は、たいていここで一晩休む。北はボストラ、南はペトラだ。', [
+        ['劇場では何をやるの？', '祭りの日には芝居や競技がある。丘の斜面をそのまま客席にしてあるから、後ろの席でも声が届くんだ。'],
+        ['丘の上の神殿は誰の神殿？', '町の者は大神殿と呼ぶだけさ。ヘラクレスの神殿だと言う旅人もいるが、わしは碑を読めないのでね。']]);
+      const srcEc = {title: 'Encyclopaedia Iranica, Ecbatana', url: 'https://www.iranicaonline.org/articles/ecbatana/'}, srcCap = {title: 'Encyclopaedia Iranica, Capital Cities', url: 'https://www.iranicaonline.org/articles/capital-cities/'};
+      const srcLion = {title: 'Encyclopaedia Iranica, Hamadān vii. Monuments', url: 'https://www.iranicaonline.org/articles/hamadan-vii/'}, srcEcW = {title: 'Wikipedia, Ecbatana', url: W('Ecbatana')};
+      const ecb = city({id: 'w_ecbatana', name: 'エクバタナ', ancient: 'Ekbatana / Hamgmatāna（現ハマダーン）', region: 'メディア・アルヴァンド山のふもと', area: 'イランと東方', lat: 34.8, lng: 48.517, profile: 'anatolia',
+        sub: 'メディアの古い都、ザグロスを越える大道の町', layout: {seed: 183, dense: true, green: 0},
+        desc: 'いまのハマダーン。メディア王国の都、アケメネス朝の夏の都で、標高およそ1800 m、アルヴァンド山（古典のオロンテス山）の東のふもとにある。ザグロス山脈の中ほどを東西に抜ける大道を押さえる町で、アルサケス朝の王もここで夏を過ごした。西の道はザグロスを下ってクテシフォンへ。', ref: srcEc, dx: -12, dy: -6, anchor: 'end'});
+      rec(ecb, 'summer', [4, 3], '王たちの夏の都', 'ストラボンによれば、パルティアの王たちは冬をクテシフォンで、夏をエクバタナで過ごした。アルサケス朝はここに王の造幣所も置いた。『イラン百科事典』によれば、町は226年までパルティアの支配下にあり、メディア州の総督の座はサーサーン朝の時代まで続いた。アッダーの時代は、支配者がサーサーン朝に替わって数十年のころにあたる。', srcEc, '前2世紀〜3世紀', 'archive', [srcEc, srcCap, srcEcW]);
+      rec(ecb, 'palace', [10, 3], 'ポリュビオスの語る宮殿', 'ポリュビオス（10.27）は、エクバタナの王宮について語る。『イラン百科事典』は、アケメネス朝の王たちの壮麗な宮殿、王の文書庫（エズラ記6章）、宝物庫、そしてアンティオコス3世に略奪されたアナーヒターの神殿を挙げる。発掘では、ギリシア・パルティア風の石灰岩の柱頭や、乱れた状態の柱の礎石が見つかっている。', srcCap, '前6世紀〜前3世紀の記事', 'archive', [srcCap, srcEc]);
+      rec(ecb, 'lion', [5, 8], '石の獅子', 'ハマダーンに残る「石の獅子」は、黄色い砂岩に彫られた、脚を失った伏せた獅子の像。もとは町の門の近く、ホラーサーンへの道を見下ろす丘の上にあった。10世紀のマスウーディーは、アレクサンドロスが町を守る護符として彫らせたという言い伝えを記す。言い伝えのとおりかどうかは確かめられない。', srcLion, '年代不詳（言い伝えはアレクサンドロスに帰す）');
+      person(ecb, 'guide', '峠の道案内 ファルナク', 'sasanian_scholar', [9, 6], '冬の峠は雪で閉じる。山を越えるなら、春を待つことだ。', [
+        ['この町は誰の都だったの？', '昔はメディアの王、それからペルシアの王の夏の都だ。アルサケスの王たちも夏はここで過ごした。いまはサーサーンの王の役人がいる。'],
+        ['西へはどう行く？', '大道を西へ。峠をいくつも越えてザグロスを下れば、ティグリスのほとり、クテシフォンに着く。']]);
+      road({id: 'w_road_khorasan', title: 'ザグロスを越える大道', sub: 'クテシフォンから東へ、ザグロスの峠を越えてエクバタナへ', city: 'w_ecbatana', kind: 'hills', at: {left: 5, right: 5}, seed: 182, geo: [34.4, 46.6], line: [[44.58, 33.09], [45.86, 34.46], [47.44, 34.39], [48.517, 34.8]],
+        hint: '西はクテシフォン、東はエクバタナ。途中にベヒストゥーンの岩壁。',
+        rec: ['bisotun', [6, 3], 'ベヒストゥーンの岩壁', 'この大道のかたわら、ベヒストゥーンの岩壁には、ダレイオス1世の碑文が刻まれている。碑文は古代ペルシア語でエクバタナを「ハムグマターナ」と呼ぶ（DB 2.76以下）。ザグロス山脈の中ほどを東西に抜けるこの道の要を、エクバタナが押さえていた。', srcEc, '前6世紀末の碑文', [srcEc]]});
+    }
+    /*mh-east-towns-end*/
+    /*mh-far-east*/
+    // The East beyond Media: Merv, Bactra, the towns of Gandhara (Purushapura, Taxila, Bazira) and Alexandria Eschate, with the
+    // long roads that join them. Records summarise the cited sources; no source takes Adda this far east (the eastern
+    // mission is ascribed to Mar Ammo), and the people and what they say are invented.
+    {
+      const IR = t => 'https://www.iranicaonline.org/articles/' + t + '/';
+      const srcMv = {title: 'UNESCO World Heritage, State Historical and Cultural Park “Ancient Merv”', url: UN(886)}, srcMg = {title: 'Wikipedia, Margiana', url: W('Margiana')}, srcMvW = {title: 'Wikipedia, Merv', url: W('Merv')};
+      const srcKh = {title: 'Encyclopaedia Iranica, Khorasan xxiv. Monuments of Khorasan', url: IR('khorasan-xxiv-monuments-of-khorasan')};
+      const srcBa = {title: 'Encyclopaedia Iranica, Bactria i. Pre-Islamic period', url: IR('bactria/bactria-i-pre-islamic-period')}, srcBaM = {title: 'Encyclopaedia Iranica, Balḵ vi. Monuments of Balḵ', url: IR('bal%E1%B8%B5-vi-monuments-of-bal%E1%B8%B5')};
+      const srcKS = {title: 'Wikipedia, Kushano-Sasanian Kingdom', url: W('Kushanshahs')}, srcKing = {title: 'Encyclopaedia Iranica, Kingship v. In Eastern Iranian Lands', url: IR('kingship/kingship-v-in-eastern-iranian-lands')};
+      const srcPe = {title: 'Wikipedia, Peshawar', url: W('Peshawar')}, srcKa = {title: 'Wikipedia, Kanishka Stupa', url: W('Kanishka_Stupa')}, srcKan = {title: 'Wikipedia, Kanishka', url: W('Kanishka')};
+      const srcSKZ = {title: 'UNESCO, History of Civilizations of Central Asia III: The Kushano-Sasanian Kingdom', url: 'https://en.unesco.org/silkroad/sites/default/files/knowledge-bank-article/vol_III%20silk%20road_the%20kushano-sasanian%20kingdom.pdf'};
+      const srcTx = {title: 'Wikipedia, Taxila', url: W('Taxila_(ancient)')}, srcGa = {title: 'Wikipedia, Gandhara', url: W('Gandh%C4%81ra')}, srcHP = {title: 'Wikipedia, History of Peshawar', url: W('Purushapura')};
+      const srcBz = {title: 'E. Iori & L. M. Olivieri, The Kushano-Sasanian Phases at Barikot, Swat, Ancient Pakistan 30 (2019)', url: 'https://arca.unive.it/retrieve/e4239ddd-b471-7180-e053-3705fe0a3322/02_LMO.pdf'}, srcBzD = {title: 'Dawn, Traces of Alexander city found in Swat (2019)', url: 'https://www.dawn.com/news/1479138'};
+      const srcAE = {title: 'Livius, Alexandria Eschate', url: 'https://livius.org/articles/place/alexandria-eschate'}, srcAEW = {title: 'Wikipedia, Alexandria Eschate', url: W('Alexandria_Eschate')}, srcEx = {title: 'Encyclopaedia Iranica, Excavations iii. In Central Asia', url: IR('excavations-iii')};
+      const FAR = 'イランと東方';
+      // mud-brick towns of the cooler East: the colours of Mesopotamia, but 'limestone' keeps the game from planting date palms beside the records
+      PROFILES.east = {...PROFILES.meso, terrain: 'limestone'};
+      const mrv = city({id: 'w_merv', name: 'メルヴ', ancient: 'Antiocheia Margianē / Marw（現マル近郊）', region: 'マルギアナ・ムルガーブ川のオアシス', area: FAR, lat: 37.66, lng: 62.19, profile: 'east', theme: 'mesopotamia',
+        sub: '土の城壁に囲まれたオアシスの大都市', layout: {seed: 191, dense: true, marks: [[1, 1, 'F'], [14, 1, 'F'], [1, 9, 'F'], [14, 9, 'F']], green: 0},
+        desc: 'カラクム砂漠の南、ムルガーブ川のオアシスの都市。セレウコス朝のアンティオコス1世が建て直して「マルギアナのアンティオケイア」と名づけ、パルティアとサーサーン朝の時代を通じて栄えた。西の道はエクバタナへ、東の道はバクトラへ。', ref: srcMv, dx: 0, dy: -12, anchor: 'middle'});
+      rec(mrv, 'walls', [4, 3], '二つの城壁の町', '古い城塞エルク・カラ（約20 ha）は、濠をめぐらした多角形の土の城で、城壁はいまも30 mほどの高さで残る。その南に広がるギャウル・カラは、一辺およそ2 kmのほぼ四角い町で、ヘレニズム期に築かれ、パルティアとサーサーン朝の時代の都市だった。アンティオコス1世（在位前281〜261年）が町を建て直し、「マルギアナのアンティオケイア」と名づけたとされる。', srcMv, '前3世紀〜サーサーン朝', 'archive', [srcMv, srcMvW]);
+      rec(mrv, 'mission', [10, 7], '東方への宣教', 'マルギアナには、3世紀の半ばからマニ教徒の共同体があったことが知られる。マニ教の伝承は、マニが弟子のマール・アンモーを東方へ遣わしたと伝え、西方へ向かったアッダーと対をなす。メルヴには仏教の僧院もあった。シャープール1世の碑文は、メルヴ、ヘラート、アバルシャフルを東の国境の町に数える。アッダーがここまで来たことを示す史料はない。', srcMg, '3世紀半ば', 'archive', [srcMg, srcKh]);
+      person(mrv, 'guard', '城門の番兵 ミフルダート', 'sasanian_scholar', [9, 5], '東から来る隊商は、ここで砂漠の砂を落とす。西から来る者は、ここで水を積む。', [
+        ['この町はどのくらい古いの？', '北の古い城は、ペルシアの王たちの時代からある。南の大きな町は、ギリシア人の王が建て直したそうだ。'],
+        ['東へはどう行く？', '砂漠を越えてオクソスの川のほうへ。川の南の平野に、バクトラの町がある。']]);
+      const bac = city({id: 'w_bactra', name: 'バクトラ', ancient: 'Baktra / Zariaspa（現バルフ）', region: 'バクトリア・オクソス川の南の平野', area: FAR, lat: 36.758, lng: 66.899, profile: 'east', theme: 'mesopotamia',
+        sub: 'バクトリアの都、クシャーンの国の中心', layout: {seed: 192, dense: true, marks: [[1, 1, 'F'], [14, 1, 'F'], [1, 9, 'F'], [14, 9, 'F']], green: 0},
+        desc: 'ヒンドゥークシュとオクソス川のあいだの平野にある、バクトリアの都。古代の町は、いまのバルフの城塞（バーラー・ヒサール）の下に深く埋もれている。3世紀にはサーサーン朝がクシャーン朝からこの地方を奪い、「クシャーンの国」（クシャーンシャフル）として治めた。西の道はメルヴへ、南の道はヒンドゥークシュを越えてガンダーラへ、北の道はソグディアナへ。', ref: srcBa, dx: 10, dy: 12});
+      rec(bac, 'walls', [4, 3], '重なる土の城壁', 'バルフには、時代ごとに積み重なった土の城壁が長く残り、城塞と南側では高さ20 mを超える。インドへ向かう隊商路に沿って南に町が広がり、ギリシア人の時代の終わりかクシャーン朝のころに、城壁の内側が最初に広げられた。古いバクトラそのものは城塞の下に埋もれ、ほとんど掘られていない。', srcBaM, 'ヘレニズム期〜クシャーン朝', 'archive', [srcBaM, srcBa]);
+      rec(bac, 'kushanshahr', [10, 3], 'クシャーンの国', '3世紀、サーサーン朝は衰えたクシャーン朝からバクトリアを奪い、サーサーン朝の総督が「クシャーン王」（クシャーンシャー）を名のり、バルフを都に治めた。どのような手段で支配を広げたのかはまだはっきりしないが、3世紀の末までに、この地方は「クシャーンの国」という半ば自立した領域として組み込まれた。アッダーの時代は、その移り変わりのさなかにあたる。', srcKS, '3世紀', 'archive', [srcKS, srcKing]);
+      person(bac, 'merchant', '隊商の商人 ヴァフシュ', 'pattig', [9, 6], 'ここは道の分かれ目だ。西へ行けばペルシア、南の峠を越えればインド、北へ川を渡ればソグドの国。', [
+        ['いまは誰が治めているの？', '昔はクシャーンの大王だった。いまはペルシアの王の代官が「クシャーンの王」を名のって治めている。'],
+        ['南へはどう行く？', 'ヒンドゥークシュの峠を越える。雪の季節は避けることだ。峠を下れば、プルシャプラのあるガンダーラに出る。']]);
+      const pur = city({id: 'w_purushapura', name: 'プルシャプラ', ancient: 'Puruṣapura（現ペシャーワル）', region: 'ガンダーラ・カーブル川の平野', area: FAR, lat: 34.01, lng: 71.58, profile: 'east', theme: 'mesopotamia',
+        sub: 'カニシカ王の都と、大塔', layout: {seed: 193, temple: [10, 2], green: 0},
+        desc: 'ガンダーラの平野の町。2世紀、クシャーン朝のカニシカ王の都となり、町の外に大きな仏塔が建てられた。シャープール1世の碑文は、自分の支配が「プシュカブール（ペシャーワル）まで」及ぶと述べる。西の道はヒンドゥークシュを越えてバクトラへ、東の道はインダスを渡ってタクシラへ。', ref: srcPe, dx: -10, dy: 12, anchor: 'end'});
+      rec(pur, 'stupa', [10, 4], 'カニシカの大塔', '町の外のシャー・ジー・キー・デーリーで、1908〜09年にD. B. スプーナーが大塔の基壇を掘り出した。基壇の直径は約87 mと見積もられ、舎利容器（カニシカの小箱）が見つかった。法顕、宋雲、玄奘ら中国の僧は、この塔をインドで最も高い塔として記す。塔の上部は木造で、高さは伝わる数字に幅があり、3世紀の姿は確かでない。', srcKa, '2世紀の創建', 'archive', [srcKa, srcKan, srcPe]);
+      rec(pur, 'border', [4, 6], 'シャープール1世の碑文の「プシュカブール」', 'シャープール1世（在位241〜271年ごろ）のナクシェ・ロスタムの碑文は、「イランと非イランの諸王の王」の国が、クシャーンの国を含み「プシュカブール（ペシャーワル）まで」及ぶと述べる。ガンダーラでは、3世紀半ばはクシャーン朝からサーサーン朝の支配へ移る時期にあたる。', srcSKZ, '3世紀半ば', 'archive', [srcSKZ, srcKS]);
+      person(pur, 'monk', '僧院の僧 ダルマミトラ', 'egyptian_priest', [9, 6], '大王カニシカが建てた塔は、平野のどこからでも見える。遠い国の僧も、あの塔を拝みに来る。', [
+        ['どこから人が来るの？', '北の峠を越えてバクトリアから、東のインダスの向こうから。商人も僧も、この町で道を乗り換える。'],
+        ['東へはどう行く？', '平野を東へ行き、インダスを渡る。川の向こうがタクシラだ。']]);
+      const tax = city({id: 'w_taxila', name: 'タクシラ', ancient: 'Takṣaśilā / Taxila', region: 'ガンダーラ・インダスの東', area: FAR, lat: 33.75, lng: 72.83, profile: 'levant',
+        sub: 'クシャーンの町シルスフと、仏教の僧院', layout: {seed: 194, dense: true, temple: [4, 1], green: 0},
+        desc: 'インダスの東岸、南アジアと中央アジアを結ぶ道の要にある町。インド・ギリシア人、インド・スキタイ人、インド・パルティア人、クシャーン朝が次々にここを都とした。クシャーン朝の町がシルスフで、まわりにダルマラージカーなどの仏塔と僧院がある。西の道はインダスを渡ってプルシャプラへ。', ref: srcTx, dx: 12, dy: 6});
+      rec(tax, 'sirsukh', [4, 3], 'クシャーンの町シルスフ', 'タクシラには時代の違う町の跡が並び、その最も新しいものが、クシャーン朝の築いた城壁の町シルスフである。カニシカ王が築いたとされる。5世紀にフン族がタクシラを荒らし、7世紀に訪れた玄奘は、衰えた町として記している。', srcTx, '2世紀〜5世紀', 'archive', [srcTx]);
+      rec(tax, 'coins', [10, 7], 'サーサーン朝はここまで来たか', 'インダスの東のタクシラで、サーサーン朝の貨幣がまとまって出るのは、シャープール2世（在位309〜379年）とシャープール3世の時代からである。このことから、サーサーン朝の支配がインダスを越えたのは4世紀のことと考えられている。アッダーの時代のタクシラは、まだクシャーン朝の町である。', srcKS, '3〜4世紀', 'archive', [srcKS]);
+      person(tax, 'student', '僧院の学生 ブッダラクシタ', 'greek_philosopher', [9, 5], 'この町には、遠くから学びに来る者が多い。わたしも山の向こうから来た。', [
+        ['どんな人がこの町を治めてきたの？', 'ギリシア人の王、サカの王、パルティアの王、それからクシャーンの大王。町の跡が、時代ごとに別の場所にある。'],
+        ['西へはどう行く？', 'インダスを渡って平野を西へ。プルシャプラの大塔が見えてくる。']]);
+      const baz = city({id: 'w_bazira', name: 'バジーラ', ancient: 'Bazira / Vajirasthāna（現バリコット）', region: 'ウッディヤーナ・スワートの谷', area: FAR, lat: 34.68, lng: 72.21, profile: 'anatolia',
+        sub: 'スワートの谷の、城壁の町', layout: {seed: 195, dense: true, sea: [{side: 'up', w: 2}], green: 0},
+        desc: 'スワートの谷の町。アレクサンドロスの歴史家がバジーラと呼ぶ町にあたり、イタリアの調査隊が長く発掘している。3世紀半ば、クシャーノ・サーサーン期の町は地震が重なって縮み、下町は3世紀の末から4世紀の初めに放棄された。アッダーの時代は、町が衰えはじめるころにあたる。北はスワート川。南の道はガンダーラの平野へ。', ref: srcBz, dx: 10, dy: -10});
+      rec(baz, 'quake', [4, 4], '地震と町の終わり', '発掘によれば、3世紀半ばのクシャーノ・サーサーン期の二つの建築期は、どちらも地震による破壊で終わっている。住まいは狭まり、建物の一部は捨てられ、一部は作り変えられた。最後の地震が決定的となり、下町は放棄された。その後、丘のふもとにもっと小さな町が建て直され、のちの碑文はそれをヴァジラスターナと呼ぶ。', srcBz, '3世紀半ば〜4世紀初め', 'archive', [srcBz, srcBzD]);
+      person(baz, 'mason', '石工 シヴァラクシタ', 'pattig', [9, 6], 'また壁にひびが入った。地が揺れるたびに積み直すが、町を出ていく者も増えた。', [
+        ['この谷はどこへ通じているの？', '川をさかのぼれば雪の山、下ればガンダーラの平野だ。僧院へ参る者が、この谷をよく通る。'],
+        ['南へはどう行く？', '峠を越えて平野へ下りる。西へ行けばプルシャプラ、東へ行けばインダスの渡しとタクシラだ。']]);
+      const aes = city({id: 'w_alexandria_eschate', name: 'アレクサンドリア・エスカテー', ancient: 'Alexandreia Eschatē（現ホジェンド付近）', region: 'ソグディアナの果て・ヤクサルテス川の南岸', area: FAR, lat: 40.286, lng: 69.617, profile: 'east', theme: 'mesopotamia',
+        sub: 'アレクサンドロスの「最果ての」町', layout: {seed: 196, sea: [{side: 'up', w: 2}], marks: [[1, 4, 'F'], [14, 4, 'F'], [1, 9, 'F'], [14, 9, 'F']], green: 0},
+        desc: '前329年、アレクサンドロスがヤクサルテス川（シル・ダリヤ）の南岸、フェルガナの谷の南西の端に建てた町。いまのホジェンドかその近くとされるが、見つかっているのは城壁の跡とヘレニズム期の土器片が少しだけで、発掘は進んでいない。3世紀にこのギリシア語の名がまだ使われていたことを示す史料はなく、ゲームでは「地理書に残る名の町」として描く。南の道はソグディアナを経てバクトラへ。', ref: srcAE, dx: -10, dy: -10, anchor: 'end'});
+      rec(aes, 'found', [5, 6], '最果てのアレクサンドリア', 'アレクサンドロスは、傷病のマケドニア兵とギリシア人の傭兵、土地の人々を住まわせて、この町を建てた。まわりはソグド人の土地で、もっとも近いギリシア人の町からもおよそ300 km北に離れていた。現在のホジェンドの近くで城壁の跡とヘレニズム期の土器片が見つかっているが、それ以上はほとんど掘られていない。', srcAE, '前329年の創建', 'archive', [srcAE, srcAEW]);
+      person(aes, 'ferryman', '渡し守 ヴァルズ', 'pattig', [9, 7], '川の向こうは草原だ。馬に乗る人々が、毛皮と馬を持って渡ってくる。', [
+        ['この町は誰が建てたの？', '遠い昔、西から来た王が建てたと聞く。城壁の古い土台は、その頃のものだそうだ。'],
+        ['南へはどう行く？', '川を離れて南西へ。マラカンダの町を過ぎ、オクソスを渡れば、バクトラに着く。']]);
+      road({id: 'w_road_parthia', title: 'ホラーサーンの大道', sub: 'エクバタナから東へ、ラガイとアバルシャフルを経てメルヴへ', city: 'w_merv', kind: 'steppe', at: {left: 5, right: 5}, seed: 197, geo: [36.0, 55.5], line: [[48.517, 34.8], [51.44, 35.59], [54.04, 36.17], [58.8, 36.21], [62.19, 37.66]],
+        hint: '西はエクバタナ、東はメルヴ。途中にラガイ、アバルシャフル。',
+        rec: ['abarshahr', [6, 3], '東の国境の町々', 'シャープール1世の碑文は、東の国境の町としてメルヴ、ヘラート、アバルシャフル（のちのニーシャープールの地方）などを挙げる。エクバタナから東へ向かうこの道は、アルサケス朝が都の一つを置いたラガイ（現テヘラン近郊）を通る。距離は大きく縮めてある。', srcKh, '3世紀', [srcKh]]});
+      road({id: 'w_road_margiana', title: 'マルギアナからバクトリアへ', sub: 'メルヴから東へ、砂漠を越えてバクトラへ', city: 'w_bactra', kind: 'desert', at: {left: 5, right: 5}, seed: 198, geo: [37.0, 64.6], line: [[62.19, 37.66], [64.2, 36.9], [66.899, 36.758]],
+        hint: '西はメルヴ、東はバクトラ。',
+        rec: ['plain', [8, 3], 'オクソスの南の平野', 'バクトリアは、もとはヒンドゥークシュとオクソス川（アム・ダリヤ）のあいだの平野をさす。バルフ、タシュクルガン、クンドゥーズなどの川から水を引く耕地のオアシスが、平野に点々と連なっていた。', srcBa, '古代', [srcBa]]});
+      road({id: 'w_road_hindukush', title: 'ヒンドゥークシュを越える道', sub: 'バクトラから南へ、峠を越えてガンダーラへ', city: 'w_purushapura', kind: 'hills', at: {up: 7, right: 5}, seed: 199, geo: [35.0, 69.3], line: [[66.899, 36.758], [68.0, 35.6], [69.3, 34.99], [71.58, 34.01]],
+        hint: '北はバクトラ、東はプルシャプラ。途中にカーピシー。',
+        rec: ['kapisi', [5, 7], '山を越えた人と教え', 'バクトリアとガンダーラは、ヒンドゥークシュの峠で結ばれていた。人々はよく旅をし、インドの僧がこの道で仏教をバクトリアへ伝えた。途中のカーピシー（現ベグラーム付近）は、ガンダーラの都の一つに数えられる。', srcBa, 'クシャーン朝の時代', [srcBa, srcGa]]});
+      road({id: 'w_road_gandhara', title: 'ガンダーラの平野の道', sub: 'プルシャプラから東へ、インダスを渡ってタクシラへ。北はスワートの谷へ', city: 'w_taxila', kind: 'steppe', at: {left: 5, right: 5, up: 7}, seed: 200, geo: [34.1, 72.2], line: [[71.58, 34.01], [71.74, 34.15], [72.36, 34.0], [72.83, 33.75]],
+        hint: '西はプルシャプラ、東はタクシラ、北はスワートの谷のバジーラ。途中に古い都プシュカラーヴァティー。',
+        rec: ['pushkalavati', [4, 3], '古い都プシュカラーヴァティー', 'ガンダーラの中心は、インダス、スワートの谷、カーブル川に囲まれた地方で、主な町はタクシラとプシュカラーヴァティー（現チャールサッダ付近）だった。2世紀にカニシカ王が都をプシュカラーヴァティーからプルシャプラへ移したとされる。', srcGa, '前6世紀〜2世紀', [srcGa, srcHP]]});
+      road({id: 'w_road_sogdiana', title: 'ソグディアナの道', sub: 'バクトラから北へ、オクソスを渡り、マラカンダを経てヤクサルテス川へ', city: 'w_alexandria_eschate', kind: 'steppe', at: {up: 7, down: 7}, seed: 201, geo: [39.0, 67.5], line: [[66.899, 36.758], [67.27, 37.22], [66.97, 39.67], [69.617, 40.286]],
+        hint: '南はバクトラ、北はアレクサンドリア・エスカテー。途中にマラカンダ（現サマルカンド）。',
+        rec: ['marakanda', [6, 4], 'ソグディアナとマラカンダ', '中央アジアには、バクトラ、メルヴ、サマルカンド（古代のマラカンダ）のような大きな都市があり、その堅固な城壁が調べられている。シャープール1世の碑文は、自分の国の境が「ソグド」と「シャーシュ（タシュケント）」のあたりにまで及ぶと述べる。', srcEx, '3世紀', [srcEx, srcSKZ]]});
+    }
+    /*mh-far-east-end*/
     const shi = city({id: 'w_shibam', name: 'シバーム', ancient: 'Shibām / Šbm（ハドラマウト）', region: 'ワーディー・ハドラマウトの谷', area: 'アクスムとアラビア', lat: 15.927, lng: 48.627, profile: 'arabia', theme: 'desert',
       sub: 'ハドラマウトの谷の町', layout: {seed: 75, dense: true, green: 4},
       desc: 'ワーディー・ハドラマウトの谷の町。最初の碑文は3世紀に現れる。西の道はシャブワとマアリブを経てサナアへ通じます。', ref: SRC.shibam, dx: -12, dy: -8, anchor: 'end'});
@@ -1172,8 +1346,8 @@ const WORLD_EXPANSION = (() => {
     ['w_road_middle_nile', 'down', 'w_jebel_barkal', 'up'], ['w_jebel_barkal', 'right', 'w_road_bayuda', 'left'],
     ['w_road_bayuda', 'down', 'w_meroe', 'up'], ['w_meroe', 'right', 'w_road_atbara', 'left'], ['w_road_atbara', 'right', 'w_aksum', 'left'],
     ['berenike', 'down', 'w_redsea_south', 'up'], ['w_redsea_south', 'down', 'w_road_adulis', 'up'], ['w_road_adulis', 'down', 'w_aksum', 'up'],
-    ['w_aksum', 'right', 'w_babelmandeb', 'left'], ['w_babelmandeb', 'right', 'w_sanaa', 'left'],
-    ['w_sanaa', 'right', 'w_road_incense', 'left'], ['w_road_incense', 'right', 'w_shibam', 'left'],
+    ['w_aksum', 'right', 'w_babelmandeb', 'left'], ['w_babelmandeb', 'right', 'w_sanaa', 'left'], ['ctesiphon', 'right', 'w_road_khorasan', 'left', {aDoor: true, aAt: 2, aTitle: '東・ザグロスを越えてエクバタナへ'}], ['w_road_khorasan', 'right', 'w_ecbatana', 'left'], ['w_ecbatana', 'right', 'w_road_parthia', 'left'], ['w_road_parthia', 'right', 'w_merv', 'left'], ['w_merv', 'right', 'w_road_margiana', 'left'], ['w_road_margiana', 'right', 'w_bactra', 'left'], ['w_bactra', 'down', 'w_road_hindukush', 'up'], ['w_road_hindukush', 'right', 'w_purushapura', 'left'], ['w_purushapura', 'right', 'w_road_gandhara', 'left'], ['w_road_gandhara', 'right', 'w_taxila', 'left'], ['w_road_gandhara', 'up', 'w_bazira', 'down'], ['w_bactra', 'up', 'w_road_sogdiana', 'down'], ['w_road_sogdiana', 'up', 'w_alexandria_eschate', 'down'], ['w_philadelphia', 'left', 'road_via_nova', 'right', {bDoor: true, bAt: 3, bTitle: '東・フィラデルフィア（現アンマン）'}],
+    ['w_sanaa', 'right', 'w_road_incense', 'left'], ['w_road_incense', 'right', 'w_shibam', 'left'], ['w_sanaa', 'up', 'w_road_najran', 'down'], ['w_road_najran', 'up', 'w_mecca', 'down'], ['w_mecca', 'up', 'w_road_hijaz', 'down'], ['levant_petra', 'down', 'w_road_hijaz', 'up'],
     ['alexandria','up','w_piraeus','down',{aDoor:true,aAt:9,bDoor:true,bAt:7,aTitle:'アテネ・ピレウス行きの船',bTitle:'南桟橋・アレクサンドリア行き'}],
     ['w_ephesus','left','w_piraeus','right',{aDoor:true,aAt:5,bDoor:true,bAt:5,aTitle:'アテネ・ピレウス行きの船',bTitle:'東桟橋・エフェソス行き'}],
     ['w_piraeus','up','w_athens','down'],
@@ -1368,10 +1542,28 @@ const WORLD_EXPANSION = (() => {
   const NILE_SOUTH = [[32.89, 24.09], [32.89, 23.5], [32.6, 22.9], [31.9, 22.5], [31.62, 22.34], [31.35, 21.8], [30.6, 20.6], [30.4, 19.6], [30.48, 19.17], [30.95, 18.05], [31.83, 18.5], [32.6, 18.8], [33.32, 19.54], [33.98, 18.02], [33.97, 17.68], [33.75, 16.94], [33.43, 16.69], [32.53, 15.6]];
   const WIDE_LABEL = new Set(['alexandria', 'ctesiphon', 'palmyra', 'dura', 'levant_antioch', 'levant_aelia', 'levant_petra', 'levant_caesarea', 'pelusium', 'memphis', 'thebes', 'elephantine', 'kellis', 'siwa_oasis', 'berenike', 'aila', 'kirkuk', 'myoshormos', 'lycopolis']);
   function inDetail(site) { return site && site.lng >= 26 && site.lng <= 49 && site.lat <= 37.6 && site.lat >= 22; }
+  /*mh-east-inset-fn*/
+  // The East on the wide map: an inset at a smaller scale (lon 48-76 E, lat 27-44 N), in the empty south-west corner.
+  // Coast and rivers: Natural Earth (land 1:110m, rivers 1:50m), simplified; modern courses, not those of the 3rd century.
+  const MH_EAST_INSET = {water: 'M34.0 572.0L70.3 572.0L75.8 584.5L90.3 589.4L92.7 594.4L89.6 600.4L94.2 613.2L95.5 602.7L105.5 599.0L109.1 607.3L118.2 615.9L107.2 620.5L95.4 617.0L92.7 629.1L101.0 630.0L97.8 639.8L107.5 644.7L105.7 659.8L108.0 669.9L106.8 673.3L87.3 677.1L69.5 674.6L60.8 667.4L49.0 664.4L45.0 653.8L44.7 646.7L49.3 643.3L51.4 638.2L53.6 627.1L63.9 625.9L60.1 622.0L54.2 621.4L47.9 611.1L34.0 594.5ZM34.0 774.0L41.1 774.7L45.8 769.0L53.7 773.8L60.4 771.5L69.7 790.7L78.0 804.3L90.0 808.4L99.6 816.8L54.6 816.8L52.4 815.2L50.2 810.2L44.1 806.9L35.2 783.6L36.3 780.3ZM132.4 816.8L140.2 814.7L145.0 816.8Z', rivers: 'M343.8 707.0L344.6 712.3L342.8 714.8M350.3 604.0L343.6 604.2L342.2 605.6M313.4 623.3L313.0 624.3L306.8 625.7M289.7 613.7L284.6 612.8L283.9 611.5M286.7 672.5L283.5 673.2L280.9 669.9L278.0 669.0L275.5 669.8L272.4 668.0L260.4 666.8L250.7 662.6L248.1 659.3L237.4 652.2L232.8 645.4L226.7 640.7L222.5 639.1L220.2 635.2L216.2 631.8L213.7 624.8L210.2 619.8L207.8 613.9L204.6 611.7L199.8 610.9L190.6 603.3L185.3 597.5L180.8 595.9L175.5 592.3L172.7 582.2M172.7 582.2L172.7 582.2M172.7 582.2L172.1 578.7L174.0 578.0L174.8 576.1L172.8 573.4L172.9 572.0M172.7 582.2L171.6 580.3L171.7 575.9L167.2 573.8L166.2 572.0M204.1 756.3L205.9 759.0L207.0 766.3L209.4 769.1L217.6 770.8L229.8 765.4L233.4 765.6L238.1 753.9L238.9 749.7L245.7 742.2L248.9 740.2L254.2 730.9L258.2 728.7L264.7 722.0L274.2 716.7L274.8 713.7L277.7 711.6L290.1 707.8M384.0 700.0L382.3 697.3L378.6 696.5L374.8 693.1L369.4 691.6L367.8 689.6L366.2 694.4L364.8 695.2L361.8 695.7L351.8 693.9L350.3 694.8L348.7 698.7L345.1 701.5L345.9 703.8L343.8 707.0M342.8 714.8L337.7 716.6L336.5 719.3L334.5 719.5L331.0 725.0L329.6 730.5L326.8 732.7L324.9 740.3L319.8 751.0L318.6 761.9L319.3 773.5L317.2 780.1L317.8 782.9L316.6 787.7L306.9 794.7L303.2 798.9L295.8 802.7L295.0 805.0L295.7 806.4L294.3 807.0L292.4 805.7L288.2 808.1L287.7 811.5L286.4 811.9L286.2 813.8L283.6 816.8M342.2 605.6L338.4 608.0L332.4 615.4L321.1 618.1L313.4 623.3M384.0 608.7L361.2 609.4L358.3 607.7L358.0 605.8L356.5 604.5L350.2 604.0M342.2 672.4L338.5 673.0L331.5 677.2L329.0 676.6L326.9 671.0L328.8 659.7L325.0 659.6L325.7 655.9L324.7 654.0L320.0 651.8L316.7 653.6L311.7 659.5L312.1 663.2L310.5 665.0L306.8 664.0L302.7 664.8L301.5 667.0L301.7 669.8L300.3 671.1L295.4 668.0L286.7 672.5M306.8 625.7L299.2 625.9L297.5 621.0L289.7 613.7M283.9 611.5L285.1 608.5L284.8 603.2L287.6 596.4L286.8 589.4L285.1 586.5L282.0 584.7L281.4 581.5L278.3 580.3L275.7 575.6L271.4 572.0M270.1 572.0L266.2 572.0'};
+  function mhEastInset(EX, EY) {
+    const x0 = EX(48), x1 = EX(76), y0 = EY(44), y1 = EY(27);
+    let h = `<g aria-label="東方（別縮尺の挿図）"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#eee9de" stroke="#7d8781" stroke-width="1.2"/>`;
+    h += `<path d="${MH_EAST_INSET.water}" class="atlasSea" style="stroke:#b7c2bd;stroke-width:.6" fill-rule="evenodd"/>`;
+    for (let lon = 50; lon <= 75; lon += 5) h += `<path d="M${EX(lon)} ${y0}V${y1}" class="atlasGrid"/><text x="${EX(lon)}" y="${y1 + 10}" text-anchor="middle" class="atlasCoordinate" style="font-size:8px">${lon}°E</text>`;
+    for (let lat = 30; lat <= 40; lat += 5) h += `<path d="M${x0} ${EY(lat)}H${x1}" class="atlasGrid"/><text x="${x1 + 3}" y="${EY(lat) + 3}" class="atlasCoordinate" style="font-size:8px">${lat}°</text>`;
+    h += `<path d="${MH_EAST_INSET.rivers}" fill="none" class="atlasRiver" style="stroke-width:1.1"/>`;
+    for (const [t, lo, la, sea] of [['カスピ海', 51.3, 40.2, 1], ['メディア', 50.6, 33.3, 0], ['マルギアナ', 58.6, 38.9, 0], ['バクトリア', 65.2, 35.5, 0], ['ソグディアナ', 65.5, 41.2, 0], ['ガンダーラ', 72.4, 37.3, 0], ['ペルシア', 54.5, 30.2, 0]])
+      h += `<text x="${EX(lo)}" y="${EY(la)}" class="${sea ? 'atlasWaterName' : 'atlasRegion'}" text-anchor="middle" style="font-size:10px">${t}</text>`;
+    h += `<text x="${x0 + 5}" y="${y0 - 5}" class="atlasCoordinate" style="font-size:10px">東方（挿図：縮尺は本図の約6割）</text>`;
+    h += `<path d="M${EX(48.517)} ${EY(34.8) - 3}l3 3-3 3-3-3Z" fill="#8d8a84"/><text x="${EX(48.517) + 5}" y="${EY(34.8) - 5}" class="atlasCityName" style="font-size:8.5px;stroke-width:2.5px">エクバタナ</text>`;
+    return h + '</g>';
+  }
+  /*mh-east-inset-fn-end*/
   function renderWide() {
     const svg = document.getElementById('d3Svg'); if (!svg) return;
     const path = cs => cs.map(([lo, la], i) => (i ? 'L' : 'M') + WX(lo).toFixed(1) + ' ' + WY(la).toFixed(1)).join(' ');
-    svg.setAttribute('viewBox', '0 0 1000 880');
+    /*mh-east-inset-a*/const EAST = lo => lo > 53.5, EX = lo => 34 + (lo - 48) * 12.5, EY = la => 572 + (44 - la) * 14.4, epath = cs => cs.filter(c => c[0] >= 48).map(([lo, la], i) => (i ? 'L' : 'M') + EX(lo).toFixed(1) + ' ' + EY(la).toFixed(1)).join(' ');/*mh-east-inset-a-end*/svg.setAttribute('viewBox', '0 0 1000 880');
     let h = '<title>3世紀の地中海東部・中東・北東アフリカの広域図</title><desc>海岸線は Natural Earth の陸地データ（1:50m）を簡略化したもの。点線は遊べる地域間の模式的な接続で、アッダーの実証された旅程ではありません。</desc>';
     h += '<rect width="1000" height="880" class="atlasSea" style="stroke:none"/>';
     h += '<path d="' + LAND + '" fill="#eee9de" stroke="#b7c2bd" stroke-width="0.8" fill-rule="evenodd"/>';
@@ -1382,13 +1574,13 @@ const WORLD_EXPANSION = (() => {
     for (const r of rivers) h += `<path d="${path(r.coords)}" fill="none" class="atlasRiver${r.reconstructed?' atlasRiverApprox':''}" style="stroke-width:1.4"/>`;
     for (const [t, lo, la, a] of [['地中海', 19, 34.2, 0], ['黒海', 34.5, 43.2, 0], ['紅海', 38.6, 20.2, -58], ['小アジア', 31.5, 38.6, 0], ['メソポタミア', 43.2, 34.4, 0], ['エジプト', 28.6, 26.8, 0], ['アラビア', 45.5, 23.5, 0], ['ヌビア', 30.2, 20.2, 0], ['アフリカ', 15.5, 29.5, 0]])
       h += `<text transform="translate(${WX(lo)} ${WY(la)}) rotate(${a})" class="${/海$/.test(t) ? 'atlasWaterName' : 'atlasRegion'}" text-anchor="middle" style="font-size:13px">${t}</text>`;
-    h += '<g aria-label="地域を結ぶ探索路">' + REGION_ROADS.map(r => `<path d="${path(r.coords)}" class="regionAtlasRoad" style="stroke-width:1.2"><title>${escapeHTML(r.label)}</title></path>`).join('') + '</g>';
+    /*mh-east-inset*/h += mhEastInset(EX, EY);/*mh-east-inset-end*/h += '<g aria-label="地域を結ぶ探索路">' + REGION_ROADS.map(r => `<path d="${r.coords.some(c => EAST(c[0])) ? epath(r.coords) : path(r.coords)}" class="regionAtlasRoad" style="stroke-width:1.2"><title>${escapeHTML(r.label)}</title></path>`).join('') + '</g>';
     const sites = [...NODES.map(n => ({...n, node: true})), ...Object.values(REGION_SITES)];
     const placed = [];
     const overlaps = (b) => placed.some(p => !(b.x2 < p.x1 || b.x1 > p.x2 || b.y2 < p.y1 || b.y1 > p.y2));
     let marks = '', labels = '';
     for (const s of sites) {
-      const x = WX(s.lng), y = WY(s.lat), sel = s.id === state.selectedNodeId;
+      const x = EAST(s.lng) ? EX(s.lng) : WX(s.lng), y = EAST(s.lng) ? EY(s.lat) : WY(s.lat), sel = s.id === state.selectedNodeId;
       const name = (ATLAS_CITY_CONTEXT[s.id] && ATLAS_CITY_CONTEXT[s.id].label) || s.mapLabel || s.name;
       const shape = s.node ? `<circle cx="${x}" cy="${y}" r="4.2" fill="${ATLAS_CITY_CONTEXT[s.id]?.kind === 'mission' ? '#9b4338' : '#57675d'}" stroke="#f6efe1" stroke-width="1.4"/>`
         : `<path d="M${x} ${y - 4}l4 4-4 4-4-4Z" fill="${s.worldExpansion ? '#6f5a8a' : '#9e7845'}" stroke="#f6efe1" stroke-width="1.2"/>`;
@@ -1399,7 +1591,7 @@ const WORLD_EXPANSION = (() => {
       let pick = null;
       for (const [dx, dy, an] of cands) {
         const x1 = an === 'start' ? x + dx : an === 'end' ? x + dx - w : x - w / 2, b = {x1, x2: x1 + w, y1: y + dy - hgt + 2, y2: y + dy + 2};
-        if (!overlaps(b) && x1 > 2 && x1 + w < 998) { pick = {dx, dy, an, b}; break; }
+        if (!overlaps(b) && x1 > (EAST(s.lng) ? 36 : 2) && x1 + w < (EAST(s.lng) ? 382 : 998)) { pick = {dx, dy, an, b}; break; }
       }
       if (!pick) { if (!sel) continue; pick = {dx: 7, dy: 4, an: 'start', b: {x1: x, x2: x + w, y1: y - 9, y2: y + 6}}; }
       placed.push(pick.b);
@@ -1474,8 +1666,8 @@ const WORLD_EXPANSION = (() => {
     add('ctesiphon', '西の門から、川向こうのセレウキアとヴェー・アルダシールへ（副探索）。');
     add('v15_syrian_crossroads', '南の門はダマスカスへ、北の門はアパメイアへ（副探索）。');
     add('levant_caesarea', '北の門から、海沿いにテュロス・ベリュトスへ（副探索）。');
-    add('road_via_nova', '北の分かれ道からボストラへ（副探索）。');
-    add('alexandria','北のピレウス行き乗船口から、アテネの外港へ渡れます。ピレウスではローマ行きにも乗り継げます。');
+    add('road_via_nova', '北の分かれ道からボストラへ（副探索）。');/*mh-mecca-note*/add('levant_petra', '南の門から、ヘグラとヤスリブを経てメッカへ（副探索）。');add('w_sanaa', '北の門から、ナジュラーンを経てメッカへ（副探索）。');/*mh-mecca-note-end*/
+    /*mh-east-note*/add('ctesiphon', '東の縁の北寄りから、ザグロスを越えてエクバタナへ（副探索）。');add('road_via_nova', '東の分かれ道からフィラデルフィア（現アンマン）へ（副探索）。');/*mh-east-note-end*/add('alexandria','北のピレウス行き乗船口から、アテネの外港へ渡れます。ピレウスではローマ行きにも乗り継げます。');
     add('w_ephesus','西のピレウス行き乗船口から、エーゲ海を越えてアテネへ向かえます。');
     add('narmouthis', '南の「オクシリンコスへの道」を進むと、バフル・ユースフの西岸にある劇場とパピルスの街へ着きます。');
     const from = NODES.find(node => node.id === 'narmouthis'), to = REGION_SITES.w_oxyrhynchus;
