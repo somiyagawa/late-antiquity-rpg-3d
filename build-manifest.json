@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 812709586,
-  "standalone_sha256": "c63524cf9af21885becc261f17a6f8430723db8a688b56d060d2274f652783ae",
+  "standalone_bytes": 812709889,
+  "standalone_sha256": "3826ea96c1ad38ca04b48555afaae81d0c9a5e02f1a3fc2b56161279d66ffa3f",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -23,9 +23,9 @@
       "hosted_bytes": 1007333
     },
     "game.js": {
-      "standalone_sha256": "b0521bbd0a384abdc8436440de00353e3116d72a98b1e8979a04080599b0d05f",
-      "hosted_sha256": "9585a3cf6cf7dd14db6760a70b0b6de00d11a7155269e2005d87d7c46cfb34fc",
-      "hosted_bytes": 1576311
+      "standalone_sha256": "e34cb50ce2ad16348bca298ae2c2d59021bdc5c38ebdd2d46a38b28828366554",
+      "hosted_sha256": "a3338de2985cf0fe98a8900d5287a54a005596e9e341afe494ae1b05153f1421",
+      "hosted_bytes": 1576614
     },
     "regions-expansion.js": {
       "standalone_sha256": "fe80161e3efb9c5183812dedb05e94a396271f60c9028784a7ced35c2bf407b5",
@@ -271,5 +271,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "4944def177b82d706756735beffc383109f26ea517f3276811fe95b189ee05a2"
+  "index_sha256": "7a83099ddfdb07002bb357f2e25679c3ebbc8a46e7b4f4677d2e91a38920b908"
 }

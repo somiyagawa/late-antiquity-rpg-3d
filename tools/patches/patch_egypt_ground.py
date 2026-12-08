@@ -11,7 +11,7 @@ zone, after the table in streetGround() below (each entry says why). A second ro
 What it changes (only for the zones in the table):
   game.js   streetGround(zone): the table, in a function declared beside buildGround() (hoisted, so profile(),
                        buildGround() and landscape() can all read it).
-            profile(): an entry may give its own ground colour (earth).
+            profile(): an entry may give its own ground colour (earth) and kind of country (terrain).
             buildGround(): with `street`, the street tiles (':') and the exit tiles become earth and sand (ground
                        material 7) in a paler, sandier tone mixed from the ground colour, and the exits lose their
                        small stone pad (the floating exit marker stays); with `records`, the record squares become
@@ -37,7 +37,8 @@ def block(d, name, anchor, body, after=True):
     return d[:k] + a + body + b + d[k:]
 
 # One entry per zone. street: 1 = street and exit tiles of earth and sand; records: 1 = record squares of plain
-# ground; palms: 0 = no date palms round the board; earth: '#rrggbb' = a ground colour of its own.
+# ground; palms: 0 = no date palms round the board; earth: '#rrggbb' = a ground colour of its own; terrain: the kind
+# of country (as in CITY_VISUAL_PROFILES), which also picks the landscape the engine grows round the board.
 # Every entry names its evidence in the comment above it (a source, or the game's own record of the place).
 TABLE = r"""
       // -- what the sources or the game's own records say directly --
@@ -75,7 +76,9 @@ TABLE = r"""
       scetis:{street:1,records:1},
       // Mons Porphyrites: a quarry camp in the mountains, reached by the cleared tracks of the Eastern Desert; the
       // stone-built road up to the quarries is a landmark of its own. No palms in the dry mountains (an estimate).
-      mons_porphyrites:{street:1,records:1,palms:0},
+      // It took the profile of Thebes (Nile alluvium), so the engine grew Nile fields, reeds and palms round it; the
+      // game's own record and the engine's site place it in "the purple-red mountains of the Eastern Desert".
+      mons_porphyrites:{street:1,records:1,palms:0,terrain:'desert'},
       // -- outside Egypt (added 2026-12-08, second round) --
       // Dura-Europos: the side streets were "a thin layer of beaten earth and ashes" on the bedrock, later "beaten
       // earth, plaster refuse, and ash" (Yale Preliminary Report VI, 1936, 5, 6, 28). Nothing is said of the surface
@@ -107,7 +110,7 @@ FN = (r"""
 def patch_game(d):
     d = block(d, b'table', b'  function buildGround(zone) {', FN, after=False)
     d = block(d, b'ground', b'  function profile(zone){',
-              b"{const g=streetGround(zone);if(g&&g.earth&&!profile.egy){profile.egy=1;try{return Object.assign({},profile(zone),{earth:g.earth});}finally{profile.egy=0;}}}")
+              b"{const g=streetGround(zone);if(g&&(g.earth||g.terrain)&&!profile.egy){profile.egy=1;try{return Object.assign({},profile(zone),g.earth?{earth:g.earth}:{},g.terrain?{terrain:g.terrain}:{});}finally{profile.egy=0;}}}")
     d = block(d, b'street', b"if((zone.id==='kellis'||zone.id==='district_kellis_courts')&&(ch===':'||paving))withMaterial(7,",
               b"if(streetGround(zone)?.street&&(ch===':'||'^v<>'.includes(ch)))withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,streetTone(p)));"
               b"else if(streetGround(zone)?.records&&lm&&ch!==':')withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,p.earth));else ",

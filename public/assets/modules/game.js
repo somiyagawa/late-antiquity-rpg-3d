@@ -3780,7 +3780,7 @@ const legacyDiorama = (() => {
 
 
 
-  function profile(zone){/*mh-egypt-ground*/{const g=streetGround(zone);if(g&&g.earth&&!profile.egy){profile.egy=1;try{return Object.assign({},profile(zone),{earth:g.earth});}finally{profile.egy=0;}}}/*mh-egypt-ground-end*//*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*//*mh-karanis-ground*/if(zone.id==='karanis'&&!profile.kar){profile.kar=1;try{return Object.assign({},profile(zone),{earth:'#bca27b'});}finally{profile.kar=0;}}/*mh-karanis-ground-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
+  function profile(zone){/*mh-egypt-ground*/{const g=streetGround(zone);if(g&&(g.earth||g.terrain)&&!profile.egy){profile.egy=1;try{return Object.assign({},profile(zone),g.earth?{earth:g.earth}:{},g.terrain?{terrain:g.terrain}:{});}finally{profile.egy=0;}}}/*mh-egypt-ground-end*//*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*//*mh-karanis-ground*/if(zone.id==='karanis'&&!profile.kar){profile.kar=1;try{return Object.assign({},profile(zone),{earth:'#bca27b'});}finally{profile.kar=0;}}/*mh-karanis-ground-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
   function withMaterial(kind,fn){const old=material;material=kind;fn();material=old;}
   function taperedBlock(x,y,z,w,h,d,top,col){
     const l=x-w/2,r=x+w/2,n=z-d/2,s=z+d/2,L=x-w*top/2,R=x+w*top/2,N=z-d*top/2,S=z+d*top/2;
@@ -6791,7 +6791,9 @@ const legacyDiorama = (() => {
       scetis:{street:1,records:1},
       // Mons Porphyrites: a quarry camp in the mountains, reached by the cleared tracks of the Eastern Desert; the
       // stone-built road up to the quarries is a landmark of its own. No palms in the dry mountains (an estimate).
-      mons_porphyrites:{street:1,records:1,palms:0},
+      // It took the profile of Thebes (Nile alluvium), so the engine grew Nile fields, reeds and palms round it; the
+      // game's own record and the engine's site place it in "the purple-red mountains of the Eastern Desert".
+      mons_porphyrites:{street:1,records:1,palms:0,terrain:'desert'},
       // -- outside Egypt (added 2026-12-08, second round) --
       // Dura-Europos: the side streets were "a thin layer of beaten earth and ashes" on the bedrock, later "beaten
       // earth, plaster refuse, and ash" (Yale Preliminary Report VI, 1936, 5, 6, 28). Nothing is said of the surface
