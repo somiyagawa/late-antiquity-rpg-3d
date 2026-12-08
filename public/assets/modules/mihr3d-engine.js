@@ -9654,8 +9654,24 @@ function mhHeliopolisSite(i, t) {
 function mhKaranisSite(i, t) {
   const mud = Ee('#a58b66'), mud2 = Ee('#957a58'), lime = Ee('#d9ccad'), dark = Ee('#2a211b'), wood = Ee('#6b4a2c');
   i.box(7.5, t - .3, -30, 70, 70, l(1), Ee('#bfa57f'), U.rubble);
-  for (const sx of [3.5, 11.5]) i.box(sx, t - .02, -30, l(5), 60, l(.1), Ee('#c9b28c'), U.ashlar); // the two broad streets
-  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
+/*mh-karanis-streets*/
+  // The streets were never paved (2026-12-08). Two broad roads ran north and south; narrow lanes meandered between the
+  // blocks. Blown sand and household rubbish kept raising them (Gazda 2004, 19; Landvatter 2014, 39). Trodden earth and
+  // sand on top of the mound; the drifts along the house fronts and the refuse heaps are placed by estimate.
+  {
+    const top = t - .3 + l(1), road = Ee('#c6ab83'), sand = Ee('#c9af87'), ash = Ee('#8f826e'), ash2 = Ee('#a08f76');
+    for (const sx of [3.5, 11.5]) i.box(sx, top - .004, -30, l(5), 60, l(.03), road, U.rubble);   // the two broad roads
+    for (const [sx, w0, w1] of [[3.5, -2 + l(4.5), 7.5 - l(4.5)], [11.5, 7.5 + l(4.5), 15.5 - l(4.5)]]) for (let r = 0; r < 6; r++) {
+      // sand banked against the house walls on either side of the road (outer side only beside the granary, rows 0-1)
+      const outer = sx < 5 ? -1 : 1, side = r < 2 ? outer : ((r + (sx > 5 ? 1 : 0)) % 2 ? 1 : -1), z = -4 - r * 6 + (r % 3 - 1) * .7;
+      const x = side < 0 ? w0 + l(.6) : w1 - l(.6);
+      for (let k = -1; k <= 1; k++) i.cylinder(x, top - .01, z + k * l(1.3), l(1 - .15 * Math.abs(k)), l(.18), l(.34 + .08 * (r % 3) - .08 * Math.abs(k)), 9, sand, 0, U.rubble);
+    }
+    for (const [x, z, r, h, c] of [[4.1, -19.6, 1.3, .5, ash], [10.9, -31, 1.5, .6, ash2], [-7, -14, 3.2, 1.3, ash],
+      [-6.6, -27.5, 2.4, .95, ash2], [27.4, -8, 2.8, 1.15, ash], [11.9, -7.2, 1.1, .4, ash2]])   // refuse heaps
+      i.cylinder(x, top - .01, z, l(r), l(r * .22), l(h), 9, c, 0, U.rubble);
+  }
+/*mh-karanis-streets-end*/  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
     if (c === 1 && r < 2) continue;
     const hx = [-2, 7.5, 15.5, 22][c], hz = -4 - r * 6, h = l(6 + ((r * 3 + c) % 3) * 2.5);
     i.box(hx, t, hz, l(9), l(9), h, (r + c) % 2 ? mud : mud2, U.brick, mud);
@@ -9674,8 +9690,9 @@ function mhKaranisSite(i, t) {
   i.frustum(sx + l(6), t, sz, l(3), l(16), l(2.4), l(14), l(8), lime, U.ashlar);
   Fh2(i, sx + l(7.5), t, sz, l(2.4), l(4.5), dark);
   for (let k = 0; k < 4; k++) for (const s of [-1, 1]) i.cylinder(sx + l(10 + k * 3.5), t, sz + s * l(5), l(.45), l(.4), l(5), 10, lime, 0, U.ashlar);
-  i.box(sx + l(20), t - .02, sz, l(16), l(3), l(.1), Ee('#d2c3a0'), U.ashlar);
-  const nx = -10, nz = -40;                                                           // North Temple with pylon, neglected
+/*mh-karanis-walk*/
+  i.box(sx + l(20), t - .3 + l(1) - .01, sz, l(16), l(3), l(.06), Ee('#d2c3a0'), U.ashlar); // the paved walk to the court (Gazda 2004, 34), on the mound
+/*mh-karanis-walk-end*/  const nx = -10, nz = -40;                                                           // North Temple with pylon, neglected
   i.box(nx, t, nz, l(12), l(18), l(5.5), Ee('#cbbd9c'), U.ashlar);
   for (const s of [-1, 1]) i.frustum(nx + s * l(4.5), t, nz + l(10), l(6), l(3), l(5), l(2.4), l(7), Ee('#cbbd9c'), U.ashlar);
   for (let k = 0; k < 5; k++) i.box(nx - l(4) + k * l(2), t, nz + l(13 + Jt(k, 2) * 2), l(1.4), l(1), l(.6), Ee('#d2b98e'), U.rubble); // drifting sand

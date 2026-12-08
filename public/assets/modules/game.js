@@ -3699,7 +3699,7 @@ const legacyDiorama = (() => {
 
 
 
-  function profile(zone){/*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
+  function profile(zone){/*mh-karanis-ground*/if(zone.id==='karanis'&&!profile.kar){profile.kar=1;try{return Object.assign({},profile(zone),{earth:'#bca27b'});}finally{profile.kar=0;}}/*mh-karanis-ground-end*//*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
   function withMaterial(kind,fn){const old=material;material=kind;fn();material=old;}
   function taperedBlock(x,y,z,w,h,d,top,col){
     const l=x-w/2,r=x+w/2,n=z-d/2,s=z+d/2,L=x-w*top/2,R=x+w*top/2,N=z-d*top/2,S=z+d*top/2;
@@ -5937,7 +5937,7 @@ const legacyDiorama = (() => {
       const seed=Math.abs(Math.sin(++index*12.2));
       const base=p.terrain==='cliff'?-.4:-.04;
       withMaterial(9,()=>{cone(x,base,z,.15+seed*.12,.07,.08+seed*.06,p.stone,7,1.3,.06);cone(x+.18,base,z-.07,.10,.03,.07,p.stone,6);});
-      if(['alluvium','marsh','desert'].includes(p.terrain)&&index%3===0)palm(x+.8,z+.4,1.4+seed*.4,seed);
+      /*mh-karanis-palm*/if(zone.id==='karanis'&&z<5)continue;/*mh-karanis-palm-end*/if(['alluvium','marsh','desert'].includes(p.terrain)&&index%3===0)palm(x+.8,z+.4,1.4+seed*.4,seed);
     }
   }
 
@@ -6667,7 +6667,7 @@ const legacyDiorama = (() => {
       }
       const paving=(zone.id==='palmyra'&&ch===':'||zone.id==='w_tuna_el_gebel')?false:zone.archaeologyRevision?(ch===':'||Boolean(lm)):(p.mode==='colonnade'&&z===5)||(p.mode==='harbor'&&z===5)||(p.mode==='temenos'&&x===7&&z>=3)||lm;
       const alluvialStreet=(zone.id==='ctesiphon'||zone.id==='w_seleucia'||zone.id==='district_ctesiphon_crafts'||zone.id==='v13_ctes_river')&&(ch===':'||paving);
-      if((zone.id==='kellis'||zone.id==='district_kellis_courts')&&(ch===':'||paving))withMaterial(7,()=>box(x,-.011,z,1.002,.025,1.002,'#c2aa86'));
+      /*mh-karanis-street*/if(zone.id==='karanis'&&(ch===':'||paving||'^v<>'.includes(ch)))withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,ch===':'||'^v<>'.includes(ch)?'#c9ae85':'#bca27b'));else /*mh-karanis-street-end*/if((zone.id==='kellis'||zone.id==='district_kellis_courts')&&(ch===':'||paving))withMaterial(7,()=>box(x,-.011,z,1.002,.025,1.002,'#c2aa86'));
       else if(alluvialStreet)withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,'#c4ac85'));
       else /*mh-way-ground*/if(window.__mh3dMesh&&MW.ground(zone,x,z,ch,p)){}else /*mh-way-ground-end*/withMaterial(paving?2:7,()=>box(x,-.012,z,1.002,.025,1.002,zone.id==='w_tuna_el_gebel'&&ch===':'?'#c6ad8c':ch==='G'?'#9a9d78':paving?p.stone:p.earth));
       if(kellisBuiltTile(zone,x,z,ch,lm))continue;
@@ -6742,7 +6742,7 @@ const legacyDiorama = (() => {
         else house(x,z,.01,.57,p.wall,zone);
       }else if('^v<>'.includes(ch)){
         if(zone.id==='dura'&&x===0&&z===5)sceneGate(x,z,zone,p,ch);
-        withMaterial(2,()=>box(x,.02,z,.8,.012,.8,p.stone));
+        /*mh-karanis-exit*/if(zone.id!=='karanis')/*mh-karanis-exit-end*/withMaterial(2,()=>box(x,.02,z,.8,.012,.8,p.stone));
       }
     }
     if(zone.id==='w_carthage')carthageBaths(true);
