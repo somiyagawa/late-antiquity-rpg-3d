@@ -3049,14 +3049,37 @@ const legacyDiorama = (() => {
       });
     };
     // Broad-leaved and fine-leaved trees: a trunk, limbs, and leaf sprays set about the ends of the limbs.
-    const TREES={
+    const TREES={/*mh-regional-trees*/
+      cypress:{spire:1,trunk:.5,girth:.2,spread:1.3,rise:7.5,leaf:['#2f4a30','#375236','#2a422c','#3d5a3a'],card:.2,n:800,bark:'#6a5a4a'},
+      poplar:{spire:1,trunk:1.7,girth:.2,spread:2.3,rise:6.2,leaf:['#8a9a5c','#9aa86a','#7d9052'],card:.17,n:700,bark:'#b9b3a2'},
+      juniper:{spire:2,trunk:.8,girth:.22,spread:2.8,rise:4.6,leaf:['#44583a','#4d6140','#3c5034'],card:.19,n:760,bark:'#7a6a58'},
+      cedar:{spire:3,trunk:1.4,girth:.3,spread:4.8,rise:6.6,leaf:['#3a5238','#44603f','#324a34'],card:.2,n:900,bark:'#6a584a'},
+      stonepine:{trunk:4.4,girth:.24,spread:3.6,rise:1.3,leaf:['#3f5a34','#4a663a','#375030'],card:.15,n:900,bark:'#8a5f48',limbs:6,flatTop:1},
+      pine:{trunk:2.8,girth:.2,spread:2.6,rise:2.6,leaf:['#4a6238','#55703f','#40583a'],card:.14,n:820,bark:'#7a5c48',limbs:5},
+      oak:{trunk:1.8,girth:.3,spread:3.2,rise:2.6,leaf:['#48623a','#547040','#3f5834','#5d7846'],card:.15,n:900,bark:'#5e5346',limbs:6},
+      plane:{trunk:3.0,girth:.34,spread:4.2,rise:4.0,leaf:['#6f8f4a','#7d9a52','#628244'],card:.2,n:1000,bark:'#b3ab98',limbs:6},
+      fig:{trunk:2.2,girth:.4,spread:4.4,rise:3.4,leaf:['#4f6b3a','#5f7a46','#6b8650','#44603a'],card:.17,n:1000,bark:'#8a7a63',limbs:7},
+      fruit:{trunk:1.1,girth:.14,spread:2.0,rise:1.8,leaf:['#5f8040','#6d8c48','#587a3c'],card:.12,n:600,bark:'#6c5a48',limbs:5},
+/*mh-regional-trees-end*/
       sycamore:{trunk:2.0,girth:.24,spread:3.0,rise:3.0,leaf:['#4f6b3a','#5f7a46','#6b8650','#44603a'],card:.15,n:900,bark:'#8a7a63',limbs:6},
       olive:{trunk:1.3,girth:.2,spread:2.1,rise:2.4,leaf:['#7d8a63','#8a9670','#a3ad8a','#6c7a56'],card:.11,n:820,bark:'#6f6656',limbs:5,twist:1},
       tamarisk:{trunk:1.1,girth:.13,spread:1.7,rise:3.0,leaf:['#7b8460','#8a936d','#6d7755','#96a07c'],card:.18,n:600,bark:'#6a5a44',limbs:5,weep:1},
       acacia:{trunk:2.1,girth:.18,spread:3.2,rise:1.5,leaf:['#66784a','#73844f','#5b6c43'],card:.11,n:820,bark:'#5e5142',limbs:6,flatTop:1}
     };
     M.tree=(x,z,kind,seed=0,s=1)=>{
-      const T=TREES[kind]||TREES.sycamore,r=rng(seed*7.7+x*5.3+z*9.1),th=m(T.trunk)*s,ends=[];
+      const T=TREES[kind]||TREES.sycamore,r=rng(seed*7.7+x*5.3+z*9.1),th=m(T.trunk)*s,ends=[];/*mh-regional-spire*/
+      if(T.spire){ // a straight stem with the leaves about it: a column (cypress, poplar), a cone (juniper), tiers (cedar)
+        const H=m(T.rise)*s,b0=m(T.trunk)*s,R0=m(T.spread)*s*.5,cone=T.spire>1;
+        withMaterial(K_BARK,()=>tube([[x,0,z],[x,b0*.6,z],[x,b0+H*.92,z]],[m(T.girth)*s*1.2,m(T.girth)*s,m(T.girth)*s*.15],k=>shade(T.bark,.88+.05*k),{n:7,cap:false}));
+        withMaterial(8,()=>{for(let i=0;i<T.n;i++){
+          const t=cone?Math.pow(r(),1.45):r(),a=r()*TAU,prof=T.spire===1?Math.pow(Math.sin(Math.PI*Math.min(1,t*.93+.07)),.55):T.spire===2?(1-t)*.96+.04:((1-t)*.9+.06)*(.55+.45*Math.abs(Math.sin(t*Math.PI*3.5)));
+          const rr=R0*prof*(.55+.45*Math.sqrt(r())),nx=Math.cos(a),nz=Math.sin(a),p=[x+nx*rr,b0+H*t,z+nz*rr],c=m(T.card)*s*(.7+.6*r()),g=shade(T.leaf[i%T.leaf.length],.76+.4*r());
+          const A=[p[0]+nz*c*.5,p[1],p[2]-nx*c*.5],B=[p[0]-nz*c*.5,p[1]+(r()-.5)*c*.3,p[2]+nx*c*.5],D=cone?[p[0]+nx*c*.95,p[1]-c*.28,p[2]+nz*c*.95]:[p[0]+nx*c*.15,p[1]+c*1.3,p[2]+nz*c*.15];
+          flat(A,B,D,g,[nx,.4,nz]);flat(A,[p[0]-nx*c*.2,p[1]-c*(cone?-.3:.5),p[2]-nz*c*.2],B,shade(g,.88),[nx,.4,nz]);
+        }});
+        return;
+      }
+/*mh-regional-spire-end*/
       const lx=(r()-.5)*.12*s,lz=(r()-.5)*.12*s,head=[x+lx,th,z+lz];
       withMaterial(K_BARK,()=>{
         tube([[x,0,z],[x+lx*.1,th*.12,z+lz*.1],[x+lx*.3+(T.twist?.03:0),th*.5,z+lz*.3],[x+lx*.8,th*.85,z+lz*.8],head],[m(T.girth)*s*1.5,m(T.girth)*s*1.08,m(T.girth)*s,m(T.girth)*s*.9,m(T.girth)*s*.85],k=>shade(T.bark,.88+.05*k),{n:9,cap:false});
@@ -3137,7 +3160,7 @@ const legacyDiorama = (() => {
       if(opens.length&&!meso){const o=pick(opens);for(let i=0;i<3;i++)put(o.x-.25+i*.22,o.y+.3-(i%2)*.12,i===1?'goat':'sheep',i%2?1:-1);}
       for(let k=0;k<Math.min(3,greens.length);k++){
         const g=pick(greens);if(!g)break;const x=g.x+(rnd()<.5?-.28:.28),z=g.y+(rnd()<.5?-.28:.28);
-        M.tree(x,z,levant?'olive':meso?'tamarisk':desert?'acacia':'sycamore',k+s%11);
+        M.tree(x,z,(window.MH_REGION&&window.MH_REGION.gridTree(zone,k+s%11))||(levant?'olive':meso?'tamarisk':desert?'acacia':'sycamore'),k+s%11);
       }
       // Small creatures of a street: hens scratching by a door, a dog in the shade, in Egypt a cat.
       const near=(list,n)=>list.slice(0,n),yards=fronts.length?near(fronts,2):near(opens,1);
@@ -3219,7 +3242,7 @@ const legacyDiorama = (() => {
 
 
 
-  function profile(zone){return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
+  function profile(zone){/*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
   function withMaterial(kind,fn){const old=material;material=kind;fn();material=old;}
   function taperedBlock(x,y,z,w,h,d,top,col){
     const l=x-w/2,r=x+w/2,n=z-d/2,s=z+d/2,L=x-w*top/2,R=x+w*top/2,N=z-d*top/2,S=z+d*top/2;
@@ -3227,7 +3250,7 @@ const legacyDiorama = (() => {
     quad([r,y,s],[r,y,n],[R,y+h,N],[R,y+h,S],col);quad([l,y,n],[l,y,s],[L,y+h,S],[L,y+h,N],col);quad([L,y+h,S],[R,y+h,S],[R,y+h,N],[L,y+h,N],col);
   }
   function palm(x,z,h,seed) {
-/*mh-real-palm*/if(window.__mh3dMesh)return MR.palm(x,z,h*2.4,seed);/*mh-real-palm-end*/    if(window.__mh3dMesh&&!palm.k){const s0=triangles.length;palm.k=1;try{palm(x,z,h,seed);}finally{palm.k=0;}scaleFrom(s0,x,z,2.4);return;}
+/*mh-regional-palm*/if(window.__mh3dMesh&&window.MH_REGION){const rk=window.MH_REGION.gridTree(MR.zone,seed,true);if(rk)return MR.tree(x,z,rk,seed);}/*mh-regional-palm-end*//*mh-real-palm*/if(window.__mh3dMesh)return MR.palm(x,z,h*2.4,seed);/*mh-real-palm-end*/    if(window.__mh3dMesh&&!palm.k){const s0=triangles.length;palm.k=1;try{palm(x,z,h,seed);}finally{palm.k=0;}scaleFrom(s0,x,z,2.4);return;}
     withMaterial(5,()=>{for(let j=0;j<3;j++)cone(x+j*.026,j*h/3,z,.065-j*.009,.056-j*.009,h/3,'#8e795c',6,1,.026);});
     const bx=x+.078,green=['#566d4c','#6b7d56','#7d895f','#4f6548'];
     withMaterial(8,()=>{for(let i=0;i<9;i++){
@@ -3759,7 +3782,7 @@ const legacyDiorama = (() => {
   }
 
   function house(x,z,base,seed,col,zone,wide=1,deep=1){
-    if(zone.id==='w_rome'||zone.id==='w_athens'||zone.id==='w_piraeus')return classicalStreetHouse(x,z,base,wide,deep,profile(zone),zone.id==='w_rome');
+/*mh-regional-house*/{const rt=window.MH_REGION?window.MH_REGION.tiled(zone):0;if(rt)return classicalStreetHouse(x,z,base,wide,deep,profile(zone),rt===2);}/*mh-regional-house-end*/    if(zone.id==='w_rome'||zone.id==='w_athens'||zone.id==='w_piraeus')return classicalStreetHouse(x,z,base,wide,deep,profile(zone),zone.id==='w_rome');
     if(window.__mh3dMesh)return realHouse(x,z,base,seed,col,zone,wide,deep);
     const p=profile(zone),w=.93*wide,d=.91*deep,h=1.18+seed*.42,kind=seed>.32?6:p.material;
     withMaterial(kind,()=>{

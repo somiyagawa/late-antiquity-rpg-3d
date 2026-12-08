@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Regional building traditions, trees and ground (2026-12-08).
+
+Until now 217 outdoor zones shared eight looks, so flat-roofed mud houses, date palms and desert sand stood round the
+Parthenon, along the Tiber and on the Ethiopian plateau. This patch gives the towns outside Egypt and Babylonia the
+houses, trees and ground of their own regions, each with its evidence (regional-env.js: window.MH_REGION and the
+entries it adds to CITY_EVIDENCE).
+
+  python3 tools/patches/patch_regional.py IN OUT          IN: the standalone mihr-rpg-3d.html, or game.js / mihr3d-engine.js alone
+  python3 tools/patches/patch_regional.py --props         bring tools/patches/real-props.js in line (the trees of the board)
+
+mihr3d-engine.js: regional-engine.js goes in before the engine-side companions of real-props.js; four hooks:
+  the ground (l0), no stacked upper storeys on houses that have their own roofs, the trees and the houses of the scatter.
+game.js: profile() takes the wall and roof colours of the class; house() builds tiled houses in the tiled regions;
+  palm() and the shade trees of townLife() take the trees of the region; ten more trees in MR (TREES and a spire form).
+regional-env.js is added as a module of its own (or replaced). Run after patch_realism.py. The patch can be run again
+on its own output and stops if a marker is not found exactly once. The dictionary: regional-i18n.json (add_dict_entries.py).
+"""
+import sys, os
+here = os.path.dirname(os.path.abspath(__file__))
+read = lambda name: open(os.path.join(here, name), 'rb').read()
+
+def block(d, start, end, anchor, body, sep=b'', after=False):
+    assert body.startswith(start) and body.endswith(end), (start, 'markers of the block')
+    if start in d:
+        assert d.count(start) == 1 and d.count(end) == 1, ('old block', start)
+        a, b = d.index(start), d.index(end) + len(end)
+        while sep and d[b:b + len(sep)] == sep: b += len(sep)
+        d = d[:a] + d[b:]
+    assert d.count(anchor) == 1, (anchor[:70], d.count(anchor))
+    k = d.index(anchor) + (len(anchor) if after else 0)
+    return d[:k] + body + sep + d[k:]
+
+def hook(d, name, anchor, code):
+    a, b = b'/*mh-regional-' + name + b'*/', b'/*mh-regional-' + name + b'-end*/'
+    return block(d, a, b, anchor, a + code + b, after=True)
+
+def swap(d, old, new, what):
+    if new in d and old not in d: return d
+    assert d.count(old) == 1, (what, d.count(old))
+    return d.replace(old, new)
+
+TREES = b"""
+      cypress:{spire:1,trunk:.5,girth:.2,spread:1.3,rise:7.5,leaf:['#2f4a30','#375236','#2a422c','#3d5a3a'],card:.2,n:800,bark:'#6a5a4a'},
+      poplar:{spire:1,trunk:1.7,girth:.2,spread:2.3,rise:6.2,leaf:['#8a9a5c','#9aa86a','#7d9052'],card:.17,n:700,bark:'#b9b3a2'},
+      juniper:{spire:2,trunk:.8,girth:.22,spread:2.8,rise:4.6,leaf:['#44583a','#4d6140','#3c5034'],card:.19,n:760,bark:'#7a6a58'},
+      cedar:{spire:3,trunk:1.4,girth:.3,spread:4.8,rise:6.6,leaf:['#3a5238','#44603f','#324a34'],card:.2,n:900,bark:'#6a584a'},
+      stonepine:{trunk:4.4,girth:.24,spread:3.6,rise:1.3,leaf:['#3f5a34','#4a663a','#375030'],card:.15,n:900,bark:'#8a5f48',limbs:6,flatTop:1},
+      pine:{trunk:2.8,girth:.2,spread:2.6,rise:2.6,leaf:['#4a6238','#55703f','#40583a'],card:.14,n:820,bark:'#7a5c48',limbs:5},
+      oak:{trunk:1.8,girth:.3,spread:3.2,rise:2.6,leaf:['#48623a','#547040','#3f5834','#5d7846'],card:.15,n:900,bark:'#5e5346',limbs:6},
+      plane:{trunk:3.0,girth:.34,spread:4.2,rise:4.0,leaf:['#6f8f4a','#7d9a52','#628244'],card:.2,n:1000,bark:'#b3ab98',limbs:6},
+      fig:{trunk:2.2,girth:.4,spread:4.4,rise:3.4,leaf:['#4f6b3a','#5f7a46','#6b8650','#44603a'],card:.17,n:1000,bark:'#8a7a63',limbs:7},
+      fruit:{trunk:1.1,girth:.14,spread:2.0,rise:1.8,leaf:['#5f8040','#6d8c48','#587a3c'],card:.12,n:600,bark:'#6c5a48',limbs:5},
+"""
+SPIRE = b"""
+      if(T.spire){ // a straight stem with the leaves about it: a column (cypress, poplar), a cone (juniper), tiers (cedar)
+        const H=m(T.rise)*s,b0=m(T.trunk)*s,R0=m(T.spread)*s*.5,cone=T.spire>1;
+        withMaterial(K_BARK,()=>tube([[x,0,z],[x,b0*.6,z],[x,b0+H*.92,z]],[m(T.girth)*s*1.2,m(T.girth)*s,m(T.girth)*s*.15],k=>shade(T.bark,.88+.05*k),{n:7,cap:false}));
+        withMaterial(8,()=>{for(let i=0;i<T.n;i++){
+          const t=cone?Math.pow(r(),1.45):r(),a=r()*TAU,prof=T.spire===1?Math.pow(Math.sin(Math.PI*Math.min(1,t*.93+.07)),.55):T.spire===2?(1-t)*.96+.04:((1-t)*.9+.06)*(.55+.45*Math.abs(Math.sin(t*Math.PI*3.5)));
+          const rr=R0*prof*(.55+.45*Math.sqrt(r())),nx=Math.cos(a),nz=Math.sin(a),p=[x+nx*rr,b0+H*t,z+nz*rr],c=m(T.card)*s*(.7+.6*r()),g=shade(T.leaf[i%T.leaf.length],.76+.4*r());
+          const A=[p[0]+nz*c*.5,p[1],p[2]-nx*c*.5],B=[p[0]-nz*c*.5,p[1]+(r()-.5)*c*.3,p[2]+nx*c*.5],D=cone?[p[0]+nx*c*.95,p[1]-c*.28,p[2]+nz*c*.95]:[p[0]+nx*c*.15,p[1]+c*1.3,p[2]+nz*c*.15];
+          flat(A,B,D,g,[nx,.4,nz]);flat(A,[p[0]-nx*c*.2,p[1]-c*(cone?-.3:.5),p[2]-nz*c*.2],B,shade(g,.88),[nx,.4,nz]);
+        }});
+        return;
+      }
+"""
+GRID_TREE_OLD = b"M.tree(x,z,levant?'olive':meso?'tamarisk':desert?'acacia':'sycamore',k+s%11);"
+GRID_TREE_NEW = b"M.tree(x,z,(window.MH_REGION&&window.MH_REGION.gridTree(zone,k+s%11))||(levant?'olive':meso?'tamarisk':desert?'acacia':'sycamore'),k+s%11);"
+
+def patch_props(d):
+    """The part of real-props.js (MR): the same in the game and in the source file tools/patches/real-props.js."""
+    d = hook(d, b'trees', b'    const TREES={', TREES)
+    d = hook(d, b'spire', b"      const T=TREES[kind]||TREES.sycamore,r=rng(seed*7.7+x*5.3+z*9.1),th=m(T.trunk)*s,ends=[];", SPIRE)
+    return swap(d, GRID_TREE_OLD, GRID_TREE_NEW, 'the shade trees of townLife')
+
+def patch_game(d):
+    d = patch_props(d)
+    d = hook(d, b'profile', b'  function profile(zone){',
+             b"if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}")
+    d = hook(d, b'house', b'  function house(x,z,base,seed,col,zone,wide=1,deep=1){\n',
+             b"{const rt=window.MH_REGION?window.MH_REGION.tiled(zone):0;if(rt)return classicalStreetHouse(x,z,base,wide,deep,profile(zone),rt===2);}")
+    d = hook(d, b'palm', b'  function palm(x,z,h,seed) {\n',
+             b"if(window.__mh3dMesh&&window.MH_REGION){const rk=window.MH_REGION.gridTree(MR.zone,seed,true);if(rk)return MR.tree(x,z,rk,seed);}")
+    return d
+
+def patch_engine(d):
+    an = b'// Engine-side companions of real-props.js (2026-12-08)'
+    assert d.count(an) == 1, 'run patch_realism.py first'
+    d = block(d, b'// Regional building traditions, trees and ground (2026-12-08).', b'// end of the regional traditions', an, read('regional-engine.js').rstrip(b'\n'), sep=b'\n')
+    d = hook(d, b'biome', b'function l0(i,e){', b'if(!l0.mhBusy){l0.mhBusy=1;try{let q=mhRegBiome(i,e,l0,Nt);if(q)return q}finally{l0.mhBusy=0}}')
+    d = hook(d, b'stack', b'[t?.mode]??.4,U2=[];', b'P2=mhRegStack(e,P2);')
+    old = b'for(let k of[0,1,2])w(lM(k),c.scatter,z.filter(X=>X.v===k));return{group:u,disposables:g}}'
+    new = (b'/*mh-regional-scatter*/mhRegTrees({zone:e,biome:n,info:s,sample:r,heightAt:a,q:M,rnd:m,pick:y,taken:R,slope:T,inst:w,mats:c,seed:h,houses:z});'
+           b'for(let k of[0,1,2])w(mhRegHouse(e,t,k)||lM(k),c.scatter,z.filter(X=>X.v===k));/*mh-regional-scatter-end*/return{group:u,disposables:g}}')
+    return swap(d, old, new, 'the houses of the scatter')
+
+def within(d, name, probe, fn):
+    """Patch one module: inside its <script data-offline-module="..."> of the standalone file, or a module file itself."""
+    tag = b'data-offline-module="' + name + b'"'
+    if d.count(tag) == 1:
+        a = d.index(b'>', d.index(tag)) + 1; b = d.index(b'</script>', a)
+        assert d[a:b].count(probe) == 1, (name, 'the module in this file is not the one expected')
+        return d[:a] + fn(d[a:b]) + d[b:]
+    if d.count(probe) == 1: return fn(d)
+    print('note: no', name.decode(), 'in this file'); return d
+
+def module(d, name, body):
+    """Add or replace a module of the standalone file (after history-conversations.js, as insert_modules.py does)."""
+    assert b'</script' not in body.lower()
+    tag = b'<script data-offline-module="' + name + b'">'; blk = tag + b'\n' + body.rstrip(b'\n') + b'\n</script>'
+    if d.count(tag) == 1:
+        a = d.index(tag); b = d.index(b'</script>', a) + len(b'</script>'); return d[:a] + blk + d[b:]
+    an = b'<script data-offline-module="history-conversations.js">'
+    if d.count(an) != 1: print('note: not a standalone file;', name.decode(), 'is not added'); return d
+    at = d.index(b'</script>', d.index(an)) + len(b'</script>')
+    return d[:at] + b'\n' + blk + d[at:]
+
+if sys.argv[1:] == ['--props']:
+    p = os.path.join(here, 'real-props.js'); d = patch_props(open(p, 'rb').read()); open(p, 'wb').write(d); print('written', p, len(d)); sys.exit()
+src, dst = sys.argv[1], sys.argv[2]
+d = open(src, 'rb').read()
+d = within(d, b'game.js', b"function townLife(zone,p){", patch_game)
+d = within(d, b'mihr3d-engine.js', b'float mhHeight = 0., mhRough = .9, mhBump = 0.;', patch_engine)
+d = module(d, b'regional-env.js', read('regional-env.js'))
+open(dst, 'wb').write(d)
+print('written', dst, len(d))
