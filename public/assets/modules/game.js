@@ -3780,7 +3780,7 @@ const legacyDiorama = (() => {
 
 
 
-  function profile(zone){/*mh-egypt-ground*/{const g=egyptGround(zone);if(g&&g.earth&&!profile.egy){profile.egy=1;try{return Object.assign({},profile(zone),{earth:g.earth});}finally{profile.egy=0;}}}/*mh-egypt-ground-end*//*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*//*mh-karanis-ground*/if(zone.id==='karanis'&&!profile.kar){profile.kar=1;try{return Object.assign({},profile(zone),{earth:'#bca27b'});}finally{profile.kar=0;}}/*mh-karanis-ground-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
+  function profile(zone){/*mh-egypt-ground*/{const g=streetGround(zone);if(g&&g.earth&&!profile.egy){profile.egy=1;try{return Object.assign({},profile(zone),{earth:g.earth});}finally{profile.egy=0;}}}/*mh-egypt-ground-end*//*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*//*mh-karanis-ground*/if(zone.id==='karanis'&&!profile.kar){profile.kar=1;try{return Object.assign({},profile(zone),{earth:'#bca27b'});}finally{profile.kar=0;}}/*mh-karanis-ground-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
   function withMaterial(kind,fn){const old=material;material=kind;fn();material=old;}
   function taperedBlock(x,y,z,w,h,d,top,col){
     const l=x-w/2,r=x+w/2,n=z-d/2,s=z+d/2,L=x-w*top/2,R=x+w*top/2,N=z-d*top/2,S=z+d*top/2;
@@ -6077,7 +6077,7 @@ const legacyDiorama = (() => {
       const seed=Math.abs(Math.sin(++index*12.2));
       const base=p.terrain==='cliff'?-.4:-.04;
       withMaterial(9,()=>{cone(x,base,z,.15+seed*.12,.07,.08+seed*.06,p.stone,7,1.3,.06);cone(x+.18,base,z-.07,.10,.03,.07,p.stone,6);});
-      /*mh-karanis-palm*/if(zone.id==='karanis'&&z<5)continue;/*mh-karanis-palm-end*//*mh-egypt-palm*/if(egyptGround(zone)?.palms===0)continue;/*mh-egypt-palm-end*/if(['alluvium','marsh','desert'].includes(p.terrain)&&index%3===0)palm(x+.8,z+.4,1.4+seed*.4,seed);
+      /*mh-karanis-palm*/if(zone.id==='karanis'&&z<5)continue;/*mh-karanis-palm-end*//*mh-egypt-palm*/if(streetGround(zone)?.palms===0)continue;/*mh-egypt-palm-end*/if(['alluvium','marsh','desert'].includes(p.terrain)&&index%3===0)palm(x+.8,z+.4,1.4+seed*.4,seed);
     }
   }
 
@@ -6752,10 +6752,10 @@ const legacyDiorama = (() => {
   }
 
 /*mh-egypt-table*/
-  // Streets and record squares of Egypt that were not paved (patch_egypt_ground.py, 2026-12-08). Declared as a
+  // Streets and record squares that were not paved, in Egypt and beyond (patch_egypt_ground.py, 2026-12-08). Declared as a
   // function, so it can be called before this point of the script has run; the table is built on first use.
-  function egyptGround(zone){
-    const t=egyptGround.t||(egyptGround.t={
+  function streetGround(zone){
+    const t=streetGround.t||(streetGround.t={
       // -- what the sources or the game's own records say directly --
       // The game's own record: the valley road was not paved. The Roman roads of the Eastern Desert were cleared
       // tracks, not paved (Sidebotham & Zitterkopf 1997, BIFAO 97). No palms in the dry wadi.
@@ -6792,11 +6792,23 @@ const legacyDiorama = (() => {
       // Mons Porphyrites: a quarry camp in the mountains, reached by the cleared tracks of the Eastern Desert; the
       // stone-built road up to the quarries is a landmark of its own. No palms in the dry mountains (an estimate).
       mons_porphyrites:{street:1,records:1,palms:0},
+      // -- outside Egypt (added 2026-12-08, second round) --
+      // Dura-Europos: the side streets were "a thin layer of beaten earth and ashes" on the bedrock, later "beaten
+      // earth, plaster refuse, and ash" (Yale Preliminary Report VI, 1936, 5, 6, 28). Nothing is said of the surface
+      // of the Main Street; that it too was earth is inferred.
+      dura:{street:1,records:1},district_dura_courts:{street:1,records:1},
+      // Hatra fell in 240/41 and lay deserted (the game's own record); Andrae could only guess its streets from
+      // hollows in the ground (Hatra I, 1908, 7-8). No paving reported.
+      w_hatra:{street:1,records:1},
+      // Taxila: the main streets of Sirkap "had to serve as water courses during the rainy seasons" and were kept
+      // free of debris (Marshall, Taxila I, 1951, 91 and 139); no paving reported (pebbles only in the older Bhir
+      // Mound, p. 90). The Kushan town is taken to be like it (an inference).
+      w_taxila:{street:1,records:1},
     });
     return zone&&t[zone.id]||null;
   }
   // The street: the ground colour mixed a third of the way toward pale sand.
-  function egyptStreet(p){
+  function streetTone(p){
     const a=parseInt(String(p.earth).slice(1),16),b=0xe9dcc0,m=s=>Math.round(((a>>s)&255)+(((b>>s)&255)-((a>>s)&255))*.32);
     return '#'+[16,8,0].map(s=>m(s).toString(16).padStart(2,'0')).join('');
   }
@@ -6856,7 +6868,7 @@ const legacyDiorama = (() => {
       }
       const paving=(zone.id==='palmyra'&&ch===':'||zone.id==='w_tuna_el_gebel')?false:zone.archaeologyRevision?(ch===':'||Boolean(lm)):(p.mode==='colonnade'&&z===5)||(p.mode==='harbor'&&z===5)||(p.mode==='temenos'&&x===7&&z>=3)||lm;
       const alluvialStreet=(zone.id==='ctesiphon'||zone.id==='w_seleucia'||zone.id==='district_ctesiphon_crafts'||zone.id==='v13_ctes_river')&&(ch===':'||paving);
-      /*mh-karanis-street*/if(zone.id==='karanis'&&(ch===':'||paving||'^v<>'.includes(ch)))withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,ch===':'||'^v<>'.includes(ch)?'#c9ae85':'#bca27b'));else /*mh-karanis-street-end*//*mh-egypt-street*/if(egyptGround(zone)?.street&&(ch===':'||'^v<>'.includes(ch)))withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,egyptStreet(p)));else if(egyptGround(zone)?.records&&lm&&ch!==':')withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,p.earth));else /*mh-egypt-street-end*/if((zone.id==='kellis'||zone.id==='district_kellis_courts')&&(ch===':'||paving))withMaterial(7,()=>box(x,-.011,z,1.002,.025,1.002,'#c2aa86'));
+      /*mh-karanis-street*/if(zone.id==='karanis'&&(ch===':'||paving||'^v<>'.includes(ch)))withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,ch===':'||'^v<>'.includes(ch)?'#c9ae85':'#bca27b'));else /*mh-karanis-street-end*//*mh-egypt-street*/if(streetGround(zone)?.street&&(ch===':'||'^v<>'.includes(ch)))withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,streetTone(p)));else if(streetGround(zone)?.records&&lm&&ch!==':')withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,p.earth));else /*mh-egypt-street-end*/if((zone.id==='kellis'||zone.id==='district_kellis_courts')&&(ch===':'||paving))withMaterial(7,()=>box(x,-.011,z,1.002,.025,1.002,'#c2aa86'));
       else if(alluvialStreet)withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,'#c4ac85'));
       else /*mh-way-ground*/if(window.__mh3dMesh&&MW.ground(zone,x,z,ch,p)){}else /*mh-way-ground-end*/withMaterial(paving?2:7,()=>box(x,-.012,z,1.002,.025,1.002,zone.id==='w_tuna_el_gebel'&&ch===':'?'#c6ad8c':ch==='G'?'#9a9d78':paving?p.stone:p.earth));
       if(kellisBuiltTile(zone,x,z,ch,lm))continue;
@@ -6931,7 +6943,7 @@ const legacyDiorama = (() => {
         else house(x,z,.01,.57,p.wall,zone);
       }else if('^v<>'.includes(ch)){
         if(zone.id==='dura'&&x===0&&z===5)sceneGate(x,z,zone,p,ch);
-        /*mh-karanis-exit*/if(zone.id!=='karanis')/*mh-karanis-exit-end*//*mh-egypt-exit*/if(!egyptGround(zone)?.street)/*mh-egypt-exit-end*/withMaterial(2,()=>box(x,.02,z,.8,.012,.8,p.stone));
+        /*mh-karanis-exit*/if(zone.id!=='karanis')/*mh-karanis-exit-end*//*mh-egypt-exit*/if(!streetGround(zone)?.street)/*mh-egypt-exit-end*/withMaterial(2,()=>box(x,.02,z,.8,.012,.8,p.stone));
       }
     }
     if(zone.id==='w_carthage')carthageBaths(true);

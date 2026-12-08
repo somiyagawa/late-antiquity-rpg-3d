@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Egypt: streets and record squares of earth and sand where no paving is recorded (2026-12-08).
+"""Egypt and beyond: streets and record squares of earth and sand where no paving is recorded (2026-12-08).
 
 game.js paves every street tile (':') and every record square of a surveyed map (archaeologyRevision) with stone
 slabs, and puts a small stone pad on each exit, whatever the place. In the towns and villages of Egypt and on the
 desert routes most streets were trodden earth, sand and rubbish; paving is recorded at a few places only (temple
 dromoi, Alexandria). This patch keeps paving where a source records it and makes the rest earth and sand, zone by
-zone, after the table in egyptGround() below (each entry says why).
+zone, after the table in streetGround() below (each entry says why). A second round adds towns outside Egypt
+(Dura-Europos, Hatra, Taxila). The markers keep the name mh-egypt-* from the first round.
 
 What it changes (only for the zones in the table):
-  game.js   egyptGround(zone): the table, in a function declared beside buildGround() (hoisted, so profile(),
+  game.js   streetGround(zone): the table, in a function declared beside buildGround() (hoisted, so profile(),
                        buildGround() and landscape() can all read it).
             profile(): an entry may give its own ground colour (earth).
             buildGround(): with `street`, the street tiles (':') and the exit tiles become earth and sand (ground
@@ -75,17 +76,29 @@ TABLE = r"""
       // Mons Porphyrites: a quarry camp in the mountains, reached by the cleared tracks of the Eastern Desert; the
       // stone-built road up to the quarries is a landmark of its own. No palms in the dry mountains (an estimate).
       mons_porphyrites:{street:1,records:1,palms:0},
+      // -- outside Egypt (added 2026-12-08, second round) --
+      // Dura-Europos: the side streets were "a thin layer of beaten earth and ashes" on the bedrock, later "beaten
+      // earth, plaster refuse, and ash" (Yale Preliminary Report VI, 1936, 5, 6, 28). Nothing is said of the surface
+      // of the Main Street; that it too was earth is inferred.
+      dura:{street:1,records:1},district_dura_courts:{street:1,records:1},
+      // Hatra fell in 240/41 and lay deserted (the game's own record); Andrae could only guess its streets from
+      // hollows in the ground (Hatra I, 1908, 7-8). No paving reported.
+      w_hatra:{street:1,records:1},
+      // Taxila: the main streets of Sirkap "had to serve as water courses during the rainy seasons" and were kept
+      // free of debris (Marshall, Taxila I, 1951, 91 and 139); no paving reported (pebbles only in the older Bhir
+      // Mound, p. 90). The Kushan town is taken to be like it (an inference).
+      w_taxila:{street:1,records:1},
 """
 
 FN = (r"""
-  // Streets and record squares of Egypt that were not paved (patch_egypt_ground.py, 2026-12-08). Declared as a
+  // Streets and record squares that were not paved, in Egypt and beyond (patch_egypt_ground.py, 2026-12-08). Declared as a
   // function, so it can be called before this point of the script has run; the table is built on first use.
-  function egyptGround(zone){
-    const t=egyptGround.t||(egyptGround.t={""" + TABLE + r"""    });
+  function streetGround(zone){
+    const t=streetGround.t||(streetGround.t={""" + TABLE + r"""    });
     return zone&&t[zone.id]||null;
   }
   // The street: the ground colour mixed a third of the way toward pale sand.
-  function egyptStreet(p){
+  function streetTone(p){
     const a=parseInt(String(p.earth).slice(1),16),b=0xe9dcc0,m=s=>Math.round(((a>>s)&255)+(((b>>s)&255)-((a>>s)&255))*.32);
     return '#'+[16,8,0].map(s=>m(s).toString(16).padStart(2,'0')).join('');
   }
@@ -94,14 +107,14 @@ FN = (r"""
 def patch_game(d):
     d = block(d, b'table', b'  function buildGround(zone) {', FN, after=False)
     d = block(d, b'ground', b'  function profile(zone){',
-              b"{const g=egyptGround(zone);if(g&&g.earth&&!profile.egy){profile.egy=1;try{return Object.assign({},profile(zone),{earth:g.earth});}finally{profile.egy=0;}}}")
+              b"{const g=streetGround(zone);if(g&&g.earth&&!profile.egy){profile.egy=1;try{return Object.assign({},profile(zone),{earth:g.earth});}finally{profile.egy=0;}}}")
     d = block(d, b'street', b"if((zone.id==='kellis'||zone.id==='district_kellis_courts')&&(ch===':'||paving))withMaterial(7,",
-              b"if(egyptGround(zone)?.street&&(ch===':'||'^v<>'.includes(ch)))withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,egyptStreet(p)));"
-              b"else if(egyptGround(zone)?.records&&lm&&ch!==':')withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,p.earth));else ",
+              b"if(streetGround(zone)?.street&&(ch===':'||'^v<>'.includes(ch)))withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,streetTone(p)));"
+              b"else if(streetGround(zone)?.records&&lm&&ch!==':')withMaterial(7,()=>box(x,-.012,z,1.002,.025,1.002,p.earth));else ",
               after=False)
-    d = block(d, b'exit', b"withMaterial(2,()=>box(x,.02,z,.8,.012,.8,p.stone));", b"if(!egyptGround(zone)?.street)", after=False)
+    d = block(d, b'exit', b"withMaterial(2,()=>box(x,.02,z,.8,.012,.8,p.stone));", b"if(!streetGround(zone)?.street)", after=False)
     d = block(d, b'palm', b"if(['alluvium','marsh','desert'].includes(p.terrain)&&index%3===0)palm(x+.8,z+.4,1.4+seed*.4,seed);",
-              b"if(egyptGround(zone)?.palms===0)continue;", after=False)
+              b"if(streetGround(zone)?.palms===0)continue;", after=False)
     return d
 
 def within(d, name, probe, fn):
