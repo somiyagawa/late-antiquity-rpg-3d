@@ -150,6 +150,47 @@
     thebaid: 'thebes thebes_q_karnak karnak_amun luxor_temple v13_thebes_west coptos_crossroads road_nile_thebes hierakonpolis gebelein_hathor esna_temple edfu_temple komombo_temple elephantine elephantine_khnum elephantine_q_syene district_elephantine_sacred philae philae_isis road_thebes_aswan road_cataract dendera_temple w_pselchis w_talmis w_road_lower_nubia',
     meroe: 'w_jebel_barkal w_meroe w_road_middle_nile w_road_bayuda w_road_atbara', aksum: 'w_aksum w_road_adulis', yemen: 'w_sanaa w_road_najran', hadramawt: 'w_shibam w_road_incense'
   };
+  // 2026-12-08, second pass: the regions whose houses rested on comparison without a source. Each page below was opened
+  // and checked. Where no direct evidence for the houses of a town could be confirmed, the panel now says so and names
+  // the excavated houses the form is borrowed from. The trees of Cyrenaica and Damascus follow what the sources name.
+  Object.assign(S, {
+    capernaum: {title: 'Capernaum, Wikipedia', url: 'https://en.wikipedia.org/wiki/Capernaum'},
+    legioX: {title: 'Legio X Fretensis, Wikipedia', url: 'https://en.wikipedia.org/wiki/Legio_X_Fretensis'},
+    ghouta: {title: 'Ghouta, Wikipedia', url: 'https://en.wikipedia.org/wiki/Ghouta'},
+    akhdar: {title: 'Jebel Akhdar (Libya), Wikipedia', url: 'https://en.wikipedia.org/wiki/Jebel_Akhdar_(Libya)'},
+    cyreneW: {title: 'Cyrene, Libya, Wikipedia', url: 'https://en.wikipedia.org/wiki/Cyrene,_Libya'},
+    carthageU: {title: 'UNESCO World Heritage Centre, Archaeological Site of Carthage', url: 'https://whc.unesco.org/en/list/37'},
+    bulla: {title: 'Bulla Regia, Wikipedia', url: 'https://en.wikipedia.org/wiki/Bulla_Regia'},
+    leptisW: {title: 'Leptis Magna, Wikipedia', url: 'https://en.wikipedia.org/wiki/Leptis_Magna'},
+    duraChurch: {title: 'Dura-Europos church, Wikipedia', url: 'https://en.wikipedia.org/wiki/Dura-Europos_church'}
+  });
+  const CAPER = 'ガリラヤのカペルナウムの発掘では、家は粗い玄武岩を石と泥で積んだ壁で、竈と石臼のある中庭を小さな部屋が囲み、屋根へ上がる階段があった。屋根は軽い木の梁に草と泥をのせたものとみられ、ほとんどが平屋だった。';
+  C.phoenicia.ev = {period: '3世紀中葉', confidence: '低：フェニキアの都市の住宅について、確かめられた直接の資料はない。家の形はパレスティナの村の発掘からの類推。',
+    features: [[CAPER, 'comparative', 0], ['この類推により、家は石積みの壁に平らな屋根とした。屋根瓦も使われたが、ここでは平らな屋根を主にした。', 'comparative', 1], ['ナツメヤシは海岸にまばらに残し、内陸の丘はオリーブとマツにした。', 'comparative', -1]],
+    avoid: ['海岸の平野を砂丘の砂漠として描かない。'], note: '明るい石の家、オリーブとマツ、まばらなナツメヤシ。', src: ['capernaum', 'tegula']};
+  C.judaea.ev = {period: '3世紀中葉（アエリア・カピトリナ）', confidence: '低〜中：軍団の駐屯は確か。家の形はガリラヤの村の発掘からの類推、樹木の割合は推定。',
+    features: [['第10軍団フレテンシスは、3世紀の末ごろまでエルサレムに駐屯した。陣営は、町がアエリア・カピトリナになったのち、南北の大通りの端にあった。', 'attested', 0], [CAPER, 'comparative', 1], ['この類推により、家は石灰岩の石積みに平らな屋根とした。', 'comparative', -1], ['丘陵の木はオリーブを主に、カシ、イチジク、イトスギ、マツ。割合は推定。', 'comparative', -1]],
+    avoid: ['ナツメヤシを丘の町に置かない（ヤシは死海とヨルダンの谷の低地のもの）。'], note: '赤土と石灰岩の段丘、オリーブの畑。', src: ['legioX', 'capernaum']};
+  C.transjordan.ev = {period: '3世紀中葉', confidence: '低：フィラデルフィアの住宅について、確かめられた直接の資料はない。',
+    features: [[CAPER, 'comparative', 0], ['この類推により、家は石灰岩の石積みに平らな屋根、木はカシとオリーブとした。', 'comparative', -1]],
+    avoid: ['ナツメヤシを高地の町に置かない。'], note: '石灰岩の丘と段々の畑。', src: ['capernaum']};
+  Object.assign(C.damascus, {trees: [['fruit', 6, 1.5, 2.2], ['poplar', 2, 3.4, 4.8, 1], ['olive', 1, 1.9, 2.6], ['plane', 1, 3, 4.2, 1]], grid: ['fruit', 'fruit', 'poplar'],
+    ev: {period: '3世紀中葉', confidence: '低：オアシスの景観は後世の記述からの推定。3世紀の住宅の直接の資料は確かめられていない。',
+      features: [['ダマスカスを囲むグータは、バラダ川とその支流がつくるオアシスで、畑・庭園・果樹園・ぶどう畑の広がる緑の地帯として知られてきた。', 'comparative', 0], ['これにならい、町のまわりを果樹園とし、水辺にポプラを置いた。', 'comparative', -1], ['家は日干し煉瓦と木の平らな屋根とした。', 'comparative', -1]],
+      avoid: ['ナツメヤシの林を置かない。'], note: '果樹園に囲まれた町。水辺にポプラ。', src: ['ghouta']}});
+  C.osrhoene.ev = {period: '3世紀中葉', confidence: '低：エデッサとニシビスの住宅の直接の資料は確かめられていない。家の形はユーフラテス中流のドゥラ・エウロポスからの類推。',
+    features: [['ドゥラ・エウロポスの「教会の家」は、もとは中庭を部屋が囲む、この町でふつうの日干し煉瓦の住宅で、232/233年ごろに建ち、屋根へ上がる階段があった。', 'comparative', 0], ['この類推により、家は日干し煉瓦と石の壁に平らな屋根とした。', 'comparative', -1], ['冬の寒い北の草原として、ナツメヤシを除き、水辺のポプラとスズカケノキ、果樹を置いた。', 'comparative', -1]],
+    avoid: ['バビロニアのナツメヤシ園の景観を北へ持ち込まない。'], note: '麦畑の草原と、泉のまわりの木立。', src: ['duraChurch']};
+  Object.assign(C.cyrenaica, {trees: [['juniper', 4, 2.2, 3.2], ['oak', 2.5, 1.8, 2.6], ['olive', 1.5, 1.9, 2.6]], grid: ['olive', 'juniper', 'oak'],
+    ev: {period: '3世紀中葉（町に大きな被害を出した262年の地震の前後）', confidence: '低〜中：植生は確か（現在の植生による）。ふつうの家の形は確かめられていない。',
+      features: [['緑の山（ジェベル・アフダル）は森におおわれ、年に約600 mmと、リビアでいちばん多く雨が降る。低木の林には、フェニキアビャクシン、マスティクス、ケルメスカシ、イナゴマメが生える。', 'attested', 0], ['キュレネではヤソン・マグヌスの家が知られ、いくつかの大きな邸宅は2世紀の第3四半期のもの。', 'attested', 1], ['キュレネは262年と365年の地震で大きな被害を受けた。', 'attested', 1], ['これにより、木はビャクシンと常緑のカシの類を主にし、栽培のオリーブを加えた。家は石灰岩の石積みに平らな屋根とした（推定）。', 'comparative', -1]],
+      avoid: ['台地の上を砂丘として描かない。'], note: '赤土の台地に、ビャクシンと常緑のカシの低い林。', src: ['akhdar', 'cyreneW']}});
+  C.africa.ev = {period: '3世紀中葉', confidence: '低〜中：町の構成は確か。家の造りは同じ属州のブッラ・レギアからの類推。',
+    features: [['カルタゴの遺跡は、住宅地区、アントニヌスの浴場、ラ・マルガの貯水槽などからなる。', 'attested', 0], ['同じ属州のブッラ・レギアの家は、中庭を囲む地下の階をもち、暑さをしのいだ。丸天井には、底の抜けた瓶の形をした素焼きの筒が組み込まれている。', 'comparative', 1], ['プリニウスは、アフリカのナツメヤシの実は甘いがすぐに味が落ちると書いている。', 'attested', 2], ['これにより、家は石積みに漆喰、瓦の切妻ではなく平らな屋根とした。まわりは麦畑とオリーブ畑とした（推定）。', 'comparative', -1]],
+    avoid: ['町のまわりを砂丘の砂漠として描かない。'], note: '麦畑とオリーブの丘。ナツメヤシはまばら。', src: ['carthageU', 'bulla', 'pliny13']};
+  C.tripolitania.ev = {period: '3世紀中葉（セウェルス朝の造営ののち）', confidence: '低〜中：オリーブの栽培は確か。家の形は推定。',
+    features: [['レプティス・マグナは肥えた農地に支えられ、まわりではオリーブの搾り場が数多く発掘されている。前46年には、年に約300万ポンドの油を税としてカエサルに納めた。', 'attested', 0], ['セプティミウス・セウェルス帝は、新しい広場と大きなバシリカを建て、港を造り直した。', 'attested', 0], ['これにより、まわりをオリーブ畑とし、海岸のオアシスとしてナツメヤシを残した。家は石積みの平らな屋根とした（推定）。', 'comparative', -1]],
+    avoid: ['町のまわりを砂丘だけの砂漠として描かない。'], note: 'オリーブ畑とナツメヤシの海岸。', src: ['leptisW']};
   for (const k of Object.keys(C)) { const c = C[k]; if (c.base) { const b = C[c.base]; C[k] = {...b, ...c, ground: c.ground === null ? null : b.ground && {...b.ground, ...(c.groundMix || {})}, ev: c.ev || b.ev}; } C[k].key = k; }
   const BY = {};
   for (const [k, ids] of Object.entries(Z)) for (const id of ids.split(' ')) BY[id] = C[k];

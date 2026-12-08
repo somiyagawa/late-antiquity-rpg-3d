@@ -15,7 +15,8 @@ game.js: profile() takes the wall and roof colours of the class; house() builds 
   regionalHouse() the basalt houses of the Hauran, Aksumite houses, round thatched houses and South Arabian tower houses;
   palm() and the shade trees of townLife() take the trees of the region; ten more trees in MR (TREES and a spire form).
 regional-env.js is added as a module of its own (or replaced). Run after patch_realism.py. The patch can be run again
-on its own output and stops if a marker is not found exactly once. The dictionary: regional-i18n.json (add_dict_entries.py).
+on its own output and stops if a marker is not found exactly once. A block or hook that is already in place with the
+same text is left where it is, so that the order of the hooks of several patches at one anchor does not change. The dictionary: regional-i18n.json (add_dict_entries.py).
 """
 import sys, os
 here = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +24,7 @@ read = lambda name: open(os.path.join(here, name), 'rb').read()
 
 def block(d, start, end, anchor, body, sep=b'', after=False):
     assert body.startswith(start) and body.endswith(end), (start, 'markers of the block')
+    if d.count(body) == 1: return d      # already in place: keep its position among the hooks of other patches
     if start in d:
         assert d.count(start) == 1 and d.count(end) == 1, ('old block', start)
         a, b = d.index(start), d.index(end) + len(end)
@@ -34,6 +36,7 @@ def block(d, start, end, anchor, body, sep=b'', after=False):
 
 def hook(d, name, anchor, code):
     a, b = b'/*mh-regional-' + name + b'*/', b'/*mh-regional-' + name + b'-end*/'
+    if d.count(a + code + b) == 1: return d      # already in place: do not move it past another patch's hook
     return block(d, a, b, anchor, a + code + b, after=True)
 
 def swap(d, old, new, what):
