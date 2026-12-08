@@ -6794,6 +6794,20 @@ const legacyDiorama = (() => {
       // It took the profile of Thebes (Nile alluvium), so the engine grew Nile fields, reeds and palms round it; the
       // game's own record and the engine's site place it in "the purple-red mountains of the Eastern Desert".
       mons_porphyrites:{street:1,records:1,palms:0,terrain:'desert'},
+      // -- the kind of country only (fourth round, 2026-12-08) --
+      // The temples between Thebes and Aswan, and the Nile road past them, took the profile of Elephantine (granite),
+      // so the engine set them among the granite boulders and dunes of the First Cataract. The granite of the Red Sea
+      // Hills reaches the Nile only at Aswan, where it forms the First Cataract (Harrell & Storemyr 2009, NGU Special
+      // Publication 12, 8); the valley walls are limestone as far south as Esna and sandstone from Esna south
+      // (Harrell 2016, JAEA 1, 11). Gebelein, Esna, Edfu and Kom Ombo stand by the river on its floodplain, as Thebes
+      // does, so they take its kind of country, alluvium. The desert road to Berenike crosses the mountains of the
+      // Eastern Desert and is left as it is; so are Elephantine, Syene, Philae and the cataract road.
+      road_thebes_aswan:{terrain:'alluvium'},
+      gebelein_hathor:{terrain:'alluvium'},gebelein_shrine:{terrain:'alluvium'},
+      esna_temple:{terrain:'alluvium'},esna_hypostyle:{terrain:'alluvium'},
+      edfu_temple:{terrain:'alluvium'},edfu_court:{terrain:'alluvium'},edfu_inner_hall:{terrain:'alluvium'},
+      edfu_barque_sanctuary:{terrain:'alluvium'},
+      komombo_temple:{terrain:'alluvium'},komombo_halls:{terrain:'alluvium'},
       // -- outside Egypt (added 2026-12-08, second round) --
       // Dura-Europos: the side streets were "a thin layer of beaten earth and ashes" on the bedrock, later "beaten
       // earth, plaster refuse, and ash" (Yale Preliminary Report VI, 1936, 5, 6, 28). Nothing is said of the surface
