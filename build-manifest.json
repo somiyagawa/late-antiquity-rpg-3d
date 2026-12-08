@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 812831222,
-  "standalone_sha256": "b11ef471619e4ebb697c04d9b6b60f00f6e510bcfce3a9f9b6641f51692ff122",
+  "standalone_bytes": 812852466,
+  "standalone_sha256": "8145da08ff95c47b44da0bb61a90c644e9cf20bef3fc8842ab82e7616c49dee2",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -23,9 +23,9 @@
       "hosted_bytes": 1007333
     },
     "game.js": {
-      "standalone_sha256": "299a3a97e589f24ba62e32a90b21ec0caf9132bf9309ba2a1c81899e32b321aa",
-      "hosted_sha256": "12361dfe45c195e648a8dd80979eb6cecc1741bb9ddae8aa80394fb666af58f1",
-      "hosted_bytes": 1577927
+      "standalone_sha256": "8ea3987786faf3b799f3c385941f21dd3ff6244c82a50d8e1f8c75ade8d3a36c",
+      "hosted_sha256": "204172dd41f988c34ac1c6483f1a33f46ffe4b1b9da3495b5b7089a937ab63f8",
+      "hosted_bytes": 1587532
     },
     "regions-expansion.js": {
       "standalone_sha256": "fe80161e3efb9c5183812dedb05e94a396271f60c9028784a7ced35c2bf407b5",
@@ -158,19 +158,19 @@
       "hosted_bytes": 11357
     },
     "i18n-en.js": {
-      "standalone_sha256": "0ef99582122e6ce8d841bd20411b8e85b730999a8e7060731d41857887cad891",
-      "hosted_sha256": "0ef99582122e6ce8d841bd20411b8e85b730999a8e7060731d41857887cad891",
-      "hosted_bytes": 2499415
+      "standalone_sha256": "9430fa45c5b4c38f5100e618ab877bc7a7a804e5b7e8f38eeb5940e4cacdaf74",
+      "hosted_sha256": "9430fa45c5b4c38f5100e618ab877bc7a7a804e5b7e8f38eeb5940e4cacdaf74",
+      "hosted_bytes": 2502065
     },
     "i18n-grc.js": {
-      "standalone_sha256": "7b0658d1b9e173153ddf108d482d296f552a0da7789a65c4b26457119e7029f8",
-      "hosted_sha256": "7b0658d1b9e173153ddf108d482d296f552a0da7789a65c4b26457119e7029f8",
-      "hosted_bytes": 3530418
+      "standalone_sha256": "148f08ed7383445539b6d4cd5e1d0ef43dcc589e75389bdc27767df43296076b",
+      "hosted_sha256": "148f08ed7383445539b6d4cd5e1d0ef43dcc589e75389bdc27767df43296076b",
+      "hosted_bytes": 3534335
     },
     "i18n-cop.js": {
-      "standalone_sha256": "3d52f86360c179f0728dce4474aafbdc5c98b0c328a3ee9e4353f2610cad666b",
-      "hosted_sha256": "3d52f86360c179f0728dce4474aafbdc5c98b0c328a3ee9e4353f2610cad666b",
-      "hosted_bytes": 3967560
+      "standalone_sha256": "345cf17362f736fa54d9056c3a568c64d2efc38653e905df7744a21d091df7aa",
+      "hosted_sha256": "345cf17362f736fa54d9056c3a568c64d2efc38653e905df7744a21d091df7aa",
+      "hosted_bytes": 3972416
     },
     "i18n.js": {
       "standalone_sha256": "330fa2badb2de1f08b502183dea38de0ce0209771ee98d610eda0d03b0871a11",
@@ -271,5 +271,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "41b84070135ef6ca7a64bf6aa83a6459f562d4e228f902e7d82fb94db471aa90"
+  "index_sha256": "5f16900604554ca86611775bdcefcc6413ae17687cef5827f050af2e859c1aa0"
 }
