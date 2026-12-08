@@ -35,7 +35,7 @@ def hook(d, name, anchor, code):
     return block(d, a, b, anchor, a + code + b, after=True)
 
 def swap(d, old, new, what):
-    if new in d and old not in d: return d
+    if new in d: return d            # already applied (the new text may contain the old one)
     assert d.count(old) == 1, (what, d.count(old))
     return d.replace(old, new)
 
@@ -93,7 +93,9 @@ PLASTER_NEW = b"""  } else if (k < 6.5) {               // lime plaster over bri
 
 def patch_game(d):
     assert b'/*mh-animals-reset-end*/' in d, 'run patch_animals.py first'
-    d = block(d, b'/*mh-real*/', b'/*mh-real-end*/', b"  function jar(x,y,z,size,clay='#ab6746'){", read('real-props.js').rstrip(b'\n'), sep=b'\n')
+    # real-buildings.js (patch_buildings.py) uses the makers of real-props.js as soon as it is read: keep real-props.js before it
+    first = b'/*mh-bld*/' if b'/*mh-bld*/' in d else b"  function jar(x,y,z,size,clay='#ab6746'){"
+    d = block(d, b'/*mh-real*/', b'/*mh-real-end*/', first, read('real-props.js').rstrip(b'\n'), sep=b'\n')
     d = hook(d, b'jar', b"  function jar(x,y,z,size,clay='#ab6746'){", b"if(window.__mh3dMesh)return MR.jar(x,y,z,size,clay);")
     d = hook(d, b'palm', b"  function palm(x,z,h,seed) {\n", b"if(window.__mh3dMesh)return MR.palm(x,z,h*2.4,seed);")
     d = hook(d, b'zone', b"  function buildGround(zone) {\n    triangles=[];material=0;", b"MR.zone=zone;")

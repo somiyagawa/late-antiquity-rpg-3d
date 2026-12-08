@@ -421,6 +421,8 @@
       withMaterial(K_BARK,()=>tube([[x+.2,top+.008,z-.17],[x+.33,top+.03,z-.1]],.004,'#b59b62',{n:4}));
       return .69;
     };
+    // The makers above, for the architecture that follows (real-buildings.js).
+    M._={tri,flat,xf,turn,tube,ball,sheet,col,shade,hex,rng,hash,m,TAU,K_CLAY,K_CLOTH,K_FIBRE,K_PALM,K_BARK};
     return M;
   })();
 /*mh-real-end*/
