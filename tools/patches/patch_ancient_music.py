@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Music from ancient notation (ancient-music.js): four pieces whose melodies survive in Greek notation, played by the
-game's synthesiser like the other tracks.
+"""Music from ancient notation (ancient-music.js), played by the game's synthesiser like the other tracks: four pieces
+whose melodies survive in Greek notation, an instrumental piece of the Berlin papyrus P.Berol. 6870, and the Hurrian
+hymn h.6 from Ugarit in two readings (the last two added later on 2026-12-09).
 
-  game.js: ancient-music.js before the soundtrack table (SOUNDTRACKS), the four tracks added to the table, a branch at
+  game.js: ancient-music.js before the soundtrack table (SOUNDTRACKS), the tracks added to the table, a branch at
            the head of the arranger (arrange) for them, and a branch in the choice of music by scene
-           (contextualSoundtrack): Oxyrhynchus and Caesarea, the Library and Mouseion of Alexandria, the Greek and Roman
-           towns and their inns and houses.
-  page:    the note under the music menu (16 tracks; which ones come from ancient notation and what is estimated).
+           (contextualSoundtrack): Oxyrhynchus and Caesarea, the Library and Mouseion of Alexandria, the towns of the
+           Fayum, the Greek and Roman towns and their inns and houses (the Hurrian hymn only when chosen).
+  page:    the note under the music menu (19 tracks; which ones come from ancient notation and what is estimated),
+           from either earlier version of the note.
 The titles, places, descriptions and the note go into the dictionaries with add_dict_entries.py and
 ancient-music-i18n.json (new keys only).
 
@@ -48,7 +50,7 @@ def within(d, module, probe, fn):
 
 TABLE = b'// Original soundtrack written for the game; no claim to reconstruct ancient performance.\nconst SOUNDTRACKS=Object.freeze({'
 SWAPS = [
- ('the four tracks in the table',
+ ('the tracks in the table',
   b"chords:[[48,55,64],[53,60,69],[45,52,60],[48,55,64]]}\n});",
   b"chords:[[48,55,64],[53,60,69],[45,52,60],[48,55,64]]},\n /*mh-ancient-tracks*/...MH_ANCIENT_TRACKS/*mh-ancient-tracks-end*/\n});"),
  ('the arranger', b'function arrange(track,step,at){',
@@ -64,10 +66,16 @@ def patch_game(d):
 
 d = within(d, b'game.js', TABLE, patch_game)
 NOTE_OLD = '<p class="musicHelp">全12曲。自動を選ぶと、地図を開いたときや、船に乗ったときにも曲が切り替わります。古代音楽の復元ではありません。</p>'.encode()
-NOTE_NEW = ('<p class="musicHelp">全16曲。自動を選ぶと、地図を開いたときや、船に乗ったときにも曲が切り替わります。'
-            '「古代の楽譜から」とある4曲は、残された旋律を現代の転写に従って鳴らしたもので、速さ・楽器・伴奏は推定です。'
+NOTE_16 = ('<p class="musicHelp">全16曲。自動を選ぶと、地図を開いたときや、船に乗ったときにも曲が切り替わります。'
+           '「古代の楽譜から」とある4曲は、残された旋律を現代の転写に従って鳴らしたもので、速さ・楽器・伴奏は推定です。'
+           'ほかの12曲はこのゲームのための新作で、古代音楽の復元ではありません。</p>').encode()   # 2026-12-09, first version
+NOTE_NEW = ('<p class="musicHelp">全19曲。自動を選ぶと、地図を開いたときや、船に乗ったときにも曲が切り替わります。'
+            '「古代の楽譜から」とある7曲は、残された楽譜を現代の読みに従って鳴らしたもので、速さ・楽器・伴奏は推定です。'
+            'フルリ人の讃歌は楽譜の読み方そのものが定まっていないので、2つの読みを入れ、選んだときだけ鳴らします。'
             'ほかの12曲はこのゲームのための新作で、古代音楽の復元ではありません。</p>').encode()
-if NOTE_OLD in d or NOTE_NEW in d: d = swap(d, NOTE_OLD, NOTE_NEW, 'the note under the music menu')
+if NOTE_NEW in d: pass
+elif NOTE_16 in d: d = swap(d, NOTE_16, NOTE_NEW, 'the note under the music menu')
+elif NOTE_OLD in d: d = swap(d, NOTE_OLD, NOTE_NEW, 'the note under the music menu')
 else: print('note: no music menu in this file')
 open(dst, 'wb').write(d)
 print('written', dst, len(d))
