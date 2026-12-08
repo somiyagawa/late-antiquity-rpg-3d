@@ -9827,9 +9827,51 @@ function mhKelek(i, x, t, z, len = 8, w = 5) {
   for (let k = 0; k < 7; k++) i.box(x, t - l(.45), z - l(w) / 2 + (k + .5) * l(w) / 7, l(len), l(w) / 7 - .01, l(.18), wood, U.ashlar);
   for (let k = 0; k < 4; k++) i.box(x - l(len) / 3 + k * l(1.4), t - l(.27), z, l(1.1), l(1.1), l(.9), Ee('#c9b48a'), U.ashlar);
 }
+// Ships of the far views after the record (2026-12-08): a planked round hull on curved lines, a mast, and a square sail
+// furled to its yard. The lines are estimated (see the notes at the head of the game's ships, MW in game.js); the rig is
+// the brailed square sail of the finds from Myos Hormos and Berenike. x, z = the middle of the ship, t = the level of
+// the quay (the water lies 1.2 m below), len in metres, dir = which way the bow points along x.
+function mhWayShip(i, x, t, z, len = 16, dir = 1) {
+  const L = l(len), B = L * .3, D = l(1.3), T = l(.9), w0 = t - l(1.2), deck = w0 + D, n = 2.5;
+  const wood = Ee('#5b4230'), wale = Ee('#3a2a1f'), pitch = Ee('#2a2420'), plank = Ee('#9a7b55'), sail = Ee('#ddd0b0'), spar = Ee('#6f5338');
+  const hb = u => B / 2 * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, Math.abs(u)), n)), 1 / n);
+  const sheer = u => { const a = Math.abs(u); return a < .5 ? 0 : (a - .5) * (a - .5) * 4 * l(u * dir > 0 ? 1.0 : 1.7); };
+  const keel = u => -(D + T) + (sheer(u) + D + T) * Math.pow(Math.abs(u), 4);
+  const sec = (u, s) => [hb(u) * (1 - Math.pow(1 - s, 2.4 - u * u)), keel(u) + (sheer(u) - keel(u)) * Math.pow(s, 1.7)];
+  const NS = 18, S = 6, us = []; for (let j = 0; j <= NS; j++) us.push(-Math.cos(Math.PI * j / NS));
+  const mid = [x, deck - l(.6), z];
+  for (let j = 0; j < NS; j++) for (const side of [-1, 1]) {
+    for (let k = 0; k < S; k++) {
+      const P = (u, s) => { const [zz, yy] = sec(u, s); return [x + u * L / 2, deck + yy, z + side * zz]; };
+      const a = P(us[j], k / S), b = P(us[j + 1], k / S), c = P(us[j + 1], (k + 1) / S), d = P(us[j], (k + 1) / S);
+      const col = (a[1] + d[1]) / 2 < w0 + l(.1) ? pitch : k >= S - 1 ? wale : wood.map(v => v * (k % 2 ? 1 : .9));
+      i.quad(a, b, c, d, col, mid, U.casing);
+    }
+    // bulwark
+    const e = u => [x + u * L / 2, deck + sheer(u), z + side * hb(u)], f = u => [x + u * L / 2, deck + sheer(u) + l(.7), z + side * hb(u)];
+    i.quad(e(us[j]), e(us[j + 1]), f(us[j + 1]), f(us[j]), wood, mid, U.casing);
+    i.quad(e(us[j]), e(us[j + 1]), f(us[j + 1]), f(us[j]), plank.map(v => v * .8), [x, deck + 30, z + side * 30], U.casing);
+  }
+  for (let j = 0; j < NS; j++) { const q = (u, s) => [x + u * L / 2, deck + sheer(u), z + s * hb(u)]; i.quad(q(us[j], -1), q(us[j + 1], -1), q(us[j + 1], 1), q(us[j], 1), plank, [x, deck - 5, z], U.casing); }
+  // posts: the sternpost rises high and curls inboard
+  const bx = x + dir * L / 2, sx = x - dir * L / 2;
+  i.box(bx - dir * l(.1), deck + l(.6), z, l(.3), l(.3), l(1.6), wale, U.casing);
+  i.box(sx + dir * l(.05), deck + l(1.2), z, l(.3), l(.3), l(2.2), wale, U.casing); i.box(sx + dir * l(.5), deck + l(3.3), z, l(1.0), l(.28), l(.3), wale, U.casing);
+  // mast, yard and the sail furled to it; two side rudders
+  const mx = x + dir * l(len * .04), H = l(len * .62);
+  i.cylinder(mx, deck, z, l(.2), l(.13), H, 8, spar, 0, U.casing);
+  i.box(mx + dir * l(.25), deck + H * .84, z, l(.22), l(len * .6), l(.22), spar, U.casing);
+  i.box(mx + dir * l(.3), deck + H * .84 - l(.42), z, l(.36), l(len * .55), l(.44), sail, U.casing);
+  for (const side of [-1, 1]) {
+    const rx = sx + dir * L * .14, rz = z + side * (hb(-dir * .72) + l(.25));
+    i.quad([rx + dir * l(.5), deck + l(1.6), rz], [rx + dir * l(.75), deck + l(1.6), rz], [rx - dir * l(.55), deck - D - T * .9, rz], [rx - dir * l(1.25), deck - D - T * .9, rz], wale, [rx, deck, z], U.casing);
+    i.quad([rx + dir * l(.5), deck + l(1.6), rz], [rx + dir * l(.75), deck + l(1.6), rz], [rx - dir * l(.55), deck - D - T * .9, rz], [rx - dir * l(1.25), deck - D - T * .9, rz], wale, [rx, deck, z + side * 60], U.casing);
+  }
+}
+// end of the ships of the far views
 // A river ship with a mast and a square sail (an estimated form for the Sasanian period).
 function mhRiverShip(i, x, t, z, len = 16, dir = 1) {
-  const wood = Ee('#6b4a2c'), sail = Ee('#e2d6bb'), L = l(len);
+/*mh-way-eship*/return mhWayShip(i, x, t, z, len, dir);/*mh-way-eship-end*/  const wood = Ee('#6b4a2c'), sail = Ee('#e2d6bb'), L = l(len);
   i.frustum(x, t - l(1.2), z, L * .8, l(3.2), L, l(4), l(1.4), wood, U.ashlar);
   i.box(x + dir * L * .46, t - l(.4), z, l(1.2), l(1.6), l(1.4), wood, U.ashlar);
   i.cylinder(x, t + l(.2), z, l(.18), l(.14), l(9), 6, wood, 0, U.ashlar);
@@ -10466,6 +10508,74 @@ float mhHeight = 0., mhRough = .9, mhBump = 0.;
   float fleck = mh_hash12(floor(plane * 90.));
   vec3 base = diffuseColor.rgb * (.95 + .05 * fleck + .12 * (weather - .5));
   bool top = n.y > .55;
+/*mh-way-kinds*/  if (k > 39.5) {
+    // Surfaces of ships and roads (2026-12-08): 41 / 42 planking laid along x / z, 43 sailcloth, 44 paving stones,
+    // 45 the metalling of a gravel road, 46 cordage.
+    if (k < 42.5) {
+      // Planks about 22 cm wide with caulked seams and butt joints; on the sides of a hull the strakes run level.
+      vec2 q = top ? (k < 41.5 ? plane : plane.yx) : plane;
+      float wd = top ? 8.4 : 7.2;
+      float row = floor(q.y * wd), fr = fract(q.y * wd);
+      float along = q.x * .5 + mh_hash12(vec2(row, 3.)) * 7.;
+      float lod = 1. - smoothstep(.12, .45, fwidth(q.y) * wd);
+      float seam = (1. - smoothstep(.03, .09, min(fr, 1. - fr))) * lod;
+      float butt = (1. - smoothstep(.004, .012, min(fract(along), 1. - fract(along)))) * lod;
+      float tone = mh_hash12(vec2(row, floor(along)));
+      float grain = sin(q.y * 160. + mh_noise(q * vec2(1.4, 9.)) * 5.);
+      base = diffuseColor.rgb * (.88 + .16 * tone * lod + .045 * grain * lod + .12 * (weather - .5));
+      base = mix(base, base * .5, max(seam, butt) * .8);
+      mhHeight = 1. - max(seam, butt); mhBump = .01; mhRough = .8;
+    } else if (k < 43.5) {
+      // Sailcloth strengthened by bands of webbing, upright and level, with a brail ring where the bands cross.
+      vec2 g = plane * 1.85 / vec2(1.05, .95);
+      vec2 f = abs(fract(g) - .5);
+      float lod = 1. - smoothstep(.02, .09, max(fwidth(g.x), fwidth(g.y)));
+      float band = max(smoothstep(.44, .46, f.x), smoothstep(.435, .458, f.y));
+      vec2 hq = (fract(g + .5) - .5) * vec2(1.05, .95);
+      float d = length(hq);
+      float ring = (smoothstep(.075, .062, d) - smoothstep(.042, .03, d)) * lod;
+      float weave = sin(plane.x * 700.) * sin(plane.y * 700.) * (1. - smoothstep(.001, .006, max(fwidth(plane.x), fwidth(plane.y))));
+      base = diffuseColor.rgb * (.95 + .04 * weave + .09 * (weather - .5) + .05 * mh_noise(plane * vec2(1.3, 6.)));
+      base *= 1. - .17 * band * (.45 + .55 * lod);
+      base = mix(base, vec3(.2, .16, .12), ring * .85);
+      mhHeight = band * .6 + weave * .2; mhBump = .003; mhRough = .95;
+    } else if (k < 44.5) {
+      // Paving of large stones fitted edge to edge, worn smooth, the joints packed with earth.
+      vec2 q = plane * 1.85 / .78, ci = floor(q), cf = fract(q), id = ci;
+      float d1 = 9., d2 = 9.;
+      for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+        vec2 o = vec2(float(a), float(b));
+        vec2 pt = o + vec2(mh_hash12(ci + o), mh_hash12(ci + o + 17.3)) * .8 + .1;
+        float dd = length(pt - cf);
+        if (dd < d1) { d2 = d1; d1 = dd; id = ci + o; } else if (dd < d2) d2 = dd;
+      }
+      float lod = 1. - smoothstep(.2, .7, max(fwidth(q.x), fwidth(q.y)));
+      float joint = top ? (1. - smoothstep(.03, .1, d2 - d1)) * lod : 0.;
+      float stone = mh_hash12(id + 5.1);
+      base = diffuseColor.rgb * (.84 + .24 * stone * lod + .1 * (weather - .5) + .05 * mh_noise(plane * 11.));
+      base = mix(base, diffuseColor.rgb * .46, joint);
+      mhHeight = (1. - joint) * (.7 + .3 * mh_noise(plane * 9.)); mhBump = .02; mhRough = .8;
+    } else if (k < 45.5) {
+      // Metalling: gravel and small stones rammed hard.
+      vec2 q = plane * 1.85 / .075, ci = floor(q), cf = fract(q), id = ci;
+      float d1 = 9.;
+      for (int a = -1; a <= 1; a++) for (int b = -1; b <= 1; b++) {
+        vec2 o = vec2(float(a), float(b));
+        vec2 pt = o + vec2(mh_hash12(ci + o), mh_hash12(ci + o + 9.7)) * .9 + .05;
+        float dd = length(pt - cf);
+        if (dd < d1) { d1 = dd; id = ci + o; }
+      }
+      float lod = 1. - smoothstep(.25, .9, max(fwidth(q.x), fwidth(q.y)));
+      float peb = smoothstep(.62, .25, d1) * lod, tone = mh_hash12(id + 2.7);
+      float worn = mh_noise(plane * 1.1);
+      base = diffuseColor.rgb * (.84 + (.3 * tone - .1) * peb + .16 * (worn - .5) + .1 * (weather - .5));
+      mhHeight = peb; mhBump = .012; mhRough = 1.;
+    } else {
+      // Cordage: no relief, since a rope is only a few pixels wide.
+      base = diffuseColor.rgb * (.92 + .12 * (weather - .5)); mhBump = 0.; mhRough = 1.;
+    }
+  } else
+/*mh-way-kinds-end*/
 /*mh-real-kinds*/  if (k > 19.5) {
     // Surfaces of the street furniture (2026-12-08): 20 earthenware, 21 cloth, 22 basketry and rope, 23 palm trunk, 24 bark.
     float fy = fwidth(vWPos.y), fp = max(fwidth(plane.x), fwidth(plane.y));
