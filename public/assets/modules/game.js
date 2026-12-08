@@ -3699,7 +3699,7 @@ const legacyDiorama = (() => {
 
 
 
-  function profile(zone){/*mh-karanis-ground*/if(zone.id==='karanis'&&!profile.kar){profile.kar=1;try{return Object.assign({},profile(zone),{earth:'#bca27b'});}finally{profile.kar=0;}}/*mh-karanis-ground-end*//*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
+  function profile(zone){/*mh-regional-profile*/if(window.MH_REGION&&!profile.k){profile.k=1;try{return window.MH_REGION.profile(zone,profile(zone));}finally{profile.k=0;}}/*mh-regional-profile-end*//*mh-karanis-ground*/if(zone.id==='karanis'&&!profile.kar){profile.kar=1;try{return Object.assign({},profile(zone),{earth:'#bca27b'});}finally{profile.kar=0;}}/*mh-karanis-ground-end*/return CITY_VISUAL_PROFILES[zone.parentCity||zone.id]||{mode:'route',wall:'#b9a283',roof:'#cdb594',earth:zone.theme==='mesopotamia'?'#ad9f82':'#c0aa87',stone:'#b7a58b',accent:'#8b9474',material:3,terrain:'desert'};}
   function withMaterial(kind,fn){const old=material;material=kind;fn();material=old;}
   function taperedBlock(x,y,z,w,h,d,top,col){
     const l=x-w/2,r=x+w/2,n=z-d/2,s=z+d/2,L=x-w*top/2,R=x+w*top/2,N=z-d*top/2,S=z+d*top/2;
@@ -4238,8 +4238,67 @@ const legacyDiorama = (() => {
     });
   }
 
+  // Houses of the regions on the board (mh-regional-grid): the forms that regional-engine.js gives the houses round a town.
+  function regionalHouse(x,z,base,seed,wide,deep,p,style,zone,col){
+    const w=.93*wide,d=.91*deep,front=z+d/2,l=x-w/2,dark='#2b2925';
+    const hut=(cx,cz,r,hw,wall)=>{   // a round house of stone or mud under a cone of thatch
+      withMaterial(6,()=>{cone(cx,base,cz,r,r,hw,wall,12);box(cx,base,cz+r*.97,.2,hw*.78,.05,dark);});
+      withMaterial(22,()=>{cone(cx,base+hw-.06,cz,r*1.32,.02,r*1.45,'#b39a62',12);cone(cx,base+hw+r*1.2,cz,.05,.02,.16,'#8f7a4c',6);});
+    };
+    if(style==='hut'||(style==='aksum'&&seed>=.55)){
+      if(style==='hut'&&seed<.45)return realHouse(x,z,base,seed,col,zone,wide,deep);
+      const r=Math.min(w,d)*.36,wall=style==='aksum'?p.wall:'#a58d68';
+      if(wide>1.5){hut(x-w*.24,z-d*.05,r,.62,wall);hut(x+w*.24,z+d*.08,r*.86,.55,wall);}else hut(x,z-d*.04,r,.62+seed*.1,wall);
+      withMaterial(6,()=>{for(const s of [-1,1])box(x+s*w*.48,base,z,.04,.2,d*.96,'#8a7a5c');box(x,base,z-d*.48,w*.96,.2,.04,'#8a7a5c');});
+      return;
+    }
+    if(style==='basalt'){   // Hauran: basalt walls, a roof of stone slabs, a stone door under a lintel with its relieving slot
+      const two=seed>=.45,h1=1.22,h=two?2.12:h1;
+      withMaterial(4,()=>{
+        box(x,base,z,w,h,d,p.wall);box(x,base+.012,z,w+.03,.1,d+.03,p.stone);
+        if(two)box(x,base+h1,z,w+.06,.05,d+.06,p.stone);
+        box(x,base+h,z,w+.07,.06,d+.07,p.roof);
+        const n=Math.max(4,Math.round(w*6));for(let i=0;i<n;i++)box(l+(i+.5)*w/n,base+h+.06,z,w/n-.012,.014,d+.04,i%2?p.roof:p.accent);
+        box(x-.18,base+.02,front+.006,.27,.8,.03,'#4a4743');box(x-.18,base+.82,front+.012,.46,.11,.05,p.accent);box(x-.18,base+.95,front+.006,.2,.07,.02,dark);
+        box(x+.24,base+.72,front+.006,.12,.15,.02,dark);
+        if(two){for(const u of [-.2,.22])box(x+u,base+h1+.42,front+.006,.12,.16,.02,dark);
+          const n2=6;for(let i=0;i<n2;i++)box(l+.07+i*.085,base,front+.085,.085,(i+1)*h1/n2,.15,p.stone);   // the outer stair of stone
+          box(l+.07+n2*.085+.02,base+h1+.03,front+.006,.2,.6,.03,'#4a4743');}
+      });
+      return;
+    }
+    if(style==='aksum'){   // a stepped footing, walls with courses of timber and the round beam ends ("monkey heads")
+      const two=seed<.14,h=two?1.78:1.18,beam='#4a3a2c',top=base+.18+h;
+      withMaterial(4,()=>{box(x,base,z,w+.03,.09,d+.03,p.stone);box(x,base+.09,z,w-.01,.09,d-.01,p.stone);});
+      withMaterial(6,()=>{
+        box(x,base+.18,z,w-.06,h,d-.06,p.wall);
+        for(let y=base+.5;y<top-.12;y+=.36){box(x,y,z,w-.035,.04,d-.035,beam);
+          const n=Math.max(4,Math.round(w*7));for(let i=0;i<n;i++){const u=l+.08+(w-.16)*i/(n-1);box(u,y+.045,front-.03,.036,.036,.06,beam);box(u,y+.045,z-d/2+.03,.036,.036,.06,beam);}
+          const m=Math.max(4,Math.round(d*7));for(let i=0;i<m;i++){const v=z-d/2+.08+(d-.16)*i/(m-1);for(const s of [-1,1])box(x+s*(w/2-.03),y+.045,v,.06,.036,.036,beam);}}
+        box(x,top,z,w-.02,.05,d-.02,p.roof);for(const s of [-1,1])box(x+s*(w/2-.06),top+.05,z,.05,.1,d-.07,p.wall);box(x,top+.05,z-d/2+.06,w-.07,.1,.05,p.wall);box(x,top+.05,front-.06,w-.07,.1,.05,p.wall);
+        const fz=front-.03;box(x,base+.18,fz+.006,.26,.62,.03,dark);for(const s of [-1,1])box(x+s*.16,base+.18,fz+.02,.05,.66,.05,beam);box(x,base+.8,fz+.02,.4,.05,.05,beam);
+        for(const u of [-.3,.3]){box(x+u*w,base+.72,fz+.006,.13,.15,.02,dark);box(x+u*w,base+.69,fz+.02,.19,.03,.04,beam);box(x+u*w,base+.87,fz+.02,.19,.03,.04,beam);}
+        if(two)for(const u of [-.3,0,.3]){box(x+u*w,base+1.36,fz+.006,.13,.16,.02,dark);box(x+u*w,base+1.33,fz+.02,.19,.03,.04,beam);}
+      });
+      return;
+    }
+    // the tower house of South Arabia: a stone podium, then walls of mud brick in a frame of timbers
+    const h1=1.2,up=1.9+seed*.9,frame='#4c3b2c',fill='#ab926e',top=base+h1+up,ww=w-.06,dd=d-.06;
+    withMaterial(4,()=>{box(x,base,z,w,h1,d,p.stone);});
+    withMaterial(6,()=>{
+      box(x,base+h1,z,ww,up,dd,fill);
+      const nx=Math.max(3,Math.round(ww*4)),nz=Math.max(3,Math.round(dd*4));
+      for(let i=0;i<=nx;i++){const u=x-ww/2+.02+(ww-.04)*i/nx;for(const s of [-1,1])box(u,base+h1,z+s*dd/2,.035,up,.035,frame);}
+      for(let i=0;i<=nz;i++){const v=z-dd/2+.02+(dd-.04)*i/nz;for(const s of [-1,1])box(x+s*ww/2,base+h1,v,.035,up,.035,frame);}
+      const st=Math.max(2,Math.round(up/.95));for(let k=0;k<=st;k++)box(x,base+h1+up*k/st-.02,z,ww+.04,.04,dd+.04,frame);
+      for(let k=0;k<st;k++){const y=base+h1+up*(k+.38)/st;for(const u of [-.24,.24]){box(x+u*ww,y,z+dd/2+.02,.1,.2,.02,dark);box(x+u*ww,y,z-dd/2-.02,.1,.2,.02,dark);}for(const s of [-1,1])box(x+s*(ww/2+.02),y,z,.02,.2,.1,dark);}
+      for(const s of [-1,1])box(x+s*(ww/2-.03),top,z,.05,.12,dd,fill);box(x,top,z-dd/2+.03,ww,.12,.05,fill);box(x,top,z+dd/2-.03,ww,.12,.05,fill);
+      box(x-.15,base+.02,front+.006,.24,.72,.03,'#3a2f25');box(x-.15,base+.76,front+.012,.36,.07,.05,frame);box(x+.22,base+.78,front+.006,.07,.22,.02,dark);
+    });
+  }
+  // end of mh-regional-grid
   function house(x,z,base,seed,col,zone,wide=1,deep=1){
-/*mh-regional-house*/{const rt=window.MH_REGION?window.MH_REGION.tiled(zone):0;if(rt)return classicalStreetHouse(x,z,base,wide,deep,profile(zone),rt===2);}/*mh-regional-house-end*/    if(zone.id==='w_rome'||zone.id==='w_athens'||zone.id==='w_piraeus')return classicalStreetHouse(x,z,base,wide,deep,profile(zone),zone.id==='w_rome');
+/*mh-regional-house*/{const R=window.MH_REGION,rt=R?R.tiled(zone):0;if(rt)return classicalStreetHouse(x,z,base,wide,deep,profile(zone),rt===2);const rs=R&&R.gridHouse&&window.__mh3dMesh?R.gridHouse(zone):null;if(rs)return regionalHouse(x,z,base,seed,wide,deep,profile(zone),rs,zone,col);}/*mh-regional-house-end*/    if(zone.id==='w_rome'||zone.id==='w_athens'||zone.id==='w_piraeus')return classicalStreetHouse(x,z,base,wide,deep,profile(zone),zone.id==='w_rome');
     if(window.__mh3dMesh)return realHouse(x,z,base,seed,col,zone,wide,deep);
     const p=profile(zone),w=.93*wide,d=.91*deep,h=1.18+seed*.42,kind=seed>.32?6:p.material;
     withMaterial(kind,()=>{

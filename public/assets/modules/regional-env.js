@@ -93,7 +93,7 @@
       ground: {sand: '#8f8371', soil: '#6f5644', rock: '#3f3d3b', greens: ['#7c8450', '#8a8c56'], relief: .7, oasisR: 130, fields: 1, shrubs: .4, rocks: 1, boulders: .5, houses: 1, haze: .9, cloud: .22},
       ev: {period: '3世紀中葉（アラビア属州の都）', confidence: '高：建材と構法は現存する遺構で確か。家並みの配置は模式。',
         features: [['ハウラーン山地では黒い玄武岩が唯一の建材で、木材はごく乏しかった。', 'attested', 0], ['木の梁の代わりに、横に渡したアーチと持ち送りで長い石の板を支え、屋根と上の階の床にした。', 'attested', 1], ['玄武岩だけを使う建築は、この地方の町々（ボスラ、カナワート、シャハバー、ウンム・エル＝ジマールほか）に共通する。', 'attested', 2], ['ボスラはローマのアラビア属州の都で、2世紀の劇場が残る。', 'attested', 3], ['木はテレビンノキ（ブトム）と果樹をまばらに置いた。', 'comparative', -1]],
-        avoid: ['淡い石灰岩色の壁とナツメヤシを置かない。まわりの家並みには木の梁と日除けを使わない。', '家の外階段と窓の数は推定で、個々の家の実測ではない。'], note: '黒い玄武岩の家と石の屋根。火山性の赤黒い土に麦畑。', src: ['butler', 'princeton', 'hauran', 'bosra']}},
+        avoid: ['淡い石灰岩色の壁、木の梁と日除け、ナツメヤシを置かない。', '家の外階段と窓の数は推定で、個々の家の実測ではない。'], note: '黒い玄武岩の家と石の屋根。火山性の赤黒い土に麦畑。', src: ['butler', 'princeton', 'hauran', 'bosra']}},
     transjordan: {label: 'トランスヨルダンの高地', house: 'stone', palms: 0, treeN: 85, trees: [['oak', 2, 2, 2.9], ['olive', 2, 1.9, 2.6], ['pine', .5, 2.6, 3.6]], grid: ['olive', 'oak'],
       ground: {sand: '#c3b28c', soil: '#967c56', rock: '#bdb198', greens: ['#7a8050', '#86885a'], relief: 1.4, oasisR: 70, fields: .5, shrubs: .7, rocks: .6, boulders: .1, houses: .8, haze: .9, cloud: .2},
       ev: {period: '3世紀中葉', confidence: '低：家の形と樹木は地域の比較による推定。', features: [['家は石灰岩の石積みに平らな屋根、木はカシとオリーブとした。', 'comparative', -1]], avoid: ['ナツメヤシを高地の町に置かない。'], note: '石灰岩の丘と段々の畑。', src: []}},
@@ -150,8 +150,6 @@
     thebaid: 'thebes thebes_q_karnak karnak_amun luxor_temple v13_thebes_west coptos_crossroads road_nile_thebes hierakonpolis gebelein_hathor esna_temple edfu_temple komombo_temple elephantine elephantine_khnum elephantine_q_syene district_elephantine_sacred philae philae_isis road_thebes_aswan road_cataract dendera_temple w_pselchis w_talmis w_road_lower_nubia',
     meroe: 'w_jebel_barkal w_meroe w_road_middle_nile w_road_bayuda w_road_atbara', aksum: 'w_aksum w_road_adulis', yemen: 'w_sanaa w_road_najran', hadramawt: 'w_shibam w_road_incense'
   };
-  const LIMIT = '区画の中の家は従来の日干し煉瓦の家の模型のままで、色だけを変えた。この地方の家の形は、まわりの家並みにだけ反映している。';
-  for (const k of ['hauran', 'aksum', 'yemen', 'hadramawt', 'meroe']) C[k].ev.avoid.push(LIMIT);
   for (const k of Object.keys(C)) { const c = C[k]; if (c.base) { const b = C[c.base]; C[k] = {...b, ...c, ground: c.ground === null ? null : b.ground && {...b.ground, ...(c.groundMix || {})}, ev: c.ev || b.ev}; } C[k].key = k; }
   const BY = {};
   for (const [k, ids] of Object.entries(Z)) for (const id of ids.split(' ')) BY[id] = C[k];
@@ -163,6 +161,8 @@
     profile(zone, p) { const c = of(zone); return c && c.profile ? {...p, ...c.profile} : p; },
     // houses on the board with a pitched roof of tiles; 2 for the tall blocks of Rome
     tiled(zone) { const c = of(zone); return !c ? 0 : c.house === 'insula' ? 2 : c.house === 'tile' ? 1 : 0; },
+    // the form of the houses on the board where it is neither tiled nor the common flat-roofed house
+    gridHouse(zone) { const c = of(zone); return c && ['basalt', 'aksum', 'tower', 'hut'].includes(c.house) ? c.house : null; },
     // a tree of the region for a place on the board; forPalm asks whether a date palm may stand there (null keeps it)
     gridTree(zone, seed, forPalm) { const c = of(zone); if (!c || !c.grid) return null; if (forPalm && (c.palms === null || c.palms >= .3)) return null;
       return c.grid[Math.floor(hash(seed * 3.7 + zone.id.length) * c.grid.length) % c.grid.length]; }
