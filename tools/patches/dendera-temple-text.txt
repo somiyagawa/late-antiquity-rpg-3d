@@ -1,0 +1,64 @@
+@@ monument-sites.js
+      model: {name: 'デンデラのハトホル神殿', stone: '#d2bb92',
+----
+      model: {name: 'デンデラのハトホル神殿', reliefs: false, stone: '#d2bb92',
+====
+      inner: {id: 'dendera_hall', title: 'デンデラのハトホル神殿 — 前室', sub: '24本のハトホル柱と、空を描いた天井', columnH: 4.2, badge: 'ハトホル神殿の内部',
+        doorTitle: '前室の入口', doorLabel: '前室に入る', hint: '奥へ進むと聖所への扉。南の出口から神殿の前へ戻れます。',
+        rows: hallRows(grid6x4(), [[7, 1, 'N']]),
+----
+      inner: {id: 'dendera_hall', title: 'デンデラのハトホル神殿 — 前室', sub: '24本のハトホル柱と、空を描いた天井', columnH: 4.2, badge: 'ハトホル神殿の内部',
+        doorTitle: '前室の入口', doorLabel: '前室に入る', hint: '奥へ進むと聖所への扉。南の出口から神殿の前へ戻れます。',
+        rows: hallRows(grid6x4()),
+====
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
+      boss: {id: 'site_dendera_singer',
+----
+        props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
+      // behind the pronaos (PM VI 44 and 51, after Chassinat): the hall of appearances with six columns and its side
+      // rooms, then the outer vestibule (offering hall); the zone behind that holds the inner vestibule and the sanctuary
+      inner2: {id: 'dendera_appearances', title: 'デンデラ — 顕現の間と供物の間', sub: '6本の柱の広間と、両脇の小部屋', badge: 'ハトホル神殿の内部', columnH: 3.8,
+        doorTitle: '前室の奥の扉', doorLabel: '奥の部屋へ入る', hint: '奥の扉から中央の間と至聖所へ進めます。南の出口から前室へ戻れます。', doorAt: [[7, 8], 1],
+        rows: rowsOk(['################', '#######..#######', '#..............#', '#######..#######', '#..#........#..#', '#....O....O....#',
+          '####........####', '#..#.O....O.#..#', '#..............#', '####.O....O.####', '#######vv#######'])},
+      boss: {id: 'site_dendera_singer',
+====
+          closing: '三つ問いましょう。'}}, bossAt: [9, 1]});
+
+    // ---- Karnak and Luxor at Thebes
+----
+          closing: '三つ問いましょう。'}}, bossAt: [9, 1]});
+    {
+      // the inner vestibule, and the sanctuary with the corridor round it and the chapels opening off the corridor
+      // (PM VI 51, plan after Chassinat, Le temple de Dendara i, pl. xlv), shrunk to the squares
+      const scope='至聖所を廊下が囲み、その外側に礼拝室が並ぶ配置は、Porter & Moss VI（Chassinat による平面図）に基づく。部屋の大きさと数はマス目に合わせて縮めた。';
+      const pm={title: 'B. Porter and R. L. B. Moss, Topographical Bibliography VI (1939), Dendera', url: 'https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf#page=70'};
+      const front=INTERIOR_ZONES.dendera_appearances;
+      const z=interiorZone('dendera_sanctuary', 'デンデラ — 中央の間と至聖所', '至聖所を囲む廊下と礼拝室', rowsOk(['################', '#..#..#..#..#..#', '#..............#',
+        '#..#.#....#.#..#', '####.#..N.#.####', '#..#.#....#.#..#', '#..#.##..##.#..#', '#..............#', '#..............#', '#..............#', '#######vv#######']),
+        {parentZone: front.id, parentCity: 'thebes', cityNodeId: 'thebes', theme: 'egypt_delta', interiorKind: 'temple', badgeType: 'ハトホル神殿の内部',
+          arch3d: 'hall', archStyle: 'egypt', columnH: 3.6, siteEntrance: true, exitLook: {v: 'door'}, loreKind: '神殿の記録', siteArtwork: null, siteScope: scope, camPitch: .86, camDist: 10.5});
+      z.hint = '奥の中央が至聖所。まわりの廊下から礼拝室に入れます。南の出口から顕現の間へ戻れます。' + scope;
+      for (const x of [7, 8]) door(front, x, 1, z.id, '中央の間への扉', '奥の部屋へ入る', {x, y: 9});
+      lore(z, 'sanctuary', 13, 8, 'stoneblock', '至聖所と礼拝室', '至聖所（聖舟の間）のまわりを廊下が囲み、その外側に女神とその家族の礼拝室が並ぶ。至聖所の前には二つの横長の間（中央の間と供物の間）がある。', pm, 'プトレマイオス朝末期');
+    }
+
+    // ---- Karnak and Luxor at Thebes
+====
+@@ temple-photos.js
+"name":"デンデラのハトホル神殿","zones":["dendera_temple","dendera_hall"],"photos":[{"surface":"wall",
+----
+"name":"デンデラのハトホル神殿","zones":["dendera_temple","dendera_hall"],"photos":[{
+====
+{"surface":"column","title":"ハトホル神殿の列柱室の碑文帯"
+----
+{"title":"ハトホル神殿の列柱室の碑文帯"
+====
+@@ monument-sites.js
+      const boss = challenger(D.boss,C||B,at);
+----
+      const boss = challenger(D.boss,J&&J.boss?C:B,at);
+====
+      inner2: {id: 'philae_isis_sanctuary', title: 'フィラエ — イシス神殿の奥の部屋と至聖所', sub: '控えの間を抜けて、女神の至聖所へ', badge: 'イシス神殿の内部',
+----
+      inner2: {id: 'philae_isis_sanctuary', title: 'フィラエ — イシス神殿の奥の部屋と至聖所', sub: '控えの間を抜けて、女神の至聖所へ', badge: 'イシス神殿の内部', boss: true,

@@ -8402,7 +8402,7 @@ function mhCoptosTemple(i, t, x, z) {
 const MH_INTERIOR_RELIEFS = {
   temple_kellis: {site: 'temple_kellis'}, temple_elephantine: {site: 'temple_elephantine'}, khnum_temple: {site: 'khnum_temple'},
   athribis_hall: {site: 'アトリビスのレピト神殿'}, herakleopolis_hall: {site: 'ヘラクレオポリスのヘリシェフ神殿', raised: false},
-  gebelein_shrine: {site: 'ゲベレインのハトホル神殿（丘の上）'}, edfu_inner_hall: {site: 'エドフのホルス神殿', rows: [[null, 'foundation'], [null, null]]},
+  gebelein_shrine: {site: 'ゲベレインのハトホル神殿（丘の上）'},
   tebtunis_sanctuary: {site: 'テブトゥニスのソクネブトゥニス神殿'}, croc_sanctuary: {site: 'クロコディロポリスのソベク神殿', raised: false},
   berenike_isis_cella: {site: 'ベレニケのイシス神殿'}, antinoe_court: {site: 'ラメセス2世の神殿（アンティノオポリス）', raised: false},
   temple_medinet_habu: {site: 'temple_medinet_habu'}, temple_narmouthis: {site: 'temple_narmouthis'},

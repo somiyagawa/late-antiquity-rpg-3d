@@ -5592,8 +5592,8 @@ const legacyDiorama = (() => {
       }
     }else if(zone.id==='edfu_inner_hall'){
       for(const x of [3,5,10,12]){
-        beam(x,columnHeight,5,.74,.30,4.68);
-        beam(x,columnHeight+.30,5,.79,.085,4.78,light);
+        beam(x,columnHeight,7,.74,.30,4.68);
+        beam(x,columnHeight+.30,7,.79,.085,4.78,light);
       }
       for(const sign of [-1,1]){
         const x=7.5+sign*3.94;

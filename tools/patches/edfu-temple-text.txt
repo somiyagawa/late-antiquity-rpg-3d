@@ -1,0 +1,72 @@
+@@ monument-sites.js
+scope: '塔門はファウアーバッハの実測（基壇幅69.75 m、復元高33.53 m）をもとに造形しました。正面には旗竿用の溝が四つ残ります。内庭は三方に柱廊が回る配置を縮約しています。神官・会話・試問は学習用の創作です。',
+----
+scope: '塔門はファウアーバッハの実測（基壇幅69.75 m、復元高33.53 m）をもとに造形しました。正面には旗竿用の溝が四つ残ります。塔門の正面は現在の写真を台形補正して貼っています。神殿の中の部屋の並び（三方に柱廊の回る中庭、18本の柱の前室、12本の柱の小列柱室、供物の間、中央の間、聖舟聖所）は『エジプト誌』古代篇I 図版50の平面図に従い、マス目に合わせて縮めました。図の公刊されていない壁は無地です。神官・会話・試問は学習用の創作です。',
+====
+      model: {name: 'エドフのホルス神殿', stone: '#d3ba8f',
+----
+      model: {name: 'エドフのホルス神殿', reliefs: false, stone: '#d3ba8f',
+====
+      inner: {id: 'edfu_court', title: 'エドフ — 列柱の中庭と前室', sub: '三方を柱に囲まれた中庭', columnH: 4, badge: 'ホルス神殿の内部',
+        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '北の扉から12本の花柱の立つ小列柱室へ進み、供物の間の奥にある聖舟聖所を訪ねられます。南の出口は塔門へ戻ります。',
+        rows: hallRows([[2, 2], [2, 4], [2, 6], [2, 8], [13, 2], [13, 4], [13, 6], [13, 8], [4, 1], [6, 1], [9, 1], [11, 1], [3, 9], [5, 9], [10, 9], [12, 9]], [[7, 3, 'A'], [7, 0, '^'], [8, 0, '^']]),
+----
+      inner: {id: 'edfu_court', title: 'エドフ — 列柱の中庭', sub: '三方を柱に囲まれた中庭', columnH: 4, badge: 'ホルス神殿の内部',
+        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '北の扉から18本の柱の前室へ、さらに12本の花柱の小列柱室、供物の間、中央の間を抜けて聖舟聖所を訪ねられます。南の出口は塔門へ戻ります。',
+        // the colonnades run the whole length of both sides and along the pylon (Description, Ant. I, pl. 50; 32 columns, shortened to the squares)
+        rows: hallRows([[2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [13, 1], [13, 2], [13, 3], [13, 4], [13, 5], [13, 6], [13, 7], [13, 8], [13, 9], [4, 1], [6, 1], [9, 1], [11, 1], [3, 9], [5, 9], [10, 9], [12, 9]], [[7, 3, 'A'], [7, 0, '^'], [8, 0, '^']]),
+====
+      for(const y of [3,5,7])for(const x of [3,5,10,12])columns.push([x,y]);
+      const hall=interiorZone('edfu_inner_hall','エドフ — 内側の列柱室','12本の花柱と供物の間',hallRows(columns,[[7,0,'^'],[8,0,'^'],...[1,2,3,4,5,6,9,10,11,12,13,14].map(x=>[x,2,'|'])]),{
+        parentZone:'edfu_court',
+----
+      // the small hypostyle (three rows of four), then the offering hall and the middle hall, each behind a wall
+      // with a central door (Description, Ant. I, pl. 50)
+      for(const y of [5,7,9])for(const x of [3,5,10,12])columns.push([x,y]);
+      const hall=interiorZone('edfu_inner_hall','エドフ — 内側の列柱室','12本の花柱と供物の間',hallRows(columns,[[7,0,'^'],[8,0,'^'],...[1,2,3,4,5,6,9,10,11,12,13,14].flatMap(x=>[[x,2,'#'],[x,4,'#']])]),{
+        parentZone:'edfu_pronaos',
+====
+      hall.hint='中央を奥へ進むと供物の間の入口、その先が聖舟聖所です。手前の扉は日の当たる中庭へ戻ります。';
+      hall.exits.down={guideLabel:'中庭へ戻る',target:'edfu_court',x:7,y:1};
+----
+      hall.hint='中央を奥へ進むと供物の間と中央の間を経て聖舟聖所です。手前の扉は前室へ戻ります。';
+      hall.exits.down={guideLabel:'前室へ戻る',target:'edfu_pronaos',x:7,y:1};
+====
+      court.exits.up={guideLabel:'内側の列柱室へ進む',target:hall.id,x:7,y:8};
+----
+      // the pronaos between the court and the small hypostyle: eighteen columns in three rows of six, the front row
+      // joined by screen walls (Description, Ant. I, pl. 50)
+      const proEvidence='18本の柱を6本ずつ3列に並べ、正面の列の柱のあいだを隔壁でふさぐ配置は『エジプト誌』古代篇I 図版50の平面図に基づく。柱の間隔と部屋の奥行きはマス目に合わせて縮めた。';
+      const pro=interiorZone('edfu_pronaos','エドフ — 前室（大列柱室）','18本の柱と、正面の柱をつなぐ隔壁',rowsOk(['#######^^#######','#..............#','#..............#','#.O.O.O..O.O.O.#','#..............#','#..............#','#.O.O.O..O.O.O.#','#..............#','#..............#','#|O|O|O..O|O|O|#','#######vv#######']),{
+        parentZone:'edfu_court',parentCity:'elephantine',cityNodeId:'elephantine',theme:'egypt_delta',arch3d:'hall',archStyle:'egypt',
+        interiorKind:'temple',nileScreens:true,columnH:3.6,wallH:3.7,camPitch:.78,camDist:11.4,siteScope:proEvidence,historyNote:proEvidence,siteArtwork:null,
+        badgeType:'ホルス神殿の内部',loreKind:'ホルス神殿の記録',exitLook:{'^':'door',v:'door'}});
+      pro.hint='奥の扉から12本の柱の小列柱室へ進めます。手前の扉は中庭へ戻ります。';
+      pro.exits.down={guideLabel:'中庭へ戻る',target:'edfu_court',x:7,y:1};
+      pro.exits.up={guideLabel:'内側の列柱室へ進む',target:hall.id,x:7,y:8};
+      court.exits.up={guideLabel:'前室へ進む',target:pro.id,x:7,y:8};
+====
+@@ temple-photos.js
+{"name":"エドフのホルス神殿","zones":["edfu_temple","edfu_court"],"photos":[{"surface":"wall",
+----
+{"name":"エドフのホルス神殿","zones":["edfu_temple","edfu_court"],"photos":[{
+====
+{"surface":"column","title":"ホルス神殿の柱の刻文"
+----
+{"title":"ホルス神殿の柱の刻文"
+====
+@@ mihr3d-engine.js
+  gebelein_shrine: {site: 'ゲベレインのハトホル神殿（丘の上）'}, edfu_inner_hall: {site: 'エドフのホルス神殿', rows: [[null, 'foundation'], [null, null]]},
+----
+  gebelein_shrine: {site: 'ゲベレインのハトホル神殿（丘の上）'},
+====
+@@ game.js
+    }else if(zone.id==='edfu_inner_hall'){
+      for(const x of [3,5,10,12]){
+        beam(x,columnHeight,5,.74,.30,4.68);
+        beam(x,columnHeight+.30,5,.79,.085,4.78,light);
+----
+    }else if(zone.id==='edfu_inner_hall'){
+      for(const x of [3,5,10,12]){
+        beam(x,columnHeight,7,.74,.30,4.68);
+        beam(x,columnHeight+.30,7,.79,.085,4.78,light);

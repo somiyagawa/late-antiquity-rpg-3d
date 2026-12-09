@@ -1748,7 +1748,7 @@ const MONUMENT_SITES = (() => {
     }
     if (D.boss) {
       const at = D.id==='berenike_isis' ? [1,6] : D.bossAt || [9,1];
-      const boss = challenger(D.boss,C||B,at);
+      const boss = challenger(D.boss,J&&J.boss?C:B,at);
       if (D.id==='berenike_isis') B.npcs.find(n=>n.id===boss.trainerId).range=1;
     }
     return {A, B, C};
@@ -1918,7 +1918,7 @@ const MONUMENT_SITES = (() => {
       anchor: {key: 'dendera', x: 11, y: 2, title: 'デンデラ（テンテュラ）への道', desc: 'デンデラはナイル西岸、ケナの南およそ5 kmの対岸にある町である。女神ハトホルの神殿は、大きな石の屋根と柱、暗い部屋、地下の秘室まで、ほとんど完全な姿で残っている。', src: SRC.dendLP, period: '現在の遺跡の状態'},
       hint: '正面のハトホル柱の並ぶ前室から、神殿の中へ入れます。南の出口から街道へ戻れます。',
       court: {fill: 'R', set: [[2, 5, 'T'], [13, 5, 'T'], [2, 8, 'G'], [13, 8, 'G']]},
-      model: {name: 'デンデラのハトホル神殿', stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
+      model: {name: 'デンデラのハトホル神殿', reliefs: false, stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
         hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'dendera-hathor', screen: true, screenH: 7.5, roofKiosk: {dx:-10, dz:65, w:9, h:5, baseH:13, hathorPerimeter:true}},
         inner: [{W: 34, D: 20, H: 15}, {W: 34, D: 46, H: 13}]},
       records: [
@@ -1928,12 +1928,18 @@ const MONUMENT_SITES = (() => {
       talk: [['pilgrim', '巡礼の女 タシェリトミン', 'oasis_healer', [11, 8], '女神さまの祭りの日には、川を舟が埋めつくすのよ。', [['祭りのこと', '年に一度、女神さまは舟に乗って南のエドフへ旅をなさるの。'], ['柱の顔のこと', '牝牛の耳をもつ女神さまのお顔よ。四方を見守っておられるの。'], bye('中は暗いから、灯りの近くを歩いてね。')]]],
       inner: {id: 'dendera_hall', title: 'デンデラのハトホル神殿 — 前室', sub: '24本のハトホル柱と、空を描いた天井', columnH: 4.2, badge: 'ハトホル神殿の内部',
         doorTitle: '前室の入口', doorLabel: '前室に入る', hint: '奥へ進むと聖所への扉。南の出口から神殿の前へ戻れます。',
-        rows: hallRows(grid6x4(), [[7, 1, 'N']]),
+        rows: hallRows(grid6x4()),
         lores: [['hathorcapital', 5, 8, 'columnbase', '四方を見つめるハトホルの柱頭', '柱を見上げると、女神の顔が四方を向く。鬘の両脇から、牛の耳が張り出している。その上の小さな祠形の部分までが一組で、女神の祭祀で鳴らす楽器シストルムをかたどっている。現地に残る鬘には青と白の縞、端には赤が見える。上の祠の下には多色の帯が巡る。模型の顔立ち・色の濃さ・帯の幅は写真を参照した復元。', SRC.hathorPronaos, 'ローマ時代の大前室'],
           ['solarceiling', 10, 8, 'columnbase', '前室の彩色天井を見上げる', '大前室の天井には、青い空を横切る太陽と月の旅が描かれている。中央の帯では翼を広げた鳥やコブラが太陽円盤に伴う。東側の太陽の旅を描いた区画では、朝の空の淡い青が昼に濃くなり、夕方にはさらに暗くなる。写真では清掃後に現れた天井中央の色を観察できる。', SRC.denderaCeilingPigments, 'ローマ時代の大前室'],
           ['zodiac', 1, 1, 'stoneblock', '黄道十二宮の天井', '屋上のオシリスの祠の前室の天井には、牡牛や天秤など、今日も知られる黄道十二宮をふくむ円形の星図の浮彫（デンデラの黄道帯）があった。ルーヴル美術館は前50年ごろの作とする。1821年に天井から切り出されてパリへ運ばれたもので、アッダーの時代にはまだ天井にあった。', SRC.dendZod, '前50年ごろ'],
           ['crypts', 14, 1, 'columnbase', '屋上の祠と壁の中の秘室', 'ブリタニカ百科事典（1911）によれば、屋上へは二つの階段で上り、そこにはオシリスを祀る小さな建物と部屋があった。壁の厚みの中には、浮彫で飾られた隠し通路と秘密の部屋（クリプト）が造られている。', SRC.dendBrit, 'プトレマイオス朝末期']],
         props: [[1, 9, 'lamp', '灯明'], [14, 9, 'lamp', '灯明']]},
+      // behind the pronaos (PM VI 44 and 51, after Chassinat): the hall of appearances with six columns and its side
+      // rooms, then the outer vestibule (offering hall); the zone behind that holds the inner vestibule and the sanctuary
+      inner2: {id: 'dendera_appearances', title: 'デンデラ — 顕現の間と供物の間', sub: '6本の柱の広間と、両脇の小部屋', badge: 'ハトホル神殿の内部', columnH: 3.8,
+        doorTitle: '前室の奥の扉', doorLabel: '奥の部屋へ入る', hint: '奥の扉から中央の間と至聖所へ進めます。南の出口から前室へ戻れます。', doorAt: [[7, 8], 1],
+        rows: rowsOk(['################', '#######..#######', '#..............#', '#######..#######', '#..#........#..#', '#....O....O....#',
+          '####........####', '#..#.O....O.#..#', '#..............#', '####.O....O.####', '#######vv#######'])},
       boss: {id: 'site_dendera_singer', name: 'ハトホルの歌い手 タシェリトイシス', role: 'シストルムを奏でる神殿の女性楽師（創作の人物）', sprite: 'oasis_healer', portrait: 'priest', rank: 'II', level: 22,
         label: '神殿の試問', accolade: 'ハトホルの前室', type: '神殿の記録', playerType: '伝承', theme: '前室・柱・ワニを嫌う町',
         intro: '女神さまの家に入る人には、まず、この前室のことを知っていてほしいの。',
@@ -1950,6 +1956,20 @@ const MONUMENT_SITES = (() => {
             {id: 'roman', label: 'ローマの皇帝もここに？', reply: '壁には皇帝たちがファラオの姿で描かれているわ。会ったことはなくても、女神さまに供物を捧げる人としてね。', trust: 1},
             {id: 'pass', label: '試問を受けたい。', reply: '三つ聞くわ。この前室と、柱と、町の習わしのこと。', trust: 1}],
           closing: '三つ問いましょう。'}}, bossAt: [9, 1]});
+    {
+      // the inner vestibule, and the sanctuary with the corridor round it and the chapels opening off the corridor
+      // (PM VI 51, plan after Chassinat, Le temple de Dendara i, pl. xlv), shrunk to the squares
+      const scope='至聖所を廊下が囲み、その外側に礼拝室が並ぶ配置は、Porter & Moss VI（Chassinat による平面図）に基づく。部屋の大きさと数はマス目に合わせて縮めた。';
+      const pm={title: 'B. Porter and R. L. B. Moss, Topographical Bibliography VI (1939), Dendera', url: 'https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf#page=70'};
+      const front=INTERIOR_ZONES.dendera_appearances;
+      const z=interiorZone('dendera_sanctuary', 'デンデラ — 中央の間と至聖所', '至聖所を囲む廊下と礼拝室', rowsOk(['################', '#..#..#..#..#..#', '#..............#',
+        '#..#.#....#.#..#', '####.#..N.#.####', '#..#.#....#.#..#', '#..#.##..##.#..#', '#..............#', '#..............#', '#..............#', '#######vv#######']),
+        {parentZone: front.id, parentCity: 'thebes', cityNodeId: 'thebes', theme: 'egypt_delta', interiorKind: 'temple', badgeType: 'ハトホル神殿の内部',
+          arch3d: 'hall', archStyle: 'egypt', columnH: 3.6, siteEntrance: true, exitLook: {v: 'door'}, loreKind: '神殿の記録', siteArtwork: null, siteScope: scope, camPitch: .86, camDist: 10.5});
+      z.hint = '奥の中央が至聖所。まわりの廊下から礼拝室に入れます。南の出口から顕現の間へ戻れます。' + scope;
+      for (const x of [7, 8]) door(front, x, 1, z.id, '中央の間への扉', '奥の部屋へ入る', {x, y: 9});
+      lore(z, 'sanctuary', 13, 8, 'stoneblock', '至聖所と礼拝室', '至聖所（聖舟の間）のまわりを廊下が囲み、その外側に女神とその家族の礼拝室が並ぶ。至聖所の前には二つの横長の間（中央の間と供物の間）がある。', pm, 'プトレマイオス朝末期');
+    }
 
     // ---- Karnak and Luxor at Thebes
     templeDungeon({id: 'karnak_amun', parent: 'thebes', city: 'thebes', title: 'カルナクのアメン大神殿', sub: '未完成の第一塔門と第一中庭、その奥の大列柱室', scope: EST + ' 第一中庭の中央にタハルカの10本の柱を復元しました。周囲の祠堂の一部は省略しています。第一塔門の背後の日干し煉瓦の足場の大きさは推定です。',
@@ -2462,11 +2482,11 @@ const MONUMENT_SITES = (() => {
             {id: 'pass', label: '試問を受けたい。', reply: '柱と、皇帝と、町の神。三つだ。', trust: 1}],
           closing: '三つ問おう。'}}, bossAt: [9, 1]});
 
-    templeDungeon({id: 'edfu_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'エドフのホルス神殿', sub: '砂岩の双塔門と、列柱の中庭', scope: '塔門はファウアーバッハの実測（基壇幅69.75 m、復元高33.53 m）をもとに造形しました。正面には旗竿用の溝が四つ残ります。内庭は三方に柱廊が回る配置を縮約しています。神官・会話・試問は学習用の創作です。',
+    templeDungeon({id: 'edfu_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'エドフのホルス神殿', sub: '砂岩の双塔門と、列柱の中庭', scope: '塔門はファウアーバッハの実測（基壇幅69.75 m、復元高33.53 m）をもとに造形しました。正面には旗竿用の溝が四つ残ります。塔門の正面は現在の写真を台形補正して貼っています。神殿の中の部屋の並び（三方に柱廊の回る中庭、18本の柱の前室、12本の柱の小列柱室、供物の間、中央の間、聖舟聖所）は『エジプト誌』古代篇I 図版50の平面図に従い、マス目に合わせて縮めました。図の公刊されていない壁は無地です。神官・会話・試問は学習用の創作です。',
       anchor: {key: 'edfu', x: 5, y: 7, title: 'エドフ（アポロノスポリス）への道', desc: 'ホルスの神殿は、ナイル西岸のエドフにある。保存の良さから、プトレマイオス朝の神殿建築の最良の例とされる。', src: SRC.edfuISAC, period: '前237〜前57年'},
       hint: '塔門をくぐると、列柱の中庭へ。南の出口から街道へ戻れます。',
       court: {fill: 'M', side: 'M', set: [[2, 4, 'M'], [13, 4, 'M'], [6, 4, 'M'], [9, 4, 'M'], [6, 5, 'M'], [9, 5, 'M'], [2, 6, 'M'], [13, 6, 'M'], [3, 9, 'G'], [12, 9, 'G']]},
-      model: {name: 'エドフのホルス神殿', stone: '#d3ba8f', stone2: '#bea277', capital: '#dcc59c', zf: 3.5,
+      model: {name: 'エドフのホルス神殿', reliefs: false, stone: '#d3ba8f', stone2: '#bea277', capital: '#dcc59c', zf: 3.5,
         enclosure: {W: 54, L: 120, H: 13, stone: true, front: -12, frontWall: false, t: 2.5},
         edfuPylon: true, pylon: {w: 69.745, h: 33.53, t: 11.55, gate: 7.25},
         court: {L: 46, W: 44, cols: 12, colH: 11, colR: 1, kind: 'open', back: false},
@@ -2478,9 +2498,10 @@ const MONUMENT_SITES = (() => {
         ['meeting', 4, 8, '美しい出会いの祭り', '毎年、女神ハトホルは北にあるデンデラからナイルをさかのぼり、エドフを訪れ、夫ホルスと再会した。到着は新月の日の午後と決まっていた。', SRC.edfuMem, '祭りの暦'],
         ['crocs', 11, 8, 'ワニと戦う町', 'ストラボン『地理書』17.1.47によれば、アポロノスポリスの人々はワニと戦っていた。', SRC.st47, '前1世紀末の記述']],
       talk: [['pilgrim', '巡礼の男 ハルシエシス', 'pattig', [10, 9], 'ホルスさまの塔門は、遠くの舟からでも見える。あれを見ると、エドフに着いたと分かるのさ。', [['祭りのこと', 'ハトホルさまの舟が北から着く日は、町じゅうが川べりに出る。'], ['砂漠の道のこと', '東へ行く隊商は、ここで水と食糧を積み込む。'], bye('塔門を見上げてごらん。旗竿のための溝が四つあるよ。')]]],
-      inner: {id: 'edfu_court', title: 'エドフ — 列柱の中庭と前室', sub: '三方を柱に囲まれた中庭', columnH: 4, badge: 'ホルス神殿の内部',
-        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '北の扉から12本の花柱の立つ小列柱室へ進み、供物の間の奥にある聖舟聖所を訪ねられます。南の出口は塔門へ戻ります。',
-        rows: hallRows([[2, 2], [2, 4], [2, 6], [2, 8], [13, 2], [13, 4], [13, 6], [13, 8], [4, 1], [6, 1], [9, 1], [11, 1], [3, 9], [5, 9], [10, 9], [12, 9]], [[7, 3, 'A'], [7, 0, '^'], [8, 0, '^']]),
+      inner: {id: 'edfu_court', title: 'エドフ — 列柱の中庭', sub: '三方を柱に囲まれた中庭', columnH: 4, badge: 'ホルス神殿の内部',
+        doorTitle: '塔門の扉', doorLabel: '中庭に入る', hint: '北の扉から18本の柱の前室へ、さらに12本の花柱の小列柱室、供物の間、中央の間を抜けて聖舟聖所を訪ねられます。南の出口は塔門へ戻ります。',
+        // the colonnades run the whole length of both sides and along the pylon (Description, Ant. I, pl. 50; 32 columns, shortened to the squares)
+        rows: hallRows([[2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [13, 1], [13, 2], [13, 3], [13, 4], [13, 5], [13, 6], [13, 7], [13, 8], [13, 9], [4, 1], [6, 1], [9, 1], [11, 1], [3, 9], [5, 9], [10, 9], [12, 9]], [[7, 3, 'A'], [7, 0, '^'], [8, 0, '^']]),
         lores: [['horus', 5, 3, 'horusfalcon', '二重冠をかぶったホルスの隼像', '黒色花崗岩を彫り出した隼が、ホルス神の姿で前室の入口に立つ。頭には上下エジプトの王権を表す二重冠を戴く。石の表面をたどると、曲がったくちばしから張り出した胸、胴に沿って閉じた翼、尾を支える厚い石までが一つの輪郭を作っている。', {title:'Smithsonian Institution, Eliot Elisofon Photographic Archives — 前室前の隼像',url:'https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref33398'}, 'エドフの神殿中庭・前室入口の石像'],
           ['falcon', 4, 8, 'stoneblock', 'はじめの神殿', '神殿は前237年8月23日に着工され、はじめは列柱室、二つの横長の間、聖舟の聖所とそれを囲む礼拝室から成っていた。いまの神殿は南北の軸をもつ。', SRC.edfuWiki, '前3世紀'],
           ['doors', 11, 8, 'columnbase', '杉の扉', '入口の木の扉は、前57年にプトレマイオス12世が取りつけた。これで神殿は公式に完成した。', SRC.edfuYale, '前57年']],
@@ -2538,16 +2559,28 @@ const MONUMENT_SITES = (() => {
       const ministry={title:'エジプト観光・考古省「エドフ神殿」',url:'https://egymonuments.gov.eg/monuments/temple-of-edfu/'};
       const evidence='12本の柱を3列に並べ、供物の間を経て聖所に至る順序は遺構に基づく。歩いて回れるよう柱の間隔と横長の部屋の奥行きを縮めた。';
       const columns=[];
-      for(const y of [3,5,7])for(const x of [3,5,10,12])columns.push([x,y]);
-      const hall=interiorZone('edfu_inner_hall','エドフ — 内側の列柱室','12本の花柱と供物の間',hallRows(columns,[[7,0,'^'],[8,0,'^'],...[1,2,3,4,5,6,9,10,11,12,13,14].map(x=>[x,2,'|'])]),{
-        parentZone:'edfu_court',parentCity:'elephantine',cityNodeId:'elephantine',theme:'egypt_delta',arch3d:'hall',archStyle:'egypt',
+      // the small hypostyle (three rows of four), then the offering hall and the middle hall, each behind a wall
+      // with a central door (Description, Ant. I, pl. 50)
+      for(const y of [5,7,9])for(const x of [3,5,10,12])columns.push([x,y]);
+      const hall=interiorZone('edfu_inner_hall','エドフ — 内側の列柱室','12本の花柱と供物の間',hallRows(columns,[[7,0,'^'],[8,0,'^'],...[1,2,3,4,5,6,9,10,11,12,13,14].flatMap(x=>[[x,2,'#'],[x,4,'#']])]),{
+        parentZone:'edfu_pronaos',parentCity:'elephantine',cityNodeId:'elephantine',theme:'egypt_delta',arch3d:'hall',archStyle:'egypt',
         interiorKind:'temple',nileScreens:true,columnH:3.05,wallH:3.15,camPitch:.78,camDist:11.4,siteScope:evidence,historyNote:evidence,siteArtwork:null,
         badgeType:'ホルス神殿の内部',loreKind:'ホルス神殿の記録',exitLook:{'^':'door',v:'door'}});
-      hall.hint='中央を奥へ進むと供物の間の入口、その先が聖舟聖所です。手前の扉は日の当たる中庭へ戻ります。';
-      hall.exits.down={guideLabel:'中庭へ戻る',target:'edfu_court',x:7,y:1};
+      hall.hint='中央を奥へ進むと供物の間と中央の間を経て聖舟聖所です。手前の扉は前室へ戻ります。';
+      hall.exits.down={guideLabel:'前室へ戻る',target:'edfu_pronaos',x:7,y:1};
       hall.exits.up={guideLabel:'聖舟聖所へ進む',target:'edfu_barque_sanctuary',x:7,y:8};
       const court=INTERIOR_ZONES.edfu_court, sanctuary=INTERIOR_ZONES.edfu_barque_sanctuary;
-      court.exits.up={guideLabel:'内側の列柱室へ進む',target:hall.id,x:7,y:8};
+      // the pronaos between the court and the small hypostyle: eighteen columns in three rows of six, the front row
+      // joined by screen walls (Description, Ant. I, pl. 50)
+      const proEvidence='18本の柱を6本ずつ3列に並べ、正面の列の柱のあいだを隔壁でふさぐ配置は『エジプト誌』古代篇I 図版50の平面図に基づく。柱の間隔と部屋の奥行きはマス目に合わせて縮めた。';
+      const pro=interiorZone('edfu_pronaos','エドフ — 前室（大列柱室）','18本の柱と、正面の柱をつなぐ隔壁',rowsOk(['#######^^#######','#..............#','#..............#','#.O.O.O..O.O.O.#','#..............#','#..............#','#.O.O.O..O.O.O.#','#..............#','#..............#','#|O|O|O..O|O|O|#','#######vv#######']),{
+        parentZone:'edfu_court',parentCity:'elephantine',cityNodeId:'elephantine',theme:'egypt_delta',arch3d:'hall',archStyle:'egypt',
+        interiorKind:'temple',nileScreens:true,columnH:3.6,wallH:3.7,camPitch:.78,camDist:11.4,siteScope:proEvidence,historyNote:proEvidence,siteArtwork:null,
+        badgeType:'ホルス神殿の内部',loreKind:'ホルス神殿の記録',exitLook:{'^':'door',v:'door'}});
+      pro.hint='奥の扉から12本の柱の小列柱室へ進めます。手前の扉は中庭へ戻ります。';
+      pro.exits.down={guideLabel:'中庭へ戻る',target:'edfu_court',x:7,y:1};
+      pro.exits.up={guideLabel:'内側の列柱室へ進む',target:hall.id,x:7,y:8};
+      court.exits.up={guideLabel:'前室へ進む',target:pro.id,x:7,y:8};
       sanctuary.parentZone=hall.id;
       sanctuary.nileScreens=true;
       sanctuary.grid[2]=sanctuary.grid[2].slice(0,7)+'||'+sanctuary.grid[2].slice(9);
@@ -2845,7 +2878,7 @@ const MONUMENT_SITES = (() => {
         props: [[2, 9, 'lamp', '灯明'], [13, 9, 'jars', '奉納の壺']]},
       // the rooms behind the hall (Description pl. 3): vestibule with side rooms, the transverse room,
       // and at the back the sanctuary between two chapels
-      inner2: {id: 'philae_isis_sanctuary', title: 'フィラエ — イシス神殿の奥の部屋と至聖所', sub: '控えの間を抜けて、女神の至聖所へ', badge: 'イシス神殿の内部',
+      inner2: {id: 'philae_isis_sanctuary', title: 'フィラエ — イシス神殿の奥の部屋と至聖所', sub: '控えの間を抜けて、女神の至聖所へ', badge: 'イシス神殿の内部', boss: true,
         doorTitle: '列柱室の奥の扉', doorLabel: '奥の部屋へ入る', hint: '奥の中央がイシスの至聖所。南の出口から列柱室へ戻れます。', doorAt: [[7, 8], 1],
         rows: rowsOk(['################', '#....#.....#...#', '#....#..N..#...#', '#....#.....#...#', '#.#####..###.###', '#..............#',
           '#..............#', '#######..#######', '#...#......#...#', '#..............#', '#######vv#######']),
