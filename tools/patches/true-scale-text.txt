@@ -1,0 +1,57 @@
+@@ game.js
+    const GRID_W = 16;
+    const GRID_H = 11;
+----
+    // A map is 16 x 11 tiles, except interiors laid out at true scale from a plan (1 tile = 1.85 m), which may be larger:
+    // GRID_W and GRID_H follow the zone being shown (mhGridFor).
+    let GRID_W = 16;
+    let GRID_H = 11;
+    function mhGridFor(z) { const g = z && z.grid; GRID_W = g && g[0] ? g[0].length : 16; GRID_H = g && g.length ? g.length : 11; }
+    // A function given a zone works on that zone's size for the length of the call, then the size of the zone shown returns.
+    let mhGridDepth = 0;
+    function mhOnGrid(fn, k = 0) { return function (...a) { const z = a[k]; if (!z || !z.grid || !z.grid.length) return fn.apply(this, a); const w = GRID_W, h = GRID_H; mhGridDepth++; mhGridFor(z); try { return fn.apply(this, a); } finally { GRID_W = w; GRID_H = h; mhGridDepth--; } }; }
+    archaeologicalMainFloor = mhOnGrid(archaeologicalMainFloor); archaeologicalWalkable = mhOnGrid(archaeologicalWalkable);
+    findSafeZoneSpawn = mhOnGrid(findSafeZoneSpawn); isBlockedTile = mhOnGrid(isBlockedTile);
+    historicalBossPosition = mhOnGrid(historicalBossPosition); guideWalkPath = mhOnGrid(guideWalkPath);
+====
+    function getCurrentZone() {
+      return resolveGameZone(state.zoneId) || OVERWORLD_ZONES.ctesiphon;
+    }
+----
+    function getCurrentZone() {
+      const z = resolveGameZone(state.zoneId) || OVERWORLD_ZONES.ctesiphon;
+      if (!mhGridDepth) mhGridFor(z);
+      return z;
+    }
+====
+      state.zoneId = zoneId;
+      state.px = numberIn(newX,0,GRID_W-1,4);
+----
+      state.zoneId = zoneId;
+      mhGridFor(target);
+      state.px = numberIn(newX,0,GRID_W-1,4);
+====
+ st.px=numberIn(raw.px,0,GRID_W-1,4);st.py=numberIn(raw.py,0,GRID_H-1,5);
+----
+ mhGridFor(resolveGameZone(st.zoneId));st.px=numberIn(raw.px,0,GRID_W-1,4);st.py=numberIn(raw.py,0,GRID_H-1,5);
+====
+    if(['edfu_inner_hall','edfu_barque_sanctuary','edfu_court','karnak_hypostyle','luxor_colonnade','dendera_hall','dendera_roof_kiosk'].includes(zone.id))withMaterial(4,()=>nileHallArchitecture(zone));
+----
+    if(!zone.trueScale&&['edfu_inner_hall','edfu_barque_sanctuary','edfu_court','karnak_hypostyle','luxor_colonnade','dendera_hall','dendera_roof_kiosk'].includes(zone.id))withMaterial(4,()=>nileHallArchitecture(zone));
+====
+@@ mihr3d-engine.js
+  if (zone.id==='dendera_hall') mountDenderaSky(ground,site.ceiling?.[0],(zone.columnH||4.2)+.30);
+----
+  if (zone.id==='dendera_hall'&&!zone.trueScale) mountDenderaSky(ground,site.ceiling?.[0],(zone.columnH||4.2)+.30);
+====
+function mhHijazBiome(base, tone) {
+  const e = {...base, label: 'hijaz', key: 'cataract', sand: '#cbb38d', soil: '#a38c69', rock: '#6b5d53', greens: ['#7d7a55'], relief: .8, dunes: !1, ridge: 0,
+    fertile: 0, fields: 0, palms: 0, houses: 0, reeds: 0, shrubs: .3, rocks: 1, boulders: .45, haze: .8, cloud: .05};
+----
+function mhHijazBiome(base, tone, over) {
+  const e = {...base, label: 'hijaz', key: 'cataract', sand: '#cbb38d', soil: '#a38c69', rock: '#6b5d53', greens: ['#7d7a55'], relief: .8, dunes: !1, ridge: 0,
+    fertile: 0, fields: 0, palms: 0, houses: 0, reeds: 0, shrubs: .3, rocks: 1, boulders: .45, haze: .8, cloud: .05, ...(over || {})};
+====
+/*mh-hijaz*/if(i.id==="w_mecca")return hn.hijaz||(hn.hijaz=mhHijazBiome(hn.desert,Nt));
+----
+/*mh-hijaz*/if(i.id==="w_mecca")return hn.hijaz||(hn.hijaz=mhHijazBiome(hn.desert,Nt));if(i.id==="kings_valley")return hn.kingsValley||(hn.kingsValley=mhHijazBiome(hn.desert,Nt,{label:'kings-valley',sand:'#d9c6a2',soil:'#c2a985',rock:'#bfa27c',greens:['#8a8460'],relief:1.3,ridge:15,ridgeR:13,ridgeW:24,ridgeBy:'center',shrubs:.04,rocks:1,boulders:.7}));

@@ -802,8 +802,17 @@ function setMusicVolume(value){state.bgmVolume=Math.max(0,Math.min(100,Math.roun
     // =========================================================================
     // 7. HIGH-DPI HD-2D ARCHITECTURAL OVERWORLD ENGINE (16x11 @ 80px = 1280x880)
     // =========================================================================
-    const GRID_W = 16;
-    const GRID_H = 11;
+    // A map is 16 x 11 tiles, except interiors laid out at true scale from a plan (1 tile = 1.85 m), which may be larger:
+    // GRID_W and GRID_H follow the zone being shown (mhGridFor).
+    let GRID_W = 16;
+    let GRID_H = 11;
+    function mhGridFor(z) { const g = z && z.grid; GRID_W = g && g[0] ? g[0].length : 16; GRID_H = g && g.length ? g.length : 11; }
+    // A function given a zone works on that zone's size for the length of the call, then the size of the zone shown returns.
+    let mhGridDepth = 0;
+    function mhOnGrid(fn, k = 0) { return function (...a) { const z = a[k]; if (!z || !z.grid || !z.grid.length) return fn.apply(this, a); const w = GRID_W, h = GRID_H; mhGridDepth++; mhGridFor(z); try { return fn.apply(this, a); } finally { GRID_W = w; GRID_H = h; mhGridDepth--; } }; }
+    archaeologicalMainFloor = mhOnGrid(archaeologicalMainFloor); archaeologicalWalkable = mhOnGrid(archaeologicalWalkable);
+    findSafeZoneSpawn = mhOnGrid(findSafeZoneSpawn); isBlockedTile = mhOnGrid(isBlockedTile);
+    historicalBossPosition = mhOnGrid(historicalBossPosition); guideWalkPath = mhOnGrid(guideWalkPath);
     const TILE = 80;
     let animTick = 0;
     let overworldAnimId = null;
@@ -1247,7 +1256,9 @@ function drawInterior2d(ctx,zone){
 }
 
     function getCurrentZone() {
-      return resolveGameZone(state.zoneId) || OVERWORLD_ZONES.ctesiphon;
+      const z = resolveGameZone(state.zoneId) || OVERWORLD_ZONES.ctesiphon;
+      if (!mhGridDepth) mhGridFor(z);
+      return z;
     }
 
     function roundRectPath(ctx, x, y, w, h, r) {
@@ -5791,7 +5802,7 @@ const legacyDiorama = (() => {
     withMaterial(4,()=>nileTempleInterior(zone));
     const p=profile(zone);
     addNorthernTemple(zone);
-    if(['edfu_inner_hall','edfu_barque_sanctuary','edfu_court','karnak_hypostyle','luxor_colonnade','dendera_hall','dendera_roof_kiosk'].includes(zone.id))withMaterial(4,()=>nileHallArchitecture(zone));
+    if(!zone.trueScale&&['edfu_inner_hall','edfu_barque_sanctuary','edfu_court','karnak_hypostyle','luxor_colonnade','dendera_hall','dendera_roof_kiosk'].includes(zone.id))withMaterial(4,()=>nileHallArchitecture(zone));
     if(zone.arch3d&&window.__mh3dMesh){zone.furniture.forEach(f=>interiorFurniture(f,p));detailDressing(zone,p);return;}
     withMaterial(7,()=>box(7.5,-.23,5,16.0,.23,11.0,'#8a7c64'));
     for(let z=0;z<11;z++)for(let x=0;x<16;x++){
@@ -8906,6 +8917,7 @@ function updateFieldPlanCamera(canvas){
       if (!target) return;
       prepareInteriorTransition(target);
       state.zoneId = zoneId;
+      mhGridFor(target);
       state.px = numberIn(newX,0,GRID_W-1,4);
       state.py = numberIn(newY,0,GRID_H-1,5);
       // Repair legacy coordinates before publishing any current or interpolated visual position.
@@ -12283,7 +12295,7 @@ function normaliseSave(raw){
  normaliseInteriorSave(raw,st);
  normaliseStarterSave(raw,st);
  normaliseConversationSave(raw,st);
- st.px=numberIn(raw.px,0,GRID_W-1,4);st.py=numberIn(raw.py,0,GRID_H-1,5);st.pDir=['up','down','left','right'].includes(raw.pDir)?raw.pDir:'up';
+ mhGridFor(resolveGameZone(st.zoneId));st.px=numberIn(raw.px,0,GRID_W-1,4);st.py=numberIn(raw.py,0,GRID_H-1,5);st.pDir=['up','down','left','right'].includes(raw.pDir)?raw.pDir:'up';
  if(!archaeologicalSafePosition(resolveGameZone(st.zoneId),st.px,st.py)){const safe=findSafeZoneSpawn(resolveGameZone(st.zoneId));st.px=safe.x;st.py=safe.y;}
  st.sophia=numberIn(raw.sophia,0,starterMaxSophia(st),60);
  st.fieldStyle=raw.fieldStyleVersion===1&&raw.fieldStyle==='painted'?'painted':'3d';st.fieldStyleVersion=1;st.mapMode='vector';st.routeFilter=['north','south','both'].includes(raw.routeFilter)?raw.routeFilter:'both';
