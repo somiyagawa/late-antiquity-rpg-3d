@@ -21,7 +21,13 @@
         hat: {title: 'Digital Karnak, Obelisks of Wadjet Hall', url: 'https://digitalkarnak.ucsc.edu/?p=3882'},
         bark: {title: 'Digital Karnak, Central Bark Shrine', url: 'https://digitalkarnak.ucsc.edu/?p=3921'},
         akh: {title: 'Digital Karnak, Akhmenu', url: 'https://digitalkarnak.ucsc.edu/?p=703'},
-        mk: {title: 'MIT Libraries Dome, Temple of Amun-Re; Festival Hall of Thutmose III', url: 'https://dome.mit.edu/handle/1721.3/117204'}
+        mk: {title: 'MIT Libraries Dome, Temple of Amun-Re; Festival Hall of Thutmose III', url: 'https://dome.mit.edu/handle/1721.3/117204'},
+        lake: {title: 'Digital Karnak, Sacred Lake', url: 'https://digitalkarnak.ucsc.edu/sacred-lake/'},
+        bg: {title: 'M. Benson and J. Gourlay, The Temple of Mut in Asher (London 1899), plan facing p. 36 (Internet Archive)', url: 'https://archive.org/details/templeofmutinash00bens/page/n66'},
+        hmdb: {title: 'The Historical Marker Database, Nectanebo I (Luxor)', url: 'https://www.hmdb.org/m.asp?m=288460'},
+        basins: {title: 'Presidency of the Arab Republic of Egypt, the opening of the Rams Road (25 November 2021)', url: 'https://www.presidency.eg/en/المشاريع-القومية/افتتاح-طريق-الكباش-25112021/'},
+        nature: {title: 'Nature 163, 630 (1949), Avenue of Human-headed Sphinxes at Luxor', url: 'https://www.nature.com/articles/163630c0'},
+        roman: {title: 'The Art Newspaper, Egypt’s ancient road of 1,000 sphinxes unveiled (25 November 2021)', url: 'https://www.theartnewspaper.com/2021/11/25/egypts-ancient-road-of-1000-sphinxes-unveiled-in-spectacular-ceremony'}
       };
       // the nearest free floor tile to (x, y): walkable, nothing standing on it, not in a passage one tile wide
       const spot = (z, x, y) => {
@@ -58,8 +64,23 @@
           }
         };
         const axis = z.supportAxis || null;
-        for (const [cx, cy, d, kind, H] of z.trueColumns || []) {
+        for (const [cx, cy, d, kind, H, dir] of z.trueColumns || []) {
           const x = cx - .5, zz = cy - .5, r = d / 1.85 / 2;
+          if (kind === 'sphinx') {
+            // a lion lying on its pedestal, its human head (in the royal headcloth) toward the road
+            e.box(x, 0, zz, 1.75, .32, .82, shade, M);
+            e.box(x - dir * .12, .32, zz, 1.28, .4, .56, stone, M);
+            e.box(x + dir * .55, .32, zz, .5, .66, .56, stone, M);
+            e.box(x + dir * .6, .98, zz, .36, .34, .44, pale, M);
+            e.box(x + dir * .5, .9, zz, .22, .3, .6, pale, M);
+            continue;
+          }
+          if (kind === 'basin') {
+            // a round flower bed between two sphinxes
+            e.prism(h.xi(x, zz, .42, 12), 0, .24, shade, M);
+            e.prism(h.xi(x, zz, .34, 12), .24, .3, h.St('#5f7d3f'), M);
+            continue;
+          }
           if (kind === 'obelisk' || kind === 'base') {
             const w = d / 1.85 / 2;
             e.box(x, 0, zz, w * 2 + .5, .4, w * 2 + .5, shade, M);
@@ -134,7 +155,7 @@
         const kB = {id: 'karnak_inner', parentZone: kA.id, parentCity: kA.parentCity, cityNodeId: kA.cityNodeId, indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true,
           title: 'カルナク — 第三塔門の奥', shortTitle: 'カルナク — 第三塔門の奥', sub: '平面図から起こした実寸の神殿', badgeType: kA.badgeType, theme: kA.theme, grid: DATA.karnakB.rows.slice(), trueColumns: DATA.karnakB.columns,
           landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'egypt', columnH: 3.2, wallH: 3.4, camPitch: .9, camDist: 14, exitLook: {}, districtDoors: [], mergeWalls: true,
-          hint: '第三塔門の奥。オベリスクの立つ中庭、塔門のあいだの広間、花崗岩の舟の祠、中王国時代の中庭の跡と続き、いちばん奥がトトメス3世の祝祭殿です。第三塔門の通路の扉から大列柱室へ戻れます。画面の上は東です。',
+          hint: '第三塔門の奥。オベリスクの立つ中庭、塔門のあいだの広間、花崗岩の舟の祠、中王国時代の中庭の跡と続き、いちばん奥がトトメス3世の祝祭殿です。南（画面の右）に聖池があります。第三塔門の通路の扉から大列柱室へ戻れます。画面の上は東です。',
           siteScope: scope, historyNote: scope, loreKind: kA.loreKind, siteArtwork: null};
         INTERIOR_ZONES[kB.id] = kB; report.zones.push(kB.id);
         TS.karnak_inner = supports;
@@ -160,6 +181,71 @@
         at(kB, 'bark', 33, 69, 'stoneblock', '花崗岩の舟の祠', 'ハトシェプストの時代から、アメンの聖舟の祠は神殿の中心のこの場所にあった。いま残る二室の祠はフィリッポス・アリダイオス（前323〜前316年）が建てたもので、幅6.34 m、奥行き17.83 m。王は碑文で、トトメス3世の祠を忠実に写したと述べている。', S.bark, '前4世紀');
         at(kB, 'mk', 33, 45, 'stoneblock', '中王国時代の中庭の跡', '舟の祠と祝祭殿のあいだの空地には、もとの中王国時代の祠や神殿があったと考えられている。図版でもほとんど何も描かれていない。', S.mk, '前20世紀ごろ');
         at(kB, 'akh', 32, 19, 'columnbase', 'トトメス3世の祝祭殿', '幅77.5 m、奥行き40 mの建物。中央の広間の屋根は、持ち運びのできる天幕の柱をかたどった2列の柱が支えた。入口の北の小部屋には61人の王の祖先を描いた「祖先の間」、奥には4本のパピルス柱の「植物の間」がある。', S.akh, '前15世紀');
+      }
+
+      // ------------------------------------------------ the sacred lake, the temple of Mut and the avenue of sphinxes
+      const kIn = INTERIOR_ZONES.karnak_inner, kOut2 = OVERWORLD_ZONES.karnak_amun, lOut2 = OVERWORLD_ZONES.luxor_temple;
+      if (kIn) at(kIn, 'lake', 76, 30, 'stoneblock', 'カルナクの聖池', 'トトメス3世が掘らせた聖池で、長さ128 m、幅83 m。祭りには聖舟の船団が浮かび、ふだんはアメンの鵞鳥が泳いだ。北にはタハルカの建物と水位計、西にトトの小さな礼拝堂、東には第22王朝からプトレマイオス朝までの役所の建物、南には倉庫と鳥小屋があった。池の位置はカルナクの全体図（『エジプト誌』古代篇第3巻図版16）から読んだ。', S.lake, '前15世紀');
+      // a gate on the edge of a 16 x 11 site map: an edge tile (rock or ground) whose inner neighbour is walkable, nearest
+      // the middle of that edge and away from the exits already there; it becomes a path tile
+      const edgeDoor = (z, side, target, title, label, spawn) => {
+        const H = z.grid.length, W = z.grid[0].length, walk = c => '.:,_'.includes(c);
+        const cand = side === 'right' ? [...Array(H).keys()].map(y => [W - 1, y, W - 2, y]) : [...Array(W).keys()].map(x => [x, H - 1, x, H - 2]);
+        const mid = side === 'right' ? (H - 1) / 2 + 1 : W - 4;
+        cand.sort((p, q) => Math.abs((side === 'right' ? p[1] : p[0]) - mid) - Math.abs((side === 'right' ? q[1] : q[0]) - mid));
+        const p = cand.find(([x, y, ix, iy]) => walk(z.grid[iy][ix]) && !'v^<>'.includes(z.grid[y][x]) && !(z.districtDoors || []).some(d => d.x === x && d.y === y) && !(z.furniture || []).some(f => (f.x === x && f.y === y) || (f.x === ix && f.y === iy)) && !(z.npcs || []).some(n => n.x === ix && n.y === iy));
+        if (!p) return null;
+        const [x, y] = p; z.grid[y] = z.grid[y].slice(0, x) + ':' + z.grid[y].slice(x + 1);
+        z.districtDoors = z.districtDoors || []; z.districtDoors.push({x, y, target, title, label, spawn, edgeSide: side, edgeGate: true}); return p;
+      };
+      if (kOut2 && lOut2) {
+        const mscope = '壁と柱の位置は、ベンソンとグーレイ『アシェルのムト神殿』（1899年）の平面図を1マス1.85 mで写したもので、1マスより細い壁は1マスにしています。当時まだ掘られていなかった壁は描かれていません。柱の形と高さは推定です。神官・会話・試問は学習用の創作です。';
+        const rows = DATA.mut.rows.slice(), last = rows.length - 1;
+        rows[last] = [...rows[last]].map((c, x) => (x >= 21 && x <= 24) || (x >= 38 && x <= 41) ? '#' : c).join('');
+        const mut = {id: 'mut_temple', parentZone: kOut2.id, parentCity: kOut2.parentCity, cityNodeId: kOut2.cityNodeId, indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true, mergeWalls: true, mapUp: 180,
+          title: 'ムトの神域 — ムト神殿', shortTitle: 'ムトの神域 — ムト神殿', sub: '平面図から起こした実寸の神殿', badgeType: 'ムトの神域', theme: kOut2.theme || 'egypt_delta', grid: rows,
+          trueColumns: DATA.mut.columns.map(([x, y, d, sq]) => [x, y, d, sq ? 'pillar' : 'bud', sq ? 1.6 : 2.6]),
+          landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'egypt', columnH: 2.6, wallH: 3.0, camPitch: .9, camDist: 13, exitLook: {v: 'door'}, districtDoors: [],
+          hint: '第一塔門から前庭に入り、第二塔門の奥に柱の中庭と列柱室、その奥に聖所が並びます。神殿の裏を三方から聖池イシェルが囲みます。下の門からカルナクへ戻れます。右下の扉から、ルクソールへのスフィンクス参道に出られます。画面の上は南です。',
+          siteScope: mscope, historyNote: mscope, loreKind: '神殿の記録', siteArtwork: null};
+        INTERIOR_ZONES[mut.id] = mut; report.zones.push(mut.id); TS[mut.id] = supports;
+        const kd = edgeDoor(kOut2, 'right', mut.id, 'ムトの神域', 'ムトの神域へ南へ進む', {x: 22, y: 63});
+        // the gate of the first pylon leads back to the door in the precinct wall of Karnak, whichever way the player came in
+        if (kd) for (const x of [21, 22, 23, 24]) mut.districtDoors.push({x, y: last, target: kOut2.id, title: 'カルナク', label: 'カルナクへ戻る', spawn: {x: kd[0] - 1, y: kd[1]}});
+        at(mut, 'mut', 25, 58, 'stoneblock', 'アシェルのムト神殿', 'アメンの妻ムトの神殿。神殿の裏を、三日月形の聖池イシェルが三方から囲む。この地図は、ベンソンとグーレイが発掘して1899年に公刊した平面図から起こした。前庭、柱の中庭、列柱室、聖所の順に並ぶ。', S.bg, '新王国時代〜プトレマイオス朝');
+        at(mut, 'sekhmet', 20, 3, 'stoneblock', 'セクメト像の回廊', 'ベンソンとグーレイの平面図は、神殿の脇の外側の通路を「セクメト像の回廊」と記す。ここから、ライオンの頭をもつ女神セクメトの花崗岩の座像が数多く見つかった。', S.bg, '新王国時代の像');
+        at(mut, 'isheru', 2, 32, 'stoneblock', '聖池イシェル', '神殿の裏を三方から囲む三日月形の池。平面図では、神殿の奥の祠から階段が池へ下りている。', S.bg, '新王国時代');
+        at(mut, 'ptolemaic', 22, 1, 'relief', '奥の祠', '聖所の奥、池へ下りる階段の手前に、プトレマイオス朝の三つの小部屋の祠がある。平面図には、タハルカの部屋や、第二塔門に接するプトレマイオス7世の部屋も記されている。', S.bg, 'プトレマイオス朝');
+        // the avenue: three maps of 400 rows (740 m each), 2220 m in all; sphinxes on both sides every three tiles
+        const AV = 400, ascope = '参道の長さ（ムトの神域からルクソールまで2220 m）とスフィンクスの数（807体）はルクソールの案内板の数字に従い、3枚の地図に1マス1.85 mで続けて並べました。道筋の曲がりは省いてまっすぐにし、道幅と像の間隔（約5.5 m）は推定です。';
+        const names = ['ムトの神域側', '中ほど', 'ルクソール側'], av = [];
+        for (let k = 0; k < 3; k++) {
+          const g = []; for (let y = 0; y < AV; y++) g.push('M.LL......LL.M');
+          g[0] = g[AV - 1] = 'M.LL######LL.M';
+          const cols = [];
+          for (let y = 1; y < AV - 1; y++) {
+            if (y % 3 === 1) cols.push([3, y + .5, 1, 'sphinx', 1, 1], [11, y + .5, 1, 'sphinx', 1, -1]);
+            if (y % 3 === 0) cols.push([3, y + .5, .8, 'basin', .3], [11, y + .5, .8, 'basin', .3]);
+          }
+          const z = {id: 'thebes_dromos_' + (k + 1), parentZone: mut.id, parentCity: kOut2.parentCity, cityNodeId: kOut2.cityNodeId, indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true, mapUp: null,
+            title: 'スフィンクス参道（' + names[k] + '）', shortTitle: 'スフィンクス参道（' + names[k] + '）', sub: 'カルナクとルクソールを結ぶ祭りの道', badgeType: 'スフィンクス参道', theme: kOut2.theme || 'egypt_delta', grid: g, trueColumns: cols,
+            landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'egypt', columnH: 1, wallH: .6, camPitch: .9, camDist: 12, exitLook: {}, districtDoors: [],
+            hint: '上の端はムトの神域の側、下の端はルクソール神殿の側です。端の扉で次の区間へ進めます。', siteScope: ascope, historyNote: ascope, loreKind: '神殿の記録', siteArtwork: null};
+          INTERIOR_ZONES[z.id] = z; report.zones.push(z.id); TS[z.id] = supports; av.push(z);
+        }
+        const link = (z, y, target, title, label, spawn) => { for (const x of [4, 5, 6, 7, 8, 9]) z.districtDoors.push({x, y, target, title, label, spawn}); };
+        link(av[0], 0, mut.id, 'ムトの神域', 'ムトの神域へ戻る', {x: 39, y: 63});
+        for (const x of [38, 39, 40, 41]) mut.districtDoors.push({x, y: last, target: av[0].id, title: 'スフィンクス参道', label: 'ルクソールへの参道に出る', spawn: {x: 6, y: 1}});
+        for (let k = 0; k < 2; k++) {
+          link(av[k], AV - 1, av[k + 1].id, 'スフィンクス参道', '参道を南へ進む', {x: 6, y: 1});
+          link(av[k + 1], 0, av[k].id, 'スフィンクス参道', '参道を北へ戻る', {x: 6, y: AV - 2});
+        }
+        const ld = edgeDoor(lOut2, 'down', av[2].id, 'スフィンクス参道', 'カルナクへの参道を北へ進む', {x: 6, y: AV - 2});
+        link(av[2], AV - 1, lOut2.id, 'ルクソール神殿', 'ルクソール神殿の前に出る', ld ? {x: ld[0], y: ld[1] - 1} : {x: 7, y: 9});
+        at(av[0], 'avenue', 6, 12, 'stoneblock', 'スフィンクス参道', 'ネクタネボ1世は、ムトの神殿からルクソール神殿までの長さ2220 mの参道を造り直し、807体の人頭のスフィンクスを並べた。ライオンの体に王の顔をもつ砂岩の像である。', S.hmdb, '前4世紀');
+        at(av[0], 'basins', 6, 40, 'stoneblock', 'スフィンクスのあいだの花壇', '参道の両側には、スフィンクスのあいだに丸い花壇が置かれ、細い水路で水が引かれていた。', S.basins, '前4世紀');
+        at(av[1], 'opet', 6, 200, 'stoneblock', '祭りの道', 'カルナクのコンス神殿から南へ延びるアメンヘテプ3世の羊頭スフィンクスの参道が、この道の北の端とされる。1949年にルクソール神殿の前でネクタネボの人頭スフィンクスの列が見つかり、その碑文は王がアメンのためにこの道を造ったと述べる。アメンは年に一度のオペト祭にルクソールを訪れた。', S.nature, '前14世紀〜前4世紀');
+        at(av[2], 'roman', 6, 300, 'stoneblock', 'ローマ時代の跡', '参道の発掘では、ローマ時代の壁も見つかっている。', S.roman, 'ローマ時代');
       }
     }
     /*mh-thebes-true-scale-end*/

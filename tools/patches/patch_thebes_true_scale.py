@@ -11,7 +11,9 @@
 2. monument-sites.js: the block of tools/truescale/thebes-sites.template.js, with the rows and supports made by
    tools/truescale/thebes.py (thebes.json), inserted after the block of patch_true_scale.py: the whole temple of Luxor
    (luxor_colonnade), the first court and hypostyle hall of Karnak (karnak_hypostyle), and the temple beyond the third
-   pylon (karnak_inner, new), with their columns, pillars and obelisks drawn at their places on the plans.
+   pylon (karnak_inner, new, with the sacred lake south of it), with their columns, pillars and obelisks drawn at
+   their places on the plans; the temple of Mut (mut_temple, new, tools/truescale/mut.py) and the avenue of sphinxes
+   from the precinct of Mut to Luxor in three maps (thebes_dromos_1..3, new).
 Running it on its own output changes nothing.
 """
 import json, os, subprocess, sys
@@ -25,6 +27,7 @@ assert d.count(tag) == 1
 a = d.index(tag) + len(tag); b = d.index(b'</script>', a)
 js = d[a:b].decode('utf-8')
 data = json.load(open(os.path.join(tools, 'truescale', 'thebes.json')))
+data['mut'] = json.load(open(os.path.join(tools, 'truescale', 'mut.json')))
 block = open(os.path.join(tools, 'truescale', 'thebes-sites.template.js'), encoding='utf-8').read()
 block = block.replace('/*DATA*/', json.dumps(data, ensure_ascii=False, separators=(',', ':')), 1)
 start, end = '    /*mh-thebes-true-scale*/', '    /*mh-thebes-true-scale-end*/\n'

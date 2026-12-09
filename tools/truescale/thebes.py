@@ -17,6 +17,7 @@ of the temple of Rameses III, the kiosk of Taharqa (from Digital Karnak), the ki
 pillars with statues, tent-pole columns, obelisks).
 """
 import json, os, subprocess, sys, math
+# (mut.py makes the temple of Mut; the avenue of sphinxes is laid out in the game from its published length)
 import numpy as np
 from scipy import ndimage
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -174,6 +175,16 @@ for x in (28.7, 37.8):
     row = sorted(c[1] for c in kiosk if abs(c[0] - x) < .5)
     screens += [[x, round(a + 2.99 / T / 2, 3), x, round(b - 2.99 / T / 2, 3)] for a, b in zip(row, row[1:])]
 out['karnakA'] = {'rows': [''.join(r) for r in A], 'columns': colsA, 'screens': screens}
+# the sacred lake south of the temple, from the general plan of Karnak (Description de l'Egypte, Antiquites III,
+# pl. 16, NYPL 1268039; 3.2 px/m there, read against the width of the hypostyle hall): 69 rows by 45 columns
+# (128 x 83 m, Digital Karnak), its north end level with the back of the temple. The ground south of the temple
+# is opened up to it (the passage south between the third and fourth pylons leads there).
+B = [r + ['.'] * (128 - len(r)) for r in B]
+for y in range(len(B)):
+    for x in range(60, 66):
+        if B[y][x] == 'M': B[y][x] = '.'
+for y in range(0, 69):
+    for x in range(79, 124): B[y][x] = '~'
 out['karnakB'] = {'rows': [''.join(r) for r in B], 'columns': colsB}
 for k, v in out.items():
     kinds = {}
