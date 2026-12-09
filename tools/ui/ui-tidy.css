@@ -1,0 +1,45 @@
+/* mh-ui-tidy (2026-12-09). Many fixes of the same parts had piled up; this block, last in the page, decides them.
+   1. one language switch on each screen: the game header (the title screen: the one at the top right);
+   2. the header line of the journey in two short rows that fit the header;
+   3. on a narrow screen, the header switch shows only the language in use (a tap changes it), and the heading of the
+      field starts below the row of field buttons;
+   4. a section heading of the travel book reads as one line of words (furigana made each word a flex item);
+   5. on a narrow screen, the travel book's header is one line, and the title screen's caption at the top left gives
+      way to the buttons at the top right (they covered it);
+   6. on a tablet held upright, the camera bar and the heading of the field keep clear of the row of field buttons. */
+#fieldLangToggle, #titleLangToggle { display: none !important; }
+
+#gameConsoleRoot > header.gameHeader .headerJourney { display: grid; grid-template-columns: auto auto; column-gap: 12px; row-gap: 2px; align-content: center; align-items: center; gap: 2px 12px; }
+#gameConsoleRoot > header.gameHeader #hudLocationName { display: none; }
+#gameConsoleRoot > header.gameHeader .headerJourney > .journeyProgress:not(#hudMeal):not(#hudKnowledge) { grid-row: 1; grid-column: 1; }
+#gameConsoleRoot > header.gameHeader #hudKnowledge { grid-row: 1; grid-column: 2; }
+#gameConsoleRoot > header.gameHeader #hudMeal { grid-row: 2; grid-column: 1 / -1; justify-self: start; }
+#gameConsoleRoot > header.gameHeader .headerJourney .journeyProgress { white-space: nowrap; }
+
+#campMenuModal .campDetails > summary { justify-content: flex-start !important; gap: 0 !important; flex-wrap: wrap; }
+#campMenuModal .campDetails > summary > span { margin-left: auto; padding-left: 14px; }
+
+.openingUtility button { white-space: nowrap; }
+
+@media (max-width: 767px) {
+  html body .i18nLangPill.isHeader { gap: 0; padding: 2px 6px; }
+  html body .i18nLangPill.isHeader .langSeg:not(.isActive), html body .i18nLangPill.isHeader .langSep { display: none; }
+  html body .i18nLangPill.isHeader::after { content: '⇄'; margin-left: 4px; opacity: .72; font-size: 11px; }
+  #gameConsoleRoot > header.gameHeader > nav { grid-template-columns: repeat(3, auto); }
+  #gameConsoleRoot > header.gameHeader #openCampMenuBtn { min-width: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+  #viewField .fieldUtilityBar { flex-wrap: nowrap; }
+  #viewField .zoneHead { top: 68px !important; left: 14px !important; right: 14px !important; width: auto !important; max-width: none !important; }
+  #viewField .zoneHead #localCaption { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .openingHeader > span:not(.openingSeal) { display: none; }
+  #campMenuModal .campHeader { padding: 10px 14px; }
+  #campMenuModal .campHeader p { display: none; }
+  #campMenuModal .campHeader h2 { font-size: 21px; }
+  #campMenuModal #campCloseBtn { min-width: 0; padding: 8px 10px; white-space: nowrap; }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  /* a tablet held upright: the camera bar sits below the row of field buttons, and the heading keeps clear of them */
+  #viewField .fieldCamBar { top: 76px; }
+  #viewField .zoneHead { max-width: calc(100% - 330px) !important; }
+  #viewField .zoneHead #localCaption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+}
+/* mh-ui-tidy-end */

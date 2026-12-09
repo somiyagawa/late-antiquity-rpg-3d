@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 815106334,
-  "standalone_sha256": "c1dd65f9a002645a0879cb65b8988c4722ecfe525900560cdeabc4e22c211fc7",
+  "standalone_bytes": 815110147,
+  "standalone_sha256": "b22e21c9e480d628dfd2391a2256b5a5fd3f8427e3b4b215ffc537b6dffcd7d1",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -173,9 +173,9 @@
       "hosted_bytes": 4045744
     },
     "i18n.js": {
-      "standalone_sha256": "330fa2badb2de1f08b502183dea38de0ce0209771ee98d610eda0d03b0871a11",
-      "hosted_sha256": "330fa2badb2de1f08b502183dea38de0ce0209771ee98d610eda0d03b0871a11",
-      "hosted_bytes": 31947
+      "standalone_sha256": "38b3dbcd3fe1e63e9d0abbe60b269b8ffde3d015acefa09ace9c3d42c34de2a2",
+      "hosted_sha256": "38b3dbcd3fe1e63e9d0abbe60b269b8ffde3d015acefa09ace9c3d42c34de2a2",
+      "hosted_bytes": 32226
     },
     "kuromoji-dict.js": {
       "standalone_sha256": "f27cb486c50b54870eec514a86a78757ca7a9ce4d9020f723b0baf2989ea7c0f",
@@ -271,5 +271,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "ddd7c88534b3a6133a9b6e95620dc8aa0ee3cc8cb4e86e4a589a93092896a1e0"
+  "index_sha256": "f9460ca6082db73132a51eb8ea6fbc615e9122a00c0935a994cc976ec263a0ba"
 }

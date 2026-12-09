@@ -507,7 +507,9 @@ const I18N = (() => {
       e.preventDefault();
       const seg = e.target && e.target.closest ? e.target.closest('[data-seg]') : null;
       const chosen = seg ? seg.getAttribute('data-seg') : null;
-      if (chosen && LANGS.includes(chosen)) {
+      // a compact switch (the header on a narrow screen shows only the language in use): a tap moves to the next one
+      const compact = b.classList.contains('isHeader') && window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+      if (chosen && LANGS.includes(chosen) && !(compact && chosen === lang)) {
         setLang(chosen);
       } else {
         setLang(nextLang(lang));

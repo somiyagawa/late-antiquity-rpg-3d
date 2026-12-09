@@ -1,0 +1,11 @@
+@@ i18n.js
+      if (chosen && LANGS.includes(chosen)) {
+        setLang(chosen);
+      } else {
+----
+      // a compact switch (the header on a narrow screen shows only the language in use): a tap moves to the next one
+      const compact = b.classList.contains('isHeader') && window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+      if (chosen && LANGS.includes(chosen) && !(compact && chosen === lang)) {
+        setLang(chosen);
+      } else {
+====
