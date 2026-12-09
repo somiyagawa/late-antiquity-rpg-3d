@@ -2999,6 +2999,18 @@ const MONUMENT_SITES = (() => {
       }
     }
     /*mh-thebes-true-scale-end*/
+    /*mh-wall-plates*/
+    {
+      // The recorded scenes of the walls (2026-12-10), made by tools/plates/dendera_mariette.py: the tableaux of the
+      // hypostyle hall of Dendera that Mariette drew (Dendérah, Planches I, 1870). Each is a record on the floor in
+      // front of its wall, at the place his table of plates gives; examining it shows the drawing (temple-photos.js).
+      // The walls are drawn cut low in this view, so the drawings are not laid on them. Walls he did not draw have none.
+      const P = [{"key":"A_door_n","plate":8,"x":12,"y":41,"title":"入口の上の場面（北側）","text":"入口の内側、扉の上の北側の場面。ひざまずいた王が、壺や祠の並ぶ供物台の前で捧げ物を差し出している。","page":"https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/0017"},{"key":"A_door_s","plate":8,"x":10,"y":41,"title":"入口の上の場面（南側）","text":"入口の内側、扉の上の南側の場面。北側と向かい合わせに、ひざまずいた王が供物台の前で捧げ物を差し出している。","page":"https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/0017"},{"key":"A_screen_r1","plate":9,"x":15,"y":41,"title":"右の一つ目の障壁の場面","text":"入口から右へ数えて一つ目の障壁（柱と柱のあいだの壁）の内側の面。王の前に神々の旗竿（標章）が並び、まわりを長い銘文が埋めている。","page":"https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/0018"},{"key":"A_screen_r2","plate":10,"x":17,"y":41,"title":"右の二つ目の障壁の場面","text":"右の二つ目の障壁の内側の面。王の左右に立つ二柱の鳥の頭の神が、王の頭上から水を注いで清めている。","page":"https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/0019"},{"key":"A_screen_r3","plate":11,"x":19,"y":41,"title":"右の三つ目の障壁の場面","text":"右の三つ目の障壁の内側の面。高い冠をかぶった二柱の神が、中央の王に向かって手を差し伸べている。","page":"https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/0020"},{"key":"A_north_return","plate":12,"x":20,"y":39,"title":"北の壁の端の場面","text":"右の三つ目の障壁から北の壁へ折れたところの場面。神々が王の手を取り、ハトホル女神のもとへ導いている。","page":"https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/0021"},{"key":"A_screen_l1","plate":13,"x":8,"y":41,"title":"左の一つ目の障壁の場面","text":"入口から左へ数えて一つ目の障壁の内側の面。右の一つ目の障壁と同じく、王のそばに神々の旗竿（標章）が並ぶ。","page":"https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/0022"}];
+      const hall = INTERIOR_ZONES.dendera_hall;
+      if (hall) for (const p of P) if (!hall.furniture.some(f => f.id === 'dendera_hall_plate_' + p.key))
+        lore(hall, 'plate_' + p.key, p.x, p.y, 'wallpanel', p.title, p.text + 'マリエット『デンデラ』図版第1巻（1870年）第' + p.plate + '図の線画で、調べると図を見られる。', {url: p.page, title: 'Auguste Mariette, Dendérah, Planches I (Paris 1870), pl. ' + p.plate}, 'ローマ時代（1世紀）の浮彫・1870年の図');
+    }
+    /*mh-wall-plates-end*/
 
     templeDungeon({id: 'komombo_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'コム・オンボの二重神殿', sub: 'ソベクとハロエリスの二つの門', scope: '二重の構成と建造の年代は史料に基づき、塔門・中庭・列柱室・聖所の大きさと柱の数は推定です。神官・会話・試問は学習用の創作です。',
       anchor: {key: 'komombo', x: 11, y: 9, title: 'コム・オンボ（オンボス）への道', desc: 'コム・オンボ（古代エジプト語でネビト）は、ナイルの屈曲部の崖の上、肥沃な土地の北側にある。', src: SRC.komGEM, period: '地理'},
