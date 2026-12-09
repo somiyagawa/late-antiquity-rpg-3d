@@ -8682,8 +8682,9 @@ function paintNileTemplePlan(ctx,zone,scale){
 function drawCachedFieldPlan(ctx,zone){
   const key=(zone.id||state.zoneId)+'|v9|'+zone.grid.join('')+'|'+(zone.furniture?.length||0)+'|'+(zone.detailProps?.length||0)+'|'+(zone.districtDoors?.length||0)+'|'+(zone.specialDoors||[]).map(d=>d.target+':'+d.x+','+d.y).join(';');
   let image=fieldPlanCache.get(key);
-  if(!image){image=document.createElement('canvas');image.width=GRID_W*TILE;image.height=GRID_H*TILE;drawFieldPlanScenery(image.getContext('2d'),zone);if(fieldPlanCache.size>=3)fieldPlanCache.delete(fieldPlanCache.keys().next().value);fieldPlanCache.set(key,image);}
-  ctx.drawImage(image,0,0);
+  // A map larger than 16 x 11 (true scale) is drawn at a reduced size, at most 4096 px a side, and stretched back.
+  if(!image){const s=Math.min(1,4096/(GRID_W*TILE),4096/(GRID_H*TILE));image=document.createElement('canvas');image.width=Math.ceil(GRID_W*TILE*s);image.height=Math.ceil(GRID_H*TILE*s);const c=image.getContext('2d');c.scale(s,s);drawFieldPlanScenery(c,zone);if(fieldPlanCache.size>=3)fieldPlanCache.delete(fieldPlanCache.keys().next().value);fieldPlanCache.set(key,image);}
+  ctx.drawImage(image,0,0,GRID_W*TILE,GRID_H*TILE);
 }
 let fieldPlanCamera=null;
 function updateFieldPlanCamera(canvas){

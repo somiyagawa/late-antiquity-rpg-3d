@@ -1,0 +1,22 @@
+@@ game.js
+  if(!image){image=document.createElement('canvas');image.width=GRID_W*TILE;image.height=GRID_H*TILE;drawFieldPlanScenery(image.getContext('2d'),zone);if(fieldPlanCache.size>=3)fieldPlanCache.delete(fieldPlanCache.keys().next().value);fieldPlanCache.set(key,image);}
+  ctx.drawImage(image,0,0);
+----
+  // A map larger than 16 x 11 (true scale) is drawn at a reduced size, at most 4096 px a side, and stretched back.
+  if(!image){const s=Math.min(1,4096/(GRID_W*TILE),4096/(GRID_H*TILE));image=document.createElement('canvas');image.width=Math.ceil(GRID_W*TILE*s);image.height=Math.ceil(GRID_H*TILE*s);const c=image.getContext('2d');c.scale(s,s);drawFieldPlanScenery(c,zone);if(fieldPlanCache.size>=3)fieldPlanCache.delete(fieldPlanCache.keys().next().value);fieldPlanCache.set(key,image);}
+  ctx.drawImage(image,0,0,GRID_W*TILE,GRID_H*TILE);
+====
+@@ mihr3d-engine.js
+function mhInteriorSurfaces(zone) {
+  const photos = window.TEMPLE_PHOTO_SURFACES?.[zone.id], spec = MH_INTERIOR_RELIEFS[zone.id];
+----
+function mhInteriorSurfaces(zone) {
+  // A map at true scale gets no photograph or drawn relief on its walls and columns, whose places are not recorded.
+  if (zone && zone.trueScale) { const p = window.TEMPLE_PHOTO_SURFACES?.[zone.id]; if (!p) return p; const {wall, column, ...rest} = p; return rest; }
+  const photos = window.TEMPLE_PHOTO_SURFACES?.[zone.id], spec = MH_INTERIOR_RELIEFS[zone.id];
+====
+@@ mihr3d-engine.js
+for(let p=0;p<mhGH;p++)for(let x=0;x<mhGW;x++){let b=s(x,p),S=r(x,p);if(b==="#")M(x,p);else if(b==="W")
+----
+if(i.mergeWalls){/*mh: a map at true scale with thick masonry (pylons): the wall tiles are joined into rectangles, one block each, so that the cut-away view shows solid masonry instead of a grid of tiles*/const used=new Set();for(let z=0;z<mhGH;z++)for(let x=0;x<mhGW;x++){if(s(x,z)!=="#"||used.has(x+","+z))continue;let w=1;while(x+w<mhGW&&s(x+w,z)==="#"&&!used.has(x+w+","+z))w++;let h=1;for(;z+h<mhGH;h++){let ok=!0;for(let k=0;k<w;k++)if(s(x+k,z+h)!=="#"||used.has(x+k+","+(z+h))){ok=!1;break}if(!ok)break}for(let q=0;q<h;q++)for(let k=0;k<w;k++)used.add(x+k+","+(z+q));const cx=x+(w-1)/2,cz=z+(h-1)/2;e.box(cx,r(x,z),cz,w,u,h,a,t.kind,o);i.archStyle==="egypt"&&e.box(cx,r(x,z)+u-.32,cz,w+.06,.3,h+.06,c,we.plaster,St("#e2cba3"))}}for(let p=0;p<mhGH;p++)for(let x=0;x<mhGW;x++){let b=s(x,p),S=r(x,p);if(b==="#"){if(!i.mergeWalls)M(x,p)}else if(b==="W")
+====
