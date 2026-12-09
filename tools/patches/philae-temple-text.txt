@@ -1,0 +1,82 @@
+      philEsmet: {title: 'Wikipedia, Graffito of Esmet-Akhom（Philae 436）', url: 'https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom'}
+    });
+----
+      philEsmet: {title: 'Wikipedia, Graffito of Esmet-Akhom（Philae 436）', url: 'https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom'},
+      philPM: {title: 'B. Porter and R. L. B. Moss, Topographical Bibliography VI (1939), Philae', url: 'https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf'}
+    });
+====
+      scope: '第一塔門（幅約45.5 m・高さ約18 m）と第二塔門（幅約32 m・高さ約12 m）の寸法は記録に基づき、前庭・生誕殿・前室・聖所の大きさ、柱の数、柱の間隔、二つの塔門を結ぶ軸の角度は、島の平面図を参照した概略です。メロエの使節パサンは
+----
+      scope: '神殿の平面は『エジプト誌』（古代篇I 図版3）、高さは同書の図版6・20と断面図に拠ります。第一塔門の外面の浮彫は、両翼を Lepsius『デンクメーラー』IV 52a・51b、中央の門を『エジプト誌』図版6から、図の位置に写しました。公刊された図のない壁は無地です。図版では第一塔門の幅は約39 mで、現代の案内の約45.5 mとは合いません。第二塔門の門の高さは推定です。神殿の中の部屋の並びと柱の位置は、同じ平面図をマス目に合わせて縮めたものです。メロエの使節パサンは
+====
+        ['pylon', 3, 5, '第一塔門', '第一塔門は幅約45.5 m・高さ約18 m。プトレマイオス2世の「フィラデルフォスの門」が、プトレマイオス朝の第一塔門に組み込まれている。', SRC.philSD, 'プトレマイオス朝'],
+----
+        ['pylon', 3, 5, '第一塔門', '第一塔門の外面の両翼では、プトレマイオス12世ネオス・ディオニュソスが敵を打ち据える。中央の門はネクタネボ1世、西翼の門はプトレマイオス6世の時代のもの。現代の案内では幅約45.5 m・高さ約18 m。', SRC.philPM, 'プトレマイオス朝'],
+====
+    for (const t of I.talk || []) talker(B, ...t);
+    if (D.boss) {
+      const at = D.id==='berenike_isis' ? [1,6] : D.bossAt || [9,1];
+      const boss = challenger(D.boss,B,at);
+----
+    for (const t of I.talk || []) talker(B, ...t);
+    // a second room behind the first, entered from its north wall (the rooms of a temple in their real order)
+    let C = null; const J = D.inner2;
+    if (J) {
+      C = interiorZone(J.id, J.title, J.sub, rowsOk(J.rows), {parentZone: I.id, parentCity: D.city, cityNodeId: D.city, theme: J.theme || I.theme || 'egypt_delta', interiorKind: 'temple', badgeType: J.badge || I.badge || '神殿の内部',
+        arch3d: 'hall', archStyle: 'egypt', columnH: Math.min(J.columnH || I.columnH || 3.4, 3.7), siteEntrance: true, exitLook: {v: 'door'}, loreKind: '神殿の記録', siteArtwork: null, siteScope: J.scope || I.scope || D.scope, camPitch: J.camPitch || .86, camDist: J.camDist || 10.5});
+      C.hint = J.hint + (J.scope || I.scope || D.scope);
+      for (const x of J.doorAt[0]) door(B, x, J.doorAt[1], J.id, J.doorTitle, J.doorLabel, {x, y: 9});
+      for (const l of J.lores || []) lore(C, ...l);
+      for (const p of J.props || []) prop(C, ...p);
+      for (const t of J.talk || []) talker(C, ...t);
+    }
+    if (D.boss) {
+      const at = D.id==='berenike_isis' ? [1,6] : D.bossAt || [9,1];
+      const boss = challenger(D.boss,C||B,at);
+====
+      if (D.id==='berenike_isis') B.npcs.find(n=>n.id===boss.trainerId).range=1;
+    }
+    return {A, B};
+----
+      if (D.id==='berenike_isis') B.npcs.find(n=>n.id===boss.trainerId).range=1;
+    }
+    return {A, B, C};
+====
+      inner: {id: 'philae_isis_cella', title: 'フィラエ — イシス神殿の前室と聖所', sub: '列柱の前室から、女神の至聖所へ', columnH: 3.4, badge: 'イシス神殿の内部',
+        doorTitle: '第二塔門の門', doorLabel: '神殿の中へ入る', hint: '奥にイシスの至聖所。南の出口から前庭へ戻れます。',
+        rows: hallRows([[4, 3], [11, 3], [4, 6], [11, 6]], [[7, 1, 'N']]),
+----
+      inner: {id: 'philae_isis_cella', title: 'フィラエ — イシス神殿の列柱室', sub: '十本の柱の立つ前室', columnH: 3.6, badge: 'イシス神殿の内部',
+        doorTitle: '第二塔門の門', doorLabel: '神殿の中へ入る', hint: '奥の中央の扉から、奥の部屋と至聖所へ進めます。南の出口から前庭へ戻れます。',
+        // the hall behind the second pylon (Description pl. 3): two columns at the front, then two rows of four
+        rows: rowsOk(['################', '#######..#######', '#..............#', '#..............#', '#..............#', '#...O.O...O.O..#',
+          '#..............#', '#...O.O...O.O..#', '#..............#', '#...O.......O..#', '#######vv#######']),
+====
+          ['last', 2, 8, 'relief', '最後のヒエログリフと最後のデモティック', '〔後の歴史〕マンドゥリス神の像に添えられた394年8月24日の銘文が、年代のわかるエジプト最後のヒエログリフ銘文である。デモティックの落書きは5世紀まで続き、452年のものが知られる。', SRC.philEsmet, '394年／452年'],
+          ['closure', 13, 8, 'scrolls', '神殿が閉ざされた時', '〔後の歴史〕プロコピオスは、ユスティニアヌス帝の命で将軍ナルセスが神殿を閉ざし、祭司を捕らえ、神像をコンスタンティノープルへ送ったと伝える（6世紀）。Kockelmann はこれを誇張された宣伝とみなし、祭司の活動の最後の証拠を456/457年とする。', SRC.philUEEpdf, '5〜6世紀']],
+        props: [[2, 9, 'lamp', '灯明'], [13, 9, 'jars', '奉納の壺']]},
+      boss: {id: 'site_philae_pasan',
+----
+          ['last', 2, 8, 'relief', '最後のヒエログリフと最後のデモティック', '〔後の歴史〕マンドゥリス神の像に添えられた394年8月24日の銘文が、年代のわかるエジプト最後のヒエログリフ銘文である。デモティックの落書きは5世紀まで続き、452年のものが知られる。', SRC.philEsmet, '394年／452年']],
+        props: [[2, 9, 'lamp', '灯明'], [13, 9, 'jars', '奉納の壺']]},
+      // the rooms behind the hall (Description pl. 3): vestibule with side rooms, the transverse room,
+      // and at the back the sanctuary between two chapels
+      inner2: {id: 'philae_isis_sanctuary', title: 'フィラエ — イシス神殿の奥の部屋と至聖所', sub: '控えの間を抜けて、女神の至聖所へ', badge: 'イシス神殿の内部',
+        doorTitle: '列柱室の奥の扉', doorLabel: '奥の部屋へ入る', hint: '奥の中央がイシスの至聖所。南の出口から列柱室へ戻れます。', doorAt: [[7, 8], 1],
+        rows: rowsOk(['################', '#....#.....#...#', '#....#..N..#...#', '#....#.....#...#', '#.#####..###.###', '#..............#',
+          '#..............#', '#######..#######', '#...#......#...#', '#..............#', '#######vv#######']),
+        lores: [['closure', 13, 5, 'scrolls', '神殿が閉ざされた時', '〔後の歴史〕プロコピオスは、ユスティニアヌス帝の命で将軍ナルセスが神殿を閉ざし、祭司を捕らえ、神像をコンスタンティノープルへ送ったと伝える（6世紀）。Kockelmann はこれを誇張された宣伝とみなし、祭司の活動の最後の証拠を456/457年とする。', SRC.philUEEpdf, '5〜6世紀']]},
+      boss: {id: 'site_philae_pasan',
+====
+          closing: '三つ問おう。'}}, bossAt: [9, 1]});
+    return z;
+  }
+
+  function buildRoadsAndTemples() {
+----
+          closing: '三つ問おう。'}}, bossAt: [9, 3]});
+    return z;
+  }
+
+  function buildRoadsAndTemples() {
+

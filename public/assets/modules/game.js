@@ -2140,7 +2140,7 @@ const legacyDiorama = (() => {
   }
   function nileTempleInterior(zone){
     const id=zone.id,grid=zone.grid;
-    if(!window.__mh3dMesh&&['khnum_temple','komombo_halls','antinoe_court','gebelein_shrine','philae_isis_cella'].includes(id)){
+    if(!window.__mh3dMesh&&['khnum_temple','komombo_halls','antinoe_court','gebelein_shrine'].includes(id)){
       const h=zone.columnH||3.4;
       for(let z=0;z<grid.length;z++)for(let x=0;x<grid[z].length;x++)if(grid[z][x]==='O'){
         cone(x,.015,z,.42,.40,.15,'#c6b18e',14);

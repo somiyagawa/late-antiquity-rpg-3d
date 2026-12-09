@@ -1735,12 +1735,23 @@ const MONUMENT_SITES = (() => {
     for (const l of I.lores || []) lore(B, ...l);
     for (const p of I.props || []) prop(B, ...p);
     for (const t of I.talk || []) talker(B, ...t);
+    // a second room behind the first, entered from its north wall (the rooms of a temple in their real order)
+    let C = null; const J = D.inner2;
+    if (J) {
+      C = interiorZone(J.id, J.title, J.sub, rowsOk(J.rows), {parentZone: I.id, parentCity: D.city, cityNodeId: D.city, theme: J.theme || I.theme || 'egypt_delta', interiorKind: 'temple', badgeType: J.badge || I.badge || '神殿の内部',
+        arch3d: 'hall', archStyle: 'egypt', columnH: Math.min(J.columnH || I.columnH || 3.4, 3.7), siteEntrance: true, exitLook: {v: 'door'}, loreKind: '神殿の記録', siteArtwork: null, siteScope: J.scope || I.scope || D.scope, camPitch: J.camPitch || .86, camDist: J.camDist || 10.5});
+      C.hint = J.hint + (J.scope || I.scope || D.scope);
+      for (const x of J.doorAt[0]) door(B, x, J.doorAt[1], J.id, J.doorTitle, J.doorLabel, {x, y: 9});
+      for (const l of J.lores || []) lore(C, ...l);
+      for (const p of J.props || []) prop(C, ...p);
+      for (const t of J.talk || []) talker(C, ...t);
+    }
     if (D.boss) {
       const at = D.id==='berenike_isis' ? [1,6] : D.bossAt || [9,1];
-      const boss = challenger(D.boss,B,at);
+      const boss = challenger(D.boss,C||B,at);
       if (D.id==='berenike_isis') B.npcs.find(n=>n.id===boss.trainerId).range=1;
     }
-    return {A, B};
+    return {A, B, C};
   }
   const priestLook = (o = {}) => ({sex: 'm', skin: '#8c5c3e', hairStyle: 'bald', beard: 'none', tunic: '#efe9da', len: 'ankle', belt: '#e2d7bd', head: 'none', mantle: {style: 'shawl', color: '#e7dfcd'}, ...o});
   const qs = (arr) => arr.map(([q, choices, answer, hint, explanation, label, speech, src]) => ({q, choices, answer, hint, explanation, label, speech, src}));
@@ -2756,7 +2767,8 @@ const MONUMENT_SITES = (() => {
       philLohwasser: {title: 'A. Lohwasser, „Das meroitische Reich und die Blemmyer“（2008）', url: 'https://archiv.ub.uni-heidelberg.de/propylaeumdok/2546/1/Lohwasser_Das_meroitische_Reich_und_die_Blemmyer_2008.pdf'},
       philTLA: {title: 'Thesaurus Linguae Aegyptiae, „Philae 416“（G. Vittmann）', url: 'https://thesaurus-linguae-aegyptiae.de/text/BTV62DSJP5FDPPVRSIJK3TWW5E'},
       philBumbaugh: {title: 'S. Bumbaugh, Meroitic pilgrims at Philae（ISAC 博士論文計画, 2009）', url: 'https://isac.uchicago.edu/sites/oi.uchicago.edu/files/uploads/shared/docs/bumbaugh_2009_diss_proposal.pdf'},
-      philEsmet: {title: 'Wikipedia, Graffito of Esmet-Akhom（Philae 436）', url: 'https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom'}
+      philEsmet: {title: 'Wikipedia, Graffito of Esmet-Akhom（Philae 436）', url: 'https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom'},
+      philPM: {title: 'B. Porter and R. L. B. Moss, Topographical Bibliography VI (1939), Philae', url: 'https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf'}
     });
     const P_SCOPE = '島は副探索地域です。島の大きさ（南北約385 m・東西約176 m）は1896年の平面図に基づきますが、建物・道・家の配置は相対関係を縮約した模式図です。アッダーがフィラエを訪れたことを示す史料はなく、人物・会話は創作です。';
     const z = makeRegionZone('philae', 'フィラエ島', '第一急湍のイシスの島', rowsOk([
@@ -2803,18 +2815,18 @@ const MONUMENT_SITES = (() => {
 
     // the temple of Isis: first pylon, forecourt with the birth-house, second pylon, pronaos and sanctuary
     templeDungeon({id: 'philae_isis', parent: 'philae', city: 'elephantine', title: 'フィラエのイシス神殿', sub: '二つの塔門と生誕殿、メロエの使節の祈り',
-      scope: '第一塔門（幅約45.5 m・高さ約18 m）と第二塔門（幅約32 m・高さ約12 m）の寸法は記録に基づき、前庭・生誕殿・前室・聖所の大きさ、柱の数、柱の間隔、二つの塔門を結ぶ軸の角度は、島の平面図を参照した概略です。メロエの使節パサンは実在の人物ですが、アッダーとの対面と台詞は創作です。神官・巡礼の人物と会話は創作です。',
+      scope: '神殿の平面は『エジプト誌』（古代篇I 図版3）、高さは同書の図版6・20と断面図に拠ります。第一塔門の外面の浮彫は、両翼を Lepsius『デンクメーラー』IV 52a・51b、中央の門を『エジプト誌』図版6から、図の位置に写しました。公刊された図のない壁は無地です。図版では第一塔門の幅は約39 mで、現代の案内の約45.5 mとは合いません。第二塔門の門の高さは推定です。神殿の中の部屋の並びと柱の位置は、同じ平面図をマス目に合わせて縮めたものです。メロエの使節パサンは実在の人物ですが、アッダーとの対面と台詞は創作です。神官・巡礼の人物と会話は創作です。',
       anchor: {key: 'isis', x: 7, y: 6, free: true, title: 'イシス神殿', desc: '島の中央に立つイシスの大神殿は、前3〜前2世紀に建てられ、プトレマイオス2世の時代から装飾が施された。', src: SRC.philUEE, period: '前3〜前2世紀の建設'},
       hint: '第一塔門をくぐると、西に生誕殿のある前庭。その奥の第二塔門から神殿の中へ入れます。南の出口から島の道へ戻れます。',
       court: {fill: 'M', open: [0, 15], side: '~', set: [[2, 6, 'T'], [13, 6, 'T'], [3, 9, 'G'], [12, 9, 'G']]},
-      model: {name: 'フィラエのイシス神殿', rearAxis:-.109, reliefs: {god: {female: true, dress: true, crown: 'throne', staff: true}}, stone: '#dccaa4', stone2: '#c6b089', capital: '#e2d2ad', zf: 3.5,
+      model: {name: 'フィラエのイシス神殿', custom: 'philae', dims: {L: 77, W: 40, H: 18.1}, rearAxis:-.109, reliefs: {god: {female: true, dress: true, crown: 'throne', staff: true}}, stone: '#dccaa4', stone2: '#c6b089', capital: '#e2d2ad', zf: 3.5,
         pylon: {w: 45.5, h: 18, t: 9, gate: 6},
         court: {L: 28, W: 38, cols: 8, sides: [1], colH: 7, colR: .8, kind: 'open', wallH: 7, mammisi: {side: -1, W: 14, L: 22, H: 7.5, cols: 5}},
         pylon2: {w: 32, h: 12, t: 7, gate: 5},
         hall: {W: 22, D: 13, H: 10.5, nx: 4, nz: 2, colH: 9, colR: .9, kind: 'open', screen: true, screenH: 4},
         inner: [{W: 20, D: 12, H: 8}, {W: 16, D: 14, H: 7}]},
       records: [
-        ['pylon', 3, 5, '第一塔門', '第一塔門は幅約45.5 m・高さ約18 m。プトレマイオス2世の「フィラデルフォスの門」が、プトレマイオス朝の第一塔門に組み込まれている。', SRC.philSD, 'プトレマイオス朝'],
+        ['pylon', 3, 5, '第一塔門', '第一塔門の外面の両翼では、プトレマイオス12世ネオス・ディオニュソスが敵を打ち据える。中央の門はネクタネボ1世、西翼の門はプトレマイオス6世の時代のもの。現代の案内では幅約45.5 m・高さ約18 m。', SRC.philPM, 'プトレマイオス朝'],
         ['court', 12, 5, '前庭と生誕殿', '第一塔門の奥は前庭で、生誕殿（マンミシ）と柱廊が向かい合う。その先の第二塔門は幅約32 m・高さ約12 m。さらに奥に前室、いくつかの控えの間、イシスの聖像を納めた至聖所が続く。', SRC.philAEO, 'プトレマイオス朝'],
         ['meroites', 3, 8, 'メロエの使節団', '3世紀には、メロエ王国の使節団がたびたびこの島を訪れ、貴重な祭具を奉納した。彼らは第二東柱廊に、自分たちの祭祀のための部屋をもっていた。使節たちの銘文には、デモティック、メロエ文字、ギリシア語のものがある。', SRC.philUEEpdf, '3世紀'],
         ['ph416', 12, 8, 'フィラエ416 — 大使パサンの銘文', '253年、メロエ王テコリデアマニの「ローマへの大使」パサンがフィラエに来た。おそらくエジプト長官を通じて、メロエ王の贈り物をトレボニアヌス・ガッルス帝のもとへ届けるためだった。彼は二度の訪問を語る長いデモティックの銘文を残し、下ヌビアの最高官ペストのアブラトイェにも会ったと記す。', SRC.philLohwasser, '253年']],
@@ -2822,14 +2834,22 @@ const MONUMENT_SITES = (() => {
         ['この神殿は古いの？', '王たちが代々建て足してきた。塔門も前庭も、祭りの行列のためのものだ。'],
         ['生誕殿とは？', '女神が神の子を産んだことを祝う小さな神殿だ。前庭の西にある。'],
         ['ビガ島のこと', '向こうの島には、オシリスさまの聖域がある。祭りの日には、女神の舟が渡っていく。']], priestLook()]],
-      inner: {id: 'philae_isis_cella', title: 'フィラエ — イシス神殿の前室と聖所', sub: '列柱の前室から、女神の至聖所へ', columnH: 3.4, badge: 'イシス神殿の内部',
-        doorTitle: '第二塔門の門', doorLabel: '神殿の中へ入る', hint: '奥にイシスの至聖所。南の出口から前庭へ戻れます。',
-        rows: hallRows([[4, 3], [11, 3], [4, 6], [11, 6]], [[7, 1, 'N']]),
+      inner: {id: 'philae_isis_cella', title: 'フィラエ — イシス神殿の列柱室', sub: '十本の柱の立つ前室', columnH: 3.6, badge: 'イシス神殿の内部',
+        doorTitle: '第二塔門の門', doorLabel: '神殿の中へ入る', hint: '奥の中央の扉から、奥の部屋と至聖所へ進めます。南の出口から前庭へ戻れます。',
+        // the hall behind the second pylon (Description pl. 3): two columns at the front, then two rows of four
+        rows: rowsOk(['################', '#######..#######', '#..............#', '#..............#', '#..............#', '#...O.O...O.O..#',
+          '#..............#', '#...O.O...O.O..#', '#..............#', '#...O.......O..#', '#######vv#######']),
         lores: [['pronaos', 2, 2, 'columnbase', '列柱の前室', '第二塔門の奥には列柱の前室があり、その先に控えの間と至聖所が続く。〔後の歴史〕前室はのちに聖ステファノスの教会に改められた。', SRC.philUEEpdf, 'プトレマイオス朝／後の改変'],
           ['abaton', 13, 2, 'stoneblock', 'ビガ島のアバトンへ', 'イシスの聖舟は、ハドリアヌスの門からビガ島のアバトンへ渡った。フィラエはアバトンとともに、上エジプトとヌビアで最も重要なイシスとオシリスの祭祀の中心だった。', SRC.philUEE, 'ローマ時代'],
-          ['last', 2, 8, 'relief', '最後のヒエログリフと最後のデモティック', '〔後の歴史〕マンドゥリス神の像に添えられた394年8月24日の銘文が、年代のわかるエジプト最後のヒエログリフ銘文である。デモティックの落書きは5世紀まで続き、452年のものが知られる。', SRC.philEsmet, '394年／452年'],
-          ['closure', 13, 8, 'scrolls', '神殿が閉ざされた時', '〔後の歴史〕プロコピオスは、ユスティニアヌス帝の命で将軍ナルセスが神殿を閉ざし、祭司を捕らえ、神像をコンスタンティノープルへ送ったと伝える（6世紀）。Kockelmann はこれを誇張された宣伝とみなし、祭司の活動の最後の証拠を456/457年とする。', SRC.philUEEpdf, '5〜6世紀']],
+          ['last', 2, 8, 'relief', '最後のヒエログリフと最後のデモティック', '〔後の歴史〕マンドゥリス神の像に添えられた394年8月24日の銘文が、年代のわかるエジプト最後のヒエログリフ銘文である。デモティックの落書きは5世紀まで続き、452年のものが知られる。', SRC.philEsmet, '394年／452年']],
         props: [[2, 9, 'lamp', '灯明'], [13, 9, 'jars', '奉納の壺']]},
+      // the rooms behind the hall (Description pl. 3): vestibule with side rooms, the transverse room,
+      // and at the back the sanctuary between two chapels
+      inner2: {id: 'philae_isis_sanctuary', title: 'フィラエ — イシス神殿の奥の部屋と至聖所', sub: '控えの間を抜けて、女神の至聖所へ', badge: 'イシス神殿の内部',
+        doorTitle: '列柱室の奥の扉', doorLabel: '奥の部屋へ入る', hint: '奥の中央がイシスの至聖所。南の出口から列柱室へ戻れます。', doorAt: [[7, 8], 1],
+        rows: rowsOk(['################', '#....#.....#...#', '#....#..N..#...#', '#....#.....#...#', '#.#####..###.###', '#..............#',
+          '#..............#', '#######..#######', '#...#......#...#', '#..............#', '#######vv#######']),
+        lores: [['closure', 13, 5, 'scrolls', '神殿が閉ざされた時', '〔後の歴史〕プロコピオスは、ユスティニアヌス帝の命で将軍ナルセスが神殿を閉ざし、祭司を捕らえ、神像をコンスタンティノープルへ送ったと伝える（6世紀）。Kockelmann はこれを誇張された宣伝とみなし、祭司の活動の最後の証拠を456/457年とする。', SRC.philUEEpdf, '5〜6世紀']]},
       boss: {id: 'site_philae_pasan', fictional: false, name: 'メロエの大使 パサン', role: 'メロエ王テコリデアマニの「ローマへの大使」（実在の人物）', sprite: 'sasanian_scholar', portrait: 'scholar', rank: 'III', level: 27,
         label: '使節の試問', accolade: 'イシスの島の大使', type: 'メロエの外交', playerType: '伝承', theme: '王・皇帝・文字',
         period: '253年の場面（実在の人物。アッダーとの対面と台詞は創作）',
@@ -2845,7 +2865,7 @@ const MONUMENT_SITES = (() => {
           choices: [{id: 'why', label: 'なぜイシスに祈るの？', reply: 'この島の女神は、わたしたちの国でも敬われている。王の使いは、ここで祈り、捧げ物をするのがならいだ。', trust: 2},
             {id: 'rome', label: 'ローマへ行くの？', reply: '王の贈り物を、皇帝のもとへ届けねばならない。エジプトの長官を通して、と聞いている。', trust: 1},
             {id: 'pass', label: '話を聞かせて。', reply: '王と、皇帝と、文字のこと。三つ問おう。', trust: 1}],
-          closing: '三つ問おう。'}}, bossAt: [9, 1]});
+          closing: '三つ問おう。'}}, bossAt: [9, 3]});
     return z;
   }
 
