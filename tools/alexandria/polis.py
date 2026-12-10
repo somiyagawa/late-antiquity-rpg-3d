@@ -58,7 +58,9 @@ PLACES = {'pharos': (1102, 296), 'heptastadion': (890, 750), 'timonium': (1232, 
           'hippodrome': (1630, 930), 'necropolis': (260, 1350), 'canopic_gate': (1700, 1212), 'east_gate': (1700, 1054)}
 GATES = {'canopic': (2150, 1225), 'necropolis': (350, 1190), 'moon': (900, 1534), 'inner_canopic': (1700, 1212), 'inner_east': (1700, 1054),
          # gates on the harbours: the foot of the Heptastadion, the Kibotos, the Emporium, the Caesareum, the royal harbour
-         'heptastadion': (942, 905), 'kibotos': (650, 958), 'emporium': (1142, 908), 'caesareum': (1225, 885), 'royal': (1520, 712)}
+         'heptastadion': (942, 905), 'kibotos': (650, 958), 'emporium': (1142, 908), 'caesareum': (1225, 885), 'royal': (1520, 712),
+         # the neck of Lochias: the palaces on the promontory belonged to the city (Strabo 17.1.9), so the circuit is opened there
+         'lochias': (1640, 724)}
 
 def t(p): return ((p[0] - X0) / PX, (p[1] - Y0) / PX)
 
@@ -115,7 +117,7 @@ if __name__ == '__main__':
                 return
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 nx, ny = cx + dx, cy + dy
-                if 0 <= nx < W and 0 <= ny < H and (nx, ny) not in seen and g[ny, nx] != '~' and abs(nx - x) + abs(ny - y) < 14:
+                if 0 <= nx < W and 0 <= ny < H and (nx, ny) not in seen and g[ny, nx] != '~' and abs(nx - x) + abs(ny - y) < 20:
                     seen[(nx, ny)] = (cx, cy); q.append((nx, ny))
     for gx, gy in GATES.values():
         x, y = map(int, t((gx, gy)))
@@ -123,9 +125,54 @@ if __name__ == '__main__':
             for dy in (-1, 0, 1):
                 if 0 <= y + dy < H and 0 <= x + dx < W and g[y + dy, x + dx] == '#': g[y + dy, x + dx] = '.'
         carve(x, y, True); carve(x, y, False)
+    # strips of quay and street that touch only at a corner (where the shore or a wall runs slantwise) are joined:
+    # the water or the block of houses on one side of the corner becomes ground; a wall is never opened here
+    for _ in range(3):
+        for y in range(H - 1):
+            for x in range(W - 1):
+                for (ax, ay, bx, by) in ((x, y, x + 1, y + 1), (x + 1, y, x, y + 1)):
+                    if g[ay, ax] != '.' or g[by, bx] != '.': continue
+                    c1, c2 = (bx, ay), (ax, by)
+                    if g[c1[1], c1[0]] == '.' or g[c2[1], c2[0]] == '.': continue
+                    for cx, cy in (c1, c2):
+                        if g[cy, cx] in '~B' and not (land[cy, cx] == False and g[cy, cx] == 'B'):
+                            g[cy, cx] = '.'; break
+    # every piece of street cut off from the rest (a gate whose carved way met a dead end, a quay behind houses) is
+    # joined to the largest piece by the shortest way through the blocks of houses (never through water or a wall)
+    def pieces():
+        seen = np.zeros((H, W), bool); out = []
+        for y in range(H):
+            for x in range(W):
+                if g[y, x] != '.' or seen[y, x]: continue
+                q = deque([(x, y)]); seen[y, x] = True; c = []
+                while q:
+                    cx, cy = q.popleft(); c.append((cx, cy))
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        nx, ny = cx + dx, cy + dy
+                        if 0 <= nx < W and 0 <= ny < H and not seen[ny, nx] and g[ny, nx] == '.': seen[ny, nx] = True; q.append((nx, ny))
+                out.append(c)
+        return sorted(out, key=len, reverse=True)
+    for _ in range(40):
+        ps = pieces(); main = set(ps[0]); joined = False
+        for c in ps[1:]:
+            if len(c) < 3: continue
+            prev = {t: None for t in c}; q = deque(c); hit = None
+            while q and hit is None:
+                cx, cy = q.popleft()
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (cx + dx, cy + dy)
+                    if not (0 <= n[0] < W and 0 <= n[1] < H) or n in prev: continue
+                    if n in main: hit = (cx, cy); break
+                    if g[n[1], n[0]] == 'B': prev[n] = (cx, cy); q.append(n)
+            if hit is None: continue
+            cur = hit
+            while cur is not None and g[cur[1], cur[0]] == 'B': g[cur[1], cur[0]] = '.'; cur = prev[cur]
+            joined = True; break
+        if not joined: break
     rows = [''.join(r) for r in g]
     places = {k: [int(v) for v in t(p)] for k, p in PLACES.items()}
-    json.dump({'w': W, 'h': H, 'tile_m': TILE_M, 'rows': rows, 'streets': len(streets), 'places': places}, open(os.path.join(HERE, 'polis.json'), 'w'), indent=0)
+    gates = {k: [int(v) for v in t(p)] for k, p in GATES.items()}
+    json.dump({'w': W, 'h': H, 'tile_m': TILE_M, 'rows': rows, 'streets': len(streets), 'places': places, 'gates': gates}, open(os.path.join(HERE, 'polis.json'), 'w'), indent=0)
     col = {'~': (60, 110, 150), '.': (225, 210, 170), 'B': (170, 120, 90), '#': (60, 40, 30)}
     img = Image.new('RGB', (W, H)); img.putdata([col[ch] for r in rows for ch in r])
     img = img.resize((W * 6, H * 6), Image.NEAREST); dd = ImageDraw.Draw(img)

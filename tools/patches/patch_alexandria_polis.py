@@ -15,7 +15,7 @@ tag = b'<script data-offline-module="monument-sites.js">'; assert d.count(tag) =
 a = d.index(tag) + len(tag); b = d.index(b'</script>', a); js = d[a:b].decode('utf-8')
 data = json.load(open(os.path.join(tools, 'alexandria', 'polis.json')))
 block = open(os.path.join(here, 'alexandria-polis.template.js'), encoding='utf-8').read().replace(
-    '/*DATA*/', json.dumps({'rows': data['rows'], 'places': data['places']}, ensure_ascii=False, separators=(',', ':')), 1)
+    '/*DATA*/', json.dumps({'rows': data['rows'], 'places': data['places'], 'gates': data['gates']}, ensure_ascii=False, separators=(',', ':')), 1)
 start, end = '    /*mh-alexandria-polis*/', '    /*mh-alexandria-polis-end*/\n'
 if start in js:
     i = js.index(start); j = js.index(end, i) + len(end); js = js[:i] + block + js[j:]
