@@ -40,9 +40,9 @@ built = os.path.join(plates, 'walls-built.json')
 for w in (json.load(open(built)) if os.path.exists(built) else []):  # whole walls: several plates (plates.py)
     pls = '・'.join(str(n) for n in w['plates'])
     items.append({'zone': w['zone'], 'key': w['key'], 'x': w['at'][0], 'y': w['at'][1], 'title': w['title'][0], 'page': w['page'],
-                  'desc': w['text'][0] + 'マリエット『デンデラ』図版第1巻（1870年）の線画で、調べると図を見られる。',
+                  'desc': w['text'][0] + w['short'][0],
                   'cite': w['cite'] + ', pl. ' + ', '.join(str(n) for n in w['plates']), 'period': w['period'][0],
-                  'photo': w['title'][0] + '（マリエット図版第1巻 第' + pls + '図）', 'caption': w['text'][0], 'author': w['author'],
+                  'photo': w['title'][0] + '（' + w['pt'][0] + ' 第' + pls + '図）', 'caption': w['text'][0], 'author': w['author'],
                   'doi': w['doi'], 'image': b64(os.path.join(plates, 'walls', w['file']))})
 photos = [{'title': it['photo'], 'record': it['zone'] + '_plate_' + it['key'], 'author': it['author'], 'license': 'パブリックドメイン',
            'licenseUrl': 'https://creativecommons.org/publicdomain/mark/1.0/', 'sourceUrl': it['page'], 'sourceLabel': '原図版',

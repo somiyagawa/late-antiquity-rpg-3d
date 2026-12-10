@@ -34,6 +34,17 @@ def runs(mask, gap):
         else: out.append([i, i])
     return out
 
+def engraving(im, margins):
+    """An engraved plate printed as a toned rectangle: cut the paper's margins given as fractions (top, bottom, left,
+    right; the title and caption lie in them), then keep the rows and columns that are not bare paper."""
+    a = np.asarray(im, dtype=np.float32); H, W = a.shape
+    rows = runs(a.mean(1) > 150, 3); cols = runs(a.mean(0) > 150, 3)  # the page, without the dark scan border
+    y0, y1 = max(rows, key=lambda r: r[1] - r[0]); x0, x1 = max(cols, key=lambda r: r[1] - r[0])
+    h, w = y1 - y0, x1 - x0; t, b, l, r = margins
+    box = (x0 + int(w * l), y0 + int(h * t), x1 - int(w * r), y1 - int(h * b)); c = np.asarray(im.crop(box), dtype=np.float32)
+    ys = np.where((c < 205).mean(1) > .2)[0]; xs = np.where((c < 205).mean(0) > .2)[0]
+    return im.crop((box[0] + xs.min(), box[1] + ys.min(), box[0] + xs.max() + 1, box[1] + ys.max() + 1))
+
 def drawing(im):
     a = np.asarray(im, dtype=np.float32); H, W = a.shape
     bright = a > 175
@@ -55,7 +66,7 @@ def drawing(im):
     return im.crop((x0 + m + l, y0 + m + t, x0 + m + r + 1, y0 + m + b + 1))
 
 def half(im, part, axis):
-    a = np.asarray(im, dtype=np.float32) < 150
+    a = np.asarray(im, dtype=np.float32) < (205 if np.asarray(im).mean() < 200 else 150)
     prof = a.sum(0 if axis == 'h' else 1); n = len(prof)
     blank = runs(prof <= 1, 2)
     inner = [g for g in blank if g[0] > n * .2 and g[1] < n * .8] or [[n // 2, n // 2]]
@@ -106,7 +117,13 @@ if __name__ == '__main__':
         pieces = []
         for p in rec['parts']:
             src = cfg['sources'][p.get('source', rec.get('source'))]
-            im = drawing(scan(src, p.get('source', rec.get('source')), p['plate']))
+            raw = scan(src, p.get('source', rec.get('source')), p['plate'])
+            if p.get('frac'):  # an engraved plate: the given part of the scan, trimmed to the toned area
+                f = p['frac']; im = raw.crop((int(raw.width * f[0]), int(raw.height * f[1]), int(raw.width * f[2]), int(raw.height * f[3])))
+                c = np.asarray(im, dtype=np.float32) < 205
+                ys = np.where(c.mean(1) > .2)[0]; xs = np.where(c.mean(0) > .2)[0]
+                im = im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
+            else: im = drawing(raw)
             if p.get('part'): im = half(im, p['part'], p.get('split', 'h'))
             pieces.append(('pl. %d%s' % (p['plate'], p.get('part', '')), im))
         img = tone(compose(pieces))
@@ -115,6 +132,6 @@ if __name__ == '__main__':
         src = cfg['sources'][rec['source']]
         built.append({**{k: rec[k] for k in ('zone', 'key', 'at', 'title', 'text', 'period')}, 'file': f,
                       'plates': [p['plate'] for p in rec['parts']], 'page': src['page'] % (rec['parts'][0]['plate'] + src['offset']),
-                      'cite': src['cite'], 'author': src['author'], 'doi': src['doi']})
+                      'cite': src['cite'], 'author': src['author'], 'doi': src['doi'], 'short': src['short'], 'pt': src['pt']})
         print(rec['key'], img.size, os.path.getsize(os.path.join(outdir, f)))
     json.dump(built, open(os.path.join(HERE, 'walls-built.json'), 'w'), ensure_ascii=False, indent=1)
