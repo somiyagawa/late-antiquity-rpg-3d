@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 820257028,
-  "standalone_sha256": "bb32faabde8aa626031eb28be902c1028ed4446eca9963ad9055d67fc3280abd",
+  "standalone_bytes": 820365477,
+  "standalone_sha256": "8b61a21888a9bb3c093f438881b768d6eee349b3a8844eaae564859f72a6ee2f",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -58,9 +58,9 @@
       "hosted_bytes": 2358
     },
     "finale.js": {
-      "standalone_sha256": "2537b2877acbeca503dd7441a685a05ebd7995e2566cd3a80cadc28c8eeddf03",
-      "hosted_sha256": "451cdaae2a06812de92fc1bbae561abd9afd1ac8dd9c8f7716a40647f42ab127",
-      "hosted_bytes": 33548
+      "standalone_sha256": "d42fd11e85dc054f281634ed5fa997d901b14b32ff1b2020bbd27e5dc96a9682",
+      "hosted_sha256": "18afd06751bb9765a14d80ff96b681d95ef825d6069a52a52db26adadb195864",
+      "hosted_bytes": 53615
     },
     "library-expansion.js": {
       "standalone_sha256": "8619c1d8083c00d5cebdea8b00724697c67f10cfdb6746ed103c4349bac321e1",
@@ -158,19 +158,19 @@
       "hosted_bytes": 11357
     },
     "i18n-en.js": {
-      "standalone_sha256": "e0553ddc805dcbe93f63ed85a4aab2f199f2a8d3c660f8e160fec7c78079650d",
-      "hosted_sha256": "e0553ddc805dcbe93f63ed85a4aab2f199f2a8d3c660f8e160fec7c78079650d",
-      "hosted_bytes": 2588994
+      "standalone_sha256": "6af1fbc17cd52da67ee6405035043a69a9c6955145a9e1c564218408250ed7b8",
+      "hosted_sha256": "6af1fbc17cd52da67ee6405035043a69a9c6955145a9e1c564218408250ed7b8",
+      "hosted_bytes": 2610873
     },
     "i18n-grc.js": {
-      "standalone_sha256": "c92e8706527d4ad343b2130b46b4ca6615c26ed680ffba968fcc854c2d150b85",
-      "hosted_sha256": "c92e8706527d4ad343b2130b46b4ca6615c26ed680ffba968fcc854c2d150b85",
-      "hosted_bytes": 3661921
+      "standalone_sha256": "5cf70d28dba30f5fa3218d53f96c3184a17dc82aaa7e33e828086b2a8fdb4a6f",
+      "hosted_sha256": "5cf70d28dba30f5fa3218d53f96c3184a17dc82aaa7e33e828086b2a8fdb4a6f",
+      "hosted_bytes": 3693108
     },
     "i18n-cop.js": {
-      "standalone_sha256": "a5ff1775826d8b590d360cb77130bf62f4c420d7e1ebddf99873cd7324365f9e",
-      "hosted_sha256": "a5ff1775826d8b590d360cb77130bf62f4c420d7e1ebddf99873cd7324365f9e",
-      "hosted_bytes": 4114028
+      "standalone_sha256": "743a1923a6434931967a64d95bfa550d04be9053ec74f73b2b54db0f40f0a251",
+      "hosted_sha256": "743a1923a6434931967a64d95bfa550d04be9053ec74f73b2b54db0f40f0a251",
+      "hosted_bytes": 4149356
     },
     "i18n.js": {
       "standalone_sha256": "38b3dbcd3fe1e63e9d0abbe60b269b8ffde3d015acefa09ace9c3d42c34de2a2",
@@ -271,5 +271,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "a820d08c20a40d6cd926f17472ecbdd6432b152de10ce98014afe674af77a02d"
+  "index_sha256": "ab4fe5f48e4f368cec2ecb9ab65ff773fb14891c7a6be6187d5f95b6fb4d5443"
 }
