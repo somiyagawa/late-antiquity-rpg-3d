@@ -25,15 +25,28 @@ def put(js, start, end, block, anchor, after=True):
     assert js.count(anchor) == 1, anchor
     k = js.index(anchor) + (len(anchor) if after else 0); return js[:k] + block + js[k:]
 geo = json.load(open(os.path.join(plates, 'mariette.json'))); rec = json.load(open(os.path.join(plates, 'mariette-records.json')))
+PERIOD = 'ローマ時代（1世紀）の浮彫・1870年の図'
+AUTHOR = 'Auguste Mariette, Dendérah. Description générale du grand temple, Planches I（Paris 1870）。ハイデルベルク大学図書館の画像から切り抜き・縮小・色調整・WebP変換'
+def b64(f): return 'data:image/webp;base64,' + base64.b64encode(open(f, 'rb').read()).decode()
 items = []
-for g in geo:
+for g in geo:  # the first seven: one tableau each (dendera_mariette.py)
     r = rec[g['key']]; page = 'https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/%04d' % (g['plate'] + 9)
-    items.append({'key': g['key'], 'plate': g['plate'], 'x': r['x'], 'y': r['y'], 'title': r['title'], 'text': r['text'], 'page': page,
-                  'image': 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(plates, 'mariette', g['file']), 'rb').read()).decode()})
-photos = [{'title': it['title'] + '（マリエット図版第1巻 第%d図）' % it['plate'], 'record': 'dendera_hall_plate_' + it['key'],
-           'author': 'Auguste Mariette, Dendérah. Description générale du grand temple, Planches I（Paris 1870）。ハイデルベルク大学図書館の画像から切り抜き・縮小・色調整・WebP変換',
-           'license': 'パブリックドメイン', 'licenseUrl': 'https://creativecommons.org/publicdomain/mark/1.0/', 'sourceUrl': it['page'], 'sourceLabel': '原図版',
-           'catalogue': 'https://doi.org/10.11588/diglit.3610', 'caption': it['text'], 'image': it['image']} for it in items]
+    items.append({'zone': 'dendera_hall', 'key': g['key'], 'x': r['x'], 'y': r['y'], 'title': r['title'], 'page': page,
+                  'desc': r['text'] + 'マリエット『デンデラ』図版第1巻（1870年）第%d図の線画で、調べると図を見られる。' % g['plate'],
+                  'cite': 'Auguste Mariette, Dendérah, Planches I (Paris 1870), pl. %d' % g['plate'], 'period': PERIOD,
+                  'photo': r['title'] + '（マリエット図版第1巻 第%d図）' % g['plate'], 'caption': r['text'], 'author': AUTHOR,
+                  'doi': 'https://doi.org/10.11588/diglit.3610', 'image': b64(os.path.join(plates, 'mariette', g['file']))})
+built = os.path.join(plates, 'walls-built.json')
+for w in (json.load(open(built)) if os.path.exists(built) else []):  # whole walls: several plates (plates.py)
+    pls = '・'.join(str(n) for n in w['plates'])
+    items.append({'zone': w['zone'], 'key': w['key'], 'x': w['at'][0], 'y': w['at'][1], 'title': w['title'][0], 'page': w['page'],
+                  'desc': w['text'][0] + 'マリエット『デンデラ』図版第1巻（1870年）の線画で、調べると図を見られる。',
+                  'cite': w['cite'] + ', pl. ' + ', '.join(str(n) for n in w['plates']), 'period': w['period'][0],
+                  'photo': w['title'][0] + '（マリエット図版第1巻 第' + pls + '図）', 'caption': w['text'][0], 'author': w['author'],
+                  'doi': w['doi'], 'image': b64(os.path.join(plates, 'walls', w['file']))})
+photos = [{'title': it['photo'], 'record': it['zone'] + '_plate_' + it['key'], 'author': it['author'], 'license': 'パブリックドメイン',
+           'licenseUrl': 'https://creativecommons.org/publicdomain/mark/1.0/', 'sourceUrl': it['page'], 'sourceLabel': '原図版',
+           'catalogue': it['doi'], 'caption': it['caption'], 'image': it['image']} for it in items]
 # 1. temple-photos.js
 a, b = module(d, 'temple-photos.js'); js = d[a:b].decode('utf-8')
 block = '  /*mh-wall-plates*/sites.push(' + json.dumps({'name': 'デンデラのハトホル神殿（マリエットの記録図）', 'zones': [], 'photos': photos}, ensure_ascii=False, separators=(',', ':')) + ');/*mh-wall-plates-end*/\n'
@@ -41,9 +54,9 @@ js = put(js, '  /*mh-wall-plates*/', '/*mh-wall-plates-end*/\n', block, '  const
 d = d[:a] + js.encode('utf-8') + d[b:]
 # 2. monument-sites.js
 a, b = module(d, 'monument-sites.js'); js = d[a:b].decode('utf-8')
-data = [{k: it[k] for k in ('key', 'plate', 'x', 'y', 'title', 'text', 'page')} for it in items]
+data = [{k: it[k] for k in ('zone', 'key', 'x', 'y', 'title', 'desc', 'page', 'cite', 'period')} for it in items]
 block = open(os.path.join(here, 'wall-plates.template.js'), encoding='utf-8').read().replace('/*DATA*/', json.dumps(data, ensure_ascii=False, separators=(',', ':')), 1)
 js = put(js, '    /*mh-wall-plates*/', '    /*mh-wall-plates-end*/\n', block, '    /*mh-thebes-true-scale-end*/\n')
 d = d[:a] + js.encode('utf-8') + d[b:]
 open(dst, 'wb').write(d)
-print(len(items), 'drawings')
+print(len(items), 'records')
