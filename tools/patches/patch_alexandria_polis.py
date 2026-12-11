@@ -238,5 +238,25 @@ if '/*mh-mesh-grid*/' not in gam:
         assert gam.count(a_) == 1, a_
         gam = gam.replace(a_, b_, 1)
     out = out[:ga] + gam.encode('utf-8') + out[gb:]
+# ---- the music of Alexandria (2026-12-11 (5)): a piece written for the game for the city and the lighthouse, and the
+# same tune played softly in its houses and inns (alexandria-music.js); the Mouseion and the Library keep their music
+ga = out.index(gtag) + len(gtag); gb = out.index(b'</script>', ga); gam = out[ga:gb].decode('utf-8')
+if '/*mh-alex-music*/' not in gam:
+    music = open(os.path.join(here, 'alexandria-music.js'), encoding='utf-8').read()
+    reps = [
+     ('// end of the ancient music\n', '/*mh-alex-music*/\n' + music + '// end of the ancient music\n'),
+     ('/*mh-ancient-tracks*/...MH_ANCIENT_TRACKS/*mh-ancient-tracks-end*/', '/*mh-ancient-tracks*/...MH_ANCIENT_TRACKS/*mh-ancient-tracks-end*/,...MH_ALEX_MUSIC'),
+     ('/*mh-ancient-scene*/const mhAncient=mhAncientScene(zone);', '/*mh-ancient-scene*/const mhAlex=mhAlexScene(zone);if(mhAlex)return mhAlex;const mhAncient=mhAncientScene(zone);'),
+     ('/*mh-ancient-arrange-end*/', '/*mh-ancient-arrange-end*/if(SOUNDTRACKS[track.mode]&&SOUNDTRACKS[track.mode].alex){mhAlexArrange(track,SOUNDTRACKS[track.mode],step,at,note,drum,brush);return;}'),
+    ]
+    for a_, b_ in reps:
+        assert gam.count(a_) == 1, a_
+        gam = gam.replace(a_, b_, 1)
+    out = out[:ga] + gam.encode('utf-8') + out[gb:]
+    # the count of the tracks in the help of the music menu
+    old = '<p class="musicHelp">全19曲。自動を選ぶと、地図を開いたときや、船に乗ったときにも曲が切り替わります。「古代の楽譜から」とある7曲は、残された楽譜を現代の読みに従って鳴らしたもので、速さ・楽器・伴奏は推定です。フルリ人の讃歌は楽譜の読み方そのものが定まっていないので、2つの読みを入れ、選んだときだけ鳴らします。ほかの12曲はこのゲームのための新作で、古代音楽の復元ではありません。'.encode('utf-8')
+    new = '<p class="musicHelp">全21曲。自動を選ぶと、地図を開いたときや、船に乗ったときにも曲が切り替わります。「古代の楽譜から」とある7曲は、残された楽譜を現代の読みに従って鳴らしたもので、速さ・楽器・伴奏は推定です。フルリ人の讃歌は楽譜の読み方そのものが定まっていないので、2つの読みを入れ、選んだときだけ鳴らします。ほかの14曲（アレクサンドリアの2曲を含む）はこのゲームのための新作で、古代音楽の復元ではありません。'.encode('utf-8')
+    assert out.count(old) == 1
+    out = out.replace(old, new, 1)
 open(dst, 'wb').write(out)
 print(len(data['rows'][0]), 'x', len(data['rows']))
