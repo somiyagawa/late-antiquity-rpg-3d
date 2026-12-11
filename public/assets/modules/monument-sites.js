@@ -4210,6 +4210,194 @@ const MONUMENT_SITES = (() => {
           for (let i = 0; i < 6; i++) { const x0 = 14 + i * 5; if (line(x0, 33, x0 + 3, 33)) add(town([]), x0, 33, x0 + 3, 33); }   // by the grove
           CS.crowd = crowd;
         }
+        // ---- 2026-12-12 (12): the Gymnasium, walked at 1.85 m a tile. Strabo 17.1.10: the most beautiful public building of
+        // the city, with porticoes more than a stadium long (the Loeb note: the court of justice and the groves are "in the
+        // middle" of the city, not of the Gymnasium). No plan of it has been found, so its parts follow the Greek palaestra and
+        // xystus that Vitruvius 5.11 describes: a peristyle of about two stadia round, three single porticoes with exedrae for
+        // philosophers, a double portico on the south with the ephebeum and the rooms for oil, dust, the punching-bag and the
+        // baths, an outer double portico, a covered xystus with a sunken track, open walks (paradromides) and planted walks
+        // with seats. Philo, In Flaccum 36-39 and 138-139: crowds gathered in the gymnasium. Every size and place is estimated.
+        S.vitruvius = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Vitruvius/5*.html', title: 'Vitruvius, On Architecture 5.11 (LacusCurtius, Gwilt translation)'};
+        S.flaccus = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Philo/in_Flaccum*.html', title: 'Philo, In Flaccum 36–39 and 138–139 (LacusCurtius, Yonge translation)'};
+        const GY = 'alexandria_gymnasium', GW = 116, GH = 72;
+        const gymScope = 'ギュムナシオンの平面は見つかっていません。ストラボン17.1.10（街でいちばん美しい公共の建物で、柱廊は1スタディオン〔約185 m〕より長い）と、ウィトルウィウス『建築について』5.11のギリシアのパライストラとクシュストスの記述を組み合わせた推定図です（1マス1.85 m、約215 × 133 m）。柱廊の長さ、中庭の大きさ、部屋の並び、森、門の位置、まわりの建物はすべて推定です。ストラボンが「真ん中」にあるとする法廷と森は、ローブ版の注によれば街の真ん中のことで、ギュムナシオンの中とは限りません。';
+        const gym = (() => {
+          const g = []; for (let y = 0; y < GH; y++) g.push(Array(GW).fill('L'));
+          const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+          const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+          fill(1, 1, 114, 4, '.'); fill(56, 5, 113, 5, '.'); fill(15, 5, 16, 5, '.');   // the outer double portico on the north; its ways into the planted walks and the palaestra
+          for (let x = 3; x <= 113; x += 2) set(x, 4, 'L');                  // its outer row of columns
+          for (let x = 4; x <= 112; x += 4) set(x, 2, 'L');                  // its inner row
+          fill(5, 6, 54, 56, '.');                                           // the palaestra (wall at x 4 and 55, y 5 and 57)
+          for (let x = 10; x <= 49; x += 1) for (const y of [11, 42]) if ((x - 10) % 2 === 0) set(x, y, 'L');   // the peristyle: north and south rows
+          for (let y = 13; y <= 41; y += 2) { set(10, y, 'L'); set(49, y, 'L'); }   // west and east rows
+          for (let x = 10; x <= 49; x += 2) set(x, 46, 'L');                 // the inner row of the double portico on the south
+          fill(5, 50, 54, 56, 'L'); fill(25, 50, 34, 55, '.');               // the rooms on the south; the ephebeum open
+          for (let x = 26; x <= 33; x++) set(x, 6, 'L');                     // the exedra in the north portico (seats)
+          for (let y = 24; y <= 31; y++) set(5, y, 'L');                     // the exedra in the west portico
+          for (let y = 18; y <= 25; y++) set(54, y, 'L');                    // the exedra in the east portico
+          fill(55, 30, 55, 32, '.');                                         // the door from the palaestra to the planted walks
+          fill(56, 6, 113, 57, '.');                                         // the planted walks (wall at x 114)
+          for (let y = 9; y <= 54; y += 5) for (let x = 60; x <= 110; x += 5) if (y !== 29 && y !== 34 && x !== 85) set(x, y, 'L');   // the trees
+          for (const [x, y] of [[72, 31], [98, 31], [85, 20], [85, 44]]) set(x, y, 'L');   // seats among the trees
+          fill(1, 59, 114, 66, '.');                                         // the xystus and the open walk (wall at y 58 and 67)
+          fill(28, 57, 31, 58, '.'); fill(84, 58, 87, 58, '.');              // the doors from the palaestra and the walks to the xystus
+          for (let x = 2; x <= 113; x += 2) set(x, 63, 'L');                 // the columns of the xystus
+          fill(56, 67, 60, 71, '.');                                         // the gate on the street
+          return g.map(r => r.join(''));
+        })();
+        const GS = {id: GY, parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'school', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: false, cutR: .9, openAir: true,
+          title: 'ギュムナシオン — 1スタディオンを超える柱廊', shortTitle: 'ギュムナシオン — 1スタディオンを超える柱廊', sub: 'ストラボンとウィトルウィウスにもとづく推定図（1マス1.85 m）', badgeType: 'ギュムナシオン', theme: city.theme,
+          grid: gym, spawn: {x: 58, y: 65}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 3.2, wallH: 3.4, camPitch: .9, camDist: 15,
+          archOverrides: {wall: '#e8e1d0', wall2: '#d9cfb9', band: '#b8a074', floor: '#dcd3bf', floor2: '#d0c7b1'}, districtDoors: [], crowdR: 34, crowdMax: 46,
+          hint: '南の門から入ると、東西に長いクシュストス（屋根のある走路）。北の戸口から、西は列柱に囲まれた砂の中庭（パライストラ）、東は木立の散歩道です。中庭の南の二重の柱廊にエフェーベイオンと油・砂・浴場の部屋、ほかの三方の柱廊に哲学者の座るエクセドラがあります。南の門から街の全図へ出られます。',
+          siteScope: gymScope, historyNote: gymScope, loreKind: '史料の記録', siteArtwork: null};
+        INTERIOR_ZONES[GY] = GS;
+        for (const x of [56, 57, 58, 59, 60]) GS.districtDoors.push({x, y: 71, target: ZID, title: 'アレクサンドリア — 街の全図', label: '門を出て街へ', get spawn() {
+          const d = z.districtDoors.find(q => q.target === GY); if (!d) return z.spawn;
+          for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (walk(z.grid, d.x + a, d.y + b)) return {x: d.x + a, y: d.y + b};
+          return z.spawn; }});
+        door(null, GY, 'ギュムナシオン', 'ギュムナシオンの門へ入る', [58, 65], [MON.gymnasium[0] + 1, MON.gymnasium[3] + 1]);
+        // records
+        lore(GS, 'beautiful', 54, 65, 'stoneblock', '街でいちばん美しい建物', 'ストラボン『地理書』17.1.10によれば、ギュムナシオンは街でいちばん美しい公共の建物で、柱廊は1スタディオン（約185 m）より長い。大通りは墓地の方からギュムナシオンの前を通ってカノーポス門まで続く。この地図ではクシュストスと北の柱廊を約210 mにした。長さと配置は推定。', S.strabo, '前1世紀末の記述');
+        lore(GS, 'middle', 86, 30, 'stoneblock', '「真ん中」の法廷と森', 'ストラボン『地理書』17.1.10は、ギュムナシオンの柱廊のことを書いたすぐあとに、真ん中に法廷と森があると書く。ローブ版の注は、この「真ん中」を街の真ん中の意味にとり、ギュムナシオンの中とはしない。この地図の木立は、ウィトルウィウスが運動場の柱廊のあいだに置く植え込みと散歩道にならったもので、ストラボンの森そのものではない（推定）。', S.strabo, '前1世紀末の記述');
+        lore(GS, 'palaestra', 13, 14, 'stoneblock', 'パライストラ（中庭と列柱）', 'ウィトルウィウス『建築について』5.11.1によれば、パライストラは正方形か長方形の列柱の中庭で、まわりを一周するとおよそ2スタディオン（約370 m）。三方の柱廊は一重、南は二重にして、風に吹かれた雨が奥へ入らないようにする。この地図の中庭（約74 × 59 m）と柱の数は推定。', S.vitruvius, '前1世紀末の記述');
+        lore(GS, 'exedra', 29, 8, 'stoneblock', '哲学者のエクセドラ', 'ウィトルウィウス『建築について』5.11.2によれば、一重の三つの柱廊には座席のある広いエクセドラがあり、哲学者や弁論家など学問を好む人びとが座って論じ合う。この地図では北・西・東の柱廊に一つずつ置いた。大きさと形は推定。', S.vitruvius, '前1世紀末の記述');
+        lore(GS, 'ephebeum', 29, 52, 'stoneblock', 'エフェーベイオン', 'ウィトルウィウス『建築について』5.11.2によれば、二重の柱廊の真ん中に、座席のある大きなエクセドラ、エフェーベイオン（若者の間）を置く。長さは幅より3分の1長い。この地図の大きさ（約18 × 11 m）は推定。', S.vitruvius, '前1世紀末の記述');
+        lore(GS, 'rooms_right', 40, 48, 'stoneblock', '砂袋の間・砂の間・水浴', 'ウィトルウィウス『建築について』5.11.2によれば、エフェーベイオンの右に砂袋（コーリュコス）を打つ間、その隣に体に砂をまぶす間（コニステーリオン）、柱廊の角に冷たい水浴（ルーテーリオン）がある。この地図の部屋の並びはこれに従ったが、大きさと戸口の位置は推定で、中へは入れない。', S.vitruvius, '前1世紀末の記述');
+        lore(GS, 'rooms_left', 19, 48, 'stoneblock', '油の間・浴場', 'ウィトルウィウス『建築について』5.11.2によれば、エフェーベイオンの左に油の間（エライオテシオン）、その隣に冷えた部屋、そこから角の焚き口へ通路がある。冷えた部屋の奥に、長さが幅の2倍の丸天井の汗の部屋があり、片側に乾いた蒸し風呂（ラコーニクム）、もう片側に熱い浴槽がある。この地図の部屋の大きさは推定で、中へは入れない。', S.vitruvius, '前1世紀末の記述');
+        lore(GS, 'xystus', 40, 59, 'stoneblock', 'クシュストス（屋根のある走路）', 'ウィトルウィウス『建築について』5.11.3–4によれば、外の柱廊のうち一つは、壁ぎわと柱ぎわに幅10ペース（約3 m）以上の通路を残し、真ん中を1.5ペース（約45 cm）下げて2段で下りる、幅12ペース（約3.6 m）以上の走路にする。服を着て歩く人が、油を塗って練習する競技者に邪魔されないためで、冬に屋根の下で練習するこの柱廊をクシュストスと呼ぶ。この地図の長さ（約210 m）は推定。', S.vitruvius, '前1世紀末の記述');
+        lore(GS, 'paradromis', 70, 65, 'stoneblock', '屋根のない散歩道', 'ウィトルウィウス『建築について』5.11.4によれば、クシュストスと二重の柱廊のそばに屋根のない散歩道（パラドロミス）があり、冬の晴れた日には競技者がそこで練習する。クシュストスと柱廊のあいだには植え込みか木立を置き、木々のあいだに散歩道とモルタルの座席を設ける。その奥に、大勢が見物できる競技場を置く。この地図では競技場は描いていない。', S.vitruvius, '前1世紀末の記述');
+        lore(GS, 'crowds', 44, 14, 'stoneblock', '群衆の集まる場', 'フィロン『フラックス反駁』36–39によれば、38年、ユダヤの王アグリッパがアレクサンドリアに来たとき、群衆はカラバスという狂人をギュムナシオンへ連れて行き、王の姿に仕立ててあざけった。138–139は、ある者が群衆を雇ってギュムナシオンに集めたことを書く。ギュムナシオンは運動の場であると同時に、街の人びとが集まる場だった。', S.flaccus, '1世紀の出来事');
+        lore(GS, 'where', 60, 66, 'stoneblock', 'この地図について', gymScope, S.vitruvius, '推定');
+        talker(GS, 'gymnasiarch', 'ギュムナシアルコス ヘルミアス（創作）', 'pattig', [30, 45],
+          '今年のギュムナシオンの世話は私の番だ。若者たちの油を切らすわけにはいかない。',
+          [['ギュムナシアルコスって何？', 'ギュムナシオンをあずかる役だ。名誉だが、費用は自分の財布から出る。'],
+           ['ここで何を学ぶの？', '体を鍛え、文字と詩と弁論を学ぶ。エクセドラでは哲学者の話も聞ける。']],
+          {sex: 'm', skin: '#c99a72', hair: '#4a4038', hairStyle: 'short', beard: 'full', tunic: '#f0ebdf', len: 'ankle', belt: '#c9a227', mantle: {style: 'diag', color: '#ece3cf'}, head: 'none', props: ['staff']});
+        talker(GS, 'ephebe', 'エフェーボスの若者 ディオン（創作）', 'pattig', [34, 28],
+          '今日はレスリングの練習。砂の間で体に砂をまぶしてから、中庭に出るんだ。',
+          [['なぜ砂をまぶすの？', '油を塗った体は滑るだろう？ 砂をつけると組みやすくなるんだ。'],
+           ['冬はどうするの？', '雨の日は屋根のある走路で走る。下がった道だから、歩く人の邪魔にならない。']],
+          {sex: 'm', skin: '#b07f5a', hair: '#2a1c12', hairStyle: 'short', beard: 'none', tunic: '#e8dcc0', len: 'knee', belt: '#6b4a2a', mantle: null, head: 'none', props: []});
+        talker(GS, 'philosopher', 'エクセドラの哲学者 アンモニオス（創作）', 'pattig', [30, 8],
+          '若者は体を鍛えたあと、ここへ来て座る。体と魂の両方を鍛えるのが、ギュムナシオンというものだ。',
+          [['何を話しているの？', '今日は徳は教えられるかという問いだ。答えはまだ出ていない。'],
+           ['誰でも聞けるの？', '静かに座るなら、誰でも。']],
+          {sex: 'm', skin: '#d2a47c', hair: '#8a8278', hairStyle: 'short', beard: 'full', tunic: '#ddd3bd', len: 'ankle', belt: '#6b4a2a', mantle: {style: 'diag', color: '#cfc3a8'}, head: 'none', props: ['scroll']});
+        challenger({
+          id: 'gymnasium_trainer', name: '体育教師 ポリュデウケス（創作）', role: 'ギュムナシオンで若者を教えるパイドトリベース（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'II', level: 22,
+          label: '中庭の試問', accolade: '1スタディオンの柱廊', type: '伝承', playerType: '釈義', theme: 'ギュムナシオンの造り',
+          look: {sex: 'm', skin: '#a8714c', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#e8dcc0', len: 'knee', belt: '#5a3e26', mantle: null, head: 'none', props: ['pole']},
+          intro: '中庭で組み合う前に、このギュムナシオンの造りを答えてもらおう。',
+          stance: 'ギュムナシオンの柱廊、パライストラ、クシュストスの造りを、ストラボンとウィトルウィウスの記述から確かめる。',
+          evidence: 'ストラボン『地理書』17.1.10はギュムナシオンの柱廊の長さを、ウィトルウィウス『建築について』5.11はパライストラとクシュストスの造りを伝える。',
+          sources: [S.strabo, S.vitruvius],
+          questions: [
+            {src: 0, q: 'ストラボンによれば、アレクサンドリアのギュムナシオンの柱廊の長さは？', choices: ['1スタディオンより長い', '半スタディオンほど', '10スタディオン'], answer: 0, hint: '約185 mを超えます。',
+             explanation: 'ストラボン『地理書』17.1.10によれば、ギュムナシオンは街でいちばん美しい公共の建物で、柱廊は1スタディオンより長い。', label: 'ストラボン『地理書』17.1.10', speech: '走ってみれば、その長さがわかる。'},
+            {src: 1, q: 'ウィトルウィウスによれば、パライストラの列柱のうち二重にするのはどの側で、なぜ？', choices: ['南。風に吹かれた雨が奥へ入らないように', '北。冬の日ざしを入れるために', '東。朝日をさえぎるために'], answer: 0, hint: '雨と風に関係があります。',
+             explanation: 'ウィトルウィウス『建築について』5.11.1によれば、三方の柱廊は一重、南は二重にする。風に吹かれた雨が奥へ入らないようにするためである。', label: 'ウィトルウィウス『建築について』5.11.1', speech: '雨の日でも、若者は休まない。'},
+            {src: 1, q: 'ウィトルウィウスのいうクシュストスとは？', choices: ['真ん中を下げた走路のある、屋根つきの柱廊', '屋根のない円形の競技場', '油を塗る小部屋'], answer: 0, hint: '冬に屋根の下で練習する場所です。',
+             explanation: 'ウィトルウィウス『建築について』5.11.3–4によれば、クシュストスは真ん中を1.5ペース下げた走路をもつ屋根つきの柱廊で、競技者が冬に練習し、服を着た人は両わきの通路を歩く。', label: 'ウィトルウィウス『建築について』5.11.3–4', speech: '歩く者と走る者が、ぶつからないようにできている。'}],
+          scene: {opening: '砂の中庭の真ん中で、杖を持った男が若者たちに声をかけていた。こちらに気づくと、杖を下ろして近づいてきた。\n\n「見ない顔だな。ここで若者と組むなら、まずこの場所のことを知っておけ。」',
+            choices: [{id: 'sand', label: 'なぜ中庭は砂なの？', reply: '投げられても怪我をしないためだ。砂は組み打ちの友だよ。', trust: 1},
+              {id: 'long', label: 'この柱廊はどこまで続くの？', reply: '1スタディオンより長い。ストラボンという人も、そう書いたそうだ。', trust: 2},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つだ。柱廊の長さ、二重の柱廊、そしてクシュストスのこと。', trust: 1}],
+            closing: '答えられたら、中庭で一番組ませてやろう。'}
+        }, GS, [22, 30]);
+        try { MH_ALEX_PLACES.add(GY); } catch (err) { /* the music keeps its default */ }
+        // the hook of the Gymnasium: the city round it, the outer porticoes, the palaestra and its rooms, the planted walks,
+        // the xystus with its sunken track, the open walk and the gate (all forms and heights are estimates)
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[GY] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
+          const lime = St('#ece5d4'), lime2 = St('#ddd3bc'), marble = St('#f1ece2'), stone = St('#d6c6a4'), tile = St('#b98b62'), roofC = St('#cdb894'), green = St('#5f7a3e'), green2 = St('#4e6a34');
+          const wood = St('#7a5a3a'), ground = St('#d3c6a8'), sand = St('#e6d3a3'), track = St('#c9b48a'), dark = St('#3a2c22'), water = St('#4f8a99');
+          const box = (x, y0, z, w, ht, d, c, m = M) => e.box(x, y0, z, w, ht, d, c, m);
+          const col = (x, z, y0, ht, r, c) => { box(x, y0, z, r * 2.6, .16, r * 2.6, c); e.prism(xi(x, z, r, 10), y0 + .16, y0 + ht - .28, c, M); e.prism(xi(x, z, r * 1.25, 10), y0 + ht - .28, y0 + ht - .1, c, M); box(x, y0 + ht - .1, z, r * 3, .1, r * 3, marble); };
+          const gableX = (x, z, w, d, y0, rise, c) => {
+            for (const s of [-1, 1]) e.quad([x - w / 2, y0, z + s * d / 2], [x + w / 2, y0, z + s * d / 2], [x + w / 2, y0 + rise, z], [x - w / 2, y0 + rise, z], c, M, [x, y0 - 2, z]);
+            for (const s of [-1, 1]) e.tri([x + s * w / 2, y0, z - d / 2], [x + s * w / 2, y0, z + d / 2], [x + s * w / 2, y0 + rise, z], marble, M, [x, y0, z]);
+          };
+          const shed = (x0, x1, zw, zc, y0, y1, c) => e.quad([x0, y1, zw], [x1, y1, zw], [x1, y0, zc], [x0, y0, zc], c, M, [(x0 + x1) / 2, Math.min(y0, y1) - 2, (zw + zc) / 2]);   // a lean-to roof from the wall (zw) to the columns (zc)
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          const tree = (x, z, s = 1) => { e.prism(xi(x, z, .2 * s, 6), 0, 1.6 * s, wood, M); e.prism(xi(x, z, 1.4 * s, 9), 1.4 * s, 3.4 * s, hash(x, z) < .5 ? green : green2, FO); };
+          // the city round the Gymnasium (estimate)
+          e.quad([-260, -.03, -200], [380, -.03, -200], [380, -.03, 280], [-260, -.03, 280], ground, PL, [58, -5, 36]);
+          for (let i = 0; i < 260; i++) {
+            const a = hash(i, 31) * 6.283, r = 72 + hash(i, 32) * 130, x = 58 + Math.cos(a) * r * 1.25, z = 36 + Math.sin(a) * r * .8;
+            if (z > 70 && z < 84) continue;   // the Canopic street before the gate
+            const w = 6 + hash(i, 33) * 14, d = 6 + hash(i, 34) * 12, ht = 4 + hash(i, 35) * 8;
+            box(x, 0, z, w, ht, d, hash(i, 36) < .5 ? lime : lime2);
+            if (hash(i, 37) < .4) gableX(x, z, w, d, ht, 1.4, tile); else box(x, ht, z, w + .3, .25, d + .3, marble);
+          }
+          for (let x = -100; x <= 220; x += 6) { col(x, 73.5, 0, 3.6, .24, lime); col(x, 82.5, 0, 3.6, .24, lime); }   // the colonnades of the Canopic street (Achilles Tatius 5.1; estimate)
+          // the outer walls of the Gymnasium
+          const WH = 4.2;
+          box(58, 0, 0, 115, WH, 1, lime2); box(0, 0, 33.5, 1, WH, 68, lime2); box(115, 0, 33.5, 1, WH, 68, lime2);
+          box(28, 0, 67, 55, WH, 1, lime2); box(88, 0, 67, 55, WH, 1, lime2);
+          for (const x of [55, 61]) box(x, 0, 67.6, 1.4, 6.0, 2.4, lime); box(58, 6, 67.6, 8, .8, 2.6, marble); gableX(58, 67.6, 8, 2.6, 6.8, 1.3, tile);
+          for (const x of [56.6, 59.4]) col(x, 68.6, 0, 5.6, .32, marble);
+          // the outer double portico on the north
+          const CH = 3.6;
+          for (let x = 3; x <= 113; x += 2) col(x, 4, 0, CH, .26, lime);
+          for (let x = 4; x <= 112; x += 4) col(x, 2.2, 0, CH + .6, .26, lime);
+          shed(.5, 114.5, .5, 4.3, CH, CH + .9, roofC);
+          // the palaestra: walls, sand, the peristyle, the double portico on the south, the exedrae, the rooms
+          box(9.5, 0, 5, 11, WH, 1, lime2); box(36, 0, 5, 38, WH, 1, lime2); box(4, 0, 31, 1, WH, 51, lime2);
+          box(55, 0, 17.5, 1, WH, 23, lime2); box(55, 0, 45, 1, WH, 24, lime2);
+          box(15.5, 0, 57, 23, WH, 1, lime2); box(43.5, 0, 57, 23, WH, 1, lime2);
+          box(29.5, .004, 26.5, 37.6, .012, 29.6, sand, PL);   // the sand of the court
+          for (let x = 10; x <= 48; x += 2) { col(x, 11, 0, CH, .26, marble); col(x, 42, 0, CH, .26, marble); col(x, 46, 0, CH, .26, marble); }
+          for (let y = 13; y <= 41; y += 2) { col(10, y, 0, CH, .26, marble); col(49, y, 0, CH, .26, marble); }
+          shed(4.5, 54.5, 5.5, 11, CH + 1.2, CH, roofC); shed(4.5, 54.5, 49.5, 42, CH + 1.6, CH, roofC);
+          e.quad([4.5, CH + 1.1, 5.5], [10, CH, 11], [10, CH, 42], [4.5, CH + 1.1, 49.5], roofC, M, [7, 0, 28]); e.quad([49, CH, 11], [54.5, CH + 1.1, 5.5], [54.5, CH + 1.1, 49.5], [49, CH, 42], roofC, M, [52, 0, 28]);
+          for (const [x0, x1, y] of [[26, 33, 6]]) for (let k = 0; k < 2; k++) box((x0 + x1) / 2, k * .35, y + k * .45 - .2, x1 - x0 + 1, .45, .5, k ? lime2 : stone);   // exedra seats
+          for (let k = 0; k < 2; k++) { box(5 + k * .45 - .2, k * .35, 27.5, .5, .45, 8, k ? lime2 : stone); box(54 - k * .45 + .2, k * .35, 21.5, .5, .45, 8, k ? lime2 : stone); }
+          box(15, 0, 53, 20, 5, 7, lime); box(44.5, 0, 53, 19, 5, 7, lime); box(29.5, 0, 56, 10, 5, 1, lime2); box(25, 0, 53, 1, 5, 7, lime2); box(34, 0, 53, 1, 5, 7, lime2);
+          box(29.5, 5, 53, 51, .3, 7.6, lime2);
+          for (const [x, w] of [[8.5, 6], [15.5, 6], [21.5, 4]]) box(x, 0, 49.46, 1.2, 2.4, .06, dark, PL);   // the doors of the rooms on the left
+          for (const [x] of [[38], [43], [50]]) box(x, 0, 49.46, 1.2, 2.4, .06, dark, PL);                   // and on the right
+          for (let k = 0; k < 2; k++) box(29.5, k * .35, 55.3 - k * .45, 8, .45, .5, k ? lime2 : stone);       // the seats of the ephebeum
+          e.prism(xi(52, 53, 1.2, 10), 5.3, 6.4, stone, M);   // the dome of the sweating room (estimate)
+          // the planted walks: trees, seats, paths
+          box(85, .006, 31.5, 57, .012, 2, track, PL); box(85, .006, 31.5, 2, .012, 51, track, PL);
+          for (let y = 9; y <= 54; y += 5) for (let x = 60; x <= 110; x += 5) if (y !== 29 && y !== 34 && x !== 85) tree(x, y, .95);
+          for (const [x, y] of [[72, 31], [98, 31], [85, 20], [85, 44]]) { box(x, 0, y, 1, .45, 1, stone); }
+          box(85, 0, 31.5, 3, .5, 3, stone); e.quad([83.7, .51, 30.2], [86.3, .51, 30.2], [86.3, .51, 32.8], [83.7, .51, 32.8], water, PL, [85, -1, 31.5]);   // a basin (estimate)
+          box(84.5, 0, 57.5, 116, .01, .01, stone);
+          box(15, 0, 58, 27, WH, 1, lime2); box(57.5, 0, 58, 52, WH, 1, lime2); box(101, 0, 58, 27, WH, 1, lime2);
+          // the xystus: a path by the wall, the sunken track (drawn with its two steps), a path by the columns, the columns, the roof
+          box(57.5, -.001, 60.5, 113, .01, 2, St('#cfc3a4'), PL);
+          for (let k = 0; k < 2; k++) box(57.5, .02 - k * .01, 59.6 + k * .2, 113, .02, .12, stone, PL);
+          for (let x = 2; x <= 113; x += 2) col(x, 63, 0, CH + .4, .28, marble);
+          shed(.5, 114.5, 58.5, 63.2, CH + 1.5, CH + .4, roofC);
+          // the open walk outside the columns
+          box(57.5, .006, 65, 113, .012, 3, St('#e2d8c2'), PL);
+        };
+        // the crowd of the Gymnasium: wrestlers in the court, runners on the track, listeners in the exedrae, walkers (estimates)
+        {
+          let seed = 83; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+          const skins = ['#c99a72', '#b07f5a', '#9a6a48', '#d2a47c'], hairs = ['#2a1c12', '#3a2c22', '#4a4038'];
+          const athlete = () => ({look: {trim: null, trousers: null, boots: null, armor: null, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'short', beard: pick(['none', 'none', 'short']), tunic: pick(['#e8dcc0', '#d8cdb4']), len: 'knee', belt: '#6b4a2a', mantle: null, head: 'none', props: []}});
+          const scholar = () => ({look: {trim: null, trousers: null, boots: null, armor: null, sex: 'm', skin: pick(skins), hair: pick(['#4a4038', '#8a8278']), hairStyle: 'short', beard: 'full', tunic: '#e6dfcf', len: 'ankle', belt: '#8a7a5a', mantle: {style: 'diag', color: pick(['#efe9da', '#cfc3a8'])}, head: 'none', props: [pick(['scroll', 'staff'])]}});
+          const town = (props) => ({townsfolk: true, look: {sex: 'm', props}});
+          const free = (x, y) => GS.grid[y] && GS.grid[y][x] === '.' && !GS.furniture.some(f => f.x === x && f.y === y) && !GS.npcs.some(n => n.x === x && n.y === y);
+          const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) if (!free(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n))) return false; return true; };
+          const crowd = []; let id = 0;
+          const add = (who, x0, z0, x1, z1, h, v) => { const len = Math.hypot(x1 - x0, z1 - z0); crowd.push({id: 'g' + id++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: v || .45 + rnd() * .2, ph: rnd() * 2, h: h || 0, k: 1}); };
+          for (let i = 0; i < 7; i++) { const x = 15 + Math.round(rnd() * 28), y = 15 + Math.round(rnd() * 22); if (free(x, y) && free(x + 1, y)) { add(athlete(), x, y, x, y, Math.PI / 2); add(athlete(), x + .8, y, x + .8, y, -Math.PI / 2); } }   // pairs of wrestlers
+          for (let i = 0; i < 6; i++) { const x0 = 3 + i * 18; if (line(x0, 61, x0 + 14, 61)) add(athlete(), x0, 61, x0 + 14, 61, 0, 1.1); if (line(x0 + 4, 60, x0 + 16, 60)) add(athlete(), x0 + 4, 60, x0 + 16, 60, 0, 1.2); }   // runners on the sunken track
+          for (let i = 0; i < 5; i++) { const x0 = 4 + i * 22; if (line(x0, 59, x0 + 8, 59)) add(town([]), x0, 59, x0 + 8, 59); if (line(x0 + 6, 62, x0 + 14, 62)) add(scholar(), x0 + 6, 62, x0 + 14, 62); }   // walkers on the paths
+          for (let i = 0; i < 6; i++) { const x = 27 + i, y = 7; if (free(x, y)) add(scholar(), x, y, x, y, 0); }   // in the north exedra
+          for (let i = 0; i < 4; i++) { const y = 25 + i * 2; if (free(6, y)) add(scholar(), 6, y, 6, y, Math.PI / 2); if (free(53, 19 + i * 2)) add(athlete(), 53, 19 + i * 2, 53, 19 + i * 2, -Math.PI / 2); }
+          for (let i = 0; i < 5; i++) { const x = 27 + i * 1.5, y = 53; if (free(Math.round(x), y)) add(athlete(), x, y, x, y, Math.PI); }   // young men in the ephebeum
+          for (let i = 0; i < 8; i++) { const y0 = 8 + i * 6; if (line(62, y0, 62, y0 + 3)) add(scholar(), 62, y0, 62, y0 + 3); }   // in the planted walks
+          for (let i = 0; i < 6; i++) { const x0 = 60 + i * 9; if (line(x0, 32, x0 + 5, 32)) add(town([]), x0, 32, x0 + 5, 32); }
+          for (let i = 0; i < 6; i++) { const x0 = 6 + i * 18; if (line(x0, 2, x0 + 10, 2)) add(town([]), x0, 2, x0 + 10, 2); }   // in the north portico
+          GS.crowd = crowd;
+        }
         { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
           if (typeof prev === 'function' && !prev.__mhSerapeum) {
             const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
