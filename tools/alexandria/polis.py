@@ -14,7 +14,7 @@ listed below). The streets are the straight red double lines found on the sheet 
 HoughLinesP on the red ink): segments of the two directions of Mahmoud Bey's grid are grouped by their distance
 across, each group becoming one street that runs between its farthest segments.
 """
-import json, os
+import json, math, os
 import numpy as np
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -93,6 +93,12 @@ if __name__ == '__main__':
             if hi - lo < 120: continue
             vv = float(np.mean(g['v']))
             streets.append([(lo * c - vv * s, lo * s + vv * c), (hi * c - vv * s, hi * s + vv * c)])
+    # the Canopic street: of the long east-west streets, the one that passes the inner Canopic gate
+    def off(seg, q):
+        (ax, ay), (bx, by) = seg; return abs((by - ay) * q[0] - (bx - ax) * q[1] + bx * ay - by * ax) / math.hypot(bx - ax, by - ay)
+    ew = [sg for sg in streets if abs(sg[1][1] - sg[0][1]) < abs(sg[1][0] - sg[0][0])]
+    canopic = min(ew, key=lambda sg: off(sg, GATES['inner_canopic']))
+    av = Image.new('L', (W, H), 0); ImageDraw.Draw(av).line([t(canopic[0]), t(canopic[1])], fill=1, width=1); av = np.array(av, dtype=bool)
     st = Image.new('L', (W, H), 0); sd = ImageDraw.Draw(st)
     for a, b in streets: sd.line([t(a), t(b)], fill=1, width=1)
     st = np.array(st, dtype=bool)
@@ -172,7 +178,9 @@ if __name__ == '__main__':
     rows = [''.join(r) for r in g]
     places = {k: [int(v) for v in t(p)] for k, p in PLACES.items()}
     gates = {k: [int(v) for v in t(p)] for k, p in GATES.items()}
-    json.dump({'w': W, 'h': H, 'tile_m': TILE_M, 'rows': rows, 'streets': len(streets), 'places': places, 'gates': gates}, open(os.path.join(HERE, 'polis.json'), 'w'), indent=0)
+    avenue = [[int(x), int(y)] for y, x in zip(*np.nonzero(av)) if g[y, x] == '.']
+    avenue.sort()
+    json.dump({'w': W, 'h': H, 'tile_m': TILE_M, 'rows': rows, 'streets': len(streets), 'places': places, 'gates': gates, 'avenue': avenue}, open(os.path.join(HERE, 'polis.json'), 'w'), indent=0)
     col = {'~': (60, 110, 150), '.': (225, 210, 170), 'B': (170, 120, 90), '#': (60, 40, 30)}
     img = Image.new('RGB', (W, H)); img.putdata([col[ch] for r in rows for ch in r])
     img = img.resize((W * 6, H * 6), Image.NEAREST); dd = ImageDraw.Draw(img)
