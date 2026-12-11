@@ -3094,6 +3094,7 @@ const MONUMENT_SITES = (() => {
                    aphthonius: {url: 'https://penelope.uchicago.edu/~grout/encyclopaedia_Romana/greece/paganism/daughter.html', title: 'Aphthonius, Progymnasmata 12, quoted in Encyclopaedia Romana, “The Library in the Serapeum”'},
                    rufinus: {url: 'https://penelope.uchicago.edu/~grout/encyclopaedia_romana/greece/paganism/serapeum.html', title: 'Rufinus, Ecclesiastical History 11.23, quoted in Encyclopaedia Romana, “Serapeum”'},
                    anatolius: {url: 'https://www.newadvent.org/fathers/250107.htm', title: 'Eusebius, Church History 7.32.6–21 (NPNF, New Advent)'},
+                   philostratus: {url: 'https://topostext.org/work/224', title: 'Philostratus, Lives of the Sophists 1.22.3 and 1.25.2 (Wright 1922, ToposText)'},
                    rowe: {url: 'https://archive.org/details/cASAE-2-1946', title: 'A. Rowe, Discovery of the Famous Temple and Enclosure of Serapis at Alexandria (ASAE Suppl. 2, 1946; Internet Archive)'},
                    gabbari: {url: 'https://whitelevy.fas.harvard.edu/rescue-excavations-necropolis-gabbari-bridge-excavations-alexandria-excavated-centre-d', title: 'Rescue Excavations in the Necropolis of Gabbari (Gabbari Bridge excavations, CEAlex, 1997–2000), White-Levy Program, Harvard'}};
         const z = {id: ZID, parentZone: city.id, parentCity: 'alexandria', cityNodeId: city.cityNodeId || 'alexandria', indoor: true, isDistrictRoom: true,
@@ -3152,7 +3153,7 @@ const MONUMENT_SITES = (() => {
         const sq = door('mesonpedion', 'alexandria', 'カノーポス通りの交差点', '通りの広場へ下りる', [8, 5]);
         door('pharos', 'pharos_court', 'ファロス大灯台', '大灯台の斜路へ進む');
         door('serapeum', 'alexandria_serapeum_court', 'セラペイオン', '大階段を上ってセラピスの神域へ', [61, 57], [MON.serapeum[2] + 1, (MON.serapeum[1] + MON.serapeum[3]) / 2]);   // the precinct at true size (2026-12-11 (8))
-        door('museum', 'alexandria_mouseion', 'ムセイオン', 'ムセイオンの散歩道へ入る');
+        door('museum', 'alexandria_mouseion_court', 'ムセイオン', 'ムセイオンの門へ入る', [28, 41]);   // the precinct in the palace quarter (2026-12-12 (9))
         door('emporium', 'district_alexandria_harbour', '大港の波止場', '波止場へ下りる');
         door('agorion', 'alexandria_q_rhakotis', 'ラコティス', 'ラコティスの通りへ入る');
         door('palaces', 'alexandria_q_brucheion', 'ブルケイオン', '王宮地区の通りへ入る');
@@ -3668,11 +3669,199 @@ const MONUMENT_SITES = (() => {
           O.npcs.forEach((n, i) => { const [x, y] = spotsN[i] || [14, 50 + i * 4]; SC.npcs.push({...n, x, y}); });
           try { MH_ALEX_PLACES.add(SZ); MH_ALEX_PLACES.add(SZC); } catch (err) { /* the music keeps its default */ }
         };
+        // ---- 2026-12-12 (9): the Museum as a precinct in the palace quarter, walked at 1.85 m a tile. Strabo (17.1.8) says
+        // that the Museum is a part of the palaces and has a walk (peripatos), an exedra with seats and a large house in
+        // which the learned men who share the Museum take their meals together; that they hold property in common, and that
+        // a priest is in charge of it, appointed formerly by the kings and now by Caesar. Philostratus (Lives of the Sophists
+        // 1.22.3 and 1.25.2, written in the 230s) calls it "a dining-table in Egypt" to which the most distinguished men of all
+        // countries are invited, and tells how Hadrian enrolled Dionysius of Miletus and Polemo among those fed there. No plan
+        // of the Museum has been found: the size of the precinct, the places and forms of the walk, the exedra, the house and
+        // the shrine of the Muses, the garden, the gates and the buildings of the palace quarter round it are estimates.
+        const MZ = 'alexandria_mouseion_court', MW = 57, MH = 47;
+        const museScope = 'ムセイオンの平面は見つかっていません。ストラボン『地理書』17.1.8の散歩道（ペリパトス）・座席のあるエクセドラ・学者たちが食事を共にする大きな家と、ムーサたちの名をもつ神域であることをもとに、王宮地区の中の一画として描いた推定図です（1マス1.85 m）。神域の広さ（約94 × 76 m）、建物の位置と形、庭、門、まわりの王宮の建物はすべて推定です。';
+        const muse = (() => {
+          const g = []; for (let y = 0; y < MH; y++) g.push(Array(MW).fill('L'));
+          const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+          const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+          fill(4, 4, 52, 42, '.');                                     // inside the wall (x 3 and 53, y 3 and 43)
+          fill(26, 43, 30, 46, '.'); fill(53, 32, 56, 34, '.');        // the south gate and the street before it; the east gate
+          for (const x of [25, 31]) set(x, 44, 'L');                    // the posts of the south gate
+          fill(15, 4, 41, 11, 'L'); fill(27, 11, 29, 11, '.');          // the great house, its door on the south
+          for (const x of [17, 20, 23, 26, 30, 33, 36, 39]) set(x, 12, 'L');   // the porch of the house
+          fill(9, 19, 15, 27, 'L'); set(18, 23, 'L');                   // the shrine of the Muses, facing east, and its altar
+          const ex = [45, 23];                                          // the exedra, open to the west
+          for (let y = 15; y <= 31; y++) for (let x = 44; x <= 52; x++) { const r = Math.hypot(x - ex[0], y - ex[1]); if (x >= ex[0] && r >= 4.6 && r <= 7.6) set(x, y, 'L'); }
+          for (let y = 9; y <= 37; y += 2) if (y < 15 || y > 31) set(49, y, 'L');   // the walk on the east
+          for (let y = 7; y <= 39; y += 2) set(7, y, 'L');              // the walk on the west
+          for (let x = 9; x <= 47; x += 2) if (x < 25 || x > 31) set(x, 39, 'L');   // the walk on the south
+          for (const x of [9, 11, 13, 43, 45, 47]) set(x, 7, 'L');      // the walk on the north, beside the house
+          fill(26, 23, 30, 27, 'L');                                    // the basin in the middle of the garden
+          for (let y = 16; y <= 35; y += 4) for (let x = 20; x <= 38; x += 4) if (Math.abs(x - 28) > 2 && Math.abs(y - 25) > 2) set(x, y, 'L');   // trees
+          return {rows: g.map(r => r.join('')), ex};
+        })();
+        const MC = {id: MZ, parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'library', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: false, cutR: .9, openAir: true,
+          title: 'ムセイオン — 王宮の中の学びの神域', shortTitle: 'ムセイオン — 王宮の中の学びの神域', sub: 'ストラボンの記述にもとづく推定図（1マス1.85 m）', badgeType: 'ムーセイオンと大図書館', theme: city.theme,
+          grid: muse.rows, spawn: {x: 28, y: 41}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 3.0, wallH: 3.2, camPitch: .9, camDist: 14,
+          archOverrides: {wall: '#e4dccb', wall2: '#d6ccb6', band: '#b49a74', floor: '#d9d0bb', floor2: '#cfc5ae'}, districtDoors: [], crowdR: 30, crowdMax: 40,
+          hint: '南の門から入ると庭で、まわりを列柱の散歩道が囲みます。北が学者たちの食事の大きな家（中の広間と書庫の部屋へ続きます）、西がムーサたちの祠、東が座席のあるエクセドラ。南の門から街の全図へ、東の門から王宮地区の通りへ出られます。',
+          siteScope: museScope, historyNote: museScope, loreKind: '大図書館の記録', siteArtwork: null};
+        INTERIOR_ZONES[MZ] = MC;
+        for (const x of [26, 27, 28, 29, 30]) MC.districtDoors.push({x, y: 46, target: ZID, title: 'アレクサンドリア — 街の全図', label: '門を出て街へ', get spawn() {
+          const d = z.districtDoors.find(q => q.target === MZ); if (!d) return z.spawn;
+          for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (walk(z.grid, d.x + a, d.y + b)) return {x: d.x + a, y: d.y + b};
+          return z.spawn; }});
+        MC.districtDoors.push({x: 56, y: 33, target: 'alexandria_q_brucheion', title: 'ブルケイオン', label: '東の門から王宮地区の通りへ', spawn: {x: 7, y: 1}});
+        for (const x of [27, 28, 29]) MC.districtDoors.push({x, y: 11, target: 'mouseion_oikos', title: '会食の広間', label: '大きな館に入る', spawn: {x: 14, y: 5}});
+        // records
+        lore(MC, 'walk', 5, 30, 'stoneblock', '散歩道', 'ストラボン『地理書』17.1.8によれば、ムセイオンは王宮の一部で、散歩道（ペリパトス）をもつ。この地図では庭を囲む屋根のある列柱の廊下にしたが、形・長さ・柱の数は推定。', S.strabo, '前1世紀末の記述');
+        lore(MC, 'exedra', 41, 18, 'stoneblock', '座席のあるエクセドラ', 'ストラボン『地理書』17.1.8は、ムセイオンに座席のあるエクセドラがあったと書く。エクセドラは、腰掛けを備えた半円形や長方形の張り出しの間で、語り合いや講義に使われた。この地図の半円の形・大きさ・座席の段数と向きは推定。', S.strabo, '前1世紀末の記述');
+        lore(MC, 'oikos', 24, 13, 'stoneblock', '食事を共にする大きな家', 'ストラボン『地理書』17.1.8によれば、ムセイオンには大きな家があり、そこでムセイオンに属する学者たちが食事を共にした。この集まりは財産を共有し、ムセイオンをつかさどる神官がいて、昔は王たちが、今はカエサル（皇帝）が任じる。家の大きさ・柱の数・屋根は推定。戸口から中の広間へ入れる。', S.strabo, '前1世紀末の記述');
+        lore(MC, 'table', 32, 13, 'stoneblock', '「エジプトの食卓」', 'ピロストラトス『ソフィスト列伝』（230年代）1.22.3は、ハドリアヌス帝がミレトスのディオニュシオスを騎士身分に入れ、ムセイオンで食事を与えられる人びとに加えたと書き、ムセイオンとは諸国のもっとも名高い人びとが招かれるエジプトの食卓のことだと説明する。1.25.2も、ハドリアヌス帝がポレモンをムセイオンの仲間に入れ、エジプトでの食事の権利を与えたと伝える。', S.philostratus, '3世紀前半の記述');
+        lore(MC, 'muses', 17, 20, 'stoneblock', 'ムーサたちの祠', 'ムセイオン（ムーセイオン）は「ムーサたちの場所」の意で、ストラボンはムセイオンをつかさどる神官がいたと書く。ムーサたちを祀る場所がどこにどんな形であったかを伝える記述は見つかっていないため、この地図の小さな祠と祭壇の位置・形は推定。', S.strabo, '推定');
+        talker(MC, 'steward', '食卓の世話をする給仕 ディデュモス（創作）', 'pattig', [35, 14],
+          '今夜も大きな家で、先生方の食事を整えます。遠くの国から招かれた方も、同じ卓につかれるのですよ。',
+          [['だれが食事に招かれるの？', 'ムセイオンの仲間に入れられた方々です。皇帝が名高い弁論家を加えられたこともあると聞きます。'],
+           ['食事はだれが払うの？', 'わたしは運ぶだけで、くわしくは存じません。皆さまの物は共有だと聞いています。']],
+          {sex: 'm', skin: '#b07f5a', hair: '#2a1c12', hairStyle: 'short', beard: 'none', tunic: '#d9cfb8', len: 'knee', belt: '#6b4a2a', mantle: null, head: 'none', props: ['jar']});
+        talker(MC, 'muse_priest', 'ムセイオンの神官 ヘリオドロス（創作）', 'pattig', [18, 26],
+          'わたしはムーサたちに仕え、この学びの家をあずかっている。任じてくださったのは皇帝だ。',
+          [['昔はだれが任じたの？', '王たちの時代には王が任じた。ストラボンという人もそう書いている。'],
+           ['ムーサは何人？', '九人だ。歌や歴史や天の学びをつかさどる。ここで学ぶ者は、皆その恵みにあずかる。']],
+          {sex: 'm', skin: '#c99a72', hair: '#8a8278', hairStyle: 'short', beard: 'full', tunic: '#f0ebdf', len: 'ankle', belt: '#e2dccd', mantle: {style: 'diag', color: '#f6f3ec'}, head: 'none', props: ['staff']});
+        challenger({
+          id: 'mouseion_sophist', name: '食卓に招かれた弁論家 アリスタイネトス（創作）', role: 'ムセイオンの食卓に連なる弁論家（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'II', level: 21,
+          label: '食卓の試問', accolade: 'エジプトの食卓', type: '弁論', playerType: '釈義', theme: 'ムセイオンの食卓と皇帝たち',
+          intro: 'このエクセドラで話したいなら、まずムセイオンの食卓について答えてもらおう。',
+          stance: 'ムセイオンの食卓と、皇帝に招かれた弁論家たちを、ピロストラトスの記述から確かめる。',
+          evidence: 'ピロストラトス『ソフィスト列伝』1.22.3と1.25.2（230年代、ライトの英訳）は、ハドリアヌス帝がミレトスのディオニュシオスを騎士身分に入れ、ディオニュシオスとポレモンをムセイオンの食卓に加えたことと、ムセイオンを「エジプトの食卓」と呼ぶことを伝える。',
+          sources: [S.philostratus],
+          questions: [
+            {src: 0, q: 'ピロストラトスは、ムセイオンとは何だと説明する？', choices: ['諸国の名高い人びとが招かれるエジプトの食卓', '王の宝を納める倉', '船乗りのための灯台の番所'], answer: 0, hint: '食事にかかわる言い方です。',
+             explanation: 'ピロストラトス『ソフィスト列伝』1.22.3は、ムセイオンとは諸国のもっとも名高い人びとが招かれるエジプトの食卓のことだと説明する。', label: 'ピロストラトス『ソフィスト列伝』1.22.3', speech: '学びの場は、食卓でもあるのだ。'},
+            {src: 0, q: 'ミレトスのディオニュシオスとポレモンを、ムセイオンの食卓に加えた皇帝は？', choices: ['ハドリアヌス', 'ネロ', 'セプティミウス・セウェルス'], answer: 0, hint: '130年にエジプトを旅した皇帝です。',
+             explanation: 'ピロストラトス『ソフィスト列伝』1.22.3と1.25.2によれば、ハドリアヌス帝がディオニュシオスをムセイオンで食事を与えられる人びとに加え、ポレモンにもエジプトでの食事の権利を与えた。', label: 'ピロストラトス『ソフィスト列伝』1.22.3・1.25.2', speech: '皇帝の招きは、弁論家の誉れだった。'},
+            {src: 0, q: 'ピロストラトスによれば、ハドリアヌス帝がミレトスのディオニュシオスを、ムセイオンの食卓のほかに加えたものは？', choices: ['騎士身分', '元老院', 'アレクサンドリアの市参事会'], answer: 0, hint: '馬にかかわる名をもつ身分です。',
+             explanation: 'ピロストラトス『ソフィスト列伝』1.22.3によれば、ハドリアヌス帝はディオニュシオスを騎士身分に入れ、ムセイオンで食事を与えられる人びとにも加えた。', label: 'ピロストラトス『ソフィスト列伝』1.22.3', speech: '身分と食卓、どちらも皇帝の贈り物だ。'}],
+          scene: {opening: 'エクセドラの段に腰かけていた男が、巻物を閉じて立ち上がった。\n\n「ここで弁じたいのかね。ならば、この家がどういう食卓かを知っておかねばならない。」',
+            choices: [{id: 'table', label: 'ここではだれが食事をするの？', reply: 'ムセイオンの仲間に加えられた者だ。皇帝に招かれて、遠い国から来た弁論家もいる。', trust: 2},
+              {id: 'exedra', label: 'このエクセドラは何に使うの？', reply: '座って語り合い、講じ、聞くためだ。ストラボンも座席のあるエクセドラのことを書いている。', trust: 1},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つ出そう。食卓と、招いた皇帝と、皇帝が与えた身分のことだ。', trust: 1}],
+            closing: '答えられたら、今夜の食卓で続きを話そう。'}
+        }, MC, [43, 23]);
+        // the hook of the Museum: the palace quarter round it, the wall and the gates, the walk, the great house, the shrine
+        // of the Muses, the exedra and the garden (forms, heights and colours are estimates)
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[MZ] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
+          const lime = St('#ece5d4'), lime2 = St('#ddd3bc'), marble = St('#f1ece2'), stone = St('#d6c6a4'), tile = St('#b98b62'), roofC = St('#cdb894'), green = St('#5f7a3e'), green2 = St('#4e6a34');
+          const wood = St('#7a5a3a'), water = St('#4f8a99'), path = St('#e3dac6'), sea = St('#2f6f8f'), ground = St('#d3c6a8'), red = St('#a5726a');
+          const box = (x, y0, z, w, ht, d, c, m = M) => e.box(x, y0, z, w, ht, d, c, m);
+          const col = (x, z, y0, ht, r, c) => { box(x, y0, z, r * 2.6, .16, r * 2.6, c); e.prism(xi(x, z, r, 10), y0 + .16, y0 + ht - .28, c, M); e.prism(xi(x, z, r * 1.25, 10), y0 + ht - .28, y0 + ht - .1, c, M); box(x, y0 + ht - .1, z, r * 3, .1, r * 3, marble); };
+          const gable = (x, z, w, d, y0, rise, c, alongX) => {
+            const a = alongX ? [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z], [x - w / 2, z]] : [[x - w / 2, z - d / 2], [x - w / 2, z + d / 2], [x, z + d / 2], [x, z - d / 2]];
+            const b = alongX ? [[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x + w / 2, z], [x - w / 2, z]] : [[x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x, z + d / 2], [x, z - d / 2]];
+            for (const q of [a, b]) e.quad([q[0][0], y0, q[0][1]], [q[1][0], y0, q[1][1]], [q[2][0], y0 + rise, q[2][1]], [q[3][0], y0 + rise, q[3][1]], c, M, [x, y0 - 2, z]);
+            const ends = alongX ? [[[x - w / 2, z - d / 2], [x - w / 2, z + d / 2], [x - w / 2, z]], [[x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x + w / 2, z]]]
+                                : [[[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x, z - d / 2]], [[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x, z + d / 2]]];
+            for (const [p, q, r] of ends) e.tri([p[0], y0, p[1]], [q[0], y0, q[1]], [r[0], y0 + rise, r[1]], marble, M, [x, y0, z]);
+          };
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          const tree = (x, z, s = 1) => { e.prism(xi(x, z, .18 * s, 6), 0, 1.4 * s, wood, M); e.prism(xi(x, z, 1.1 * s, 8), 1.2 * s, 2.8 * s, hash(x, z) < .5 ? green : green2, FO); };
+          const palm = (x, z, s = 1) => { e.prism(xi(x, z, .14 * s, 6), 0, 3.4 * s, wood, M); for (let k = 0; k < 7; k++) { const a = k * .9; e.quad([x, 3.4 * s, z], [x + Math.cos(a) * 1.8 * s, 2.8 * s, z + Math.sin(a) * 1.8 * s], [x + Math.cos(a + .3) * 1.8 * s, 2.8 * s, z + Math.sin(a + .3) * 1.8 * s], [x, 3.4 * s, z], green, FO, [x, -10, z]); } };
+          // the ground of the palace quarter, the sea in the north, and the buildings of the palaces round the precinct
+          e.quad([-240, -.03, -90], [300, -.03, -90], [300, -.03, 290], [-240, -.03, 290], ground, PL, [28, -5, 23]);
+          e.quad([-240, -.2, -240], [300, -.2, -240], [300, -.2, -90], [-240, -.2, -90], sea, PL, [28, -5, -150]);
+          for (let i = 0; i < 260; i++) {
+            const a = hash(i, 1) * 6.283, r = 40 + hash(i, 2) * 120, x = 28 + Math.cos(a) * r * 1.2, z = 23 + Math.sin(a) * r;
+            if (z < -88 || (Math.abs(x - 28) < 8 && z > 46 && z < 120) || (x > 56 && x < 120 && Math.abs(z - 33) < 4)) continue;   // the sea, the street to the south gate, the street to the east gate
+            const w = 6 + hash(i, 3) * 14, d = 6 + hash(i, 4) * 12, ht = 4 + hash(i, 5) * 7;
+            box(x, 0, z, w, ht, d, hash(i, 6) < .5 ? lime : lime2);
+            if (hash(i, 7) < .45) gable(x, z, w, d, ht, 1.4, tile, w > d); else box(x, ht, z, w + .3, .25, d + .3, marble);
+            if (hash(i, 8) < .3) for (let k = 0; k < 6; k++) col(x - w / 2 + .6 + k * (w - 1.2) / 5, z + d / 2 + .9, 0, ht * .6, .22, marble);
+          }
+          for (let i = 0; i < 30; i++) { const a = hash(i, 9) * 6.283, r = 38 + hash(i, 10) * 90; palm(28 + Math.cos(a) * r * 1.2, 23 + Math.sin(a) * r, .9); }
+          // the wall of the precinct (about 6 m; an estimate), with the gates on the south and the east
+          const WH = 3.2;
+          box(28, 0, 3, 51, WH, 1, lime2); box(3, 0, 23, 1, WH, 41, lime2);
+          box(14, 0, 43, 23, WH, 1, lime2); box(42, 0, 43, 23, WH, 1, lime2);
+          box(53, 0, 17, 1, WH, 29, lime2); box(53, 0, 39, 1, WH, 9, lime2);
+          for (const x of [25, 31]) { box(x, 0, 44, 1.2, 4.2, 1.2, lime); }
+          box(28, 4.2, 44, 7.6, .6, 1.6, marble); gable(28, 44, 7.6, 1.6, 4.8, .9, tile, true);
+          // the walk: columns on the four sides of the garden, an architrave and a roof down to the wall
+          const CH = 3.0, CR = .22;
+          for (let y = 7; y <= 39; y += 2) col(7, y, 0, CH, CR, lime); box(5.5, CH, 23, 3.2, .16, 34, roofC, PL);
+          for (let x = 9; x <= 47; x += 2) if (x < 25 || x > 31) col(x, 39, 0, CH, CR, lime); box(15, CH, 41, 20, .16, 3.4, roofC, PL); box(40, CH, 41, 18, .16, 3.4, roofC, PL);
+          for (let y = 9; y <= 37; y += 2) if (y < 15 || y > 31) col(49, y, 0, CH, CR, lime); box(51, CH, 11, 3.6, .16, 8, roofC, PL); box(51, CH, 35, 3.6, .16, 6, roofC, PL);
+          for (const x of [9, 11, 13, 43, 45, 47]) col(x, 7, 0, CH, CR, lime); box(9.5, CH, 5.5, 11, .16, 3.4, roofC, PL); box(46.5, CH, 5.5, 11, .16, 3.4, roofC, PL);
+          // the great house: walls, a porch of eight columns, a pediment over the door and a tiled roof
+          box(28, 0, 7.5, 27, 5.2, 8, lime);
+          for (const x of [17, 20, 23, 26, 30, 33, 36, 39]) col(x, 12, 0, 4.6, .3, marble);
+          box(28, 4.6, 12, 24, .5, 1.2, marble); box(28, 5.2, 7.5, 27.6, .3, 8.6, lime2); gable(28, 7.5, 27.6, 8.6, 5.5, 2.2, tile, true);
+          box(28, 0, 11.52, 3, 3.2, .06, St('#5a4632'), PL);   // the door
+          // the shrine of the Muses: a podium, the cella, four columns in front (east), a pediment, and the altar
+          box(12, 0, 23, 7.4, .5, 9.4, stone); box(11.5, .5, 23, 5, 3.4, 7, lime);
+          for (const z of [20, 22, 24, 26]) col(14.8, z, .5, 3.2, .22, marble);
+          box(12, 3.7, 23, 7.2, .35, 9, marble); gable(12, 23, 7.2, 9, 4.05, 1.3, tile, true);
+          for (let k = 0; k < 3; k++) box(15.9 + k * .35, 0, 23, .35, .5 - k * .16, 4, k % 2 ? stone : lime2);
+          box(18, 0, 23, 1, .9, 1, marble); box(18, .9, 23, 1.2, .12, 1.2, lime2);
+          // the exedra: a curved back wall and two rows of stone seats, open to the garden
+          const [ecx, ecz] = muse.ex, ring = (r0, r1, y0, y1, c) => { const n = 16; for (let i = 0; i < n; i++) { const a0 = -Math.PI / 2 + i * Math.PI / n, a1 = a0 + Math.PI / n, P = (a, r, y) => [ecx + Math.cos(a) * r, y, ecz + Math.sin(a) * r];
+            e.quad(P(a0, r0, y1), P(a1, r0, y1), P(a1, r1, y1), P(a0, r1, y1), c, M, [ecx, -5, ecz]); e.quad(P(a0, r0, y0), P(a1, r0, y0), P(a1, r0, y1), P(a0, r0, y1), c, M, P((a0 + a1) / 2, r0 - 3, y0)); } };
+          ring(4.6, 5.6, 0, .45, stone); ring(5.6, 6.6, 0, .9, lime2); ring(6.6, 7.4, 0, 3.0, lime); ring(7.4, 7.6, 0, 3.0, lime2);
+          // the garden: paths, the basin with water, trees and palms
+          box(28, .01, 25, 1.6, .012, 30, path, PL); box(28, .01, 25, 32, .012, 1.6, path, PL);
+          box(28, 0, 25, 5.2, .45, 5.2, stone); e.quad([25.7, .46, 22.7], [30.3, .46, 22.7], [30.3, .46, 27.3], [25.7, .46, 27.3], water, PL, [28, -1, 25]);
+          for (let y = 16; y <= 35; y += 4) for (let x = 20; x <= 38; x += 4) if (Math.abs(x - 28) > 2 && Math.abs(y - 25) > 2) ((x + y) % 8 ? tree : palm)(x, y, .9);
+        };
+        // The earlier map of the Museum (a colonnade, alexandria_mouseion) is no longer the way in: the doors that led to it
+        // now lead to this precinct, and its people and records stand here (with their ids). Done with the Serapeum's.
+        const museSpotsR = [[5, 12], [5, 16], [21, 37], [35, 37], [47, 38], [51, 14], [5, 36], [24, 14]], museSpotsN = [[24, 31], [36, 33], [20, 18], [33, 19]];
+        window.mhMouseionLate = () => {
+          const O = OVERWORLD_ZONES.alexandria_mouseion; if (!O || MC.__moved) return; MC.__moved = true;
+          const gate = {x: 28, y: 41}, east = {x: 51, y: 33}, porch = {x: 28, y: 13};
+          for (const R of [INTERIOR_ZONES, OVERWORLD_ZONES]) for (const Z of Object.values(R)) {
+            if (Z === O || Z === MC) continue;
+            for (const v of Object.values(Z.exits || {})) if (v && v.target === O.id) { const p = Z.id === 'mouseion_oikos' ? porch : gate; v.target = MZ; v.x = p.x; v.y = p.y; }
+            if (Z.parentZone === O.id) Z.parentZone = MZ;   // the rooms of the great house now open onto the precinct
+            for (const d of Z.districtDoors || []) if (d.target === O.id) {
+              d.target = MZ; d.title = 'ムセイオン'; d.label = 'ムセイオンの神域へ入る';
+              const ds = Object.getOwnPropertyDescriptor(d, 'spawn'); if (!(ds && ds.get)) d.spawn = Z.id === 'mouseion_oikos' ? porch : Z.id === 'alexandria_q_brucheion' ? east : gate;
+            }
+          }
+          O.landmarks.forEach((l, i) => { const [x, y] = museSpotsR[i] || [10 + i * 2, 41];
+            MC.furniture.push({id: l.id, x, y, type: l.propKind === 'papyrus_stand' ? 'scrolls' : 'stoneblock', detailKind: 'stoneblock', label: l.label || l.title, lore: {id: l.id, title: l.label || l.title, description: l.desc || l.description, period: l.period,
+              sourceUrl: l.sourceUrl, sourceTitle: l.sourceTitle, kind: MC.loreKind, evidence: l.evidenceText || ('内容は示した史料の要約です。' + museScope), nextStep: '神域を歩き、ほかの記録と照らし合わせましょう。'}}); });
+          O.npcs.forEach((n, i) => { const [x, y] = museSpotsN[i] || [22 + i * 2, 35]; MC.npcs.push({...n, x, y}); });
+          try { MH_ANCIENT_PLACES[MZ] = 'calliope'; } catch (err) { /* the music keeps its default */ }
+        };
+        // the crowd of the Museum: scholars on the walk and in the exedra, students, gardeners (estimates)
+        {
+          let seed = 47; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+          const skins = ['#c99a72', '#b07f5a', '#9a6a48', '#d2a47c'], hairs = ['#2a1c12', '#3a2c22', '#4a4038', '#8a8278'];
+          const base = {trim: null, trousers: null, boots: null, armor: null};
+          const scholar = () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: pick(['curly', 'short']), beard: pick(['full', 'full', 'short']), tunic: pick(['#e6dfcf', '#ddd3bd']), len: 'ankle', belt: '#8a7a5a',
+            mantle: {style: 'diag', color: pick(['#efe9da', '#e2d8c2', '#cfc3a8'])}, head: 'none', props: [pick(['scroll', 'scroll', 'staff'])]}});
+          const town = (props) => ({townsfolk: true, look: {sex: rnd() < .3 ? 'f' : 'm', props}});
+          const later = new Set([...museSpotsR, ...museSpotsN].map(([x, y]) => x + ',' + y));   // where the earlier map's records and people will stand
+          const free = (x, y) => MC.grid[y] && MC.grid[y][x] === '.' && !later.has(x + ',' + y) && !MC.furniture.some(f => f.x === x && f.y === y) && !MC.npcs.some(n => n.x === x && n.y === y);
+          const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) if (!free(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n))) return false; return true; };
+          const crowd = []; let id = 0;
+          const add = (who, x0, z0, x1, z1, h) => { const len = Math.hypot(x1 - x0, z1 - z0); crowd.push({id: 'm' + id++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: .45 + rnd() * .2, ph: rnd() * 2, h: h || 0, k: 1}); };
+          const walkL = (make, x0, y0, x1, y1) => { if (line(x0, y0, x1, y1)) add(make(), x0, y0, x1, y1); };
+          for (let i = 0; i < 6; i++) walkL(scholar, 5, 6 + i * 6, 5, 10 + i * 6);       // on the west walk
+          for (let i = 0; i < 6; i++) walkL(scholar, 9 + i * 7, 41, 13 + i * 7, 41);     // on the south walk
+          for (let i = 0; i < 4; i++) walkL(scholar, 51, 6 + i * 3, 51, 8 + i * 3);       // on the east walk
+          for (let i = 0; i < 6; i++) walkL(i % 2 ? scholar : () => town([]), 28, 15 + i * 4, 28, 17 + i * 4);   // on the garden path
+          const [ecx, ecz] = muse.ex;
+          for (let i = 0; i < 9; i++) { const a = -1.1 + i * .27, x = ecx + Math.cos(a) * 3.6, z = ecz + Math.sin(a) * 3.6; if (free(Math.round(x), Math.round(z))) add(scholar(), x, z, x, z, Math.atan2(ecx - 1.5 - x, ecz - z)); }   // listening in the exedra
+          for (const [x, y] of [[22, 20], [34, 30], [22, 30]]) if (free(x, y)) add(town(['basket']), x, y, x, y, rnd() * 6.28);   // gardeners
+          MC.crowd = crowd;
+        }
         { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
           if (typeof prev === 'function' && !prev.__mhSerapeum) {
-            const f = function () { const r = prev.apply(this, arguments); try { window.mhSerapeumLate(); } catch (err) { console.error(err); } return r; };
+            const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
             f.__mhSerapeum = true; window.initWorldExpansionWorld = f;
-          } else if (typeof prev !== 'function') window.mhSerapeumLate(); }
+          } else if (typeof prev !== 'function') { window.mhSerapeumLate(); window.mhMouseionLate(); } }
         const sp0 = near(rows, sq[0], sq[1] - 1, [sq]), back = {x: sp0[0], y: sp0[1]};
         z.spawn = back;
         // the street-level map of the crossing gets a way up to the whole city
