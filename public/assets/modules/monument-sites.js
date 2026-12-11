@@ -3857,6 +3857,176 @@ const MONUMENT_SITES = (() => {
           for (const [x, y] of [[22, 20], [34, 30], [22, 30]]) if (free(x, y)) add(town(['basket']), x, y, x, y, rnd() * 6.28);   // gardeners
           MC.crowd = crowd;
         }
+        // ---- 2026-12-12 (10): the Sema, the enclosure of the tombs of the kings and of Alexander, walked at 1.85 m a tile.
+        // Strabo 17.1.8: the Sema, part of the palaces, enclosed the burial places of the kings and of Alexander; Ptolemy son
+        // of Lagus took the body from Perdiccas; the coffin of Strabo's day was of glass (perhaps alabaster), the first one of
+        // gold. Suetonius, Augustus 18.1, and Dio 51.16.5: Augustus viewed the body, crowned it, and would not see the
+        // Ptolemies. Dio 76.13.2: Severus (about 200) locked up the tomb. Herodian 4.8.9: Caracalla (215) laid his purple
+        // cloak, rings and belts on it. Where the Sema stood and what it looked like are not known: the place on the city
+        // map, the size, the wall and gate, the tomb on its podium with columns and a pyramidal roof, the way to a closed
+        // door, the long building of the Ptolemies' tombs, the porticoes and the trees are all estimates.
+        S.suet = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Augustus*.html', title: 'Suetonius, Life of Augustus 18.1 (LacusCurtius, Loeb translation)'};
+        S.dio51 = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/51*.html', title: 'Cassius Dio, Roman History 51.16.5 (LacusCurtius, Loeb translation)'};
+        S.dio76 = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/76*.html', title: 'Cassius Dio, Roman History 76.13.2 (LacusCurtius, Loeb translation)'};
+        S.herodian = {url: 'https://www.livius.org/sources/content/herodian-s-roman-history/herodian-4.8/', title: 'Herodian, History of the Empire 4.8.6–9 (Echols translation, Livius.org)'};
+        const SE = 'alexandria_sema', EW = 45, EH = 47;
+        const semaScope = 'セーマの場所と形はいまも見つかっていません。ストラボン『地理書』17.1.8の「王宮の一部で、王たちとアレクサンドロスの墓を囲む区画」という記述をもとにした推定図です（1マス1.85 m）。全図での位置（王宮地区、ムセイオンの東）、広さ（約78 m四方）、囲壁と門、基壇と列柱とピラミッド形の屋根をもつ墓、墓の正面へ続く道と閉じた扉、北のプトレマイオス家の墓所、柱廊、木々はすべて推定です。';
+        const sema = (() => {
+          const g = []; for (let y = 0; y < EH; y++) g.push(Array(EW).fill('L'));
+          const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+          const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+          fill(3, 3, 41, 41, '.');                                      // inside the wall (x 2 and 42, y 2 and 42)
+          fill(20, 42, 24, 46, '.');                                     // the gate and the street before it
+          fill(9, 4, 35, 9, 'L');                                        // the tombs of the Ptolemies, a long building on the north
+          for (let x = 10; x <= 34; x += 3) set(x, 10, 'L');             // its porch
+          fill(16, 14, 28, 26, 'L');                                     // the podium of the tomb
+          for (let y = 27; y <= 31; y++) { set(20, y, 'L'); set(24, y, 'L'); }   // the walls of the way down to the door
+          set(22, 35, 'L');                                              // the altar
+          for (let y = 13; y <= 39; y += 2) { set(5, y, 'L'); set(39, y, 'L'); }   // the porticoes on the west and the east
+          for (let y = 15; y <= 37; y += 4) for (const x of [9, 13, 31, 35]) set(x, y, 'L');   // trees
+          return g.map(r => r.join(''));
+        })();
+        const SM = {id: SE, parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: false, cutR: .9, openAir: true,
+          title: 'セーマ — 王たちとアレクサンドロスの墓所', shortTitle: 'セーマ — 王たちとアレクサンドロスの墓所', sub: 'ストラボンの記述にもとづく推定図（1マス1.85 m）', badgeType: 'セーマ', theme: city.theme,
+          grid: sema, spawn: {x: 22, y: 41}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'tomb', columnH: 3.0, wallH: 3.2, camPitch: .9, camDist: 14,
+          archOverrides: {wall: '#e4dccb', wall2: '#d6ccb6', band: '#9a8a6a', floor: '#d6cdb8', floor2: '#cbc1aa'}, districtDoors: [], crowdR: 30, crowdMax: 34,
+          hint: '南の門から入ると、正面が基壇の上のアレクサンドロスの墓、北がプトレマイオス家の墓所です。墓の正面の扉は閉じられていて、中へは入れません。南の門から街の全図へ出られます。',
+          siteScope: semaScope, historyNote: semaScope, loreKind: '史料の記録', siteArtwork: null};
+        INTERIOR_ZONES[SE] = SM;
+        for (const x of [20, 21, 22, 23, 24]) SM.districtDoors.push({x, y: 46, target: ZID, title: 'アレクサンドリア — 街の全図', label: '門を出て街へ', get spawn() {
+          const d = z.districtDoors.find(q => q.target === SE); if (!d) return z.spawn;
+          for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (walk(z.grid, d.x + a, d.y + b)) return {x: d.x + a, y: d.y + b};
+          return z.spawn; }});
+        door(null, SE, 'セーマ', 'セーマ（王たちの墓所）の門へ入る', [22, 41], [MON.soma[0] + 1, MON.soma[3] + 1]);
+        rec3(MON.soma[0] + 1, MON.soma[3] + 3, 'sema', 'セーマ（王たちの墓所）', 'ストラボン『地理書』17.1.8によれば、セーマも王宮の一部で、王たちとアレクサンドロスの葬られた場所を囲む区画だった。場所はいまも見つかっておらず、この地図の位置（ムセイオンの東）と姿は推定。門から中を歩ける。', S.strabo, '前1世紀末の記述');
+        // records
+        lore(SM, 'enclosure', 17, 40, 'stoneblock', 'セーマという名', 'ストラボン『地理書』17.1.8によれば、セーマ（「墓」の意。写本によってはソーマ「体」）も王宮の一部で、王たちとアレクサンドロスの葬られた場所を囲む区画だった。この地図の囲壁・門・広さ（約78 m四方）・建物の配置はすべて推定。', S.strabo, '前1世紀末の記述');
+        lore(SM, 'body', 15, 28, 'stoneblock', '遺体を奪ったプトレマイオス', 'ストラボン『地理書』17.1.8によれば、ラゴスの子プトレマイオス（のちの1世）は、ペルディッカスがバビロンからエジプトへアレクサンドロスの遺体を運んでいたところを奪った。欲と、エジプトを自分のものにしたいという思いからだった、とストラボンは書く。遺体はアレクサンドリアに葬られ、ストラボンの時代にもそこにあった。', S.strabo, '前1世紀末の記述');
+        lore(SM, 'coffin', 29, 28, 'stoneblock', '金の棺とガラスの棺', 'ストラボン『地理書』17.1.8によれば、遺体を納めた今の棺はガラスでできている（英訳の注は、雪花石膏かもしれないとする）。プトレマイオス1世が納めた初めの棺は金だったが、コッケス、またパレイサクトスと呼ばれたプトレマイオスが奪った。このプトレマイオスはシリアから来たが、すぐに追われ、奪ったものは役に立たなかった。', S.strabo, '前1世紀末の記述');
+        lore(SM, 'augustus', 19, 36, 'stoneblock', '王を見に来たアウグストゥス', 'スエトニウス『アウグストゥス伝』18.1によれば、アウグストゥスはアレクサンドロスの棺と遺体を祠から運び出させて見、金の冠を置き、花をまいて敬意を表した。プトレマイオス家の墓所も見るかと問われると、王を見たかったのであって、死者たちを見たかったのではないと答えた。カッシウス・ディオ『ローマ史』51.16.5は、遺体に触れたとき鼻の一部が欠けたと伝える。', S.suet, '前30年の出来事');
+        lore(SM, 'ptolemaeum', 22, 12, 'stoneblock', 'プトレマイオス家の墓所', 'スエトニウス『アウグストゥス伝』18.1はプトレマイオス家の墓所を「プトレマイエウム」と呼び、ストラボンはセーマが王たちの墓を囲む区画だったと書く。この地図では北に長い建物として描いたが、その位置・形・墓の数は推定。', S.suet, '1〜2世紀の記述');
+        lore(SM, 'sealed', 22, 27, 'stoneblock', '閉ざされた墓', 'カッシウス・ディオ『ローマ史』76.13.2によれば、セウェルス帝はエジプトを巡ったとき（200年ごろ）、ほとんどすべての神殿から秘密の知識を記した書物を取り上げ、アレクサンドロスの墓を閉ざさせた。これからは誰も遺体を見ることも、その書物を読むこともできないようにするためだった。この地図では墓の正面の扉を閉じた姿に描いたが、墓室が地下にあったか地上にあったかもわかっていない（推定）。', S.dio76, '200年ごろの出来事');
+        lore(SM, 'caracalla', 25, 36, 'stoneblock', 'カラカラ帝のささげ物', 'ヘロディアノス『ローマ帝国史』4.8.6–9によれば、カラカラ帝（215年）は、アレクサンドロスの街を見て、街の人びとがもっとも敬う神を拝みたいと書き送ってアレクサンドリアへ来た。街は音楽と香と松明と花で迎えた。皇帝は軍をつれて入り、まず神殿で多くの牛を犠牲にささげ、それからアレクサンドロスの墓へ行き、身に着けていた紫の衣、宝石をはめた指輪、帯など高価なものを外して墓の上に置いた。', S.herodian, '215年の出来事');
+        lore(SM, 'where', 27, 40, 'stoneblock', '墓はどこに？', semaScope, S.strabo, '推定');
+        talker(SM, 'guard', 'セーマの番兵 ガイオス（創作）', 'pattig', [26, 31],
+          'ここから先へは入れない。墓の扉は、セウェルス帝の時から閉じられている。',
+          [['中には何があるの？', '大王が眠っていると言われている。だが、私は一度も見たことがない。'],
+           ['誰なら入れるの？', '皇帝くらいだろう。カラカラ帝はここへ来て、身に着けていたものを墓にささげたと聞く。']],
+          {sex: 'm', skin: '#b07f5a', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#a8452f', len: 'knee', belt: '#2e2218', mantle: {style: 'cape', color: '#6b5a44'}, boots: '#3a2a1e', head: 'none', props: ['pole']});
+        talker(SM, 'elder', '年老いた香料商 アンモニオス（創作）', 'pattig', [12, 40],
+          'カラカラ帝が来た年、私は子どもだった。街じゅうが花と香で迎えたのに……。',
+          [['そのあと何があったの？', '皇帝は若者を集めて、大王の名の部隊にすると言った。集められた者は戻らなかった。父は私を家の奥に隠した。'],
+           ['なぜ花と香で迎えたの？', 'アレクサンドリアの者は祭りが好きなのさ。大王の街を見たいという皇帝を、喜んで迎えたんだ。']],
+          {sex: 'm', skin: '#c99a72', hair: '#d8d2c8', hairStyle: 'short', beard: 'full', tunic: '#cfc3a8', len: 'ankle', belt: '#6b4a2a', mantle: {style: 'diag', color: '#8a6a4a'}, head: 'none', props: ['staff']});
+        talker(SM, 'visitor', 'テッサロニケから来た旅人 アミュンタス（創作）', 'pattig', [31, 13],
+          'はるばるマケドニアから大王の墓を見に来たのに、扉は閉じたままだ。',
+          [['昔は見られたの？', 'アウグストゥスは棺を運び出させて見たそうだ。金の冠を置き、花をまいたと聞く。'],
+           ['これからどうするの？', 'せめてプトレマイオス家の墓所の前で祈っていくよ。']],
+          {sex: 'm', skin: '#d2a47c', hair: '#4a4038', hairStyle: 'curly', beard: 'short', tunic: '#d8cdb4', len: 'knee', belt: '#6b4a2a', mantle: {style: 'diag', color: '#5a6b7a'}, head: 'none', props: ['staff']});
+        challenger({
+          id: 'sema_captain', name: 'セーマの番兵長 アウレリウス・ディオスコロス（創作）', role: 'セーマを守る番兵の長（創作の人物）', city: 'alexandria', sprite: 'roman_centurion', portrait: 'philosopher', rank: 'II', level: 22,
+          label: '墓所の試問', accolade: '閉じた扉の番人',
+          look: {sex: 'm', skin: '#b07f5a', hair: '#3a2c22', hairStyle: 'short', beard: 'short', tunic: '#a8452f', len: 'knee', belt: '#2e2218', mantle: {style: 'cape', color: '#7a3b2a'}, boots: '#3a2a1e', head: 'none', props: ['vitis']}, type: '伝承', playerType: '釈義', theme: 'アレクサンドロスの墓と皇帝たち',
+          intro: 'セーマの前で騒ぐなら、まず大王の墓について答えてもらう。',
+          stance: 'アレクサンドロスの墓と、そこを訪れた皇帝たちを、ストラボン・ディオ・ヘロディアノスの記述から確かめる。',
+          evidence: 'ストラボン『地理書』17.1.8は棺の材質を、カッシウス・ディオ『ローマ史』76.13.2はセウェルス帝が墓を閉ざさせたことを、ヘロディアノス『ローマ帝国史』4.8.9はカラカラ帝のささげ物を伝える。',
+          sources: [S.dio76, S.herodian, S.strabo],
+          questions: [
+            {src: 0, q: 'セウェルス帝がエジプトで、秘密の知識の書物とともに閉ざさせたものは？', choices: ['アレクサンドロスの墓', 'セラペイオンの書庫', '大灯台の頂の部屋'], answer: 0, hint: '誰も遺体を見られないように、とディオは書きます。',
+             explanation: 'カッシウス・ディオ『ローマ史』76.13.2によれば、セウェルス帝はほとんどすべての神殿から秘密の知識を記した書物を取り上げ、アレクサンドロスの墓を閉ざさせた。誰も遺体を見ることも、その書物を読むこともできないようにするためだった。', label: 'カッシウス・ディオ『ローマ史』76.13.2', speech: 'それからずっと、扉は閉じている。'},
+            {src: 1, q: 'ヘロディアノスによれば、カラカラ帝がアレクサンドロスの墓の上に置いたものは？', choices: ['紫の衣、宝石の指輪、帯', '金の冠と花', '自分の剣と盾'], answer: 0, hint: '身に着けていたものです。',
+             explanation: 'ヘロディアノス『ローマ帝国史』4.8.9によれば、カラカラ帝はまず神殿で多くの牛を犠牲にささげ、それからアレクサンドロスの墓へ行き、紫の衣、宝石をはめた指輪、帯など高価なものを外して墓の上に置いた。金の冠と花は、スエトニウスの伝えるアウグストゥスのささげ物。', label: 'ヘロディアノス『ローマ帝国史』4.8.9', speech: '大王になりたかった皇帝だ。'},
+            {src: 2, q: 'ストラボンの時代、アレクサンドロスの遺体を納めた棺は何でできていた？', choices: ['ガラス（雪花石膏とする解釈もある）', '金', '黒い玄武岩'], answer: 0, hint: '初めの金の棺は奪われました。',
+             explanation: 'ストラボン『地理書』17.1.8によれば、今の棺はガラスでできていて（英訳の注は雪花石膏かもしれないとする）、プトレマイオス1世が納めた初めの棺は金だった。金の棺はコッケス、またパレイサクトスと呼ばれたプトレマイオスが奪った。', label: 'ストラボン『地理書』17.1.8', speech: '金は奪われ、大王は残った。'}],
+          scene: {opening: 'ぶどうの木の杖を手にした男が、閉じた扉の前から歩み出た。\n\n「この墓所に何の用だ。大王の眠りを乱す者には、まず問いに答えてもらう。」',
+            choices: [{id: 'body', label: '大王はまだここに眠っているの？', reply: 'そう言われている。だが扉は閉じたままで、確かめた者は今はいない。', trust: 1},
+              {id: 'emperors', label: 'ここへ来た皇帝はいるの？', reply: 'アウグストゥスも、カラカラ帝も来た。セウェルス帝は扉を閉じさせた。', trust: 2},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つだ。扉を閉じた皇帝、墓にささげた皇帝、そして棺のことだ。', trust: 1}],
+            closing: '答えられたら、扉の前に立つことを許そう。'}
+        }, SM, [18, 33]);
+        try { MH_ALEX_PLACES.add(SE); } catch (err) { /* the music keeps its default */ }
+        // the hook of the Sema: the palace quarter round it, the wall and the gate, the porticoes, the tombs of the Ptolemies,
+        // the tomb of Alexander on its podium, the way to the closed door, the altar and the trees (all estimates)
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[SE] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
+          const lime = St('#ece5d4'), lime2 = St('#ddd3bc'), marble = St('#f1ece2'), stone = St('#d6c6a4'), tile = St('#b98b62'), roofC = St('#cdb894'), green = St('#5f7a3e'), green2 = St('#3f5a2e');
+          const wood = St('#7a5a3a'), sea = St('#2f6f8f'), ground = St('#d3c6a8'), bronze = St('#5b4a2e'), iron = St('#2e2a26'), dark = St('#8a7d66'), edge = St('#b8aa8c');
+          const box = (x, y0, z, w, ht, d, c, m = M) => e.box(x, y0, z, w, ht, d, c, m);
+          const col = (x, z, y0, ht, r, c) => { box(x, y0, z, r * 2.6, .16, r * 2.6, c); e.prism(xi(x, z, r, 10), y0 + .16, y0 + ht - .28, c, M); e.prism(xi(x, z, r * 1.25, 10), y0 + ht - .28, y0 + ht - .1, c, M); box(x, y0 + ht - .1, z, r * 3, .1, r * 3, marble); };
+          const gable = (x, z, w, d, y0, rise, c) => {
+            for (const s of [-1, 1]) e.quad([x - w / 2, y0, z + s * d / 2], [x + w / 2, y0, z + s * d / 2], [x + w / 2, y0 + rise, z], [x - w / 2, y0 + rise, z], c, M, [x, y0 - 2, z]);
+            for (const s of [-1, 1]) e.tri([x + s * w / 2, y0, z - d / 2], [x + s * w / 2, y0, z + d / 2], [x + s * w / 2, y0 + rise, z], marble, M, [x, y0, z]);
+          };
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          const cypress = (x, z, s = 1) => { e.prism(xi(x, z, .14 * s, 6), 0, .8 * s, wood, M); e.prism(xi(x, z, .55 * s, 8), .7 * s, 4.2 * s, green2, FO); };
+          const palm = (x, z, s = 1) => { e.prism(xi(x, z, .14 * s, 6), 0, 3.4 * s, wood, M); for (let k = 0; k < 7; k++) { const a = k * .9; e.quad([x, 3.4 * s, z], [x + Math.cos(a) * 1.8 * s, 2.8 * s, z + Math.sin(a) * 1.8 * s], [x + Math.cos(a + .3) * 1.8 * s, 2.8 * s, z + Math.sin(a + .3) * 1.8 * s], [x, 3.4 * s, z], green, FO, [x, -10, z]); } };
+          // the ground of the palace quarter, the sea in the north, the buildings round the precinct
+          e.quad([-240, -.03, -90], [300, -.03, -90], [300, -.03, 290], [-240, -.03, 290], ground, PL, [22, -5, 22]);
+          e.quad([-240, -.2, -240], [300, -.2, -240], [300, -.2, -90], [-240, -.2, -90], sea, PL, [22, -5, -150]);
+          for (let i = 0; i < 240; i++) {
+            const a = hash(i, 11) * 6.283, r = 36 + hash(i, 12) * 120, x = 22 + Math.cos(a) * r * 1.2, z = 22 + Math.sin(a) * r;
+            if (z < -88 || (Math.abs(x - 22) < 8 && z > 44 && z < 120)) continue;   // the sea, the street to the gate
+            const w = 6 + hash(i, 13) * 14, d = 6 + hash(i, 14) * 12, ht = 4 + hash(i, 15) * 7;
+            box(x, 0, z, w, ht, d, hash(i, 16) < .5 ? lime : lime2);
+            if (hash(i, 17) < .45) gable(x, z, w, d, ht, 1.4, tile); else box(x, ht, z, w + .3, .25, d + .3, marble);
+          }
+          for (let i = 0; i < 24; i++) { const a = hash(i, 19) * 6.283, r = 34 + hash(i, 20) * 90; palm(22 + Math.cos(a) * r * 1.2, 22 + Math.sin(a) * r, .9); }
+          // the wall and the gate
+          const WH = 3.2;
+          box(22, 0, 2, 41, WH, 1, lime2); box(2, 0, 22, 1, WH, 41, lime2); box(42, 0, 22, 1, WH, 41, lime2);
+          box(10.5, 0, 42, 18, WH, 1, lime2); box(33.5, 0, 42, 18, WH, 1, lime2);
+          for (const x of [19, 25]) box(x, 0, 42, 1.2, 4.4, 1.4, lime);
+          box(22, 4.4, 42, 7.4, .6, 1.6, marble); gable(22, 42, 7.4, 1.6, 5.0, .9, tile);
+          // the porticoes along the west and east walls
+          const CH = 3.0;
+          for (let y = 13; y <= 39; y += 2) { col(5, y, 0, CH, .22, lime); col(39, y, 0, CH, .22, lime); }
+          box(4, CH, 26, 3.4, .16, 28, roofC, PL); box(40, CH, 26, 3.4, .16, 28, roofC, PL);
+          // the tombs of the Ptolemies: a long building with a porch and a door for each tomb
+          box(22, 0, 6.5, 27, 4.4, 6, lime);
+          for (let x = 10; x <= 34; x += 3) col(x, 10, 0, 4.0, .28, marble);
+          box(22, 4.0, 10, 26, .4, 1, marble); box(22, 4.4, 7.5, 27.6, .3, 7.6, lime2); gable(22, 7.5, 27.6, 7.6, 4.7, 1.8, tile);
+          for (const x of [12, 16.5, 22, 27.5, 32]) box(x, 0, 9.52, 1.4, 2.6, .06, bronze, PL);
+          // the tomb of Alexander: a stepped podium, a cella with a colonnade round it, a pyramidal roof
+          box(22, 0, 20, 13, 1.2, 13, stone); box(22, 1.2, 20, 12.4, .4, 12.4, edge);
+          const Y1 = 1.6, CW = 8, CT = 4.6;
+          box(22, Y1, 20, CW, CT, CW, marble);
+          for (const v of [-5, -3, -1, 1, 3, 5]) { col(22 + v, 15, Y1, 4.2, .3, marble); col(22 + v, 25, Y1, 4.2, .3, marble); }
+          for (const v of [-3, -1, 1, 3]) { col(17, 20 + v, Y1, 4.2, .3, marble); col(27, 20 + v, Y1, 4.2, .3, marble); }
+          const YE = Y1 + 4.2; box(22, YE, 20, 11.4, .6, 11.4, lime2); box(22, YE + .6, 20, 11.8, .2, 11.8, marble);
+          const YR = YE + .8, AP = YR + 4.2, R = 5.9;
+          for (const [a, b] of [[[-R, -R], [R, -R]], [[R, -R], [R, R]], [[R, R], [-R, R]], [[-R, R], [-R, -R]]])
+            e.tri([22 + a[0], YR, 20 + a[1]], [22 + b[0], YR, 20 + b[1]], [22, AP, 20], stone, M, [22, YR - 1, 20]);   // the pyramidal roof (estimate)
+          box(22, AP, 20, .5, .5, .5, St('#c9a227'));   // a gilt finial (estimate)
+          // the way to the closed door: low walls, steps, a bronze door with iron bands
+          box(20, 0, 29, .9, 1.0, 5, stone); box(24, 0, 29, .9, 1.0, 5, stone);
+          box(22, .004, 29, 3, .012, 5, dark, PL); for (let k = 0; k < 5; k++) box(22, .016, 27.2 + k, 3, .02, .1, edge, PL);
+          box(22, 0, 26.48, 2.4, 2.2, .08, bronze, PL); for (const y of [.5, 1.1, 1.7]) box(22, y, 26.43, 2.6, .12, .06, iron, PL);
+          box(22, 2.2, 26.45, 3.2, .3, .12, marble);
+          // the altar
+          box(22, 0, 35, 1.1, .9, 1.1, marble); box(22, .9, 35, 1.3, .14, 1.3, lime2);
+          // the trees of the precinct: cypresses and palms
+          for (let y = 15; y <= 37; y += 4) for (const x of [9, 13, 31, 35]) ((x + y) % 8 ? cypress : palm)(x, y, .95);
+        };
+        // the crowd of the Sema: guards on the porticoes, visitors before the tomb and the tombs of the Ptolemies (estimates)
+        {
+          let seed = 59; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+          const skins = ['#c99a72', '#b07f5a', '#9a6a48', '#d2a47c'], hairs = ['#2a1c12', '#3a2c22', '#4a4038', '#8a8278'];
+          const base = {trim: null, trousers: null, boots: null, armor: null};
+          const guard = () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'short', beard: pick(['short', 'none']), tunic: pick(['#a8452f', '#c9b38c']), len: 'knee', belt: '#2e2218',
+            mantle: {style: 'cape', color: pick(['#7a3b2a', '#6b5a44'])}, boots: '#3a2a1e', head: 'none', props: ['pole']}});
+          const town = (props) => ({townsfolk: true, look: {sex: rnd() < .35 ? 'f' : 'm', props}});
+          const free = (x, y) => SM.grid[y] && SM.grid[y][x] === '.' && !SM.furniture.some(f => f.x === x && f.y === y) && !SM.npcs.some(n => n.x === x && n.y === y);
+          const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) if (!free(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n))) return false; return true; };
+          const crowd = []; let id = 0;
+          const add = (who, x0, z0, x1, z1, h) => { const len = Math.hypot(x1 - x0, z1 - z0); crowd.push({id: 's' + id++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: .4 + rnd() * .2, ph: rnd() * 2, h: h || 0, k: 1}); };
+          for (let i = 0; i < 4; i++) { if (line(4, 12 + i * 7, 4, 16 + i * 7)) add(guard(), 4, 12 + i * 7, 4, 16 + i * 7); if (line(40, 14 + i * 7, 40, 18 + i * 7)) add(guard(), 40, 14 + i * 7, 40, 18 + i * 7); }
+          for (const x of [19, 25]) if (free(x, 41)) add(guard(), x + .5 * Math.sign(22 - x), 41, x + .5 * Math.sign(22 - x), 41, Math.PI);   // at the gate
+          for (let i = 0; i < 10; i++) { const x = 15 + rnd() * 14, y = 32 + rnd() * 7, X = Math.round(x), Y = Math.round(y); if (free(X, Y)) add(town(rnd() < .3 ? ['basket'] : []), X, Y, X, Y, Math.PI * (rnd() < .5 ? 1 : .9)); }   // looking at the tomb
+          for (let i = 0; i < 6; i++) { const x0 = 9 + i * 4; if (line(x0, 12, x0 + 2, 12)) add(town([]), x0, 12, x0 + 2, 12); }   // before the tombs of the Ptolemies
+          for (let i = 0; i < 4; i++) { const y0 = 15 + i * 6; if (line(11, y0, 11, y0 + 3)) add(town([]), 11, y0, 11, y0 + 3); if (line(33, y0, 33, y0 + 3)) add(town([]), 33, y0, 33, y0 + 3); }
+          SM.crowd = crowd;
+        }
         { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
           if (typeof prev === 'function' && !prev.__mhSerapeum) {
             const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
