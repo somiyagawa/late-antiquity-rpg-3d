@@ -66,6 +66,15 @@
                    alyc: {url: 'https://www.newadvent.org/fathers/0618.htm', title: 'Alexander of Lycopolis, Of the Manichaeans 2 and 4 (ANF, New Advent)'},
                    jerome: {url: 'https://www.newadvent.org/fathers/3001107.htm', title: 'Jerome, Letter 107.2 (NPNF, New Advent)'},
                    lucian: {url: 'https://cts.perseids.org/read/greekLit/tlg0062/tlg065/perseus-eng4/5-10', title: 'Lucian, The Ship or The Wishes (Navigium) 5–10 (Fowler translation, Perseids)'},
+                   tacitus: {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Tacitus/Histories/4D%2A.html', title: 'Tacitus, Histories 4.81–84 (LacusCurtius, Loeb translation)'},
+                   plutarch: {url: 'https://cts.perseids.org/read/greekLit/tlg0007/tlg089/perseus-eng3/28', title: 'Plutarch, On Isis and Osiris 28 (Babbitt translation, Perseids)'},
+                   clement: {url: 'https://www.newadvent.org/fathers/020804.htm', title: 'Clement of Alexandria, Exhortation to the Heathen 4 (ANF, New Advent)'},
+                   ammian: {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ammian/22*.html', title: 'Ammianus Marcellinus 22.16.12–18 (LacusCurtius, Loeb translation)'},
+                   pearse: {url: 'https://www.roger-pearse.com/weblog/2015/11/09/what-did-the-serapeum-in-alexandria-actually-look-like/', title: 'R. Pearse, What did the Serapeum in Alexandria actually look like? (on McKenzie, Gibson & Reyes, JRS 94, 2004)'},
+                   nilometer: {url: 'https://studenttheses.universiteitleiden.nl/access/item%3A4210491/view', title: 'R. Thyssen, Ptolemaic religious identity: the Serapeum of Alexandria and Philae (Leiden BA thesis, 2024), citing McKenzie et al. 2004, 111'},
+                   hadrian: {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Historia_Augusta/Hadrian/2*.html', title: 'Historia Augusta, Life of Hadrian 20.2 (LacusCurtius, Loeb translation)'},
+                   dio: {url: 'https://penelope.uchicago.edu/~grout/encyclopaedia_Romana/greece/paganism/caracalla.html', title: 'Cassius Dio 78.7.3 and 78.23.2, quoted in Encyclopaedia Romana, “Caracalla, Alexandria, and Its Library”'},
+                   diophantus: {url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/', title: 'MacTutor History of Mathematics, “Diophantus of Alexandria”'},
                    gabbari: {url: 'https://whitelevy.fas.harvard.edu/rescue-excavations-necropolis-gabbari-bridge-excavations-alexandria-excavated-centre-d', title: 'Rescue Excavations in the Necropolis of Gabbari (Gabbari Bridge excavations, CEAlex, 1997–2000), White-Levy Program, Harvard'}};
         const z = {id: ZID, parentZone: city.id, parentCity: 'alexandria', cityNodeId: city.cityNodeId || 'alexandria', indoor: true, isDistrictRoom: true,
           interiorKind: 'palace', siteFloor: true, trueScale: true, mergeWalls: true, noCut: false, cutR: .9,   // an opening the size of a walker through what stands in front of them
@@ -225,6 +234,99 @@
         // 2026-12-11 (6): the great grain ship at the quay of the Emporium, and the excavated cemeteries of the Necropolis
         rec3(79, 56, 'isis_ship', 'イシス号 — ルキアノスの穀物船', '2世紀の作家ルキアノスの対話『船』（5以下）では、エジプトから来た巨大な穀物船イシス号がピレウスの港に入り、人びとが見物に押しかける。長さ180フィート（約55 m）、幅はその4分の1より少し広く、甲板から船倉を通って船底までの深さは44フィート。帆柱は高く、大きな帆桁を前支索が支える。船尾はゆるやかに反って高く上がり、金色の飾りで終わる。舳先の両側には、船の名の女神イシスの像がある。絵が描かれ、上の帆は緋色。錨と巻き上げ機、船尾の船室が目を引き、乗組員は小さな軍隊のようで、アッティカの人びと全員を一年養えるほどの穀物を積んでいたという。船はファロスを出て、7日目にアカマス岬を見たと語られる。この波止場に停めた船は、その描写にならって作ったもの。ここにいたことと、細部の形と色は推定。', S.lucian, '2世紀の作品');
         rec3(6, 99, 'gabbari', 'ガッバリの墓地の発掘', '1996年、アレクサンドリア西部のガッバリで、カイロからの幹線道路を西の港へつなぐ高架道路の工事中に、地下の共同墓が次々に見つかり、工事は止まった。アレクサンドリア研究センター（CEAlex）が1997〜2000年に救済発掘を行った。ある区画（墓地4）では、地上の墓地2か所と、さまざまな形の地下墓（ヒュポゲイオン）9基があり、ヘレニズム後期からローマ後期までの230を超える埋葬が見つかった。この区画は初期ヘレニズム時代から7世紀まで使われていた。別の区画（墓地3）には、骨壺に納めた火葬の埋葬が49ある。祭壇のある中庭をもつ墓もあった。ここに並ぶ地下墓、建てた墓、墓碑の並ぶ墓地、庭、遺体の処理場の配置と形は推定。', S.gabbari, '1997〜2000年の発掘');
+        // 2026-12-11 (7): the Serapeum and the Museum — records, people and three challengers (the debates of the game).
+        // The people are invented except Diophantus (his dates are uncertain; some put him in the middle of the 3rd century).
+        rec3(P.serapeum[0] + 6, P.serapeum[1] - 1, 'serapis_origin', 'セラピスの由来', 'タキトゥス『同時代史』4.83–84が伝えるエジプトの神官たちの話では、最初のプトレマイオス王の夢に若者が現れ、ポントスから自分の像を運べと命じた。エジプトの神官には分からず、エレウシスから招かれたエウモルピダイ家のティモテオスが、ポントスのシノペにユピテル・ディスの古い神殿があると突きとめた。シノペの王スキュドロテミスは3年ためらったが、像はやがてアレクサンドリアに着き、昔セラピスとイシスの小さな祠があったラコティスに、都にふさわしい大きさの神殿が建てられたという。タキトゥスは、プトレマイオス3世のときシリアのセレウキアから来た、あるいはメンフィスから来たという別の説も記す。セラピスはアスクレピオス、オシリス、ユピテル、そして多くの人にはディス（冥界の神）と同じ神とみなされた。', S.tacitus, '1〜2世紀の記述');
+        rec3(P.serapeum[0] - 3, P.serapeum[1] + 3, 'serapis_statue', 'セラピスの像', 'アレクサンドリアのクレメンス『ギリシア人への勧め』4（200年ごろ）は、アテノドロスの話として、像はエジプト王セソストリスが命じ、アテナイの人とは別のブリュアクシスという工匠が作ったと伝える。金・銀・鉛・錫の削りくずに、サファイア・赤鉄鉱・エメラルド・トパーズなどエジプトの石を砕いて混ぜ、青い色で練ったので、像は黒ずんで見えたという。シノペの人びとが、飢饉のとき穀物を送ってくれたプトレマイオス・フィラデルフォスに冥界の神プルートーンの像を贈り、王がのちにラコティスと呼ばれた岬に据えたという話も記す。クレメンスはこれらを、像が人の手で作られたものだと示すために引いている。この地図に像は描いていない。', S.clement, '200年ごろの記述');
+        rec3(P.serapeum[0] + 2, P.serapeum[1] + 3, 'serapeum_ammianus', 'セラペイオンの壮麗さと書庫', 'アンミアヌス・マルケリヌス『歴史』22.16.12は、セラペイオンを、高い屋根、広い列柱の広間、息づくかのような彫像で飾られた神殿と書き、ローマのカピトリウムの次に、世界でこれより壮麗なものはないとする。22.16.13は、そこに計り知れない価値の書庫があったと述べ、プトレマイオス家の王たちが集めた70万巻がカエサルのアレクサンドリア戦争で焼けたと記す（ローブ版の注は、被害は大きく誇張されており、二つの書庫を取り違えているとする）。22.16.17–18は、4世紀後半にもこの街で学問は絶えず、医術は日々豊かになり、アレクサンドリアで学んだと言えば医者の腕の保証になると書く。アンミアヌスは4世紀後半の人で、旅の時代より100年あまり後の記述である。', S.ammian, '4世紀後半の記述');
+        rec3(P.serapeum[0] + 4, P.serapeum[1] + 2, 'serapeum_plan', 'セラペイオンの姿', 'マッケンジー、ギブソン、レイエスの復元（2004年。R・ピアースの紹介による）では、3世紀のセラペイオンは街でただ一つの丘の上の広い台地にあり、東から百段の階段を上って入口に達した。入口の内側には池のようなものがあった。台地は壁に囲まれ、壁の内側に列柱が巡る。入口を入ると右手に古典様式の神殿があり、木のセラピス像が納められていた。左手には南の建物があったが、姿と用途ははっきりしない。地下の通路も残る。この地図では階段の段数を減らし、神殿は入口の右手（北側）に置いた。列柱の本数・色、神殿の向きと大きさ、南の建物の形は推定。3世紀の終わりに加わった大円柱（ディオクレティアヌスの柱、いわゆるポンペイウスの柱）は旅の時代より後なので描いていない。', S.pearse, '発掘にもとづく復元');
+        rec3(P.serapeum[0] - 1, P.serapeum[1] - 3, 'serapeum_nilometer', 'セラペイオンのナイロメーター', 'マッケンジーほか（2004年、111頁）によれば、セラペイオンにはナイルの増水の高さを測るナイロメーターがあり、階段で下りるようになっていた（R・ティッセンの論文の要約による）。この地図の入口と階段の位置・形は推定。', S.nilometer, '発掘にもとづく復元');
+        rec3(P.museum[0] + 3, P.museum[1] + 3, 'mouseion_strabo', 'ムセイオン', 'ストラボン『地理書』17.1.8によれば、ムセイオンは王宮の一部で、散歩道（ペリパトス）、座席のあるエクセドラ、そしてムセイオンに属する学者たちが食事を共にする大きな家をもつ。この集まりは財産を共有し、ムセイオンをつかさどる神官がいる。神官はかつて王たちが任じ、今はカエサル（皇帝）が任じる。この地図の散歩道・エクセドラ・大広間の形と配置、ムーサたちの小さな祠、書庫の建物は推定。書庫が3世紀にどこにあり、どれほどの書物があったかを伝える同時代の史料は見つかっていない。', S.strabo, '前1世紀末の記述');
+        rec3(P.museum[0] - 3, P.museum[1] + 3, 'mouseion_hadrian', 'ハドリアヌス帝の問い', '『ヒストリア・アウグスタ』「ハドリアヌス伝」20.2によれば、ハドリアヌス帝はアレクサンドリアのムセイオンで教師たちに多くの問いを出し、出した問いに自分で答えた。同じ伝記は、帝が学芸の教師たちに名誉と富を与えながら、問いで悩ませたとも書く。この伝記集は4世紀末ごろの成立と考えられ、2世紀前半の出来事を伝える。', S.hadrian, '4世紀末ごろの伝記');
+        rec3(P.museum[0] + 1, P.museum[1] - 3, 'mouseion_caracalla', 'カラカラ帝とアリストテレス派', 'カッシウス・ディオ『ローマ史』78.7.3によれば、カラカラ帝はアリストテレス派と呼ばれる哲学者を激しく憎み、その書物を焼こうとまで望んだ。アリストテレスがアレクサンドロス大王の死にかかわったと考えたからで、アレクサンドリアでの彼らの共同の食事と、ほかの特権を取り上げた。215年の終わりには、自分をあざけったアレクサンドリアの人びとを罰し、商人を除く外国人を街から追い出した（78.23.2）。ディオはムセイオンの外国人学者が追われたとは書いておらず、それは後の研究者の推測である。', S.dio, '3世紀前半の記述');
+        talker(z, 'serapis_pilgrim', 'セラピスに願をかける女 タイス（創作）', 'pattig', spot(P.serapeum[0] + 5, P.serapeum[1] + 2),
+          '目の病が治るように、セラピスさまに願をかけに来たの。昔、ウェスパシアヌス帝がこの街で、目の見えない人の目に唾をつけて治したって聞いたわ。',
+          [['その人はどうして皇帝のところへ？', 'セラピスさまのお告げに従ったんですって。タキトゥスという人の本にも、この街の人はどの神よりもセラピスを敬う、と書いてあるそうよ。'],
+           ['あの丘の上が神域？', 'そう。東の長い階段を上ると、壁と列柱に囲まれた広い庭に出るの。右手に神殿があるわ。']],
+          {sex: 'f', skin: '#b07f5a', hair: '#2a1c12', hairStyle: 'bun', beard: 'none', tunic: '#b5654a', len: 'ankle', belt: '#5a3a22', mantle: {style: 'palla', color: '#d8cba8'}, head: 'veil', headCol: '#d8cba8', props: ['basket']});
+        talker(z, 'serapeum_keeper', '神域の番人 ホロス（創作）', 'pattig', spot(P.serapeum[0] + 4, P.serapeum[1] - 2),
+          '神殿の像は人の手で作ったものではない、と言う人もいる。わしは毎朝、この階段を掃いているだけだがね。',
+          [['像はどこから来たの？', '黒海のシノペから運ばれたという話がいちばんよく知られている。シリアのセレウキアからだ、メンフィスからだ、と言う者もいる。話はひとつではない。'],
+           ['像の色は？', '黒ずんだ青だ。金や銀の削りくずに砕いた宝石を混ぜて練ったからだ、という話を聞いたことがある。'],
+           ['地下には何がある？', '通路がある。神域の下を通っているが、入ってはいけない所もある。']],
+          {sex: 'm', skin: '#9a6a48', hair: '#3a2c22', hairStyle: 'short', beard: 'short', tunic: '#d9cfb8', len: 'knee', belt: '#6b4a2a', mantle: null, head: 'none', props: ['staff']});
+        talker(z, 'mouseion_grammarian', 'ムセイオンの文法家 アポロドロス（創作）', 'pattig', spot(P.museum[0] + 4, P.museum[1] + 1),
+          '会員は大広間で食事を共にし、散歩道で議論し、エクセドラに座って話を聞く。ストラボンが書いた頃から、ここの暮らしはあまり変わらない。',
+          [['だれがムセイオンを治めているの？', 'ムセイオンをつかさどる神官だ。昔は王が任じたが、今は皇帝が任じる。'],
+           ['書物はどこにあるの？', 'それを聞かれるのがいちばん困る。昔の大図書館の話はよく聞くし、カエサルの戦で焼けたとも言われる。今どれだけの巻物がどこにあるか、確かなことは言えないのだ。'],
+           ['皇帝も来るの？', 'ハドリアヌス帝は、ここで教師たちに次々と問いを出し、自分で答えて帰られたそうだ。カラカラ帝は逆に、アリストテレス派の共同の食事を取り上げてしまった。']],
+          {sex: 'm', skin: '#c99a72', hair: '#4a4038', hairStyle: 'short', beard: 'full', tunic: '#e6dfcf', len: 'ankle', belt: '#8a7a5a', mantle: {style: 'diag', color: '#e2d8c2'}, head: 'none', props: ['scroll']});
+        talker(z, 'medical_student', '医術を学ぶ若者 イアトロクレス（創作）', 'pattig', spot(P.museum[0] - 4, P.museum[1] - 1),
+          '医術を学びにペルガモンから来た。アレクサンドリアで学んだと言えば、それだけで腕を信じてもらえるからね。',
+          [['何を学んでいるの？', '先生について病人を診て、書物を読み、薬の配合を覚えている。覚えることばかりだ。'],
+           ['ムセイオンの学者と話すことは？', 'ときどき散歩道で聞き耳を立てるよ。でも議論が長すぎて、病人を待たせるわけにはいかない。']],
+          {sex: 'm', skin: '#c08c64', hair: '#2a1c12', hairStyle: 'curly', beard: 'none', tunic: '#cfc3a8', len: 'knee', belt: '#5a3a22', mantle: {style: 'diag', color: '#8a7a5a'}, head: 'none', props: ['satchel']});
+        challenger({
+          id: 'polis_serapis_priest', name: 'セラピスの神官 ペテシリス（創作）', role: 'セラペイオンの神官（創作の人物）', city: 'alexandria', sprite: 'egyptian_priest', portrait: 'priest', rank: 'I', level: 20,
+          label: 'セラペイオンの試問', accolade: '丘の上の神域', type: 'セラピスの祭祀', playerType: '伝承', theme: 'セラピスの由来と像',
+          intro: '神域に上る前に、この神がどこから来たのかを言ってみなさい。',
+          stance: 'セラピスの由来と像について、タキトゥス・プルタルコス・クレメンスの伝えを比べる。',
+          evidence: 'タキトゥス『同時代史』4.83–84はプトレマイオス1世の夢とシノペからの像の到来を、プルタルコス『イシスとオシリスについて』28はティモテオスとマネトーの判断を、クレメンス『ギリシア人への勧め』4は像の材料と色を伝える。',
+          sources: [S.tacitus, S.plutarch, S.clement],
+          questions: [
+            {src: 0, q: 'タキトゥスによれば、プトレマイオス王が夢で運べと命じられた像は、どこの町にあった？', choices: ['黒海のシノペ', 'ナイル上流のテーベ', 'クレタのクノッソス'], answer: 0, hint: 'ポントスの町です。',
+             explanation: 'タキトゥス『同時代史』4.83–84では、エレウシスから招かれたティモテオスが、ポントスのシノペにユピテル・ディスの神殿があると突きとめた。シノペの王は3年ためらったが、像はやがてアレクサンドリアへ運ばれたとされる。', label: 'タキトゥス『同時代史』4.83–84', speech: '夢のお告げをだれが解いたかも、覚えているかな。'},
+            {src: 1, q: 'プルタルコスによれば、運ばれてきた像をプルートーンの像だと判断した手がかりは？', choices: ['像のそばのケルベロスと蛇', '台座に刻まれた王の名', '像が手にした麦の穂'], answer: 0, hint: '冥界にかかわる生き物です。',
+             explanation: 'プルタルコス『イシスとオシリスについて』28によれば、聖法の解釈者ティモテオスとセベンニュトスのマネトーらは、ケルベロスと蛇からプルートーンの像と考え、セラピスにほかならないと王を納得させた。', label: 'プルタルコス『イシスとオシリスについて』28', speech: 'エジプトの神官とギリシアの祭司が、ともに像を見たのだ。'},
+            {src: 2, q: 'クレメンスが伝えるアテノドロスの話では、像が黒ずんで見えたのはなぜ？', choices: ['金属の削りくずと砕いた石を、青い色で練り合わせたから', '長い年月、香の煙にいぶされたから', '黒い玄武岩から彫り出したから'], answer: 0, hint: '材料と色の話です。',
+             explanation: 'クレメンス『ギリシア人への勧め』4は、アテノドロスの話として、金・銀・鉛・錫の削りくずとエジプトの石を砕いて混ぜ、青い色で練ったため像が黒ずんで見えたと伝える。クレメンスは、像が人の手で作られたことを示すためにこの話を引く。', label: 'クレメンス『ギリシア人への勧め』4', speech: '像を見た者はみな、その色を語る。'}],
+          scene: {opening: '東の階段の下で、亜麻布をまとった神官が手を上げた。\n\n「セラピスの神域へようこそ。上る前に、この神がどこから来たのかを確かめておきたい。」',
+            choices: [{id: 'origin', label: 'セラピスはどこから来たの？', reply: 'シノペから運ばれたという話が知られている。だが、セレウキアからだ、メンフィスからだと言う者もいる。', trust: 1},
+              {id: 'statue', label: '神殿の像はどんな姿？', reply: 'ケルベロスと蛇が像のそばにいる、とプルタルコスは書いている。色は黒ずんだ青だと言われる。', trust: 2},
+              {id: 'pass', label: '上へ行かせてほしい。', reply: '問いに答えられれば、それでよい。三つだけだ。', trust: 1}],
+            closing: '三つ問おう。夢と、像と、その色だ。'}
+        }, z, spot(P.serapeum[0] + 6, P.serapeum[1] + 1));
+        challenger({
+          id: 'polis_mouseion_member', name: 'ムセイオンの会員 ヘルモゲネス（創作）', role: 'ムセイオンで食事を共にする学者（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'II', level: 21,
+          label: 'ムセイオンの試問', accolade: '散歩道の議論', type: 'ムセイオンの学問', playerType: '釈義', theme: 'ムセイオンの制度と皇帝',
+          intro: '散歩道で議論したいなら、まずこの学園がどういう所かを答えてもらおう。',
+          stance: 'ムセイオンの制度と、皇帝たちとのかかわりを、ストラボン・『ヒストリア・アウグスタ』・ディオから確かめる。',
+          evidence: 'ストラボン『地理書』17.1.8はムセイオンの建物と制度を、『ヒストリア・アウグスタ』「ハドリアヌス伝」20.2はハドリアヌス帝の訪問を、カッシウス・ディオ『ローマ史』78.7.3はカラカラ帝によるアリストテレス派の特権の廃止を伝える。',
+          sources: [S.strabo, S.hadrian, S.dio],
+          questions: [
+            {src: 0, q: 'ストラボンが挙げる、ムセイオンにあるものの組み合わせは？', choices: ['散歩道・座席のあるエクセドラ・会員が食事を共にする大きな家', '競技場・浴場・劇場', '灯台・船倉・波止場'], answer: 0, hint: '歩く所、座る所、食べる所です。',
+             explanation: 'ストラボン17.1.8によれば、ムセイオンは王宮の一部で、散歩道、座席のあるエクセドラ、学者たちが食事を共にする大きな家をもつ。会員は財産を共有し、ムセイオンをつかさどる神官は今はカエサルが任じる。', label: 'ストラボン『地理書』17.1.8', speech: 'ここで暮らす者は、食卓も財産も分け合う。'},
+            {src: 1, q: '「ハドリアヌス伝」によれば、ハドリアヌス帝はムセイオンで何をした？', choices: ['教師たちに多くの問いを出し、自分で答えた', '新しい書庫を建てて書物を寄進した', '会員を全員入れ替えた'], answer: 0, hint: '問いを出したのは誰で、答えたのは誰でしょう。',
+             explanation: '『ヒストリア・アウグスタ』「ハドリアヌス伝」20.2によれば、ハドリアヌス帝はアレクサンドリアのムセイオンで教師たちに多くの問いを出し、出した問いに自分で答えた。この伝記集は4世紀末ごろの成立と考えられている。', label: '『ヒストリア・アウグスタ』「ハドリアヌス伝」20.2', speech: '問いを出すのは、皇帝の楽しみらしい。'},
+            {src: 2, q: 'カッシウス・ディオによれば、カラカラ帝がアレクサンドリアでアリストテレス派の哲学者から取り上げたものは？', choices: ['共同の食事とほかの特権', 'ローマ市民権', '散歩道を歩く権利'], answer: 0, hint: '大広間で毎日行われていたことです。',
+             explanation: 'ディオ『ローマ史』78.7.3によれば、カラカラ帝はアリストテレスがアレクサンドロス大王の死にかかわったと考えてアリストテレス派を憎み、アレクサンドリアでの共同の食事とほかの特権を取り上げた。', label: 'カッシウス・ディオ『ローマ史』78.7.3', speech: '皇帝の好き嫌いで、学者の暮らしは変わる。'}],
+          scene: {opening: 'エクセドラの石の座席から、巻物を膝にのせた男が立ち上がった。\n\n「新しい顔だね。散歩道で議論したいのなら、この学園のことを少し知っておいてもらおう。」',
+            choices: [{id: 'life', label: 'ここではどう暮らしているの？', reply: '大広間で食事を共にし、散歩道で議論し、ここで話を聞く。財産は皆のものだ。', trust: 1},
+              {id: 'books', label: '書物はどこにあるの？', reply: '昔の大図書館の話はよく聞く。だが、今どこにどれだけあるか、確かなことを言える者はいない。', trust: 2},
+              {id: 'pass', label: '議論に加えてほしい。', reply: 'では三つ問おう。建物と、二人の皇帝のことだ。', trust: 1}],
+            closing: '答えられたら、散歩道で続きを話そう。'}
+        }, z, spot(P.museum[0] + 1, P.museum[1] + 4));
+        challenger({
+          id: 'polis_diophantus', name: '算術家 ディオファントス', role: '『算術』の著者（年代は不確か）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'III', level: 22, fictional: false,
+          period: '年代は不確か（3世紀中葉とする説がある）',
+          label: '算術の試問', accolade: '数の謎解き', type: '算術', playerType: '図像', theme: '数と年代',
+          intro: '数の問いなら、ごまかしはきかない。まず、私の生涯の長さを当ててみなさい。',
+          stance: '数を正しく扱い、確かな手がかりから年代を限る。',
+          evidence: 'セント・アンドルーズ大学の MacTutor の伝記によれば、ディオファントスは『算術』13巻を書き、6巻がギリシア語で伝わるとされてきた。年代はヒュプシクレスより後、テオンより前で、3世紀中葉とする説がある。生涯を分数で語る謎の詩は後代の『ギリシア詞華集』に収められ、細部は創作かもしれない。この地図でアレクサンドリアの広場にいるのは、ゲームのための設定である。',
+          sources: [S.diophantus],
+          questions: [
+            {src: 0, q: 'ある人の少年時代は生涯の6分の1、さらに12分の1でひげが生え、さらに7分の1で結婚し、その5年後に息子が生まれた。息子は父の生涯の半分を生き、父は息子の死の4年後に死んだ。父は何歳まで生きた？', choices: ['84歳', '72歳', '96歳'], answer: 0, hint: 'x/6 + x/12 + x/7 + 5 + x/2 + 4 = x を解きます。',
+             explanation: '『ギリシア詞華集』に収められた謎の詩では、x/6 + x/12 + x/7 + 5 + x/2 + 4 = x から x = 84 となる。MacTutor は、この話の細部は創作かもしれないと注意している。', label: '『ギリシア詞華集』の謎（MacTutor による）', speech: '分数を足し合わせ、残りを数えなさい。'},
+            {src: 0, q: 'ディオファントスの『算術』は、もとは何巻あった？', choices: ['13巻', '6巻', '24巻'], answer: 0, hint: 'ギリシア語で残るのは、そのうちの一部です。',
+             explanation: 'MacTutor によれば、『算術』はもと13巻で、ギリシア語で残るのは6巻（約130の問題）とされてきた。アラビア語の写本に第4〜7巻とされるものがある。', label: 'MacTutor「アレクサンドリアのディオファントス」', speech: '残った巻と、失われた巻を区別しなさい。'},
+            {src: 0, q: 'ディオファントスがヒュプシクレスの定義を引いていることから、何がわかる？', choices: ['前150年ごろより後に書いたこと', 'ローマ皇帝に仕えたこと', '300年より前に死んだこと'], answer: 0, hint: '引用する人は、引用される人より後の人です。',
+             explanation: 'MacTutor によれば、ディオファントスはヒュプシクレスの多角数の定義を引くので前150年ごろより後、テオンが彼を引くので350年ごろより前の人である。3世紀中葉とする説は、11世紀のプセロスの手紙がアナトリオスに触れることに拠るが、異論もある。', label: 'MacTutor「アレクサンドリアのディオファントス」', speech: '年代は、確かな手がかりから狭めていくものだ。'}],
+          scene: {opening: '広場の隅で、蝋板に数を書きつけていた男が顔を上げた。\n\n「ディオファントスだ。数の問いなら、ごまかしはきかないよ。」',
+            choices: [{id: 'work', label: '何を書いているの？', reply: '数の問題を集めた本だ。いくつかの数の和や積がわかっているとき、もとの数を求める。', trust: 1},
+              {id: 'age', label: 'あなたはいつの人？', reply: 'さあ、後の人がいろいろ言うだろう。私の生涯を分数で語る詩まで作られるかもしれない。', trust: 2},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つ出そう。私の年齢と、本の巻数と、年代の決め方だ。', trust: 1}],
+            closing: '解けたら、続きはまた蝋板の上で。'}
+        }, z, spot(P.museum[0] - 5, P.museum[1] + 3));
         const sp0 = near(rows, sq[0], sq[1] - 1, [sq]), back = {x: sp0[0], y: sp0[1]};
         z.spawn = back;
         // the street-level map of the crossing gets a way up to the whole city
@@ -472,6 +574,7 @@
               mantle: {style: 'diag', color: pick(['#efe9da', '#e2d8c2', '#cfc3a8'])}, head: 'none', props: [pick(['scroll', 'scroll', 'staff'])]}}),
             cynic: () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'curly', beard: 'full', tunic: pick(['#6d5c46', '#5d5040']), len: 'knee', belt: '#3a2a1c',
               mantle: {style: 'diag', color: pick(['#5d4c3a', '#4e4436'])}, head: 'none', props: ['staff', 'satchel']}}),
+            attendant: () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'short', beard: 'none', tunic: '#f0ebdf', len: 'ankle', belt: '#e2dccd', mantle: null, head: 'none', props: rnd() < .4 ? ['jar'] : []}}),
             mourner: () => { const f = rnd() < .55; return {look: {...base, sex: f ? 'f' : 'm', skin: pick(skins), hair: pick(hairs), hairStyle: f ? 'bun' : 'short', beard: f ? 'none' : pick(['full', 'short']), tunic: pick(['#4a423a', '#5a5048', '#3e3833']), len: 'ankle', belt: '#2e2620',
               mantle: {style: f ? 'palla' : 'diag', color: pick(['#3a3430', '#2e2a28', '#45403a'])}, head: f ? 'veil' : 'none', headCol: '#2e2a28', props: rnd() < .3 ? ['basket'] : []}}; },
             elect: () => { const f = rnd() < .3; return {look: {...base, sex: f ? 'f' : 'm', skin: pick(skins), hair: pick(hairs), hairStyle: f ? 'bun' : 'short', beard: f ? 'none' : 'full', tunic: '#f3efe6', len: 'ankle', belt: '#e8e2d4',
@@ -522,6 +625,11 @@
           for (let i = 0; i < 40; i++) walker(gate, () => LOOK.soldier());
           for (let i = 0; i < 120; i++) walker(avenue.length ? avenue.filter(([x]) => x > P.mesonpedion[0]) : gate, () => LOOK.soldier());
           for (let i = 0; i < 40; i++) walker(quarter('palaces', 7), () => LOOK.soldier()); for (let i = 0; i < 30; i++) walker(harbour, () => LOOK.soldier());
+          // 2026-12-11 (7): pilgrims with offerings and attendants in white linen at the Serapeum (their dress is an estimate),
+          // more members of the Museum walking and talking in its peripatos
+          for (let g = 0; g < 14; g++) group(quarter('serapeum', 5), 3 + Math.floor(rnd() * 2), () => LOOK.town([pick(['basket', 'jar', 'basket'])]));
+          for (let i = 0; i < 80; i++) walker(quarter('serapeum', 6), () => rnd() < .25 ? LOOK.attendant() : LOOK.town(rnd() < .6 ? [pick(['basket', 'jar'])] : []));
+          for (let g = 0; g < 10; g++) group(quarter('museum', 4), 2 + Math.floor(rnd() * 3), () => LOOK.philosopher());
           // 2026-12-11 (6): mourners at the tombs of the Necropolis (dark clothes for mourning: an estimate)
           for (const n of NECRO) { const c = near([Math.round(n.x), Math.round(n.y)], 2); if (c.length && n.kind !== 'garden' && rnd() < .45) group(c, 2 + Math.floor(rnd() * 3), () => LOOK.mourner()); }
           for (let i = 0; i < 60; i++) walker(near(P.necropolis, 9), () => rnd() < .5 ? LOOK.mourner() : LOOK.town([]));
@@ -962,12 +1070,46 @@
             for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; col(x + Math.cos(a) * .18, y + Math.sin(a) * .18, 2.95, .16, .025); }
             e.prism(xi(x, y, .2, 16), 3.11, 3.15, marble, M);
             e.prism(xi(x, y, .05, 8), 3.15, 3.35, bronze, M); }
-          // ---- the Serapeum on its hill: a raised precinct about 173 × 77 m with porticoes and the temple; the column of Diocletian's time is later
-          { const [x, y] = mid('serapeum'), w = 4.4, d = 2.2, hill = .3;
-            e.box(x, 0, y, w + .3, hill, d + .3, dark, M);
-            for (let k = 0; k < 6; k++) e.box(x + w / 2 + .3 + k * .07, 0, y, .07, hill * (1 - k / 6), .7, stone, M);   // the stair on the east
-            stoa(x - w / 2 + .1, y - d / 2 + .1, x + w / 2 - .1, y + d / 2 - .1, .16, 'nswe', .22, hill);
-            temple(x, y, 1.1, .62, .26, true, hill); }
+          // ---- the Serapeum (2026-12-11 (7)), after the reconstruction of McKenzie, Gibson & Reyes (2004) as summarised by
+          // R. Pearse: a broad platform on the only hill of the city, reached from the east by a stair (a hundred steps; fewer
+          // are drawn), a wall round it with a colonnade inside, the classical temple to the right of the entrance, a south
+          // building of unknown use, a pool inside the entrance and underground passages; a Nilometer with a stair (McKenzie
+          // et al. 111). The temple has four columns across its front on the coins. The number, material and colour of the
+          // columns, the place and facing of the temple and the forms of the other buildings are estimates. The great column of
+          // the end of the 3rd century is later than the journey and is not drawn.
+          { const [x, y] = mid('serapeum'), w = 4.4, d = 2.2, H0 = .34, rockC = St('#b9a27e'), greyG = St('#8f948d'), pool = St('#4f8a99'), pit = St('#2c241e');
+            const X0 = x - w / 2, X1 = x + w / 2, Z0 = y - d / 2, Z1 = y + d / 2;
+            e.box(x - .1, 0, y, w + 1.1, H0 * .55, d + 1.0, rockC, M); e.box(x, H0 * .55, y, w + .5, H0 * .45, d + .45, dark, M);   // the hill and the platform
+            const sx0 = X1 + .25;   // the stair from the east, between two walls
+            for (let k = 0; k < 16; k++) e.box(sx0 + k * .045, 0, y, .046, H0 * (1 - k / 16), .86, k % 2 ? stone : lime2, M);
+            for (const sd of [-1, 1]) e.box(sx0 + .36, 0, y + sd * .47, .74, H0 * .62, .07, dark, M);
+            const WH = .22;   // the wall round the platform; on the east the gateway
+            e.box(x, H0, Z0, w, WH, .06, lime2, M); e.box(x, H0, Z1, w, WH, .06, lime2, M); e.box(X0, H0, y, .06, WH, d, lime2, M);
+            for (const sd of [-1, 1]) e.box(X1, H0, y + sd * (d / 4 + .23), .06, WH, d / 2 - .46, lime2, M);
+            for (const dz of [-.33, -.11, .11, .33]) col(X1 + .03, y + dz, H0, .3, .026, granite);   // the gateway: four columns and a pediment
+            e.box(X1 + .03, H0 + .3, y, .16, .05, .84, marble, M); gable(X1 + .03, y, .16, .84, H0 + .35, .1, tile, false);
+            const rowC = (ax, az, bx, bz, n) => { for (let i = 0; i <= n; i++) col(ax + (bx - ax) * i / n, az + (bz - az) * i / n, H0, .2, .014, greyG); };
+            for (const t of [.13, .27]) { rowC(X0 + t, Z0 + t, X1 - .32, Z0 + t, 26); rowC(X0 + t, Z1 - t, X1 - .32, Z1 - t, 26); rowC(X0 + t, Z0 + t + .14, X0 + t, Z1 - t - .14, 11); }   // two rows of columns on three sides
+            e.box(x - .16, H0 + .2, Z0 + .17, w - .32, .028, .36, roofC, PL); e.box(x - .16, H0 + .2, Z1 - .17, w - .32, .028, .36, roofC, PL); e.box(X0 + .17, H0 + .2, y, .36, .028, d - .7, roofC, PL);
+            e.box(x + .1, H0, y, w - .6, .006, d - .62, St('#ddd2bb'), PL);   // the paved court
+            e.box(X1 - .42, H0, y, .36, .02, .5, stone, M); e.quad([X1 - .58, H0 + .021, y - .23], [X1 - .26, H0 + .021, y - .23], [X1 - .26, H0 + .021, y + .23], [X1 - .58, H0 + .021, y + .23], pool, PL, [X1 - .42, -1, y]);   // the pool inside the entrance
+            const tx = x - .35, tz = Z0 + .78, tw = 1.3, td = .72;   // the temple of Serapis: podium, cella, four columns in front (east), pediment
+            e.box(tx, H0, tz, tw + .12, .1, td + .1, stone, M);
+            e.box(tx - .14, H0 + .1, tz, tw - .34, .38, td - .08, lime, M);
+            for (const dz of [-.27, -.09, .09, .27]) col(tx + tw / 2 - .07, tz + dz, H0 + .1, .34, .028, marble);
+            for (const sd of [-1, 1]) col(tx + tw / 2 - .26, tz + sd * .27, H0 + .1, .34, .028, marble);
+            e.box(tx, H0 + .44, tz, tw, .05, td, marble, M); gable(tx, tz, tw, td, H0 + .49, td * .2, tile, true);
+            for (let k = 0; k < 4; k++) e.box(tx + tw / 2 + .08 + k * .04, H0, tz, .04, .1 * (1 - k / 4), .5, lime2, M);   // the steps of the temple
+            e.box(tx + tw / 2 + .38, H0, tz, .08, .07, .1, marble, M);   // the altar before it
+            e.box(x + .35, H0, Z1 - .66, 1.9, .26, .42, lime2, M); e.box(x + .35, H0 + .26, Z1 - .66, 1.98, .02, .5, roofC, PL);   // the south building
+            for (let i = 0; i < 6; i++) col(x - .5 + i * .34, Z1 - .92, H0, .24, .016, greyG);
+            e.quad([tx + tw / 2 + .12, H0 + .008, tz + .5], [tx + tw / 2 + .3, H0 + .008, tz + .5], [tx + tw / 2 + .3, H0 + .008, tz + .62], [tx + tw / 2 + .12, H0 + .008, tz + .62], pit, PL, [0, -1, 0]);   // the way down to the passages
+            const nx = x - 1.45, nz = Z1 - .55;   // the Nilometer: a stair going down into a shaft
+            e.box(nx, H0, nz, .34, .03, .3, stone, M); e.quad([nx - .14, H0 + .031, nz - .12], [nx + .14, H0 + .031, nz - .12], [nx + .14, H0 + .031, nz + .12], [nx - .14, H0 + .031, nz + .12], pit, PL, [0, -1, 0]);
+            for (let k = 0; k < 5; k++) e.quad([nx - .14, H0 + .032, nz - .12 + k * .03], [nx - .06, H0 + .032, nz - .12 + k * .03], [nx - .06, H0 + .032, nz - .1 + k * .03], [nx - .14, H0 + .032, nz - .1 + k * .03], St(['#b8a47e', '#97835f', '#776646', '#5a4c36', '#3e342a'][k]), PL, [0, -1, 0]);
+            for (const [px, pz] of [[x + .9, y + .25], [x + .3, y + .45], [x + 1.2, y - .5], [x - .3, y + .45]]) {   // statues on bases in the court (Ammianus)
+              e.box(px, H0, pz, .07, .06, .07, marble, M); e.prism(xi(px, pz, .02, 6), H0 + .06, H0 + .15, St('#e8e2d6'), M); }
+          }
           // ---- the theatre above the royal harbour (Strabo): the cavea opens to the north, toward the sea
           { const cx = 104, cz = 53.75, R = 1.5, rows_ = 7, n = 20, P2 = (a, r, yy) => [cx + Math.cos(a) * r, yy, cz + Math.sin(a) * r];
             for (let k = 0; k < rows_; k++) { const r0 = .45 + k * (R - .45) / rows_, r1 = r0 + (R - .45) / rows_, yy = (k + 1) * .03;
@@ -994,14 +1136,33 @@
             for (const [a, b] of [[[-.44, -.44], [.44, -.44]], [[.44, -.44], [.44, .44]], [[.44, .44], [-.44, .44]], [[-.44, .44], [-.44, -.44]]])
               e.tri([x + a[0], .36, y + a[1]], [x + b[0], .36, y + b[1]], [x, .62, y], stone, M, [x, .3, y]);   // a pyramidal roof (estimate)
             for (const [dx, dz] of [[-.9, -.9], [.9, -.9], [-.9, .9], [.9, .9]]) tree(x + dx, y + dz, .7); }
-          // ---- the Museum: a peripatos round a garden court, an exedra with seats and the great hall where the scholars dined (Strabo 17.1.8)
-          { const [x, y] = mid('museum'); stoa(x - 2.2, y - 2.2, x + 2.2, y + 2.2, .18, 'nswe', .26);
-            e.box(x, 0, y + 1.6, 2.4, .32, .7, lime, M); gable(x, y + 1.6, 2.4, .7, .32, .14, tile, true);   // the great hall
-            const ex = x, ez = y - 1.55, er = .55;
-            for (let i = 0; i < 12; i++) { const a0 = Math.PI + i / 12 * Math.PI, a1 = Math.PI + (i + 1) / 12 * Math.PI;
-              e.quad([ex + Math.cos(a0) * er, 0, ez - Math.sin(a0) * er], [ex + Math.cos(a1) * er, 0, ez - Math.sin(a1) * er], [ex + Math.cos(a1) * er, .26, ez - Math.sin(a1) * er], [ex + Math.cos(a0) * er, .26, ez - Math.sin(a0) * er], lime, M, [ex, .1, ez + 1]); }
-            for (const [dx, dz] of [[-1, 0], [1, 0], [-1, .7], [1, .7], [0, .2]]) tree(x + dx, y + dz, .75);
-            palm(x - .4, y - .3, 1); palm(x + .5, y - .4, .9); }
+          // ---- the Museum (2026-12-11 (7); Strabo 17.1.8): part of the palaces, with a peripatos, an exedra with seats and a great
+          // house where the members dine together. Drawn: the peripatos round a garden with paths, the exedra with stepped seats
+          // facing the garden, the great house with a porch of columns, a small shrine of the Muses (the place is named after
+          // them) and, on the west, a hall for the books with a portico (its place in the 3rd century is not known; after the
+          // library at Pergamon). All forms and places are estimates.
+          { const [x, y] = mid('museum'), seatC = [St('#e8e0cc'), St('#ddd3bc'), St('#d2c6ac')], pathC = St('#d9ccb1'), bookC = St('#3a2c22');
+            stoa(x - 2.2, y - 2.2, x + 2.2, y + 2.2, .18, 'nswe', .26);   // the peripatos
+            e.box(x, .002, y, .16, .006, 3.9, pathC, PL); e.box(x, .002, y - .1, 3.9, .006, .16, pathC, PL);   // paths across the garden
+            e.box(x, 0, y + 1.65, 2.4, .32, .62, lime, M); gable(x, y + 1.65, 2.4, .62, .32, .14, tile, true);   // the great house
+            for (let i = 0; i < 8; i++) col(x - 1.05 + i * .3, y + 1.28, 0, .28, .02);
+            e.box(x, .28, y + 1.3, 2.36, .04, .14, marble, M);
+            const ex = x + .3, ez = y - 1.45, R0 = .62;   // the exedra: a curved back wall and three rows of seats
+            for (let i = 0; i < 14; i++) { const a0 = Math.PI + i / 14 * Math.PI, a1 = Math.PI + (i + 1) / 14 * Math.PI;
+              e.quad([ex + Math.cos(a0) * R0, 0, ez + Math.sin(a0) * R0], [ex + Math.cos(a1) * R0, 0, ez + Math.sin(a1) * R0], [ex + Math.cos(a1) * R0, .26, ez + Math.sin(a1) * R0], [ex + Math.cos(a0) * R0, .26, ez + Math.sin(a0) * R0], lime, M, [ex, .1, ez + 1]);
+              for (let r = 0; r < 3; r++) { const ra = R0 - .05 - r * .07, rb = ra - .07, h = .06 - r * .018;
+                e.quad([ex + Math.cos(a0) * ra, h, ez + Math.sin(a0) * ra], [ex + Math.cos(a1) * ra, h, ez + Math.sin(a1) * ra], [ex + Math.cos(a1) * rb, h, ez + Math.sin(a1) * rb], [ex + Math.cos(a0) * rb, h, ez + Math.sin(a0) * rb], seatC[r], M, [ex, -1, ez]);
+                e.quad([ex + Math.cos(a0) * rb, h, ez + Math.sin(a0) * rb], [ex + Math.cos(a1) * rb, h, ez + Math.sin(a1) * rb], [ex + Math.cos(a1) * rb, 0, ez + Math.sin(a1) * rb], [ex + Math.cos(a0) * rb, 0, ez + Math.sin(a0) * rb], seatC[2], M, [ex, h / 2, ez]); } }
+            const lx = x - 1.62, lz = y - .05;   // the hall for the books: walls, a portico toward the garden, cupboards seen through the doors
+            e.box(lx - .06, 0, lz, .52, .3, 1.7, lime2, M); e.box(lx - .06, .3, lz, .6, .02, 1.78, roofC, PL);
+            for (let i = 0; i < 6; i++) col(lx + .28, lz - .75 + i * .3, 0, .27, .018);
+            e.box(lx + .28, .27, lz, .1, .03, 1.72, marble, M);
+            for (let i = 0; i < 3; i++) e.quad([lx + .201, .02, lz - .5 + i * .5 - .06], [lx + .201, .02, lz - .5 + i * .5 + .06], [lx + .201, .17, lz - .5 + i * .5 + .06], [lx + .201, .17, lz - .5 + i * .5 - .06], bookC, PL, [lx - 1, .1, lz]);
+            temple(x + 1.45, y - 1.35, .42, .34, .16, false);   // the shrine of the Muses
+            e.box(x + 1.45, 0, y - .95, .07, .05, .07, marble, M);
+            for (const [dx, dz] of [[-1, .55], [1, .55], [-.95, -.7], [.95, -.45], [0, .75]]) tree(x + dx, y + dz, .7);
+            palm(x - .45, y - .35, 1); palm(x + .55, y + .3, .9); palm(x - .5, y + .4, .85);
+          }
           // ---- the Gymnasium: porticoes more than a stade long round its court (Strabo)
           { const [x, y] = mid('gymnasium'); stoa(x - 1.9, y - 2.4, x + 1.9, y + 2.4, .2, 'nswe', .24);
             e.box(x, 0, y, 2.6, .01, 3.8, St('#c9b48c'), PL);   // the sanded court
