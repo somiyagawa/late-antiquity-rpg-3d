@@ -267,6 +267,168 @@
         for (const f of z.furniture) { f.x = up(f.x); f.y = up(f.y); }
         for (const n of z.npcs) { n.x = up(n.x); n.y = up(n.y); }
         back.x = up(back.x); back.y = up(back.y);
+        const HOUSES = [
+          {key: 'birds', title: '鳥のモザイクの家', sub: '中庭の柱廊と、寝室の床の鳥', place: 'mesonpedion', d: [-3, 4], color: '#7a5a8a',
+           plan: ['################', '#BBB.#.....#...#', '#B...#.....#...#', '#B...#.....#...#', '##.###.....##.##', '#...H..H..H.H..#', '#..............#', '#...H..H..H.H..#', '#...#.....###.##', '#...#..........#', '########v#######'],
+           colors: {wall: '#ece3d0', wall2: '#9a4c34', floor: '#d9cfbc', floor2: '#c9bca4', col: '#efe9de'}, deco: {paint: ['#c9a64a', '#6f8a5a', '#b5654a', '#e6dcc8', '#7f6a8a'], mosaics: [[11.5, 0.5, 14.5, 3.5, 'birds'], [0.5, 0.5, 4.5, 3.5, 'checker'], [5.5, 0.5, 10.5, 4.5, 'rosette']]},
+           things: [[14, 3, 'bed', '寝室の寝台'], [3, 3, 'table', '卓'], [9, 1, 'shelf', '棚'], [6, 1, 'lamp', '油の灯明'], [10, 9, 'lamp', '油の灯明'], [1, 9, 'oven', '土の炉'], [3, 9, 'jars', '貯蔵の甕'], [14, 9, 'jar', '水甕']],
+           lores: [['mosaic', 12, 1, 'stoneblock', '鳥のモザイク', 'アレクサンドリアのコム・エル＝ディッカでは、ローマ時代初期（1〜3世紀）の家の床モザイクが見つかっている。いちばん知られた床は、区画ごとに種類の違う鳥を描き、この家は「鳥の館」と呼ばれる。ここの床の鳥の形と色、部屋の配置は推定。', 'arce', '1〜3世紀の家（発掘）'], ['cistern', 7, 6, 'well', '家の下の水路と貯水槽', '『アレクサンドリア戦記』5によれば、この街の地下にはナイルの運河から水路が掘られ、個人の家に水を引いていた。水は槽にためるうちに澄み、家の主人や家の者はこれを使った。ナイルの水そのものは濁っていて病気のもとになり、泉のない街では民衆もこの水に頼ったという。', 'balex5', '前1世紀の記述']],
+           talkers: [['mistress', '家の女主人 ニカレテ（創作）', [8, 2], '寝室の床を見ていって。小石を並べさせて、枠ごとに違う鳥を一羽ずつ描かせたの。', [['どうして鳥なの？', 'エジプトの床絵には鳥がよく描かれるわ。それに、朝いちばんに目に入るのが鳥なら、気分がいいでしょう。'], ['床は何で作るの？', '色の違う小石や石のかけらを、漆喰に一つずつ埋めていくの。職人が何日もかけたわ。']], {sex: 'f', skin: '#d2a47c', hair: '#2a1c12', hairStyle: 'bun', beard: 'none', tunic: '#e9dcc4', len: 'ankle', belt: '#b38a3e', mantle: {style: 'palla', color: '#7a5a8a'}, head: 'none', trim: null, trousers: null, boots: null, props: []}],
+             ['cook', '料理番 タエシス（創作）', [2, 9], '水は台所の下の槽から汲むの。大きな家はどこも、地下の水路から水を引いているのよ。', [['川の水をそのまま飲まないの？', 'ナイルの水は濁っていて、病気のもとになるの。槽にためて澄ませてから使うのよ。'], ['槽のない家は？', 'この街には泉がないから、みんな同じ水路の水に頼るしかないの。']], {sex: 'f', skin: '#9a6a48', hair: '#1c140e', hairStyle: 'bun', beard: 'none', tunic: '#c9b58e', len: 'ankle', belt: '#6b4a2a', mantle: null, head: 'veil', headCol: '#d8cdb4', trim: null, trousers: null, boots: null, props: ['jar']}]],
+           animals: [['cat', 10, 6, 2.2], ['dog', 12, 9, -1.2, {lying: true}]], people: [[7, 3, 1.6, 'town'], [13, 6, -1.6, 'town']]},
+          {key: 'insula', title: '三階建ての家の一階', sub: '油とぶどう酒の店と、貸し部屋', place: 'agorion', d: [3, 2], color: '#a5523a',
+           plan: ['################', '#....#....#....#', '#....#....#....#', '#....##.###....#', '#.............H#', '###.####.####.##', '#..............#', '#..............#', '#..............#', '#..............#', '########v#######'],
+           colors: {wall: '#e3d6bc', wall2: '#8a5a3a', floor: '#cbbd9f', floor2: '#bfb093', col: '#e3d6bc'}, deco: {paint: ['#d8c9a8', '#c9a87a'], mosaics: [], stairs: [[14, 4]]},
+           things: [[3, 7, 'counter', '店の売り台'], [4, 7, 'counter', '店の売り台'], [1, 6, 'amphora', 'ぶどう酒のアンフォラ'], [1, 8, 'amphora', 'ぶどう酒のアンフォラ'], [14, 6, 'jars', '貯蔵の甕'], [13, 9, 'crate', '荷の箱'], [1, 1, 'bed', '間借り人の寝台'], [6, 1, 'bed', '間借り人の寝台'], [8, 2, 'reedmat', '葦の敷物'], [13, 1, 'basket', '家仕事のかご'], [4, 3, 'lamp', '油の灯明'], [11, 9, 'lamp', '油の灯明']],
+           lores: [],
+           talkers: [['shop', '店主 ディデュモス（創作）', [6, 8], '上の階には三家族が住んでいる。この一階は私の店で、油とぶどう酒を売っているんだ。', [['部屋代はだれに払うの？', '家の持ち主にさ。上の部屋を、ひと部屋ずつ貸しているんだ。'], ['この家は火事にならない？', '床も天井も石とれんがで、木はほとんど使っていない。だからこの街は火に強いと言われるんだ。']], {sex: 'm', skin: '#b07f5a', hair: '#3a2c22', hairStyle: 'short', beard: 'short', tunic: '#a5523a', len: 'knee', belt: '#4a3424', mantle: null, head: 'none', trim: null, trousers: null, boots: null, props: ['jar']}]],
+           animals: [['hen', 12, 2, 0.5], ['hen', 13, 3, 2.5, {cock: true}], ['hen', 11, 1, -1], ['cat', 2, 9, -2.4]], people: [[5, 9, 0, 'town'], [12, 3, 1.5, 'town']]},
+          {key: 'bakery', title: 'パン屋', sub: '窯とこね台、焼きたてのパン', place: 'mesonpedion', d: [5, -3], color: '#b38a3e',
+           plan: ['################', '#..............#', '#..............#', '#..T...T.......#', '#..............#', '#..............#', '####.######.####', '#..............#', '#..............#', '#..............#', '########v#######'],
+           colors: {wall: '#e0d2b4', wall2: '#7d6a52', floor: '#c8b896', floor2: '#bba98a', col: '#e0d2b4'}, deco: {paint: ['#d6c7a6'], mosaics: []},
+           things: [[2, 1, 'oven', 'パン焼き窯'], [5, 1, 'oven', 'パン焼き窯'], [12, 2, 'crate', '粉の箱'], [13, 4, 'jar', '水甕'], [3, 8, 'counter', '店の売り台'], [5, 8, 'basket', '焼いたパンのかご'], [6, 8, 'basket', '焼いたパンのかご'], [13, 8, 'jars', '貯蔵の甕'], [14, 1, 'lamp', '油の灯明'], [10, 1, 'crate', '粉の箱']],
+           lores: [],
+           talkers: [['baker', 'パン屋 セラピオン（創作）', [9, 8], '夜明け前から窯に火を入れて、朝いちばんにパンを焼く。この街は大勢の口を養わなくちゃならないからな。', [['小麦はどこから？', 'ナイル沿いの畑からだ。川と運河を舟で下って、この街まで運ばれてくる。'], ['ロバは何をしているの？', '粉と薪を運ぶのさ。いまは休ませている。']], {sex: 'm', skin: '#a8754e', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#e3d8c0', len: 'knee', belt: '#6b4a2a', mantle: null, head: 'cap', headCol: '#e8e0cc', trim: null, trousers: null, boots: null, props: ['basket']}]],
+           animals: [['donkey', 12, 5, 1.57], ['cat', 1, 9, 0.8]], people: [[4, 4, 0, 'town'], [8, 4, 3.1, 'town'], [11, 9, -1.6, 'town']]},
+          {key: 'glass', title: 'アポロニオスのガラス工房', sub: '炉と作業台、吹いたばかりの器', place: 'emporium', d: [6, 4], color: '#3f6f7a',
+           plan: ['################', '#..............#', '#..............#', '#..............#', '#..............#', '#####.####.#####', '#..............#', '#..............#', '#..............#', '#..............#', '########v#######'],
+           colors: {wall: '#d9cbb0', wall2: '#6a5a4a', floor: '#bfb196', floor2: '#b2a488', col: '#d9cbb0'}, deco: {paint: ['#cfc0a2'], mosaics: []},
+           things: [[3, 1, 'oven', 'ガラスの炉'], [8, 1, 'oven', 'ガラスの炉'], [12, 1, 'jars', '材料を入れる甕'], [5, 3, 'table', '作業台'], [10, 3, 'table', '作業台'], [2, 6, 'shelf', '吹きガラスの器の棚'], [13, 6, 'shelf', '吹きガラスの器の棚'], [3, 9, 'crate', '荷の箱'], [14, 9, 'lamp', '油の灯明']],
+           lores: [['letter', 12, 8, 'stoneblock', 'だれも暇にしていない街', '『ヒストリア・アウグスタ』（「サトゥルニヌス伝」8.5–6）に引かれたハドリアヌス帝の手紙は、アレクサンドリアではだれも暇にしておらず、ガラスを吹く者、紙を作る者がいて、皆が少なくとも亜麻布を織るという。ロウブ版の注は、ガラス・紙・亜麻布をエジプトでいちばん名高い産物とし、この手紙そのものは本物ではないとする。', 'ha', '4世紀末ごろの書（手紙は本物ではないとされる）']],
+           talkers: [['apprentice', 'ガラス吹きの弟子 ゼノン（創作）', [7, 3], '親方のアポロニオスは港へ出ている。ぼくは炉の番さ。', [['どうやってガラスを吹くの？', '溶けたガラスを鉄の管の先に巻きつけて、息を吹きこんでふくらませるんだ。'], ['この街の人はみんな職人？', 'ガラスを吹く者、紙を作る者、亜麻布を織る者。この街ではだれも暇にしていない、と言われるね。']], {sex: 'm', skin: '#9a6a48', hair: '#1c140e', hairStyle: 'curly', beard: 'none', tunic: '#b8865a', len: 'knee', belt: '#5a3a22', mantle: null, head: 'none', trim: null, trousers: null, boots: null, props: []}]],
+           animals: [['dog', 6, 8, 2.8, {lying: true}]], people: [[9, 7, 1.6, 'town']]},
+          {key: 'linen', title: '亜麻布を織る家', sub: '機と糸のかご、中庭の仕事場', place: 'serapeum', d: [6, -3], color: '#d8cdb4',
+           plan: ['################', '#......#.......#', '#......#.......#', '#......#.......#', '###.#######.####', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '########v#######'],
+           colors: {wall: '#e6d9be', wall2: '#8a6a4a', floor: '#ccbd9c', floor2: '#c0b08f', col: '#e6d9be'}, deco: {paint: ['#ddcfb2', '#cdb88e'], mosaics: []},
+           things: [[3, 6, 'loom', '機織り機'], [7, 6, 'loom', '機織り機'], [11, 6, 'loom', '機織り機'], [13, 8, 'basket', '亜麻の糸のかご'], [14, 6, 'basket', '亜麻の糸のかご'], [2, 9, 'reedmat', '葦の敷物'], [14, 9, 'jar', '水甕'], [3, 7, 'stool', '木の腰掛け'], [1, 1, 'bed', '家人の寝台'], [14, 1, 'jars', '貯蔵の甕'], [5, 2, 'lamp', '油の灯明']],
+           lores: [],
+           talkers: [['weaver', '機を織る女 テルムーティス（創作）', [5, 8], 'この布は亜麻で織るの。エジプトの亜麻布は、海の向こうまで売られていくのよ。', [['亜麻の糸はどうやって作るの？', '亜麻の茎を水にひたして、たたいて、繊維を取り出してから、紡錘で撚るの。'], ['一人で織るの？', '娘たちと一緒よ。糸を撚る者、機に向かう者、仕上げる者、みんな手を休めないわ。']], {sex: 'f', skin: '#8e5e3e', hair: '#1c140e', hairStyle: 'bun', beard: 'none', tunic: '#efe8d8', len: 'ankle', belt: '#8a6a4a', mantle: null, head: 'veil', headCol: '#e6dcc4', trim: null, trousers: null, boots: null, props: []}]],
+           animals: [['cat', 12, 5, -2.2], ['hen', 9, 9, 1], ['hen', 10, 8, -0.5]], people: [[7, 7, 0, 'townf'], [11, 7, 0, 'townf']]},
+          {key: 'tavern', title: '港の居酒屋', sub: 'ぶどう酒の甕と、船乗りたちの卓', place: 'emporium', d: [-4, 4], color: '#8a3a2a',
+           plan: ['################', '#..............#', '#..............#', '#..T..T..T.....#', '#..............#', '#..T..T..T.....#', '#..............#', '#..............#', '#..............#', '#..............#', '########v#######'],
+           colors: {wall: '#dccbb0', wall2: '#7a3a2a', floor: '#bba98a', floor2: '#ae9c7e', col: '#dccbb0'}, deco: {paint: ['#c99a6a', '#d8c4a0'], mosaics: []},
+           things: [[11, 2, 'counter', '酒を出す台'], [12, 2, 'counter', '酒を出す台'], [14, 1, 'amphora', 'ぶどう酒のアンフォラ'], [14, 3, 'amphora', 'ぶどう酒のアンフォラ'], [14, 5, 'amphora', 'ぶどう酒のアンフォラ'], [2, 3, 'stool', '木の腰掛け'], [5, 5, 'stool', '木の腰掛け'], [8, 3, 'stool', '木の腰掛け'], [1, 9, 'jars', '貯蔵の甕'], [6, 1, 'lamp', '油の灯明'], [11, 8, 'lamp', '油の灯明']],
+           lores: [],
+           talkers: [['host', '居酒屋の女将 ヘディステ（創作）', [12, 4], '港の男たちは、陸に上がるとまずここへ来るのさ。ぶどう酒は水で割って出すよ。', [['どこのぶどう酒？', '湖のほとりのものもあるし、海の向こうから来たものもある。甕の形で、どこのものかわかるのさ。'], ['船乗りたちは何を話している？', '風と積み荷と、次の船出のことばかりさ。']], {sex: 'f', skin: '#c99a72', hair: '#3a2c22', hairStyle: 'bun', beard: 'none', tunic: '#a8452f', len: 'ankle', belt: '#3a2a1c', mantle: {style: 'palla', color: '#5d4c3a'}, head: 'none', trim: null, trousers: null, boots: null, props: ['jar']}]],
+           animals: [['dog', 2, 8, 0.6, {lying: true}], ['cat', 13, 8, -2]], people: [[4, 3, -1.6, 'town'], [7, 5, 1.6, 'town'], [10, 3, -1.6, 'town'], [11, 5, 0, 'town']]},
+          {key: 'school', title: '読み書きの教室', sub: '長いすと書き板、先生の卓', place: 'gymnasium', d: [-5, -2], color: '#4f6a6e',
+           plan: ['################', '#..............#', '#..............#', '#..............#', '#..BBBB..BBBB..#', '#..............#', '#..BBBB..BBBB..#', '#..............#', '#..............#', '#..............#', '########v#######'],
+           colors: {wall: '#e9e0cf', wall2: '#6a5236', floor: '#d6cdbb', floor2: '#c8bea9', col: '#e9e0cf'}, deco: {paint: ['#e2d7c0', '#cfd3c0'], mosaics: []},
+           things: [[7, 1, 'desk', '書き板の卓'], [2, 2, 'shelf', '棚'], [3, 2, 'shelf', '棚'], [11, 2, 'shelf', '棚'], [12, 2, 'shelf', '棚'], [14, 9, 'jar', '水甕'], [1, 1, 'lamp', '油の灯明'], [14, 1, 'lamp', '油の灯明']],
+           lores: [['tablet', 9, 1, 'stoneblock', '先生の書いた二行', '大英図書館の書き板（Add MS 34186）では、先生が罫線の上に二行の格言（メナンドロス『格言集』476）を書き、生徒がその下に二度写している。生徒は最初の格言の頭のシグマを毎回落としている。もう一枚には、かけ算の表が書かれている。', 'tablet', '2世紀ごろ（エジプト出土）']],
+           talkers: [['teacher', '読み書きの先生 ディオスコロス（創作）', [7, 2], 'わしが二行のことばを書き、子どもたちはその下に二度ずつ写す。字と一緒に、ことばの中身も覚えるのさ。', [['どんなことば？', '「賢い人の忠告だけを受け入れよ」といった格言だ。メナンドロスのものが多い。'], ['ほかには何を教えるの？', '数の表だ。かけ算の表を書き板に書いて、声に出して覚えさせる。']], {sex: 'm', skin: '#c99a72', hair: '#6a625a', hairStyle: 'short', beard: 'full', tunic: '#e6dfcf', len: 'ankle', belt: '#8a7a5a', mantle: {style: 'diag', color: '#cfc3a8'}, head: 'none', trim: null, trousers: null, boots: null, props: ['scroll']}]],
+           animals: [['cat', 1, 9, 0.4]], people: [[3, 5, 3.14, 'town'], [6, 5, 3.14, 'town'], [10, 5, 3.14, 'town'], [12, 7, 3.14, 'town']]},
+          {key: 'christian', title: '信徒の集まる家', sub: '卓と灯明、ひそかな集まり', place: 'agorion', d: [-3, 5], color: '#6b7a45',
+           plan: ['################', '#......#.......#', '#......#.......#', '#......#.......#', '###.#######.####', '#..............#', '#..............#', '#..............#', '#..............#', '#..............#', '########v#######'],
+           colors: {wall: '#e4d8c0', wall2: '#6a5a44', floor: '#cdbf9f', floor2: '#c1b293', col: '#e4d8c0'}, deco: {paint: ['#ddd0b4'], mosaics: []},
+           things: [[5, 6, 'lamp', '油の灯明'], [10, 6, 'lamp', '油の灯明'], [1, 1, 'bed', '家人の寝台'], [14, 1, 'jars', '貯蔵の甕'], [3, 8, 'reedmat', '葦の敷物'], [12, 8, 'reedmat', '葦の敷物'], [14, 9, 'jar', '水甕']],
+           lores: [['assembly', 8, 6, 'table', '集まりを禁じた命令', 'エウセビオス『教会史』7.11に引かれたディオニュシオス司教の手紙によれば、長官アエミリアヌスは、司教たちにも他の者にも、集会を開くことも、いわゆる墓地に入ることも許さないと言い渡し、司教を街から遠ざけた（257年ごろ）。信徒が家に集まる様子は推定。', 'eus', '3世紀中葉の手紙（4世紀初めの書に引用）']],
+           talkers: [['mother', '家の主婦 ディデュメ（創作）', [9, 8], '長官が集まりを禁じたときも、私たちはこうして家で、少しずつ集まったのです。', [['見つかったら？', '司教さまでさえ街から遠ざけられました。それでも、顔を合わせずにはいられなかったのです。'], ['ここで何をするの？', 'ともに祈り、聖書を読み、パンを分けます。']], {sex: 'f', skin: '#b07f5a', hair: '#2a1c12', hairStyle: 'bun', beard: 'none', tunic: '#c9b58e', len: 'ankle', belt: '#6b4a2a', mantle: {style: 'palla', color: '#6b5a48'}, head: 'veil', headCol: '#6b5a48', trim: null, trousers: null, boots: null, props: ['codex']}]],
+           animals: [['cat', 13, 5, -2.6]], people: [[7, 7, 0, 'christian'], [9, 5, 3.14, 'christian'], [6, 5, 2.4, 'christian']]},
+          {key: 'fisher', title: '漁師の家', sub: '干した網と魚のかご', place: 'kibotos', d: [2, 3], color: '#3f5f7a',
+           plan: ['################', '#.....#........#', '#.....#........#', '#.....#........#', '##.####........#', '#..............#', '#..............#', '#####.####.#####', '#..............#', '#..............#', '########v#######'],
+           colors: {wall: '#e2d5ba', wall2: '#5a6a6a', floor: '#c6b796', floor2: '#b9aa8a', col: '#e2d5ba'}, deco: {paint: ['#d6c9aa'], mosaics: []},
+           things: [[9, 1, 'net', '干された漁網'], [13, 1, 'net', '干された漁網'], [10, 4, 'basket', '魚のかご'], [12, 5, 'basket', '魚のかご'], [14, 4, 'rope', '舟の綱'], [1, 8, 'oven', '土の炉'], [3, 9, 'jars', '貯蔵の甕'], [1, 1, 'bed', '家人の寝台'], [14, 9, 'jar', '水甕'], [4, 2, 'lamp', '油の灯明']],
+           lores: [],
+           talkers: [['wife', '漁師の妻 タポシリス（創作）', [5, 6], '夫は夜明け前に舟を出したわ。網を繕うのは私の仕事。', [['魚はどこで売るの？', '港の近くの市場よ。売れ残りは塩をして干すの。'], ['網は何で作るの？', '亜麻の糸よ。ほつれたところを、毎日少しずつ繕うの。']], {sex: 'f', skin: '#8e5e3e', hair: '#1c140e', hairStyle: 'bun', beard: 'none', tunic: '#b8a27a', len: 'ankle', belt: '#5a3a22', mantle: null, head: 'veil', headCol: '#c9b58e', trim: null, trousers: null, boots: null, props: ['basket']}]],
+           animals: [['cat', 11, 5, 1.2], ['cat', 9, 4, -1.8], ['hen', 13, 6, 0.3], ['hen', 14, 6, 2.2]], people: [[8, 9, 0, 'townf']]},
+        ];
+        // ---- 2026-12-11 (4): houses to enter (the user: more animals, houses and the insides of houses). The plans,
+        // the furniture, the colours, the people and what they say are invented, after the houses and finds of Roman
+        // Egypt; what the records say is taken from the sources named in them. Each house has one door on this map, in
+        // the face of a block of houses near the place named.
+        const HS = {arce: {url: 'https://archives.arce.org/collections/villa-of-the-birds-mosaic-conservation', title: 'ARCE — Villa of the Birds Mosaic Conservation (Kom el-Dikka, Alexandria)'},
+                    balex5: {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Caesar/Alexandrian_War/A*.html', title: 'Bellum Alexandrinum 5 (LacusCurtius, Loeb translation 1955)'},
+                    ha: {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Historia_Augusta/Firmus_et_al*.html', title: 'Historia Augusta, Firmus, Saturninus, Proculus and Bonosus 8 (LacusCurtius, Loeb translation)'},
+                    tablet: {url: 'https://searcharchives.bl.uk/catalog/032-002025171', title: 'British Library, Add MS 34186 — school exercises on wax tablets'},
+                    eus: S.eus7};
+        const HOUSE_SCOPE = '家の間取り・家具・色・住む人とその言葉は、ローマ時代のエジプトの家と出土品を参考にした推定と創作です。記録の内容は示した史料の要約です。';
+        // the floors of pebbles and stone (tesserae) in the rich house: a frame, and inside it panels with birds, squares, or a
+        // rosette (the drawings and colours are estimates; the real floors are only recalled)
+        const mosaic = (e, St, we, [x0, z0, x1, z1, style]) => {
+          const P = we.paving, Y = .016, flat = (a, b, c, d, col, l) => e.quad([a, Y + l * .0015, b], [c, Y + l * .0015, b], [c, Y + l * .0015, d], [a, Y + l * .0015, d], St(col), P, [(a + c) / 2, -1, (b + d) / 2]);
+          flat(x0, z0, x1, z1, '#3b3530', 0); flat(x0 + .07, z0 + .07, x1 - .07, z1 - .07, '#9a4a32', 1); flat(x0 + .12, z0 + .12, x1 - .12, z1 - .12, '#ece4d2', 2);
+          const fan = (cx, cz, ru, rv, n, col, l, rot = 0) => { const y = Y + l * .0015; for (let i = 0; i < n; i++) { const a = rot + i / n * 6.283, b = rot + (i + 1) / n * 6.283;
+            e.tri([cx, y, cz], [cx + Math.cos(a) * ru, y, cz + Math.sin(a) * rv], [cx + Math.cos(b) * ru, y, cz + Math.sin(b) * rv], St(col), P, [cx, -1, cz]); } };
+          if (style === 'birds') {   // a grid of panels, a different bird in each
+            const n = Math.max(1, Math.round(x1 - x0 - .3)), m = Math.max(1, Math.round(z1 - z0 - .3)), w = (x1 - x0 - .3) / n, d = (z1 - z0 - .3) / m;
+            const kinds = [['#8f8f96', '#5e5e66'], ['#2f6f8f', '#2a4f3a'], ['#6b8f4e', '#3f5a2e'], ['#a0603a', '#5a3a22'], ['#b08a5a', '#6a5038'], ['#e8e2d6', '#9a9a9a'], ['#4f8f3e', '#c9962e'], ['#8a4a3a', '#3a2a22'], ['#c9b26a', '#7a6a3a']];
+            for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+              const a = x0 + .15 + i * w, b = z0 + .15 + j * d, cx = a + w / 2, cz = b + d / 2, s = Math.min(w, d) * .8, [c1, c2] = kinds[(i * 3 + j * 5) % kinds.length], dir = (i + j) % 2 ? 1 : -1;
+              flat(a + .015, b + .015, a + w - .015, b + d - .015, '#f3ecdf', 3);
+              const pt = (u, v, l) => [cx + u * s * dir, Y + l * .0015, cz + v * s], T3 = (p, q, r, col, l) => e.tri(pt(p[0], p[1], l), pt(q[0], q[1], l), pt(r[0], r[1], l), St(col), P, [cx, -1, cz]);
+              T3([-.18, -.02], [-.44, -.14], [-.42, .08], c2, 4);                    // the tail
+              fan(cx, cz, .24 * s, .15 * s, 10, c1, 4);                              // the body
+              fan(cx + .02 * s * dir, cz - .03 * s, .14 * s, .07 * s, 8, c2, 5);   // the wing
+              fan(cx + .25 * s * dir, cz - .13 * s, .075 * s, .07 * s, 8, c1, 5);  // the head
+              T3([.31, -.15], [.42, -.12], [.31, -.1], '#c9962e', 6);                // the beak
+              for (const u of [-.04, .05]) T3([u, .12], [u + .015, .12], [u + .03, .3], '#8a5a3a', 6);   // the legs
+            }
+          } else if (style === 'checker') {   // squares in two colours
+            const n = Math.max(2, Math.round((x1 - x0 - .3) * 3)), m = Math.max(2, Math.round((z1 - z0 - .3) * 3)), w = (x1 - x0 - .3) / n, d = (z1 - z0 - .3) / m;
+            for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if ((i + j) % 2) flat(x0 + .15 + i * w, z0 + .15 + j * d, x0 + .15 + (i + 1) * w, z0 + .15 + (j + 1) * d, '#4f5a6a', 3);
+          } else {   // a rosette of petals in a circle
+            const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = Math.min(x1 - x0, z1 - z0) / 2 - .25;
+            fan(cx, cz, r, r, 24, '#3b3530', 3); fan(cx, cz, r - .06, r - .06, 24, '#e8d9b4', 4);
+            for (let k = 0; k < 8; k++) { const a = k * .785, px = cx + Math.cos(a) * r * .45, pz = cz + Math.sin(a) * r * .45; fan(px, pz, r * .38, r * .14, 10, k % 2 ? '#b5654a' : '#c9a64a', 5, a); }
+            fan(cx, cz, r * .16, r * .16, 12, '#6f8a5a', 6);
+          }
+        };
+        // the paint of the walls (a red socle is drawn by the room itself): panels imitating coloured stone, a light band
+        const houseDeco = (e, zz, h) => {
+          const St = h.St, we = h.we, G = zz.grid, D = zz.deco || {}, at = (x, y) => (G[y] && G[y][x]) || '#', open = (x, y) => !'#WC '.includes(at(x, y));
+          if (D.paint && D.paint.length) {
+            const pal = D.paint.map(c => St(c)), band = St(D.band || '#f0e6d2');
+            for (let y = 0; y < G.length; y++) for (let x = 0; x < G[0].length; x++) {
+              if (at(x, y) !== '#') continue;
+              for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                if (!open(x + dx, y + dy)) continue;
+                const f = .512, pts = (y0, y1, u0, u1) => dx ? [[x + dx * f, y0, y + u0], [x + dx * f, y0, y + u1], [x + dx * f, y1, y + u1], [x + dx * f, y1, y + u0]] : [[x + u0, y0, y + dy * f], [x + u1, y0, y + dy * f], [x + u1, y1, y + dy * f], [x + u0, y1, y + dy * f]];
+                const q = (p, col) => e.quad(p[0], p[1], p[2], p[3], col, we.plaster, [x, .8, y]);
+                q(pts(.58, 1.1, -.42, .42), pal[(x * 3 + y * 5 + dx + 2 * dy + 9) % pal.length]);
+                q(pts(1.12, 1.18, -.5, .5), band);
+              }
+            }
+          }
+          for (const m of D.mosaics || []) mosaic(e, St, we, m);
+          // the columns of a court (tiles H): slender, with a base and a capital; a stair of masonry going up (D.stairs)
+          const lime = St(zz.archOverrides && zz.archOverrides.col || '#efe9de');
+          for (let y = 0; y < G.length; y++) for (let x = 0; x < G[0].length; x++) if (at(x, y) === 'H' && !(D.stairs || []).some(([a, b]) => a === x && b === y)) {
+            e.prism(h.xi(x, y, .17, 8), 0, .1, lime, we.ashlar); e.prism(h.xi(x, y, .11, 10), .1, 1.6, lime, we.ashlar); e.box(x, 1.6, y, .3, .08, .3, lime, we.ashlar); }
+          for (const [x, y] of D.stairs || []) for (let i = 0; i < 6; i++) e.box(x, 0, y + .42 - i * .16, .9, .16 + i * .2, .16, St('#d6c8aa'), we.ashlar);
+        };
+        const LOOKS = {town: (i) => ({townsfolk: true, look: {sex: i % 3 ? 'm' : 'f', props: []}}), townf: () => ({townsfolk: true, look: {sex: 'f', props: []}}),
+                       christian: (i) => ({townsfolk: true, look: {sex: i % 2 ? 'f' : 'm', props: i % 2 ? [] : ['codex']}})};
+        const houseDoors = [], inPlanMon = (x, y) => Object.values(MON).some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
+        for (const hs of HOUSES) {
+          const id = 'alexandria_house_' + hs.key;
+          const r = interiorZone(id, hs.title, hs.sub, hs.plan, {parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', interiorKind: 'home', badgeType: '家の中', siteEntrance: true,   // the way out leads back to the door it was entered by
+            arch3d: 'hall', archStyle: 'mouseion', wallH: 1.75, columnH: 1.6, archOverrides: hs.colors, hint: HOUSE_SCOPE, historyNote: HOUSE_SCOPE, siteScope: HOUSE_SCOPE,
+            loreKind: '暮らしと道具', siteArtwork: null, deco: hs.deco,
+            herd: hs.animals.map(([kind, x, y, h, more], i) => ({id: 'a' + i, kind, x0: x, z0: y, x1: x, z1: y, len: 0, cx: x, cz: y, h, ...(more || {})})),
+            crowd: hs.people.map(([x, y, h, kind], i) => ({id: hs.key + i, key: 'pattig', name: '', ...LOOKS[kind](i), x0: x, z0: y, x1: x, z1: y, len: 0, cx: x, cz: y, v: .2, ph: 0, h, k: 1}))});
+          for (const [x, y, type, label] of hs.things) prop(r, x, y, type, label);
+          for (const [key, x, y, type, title, text, src, period] of hs.lores) lore(r, key, x, y, type, title, text, HS[src], period);
+          for (const [key, name, at, opening, choices, look] of hs.talkers) talker(r, key, name, 'pattig', at, opening, choices, look);
+          (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[id] = houseDeco;
+          // the door: the street tile in front of the middle of a side of a block of houses near the place (the side toward
+          // the south first); the block is drawn as one house with the marked door
+          const px = P[hs.place][0] + hs.d[0], py = P[hs.place][1] + hs.d[1], taken = new Set([...z.districtDoors, ...z.npcs, ...z.furniture].map(o => o.x + ',' + o.y));
+          let best = null;
+          for (let y = Math.max(1, py - 12); y <= Math.min(H - 2, py + 12); y++) for (let x = Math.max(1, px - 12); x <= Math.min(W - 2, px + 12); x++) {
+            if (rows[y][x] !== 'L' || inPlanMon(x, y) || houseDoors.some(q => Math.abs(q.x - x) + Math.abs(q.y - y) < 3)) continue;
+            for (const [sx, sy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+              if (rows[y + sy][x + sx] !== '.') continue;
+              const fx = up(x) + sx * (KO + 1), fy = up(y) + sy * (KO + 1);
+              if (!z.grid[fy] || z.grid[fy][fx] !== '.' || taken.has(fx + ',' + fy)) continue;
+              const dd = Math.hypot(x - px, y - py) + (sy === 1 ? 0 : .4);
+              if (!best || dd < best.d) best = {d: dd, x, y, sx, sy, fx, fy};
+            }
+          }
+          if (!best) throw Error('Alexandria: no door for the house ' + hs.key);
+          houseDoors.push({x: best.x, y: best.y, sx: best.sx, sy: best.sy, color: hs.color, key: hs.key});
+          z.districtDoors.push({x: best.fx, y: best.fy, target: id, title: hs.title, label: '家の中に入る', spawn: {x: 8, y: 9}});
+        }
         // ---- the crowd (2026-12-11): people who walk to and fro in the streets or stand talking, drawn near the walker by
         // the engine (zone.crowd) and not persons of the game. Their numbers, places and dress are estimates: philosophers
         // in the long mantle near the Mouseion, the gymnasium and the Serapeum; Christians and the hearers of Mani look as
@@ -337,6 +499,54 @@
           return crowd;
         };
         { let made = null; Object.defineProperty(z, 'crowd', {get: () => made || (made = makeCrowd()), enumerable: false, configurable: true}); }
+        // ---- animals (2026-12-11 (4)): donkeys in the streets, camels at the Canopic gate, at the landings and on the
+        // Canopic street, dogs, cats and hens by the houses, goats and sheep near the gates and the gardens. The engine
+        // draws the nearest few dozen (zone.herd); their numbers, kinds and places are estimates.
+        const makeHerd = () => {
+          let seed = 7121; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+          const streets = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (rows[y][x] === '.' && z.grid[up(y)][up(x)] === '.') streets.push([x, y]);
+          const near = (a, r) => streets.filter(([x, y]) => Math.max(Math.abs(x - a[0]), Math.abs(y - a[1])) <= r);
+          const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], byHouse = streets.filter(([x, y]) => N4.some(([dx, dy]) => rows[y + dy][x + dx] === 'L'));
+          const clear = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0)) + 1; for (let i = 0; i <= n; i++) { const X = Math.round(x0 + (x1 - x0) * i / n), Z = Math.round(z0 + (z1 - z0) * i / n); if (!z.grid[Z] || z.grid[Z][X] !== '.') return false; } return true; };
+          const herd = []; let nid = 0;
+          const add = (kind, x0, z0, x1, z1, h, more) => { const len = Math.hypot(x1 - x0, z1 - z0);
+            herd.push({id: 'h' + nid++, kind, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: .22 + rnd() * .08, ph: rnd() * 2, h: h || 0, ...(more || {})}); };
+          const walker = (cells, kind, more) => { for (let t = 0; t < 12; t++) {
+            const [x, y] = pick(cells), dirs = N4.filter(([dx, dy]) => [1, 2].every(k => rows[y + dy * k] && rows[y + dy * k][x + dx * k] === '.'));
+            if (!dirs.length) continue;
+            const [dx, dy] = pick(dirs), L = 2 + Math.floor(rnd() * 3), lat = (rnd() - .5) * 3.2;
+            let l = L; while (l > 1 && !(rows[y + dy * l] && rows[y + dy * l][x + dx * l] === '.')) l--;
+            const x0 = up(x) + (dy ? lat : 0), z0 = up(y) + (dx ? lat : 0), x1 = up(x + dx * l) + (dy ? lat : 0), z1 = up(y + dy * l) + (dx ? lat : 0);
+            if (!clear(x0, z0, x1, z1)) continue;
+            add(kind, x0, z0, x1, z1, 0, typeof more === 'function' ? more() : more); return; } };
+          // n animals of a kind on the edge of a street, by the wall of a house (or anywhere in the given cells)
+          const byWall = (cells, kind, n, more) => { for (let t = 0; t < 12; t++) {
+            const [x, y] = pick(cells), sides = N4.filter(([dx, dy]) => rows[y + dy][x + dx] === 'L'), [dx, dy] = sides.length ? pick(sides) : [0, 0];
+            const lat = (rnd() - .5) * 3.4, bx = up(x) + dx * 2.05 + (dy || !sides.length ? lat : 0), bz = up(y) + dy * 2.05 + (dx || !sides.length ? (rnd() - .5) * 3.4 : 0);
+            if (!clear(bx, bz, bx, bz)) continue;
+            for (let i = 0; i < n; i++) { const X = bx + (rnd() - .5) * (dy || !sides.length ? 1.1 : .35), Z = bz + (rnd() - .5) * (dx || !sides.length ? 1.1 : .35);
+              if (clear(X, Z, X, Z)) add(kind, X, Z, X, Z, rnd() * 6.28, typeof more === 'function' ? more(i) : more); }
+            return; } };
+          const gate = near(G.canopic, 8), west = near(G.necropolis, 7), harbour = near(P.emporium, 7), centre = near(P.mesonpedion, 10), avenue = streets.filter(([x, y]) => onAvenueCell(x, y));
+          const landings = [...near(G.kibotos, 5), ...near([154, 101], 5)], gardens = [...near(P.gardens, 6), ...near(P.necropolis, 8)];
+          // donkeys
+          for (let i = 0; i < 600; i++) walker(streets, 'donkey'); for (let i = 0; i < 150; i++) walker(centre, 'donkey'); for (let i = 0; i < 150; i++) walker(harbour, 'donkey');
+          for (let i = 0; i < 100; i++) walker(avenue, 'donkey'); for (let i = 0; i < 250; i++) byWall(byHouse, 'donkey', 1);
+          // camels
+          for (let i = 0; i < 30; i++) walker(gate, 'camel', () => ({load: rnd() < .6})); for (let i = 0; i < 12; i++) byWall(gate, 'camel', 2 + Math.floor(rnd() * 3), () => ({rest: rnd() < .6}));
+          for (let i = 0; i < 12; i++) walker(landings, 'camel', () => ({load: rnd() < .7})); for (let i = 0; i < 6; i++) byWall(landings, 'camel', 2, () => ({rest: rnd() < .5}));
+          for (let i = 0; i < 30; i++) walker(avenue.filter(([x]) => x > P.mesonpedion[0]), 'camel', () => ({load: rnd() < .6}));
+          // dogs, cats and hens by the houses
+          for (let i = 0; i < 350; i++) byWall(byHouse, 'dog', 1, {lying: true}); for (let i = 0; i < 250; i++) walker(streets, 'dog', () => ({v: .36 + rnd() * .1}));
+          for (let i = 0; i < 450; i++) byWall(byHouse, 'cat', 1);
+          for (let i = 0; i < 300; i++) byWall(byHouse, 'hen', 3 + Math.floor(rnd() * 3), (j) => ({cock: j === 0}));
+          // goats and sheep near the gates and the gardens
+          for (let i = 0; i < 60; i++) byWall(gardens, 'goat', 2 + Math.floor(rnd() * 3)); for (let i = 0; i < 20; i++) byWall([...gate, ...west], 'goat', 2 + Math.floor(rnd() * 2));
+          for (let i = 0; i < 25; i++) byWall([...gate, ...west], 'sheep', 4 + Math.floor(rnd() * 4));
+          return herd;
+        };
+        { let made = null; Object.defineProperty(z, 'herd', {get: () => made || (made = makeHerd()), enumerable: false, configurable: true}); }
+        Object.assign(z, {herdScale: .45 / 1.85, herdR: 24, herdMax: 24, herdKindMax: {donkey: 7, camel: 6, dog: 4, cat: 4, hen: 8, goat: 6, sheep: 8}});   // at the size of the people of this map
         // the hook: blocks of houses, the walls, and the great buildings at their places
         (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[ZID] = (e, zz, h) => {
           const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
@@ -398,56 +608,99 @@
             e.box(fx, .012, fz, 2.2 + r2 * 2, .01, 1.2 + r * 1.4, field[k % 3], h.we.earth);
             if (r > .5) for (let j = 0; j < 4; j++) palm(fx - 1 + j * .7, fz + .9, .9 + hash(j, k) * .4); }
           // ---- houses: built without timber, on vaults, with flat roofs of rubble or paving (Bellum Alexandrinum 1.3).
-          // A block of 40 m holds houses round small courts; the plan, the storeys (one storey about 4 m) and colours are estimates.
-          const fac = [lime, lime2, lime3, warm], doorC = St('#4b3726'), winC = St('#3a3028');
+          // A block of 40 m is drawn as one house round a court, as four or three narrower houses, as a tall house with
+          // shops below, as a workshop yard or as a garden (2026-12-11 (4): more and smaller houses, terraces on the
+          // roofs). The plans, the storeys (one storey about 4 m), what stands on the roofs and the colours are estimates.
+          const fac = [lime, lime2, lime3, warm, St('#e9d9bd'), St('#d9c7a6')], doorC = St('#4b3726'), winC = St('#3a3028'), sillC = St('#efe6d2');
+          const roofs = [St('#cdbf9f'), St('#c2b190'), St('#d5c8ab'), St('#b9a684')], reed = St('#b59a62'), court = St('#bfae8c');
           const awn = [St('#a5523a'), St('#3f5f7a'), St('#b38a3e'), St('#6b7a45'), St('#d8cdb4')];
           const street = (x, y) => rows[y] && rows[y][x] === '.';
           const onAvenue = new Set(DATA.avenue.map(([x, y]) => x + ',' + y));
-          // the face of a house toward a street: a door at its foot, small windows on the upper storeys, and on the
-          // Canopic street the awnings of shops (all estimates)
-          const face = (cx, cz, dir, half, ht, k, shop) => {
-            const nx = dir === 'w' ? -1 : dir === 'e' ? 1 : 0, nz = dir === 'n' ? -1 : dir === 's' ? 1 : 0, along = nz !== 0;
-            const put = (u, y, w, hh, c) => along ? e.box(cx + u, y, cz + nz * .007, w, hh, .016, c, PL) : e.box(cx + nx * .007, y, cz + u, .016, hh, w, c, PL);
-            const du = (hash(k, 7) - .5) * half;
-            put(du, 0, .055, .075, doorC);
-            for (const [lv, need] of [[.135, .19], [.235, .29], [.335, .39]]) if (ht > need) for (const u of [-.6, -.2, .2, .6]) if (Math.abs(u * half - du) > .05 || lv > .14) put(u * half, lv, .03, .032, winC);
-            if (shop) for (const u of [-.5, .5]) { const c = awn[Math.floor(hash(k, u * 10 + 3) * 5)], u0 = u * half - .16, u1 = u * half + .16;
-              const P0 = (uu, y, o) => along ? [cx + uu, y, cz + nz * o] : [cx + nx * o, y, cz + uu];
+          const doorAt = new Map(houseDoors.map(d => [d.x + ',' + d.y, d]));
+          // a face toward a street: (cx, cz) its middle, (nx, nz) its way out, half its half width, ht its height; a door at
+          // its foot (or the marked door of a house that can be entered), windows on the upper storeys, and on the
+          // Canopic street the openings and awnings of shops
+          const face = (cx, cz, nx, nz, half, ht, k, shop, inside, enter) => {
+            const P0 = (u, y, o) => nz ? [cx + u, y, cz + nz * o] : [cx + nx * o, y, cz + u];
+            const q = (u0, u1, y0, y1, c, o = .004) => e.quad(P0(u0, y0, o), P0(u1, y0, o), P0(u1, y1, o), P0(u0, y1, o), c, PL, inside);
+            if (enter) {   // a door to enter: a frame of light stone and a painted board above it
+              q(-.03, .03, 0, .098, doorC); q(-.038, -.029, 0, .106, sillC, .006); q(.029, .038, 0, .106, sillC, .006); q(-.04, .04, .098, .108, sillC, .007);
+              q(-.034, .034, .112, .128, St(enter), .008);
+            } else if (!shop) { const du = (hash(k, 7) - .5) * half; q(du - .022, du + .022, 0, .085, doorC); }
+            const win = half > .3 ? [-.62, -.22, .22, .62] : [-.42, .42];
+            for (const [lv, need] of [[.14, .19], [.235, .29], [.335, .39], [.435, .49]]) if (ht > need) for (const u of win) {
+              if (enter && lv < .15 && Math.abs(u * half) < .07) continue;
+              q(u * half - .012, u * half + .012, lv, lv + .03, winC); q(u * half - .016, u * half + .016, lv - .005, lv, sillC, .006);
+            }
+            if (shop) for (const u of half > .3 ? [-.5, .5] : [0]) { const c = awn[Math.floor(hash(k, u * 10 + 3) * 5)], u0 = u * half - .13, u1 = u * half + .13;
+              q(u0 + .02, u1 - .02, 0, .085, doorC);
               e.quad(P0(u0, .1, .01), P0(u1, .1, .01), P0(u1, .072, .11), P0(u0, .072, .11), c, PL, [cx, -1, cz]); }
           };
-          const faces = (x, y, k, o, hts) => {   // hts: heights of the n, s, w, e sides
-            for (const [d, dx, dy, i] of [['n', 0, -1, 0], ['s', 0, 1, 1], ['w', -1, 0, 2], ['e', 1, 0, 3]]) {
-              if (!street(x + dx, y + dy)) continue;
-              face(x + dx * o, y + dy * o, d, o, hts[i], k + i, onAvenue.has((x + dx) + ',' + (y + dy)));
-            }
+          // the terrace on a roof and what stands on it: a room, the head of the stair, a shade of reeds, a light-well
+          const roofTop = (x, z, w, d, ht, k) => {
+            const r = hash(k, 11), r2 = hash(k, 13), y = ht + .001;
+            e.quad([x - w / 2 + .012, y, z - d / 2 + .012], [x + w / 2 - .012, y, z - d / 2 + .012], [x + w / 2 - .012, y, z + d / 2 - .012], [x - w / 2 + .012, y, z + d / 2 - .012], roofs[k & 3], PL, [x, -1, z]);
+            if (r < .2) e.box(x + (r2 - .5) * w * .45, ht, z + (r - .1) * d * 2, w * .32, .052, d * .3, fac[(k + 1) % 6], M);
+            else if (r < .38) e.box(x - w / 2 + .05, ht, z - d / 2 + .05, .075, .045, .075, fac[(k + 2) % 6], M);
+            else if (r < .52) { const yy = ht + .045, a = x - w * .22, b = z - d * .2, c = x + w * .22, f = z + d * .2;
+              e.quad([a, yy, b], [c, yy, b], [c, yy, f], [a, yy, f], reed, PL, [x, -1, z]);
+              for (const [px, pz] of [[a, b], [c, b], [a, f], [c, f]]) e.box(px, ht, pz, .008, .045, .008, shade, M); }
+            else if (r < .64) e.quad([x - .05, y + .001, z - .05], [x + .05, y + .001, z - .05], [x + .05, y + .001, z + .05], [x - .05, y + .001, z + .05], shade, PL, [x, -1, z]);
           };
+          const lot = (x, z, w, d, ht, k) => { e.box(x, 0, z, w, ht, d, fac[k % 6], M); roofTop(x, z, w, d, ht, k); };
+          const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
             if (rows[y][x] !== 'L' || inMon(x, y)) continue;
-            const r = hash(x, y), r2 = hash(y, x), r3 = hash(x + 7, y * 3), c = fac[Math.floor(r3 * 4) % 4], c2 = fac[Math.floor(r2 * 4) % 4], k = x * 131 + y;
-            const st = (n) => .1 * n + .01;   // n storeys
-            if (r > .955) { tree(x - .15, y - .1, .9 + r2 * .4); tree(x + .2, y + .15, .7 + r3 * .4); continue; }   // a garden
-            if (r < .48) {   // a house round a court: four wings, the street side higher
-              const o = .45, t = .16, hN = st(1 + (r2 > .45) + (r2 > .85)), hS = st(1 + (r3 > .6)), hW = st(1), hE = st(1 + (r2 > .7));
+            const r = hash(x, y), r2 = hash(y, x), r3 = hash(x + 7, y * 3), k = x * 131 + y, dr = doorAt.get(x + ',' + y);
+            const st = (n) => .1 * n + .01, av = (dx, dy) => onAvenue.has((x + dx) + ',' + (y + dy));
+            const enterOn = (dx, dy) => dr && dr.sx === dx && dr.sy === dy ? dr.color : null;
+            const kind = dr ? (r < .5 ? 'court' : 'tall') : r < .26 ? 'four' : r < .46 ? 'court' : r < .64 ? 'row' : r < .84 ? 'tall' : r < .955 ? 'yard' : 'garden';
+            if (kind === 'garden') { tree(x - .15, y - .1, .9 + r2 * .4); tree(x + .2, y + .15, .7 + r3 * .4); continue; }
+            if (kind === 'four') {   // four houses of 20 m, each of one to three storeys
+              for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+                const kk = k * 4 + a + 2 * b + 3, hh = st(1 + (hash(kk, 5) > .45) + (hash(kk, 9) > .8)), lx = x + a * .225, lz = y + b * .225;
+                lot(lx, lz, .44, .44, hh, kk);
+                for (const [dx, dy] of SIDES) if ((dx && dx === a) || (dy && dy === b)) if (street(x + dx, y + dy))
+                  face(dx ? x + dx * .45 : lx, dy ? y + dy * .45 : lz, dx, dy, .21, hh, kk, av(dx, dy), [lx, hh / 2, lz], null);
+              }
+            } else if (kind === 'court') {   // a house round a court: four wings, the street side higher
+              const o = .45, t = .16, hN = st(1 + (r2 > .45) + (r2 > .85)), hS = st(1 + (r3 > .6)), hW = st(1), hE = st(1 + (r2 > .7)), c = fac[Math.floor(r3 * 6) % 6], c2 = fac[Math.floor(r2 * 6) % 6];
               e.box(x, 0, y - o + t / 2, 2 * o, hN, t, c, M); e.box(x, 0, y + o - t / 2, 2 * o, hS, t, c2, M);
               e.box(x - o + t / 2, 0, y, t, hW, 2 * o - 2 * t, c, M); e.box(x + o - t / 2, 0, y, t, hE, 2 * o - 2 * t, c2, M);
-              e.box(x, .002, y, 2 * o - 2 * t, .004, 2 * o - 2 * t, St('#bfae8c'), PL);                     // the paved court
-              if (r3 > .55) e.box(x - o + .12, hN, y - o + .1, .16, .06, .14, c2, M);                         // a room on the roof
+              for (const [cx, cz, w, d, hh, i] of [[x, y - o + t / 2, 2 * o, t, hN, 0], [x, y + o - t / 2, 2 * o, t, hS, 1]]) e.quad([cx - w / 2 + .01, hh + .001, cz - d / 2 + .01], [cx + w / 2 - .01, hh + .001, cz - d / 2 + .01], [cx + w / 2 - .01, hh + .001, cz + d / 2 - .01], [cx - w / 2 + .01, hh + .001, cz + d / 2 - .01], roofs[(k + i) & 3], PL, [cx, -1, cz]);
+              e.box(x, .002, y, 2 * o - 2 * t, .004, 2 * o - 2 * t, court, PL);                                           // the paved court
+              if (r3 > .55) e.box(x - o + .12, hN, y - o + .1, .16, .06, .14, c2, M);                                         // a room on the roof
               if (r2 > .72) for (const [a, b] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) col(x + a, y + b, 0, .09, .01);   // a peristyle
-              else if (r2 < .18) tree(x, y, .55);                                                              // a tree in the court
-              e.box(x - o + t / 2, Math.min(hN, hW), y - o + t / 2, t, .012, t, St('#9c8a6c'), PL);          // the stair-head on the roof
-              faces(x, y, k, o, [hN, hS, hW, hE]);
-            } else if (r < .8) {   // two houses side by side, each with a light-well
-              const hA = st(1 + (r2 > .4) + (r2 > .8)), hB = st(1 + (r3 > .5)), along = r3 > .5;
-              if (along) { e.box(x - .225, 0, y, .43, hA, .9, c, M); e.box(x + .225, 0, y, .43, hB, .9, c2, M); }
-              else { e.box(x, 0, y - .225, .9, hA, .43, c, M); e.box(x, 0, y + .225, .9, hB, .43, c2, M); }
-              e.box(along ? x - .225 : x + .2, hA - .01, along ? y + .2 : y - .225, .12, .02, .12, shade, PL);   // the light-well, seen as a dark square
-              const lo = Math.min(hA, hB), hi = Math.max(hA, hB);
-              faces(x, y, k, .45, along ? [hi, hi, hA, hB] : [hA, hB, hi, hi]);
-            } else {   // a tall house of three or four storeys
-              const hT = st(3 + (r2 > .6));
-              e.box(x, 0, y, .88, hT, .88, c, M);
-              e.box(x + (r2 - .5) * .4, hT, y + (r3 - .5) * .4, .26, .07, .26, c2, M);
-              faces(x, y, k, .44, [hT, hT, hT, hT]);
+              else if (r2 < .3) tree(x, y, .55);                                                                             // a tree in the court
+              else e.prism(xi(x + .08, y + .06, .02, 6), 0, .025, stone, M);                                                 // the well-head of the cistern
+              const hs = [hN, hS, hW, hE];
+              SIDES.forEach(([dx, dy], i) => { if (street(x + dx, y + dy)) face(x + dx * o, y + dy * o, dx, dy, o, hs[i], k + i, av(dx, dy), [x, .05, y], enterOn(dx, dy)); });
+            } else if (kind === 'row') {   // three narrow houses along the street, a yard and a low building behind
+              let side = SIDES.find(([dx, dy]) => av(dx, dy)) || SIDES.find(([dx, dy]) => street(x + dx, y + dy)) || [0, 1];
+              const [dx, dy] = side, ax = dy ? 1 : 0, az = dx ? 1 : 0;   // (ax, az): along the street
+              for (let i = -1; i <= 1; i++) {
+                const kk = k * 3 + i + 1, hh = st(2 + (hash(kk, 5) > .4) + (hash(kk, 9) > .85)), cx = x + dx * .2 + ax * i * .3, cz = y + dy * .2 + az * i * .3;
+                e.box(cx, 0, cz, ax ? .29 : .5, hh, az ? .29 : .5, fac[kk % 6], M); roofTop(cx, cz, ax ? .29 : .5, az ? .29 : .5, hh, kk);
+                face(x + dx * .45 + ax * i * .3, y + dy * .45 + az * i * .3, dx, dy, .14, hh, kk, av(dx, dy), [cx, hh / 2, cz], null);
+              }
+              const bx = x - dx * .36, bz = y - dy * .36;
+              lot(bx, bz, ax ? .9 : .18, az ? .9 : .18, st(1), k + 5);                                                        // the low building behind
+              e.box(x - dx * .1, .002, y - dy * .1, ax ? .86 : .34, .004, az ? .86 : .34, court, PL);                        // the yard
+              for (const s of [-1, 1]) e.box(x + ax * s * .44 - dx * .1, 0, y + az * s * .44 - dy * .1, ax ? .02 : .36, .06, az ? .02 : .36, fac[(k + 3) % 6], M);
+              if (street(x - dx, y - dy)) face(x - dx * .45, y - dy * .45, -dx, -dy, .45, st(1), k + 7, av(-dx, -dy), [bx, .05, bz], null);
+            } else if (kind === 'tall') {   // a tall house of three to five storeys, with shops on the Canopic street
+              const hT = st(3 + (r2 > .6) + (r2 > .92)), c = fac[Math.floor(r3 * 6) % 6];
+              e.box(x, 0, y, .88, hT, .88, c, M); roofTop(x, y, .88, .88, hT, k);
+              SIDES.forEach(([dx, dy], i) => { if (street(x + dx, y + dy)) face(x + dx * .44, y + dy * .44, dx, dy, .44, hT, k + i, av(dx, dy) && !enterOn(dx, dy), [x, .05, y], enterOn(dx, dy)); });
+            } else {   // a workshop: low sheds on two sides of a yard, a kiln and jars
+              const c = fac[Math.floor(r3 * 6) % 6], a = r2 < .5 ? -1 : 1;
+              e.box(x, 0, y - .3, .88, st(1), .28, c, M); e.box(x + a * .3, 0, y + .14, .28, st(1), .6, c, M);
+              e.quad([x - .43, st(1) + .001, y - .43], [x + .43, st(1) + .001, y - .43], [x + .43, st(1) + .001, y - .17], [x - .43, st(1) + .001, y - .17], roofs[k & 3], PL, [x, -1, y]);
+              e.box(x - a * .14, .002, y + .14, .56, .004, .58, court, PL);
+              e.box(x - a * .44, 0, y + .14, .02, .05, .6, c, M); e.box(x - a * .14, 0, y + .44, .58, .05, .02, c, M);
+              e.prism(xi(x - a * .2, y + .2, .055, 7), 0, .07, St('#a0705a'), M, St('#3a2a22'));                               // a kiln
+              for (let j = 0; j < 3; j++) e.prism(xi(x - a * (.02 + j * .05), y + .02, .014, 5), 0, .03, tile, M);           // jars
+              SIDES.forEach(([dx, dy], i) => { if (street(x + dx, y + dy)) face(x + dx * .45, y + dy * .45, dx, dy, .45, st(1), k + i, false, [x, .05, y], null); });
             }
           }
           // ---- the circuit of the walls: a line of 8 m and about 11 m high, with towers at intervals (thickness, height,

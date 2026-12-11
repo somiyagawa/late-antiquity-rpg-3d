@@ -71,7 +71,7 @@ if '/*mh-render-grid*/' not in eng:
     # walkers, drawn at their usual size against the finer grid, stand in a city K times larger (2026-12-11).
     reps = [
      ('let ne=t.buildGround(F),Ae=ne.length,J=S0(F);',
-      '/*mh-render-grid*/let FR=F.renderGrid?{...F,grid:F.renderGrid,renderGrid:null,furniture:[],landmarks:[],npcs:[],districtDoors:[],specialDoors:[],__rs:F.renderScale||1}:F;'
+      '/*mh-render-grid*/let FR=F.renderGrid?{...F,grid:F.renderGrid,renderGrid:null,furniture:[],landmarks:[],npcs:[],districtDoors:[],specialDoors:[],__rs:F.renderScale||1,__src:F}:F;'
       'let ne=t.buildGround(FR),Ae=ne.length,J=S0(FR);'),
      ('le(ne),mhSetGround(c,ne,F),', 'le(ne),mhSetGround(c,ne,FR),FR!==F&&(c.uGroundMix.value=0),'),
      ('jt=m0({zone:F,data:ne,rasterData:Me,profile:He,mats:h,quality:ut.terrain}),Y.add(jt.group),mhBoardDetail(jt,F,h,ut.terrain,t.isBlocked),',
@@ -97,7 +97,7 @@ if '/*mh-render-grid*/' not in eng:
      # the people of a crowd (zone.crowd): figures that walk to and fro on a line, or stand, near the walker only; they
      # are not persons of the game (no mark, no talk) and block nobody
      ('for(let[ve,it]of Ct)it.seen||(X.remove(it.root),it.dispose(),Ct.delete(ve));',
-      '/*mh-crowd*/if(Re.crowd&&Re.crowd.length){let cr=Re.crowd,R=Re.crowdR||30,cap=Math.round((Re.crowdMax||40)*($e==="low"?.5:$e==="high"?1.3:1)),cand=[];'
+      '/*mh-crowd*/Re.__mhAt=Q;if(Re.crowd&&Re.crowd.length){let cr=Re.crowd,R=Re.crowdR||30,cap=Math.round((Re.crowdMax||40)*($e==="low"?.5:$e==="high"?1.3:1)),cand=[];'
       'for(let i=0;i<cr.length;i++){let p=cr[i],d=Math.max(Math.abs(p.cx-Q.x),Math.abs(p.cz-Q.z))*(Ct.has("crowd:"+p.id)?.8:1);d<=R&&cand.push([d,p])}'
       'cand.sort((a,b)=>a[0]-b[0]);for(let j=0;j<cand.length&&j<cap;j++){let p=cand[j][1],x=p.x0,z=p.z0;'
       'if(p.len>0){let u=(De*p.v/p.len+p.ph)%2;u=u<1?u:2-u;x=p.x0+(p.x1-p.x0)*u;z=p.z0+(p.z1-p.z0)*u}'
@@ -107,6 +107,71 @@ if '/*mh-render-grid*/' not in eng:
     for a_, b_ in reps:
         assert eng.count(a_) == 1, a_
         eng = eng.replace(a_, b_, 1)
+if '/*mh-herd*/' not in eng:
+    # Animals of a large map (zone.herd), drawn near the walker only, as the crowd of people (2026-12-11 (4)). A room map
+    # (an interior) may have a few animals too. The animals are those of the engine (MH_ANIMALS, mhAnimalParts,
+    # mhAnimalPose); an animal with a line walks to and fro on it and moves its legs as it goes.
+    HERD = (
+     "// Animals of a map seen as a room (zone.herd), drawn near the walker only, as the crowd of people (2026-12-11):\n"
+     "// [{id, kind, x0, z0, x1, z1, len, cx, cz, v, ph, h, s, rest, lying, cock, load}] in the tiles of the walking grid.\n"
+     "// An animal with a line (len > 0) walks to and fro on it at v tiles a second; the others stand, feed or lie, facing h.\n"
+     "// K is the scale at which the group of the map is drawn (renderScale); s is one metre (zone.herdScale by default).\n"
+     "function mhHerdAttach(group, zone, mat, T, K, sink) {\n"
+     "  const list = zone.herd; if (!list || !list.length || !mat) return;\n"
+     "  const box = new T.Group(); box.name = 'herd'; box.scale.setScalar(1 / K); box.position.set(-(K - 1) / (2 * K), 0, -(K - 1) / (2 * K)); group.add(box);\n"
+     "  const made = {}, live = zone.__mhHerd = new Map(), R = zone.herdR || 26, cap = zone.herdMax || 26, S = zone.herdScale || 1 / 1.85, y0 = zone.floorY != null ? zone.floorY : .014;\n"
+     "  const geometry = mesh => { const g = new T.Geometry(); g.setAttribute('position', new T.Attribute(mesh.p, 3)); g.setAttribute('normal', new T.Attribute(mesh.n, 3)); g.setAttribute('color', new T.Attribute(mesh.c, 3));\n"
+     "    g.setAttribute('sway', new T.Attribute(new Float32Array(mesh.p.length / 3), 1)); g.computeBoundingSphere(); sink.push(g); return g; };\n"
+     "  const build = (sp, k) => {\n"
+     "    const kind = sp.kind, A = MH_ANIMALS[kind], walks = sp.len > 0;\n"
+     "    const rest = !walks && !!A.rest && (sp.rest !== undefined ? !!sp.rest : kind === 'dog' ? !!sp.lying : kind !== 'camel' && !!A.sits);\n"
+     "    const variant = (k * 7 + 3) % (A.coats ? A.coats.length : 1), load = kind === 'camel' && !rest && !!sp.load, cock = !!sp.cock;\n"
+     "    const key = [kind, rest, variant, load, cock].join('|');\n"
+     "    const parts = made[key] || (made[key] = Object.fromEntries(Object.entries(mhAnimalParts(kind, {rest, variant, load, cock})).map(([n, q]) => [n, {...q, geo: geometry(q.mesh)}])));\n"
+     "    const root = new T.Group(), node = {};\n"
+     "    for (const [n, q] of Object.entries(parts)) { const g = new T.Group(), m = new T.Mesh(q.geo, mat); m.castShadow = !A.small || n === 'body'; m.receiveShadow = !A.small; g.add(m); g.position.set(q.at[0], q.at[1], q.at[2]); node[n] = g; }\n"
+     "    for (const [n, q] of Object.entries(parts)) (q.parent ? node[q.parent] : root).add(node[n]);\n"
+     "    const hold = new T.Group(); hold.add(root); hold.scale.setScalar(sp.s || S); hold.position.set(sp.x0, y0, sp.z0); hold.rotation.y = sp.h || 0; box.add(hold);\n"
+     "    return {kind, phase: (k * 1.618) % 6.283, rest, lift: rest ? A.rest.lift : 0, asleep: rest && kind === 'dog' && k % 2 === 0, root, node, hold, sp, walks};\n"
+     "  };\n"
+     "  const pick = (px, pz) => {\n"
+     "    const cand = [];\n"
+     "    for (let i = 0; i < list.length; i++) { const p = list[i], d = Math.max(Math.abs(p.cx - px), Math.abs(p.cz - pz)) * (live.has(p.id) ? .8 : 1); if (d <= R && MH_ANIMALS[p.kind]) cand.push([d, i]); }\n"
+     "    cand.sort((a, b) => a[0] - b[0]); const keep = new Set(), per = {}, kmax = zone.herdKindMax || {};   // at most kmax[kind] of a kind, so that the nearest are not all donkeys\n"
+     "    for (let j = 0; j < cand.length && keep.size < cap; j++) { const i = cand[j][1], p = list[i]; per[p.kind] = (per[p.kind] || 0) + 1; if (per[p.kind] > (kmax[p.kind] || cap)) continue;\n"
+     "      keep.add(p.id); if (!live.has(p.id)) live.set(p.id, build(p, i)); }\n"
+     "    for (const [id, a] of live) if (!keep.has(id)) { box.remove(a.hold); live.delete(id); }\n"
+     "  };\n"
+     "  const dg = new T.Geometry(); for (const [n, k] of [['position', 3], ['normal', 3], ['color', 3], ['sway', 1]]) dg.setAttribute(n, new T.Attribute(new Float32Array(3 * k), k)); sink.push(dg);\n"
+     "  const driver = new T.Mesh(dg, mat); driver.frustumCulled = false; driver.position.set(0, -1, 0); box.add(driver);\n"
+     "  let last = -1;\n"
+     "  driver.onBeforeRender = (r, sc, cam) => {\n"
+     "    const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000;\n"
+     "    if (t - last > .3 || last < 0) {   // where the walker is (the engine leaves it on the zone; else where the camera looks)\n"
+     "      let at = zone.__mhAt, px, pz;\n"
+     "      if (at) { px = at.x; pz = at.z; }\n"
+     "      else if (cam && cam.isPerspectiveCamera) { const m = cam.matrixWorld.elements; if (m[9] > 1e-3) { const k = m[13] / m[9]; px = m[12] - m[8] * k; pz = m[14] - m[10] * k; } else { px = m[12]; pz = m[14]; } }\n"
+     "      if (px !== undefined) { last = t; pick(px, pz); }\n"
+     "    }\n"
+     "    for (const a of live.values()) {\n"
+     "      const sp = a.sp;\n"
+     "      if (a.walks) { let u = (t * sp.v / sp.len + (sp.ph || 0)) % 2; const back = u >= 1; u = back ? 2 - u : u; const g = back ? -1 : 1;\n"
+     "        a.hold.position.set(sp.x0 + (sp.x1 - sp.x0) * u, y0, sp.z0 + (sp.z1 - sp.z0) * u); a.hold.rotation.y = Math.atan2((sp.x1 - sp.x0) * g, (sp.z1 - sp.z0) * g);\n"
+     "        a.walkU = t * sp.v / (sp.s || S) * .55; }\n"
+     "      const P = mhAnimalPose(a, t);\n"
+     "      for (const n in P.rot) { const g = a.node[n]; if (g) g.rotation.set(P.rot[n][0], P.rot[n][1], P.rot[n][2]); }\n"
+     "      if (a.walks) { a.root.position.set(0, P.lift, 0); a.root.rotation.y = 0; } else { a.root.position.set(P.dx, P.lift, P.dz); a.root.rotation.y = P.yaw; }\n"
+     "      if (a.node.body) a.node.body.scale.set(1 + P.breath, 1 + P.breath, 1);\n"
+     "    }\n"
+     "  };\n"
+     "}\n")
+    a1 = 'function mhAnimalsAttach(group, zone, mat, T) {'; assert eng.count(a1) == 1
+    eng = eng.replace(a1, HERD + a1, 1)
+    # an animal on a line moves its legs as it goes (walkU: the distance gone, in strides)
+    a2 = '  const chew = gate(s(t * .17 + p * 1.3))'; assert eng.count(a2) == 1
+    eng = eng.replace(a2, '  if (a.walkU !== undefined) { speed = 1; u = a.walkU; graze = 0; }   /*mh-herd*/\n' + a2, 1)
+    a3 = 'e.seaSheet&&mhSeaSheet(e,c,d,h,s);return{group:c,'; assert eng.count(a3) == 1
+    eng = eng.replace(a3, 'e.seaSheet&&mhSeaSheet(e,c,d,h,s);try{let HZ=e.__src||e;HZ.herd&&mhHerdAttach(c,HZ,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt},e.__rs||1,h)}catch(mhE){console.warn("[herd]",mhE)}return{group:c,', 1)
 out = out[:ea] + eng.encode('utf-8') + out[eb:]
 # ---- the game: what a map of half a million tiles needs
 gtag = b'<script data-offline-module="game.js">'; assert out.count(gtag) == 1
