@@ -4027,6 +4027,189 @@ const MONUMENT_SITES = (() => {
           for (let i = 0; i < 4; i++) { const y0 = 15 + i * 6; if (line(11, y0, 11, y0 + 3)) add(town([]), 11, y0, 11, y0 + 3); if (line(33, y0, 33, y0 + 3)) add(town([]), 33, y0, 33, y0 + 3); }
           SM.crowd = crowd;
         }
+        // ---- 2026-12-12 (11): the Caesareum (Sebasteion) by the Great Harbour, walked at 1.85 m a tile. Philo, Legatio 151:
+        // opposite the best harbour, a temple of Caesar, lofty and huge, full of offerings, paintings and statues, decked with
+        // silver and gold, with porticoes, libraries, men's halls, groves, gateways, open terraces and courts, a hope of safety
+        // for those who sail out or in. Pliny 36.69: two obelisks at the temple of Caesar by the harbour. The Met's bronze crabs
+        // from one of them: re-erected by the prefect Barbarus and the architect Pontius in the 18th year of (probably)
+        // Augustus; first set up at Heliopolis by Thutmose III. Eusebius, Church History 6.41: the persecution at Alexandria
+        // the year before Decius' edict, and the sacrifices when the edict came (where they were held is not said). The plan,
+        // the size, the places and forms of every part, and the Pharos far off are estimates.
+        S.philo = {url: 'https://cts.perseids.org/read/greekLit/tlg0018/tlg031/1st1K-eng1/141-160', title: 'Philo, On the Embassy to Gaius 151 (Yonge translation, Perseids)'};
+        S.metcrab = {url: 'https://metmuseum.org/art/collection/search/551894', title: 'The Metropolitan Museum of Art, Crab from “Cleopatra’s Needle” (81.2.2)'};
+        S.eus6 = {url: 'https://www.newadvent.org/fathers/250106.htm', title: 'Eusebius, Church History 6.41 (NPNF, New Advent)'};
+        const CA = 'alexandria_caesareum', CW = 61, CH2 = 53;
+        const caesScope = 'カイサレイオン（セバステイオン）の平面は見つかっていません。フィロン『ガイウスへの使節』151の記述（大港に向かい合う、高く大きなカエサルの神殿。奉納の絵と像、金銀の飾り、柱廊・書庫・男たちの広間・森・門・屋根のない台地と中庭）と、プリニウス36.69の港のそばの2本のオベリスクをもとにした推定図です（1マス1.85 m）。広さ（約113 × 98 m）、神殿の向きと形、柱廊と部屋の配置、書庫の部屋、森、門、オベリスクの間隔、遠くのファロスはすべて推定です。';
+        const caes = (() => {
+          const g = []; for (let y = 0; y < CH2; y++) g.push(Array(CW).fill('L'));
+          const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+          const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+          fill(2, 2, 58, 6, '.');                                         // the quay on the harbour
+          set(24, 4, 'L'); set(36, 4, 'L');                               // the two obelisks
+          fill(28, 7, 32, 7, '.');                                        // the gateway on the harbour side
+          fill(4, 8, 56, 46, '.');                                        // inside the walls (x 3 and 57, y 7 and 47)
+          fill(28, 47, 32, 52, '.');                                      // the south gate and the street to the city
+          fill(4, 9, 10, 45, 'L'); fill(4, 18, 9, 26, '.'); set(10, 22, '.');   // the rooms on the west; one of them, the book room, open
+          for (let y = 9; y <= 45; y += 2) { set(12, y, 'L'); set(48, y, 'L'); }   // the porticoes on the west and the east
+          fill(50, 9, 56, 45, 'L');                                       // the halls on the east
+          fill(23, 16, 37, 31, 'L');                                      // the temple on its podium, facing the harbour
+          set(30, 10, 'L');                                               // the altar
+          set(18, 14, 'L'); set(42, 14, 'L');                             // statues on bases
+          for (let y = 35; y <= 43; y += 4) for (let x = 16; x <= 44; x += 4) if (Math.abs(x - 30) > 2) set(x, y, 'L');   // the grove
+          return g.map(r => r.join(''));
+        })();
+        const CS = {id: CA, parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: false, cutR: .9, openAir: true,
+          title: 'カイサレイオン — 大港に向かうカエサルの神域', shortTitle: 'カイサレイオン — 大港に向かうカエサルの神域', sub: 'フィロンの記述にもとづく推定図（1マス1.85 m）', badgeType: 'カイサレイオン', theme: city.theme,
+          grid: caes, spawn: {x: 30, y: 45}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 3.0, wallH: 3.2, camPitch: .9, camDist: 14,
+          archOverrides: {wall: '#e8e1d0', wall2: '#d9cfb9', band: '#b8a074', floor: '#dad2bf', floor2: '#cfc6b0'}, districtDoors: [], crowdR: 30, crowdMax: 40,
+          hint: '南の門から入ると、森の向こうに北の大港を向く神殿があります。西の柱廊の奥に書庫の部屋、東に広間。北の門を出ると波止場で、2本のオベリスクが立っています。南の門から街の全図へ出られます。',
+          siteScope: caesScope, historyNote: caesScope, loreKind: '史料の記録', siteArtwork: null};
+        INTERIOR_ZONES[CA] = CS;
+        for (const x of [28, 29, 30, 31, 32]) CS.districtDoors.push({x, y: 52, target: ZID, title: 'アレクサンドリア — 街の全図', label: '門を出て街へ', get spawn() {
+          const d = z.districtDoors.find(q => q.target === CA); if (!d) return z.spawn;
+          for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (walk(z.grid, d.x + a, d.y + b)) return {x: d.x + a, y: d.y + b};
+          return z.spawn; }});
+        door(null, CA, 'カイサレイオン', 'カイサレイオン（カエサルの神域）の門へ入る', [30, 45], [MON.caesareum[0] + 2, MON.caesareum[3] + 1]);
+        // records
+        lore(CS, 'sebasteum', 14, 10, 'stoneblock', 'カエサルの神域', 'フィロン『ガイウスへの使節』151（1世紀）によれば、大港に向かい合ってカエサルの神殿があり、高く大きく、ほかの街のどれよりも美しかった。奉納の絵と像で満たされ、金と銀で飾られ、柱廊・書庫・男たちの広間・森・門・屋根のない台地と中庭がめぐらされていた。港を出る者にも入る者にも、無事を願う望みとなっていた、とフィロンは書く。この地図の配置と形は推定。', S.philo, '1世紀の記述');
+        lore(CS, 'offerings', 16, 14, 'stoneblock', '奉納の絵と像', 'フィロン『ガイウスへの使節』151は、この神域が奉納の絵と像で満たされ、金と銀で飾られていたと書く。この地図の台座の上の像と、神殿の前の飾りの形・数・置き場所は推定。', S.philo, '1世紀の記述');
+        lore(CS, 'library', 8, 19, 'scrolls', 'カエサルの神域の書庫', 'フィロン『ガイウスへの使節』151は、カエサルの神域をめぐる建物の中に書庫を挙げる。どこにどんな部屋があり、どんな書物があったかは伝わっていない。この地図の西の部屋と書架は推定。', S.philo, '1世紀の記述');
+        lore(CS, 'obelisks', 30, 3, 'stoneblock', '港の2本のオベリスク', 'プリニウス『博物誌』36.69によれば、アレクサンドリアの港のそば、カエサルの神殿にオベリスクが2本あった。メトロポリタン美術館の解説によれば、1本はトトメス3世が前1443年ごろヘリオポリスに建て、のちにラメセス2世が文を刻み加えたもので、ローマ人がアレクサンドリアへ移して建て直した。2本の間隔と、波止場の上の位置は推定。', S.pliny, '1世紀の記述');
+        lore(CS, 'crab', 37, 5, 'stoneblock', 'オベリスクを支える青銅の蟹', 'メトロポリタン美術館の解説によれば、オベリスクの欠けた角を支えるため、ローマ人は青銅の蟹を4つ置いた。そのうち一つのはさみの内側にラテン語、外側にギリシア語の銘があり、長官バルバルスと建築家ポンティウスが、ある皇帝（おそらくアウグストゥス）の18年にアレクサンドリアでオベリスクを建て直したと記す。美術館は年代を前13年とする。このオベリスクはのちにニューヨークへ運ばれ、蟹の2つが美術館にある。', S.metcrab, '前13年の銘');
+        lore(CS, 'riot', 34, 45, 'stoneblock', '勅令の一年前', 'エウセビオス『教会史』6.41.1–5に引くアレクサンドリアの司教ディオニュシオスの手紙によれば、迫害は皇帝の勅令より丸一年前に始まった。ある者が群衆をあおってこの土地の古い信心をかき立て、群衆は信徒の老人メトラスと女クインタを殺し、信徒の家々に押し入った。', S.eus6, '249年ごろの出来事');
+        lore(CS, 'edict', 26, 11, 'stoneblock', '勅令が来たとき', 'エウセビオス『教会史』6.41.10–13によれば、デキウス帝の勅令が届くと、皆がおびえた。名を呼ばれると人びとは犠牲の場へ進み出た。青ざめて震える者は群衆に笑われ、自分はもともと信徒ではなかったと言い切って祭壇へ進む者もいた。逃げた者、捕らえられて牢で耐えた者、責めの末に屈した者もいた。手紙は犠牲の場所を書いていないので、この神域の祭壇で行われたかどうかはわからない（推定）。', S.eus6, '250年の出来事');
+        lore(CS, 'where', 26, 45, 'stoneblock', 'この地図について', caesScope, S.philo, '推定');
+        for (let y = 19; y <= 25; y++) prop(CS, 4, y, 'scrolls', '巻物の棚');
+        talker(CS, 'neokoros', '神殿の世話役 ヘラクレイオス（創作）', 'pattig', [33, 12],
+          'この神殿は、大港に入る船から真っ先に見える。皇帝の像の前には、今朝も香が絶えない。',
+          [['ここには何があるの？', '柱廊に書庫、広間に森、門と中庭。金と銀の奉納の品もある。一日では見きれないよ。'],
+           ['港のオベリスクは？', '昔の王たちのものを、ローマの長官が運んで建て直したと聞く。足もとの青銅の蟹を見てごらん。']],
+          {sex: 'm', skin: '#c99a72', hair: '#3a2c22', hairStyle: 'short', beard: 'short', tunic: '#f0ebdf', len: 'ankle', belt: '#c9a227', mantle: {style: 'diag', color: '#f6f3ec'}, head: 'none', props: ['lamp']});
+        talker(CS, 'sailor', '出航を待つ船乗り パムーン（創作）', 'pattig', [40, 5],
+          '出航の前には、ここで祈っていくのさ。帰ってきて神殿の屋根が見えると、やっと生きた心地がする。',
+          [['どこへ行くの？', 'ローマへ穀物を運ぶ。風しだいだが、ひと月はかかる。'],
+           ['灯台は見える？', 'ほら、北西の島の上に。夜は火が見える。']],
+          {sex: 'm', skin: '#9a6a48', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#a8916a', len: 'knee', belt: '#5a3e26', mantle: null, head: 'none', props: ['pole']});
+        talker(CS, 'librarian', '書庫の番 ディデュモス（創作）', 'pattig', [6, 23],
+          'ここはカエサルの神域の書庫だ。ムセイオンほど大きくはないが、港の役人も学者もよく読みに来る。',
+          [['どんな本があるの？', '詩も歴史も、皇帝たちの勅令の写しもある。だが何巻あるかは数えたことがない。'],
+           ['借りられるの？', 'ここで読むだけだ。写したいなら、写字の者を連れてきなさい。']],
+          {sex: 'm', skin: '#d2a47c', hair: '#8a8278', hairStyle: 'short', beard: 'full', tunic: '#ddd3bd', len: 'ankle', belt: '#6b4a2a', mantle: {style: 'diag', color: '#cfc3a8'}, head: 'none', props: ['scroll']});
+        talker(CS, 'christian', '信徒の女 タイシス（創作）', 'pattig', [20, 44],
+          'あの勅令の年のことは、今も夢に見ます。名を呼ばれた人たちが、一人ずつ祭壇の前へ進んでいきました。',
+          [['あなたはどうしたの？', '夫と子どもと、しばらく町の外へ逃れました。戻ってきても、隣の人の顔をまっすぐ見られませんでした。'],
+           ['今は大丈夫なの？', '司教さまは、屈した人も悔い改めれば迎えると言われます。皆がそれに賛成しているわけではありませんが。']],
+          {sex: 'f', skin: '#c99a72', hair: '#2a1c12', hairStyle: 'bun', beard: 'none', tunic: '#8a6a4a', len: 'ankle', belt: '#4a3626', mantle: {style: 'palla', color: '#5a4a3a'}, head: 'none', props: []});
+        challenger({
+          id: 'caesareum_priest', name: 'カエサルの神殿の神官 ティベリオス・クラウディオス・アポリナリオス（創作）', role: 'カイサレイオンの神官（創作の人物）', city: 'alexandria', sprite: 'egyptian_priest', portrait: 'priest', rank: 'II', level: 22,
+          label: '神域の試問', accolade: '大港の神域', type: '伝承', playerType: '釈義', theme: 'カエサルの神域とオベリスク',
+          intro: '皇帝の神域で論じたいなら、まずこの神域とその歴史を答えてもらおう。',
+          stance: 'カエサルの神域とオベリスク、そしてここで起きたかもしれないことを、フィロン・美術館の解説・エウセビオスから確かめる。',
+          evidence: 'フィロン『ガイウスへの使節』151は神域の建物を、メトロポリタン美術館の解説はオベリスクの蟹の銘を、エウセビオス『教会史』6.41はデキウス帝の勅令の時のアレクサンドリアを伝える。',
+          sources: [S.philo, S.metcrab, S.eus6],
+          questions: [
+            {src: 0, q: 'フィロンによれば、カエサルの神域をめぐっていたものは？', choices: ['柱廊・書庫・広間・森・門・中庭', '競馬場と浴場と劇場', '船倉と波止場と灯台'], answer: 0, hint: '学びと散策のための場所もありました。',
+             explanation: 'フィロン『ガイウスへの使節』151によれば、大港に向かい合うカエサルの神殿のまわりには、柱廊・書庫・男たちの広間・森・門・屋根のない台地と中庭があった。', label: 'フィロン『ガイウスへの使節』151', speech: '神殿だけが神域ではないのだ。'},
+            {src: 1, q: 'オベリスクを支えた青銅の蟹の銘によれば、アレクサンドリアでオベリスクを建て直したのは？', choices: ['長官バルバルスと建築家ポンティウス', 'クレオパトラとアントニウス', 'ハドリアヌス帝とアンティノオス'], answer: 0, hint: '長官と建築家の二人です。',
+             explanation: 'メトロポリタン美術館の解説によれば、蟹のはさみのラテン語とギリシア語の銘は、長官バルバルスと建築家ポンティウスが、ある皇帝（おそらくアウグストゥス）の18年にアレクサンドリアでオベリスクを建て直したと記す。', label: 'メトロポリタン美術館「クレオパトラの針の蟹」', speech: '蟹は黙って、千七百年近い重さを支えている。'},
+            {src: 2, q: 'ディオニュシオスの手紙によれば、デキウス帝の勅令が届いたとき、人びとはどのように犠牲の場へ進み出た？', choices: ['名を呼ばれて', 'くじに当たって', '家の戸口に印をつけられて'], answer: 0, hint: '一人ずつ、名前で。',
+             explanation: 'エウセビオス『教会史』6.41.11によれば、勅令が届くと皆がおびえ、名を呼ばれた人びとが犠牲の場へ進み出た。青ざめて震える者は群衆に笑われた。手紙は場所を書いていない。', label: 'エウセビオス『教会史』6.41.11', speech: 'あの年のことを、この街は忘れていない。'}],
+          scene: {opening: '神殿の階段の上から、白い衣の神官が下りてきた。\n\n「大港の神域へようこそ。ここで論じたいのなら、まずこの神域のことを知ってもらおう。」',
+            choices: [{id: 'harbour', label: 'なぜ港に向いているの？', reply: '船乗りは、出るときも帰るときもこの神殿を見る。無事の望みがここにあるのだ。', trust: 1},
+              {id: 'edict', label: '勅令の年、ここで何があったの？', reply: '……多くの者が名を呼ばれ、香をくべた。それがこの祭壇だったかどうか、私は言わない。', trust: 2},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つだ。神域、オベリスク、そして勅令の年のこと。', trust: 1}],
+            closing: '答えられたら、書庫で続きを話そう。'}
+        }, CS, [28, 12]);
+        try { MH_ALEX_PLACES.add(CA); } catch (err) { /* the music keeps its default */ }
+        // the hook of the Caesareum: the harbour and the Pharos far off, the quay and the obelisks with their crabs, the walls
+        // and gates, the porticoes, the book rooms and the halls, the temple on its podium, the altar, statues and the grove
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[CA] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
+          const lime = St('#ece5d4'), lime2 = St('#ddd3bc'), marble = St('#f1ece2'), stone = St('#d6c6a4'), tile = St('#b98b62'), roofC = St('#cdb894'), green = St('#5f7a3e'), green2 = St('#4e6a34');
+          const wood = St('#7a5a3a'), sea = St('#2f6f8f'), ground = St('#d3c6a8'), granite = St('#9c5a4a'), bronze = St('#6b5a32'), gold = St('#c9a227'), dark = St('#3a2c22');
+          const box = (x, y0, z, w, ht, d, c, m = M) => e.box(x, y0, z, w, ht, d, c, m);
+          const col = (x, z, y0, ht, r, c) => { box(x, y0, z, r * 2.6, .16, r * 2.6, c); e.prism(xi(x, z, r, 10), y0 + .16, y0 + ht - .28, c, M); e.prism(xi(x, z, r * 1.25, 10), y0 + ht - .28, y0 + ht - .1, c, M); box(x, y0 + ht - .1, z, r * 3, .1, r * 3, marble); };
+          const gableZ = (x, z, w, d, y0, rise, c) => {   // ridge along z
+            for (const s of [-1, 1]) e.quad([x + s * w / 2, y0, z - d / 2], [x + s * w / 2, y0, z + d / 2], [x, y0 + rise, z + d / 2], [x, y0 + rise, z - d / 2], c, M, [x, y0 - 2, z]);
+            for (const s of [-1, 1]) e.tri([x - w / 2, y0, z + s * d / 2], [x + w / 2, y0, z + s * d / 2], [x, y0 + rise, z + s * d / 2], marble, M, [x, y0, z]);
+          };
+          const gableX = (x, z, w, d, y0, rise, c) => {   // ridge along x
+            for (const s of [-1, 1]) e.quad([x - w / 2, y0, z + s * d / 2], [x + w / 2, y0, z + s * d / 2], [x + w / 2, y0 + rise, z], [x - w / 2, y0 + rise, z], c, M, [x, y0 - 2, z]);
+            for (const s of [-1, 1]) e.tri([x + s * w / 2, y0, z - d / 2], [x + s * w / 2, y0, z + d / 2], [x + s * w / 2, y0 + rise, z], marble, M, [x, y0, z]);
+          };
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          const tree = (x, z, s = 1) => { e.prism(xi(x, z, .18 * s, 6), 0, 1.4 * s, wood, M); e.prism(xi(x, z, 1.1 * s, 8), 1.2 * s, 2.8 * s, hash(x, z) < .5 ? green : green2, FO); };
+          const palm = (x, z, s = 1) => { e.prism(xi(x, z, .14 * s, 6), 0, 3.4 * s, wood, M); for (let k = 0; k < 7; k++) { const a = k * .9; e.quad([x, 3.4 * s, z], [x + Math.cos(a) * 1.8 * s, 2.8 * s, z + Math.sin(a) * 1.8 * s], [x + Math.cos(a + .3) * 1.8 * s, 2.8 * s, z + Math.sin(a + .3) * 1.8 * s], [x, 3.4 * s, z], green, FO, [x, -10, z]); } };
+          // the ground of the city to the south, the harbour to the north, the Pharos far off on its island (estimate)
+          e.quad([-260, -.03, 1.5], [320, -.03, 1.5], [320, -.03, 300], [-260, -.03, 300], ground, PL, [30, -5, 40]);
+          e.quad([-260, -.2, -900], [320, -.2, -900], [320, -.2, 1.5], [-260, -.2, 1.5], sea, PL, [30, -5, -200]);
+          box(30, -.2, 1.2, 57, .25, .6, stone);   // the edge of the quay
+          { const px = -330, pz = -820;   // the lighthouse, about 2 km to the north-west: three storeys (estimate)
+            box(px, 0, pz, 60, 4, 60, lime2); box(px, 4, pz, 30, 30, 30, St('#f3efe6')); box(px, 34, pz, 18, 16, 18, St('#efeadf'));
+            e.prism(xi(px, pz, 8, 8), 50, 60, St('#efeadf'), M); box(px, 60, pz, 6, 4, 6, gold); }
+          for (let i = 0; i < 6; i++) { const x = -40 + i * 22, z = -30 - hash(i, 3) * 60; box(x, 0, z, 5, 1.2, 14, wood); e.prism(xi(x, z, .2, 6), 1.2, 9, wood, M); box(x, 5, z, .2, 3.6, 7, St('#e8dcc0'), PL); }   // ships at anchor
+          for (let i = 0; i < 150; i++) {   // houses of the city to the south, east and west
+            const a = hash(i, 21) * 3.14, r = 40 + hash(i, 22) * 110, x = 30 + Math.cos(a) * r * 1.3, z = 26 + Math.sin(a) * r;
+            if (z < 4 || (Math.abs(x - 30) < 8 && z > 48 && z < 140)) continue;
+            const w = 6 + hash(i, 23) * 14, d = 6 + hash(i, 24) * 12, ht = 4 + hash(i, 25) * 8;
+            box(x, 0, z, w, ht, d, hash(i, 26) < .5 ? lime : lime2); box(x, ht, z, w + .3, .25, d + .3, marble);
+          }
+          // the two obelisks of red granite, about 21 m (11.4 tiles), on bases with a bronze crab at each corner
+          for (const ox of [24, 36]) {
+            box(ox, 0, 4, 2.6, .9, 2.6, stone); box(ox, .9, 4, 2.2, .3, 2.2, marble);
+            for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box(ox + a * .62, 1.2, 4 + b * .62, .42, .16, .42, bronze);
+            e.prism([[ox - .68, 3.32], [ox + .68, 3.32], [ox + .68, 4.68], [ox - .68, 4.68]], 1.36, 12.2, granite, M);
+            e.prism([[ox - .68, 3.32], [ox + .68, 3.32], [ox + .68, 4.68], [ox - .68, 4.68]], 12.2, 12.21, granite, M);
+            const T = 12.2, A = 13.0, q = [[-.42, -.42], [.42, -.42], [.42, .42], [-.42, .42]];
+            e.prism(q.map(([a, b]) => [ox + a * 1.55, 4 + b * 1.55]), T - .01, T, granite, M);
+            for (let k = 0; k < 4; k++) { const [a1, b1] = q[k], [a2, b2] = q[(k + 1) % 4]; e.tri([ox + a1 * 1.6, T, 4 + b1 * 1.6], [ox + a2 * 1.6, T, 4 + b2 * 1.6], [ox, A, 4], gold, M, [ox, T - 1, 4]); }   // a gilt cap (estimate)
+          }
+          // the walls and the gates
+          const WH = 3.4;
+          box(14.5, 0, 7, 25, WH, 1, lime2); box(45.5, 0, 7, 25, WH, 1, lime2);
+          box(3, 0, 27, 1, WH, 41, lime2); box(57, 0, 27, 1, WH, 41, lime2);
+          box(15, 0, 47, 25, WH, 1, lime2); box(45, 0, 47, 25, WH, 1, lime2);
+          for (const [z, ww] of [[7, 7.4], [47, 7.4]]) { for (const x of [27, 33]) box(x, 0, z, 1.2, 5.2, 1.6, lime); box(30, 5.2, z, ww, .7, 1.8, marble); gableX(30, z, ww, 1.8, 5.9, 1.1, tile); }
+          for (const x of [28.6, 31.4]) col(x, 7, 0, 5.0, .3, marble);
+          // the porticoes, the book rooms on the west and the halls on the east
+          const CH = 3.2;
+          for (let y = 9; y <= 45; y += 2) { col(12, y, 0, CH, .24, lime); col(48, y, 0, CH, .24, lime); }
+          box(11, CH, 27, 2.6, .18, 38, roofC, PL); box(49, CH, 27, 2.6, .18, 38, roofC, PL);
+          box(7, 0, 13, 7, 4.2, 9, lime); box(7, 0, 36, 7, 4.2, 19, lime);   // the rooms on the west (the book room between is drawn open)
+          box(7, 0, 17, 7, 4.2, 1, lime2); box(7, 0, 27, 7, 4.2, 1, lime2); box(10, 0, 19.5, 1, 4.2, 4, lime2); box(10, 0, 24.5, 1, 4.2, 4, lime2); box(3.5, 0, 22, 1, 4.2, 9, lime2);
+          box(7, 4.2, 27, 7.6, .3, 38, lime2);
+          box(53, 0, 27, 7, 4.6, 37, lime); box(53, 4.6, 27, 7.6, .3, 37.6, lime2);
+          for (const z of [13, 21, 29, 37, 43]) box(49.47, 0, z, .06, 2.6, 1.6, dark, PL);   // the doors of the halls
+          // the temple: a podium with steps to the north, six columns across the front, a gabled roof facing the harbour
+          box(30, 0, 23.5, 15, 1.8, 16, stone); box(30, 1.8, 23.5, 14.4, .2, 15.4, marble);
+          for (let k = 0; k < 6; k++) box(30, k * .3, 15.2 - k * .35, 9, .3, .7 + k * .35, k % 2 ? stone : lime2);
+          box(30, 2, 26, 10, 6.2, 10, marble);
+          for (let k = 0; k < 6; k++) col(25 + k * 2, 17.2, 2, 6.0, .36, marble);
+          for (const z of [19.4, 21.6]) { col(25, z, 2, 6.0, .36, marble); col(35, z, 2, 6.0, .36, marble); }
+          box(30, 8, 23.5, 11.6, .9, 15, lime2); gableZ(30, 23.5, 11.6, 15, 8.9, 2.6, tile);
+          box(30, 2, 20.96, 2.2, 3.8, .08, bronze, PL);   // the doors
+          // the altar, the statues on their bases, a gilt statue before the temple (estimate)
+          box(30, 0, 10, 1.6, 1.1, 1.2, marble); box(30, 1.1, 10, 1.8, .16, 1.4, lime2);
+          for (const x of [18, 42]) { box(x, 0, 14, 1.2, 1.4, 1.2, stone); box(x, 1.4, 14, .5, 1.8, .4, marble); e.prism(xi(x, 14, .2, 8), 3.2, 3.5, marble, M); }
+          // the grove
+          for (let y = 35; y <= 43; y += 4) for (let x = 16; x <= 44; x += 4) if (Math.abs(x - 30) > 2) ((x + y) % 8 ? tree : palm)(x, y, .95);
+        };
+        // the crowd of the Caesareum: sailors and porters on the quay, worshippers before the temple, readers in the porticoes
+        {
+          let seed = 71; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+          const town = (props) => ({townsfolk: true, look: {sex: rnd() < .3 ? 'f' : 'm', props}});
+          const free = (x, y) => CS.grid[y] && CS.grid[y][x] === '.' && !CS.furniture.some(f => f.x === x && f.y === y) && !CS.npcs.some(n => n.x === x && n.y === y);
+          const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) if (!free(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n))) return false; return true; };
+          const crowd = []; let id = 0;
+          const add = (who, x0, z0, x1, z1, h) => { const len = Math.hypot(x1 - x0, z1 - z0); crowd.push({id: 'c' + id++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: .45 + rnd() * .2, ph: rnd() * 2, h: h || 0, k: 1}); };
+          for (let i = 0; i < 8; i++) { const x0 = 4 + i * 7; if (line(x0, 2, x0 + 4, 2)) add(town(rnd() < .5 ? ['jar'] : ['sack']), x0, 2, x0 + 4, 2); }   // on the quay
+          for (let i = 0; i < 6; i++) { const x0 = 6 + i * 9; if (line(x0, 6, x0 + 3, 6)) add(town([]), x0, 6, x0 + 3, 6); }
+          for (let i = 0; i < 8; i++) { const x = 25 + Math.round(rnd() * 10), y = 11 + Math.round(rnd() * 3); if (free(x, y)) add(town(rnd() < .3 ? ['basket'] : []), x, y, x, y, Math.PI); }   // before the temple
+          for (let i = 0; i < 5; i++) { const y0 = 10 + i * 7; if (line(11, y0, 11, y0 + 4)) add(town(['scroll']), 11, y0, 11, y0 + 4); if (line(49, y0, 49, y0 + 4)) add(town([]), 49, y0, 49, y0 + 4); }   // in the porticoes
+          for (let i = 0; i < 6; i++) { const x0 = 14 + i * 5; if (line(x0, 33, x0 + 3, 33)) add(town([]), x0, 33, x0 + 3, 33); }   // by the grove
+          CS.crowd = crowd;
+        }
         { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
           if (typeof prev === 'function' && !prev.__mhSerapeum) {
             const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
