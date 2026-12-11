@@ -1384,6 +1384,165 @@
           for (let i = 0; i < 6; i++) { const x0 = 6 + i * 18; if (line(x0, 2, x0 + 10, 2)) add(town([]), x0, 2, x0 + 10, 2); }   // in the north portico
           GS.crowd = crowd;
         }
+        // ---- 2026-12-12 (13): the theatre above the royal harbour, walked at 1.85 m a tile. Strabo 17.1.9: the theatre lies
+        // above the artificial (royal) harbour, then comes the Poseidium. Caesar, Civil War 3.112: a theatre was joined to the
+        // part of the palace where he lodged; it served as a citadel and had approaches to the harbour and the docks. No trace
+        // of it has been found, so its form follows the Greek theatre of Vitruvius 5.7 (three squares in the circle, a larger
+        // orchestra, a stage of 10-12 feet where the actors play, the others in the orchestra) and his rule for the seats
+        // (5.6.3: 20-22 inches high, 2-2.5 feet deep). Dio Chrysostom, Discourse 32 (to the Alexandrians), tells how the city
+        // behaved in its theatre. The size, the number of rows, the stage building and the view of the harbour are estimates.
+        S.caesarbc = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Caesar/Civil_Wars/3D*.html', title: 'Caesar, Civil Wars 3.112 (LacusCurtius, Loeb translation 1914)'};
+        S.dio32 = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Dio_Chrysostom/Discourses/32*.html', title: 'Dio Chrysostom, Discourse 32, To the People of Alexandria (LacusCurtius, Loeb translation 1940)'};
+        const TH = 'alexandria_theatre', TW = 75, THH = 45, OX = 37, OZ = 12;
+        const thScope = '劇場の跡は見つかっていません。ストラボン17.1.9（王の人工の港の上に劇場）とカエサル『内乱記』3.112（宿舎とした王宮の一部に劇場がつながり、城塞の役をし、港と船渠へ通じていた）で場所を、ウィトルウィウス『建築について』5.6–5.7のギリシア式の劇場で形を推定した図です（1マス1.85 m、観客席の直径約111 m）。大きさ、段の数、通路、舞台の建物の高さと飾り、北の海と島の見え方はすべて推定です。';
+        const tg = (() => {
+          const g = []; for (let y = 0; y < THH; y++) g.push(Array(TW).fill('L'));
+          for (let y = 0; y < THH; y++) for (let x = 0; x < TW; x++) {
+            const dx = x - OX, dz = y - OZ, r = Math.hypot(dx, dz);
+            if (r <= 6.5 && y >= 9) g[y][x] = '.';                                 // the orchestra (the stage stands north of it)
+            if (y >= 9 && y <= 11 && x >= 2 && x <= 72) g[y][x] = '.';             // the passages (parodoi) on both sides and the front of the stage
+            if (y >= 2 && y <= 8 && (x <= 12 || x >= 62) && x >= 2 && x <= 72) g[y][x] = '.';   // beside the stage building
+          }
+          return g.map(r => r.join(''));
+        })();
+        const TS = {id: TH, parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'theatre', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: false, cutR: .9, openAir: true,
+          title: '劇場 — 王の港の上の観客席', shortTitle: '劇場 — 王の港の上の観客席', sub: 'ウィトルウィウスのギリシア式劇場にもとづく推定図（1マス1.85 m）', badgeType: '劇場', theme: city.theme,
+          grid: tg, spawn: {x: 4, y: 11}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 3.0, wallH: 3.2, camPitch: .85, camDist: 18,
+          archOverrides: {wall: '#e8e1d0', wall2: '#d9cfb9', band: '#b8a074', floor: '#dcd3bf', floor2: '#d0c7b1'}, districtDoors: [], crowdR: 34, crowdMax: 40,
+          hint: '西の通路（パロドス）から入ると、円い踊り場（オルケーストラ）の向こうに南へ高くせり上がる観客席、北に舞台と舞台の建物があります。観客席には上がれません。西の通路の端から街の全図へ出られます。',
+          siteScope: thScope, historyNote: thScope, loreKind: '史料の記録', siteArtwork: null};
+        INTERIOR_ZONES[TH] = TS;
+        for (const y of [9, 10, 11]) TS.districtDoors.push({x: 2, y, target: ZID, title: 'アレクサンドリア — 街の全図', label: '通路を出て街へ', get spawn() {
+          const d = z.districtDoors.find(q => q.target === TH); if (!d) return z.spawn;
+          for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (walk(z.grid, d.x + a, d.y + b)) return {x: d.x + a, y: d.y + b};
+          return z.spawn; }});
+        door(null, TH, '劇場', '劇場の通路へ入る', [4, 11], [MON.theatre[0] - 1, MON.theatre[1] + 1]);
+        rec3(MON.theatre[0] - 1, MON.theatre[3] + 2, 'theatre', '王の港の上の劇場', 'ストラボン『地理書』17.1.9によれば、王の人工の港の上に劇場があり、その先にポセイディオンが続く。カエサル『内乱記』3.112によれば、カエサルが宿舎とした王宮の一部には劇場がつながっていて、城塞の役をし、港と船渠へ通じていた。跡は見つかっていないので、全図の位置と形は推定。通路から中に入れる。', S.strabo, '前1世紀の記述');
+        // records
+        lore(TS, 'place', 6, 10, 'stoneblock', '王の港の上の劇場', 'ストラボン『地理書』17.1.9によれば、王の人工の港の上に劇場があり、その先にポセイディオン（エンポリオンから突き出た岬で、ポセイドンの神殿がある）が続く。人工の港は奥の王宮の下にある、人目につかない王の私有の港。この地図では北に海を描いたが、港との距離と高さの差は推定。', S.strabo, '前1世紀末の記述');
+        lore(TS, 'citadel', 8, 4, 'stoneblock', 'カエサルの城塞', 'カエサル『内乱記』3.112によれば、前48年、カエサルがはじめに宿舎とした王宮の小さな一部には劇場がつながっていて、その家は城塞の役をし、港と船渠へ通じる道があった。カエサルはその後の数日でここを固め、敵に対する壁とした。', S.caesarbc, '前48年の出来事');
+        lore(TS, 'plan', 30, 9, 'stoneblock', 'ギリシア式の劇場の描き方', 'ウィトルウィウス『建築について』5.7.1によれば、ギリシアの劇場は、円の中に三つの正方形を描いて形を決める。ラテン式より踊り場（オルケーストラ）が大きく、舞台の背景が奥に下がる。この地図の踊り場（直径約24 m）と観客席（直径約111 m）の大きさは推定。', S.vitruvius, '前1世紀末の記述');
+        lore(TS, 'logeion', 44, 9, 'stoneblock', '舞台（ロゲイオン）', 'ウィトルウィウス『建築について』5.7.2によれば、ギリシアの舞台はロゲイオンと呼ばれ、ラテン式より奥行きが狭く、高さは10フィート（約3 m）より低くなく12フィート（約3.6 m）より高くない。悲劇と喜劇の役者は舞台の上で、そのほかの者は踊り場で演じる。この地図の舞台の建物の高さと柱の飾りは推定。', S.vitruvius, '前1世紀末の記述');
+        lore(TS, 'seats', 31, 11, 'stoneblock', '観客席の段', 'ウィトルウィウス『建築について』5.6.3（グウィルトの英訳）によれば、観客席の段の高さは20インチより低くなく22インチより高くなく、奥行きは2フィートより浅くなく2.5フィートより深くない。5.6.4は、いちばん上の柱廊の屋根を舞台の建物の上端と同じ高さにすれば声がよく届くと書く。この地図の段の数（約50段）は推定。', S.vitruvius, '前1世紀末の記述');
+        lore(TS, 'audience', 41, 10, 'stoneblock', 'アレクサンドリアの観客', 'ディオン・クリュソストモス『アレクサンドリアの人びとへ』（第32弁論、1〜2世紀）41–42によれば、アレクサンドリアの人びとはほかの場では分別があるのに、劇場と競技場に入ると正気を失い、叫び、自分を抑えられなくなり、その熱は何日も街に残る。55は、ほかの民は酒で浮かれるが、アレクサンドリアの人びとは歌で、それも初めから狂ったようになると書く。ディオンの非難の弁論である点に注意。', S.dio32, '1〜2世紀の記述');
+        lore(TS, 'kitharode', 66, 10, 'stoneblock', '竪琴弾きへの熱狂', 'ディオン・クリュソストモス『アレクサンドリアの人びとへ』60–62によれば、群衆は竪琴弾きにひどく入れ込み、演じる者たちは観客を荒々しくし教養に無感覚にしてしまった。68は、この街では弁論家やソフィスト、医者までが歌うようになったと書く。', S.dio32, '1〜2世紀の記述');
+        lore(TS, 'where', 64, 4, 'stoneblock', 'この地図について', thScope, S.strabo, '推定');
+        talker(TS, 'kitharode_young', '竪琴を抱えた若い歌い手 テオドロス（創作）', 'pattig', [33, 11],
+          '今夜はここで歌う。この街の客は、気に入れば一晩じゅう叫び、気に入らなければ容赦なく野次を飛ばす。',
+          [['どんな歌を歌うの？', '神々の話を竪琴に乗せて。でも客がいちばん喜ぶのは、新しい節回しさ。'],
+           ['怖くないの？', '怖いさ。でも、ここで喝采をもらえたら、ローマでだって歌える。']],
+          {sex: 'm', skin: '#d2a47c', hair: '#2a1c12', hairStyle: 'curly', beard: 'none', tunic: '#a8452f', len: 'ankle', belt: '#c9a227', mantle: {style: 'diag', color: '#c9a227'}, head: 'none', props: []});
+        talker(TS, 'fan', '劇場通いの靴屋 ピロクセノス（創作）', 'pattig', [52, 11],
+          '昨日の竪琴弾きはひどかった！ でも三日前のは……あの歌がまだ耳から離れないんだ。',
+          [['毎日来るの？', '店を閉めてでも来るさ。女房には怒られるがね。'],
+           ['ここで何が一番好き？', '歌だよ。酒なんかより、ずっと酔える。']],
+          {sex: 'm', skin: '#b07f5a', hair: '#3a2c22', hairStyle: 'short', beard: 'short', tunic: '#a8916a', len: 'knee', belt: '#5a3e26', mantle: null, head: 'none', props: []});
+        talker(TS, 'usher', '劇場の番人 ホルス（創作）', 'pattig', [5, 6],
+          '観客席へは、この通路から上がるんだ。祭りの日は朝から満席さ。',
+          [['舞台の向こうは？', '王の港だ。昔はここが王宮の一部だったと年寄りは言う。'],
+           ['ここで戦があったの？', 'ずっと昔、ローマのカエサルがここに立てこもったそうだ。劇場が城になったのさ。']],
+          {sex: 'm', skin: '#9a6a48', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#cfc3a8', len: 'knee', belt: '#5a3e26', mantle: null, head: 'none', props: ['staff']});
+        challenger({
+          id: 'theatre_kitharode', name: '名高い竪琴弾き アポロファネス（創作）', role: 'アレクサンドリアの劇場で喝采を集める竪琴弾き（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'II', level: 22,
+          label: '舞台の試問', accolade: '王の港の劇場', type: '伝承', playerType: '釈義', theme: 'アレクサンドリアの劇場と観客',
+          look: {sex: 'm', skin: '#c99a72', hair: '#3a2c22', hairStyle: 'curly', beard: 'short', tunic: '#7a3b6a', len: 'ankle', belt: '#c9a227', mantle: {style: 'diag', color: '#c9a227'}, head: 'none', props: []},
+          intro: '私の舞台に上がりたいのか。ならば、この劇場と客のことを答えてみなさい。',
+          stance: 'アレクサンドリアの劇場の場所と形、そしてその観客を、カエサル・ウィトルウィウス・ディオン・クリュソストモスの記述から確かめる。',
+          evidence: 'カエサル『内乱記』3.112は王宮につながる劇場を、ウィトルウィウス『建築について』5.7はギリシア式の舞台を、ディオン・クリュソストモス『アレクサンドリアの人びとへ』はこの街の観客を伝える。',
+          sources: [S.dio32, S.caesarbc, S.vitruvius],
+          questions: [
+            {src: 0, q: 'ディオン・クリュソストモスによれば、ほかの民は酒で浮かれるが、アレクサンドリアの人びとは何で狂ったようになる？', choices: ['歌', '賭け事', '戦の知らせ'], answer: 0, hint: '竪琴弾きが関係します。',
+             explanation: 'ディオン・クリュソストモス『アレクサンドリアの人びとへ』55によれば、ほかの民は酒で浮かれるが、アレクサンドリアの人びとは歌で、それも初めから狂ったようになる。', label: 'ディオン・クリュソストモス『アレクサンドリアの人びとへ』55', speech: 'だから私は歌うのだよ。'},
+            {src: 1, q: 'カエサル『内乱記』によれば、王宮につながる劇場は、アレクサンドリアの戦いで何の役をした？', choices: ['城塞', '穀物の倉', '船を造る場'], answer: 0, hint: '敵に対する壁になりました。',
+             explanation: 'カエサル『内乱記』3.112によれば、カエサルが宿舎とした王宮の一部につながる劇場と家は城塞の役をし、港と船渠へ通じていた。', label: 'カエサル『内乱記』3.112', speech: '歌の場も、戦となれば砦になる。'},
+            {src: 2, q: 'ウィトルウィウスによれば、ギリシアの舞台（ロゲイオン）の高さは？', choices: ['10〜12フィート（約3〜3.6 m）', '2〜3フィート（1 mに満たない）', '30フィート（約9 m）'], answer: 0, hint: '人の背丈のおよそ2倍です。',
+             explanation: 'ウィトルウィウス『建築について』5.7.2によれば、ギリシアの舞台は10フィートより低くなく12フィートより高くない。悲劇と喜劇の役者は舞台の上で演じる。', label: 'ウィトルウィウス『建築について』5.7.2', speech: 'あの高さから歌えば、最上段まで届く。'}],
+          scene: {opening: '踊り場の真ん中で、紫の衣の男が竪琴の弦を合わせていた。顔を上げると、にやりと笑った。\n\n「客かね、それとも挑む者かね。この劇場では、答えられない者に喝采はない。」',
+            choices: [{id: 'crowd', label: 'ここの客はどんな人たち？', reply: '歌に酔う人たちだ。気に入れば神のように崇め、外れれば野次の嵐だ。', trust: 1},
+              {id: 'war', label: 'ここで戦があったって本当？', reply: 'カエサルがこの劇場を城にしたと、彼自身が書いている。', trust: 2},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つだ。客の酔い方、劇場が城になった話、そして舞台の高さ。', trust: 1}],
+            closing: '答えられたら、今夜の舞台の袖を貸そう。'}
+        }, TS, [37, 16]);
+        try { MH_ALEX_PLACES.add(TH); } catch (err) { /* the music keeps its default */ }
+        // the hook of the theatre: the sea and the royal harbour to the north, the stage building, the orchestra, the cavea
+        // rising to the south in rows after Vitruvius' measures, the stairs and the walk round the top, the city behind
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[TH] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
+          const lime = St('#ece5d4'), lime2 = St('#ddd3bc'), marble = St('#f1ece2'), stone = St('#d6c6a4'), stone2 = St('#cbb995'), tile = St('#b98b62'), roofC = St('#cdb894');
+          const sea = St('#2f6f8f'), ground = St('#d3c6a8'), dark = St('#3a2c22'), green = St('#5f7a3e'), wood = St('#7a5a3a'), red = St('#a5726a');
+          const box = (x, y0, z, w, ht, d, c, m = M) => e.box(x, y0, z, w, ht, d, c, m);
+          const col = (x, z, y0, ht, r, c) => { box(x, y0, z, r * 2.6, .16, r * 2.6, c); e.prism(xi(x, z, r, 10), y0 + .16, y0 + ht - .28, c, M); e.prism(xi(x, z, r * 1.25, 10), y0 + ht - .28, y0 + ht - .1, c, M); box(x, y0 + ht - .1, z, r * 3, .1, r * 3, marble); };
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          // the sea and the royal harbour to the north (with an island and a palace across the water; estimate), the city to the south
+          e.quad([-300, -.25, -500], [380, -.25, -500], [380, -.25, -3], [-300, -.25, -3], sea, PL, [37, -5, -200]);
+          e.quad([-300, -.03, -3], [380, -.03, -3], [380, -.03, 300], [-300, -.03, 300], ground, PL, [37, -5, 80]);
+          box(37, -.25, -2, 140, .3, 2, stone);   // the quay below
+          box(110, 0, -60, 40, 1.2, 24, stone); box(110, 1.2, -60, 22, 6, 12, lime); box(110, 7.2, -60, 23, .4, 13, marble);   // an island palace (Antirrhodos; estimate)
+          for (let i = 0; i < 160; i++) {
+            const a = .2 + hash(i, 41) * 2.74, r = 50 + hash(i, 42) * 120, x = 37 + Math.cos(a) * r * 1.3, z = 12 + Math.sin(a) * r;
+            const w = 6 + hash(i, 43) * 14, d = 6 + hash(i, 44) * 12, ht = 4 + hash(i, 45) * 8;
+            box(x, 0, z, w, ht, d, hash(i, 46) < .5 ? lime : lime2); box(x, ht, z, w + .3, .25, d + .3, marble);
+          }
+          // the cavea: rows 0.41 tiles deep (Vitruvius: 2-2.5 feet) and 0.28 tiles high (20-22 inches), a passage half way,
+          // stairs between the wedges, a walk with a portico at the top (5.6.4)
+          const R0 = 7, R1 = 30, DZ0 = 18, DZ1 = 19.2, D = .41, RISE = .28, N = 48;
+          const P = (a, r, y) => [OX + Math.cos(a) * r, y, OZ + Math.sin(a) * r];
+          const A0 = 0, A1 = Math.PI;   // a half circle (the Greek plan of Vitruvius runs a little beyond it; kept to a half for the passages)
+          const stairs = [];
+          for (let k = 1; k < 8; k++) stairs.push(A0 + (A1 - A0) * k / 8);
+          let y = 0, rr = R0, row = 0;
+          while (rr < R1) {
+            const ring = rr >= DZ0 && rr < DZ1, r2 = ring ? DZ1 : rr + D, y2 = ring ? y : y + RISE;
+            for (let i = 0; i < N; i++) {
+              const a0 = A0 + (A1 - A0) * i / N, a1 = A0 + (A1 - A0) * (i + 1) / N, am = (a0 + a1) / 2;
+              e.quad(P(a0, rr, y2), P(a1, rr, y2), P(a1, r2, y2), P(a0, r2, y2), ring ? stone2 : (row % 2 ? stone : lime2), M, [OX, -5, OZ]);
+              if (!ring) e.quad(P(a0, rr, y), P(a1, rr, y), P(a1, rr, y2), P(a0, rr, y2), lime2, M, P(am, rr - 3, y));
+            }
+            if (!ring) { for (const a of stairs) { const s0 = a - .006, s1 = a + .006; e.quad(P(s0, rr, y2 + .01), P(s1, rr, y2 + .01), P(s1, r2, y2 + .01), P(s0, r2, y2 + .01), St('#bfae8a'), M, [OX, -5, OZ]); } row++; }
+            if (ring) { for (let i = 0; i < N; i++) { const a0 = A0 + (A1 - A0) * i / N, a1 = A0 + (A1 - A0) * (i + 1) / N, am = (a0 + a1) / 2; e.quad(P(a0, DZ1, y), P(a1, DZ1, y), P(a1, DZ1, y + 1.2), P(a0, DZ1, y + 1.2), lime, M, P(am, DZ1 - 3, y)); } y += 1.2; }
+            y = ring ? y : y2; rr = r2;
+          }
+          const YT = y;   // the top of the seats
+          for (let i = 0; i < N; i++) {   // the outer wall from the ground to the top, and the walk with its portico
+            const a0 = A0 + (A1 - A0) * i / N, a1 = A0 + (A1 - A0) * (i + 1) / N, am = (a0 + a1) / 2;
+            e.quad(P(a0, R1 + 2.2, 0), P(a1, R1 + 2.2, 0), P(a1, R1 + 2.2, YT + 4.4), P(a0, R1 + 2.2, YT + 4.4), lime2, M, P(am, R1 + 6, YT / 2));
+            e.quad(P(a0, R1, YT), P(a1, R1, YT), P(a1, R1 + 2.2, YT), P(a0, R1 + 2.2, YT), stone2, M, [OX, -5, OZ]);
+            e.quad(P(a0, R1 - .2, YT + 3.4), P(a1, R1 - .2, YT + 3.4), P(a1, R1 + 2.3, YT + 4.4), P(a0, R1 + 2.3, YT + 4.4), roofC, M, [OX, YT - 3, OZ]);
+            if (i % 2 === 0) { const [cx, , cz] = P(a0, R1 + .2, 0); col(cx, cz, YT, 3.4, .22, marble); }
+            for (let k = 0; k < 3; k++) { const [wx, , wz] = P(am, R1 + 2.25, 0); box(wx, 1.2 + k * (YT / 3), wz, .9, 1.4, .1, dark, PL); }   // openings in the outer wall (estimate)
+          }
+          for (const s of [-1, 1]) {   // the end walls of the cavea (analemmata) beside the passages
+            const a = s < 0 ? A1 : A0, [x0, , z0] = P(a, R0, 0), [x1, , z1] = P(a, R1 + 2.2, 0);
+            e.quad([x0, 0, z0], [x1, 0, z1], [x1, YT + 4.4, z1], [x0, .4, z0], lime2, M, [OX, 5, OZ - 20]);
+          }
+          // the orchestra, with an altar (thymele) in the middle (estimate)
+          e.prism(xi(OX, OZ, 6.4, 32), .005, .012, St('#d8caa8'), PL);
+          box(OX, 0, OZ + 1.5, .6, .6, .6, marble); box(OX, .6, OZ + 1.5, .75, .08, .75, lime2);
+          // the stage (logeion) 1.8 tiles high (Vitruvius 10-12 feet) and the stage building of two storeys with columns
+          box(OX, 0, 7.6, 42, 1.8, 2.2, stone); box(OX, 1.8, 7.6, 42.4, .12, 2.4, marble);
+          for (let k = 0; k < 15; k++) col(OX - 20 + k * (40 / 14), 6.7, 0, 1.8, .18, marble);   // the columns of the proskenion
+          box(OX, 0, 4, 48, 9, 4.6, lime); box(OX, 9, 4, 48.6, .5, 5.2, lime2);
+          for (let k = 0; k < 11; k++) { col(OX - 20 + k * 4, 6.45, 1.92, 3.4, .22, marble); col(OX - 20 + k * 4, 6.45, 5.5, 3.1, .2, marble); }
+          box(OX, 5.32, 6.5, 42, .3, .9, marble);
+          for (const dx of [-12, 0, 12]) box(OX + dx, 1.92, 6.32, 2.4, 3.2, .06, dark, PL);   // the three doors of the stage front
+          for (const s of [-1, 1]) { box(OX + s * 26, 0, 4.8, 5, 7, 6, lime); box(OX + s * 26, 7, 4.8, 5.4, .4, 6.4, lime2); }   // the side wings (paraskenia)
+          // painted panels on the stage front (estimate)
+          for (let k = 0; k < 6; k++) box(OX - 15 + k * 6, 2.4, 6.31, 2.6, 2.2, .04, k % 2 ? red : St('#4f6f8f'), PL);
+        };
+        // the crowd of the theatre: people coming in by the passages, musicians and dancers in the orchestra (estimates)
+        {
+          let seed = 97; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+          const town = (props) => ({townsfolk: true, look: {sex: rnd() < .35 ? 'f' : 'm', props}});
+          const free = (x, y) => TS.grid[y] && TS.grid[y][x] === '.' && !TS.furniture.some(f => f.x === x && f.y === y) && !TS.npcs.some(n => n.x === x && n.y === y);
+          const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) if (!free(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n))) return false; return true; };
+          const crowd = []; let id = 0;
+          const add = (who, x0, z0, x1, z1, h, v) => { const len = Math.hypot(x1 - x0, z1 - z0); crowd.push({id: 't' + id++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: v || .45 + rnd() * .2, ph: rnd() * 2, h: h || 0, k: 1}); };
+          for (let i = 0; i < 8; i++) { const x0 = 4 + i * 3; if (line(x0, 9 + (i % 3), x0 + 2, 9 + (i % 3))) add(town([]), x0, 9 + (i % 3), x0 + 2, 9 + (i % 3)); }
+          for (let i = 0; i < 8; i++) { const x0 = 46 + i * 3; if (line(x0, 9 + (i % 3), x0 + 2, 9 + (i % 3))) add(town([]), x0, 9 + (i % 3), x0 + 2, 9 + (i % 3)); }
+          for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, x = OX + Math.cos(a) * 3.2, z = OZ + 1 + Math.sin(a) * 2.6; if (free(Math.round(x), Math.round(z))) add(town([]), x, z, x, z, a + Math.PI / 2, .2); }   // dancers in the orchestra
+          TS.crowd = crowd;
+        }
         { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
           if (typeof prev === 'function' && !prev.__mhSerapeum) {
             const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
