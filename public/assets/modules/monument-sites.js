@@ -3026,7 +3026,7 @@ const MONUMENT_SITES = (() => {
         const walk = (g, x, y) => g[y] && '.:'.includes(g[y][x]);
         // the great buildings stand on their own ground (tile ranges, inclusive); where taking a range out of the streets
         // would cut a way, the range stays walkable and the building is only drawn
-        const MON = {pharos: [77, 4, 79, 6], serapeum: [60, 92, 64, 94], theatre: [103, 54, 105, 55], caesareum: [89, 54, 93, 57],
+        const MON = {pharos: [77, 4, 79, 6], serapeum: [61, 91, 63, 95], theatre: [103, 54, 105, 55], caesareum: [89, 54, 93, 57],
           soma: [89, 69, 91, 71], museum: [82, 68, 86, 72], gymnasium: [115, 76, 118, 80], palace: [106, 48, 110, 51],
           lochias: [120, 30, 123, 32], antirrhodos: [101, 38, 103, 40]};
         {
@@ -3089,6 +3089,12 @@ const MONUMENT_SITES = (() => {
                    hadrian: {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Historia_Augusta/Hadrian/2*.html', title: 'Historia Augusta, Life of Hadrian 20.2 (LacusCurtius, Loeb translation)'},
                    dio: {url: 'https://penelope.uchicago.edu/~grout/encyclopaedia_Romana/greece/paganism/caracalla.html', title: 'Cassius Dio 78.7.3 and 78.23.2, quoted in Encyclopaedia Romana, “Caracalla, Alexandria, and Its Library”'},
                    diophantus: {url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Diophantus/', title: 'MacTutor History of Mathematics, “Diophantus of Alexandria”'},
+                   paths: {url: 'https://paths-erc.eu/sacri-lapides-aegypti/alexandria/', title: 'PAThs, Sacri Lapides Aegypti — Alexandria (the Serapeum, after McKenzie, Gibson & Reyes 2004 and Pensabene 1993)'},
+                   tertullian: {url: 'https://www.tertullian.org/anf/anf03/anf03-05.htm', title: 'Tertullian, Apology 18 (ANF 3, tertullian.org)'},
+                   aphthonius: {url: 'https://penelope.uchicago.edu/~grout/encyclopaedia_Romana/greece/paganism/daughter.html', title: 'Aphthonius, Progymnasmata 12, quoted in Encyclopaedia Romana, “The Library in the Serapeum”'},
+                   rufinus: {url: 'https://penelope.uchicago.edu/~grout/encyclopaedia_romana/greece/paganism/serapeum.html', title: 'Rufinus, Ecclesiastical History 11.23, quoted in Encyclopaedia Romana, “Serapeum”'},
+                   anatolius: {url: 'https://www.newadvent.org/fathers/250107.htm', title: 'Eusebius, Church History 7.32.6–21 (NPNF, New Advent)'},
+                   rowe: {url: 'https://archive.org/details/cASAE-2-1946', title: 'A. Rowe, Discovery of the Famous Temple and Enclosure of Serapis at Alexandria (ASAE Suppl. 2, 1946; Internet Archive)'},
                    gabbari: {url: 'https://whitelevy.fas.harvard.edu/rescue-excavations-necropolis-gabbari-bridge-excavations-alexandria-excavated-centre-d', title: 'Rescue Excavations in the Necropolis of Gabbari (Gabbari Bridge excavations, CEAlex, 1997–2000), White-Levy Program, Harvard'}};
         const z = {id: ZID, parentZone: city.id, parentCity: 'alexandria', cityNodeId: city.cityNodeId || 'alexandria', indoor: true, isDistrictRoom: true,
           interiorKind: 'palace', siteFloor: true, trueScale: true, mergeWalls: true, noCut: false, cutR: .9,   // an opening the size of a walker through what stands in front of them
@@ -3145,7 +3151,7 @@ const MONUMENT_SITES = (() => {
         };
         const sq = door('mesonpedion', 'alexandria', 'カノーポス通りの交差点', '通りの広場へ下りる', [8, 5]);
         door('pharos', 'pharos_court', 'ファロス大灯台', '大灯台の斜路へ進む');
-        door('serapeum', 'v13_alex_serapeum', 'セラペイオン', 'セラペイオンの回廊へ上がる');
+        door('serapeum', 'alexandria_serapeum_court', 'セラペイオン', '大階段を上ってセラピスの神域へ', [61, 57], [MON.serapeum[2] + 1, (MON.serapeum[1] + MON.serapeum[3]) / 2]);   // the precinct at true size (2026-12-11 (8))
         door('museum', 'alexandria_mouseion', 'ムセイオン', 'ムセイオンの散歩道へ入る');
         door('emporium', 'district_alexandria_harbour', '大港の波止場', '波止場へ下りる');
         door('agorion', 'alexandria_q_rhakotis', 'ラコティス', 'ラコティスの通りへ入る');
@@ -3253,7 +3259,7 @@ const MONUMENT_SITES = (() => {
         rec3(P.serapeum[0] + 6, P.serapeum[1] - 1, 'serapis_origin', 'セラピスの由来', 'タキトゥス『同時代史』4.83–84が伝えるエジプトの神官たちの話では、最初のプトレマイオス王の夢に若者が現れ、ポントスから自分の像を運べと命じた。エジプトの神官には分からず、エレウシスから招かれたエウモルピダイ家のティモテオスが、ポントスのシノペにユピテル・ディスの古い神殿があると突きとめた。シノペの王スキュドロテミスは3年ためらったが、像はやがてアレクサンドリアに着き、昔セラピスとイシスの小さな祠があったラコティスに、都にふさわしい大きさの神殿が建てられたという。タキトゥスは、プトレマイオス3世のときシリアのセレウキアから来た、あるいはメンフィスから来たという別の説も記す。セラピスはアスクレピオス、オシリス、ユピテル、そして多くの人にはディス（冥界の神）と同じ神とみなされた。', S.tacitus, '1〜2世紀の記述');
         rec3(P.serapeum[0] - 3, P.serapeum[1] + 3, 'serapis_statue', 'セラピスの像', 'アレクサンドリアのクレメンス『ギリシア人への勧め』4（200年ごろ）は、アテノドロスの話として、像はエジプト王セソストリスが命じ、アテナイの人とは別のブリュアクシスという工匠が作ったと伝える。金・銀・鉛・錫の削りくずに、サファイア・赤鉄鉱・エメラルド・トパーズなどエジプトの石を砕いて混ぜ、青い色で練ったので、像は黒ずんで見えたという。シノペの人びとが、飢饉のとき穀物を送ってくれたプトレマイオス・フィラデルフォスに冥界の神プルートーンの像を贈り、王がのちにラコティスと呼ばれた岬に据えたという話も記す。クレメンスはこれらを、像が人の手で作られたものだと示すために引いている。この地図に像は描いていない。', S.clement, '200年ごろの記述');
         rec3(P.serapeum[0] + 2, P.serapeum[1] + 3, 'serapeum_ammianus', 'セラペイオンの壮麗さと書庫', 'アンミアヌス・マルケリヌス『歴史』22.16.12は、セラペイオンを、高い屋根、広い列柱の広間、息づくかのような彫像で飾られた神殿と書き、ローマのカピトリウムの次に、世界でこれより壮麗なものはないとする。22.16.13は、そこに計り知れない価値の書庫があったと述べ、プトレマイオス家の王たちが集めた70万巻がカエサルのアレクサンドリア戦争で焼けたと記す（ローブ版の注は、被害は大きく誇張されており、二つの書庫を取り違えているとする）。22.16.17–18は、4世紀後半にもこの街で学問は絶えず、医術は日々豊かになり、アレクサンドリアで学んだと言えば医者の腕の保証になると書く。アンミアヌスは4世紀後半の人で、旅の時代より100年あまり後の記述である。', S.ammian, '4世紀後半の記述');
-        rec3(P.serapeum[0] + 4, P.serapeum[1] + 2, 'serapeum_plan', 'セラペイオンの姿', 'マッケンジー、ギブソン、レイエスの復元（2004年。R・ピアースの紹介による）では、3世紀のセラペイオンは街でただ一つの丘の上の広い台地にあり、東から百段の階段を上って入口に達した。入口の内側には池のようなものがあった。台地は壁に囲まれ、壁の内側に列柱が巡る。入口を入ると右手に古典様式の神殿があり、木のセラピス像が納められていた。左手には南の建物があったが、姿と用途ははっきりしない。地下の通路も残る。この地図では階段の段数を減らし、神殿は入口の右手（北側）に置いた。列柱の本数・色、神殿の向きと大きさ、南の建物の形は推定。3世紀の終わりに加わった大円柱（ディオクレティアヌスの柱、いわゆるポンペイウスの柱）は旅の時代より後なので描いていない。', S.pearse, '発掘にもとづく復元');
+        rec3(P.serapeum[0] + 4, P.serapeum[1] + 2, 'serapeum_plan', 'セラペイオンの姿', 'PAThs のまとめ（マッケンジー、ギブソン、レイエス2004年などによる）では、ローマ時代のセラペイオンは街でただ一つの丘の上にあり、列柱の中庭は長さ約205.70 m、幅約105.55 m。北・東・南の三方に高さ約7 mの灰色花崗岩の柱が二列に並び、東の中央に門（プロピュロン）があった。神殿は約21 × 31 mで、赤い花崗岩の柱が正面に6本、ほかの面に8本。入口の前に10.58 × 10.42 mの池が3世紀の初めに造られた。後期古代の史料は百段ほどの大階段を伝える。マッケンジーほか（R・ピアースの紹介）は、入口を入って右手に神殿、左手に南の建物、地下の通路を伝える。この地図では中庭を南北に長く、神殿を北の部分に南向きに置き、階段は16段に減らした。向き・高さ・池と像の位置は推定。3世紀の終わりに加わる大柱（いわゆるポンペイウスの柱）は描かない。神域の中は、大階段から上って実寸で歩ける。', S.paths, '2〜3世紀の再建');
         rec3(P.serapeum[0] - 1, P.serapeum[1] - 3, 'serapeum_nilometer', 'セラペイオンのナイロメーター', 'マッケンジーほか（2004年、111頁）によれば、セラペイオンにはナイルの増水の高さを測るナイロメーターがあり、階段で下りるようになっていた（R・ティッセンの論文の要約による）。この地図の入口と階段の位置・形は推定。', S.nilometer, '発掘にもとづく復元');
         rec3(P.museum[0] + 3, P.museum[1] + 3, 'mouseion_strabo', 'ムセイオン', 'ストラボン『地理書』17.1.8によれば、ムセイオンは王宮の一部で、散歩道（ペリパトス）、座席のあるエクセドラ、そしてムセイオンに属する学者たちが食事を共にする大きな家をもつ。この集まりは財産を共有し、ムセイオンをつかさどる神官がいる。神官はかつて王たちが任じ、今はカエサル（皇帝）が任じる。この地図の散歩道・エクセドラ・大広間の形と配置、ムーサたちの小さな祠、書庫の建物は推定。書庫が3世紀にどこにあり、どれほどの書物があったかを伝える同時代の史料は見つかっていない。', S.strabo, '前1世紀末の記述');
         rec3(P.museum[0] - 3, P.museum[1] + 3, 'mouseion_hadrian', 'ハドリアヌス帝の問い', '『ヒストリア・アウグスタ』「ハドリアヌス伝」20.2によれば、ハドリアヌス帝はアレクサンドリアのムセイオンで教師たちに多くの問いを出し、出した問いに自分で答えた。同じ伝記は、帝が学芸の教師たちに名誉と富を与えながら、問いで悩ませたとも書く。この伝記集は4世紀末ごろの成立と考えられ、2世紀前半の出来事を伝える。', S.hadrian, '4世紀末ごろの伝記');
@@ -3341,6 +3347,332 @@ const MONUMENT_SITES = (() => {
               {id: 'pass', label: '問いを出してほしい。', reply: '三つ出そう。私の年齢と、本の巻数と、年代の決め方だ。', trust: 1}],
             closing: '解けたら、続きはまた蝋板の上で。'}
         }, z, spot(P.museum[0] - 5, P.museum[1] + 3));
+        // ---- 2026-12-11 (8): the precinct of Serapis on its hill, walked at true size (1.85 m a tile), entered from the
+        // whole city by the great stair. The measures are those given by PAThs (Sacri Lapides Aegypti, after McKenzie,
+        // Gibson & Reyes 2004 and Pensabene 1993) for the Roman precinct: a colonnaded court of about 205.70 x 105.55 m,
+        // grey granite columns about 7 m high in a double row on the north, east and south sides, a central propylon on the
+        // east, the temple of about 21 x 31 m with six red granite columns across the front and eight on the other sides, a
+        // square pool of 10.58 x 10.42 m before the entrance (early 3rd century), a south building of 24.60 x 27.50 m and the
+        // shrine of Harpocrates (8.80 x 5.00 m, Ptolemy IV) against the east side of the temple. Rooms for books within the
+        // colonnade (Aphthonius), on the west side (McKenzie et al., as summarised by the Encyclopaedia Romana). Estimates:
+        // the court long from north to south; the temple in the northern part facing south (the stair approached it from
+        // the side, Aphthonius); the heights of the temple and of the walls; the number of the rooms; the places of the
+        // pool, the Nilometer, the well of the cistern and the statues; the forms of the statues and of the shrine.
+        const SZ = 'alexandria_serapeum_court', SW = 69, SH = 115;
+        const courtScope = '中庭（約205.70 × 105.55 m）・列柱・神殿（約21 × 31 m、正面6本・ほかの面8本の柱）・池（10.58 × 10.42 m）・南の建物（24.60 × 27.50 m）・ハルポクラテスの祠（8.80 × 5.00 m）の寸法は、PAThs のまとめ（マッケンジーほか2004年などによる）に従い、1マス1.85 mで置きました。中庭を南北に長くとったこと、神殿の位置と向き（北の部分に南向き）、神殿の柱と壁の高さ、西の書物の部屋の数と仕切り、池・ナイロメーター・貯水槽の井戸・像の位置、像と祠の姿は推定です。3世紀の終わりの大柱（いわゆるポンペイウスの柱）は旅より後のものなので描きません。';
+        const court = (() => {
+          const g = []; for (let y = 0; y < SH; y++) g.push(Array(SW).fill('L'));
+          const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+          const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+          fill(3, 3, 57, 111, '.');                                   // the court inside the wall (x 2 and 58, y 2 and 112)
+          fill(58, 55, 58, 59, '.'); fill(59, 50, 63, 64, '.');       // the gate in the east wall and the landing at the top of the stair
+          for (const y of [54, 56, 58, 60]) set(60, y, 'L');           // the four columns of the propylon
+          // the rooms on the west: a front wall (x 9) with a door to each room, partitions every 9 tiles, a row of columns (x 11)
+          const rooms = [];
+          for (let k = 0; k < 12; k++) { const a = 3 + 9 * k, b = a + 7; rooms.push([a, b]); }
+          fill(9, 3, 9, 111, 'L'); for (let k = 1; k < 12; k++) fill(3, 2 + 9 * k, 8, 2 + 9 * k, 'L'); fill(3, 111, 8, 111, 'L');
+          for (const [a] of rooms) set(9, a + 4, '.');
+          for (let y = 5; y <= 109; y += 2) set(11, y, 'L');
+          // the double colonnades on the north, east and south
+          for (let x = 13; x <= 55; x += 2) for (const y of [5, 8, 106, 109]) set(x, y, 'L');
+          for (let y = 5; y <= 109; y += 2) if (y < 53 || y > 61) { set(52, y, 'L'); set(55, y, 'L'); }
+          // the temple: six columns front and back, eight on each side; the cella with its door on the south; the statue
+          for (const x of [25, 27, 29, 31, 33, 35]) { set(x, 18, 'L'); set(x, 34, 'L'); }
+          for (const y of [18, 20, 23, 25, 27, 29, 32, 34]) { set(25, y, 'L'); set(35, y, 'L'); }
+          fill(27, 20, 27, 31, 'L'); fill(33, 20, 33, 31, 'L'); fill(27, 20, 33, 20, 'L'); fill(27, 31, 28, 31, 'L'); fill(32, 31, 33, 31, 'L');
+          fill(28, 21, 32, 30, 'L');                                   // the cella: a room of its own (alexandria_serapeum_cella)
+          set(30, 39, 'L');                                            // the altar
+          fill(37, 24, 41, 26, 'L');                                   // the shrine of Harpocrates
+          fill(38, 36, 39, 37, 'L');                                   // the way down to the passages
+          fill(45, 54, 50, 59, 'L');                                   // the pool
+          fill(22, 86, 34, 100, 'L');                                  // the south building
+          fill(44, 92, 46, 95, 'L');                                   // the Nilometer
+          set(40, 70, 'L');                                            // the well of the cistern
+          for (const [x, y] of [[20, 48], [40, 46], [20, 76], [40, 80]]) set(x, y, 'L');   // statues on bases
+          for (const k of [0, 11]) set(4, rooms[k][0] + 4, 'L');      // a statue in each of the two shrines among the rooms
+          return {rows: g.map(r => r.join('')), rooms};
+        })();
+        const SC = {id: SZ, parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: false, cutR: .9, openAir: true,
+          title: 'セラペイオン — セラピスの神域', shortTitle: 'セラペイオン — セラピスの神域', sub: '発掘の寸法にもとづく実寸の神域（1マス1.85 m）', badgeType: 'セラペイオン', theme: city.theme,
+          grid: court.rows, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 3.8, wallH: 4.3, camPitch: .9, camDist: 14,
+          archOverrides: {wall: '#ddd2bb', wall2: '#cfc2a6', band: '#bba98a', floor: '#dcd3bf', floor2: '#d2c8b2'}, districtDoors: [], crowdR: 30, crowdMax: 50,
+          hint: '東の大階段の上の門（プロピュロン）から入ると、すぐ内側に池があります。北に南を向いたセラピスの神殿、その東にハルポクラテスの小さな祠、南に用途の分からない南の建物。北・東・南は二列の列柱、西の列柱の奥は書物の部屋です。門の外の階段から街の全図へ下りられ、階段の南の脇道から地下墓へ行けます。',
+          siteScope: courtScope, historyNote: courtScope, loreKind: 'セラペイオンの記録', siteArtwork: null};
+        INTERIOR_ZONES[SZ] = SC;
+        // the cella of the temple: a room of its own (entered by the door on the south), with the statue; drawn as the
+        // other rooms of the game, without its roof. 5 x 10 tiles inside (about 9 x 18 m; the inner size is an estimate)
+        const SZC = 'alexandria_serapeum_cella';
+        const SCC = {id: SZC, parentZone: SZ, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true, mergeWalls: true,
+          title: 'セラピスの神殿 — 神室', shortTitle: 'セラピスの神殿 — 神室', sub: '像の納められた奥の間（1マス1.85 m）', badgeType: 'セラペイオン', theme: city.theme,
+          grid: ['LLLLLLL', 'LLLLLLL', 'LLLLLLL', 'LLLLLLL', 'L.....L', 'L.....L', 'L.....L', 'L.....L', 'L.....L', 'L.....L', 'L.....L', 'LL:::LL'],
+          landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 2.4, wallH: 2.4, camPitch: .9, camDist: 15,
+          archOverrides: {wall: '#cbbd9f', wall2: '#bfae8c', band: '#6f5a3e', floor: '#b8ab92', floor2: '#ad9f85'}, districtDoors: [],
+          hint: '神殿の奥の間です。下の戸口から中庭へ戻れます。像の姿・大きさ・色は、ルフィヌスとクレメンスとプルタルコスの記述と推定によります。像が見えるように、壁は途中の高さで切って描いています。',
+          siteScope: courtScope, historyNote: courtScope, loreKind: 'セラペイオンの記録', siteArtwork: null};
+        INTERIOR_ZONES[SZC] = SCC;
+        for (const x of [2, 3, 4]) SCC.districtDoors.push({x, y: 11, target: SZ, title: 'セラペイオン — セラピスの神域', label: '神殿の前へ出る', spawn: {x: 30, y: 33}});
+        for (const [x, y] of [[1, 4], [5, 4], [1, 10], [5, 10]]) prop(SCC, x, y, 'lamp', '灯火');
+        // the way down: to the door of the Serapeum on the whole city (beside it, on the street), and to the catacombs
+        for (const y of [55, 56, 57, 58, 59]) SC.districtDoors.push({x: 63, y, target: ZID, title: 'アレクサンドリア — 街の全図', label: '大階段を下りて街へ', get spawn() {
+          const d = z.districtDoors.find(q => q.target === SZ); if (!d) return z.spawn;
+          for (const [a, b] of [[1, 0], [0, 1], [0, -1], [-1, 0]]) if (walk(z.grid, d.x + a, d.y + b)) return {x: d.x + a, y: d.y + b};
+          return z.spawn; }});
+        for (const x of [29, 30, 31]) SC.districtDoors.push({x, y: 31, target: SZC, title: 'セラピスの神殿 — 神室', label: '神殿の奥の間に入る', spawn: {x: 3, y: 9}});
+        SC.districtDoors.push({x: 63, y: 63, target: 'alex_shoqafa', title: 'コム・エル＝シュカーファの地下墓', label: '丘の南西の道を地下墓へ下りる', spawn: {x: 1, y: 5}});
+        // the records of the precinct
+        lore(SC, 'plan', 44, 57, 'stoneblock', 'ローマ時代の神域', 'PAThs のまとめによれば、ローマ時代の列柱の中庭は長さ約205.70 m、幅約105.55 m。北・東・南の三方に、高さ約7 mの灰色花崗岩の柱が二列に並んだ。東には、ヘレニズム時代の二つの入口に代わって中央の門（プロピュロン）が造られた。再建の時期はハドリアヌス帝の時代とセウェルス朝の時代の説に分かれ、古代の著述家は、おそらくコンモドゥス帝の時代の火事を伝える。この地図では中庭を南北に長くとったが、その向きは推定。', S.paths, '2〜3世紀の再建');
+        lore(SC, 'temple', 30, 37, 'stoneblock', 'セラピスの神殿', 'PAThs のまとめでは、ローマ時代の神殿は約21 × 31 m。正面に赤い花崗岩の柱6本、ほかの面に8本が立ち、柱礎はアッティカ式、柱頭はコリントス式。マッケンジーほか（2004年、R・ピアースの紹介）は、入口を入って右手に古典様式の神殿があり、木のセラピス像が納められていたとする。4世紀のアフトニオスは、階段は神殿の軸の正面からでなく横から近づくと書く。この地図では神殿を北の部分に南向きに置いたが、向き・柱と壁の高さは推定。', S.paths, '2〜3世紀の再建');
+        lore(SCC, 'statue_rufinus', 1, 8, 'relief', '神殿の像（後の時代の記述）', '402年に書いたルフィヌス『教会史』11.23は、神殿のセラピス像が大きく、右手が一方の壁に、左手がもう一方の壁に届いていたと伝え、あらゆる金属と木で作られたと言われていたと記す。神室の内壁は金の板で覆い、その上を銀、さらに青銅で覆っていたと信じられていたという。いずれも391年に壊される前の像についての、旅より後の時代の記述。像の姿（座った姿、頭の上の籠、そばの三つ頭の犬と蛇）と色は、ほかの記録（クレメンス、プルタルコス）と推定による。', S.rufinus, '402年の記述');
+        lore(SCC, 'statue_clement', 5, 8, 'relief', '像の色と材料', 'アレクサンドリアのクレメンス『ギリシア人への勧め』4（200年ごろ）は、アテノドロスの話として、像の工匠が金・銀・鉛・錫の削りくずとエジプトの宝石を混ぜ、青い色で練り合わせたので、像は黒ずんで見えたと伝える。この地図の像の色は、この記述にならった推定。', S.clement, '200年ごろの記述');
+        lore(SC, 'harpocrates', 39, 28, 'stoneblock', 'ハルポクラテスの祠', 'PAThs のまとめによれば、プトレマイオス4世の時代に、幼い神ハルポクラテス（ホルス）の小さな神殿（8.80 × 5.00 m）がセラピス神殿の東側に接して建てられた。3世紀にもこの姿で残っていたかは確かめられない。祠の形と色は推定。', S.paths, '前3世紀末');
+        lore(SC, 'pool', 48, 61, 'stoneblock', '入口の前の池', 'PAThs のまとめによれば、入口の前に10.58 × 10.42 mのほぼ正方形の池があり、3世紀の初めに造られた。2世紀には大きな貯水槽も造られた。マッケンジーほか（R・ピアースの紹介）は、入口の内側に何らかの池があったとする。池の縁の形と水の深さは推定。', S.paths, '3世紀初め');
+        lore(SC, 'library', 5, 13, 'shelf', '神域の書物', 'テルトゥリアヌス『護教論』18（197年ごろ）は、プトレマイオス・フィラデルフォスがファレロンのデメトリオスの勧めで書物を集め、ユダヤ人の72人の訳者がヘブライ語の書をギリシア語に訳したと述べ、今日もセラピスの神殿で、プトレマイオスの書庫がヘブライ語の原本とともに見られると書く。4世紀のアフトニオスは、列柱の内側に造られた部屋が書物の置き場とされ、学ぶ者に開かれていたと書く。部屋の数と並び、書架の形は推定。', S.tertullian, '2世紀末の記述');
+        lore(SC, 'aphthonius', 5, 27, 'shelf', '列柱の内側の部屋', 'アフトニオス『プロギュムナスマタ』12は、アレクサンドリアの「アクロポリス」（セラペイオン）を、中央の中庭を列柱が四方から囲む空の長方形として描き、列柱の内側に造られた部屋の一部は書物の置き場、一部は昔から神々をまつる場所だったと書く。百段ほどの大階段は、神殿にその軸の正面からでなく横から近づいた。4世紀後半、壊される前の姿の記述。百科事典ロマーナの紹介は、マッケンジーほかにならい、書物の部屋を中庭の西（とおそらく南）に置く。', S.aphthonius, '4世紀後半の記述');
+        lore(SC, 'south', 28, 102, 'stoneblock', '南の建物', 'マッケンジーほか（R・ピアースの紹介）は、入口から見て左手に、姿も用途もはっきりしない「南の建物」があったとする。PAThs のまとめは、南に24.60 × 27.50 mの長方形の建物を挙げる。この地図の建物の高さと屋根、戸口は推定。', S.paths, 'ヘレニズム時代の基礎');
+        lore(SC, 'passages', 40, 38, 'stoneblock', '地下の通路', 'マッケンジーほか（R・ピアースの紹介）によれば、神殿の入口の近くに地下の通路への入口があり、通路は今も残る。下りる口の形は推定で、通路には入れない。', S.pearse, '発掘にもとづく復元');
+        lore(SC, 'nilometer', 45, 96, 'stoneblock', 'ナイロメーター', 'マッケンジーほか（2004年、111頁。R・ティッセンの論文の要約による）によれば、セラペイオンには階段で下りるナイロメーターがあった。この地図の位置と形は推定。', S.nilometer, '発掘にもとづく復元');
+        lore(SC, 'rowe', 13, 58, 'stoneblock', '北へ広げられた神域', 'ロウの発掘報告（1946年）によれば、プトレマイオス朝の神域は173.70 × 77.00 mで、ローマ時代に北へ32 m広げられた。灰色の花崗岩の列柱は高さ7.10〜7.15 m。神殿は181年の火事の後に建て直され、217年ごろまでに完成したとされる。この地図の中庭を南北に長くとったのは、北へ広げられたというこの報告にならったもので、205.70 mの長さとも合う。', S.rowe, '2〜3世紀の再建');
+        lore(SC, 'ammianus', 41, 71, 'stoneblock', '列柱の広間と像', 'アンミアヌス・マルケリヌス『歴史』22.16.12は、セラペイオンを、高い屋根、広い列柱の広間、息づくかのような彫像で飾られた神殿と書き、ローマのカピトリウムの次に壮麗だとする。4世紀の記述。この地図の像の数と位置は推定。', S.ammian, '4世紀の記述');
+        // the people of the precinct (invented)
+        talker(SC, 'temple_warden', '神殿の番をする神官 パシス（創作）', 'pattig', [28, 33],
+          '神室の中の像には、ふれてはならない。見上げるだけにしなさい。',
+          [['像の色が黒いのはなぜ？', '金や銀の削りくずと宝石を、青い色で練り合わせたからだと聞いている。昔の人の話だがね。'],
+           ['足もとの犬は？', '頭が三つある冥界の犬だ。そばには蛇もいる。プルタルコスという人も、像のそばのケルベロスと蛇のことを書いているそうだ。'],
+           ['どうして南を向いているの？', 'わしにはわからない。階段は横から上ってくるので、門をくぐると神殿は右手に見える。']],
+          {sex: 'm', skin: '#9a6a48', hair: '#2a1c12', hairStyle: 'short', beard: 'none', tunic: '#f0ebdf', len: 'ankle', belt: '#e2dccd', mantle: {style: 'diag', color: '#f6f3ec'}, head: 'none', props: ['staff']});
+        talker(SC, 'pool_elder', '池のそばの老人 ヘロン（創作）', 'pattig', [47, 62],
+          'この池は、わしの祖父が若いころに造られたそうだ。前はここに何もなかったと聞いた。',
+          [['水はどこから？', '地下に大きな貯水槽がある。前の世紀に造られたものだ。'],
+           ['ここで何をしているの？', '手を洗って、神殿に上る前に息を整えているのさ。階段は長いからね。']],
+          {sex: 'm', skin: '#b07f5a', hair: '#8a8278', hairStyle: 'short', beard: 'full', tunic: '#d9cfb8', len: 'ankle', belt: '#6b4a2a', mantle: {style: 'diag', color: '#cfc3a8'}, head: 'none', props: ['staff']});
+        talker(SC, 'copyist', '書物を写す若者 ニカノル（創作）', 'pattig', [6, 25],
+          '先生に言われて、この部屋の巻物を写している。光が入るのは昼のあいだだけなんだ。',
+          [['どんな書物があるの？', 'いろいろさ。王たちが集めたという古い巻物の話も聞くけれど、どれがそうなのか、ぼくにはわからない。'],
+           ['誰でも読めるの？', '学ぶ者には開かれている。ただし持ち出しはだめだ。']],
+          {sex: 'm', skin: '#c08c64', hair: '#2a1c12', hairStyle: 'curly', beard: 'none', tunic: '#e6dfcf', len: 'knee', belt: '#8a7a5a', mantle: null, head: 'none', props: ['scroll']});
+        // the rooms: shelves along the back wall of the rooms for books; a table with rolls by the door
+        court.rooms.forEach(([a, b], k) => {
+          if (k === 0 || k === 11) return;
+          for (let y = a; y <= b; y++) prop(SC, 3, y, 'shelf', '書架');
+          prop(SC, 7, a + 2, 'scrolls', '巻物');
+        });
+        challenger({
+          id: 'serapeum_librarian', name: '神域の書庫番 テオン（創作）', role: 'セラペイオンの書物の部屋の番人（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'II', level: 21,
+          label: '神域の書庫の試問', accolade: '列柱の内の書物', type: '書物の番', playerType: '釈義', theme: '神域の書物と七十二人の訳',
+          intro: '書物の部屋に入りたいなら、この神域の書物について答えてもらおう。',
+          stance: 'セラペイオンの書物について、テルトゥリアヌス（2世紀末）と、後の時代のアフトニオス（4世紀）の記述から確かめる。',
+          evidence: 'テルトゥリアヌス『護教論』18は、プトレマイオス・フィラデルフォスの書物集めと72人の訳者、セラピスの神殿で見られる書庫を伝える。アフトニオス『プロギュムナスマタ』12は、列柱の内側の部屋が書物の置き場だったと書く。',
+          sources: [S.tertullian, S.aphthonius],
+          questions: [
+            {src: 0, q: 'テルトゥリアヌスによれば、今日セラピスの神殿で見られるものは？', choices: ['プトレマイオスの書庫と、ヘブライ語の原本', 'アレクサンドロス大王の遺体', 'ファロスの灯台の設計図'], answer: 0, hint: '王が集めた書物の話です。',
+             explanation: 'テルトゥリアヌス『護教論』18（197年ごろ）は、今日もセラピスの神殿で、プトレマイオスの書庫がヘブライ語の原本とともに見られると書く。', label: 'テルトゥリアヌス『護教論』18', speech: '王の書物はどこへ行ったか、覚えておきなさい。'},
+            {src: 0, q: 'テルトゥリアヌスによれば、ユダヤ人の書をギリシア語に訳した訳者は何人？', choices: ['72人', '12人', '300人'], answer: 0, hint: '七十人訳と呼ばれる訳の名の由来にかかわる数です。',
+             explanation: 'テルトゥリアヌス『護教論』18によれば、ファレロンのデメトリオスの勧めで書物を集めたプトレマイオス・フィラデルフォスに、ユダヤ人は72人の訳者を送った。', label: 'テルトゥリアヌス『護教論』18', speech: '訳者の数は、書物の名にも残っている。'},
+            {src: 1, q: '4世紀のアフトニオスによれば、セラペイオンの書物はどこに置かれていた？', choices: ['列柱の内側に造られた部屋', '神殿の地下の通路', '大階段の下の倉'], answer: 0, hint: 'この部屋がまさにそれです。',
+             explanation: 'アフトニオス『プロギュムナスマタ』12は、列柱の内側に部屋が造られ、その一部が書物の置き場として学ぶ者に開かれ、一部が神々をまつる場所だったと書く。旅より後の時代の記述。', label: 'アフトニオス『プロギュムナスマタ』12', speech: '後の人も、この部屋のことを書くだろう。'}],
+          scene: {opening: '書架のあいだから、巻物を抱えた男が出てきた。\n\n「ここは学ぶ者の部屋だ。書物のことを知らずに入る者には、少し問わせてもらう。」',
+            choices: [{id: 'books', label: 'ここにはどんな書物があるの？', reply: '王たちの書庫の書物が、ここで見られると言われている。ヘブライ語の原本もあるそうだ。', trust: 2},
+              {id: 'rooms', label: 'なぜ列柱の奥に部屋が？', reply: '列柱の内側に部屋を造って、書物の置き場と神々をまつる場所にしたのだ。', trust: 1},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つだけだ。書物の行方と、訳者の数と、この部屋のことだ。', trust: 1}],
+            closing: '答えられたら、好きな棚の前に座ってよい。'}
+        }, SC, [6, 52]);
+        // Anatolius (Eusebius 7.32.6-21): an Alexandrian, asked by the citizens to found the school of the Aristotelian
+        // succession; he wrote the Paschal canon and ten books of the Institutes of Arithmetic. His dates are uncertain.
+        rec3(P.museum[0] + 5, P.museum[1] - 2, 'anatolius', 'アナトリオスとアリストテレス派の学校', 'エウセビオス『教会史』7.32.6によれば、アナトリオスはアレクサンドリアの生まれで、ギリシアの哲学と、算術・幾何学・天文学・論理学・自然学、そして弁論術で当代随一とされ、そのためアレクサンドリアの市民から、この街にアリストテレス派の学統の学校を開くよう求められた。7.32.20は『算術の手引き』10巻を、7.32.14–19は過越の祭の日を定める彼の規則を伝える。のちにシリアのラオディケイアの司教となった。生没年ははっきりしない。', S.anatolius, '3世紀後半の人');
+        rec3(P.palaces[0] + 3, P.palaces[1] + 4, 'pyrucheium', 'プルケイオンの包囲', 'エウセビオス『教会史』7.32.7–11によれば、アレクサンドリアのプルケイオン（ブルケイオン）が包囲されたとき、中では食料が尽き、敵より飢えが恐ろしくなった。中にいたアナトリオスは、ローマ軍の側にいたエウセビオスに知らせ、エウセビオスは将軍に逃れる者の命の保証を求めた。アナトリオスは元老院に、守りに役立たない老人・女・子どもを外へ出すよう勧め、人々は夜のうちにローマ軍の陣へ逃れた。女の服で抜け出した男も多かったという。エウセビオスの文からは包囲の年を決められない。旅の時代より後の出来事かもしれない。', S.anatolius, '3世紀後半');
+        challenger({
+          id: 'polis_anatolius', name: 'アリストテレス派の学者 アナトリオス', role: 'アレクサンドリアのアリストテレス派の学校の師（のちのラオディケイア司教。年代は不確か）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'III', level: 22, fictional: false,
+          period: '3世紀後半の人（生没年は不確か）',
+          label: 'アリストテレス派の試問', accolade: '学統の座', type: '算術と天文', playerType: '伝承', theme: 'アナトリオスの学校と著作',
+          intro: '市民に頼まれて、ここにアリストテレスの学統の学校を開いた。学びたければ、まず問いに答えなさい。',
+          stance: 'アナトリオスの学校・算術の書・過越の祭の日の決め方を、エウセビオス『教会史』7.32 から確かめる。',
+          evidence: 'エウセビオス『教会史』7.32.6–21（NPNF の英訳）は、アナトリオスの学識、アリストテレス派の学校、プルケイオンの包囲での働き、過越の祭の規則、『算術の手引き』10巻、ラオディケイアの司教となったことを伝える。',
+          sources: [S.anatolius],
+          questions: [
+            {src: 0, q: 'エウセビオスによれば、アレクサンドリアの市民がアナトリオスに求めたことは？', choices: ['アリストテレス派の学統の学校を開くこと', '大灯台の火を守ること', 'ムセイオンの神官になること'], answer: 0, hint: '哲学の学派の名が入ります。',
+             explanation: 'エウセビオス『教会史』7.32.6によれば、アナトリオスは哲学と数学の諸学、弁論術で当代随一とされ、市民からアリストテレス派の学統の学校を開くよう求められた。', label: 'エウセビオス『教会史』7.32.6', speech: '学校は、頼まれて開いたのだ。'},
+            {src: 0, q: 'アナトリオスの『算術の手引き』は何巻？', choices: ['10巻', '3巻', '13巻'], answer: 0, hint: 'ディオファントスの『算術』の巻数とは違います。',
+             explanation: 'エウセビオス『教会史』7.32.20は、アナトリオスが『算術の手引き』を10巻で書いたと伝える。', label: 'エウセビオス『教会史』7.32.20', speech: '数の学びは、巻を重ねて進む。'},
+            {src: 0, q: 'エウセビオスが引くアナトリオスの過越の規則では、第一の月の新月はエジプトの暦のいつ？', choices: ['ファメノト月26日', 'トト月1日', 'メソレ月15日'], answer: 0, hint: '春分のころの月です。',
+             explanation: 'エウセビオス『教会史』7.32.14は、アナトリオスの規則として、第一の月の新月がファメノト月26日にあたり、そのとき太陽はすでに黄道の最初の区分にあると引く。', label: 'エウセビオス『教会史』7.32.14', speech: '祭の日は、月と太陽の両方で決める。'}],
+          scene: {opening: '王宮地区の近くで、蝋板に円を描いていた男が顔を上げた。\n\n「アリストテレスを学びに来たのかね。それとも、暦を数えに来たのかね。」',
+            choices: [{id: 'school', label: 'どうしてここで教えているの？', reply: 'この街の市民に頼まれたのだ。アリストテレスの学統の座を、ここに置いてほしいと。', trust: 2},
+              {id: 'calendar', label: '暦のことを教えて。', reply: '過越の祭の日は、月の満ち欠けと太陽の位置の両方から決めねばならない。私はその規則を書いた。', trust: 1},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つ出そう。学校と、算術の書と、暦だ。', trust: 1}],
+            closing: '答えられたら、続きは学校の講義で。'}
+        }, z, spot(P.museum[0] + 7, P.museum[1] - 1));
+        // the crowd of the precinct: pilgrims with offerings, attendants in white, students at the rooms of books, people
+        // under the colonnades (numbers, places and dress are estimates)
+        {
+          let seed = 31; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+          const skins = ['#c99a72', '#b07f5a', '#9a6a48', '#8e5e3e', '#d2a47c'], hairs = ['#2a1c12', '#3a2c22', '#1c140e', '#4a4038'];
+          const base = {trim: null, trousers: null, boots: null, armor: null};
+          const town = (props) => ({townsfolk: true, look: {sex: rnd() < .4 ? 'f' : 'm', props}});
+          const white = () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'short', beard: 'none', tunic: '#f0ebdf', len: 'ankle', belt: '#e2dccd', mantle: null, head: 'none', props: rnd() < .4 ? ['jar'] : []}});
+          const scholar = () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: pick(['curly', 'short']), beard: pick(['full', 'none']), tunic: pick(['#e6dfcf', '#ddd3bd']), len: 'ankle', belt: '#8a7a5a',
+            mantle: {style: 'diag', color: pick(['#efe9da', '#e2d8c2'])}, head: 'none', props: ['scroll']}});
+          const free = (x, y) => SC.grid[y] && SC.grid[y][x] === '.' && !SC.furniture.some(f => f.x === x && f.y === y) && !SC.npcs.some(n => n.x === x && n.y === y);
+          const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) if (!free(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n))) return false; return true; };
+          const crowd = []; let id = 0;
+          const add = (who, x0, z0, x1, z1, h) => { const len = Math.hypot(x1 - x0, z1 - z0); crowd.push({id: 's' + id++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: .55 + rnd() * .25, ph: rnd() * 2, h: h || 0, k: 1}); };
+          const walk = (make, x0, y0, x1, y1) => { for (let t = 0; t < 20; t++) {
+            const ax = x0 + Math.floor(rnd() * (x1 - x0 + 1)), ay = y0 + Math.floor(rnd() * (y1 - y0 + 1)), vert = rnd() < .5, L = 4 + Math.floor(rnd() * 10);
+            const bx = vert ? ax : ax + (rnd() < .5 ? L : -L), by = vert ? ay + (rnd() < .5 ? L : -L) : ay;
+            if (!line(ax, ay, bx, by)) continue; add(make(), ax, ay, bx, by); return; } };
+          const stand = (make, x, y) => { if (free(x, y)) add(make(), x + (rnd() - .5) * .4, y + (rnd() - .5) * .4, x, y, rnd() * 6.28); };
+          for (let i = 0; i < 26; i++) walk(() => town(rnd() < .6 ? [pick(['basket', 'jar'])] : []), 14, 10, 50, 104);           // pilgrims in the court
+          for (let i = 0; i < 12; i++) walk(white, 14, 12, 50, 100);                                                             // attendants
+          for (let i = 0; i < 8; i++) walk(() => town([]), 53, 6, 54, 108);                                                       // under the east colonnade
+          for (let i = 0; i < 8; i++) walk(() => town([]), 13, 6, 54, 7);                                                         // under the north colonnade
+          for (let i = 0; i < 8; i++) walk(scholar, 10, 4, 10, 110);                                                              // before the rooms of books
+          court.rooms.forEach(([a, b], k) => { if (k && k < 11) for (let j = 0; j < 2; j++) stand(scholar, 5 + Math.floor(rnd() * 3), a + 1 + Math.floor(rnd() * (b - a - 1))); });
+          for (const [x, y] of [[29, 36], [31, 36], [30, 41], [28, 40], [32, 40]]) stand(rnd() < .5 ? white : () => town(['jar']), x, y);   // before the temple
+          SC.crowd = crowd;
+        }
+        // the hook of the precinct: the hill and the city below, the wall, the colonnades, the rooms, the temple and its
+        // statue, the shrine, the pool and the other things of the court (forms, heights and colours are estimates)
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[SZ] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
+          const lime = St('#e9e1cf'), lime2 = St('#ddd2bb'), stone = St('#d6c6a4'), marble = St('#efe9dd'), rock = St('#b49e7a'), rock2 = St('#a08a68');
+          const greyG = St('#8e938c'), greyG2 = St('#7d827b'), redG = St('#9e5f55'), redG2 = St('#8a5048'), tile = St('#b98b62'), roofC = St('#cdb894'), dark = St('#3a3026');
+          const water = St('#4f8a99'), bronze = St('#8a6a3a'), statueC = St('#2e3644'), statueC2 = St('#3b4556'), wood = St('#7a5a3a'), green = St('#5f7a3e'), earth = St('#c8b38c');
+          const box = (x, y0, z, w, ht, d, c, m = M) => e.box(x, y0, z, w, ht, d, c, m);
+          const col = (x, z, y0, ht, r, c, c2) => { box(x, y0, z, r * 2.6, .18, r * 2.6, c2 || c); e.prism(xi(x, z, r, 10), y0 + .18, y0 + ht - .32, c, M); e.prism(xi(x, z, r * 1.25, 10), y0 + ht - .32, y0 + ht - .12, c2 || c, M); box(x, y0 + ht - .12, z, r * 3, .12, r * 3, marble); };
+          const gable = (x, z, w, d, y0, rise, c, alongX) => {
+            const a = alongX ? [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z], [x - w / 2, z]] : [[x - w / 2, z - d / 2], [x - w / 2, z + d / 2], [x, z + d / 2], [x, z - d / 2]];
+            const b = alongX ? [[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x + w / 2, z], [x - w / 2, z]] : [[x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x, z + d / 2], [x, z - d / 2]];
+            for (const q of [a, b]) e.quad([q[0][0], y0, q[0][1]], [q[1][0], y0, q[1][1]], [q[2][0], y0 + rise, q[2][1]], [q[3][0], y0 + rise, q[3][1]], c, M, [x, y0 - 2, z]);
+            const ends = alongX ? [[[x - w / 2, z - d / 2], [x - w / 2, z + d / 2], [x - w / 2, z]], [[x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x + w / 2, z]]]
+                                : [[[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x, z - d / 2]], [[x - w / 2, z + d / 2], [x + w / 2, z + d / 2], [x, z + d / 2]]];
+            for (const [p, q, r] of ends) e.tri([p[0], y0, p[1]], [q[0], y0, q[1]], [r[0], y0 + rise, r[1]], marble, M, [x, y0, z]);
+          };
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          const HILL = 8;   // the platform stands about 15 m over the streets (an estimate)
+          // the hill under the platform, and the city below it on every side
+          box(30, -HILL, 57, SW + 26, HILL - .03, SH + 22, rock); box(30, -HILL - .2, 57, SW + 40, .2, SH + 36, rock2);
+          e.quad([-260, -HILL - .2, -260], [320, -HILL - .2, -260], [320, -HILL - .2, 380], [-260, -HILL - .2, 380], earth, PL, [30, -HILL - 5, 57]);
+          for (let i = 0; i < 520; i++) {
+            const a = hash(i, 1) * 6.283, r = 52 + hash(i, 2) * 170, x = 30 + Math.cos(a) * r * 1.1, z = 57 + Math.sin(a) * r;
+            if (x > 66 && x < 110 && Math.abs(z - 57) < 9) continue;   // the street at the foot of the stair
+            const w = 4 + hash(i, 3) * 9, d = 4 + hash(i, 4) * 9, ht = 3 + hash(i, 5) * 6;
+            box(x, -HILL - .2, z, w, ht, d, hash(i, 6) < .5 ? lime : lime2);
+            if (hash(i, 7) < .35) box(x + w * .2, -HILL - .2 + ht, z - d * .2, w * .4, 1.2, d * .35, roofC);
+          }
+          for (let i = 0; i < 40; i++) { const a = hash(i, 9) * 6.283, r = 48 + hash(i, 10) * 140, x = 30 + Math.cos(a) * r * 1.1, z = 57 + Math.sin(a) * r;
+            e.prism(xi(x, z, .25, 5), -HILL - .2, -HILL + 4, wood, M); for (let k = 0; k < 6; k++) { const b = k * 1.047; e.quad([x, -HILL + 4, z], [x + Math.cos(b) * 2.6, -HILL + 3.2, z + Math.sin(b) * 2.6], [x + Math.cos(b + .3) * 2.6, -HILL + 3.2, z + Math.sin(b + .3) * 2.6], [x, -HILL + 4, z], green, FO, [x, -50, z]); } }
+          // the great stair down to the east (a hundred steps are reported; sixteen are drawn) between two walls
+          for (let k = 0; k < 16; k++) box(64.5 + k * 1.1, -HILL, 57, 1.12, HILL * (1 - k / 16), 11, k % 2 ? stone : lime2);
+          for (const sd of [-1, 1]) box(72.5, -HILL, 57 + sd * 6, 18, HILL + .9, .8, lime2);
+          box(61.5, 0, 57, 5, .04, 15, stone, PL);   // the paved landing before the gate
+          // the wall of the precinct (about 8 m high), with the gate in the east wall
+          const WH = 4.3;
+          box(30, 0, 2, 57, WH, 1, lime2); box(30, 0, 112, 57, WH, 1, lime2); box(2, 0, 57, 1, WH, 111, lime2);
+          box(58, 0, 28.25, 1, WH, 52.5, lime2); box(58, 0, 85.75, 1, WH, 52.5, lime2);
+          box(30, WH, 2, 57.4, .25, 1.3, marble); box(30, WH, 112, 57.4, .25, 1.3, marble); box(2, WH, 57, 1.3, .25, 111.4, marble);
+          // the propylon: four columns, an entablature and a pediment over the gate (its form is an estimate)
+          for (const z of [54, 56, 58, 60]) col(60, z, 0, 5.2, .34, greyG, greyG2);
+          box(59, 5.2, 57, 3.2, .7, 8.4, marble); gable(59, 57, 3.2, 8.4, 5.9, 1.4, tile, false);
+          box(58, WH, 57, 1, 5.9 - WH, 5.2, lime2);
+          // the double colonnades on the north, east and south, and the single one before the rooms on the west: grey
+          // granite columns about 7 m high (3.8 tiles), architraves and roofs
+          const CH = 3.8, CR = .24;
+          const rowX = (z, x0, x1) => { for (let x = x0; x <= x1; x += 2) col(x, z, 0, CH, CR, greyG, greyG2); box((x0 + x1) / 2, CH, z, x1 - x0 + .6, .35, .55, marble); };
+          const rowZ = (x, z0, z1) => { for (let z = z0; z <= z1; z += 2) col(x, z, 0, CH, CR, greyG, greyG2); box(x, CH, (z0 + z1) / 2, .55, .35, z1 - z0 + .6, marble); };
+          for (const z of [5, 8, 106, 109]) rowX(z, 13, 55);
+          for (const x of [52, 55]) { rowZ(x, 5, 51); rowZ(x, 63, 109); }
+          rowZ(11, 5, 109);
+          box(34, CH + .35, 5.5, 44, .18, 6.6, roofC, PL); box(34, CH + .35, 108.5, 44, .18, 6.6, roofC, PL);
+          box(55, CH + .35, 28, 6.6, .18, 47, roofC, PL); box(55, CH + .35, 86, 6.6, .18, 47, roofC, PL); box(53.5, CH + .35, 57, 3.6, .18, 10, roofC, PL);
+          box(10, CH + .35, 57, 3.4, .18, 108, roofC, PL);
+          // the rooms on the west: a front wall with a door to each room, partitions, a roof; two of them are shrines
+          const doorsW = new Set(court.rooms.map(([a]) => a + 4));
+          for (let y = 3; y <= 111; y++) if (!doorsW.has(y)) box(9, 0, y, .8, WH, 1, lime); else box(9.02, 2.2, y, .84, WH - 2.2, 1.0, lime2);
+          for (let k = 1; k < 12; k++) box(5.5, 0, 2 + 9 * k, 6, WH, .8, lime); box(5.5, 0, 111, 6, WH, .8, lime);
+          box(5.5, WH, 57, 7, .2, 110, roofC, PL);
+          for (const k of [0, 11]) { const y = court.rooms[k][0] + 4; box(4, 0, y, 1, .8, 1, marble); e.prism(xi(4, y, .28, 8), .8, 2.9, St('#e8e2d6'), M); e.prism(xi(4, y, .16, 8), 2.9, 3.3, St('#e8e2d6'), M); }
+          // the temple: a low stylobate, six red granite columns across the front and back and eight on the sides, the
+          // cella with its door on the south, entablature, pediments and roof
+          const TX = 30, TZ = 26, TW = 11.4, TD = 17.2, TH = 6.2;
+          box(TX, 0, TZ, TW, .08, TD, stone);
+          for (let k = 0; k < 2; k++) box(TX, 0, 34.9 + k * .5, 9 - k * .4, .06 - k * .03, .5, k % 2 ? stone : lime2);   // the steps
+          for (const x of [25, 27, 29, 31, 33, 35]) { col(x, 18, .08, TH, .34, redG, redG2); col(x, 34, .08, TH, .34, redG, redG2); }
+          for (const z of [20.3, 22.6, 24.9, 27.1, 29.4, 31.7]) { col(25, z, .08, TH, .34, redG, redG2); col(35, z, .08, TH, .34, redG, redG2); }
+          box(27, .08, 25.5, .9, TH + .17, 12, lime); box(33, .08, 25.5, .9, TH + .17, 12, lime); box(30, .08, 20, 6.9, TH + .17, .9, lime);
+          box(27.75, .08, 31, 1.6, TH + .17, .9, lime); box(32.25, .08, 31, 1.6, TH + .17, .9, lime); box(30, 3.6, 31, 2.9, TH - 3.35, .9, lime);
+          box(TX, TH + .25, TZ, TW + .4, .9, TD + .4, marble); box(TX, TH + 1.15, TZ, TW + .2, .25, TD + .2, lime2);
+          gable(TX, TZ, TW + .2, TD + .2, TH + 1.4, 2.2, tile, false);
+          // the shrine of Harpocrates against the east side of the temple
+          box(39, 0, 25, 4.6, .3, 2.8, stone); box(39, .3, 25, 4.2, 2.6, 2.4, lime); box(39, 2.9, 25, 4.6, .3, 2.8, marble); gable(39, 25, 4.6, 2.8, 3.2, .7, tile, true);
+          // the altar before the temple, and the way down to the passages near its entrance
+          box(30, 0, 39, 1.2, .9, 1.2, marble); box(30, .9, 39, 1.4, .15, 1.4, lime2);
+          box(38.5, 0, 36.5, 2.4, .1, 2.4, stone); e.quad([37.6, .11, 35.8], [39.4, .11, 35.8], [39.4, .11, 37.2], [37.6, .11, 37.2], dark, PL, [38.5, -1, 36.5]);
+          for (let k = 0; k < 4; k++) e.quad([37.7, .12, 35.9 + k * .3], [38.4, .12, 35.9 + k * .3], [38.4, .12, 36.1 + k * .3], [37.7, .12, 36.1 + k * .3], St(['#b8a47e', '#97835f', '#776646', '#5a4c36'][k]), PL, [0, -1, 0]);
+          // the pool before the entrance (10.58 x 10.42 m)
+          box(47.5, 0, 56.5, 6, .35, 6, stone); e.quad([44.9, .36, 53.9], [50.1, .36, 53.9], [50.1, .36, 59.1], [44.9, .36, 59.1], water, PL, [47.5, -1, 56.5]);
+          // the south building (24.60 x 27.50 m): walls, a roof and a door (its use and form are unknown)
+          box(28, 0, 93, 13, 5, 15, lime2); box(28, 5, 93, 13.4, .25, 15.4, roofC, PL); box(28, 0, 100.55, 2.2, 3.2, .1, dark, PL);
+          // the Nilometer: a shaft with a stair going down
+          box(45, 0, 93.5, 3.2, .2, 4.2, stone); e.quad([43.7, .21, 91.8], [46.3, .21, 91.8], [46.3, .21, 95.2], [43.7, .21, 95.2], dark, PL, [45, -1, 93.5]);
+          for (let k = 0; k < 6; k++) e.quad([43.8, .22, 91.9 + k * .45], [44.6, .22, 91.9 + k * .45], [44.6, .22, 92.25 + k * .45], [43.8, .22, 92.25 + k * .45], St(['#b8a47e', '#a6926c', '#8f7b58', '#776646', '#5a4c36', '#3e342a'][k]), PL, [0, -1, 0]);
+          // the well of the cistern, and statues on bases in the court (Ammianus)
+          e.prism(xi(40, 70, .55, 10), 0, .8, stone, M); e.quad([39.6, .81, 69.6], [40.4, .81, 69.6], [40.4, .81, 70.4], [39.6, .81, 70.4], dark, PL, [40, -1, 70]);
+          for (const [x, z] of [[20, 48], [40, 46], [20, 76], [40, 80]]) { box(x, 0, z, 1.1, 1.1, 1.1, marble); e.prism(xi(x, z, .3, 8), 1.1, 3.0, St('#e6e0d4'), M); e.prism(xi(x, z, .18, 8), 3.0, 3.45, St('#e6e0d4'), M); }
+        };
+        // The earlier map of the Serapeum (a short colonnade, v13_alex_serapeum) is no longer the way in: the doors that led
+        // to it from Rhakotis and from the catacombs now lead to the precinct, and its people and records stand in the
+        // precinct (the records keep their ids, and so their pictures). Later modules make or move those doors, so this is
+        // done after world-expansion.js has made its changes (its init is wrapped here).
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[SZC] = (e, zz, h) => {
+          const St = h.St, M = h.we.ashlar, PL = h.we.plaster, OX = -27, OZ = -20;
+          const stone = St('#d6c6a4'), bronze = St('#8a6a3a'), statueC = St('#2e3644'), statueC2 = St('#3b4556'), lime = St('#e9e1cf'), socle = St('#5a4632');
+          const bx = (x, y0, z, w, ht, d, c, m = M) => e.box(x + OX, y0, z + OZ, w, ht, d, c, m);
+          const xi2 = (x, z, r, n) => h.xi(x + OX, z + OZ, r, n), pr = (poly, y0, y1, c, m) => e.prism(poly, y0, y1, c, m);
+          // the walls, cut at about 4.5 m so that the statue can be seen (a convention of the drawing: the walls rose
+          // higher under the roof), with a dark socle and the cut edge
+          const WC = 2.4, cut = St('#a8987a');
+          e.box(0, 0, 5.5, .9, WC, 12, lime, M); e.box(6, 0, 5.5, .9, WC, 12, lime, M); e.box(3, 0, 0, 6.9, WC, .9, lime, M);
+          e.box(0, WC, 5.5, .92, .04, 12.02, cut, M); e.box(6, WC, 5.5, .92, .04, 12.02, cut, M); e.box(3, WC, 0, 6.92, .04, .92, cut, M);
+          e.box(.5, 0, 6, .12, 1.1, 10, socle, PL); e.box(5.5, 0, 6, .12, 1.1, 10, socle, PL);
+          e.box(.75, 0, 11, 1.6, WC, .9, lime, M); e.box(5.25, 0, 11, 1.6, WC, .9, lime, M);
+          // the statue: a colossal seated figure, dark blue-black (Clement), its hands reaching the two walls (Rufinus),
+          // with the three-headed dog and the serpent beside it (Plutarch); form and size are estimates
+          bx(30, .08, 22, 5, 1.07, 2.2, stone); bx(30, 1.15, 21.6, 4.2, 2.2, 1.6, statueC2);            // the base and the throne
+          bx(30, 1.15, 22.6, 2.4, 1.1, 1.6, statueC);                                                    // the lap
+          bx(29.5, .08, 23.3, .6, 1.17, .6, statueC); bx(30.5, .08, 23.3, .6, 1.17, .6, statueC);         // the legs
+          pr(xi2(30, 21.9, 1.0, 10), 2.25, 4.1, statueC, M);                                          // the body
+          bx(28.2, 3.5, 22.1, 1.8, .5, .55, statueC); bx(31.8, 3.5, 22.1, 1.8, .5, .55, statueC);       // the arms out to the walls
+          bx(27.55, 3.0, 22.1, .3, .9, .45, statueC); bx(32.45, 3.0, 22.1, .3, .9, .45, statueC);
+          pr(xi2(30, 21.9, .55, 10), 4.1, 4.9, statueC2, M); pr(xi2(30, 22.2, .4, 8), 4.0, 4.55, St('#2a3140'), M);   // the head and the beard
+          pr(xi2(30, 21.9, .45, 10), 4.9, 5.5, bronze, M);                                             // the basket (kalathos) on the head
+          for (const dx of [-.35, 0, .35]) pr(xi2(28.6 + dx, 23.2, .18, 6), 1.15, 1.55, St('#262c36'), M);   // the dog's three heads
+          bx(28.6, .08, 23.2, .9, 1.07, .7, St('#262c36'));
+          for (let k = 0; k < 7; k++) { const a = k * .9; pr(xi2(31.6 + Math.cos(a) * .35, 23 + Math.sin(a) * .35, .1, 5), .25 + k * .18, .45 + k * .18, St('#2c3a2e'), M); }   // the serpent
+        };
+        window.mhSerapeumLate = () => {
+          const O = OVERWORLD_ZONES.v13_alex_serapeum; if (!O || SC.__moved) return; SC.__moved = true;
+          const land = {x: 61, y: 57}, side = {x: 61, y: 62};
+          for (const R of [INTERIOR_ZONES, OVERWORLD_ZONES]) for (const Z of Object.values(R)) {
+            if (Z === O || Z === SC) continue;
+            for (const v of Object.values(Z.exits || {})) if (v && v.target === O.id) { v.target = SZ; v.x = side.x; v.y = side.y; }
+            for (const d of Z.districtDoors || []) if (d.target === O.id) {
+              d.target = SZ; d.title = 'セラペイオン'; d.label = 'セラペイオンの神域へ上がる';
+              const ds = Object.getOwnPropertyDescriptor(d, 'spawn'); if (!(ds && ds.get)) d.spawn = Z.id === 'alex_shoqafa' ? side : land;
+            }
+          }
+          const spotsR = [[13, 30], [13, 64], [13, 92]];
+          O.landmarks.filter(l => l.districtRecord && !/_serapis_temple$/.test(l.id)).forEach((l, i) => { const [x, y] = spotsR[i] || [13, 40 + i * 6];
+            SC.furniture.push({id: l.id, x, y, type: 'stoneblock', detailKind: 'stoneblock', label: l.label, lore: {id: l.id, title: l.label, description: l.desc, period: l.period, sourceUrl: l.sourceUrl,
+              sourceTitle: l.sourceTitle, kind: SC.loreKind, evidence: l.evidenceText || ('内容は示した史料の要約です。' + courtScope), nextStep: '神域を歩き、ほかの記録と照らし合わせましょう。'}}); });
+          const spotsN = [[14, 44], [40, 103], [50, 30]];
+          O.npcs.forEach((n, i) => { const [x, y] = spotsN[i] || [14, 50 + i * 4]; SC.npcs.push({...n, x, y}); });
+          try { MH_ALEX_PLACES.add(SZ); MH_ALEX_PLACES.add(SZC); } catch (err) { /* the music keeps its default */ }
+        };
+        { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
+          if (typeof prev === 'function' && !prev.__mhSerapeum) {
+            const f = function () { const r = prev.apply(this, arguments); try { window.mhSerapeumLate(); } catch (err) { console.error(err); } return r; };
+            f.__mhSerapeum = true; window.initWorldExpansionWorld = f;
+          } else if (typeof prev !== 'function') window.mhSerapeumLate(); }
         const sp0 = near(rows, sq[0], sq[1] - 1, [sq]), back = {x: sp0[0], y: sp0[1]};
         z.spawn = back;
         // the street-level map of the crossing gets a way up to the whole city
@@ -4084,45 +4416,54 @@ const MONUMENT_SITES = (() => {
             for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; col(x + Math.cos(a) * .18, y + Math.sin(a) * .18, 2.95, .16, .025); }
             e.prism(xi(x, y, .2, 16), 3.11, 3.15, marble, M);
             e.prism(xi(x, y, .05, 8), 3.15, 3.35, bronze, M); }
-          // ---- the Serapeum (2026-12-11 (7)), after the reconstruction of McKenzie, Gibson & Reyes (2004) as summarised by
-          // R. Pearse: a broad platform on the only hill of the city, reached from the east by a stair (a hundred steps; fewer
-          // are drawn), a wall round it with a colonnade inside, the classical temple to the right of the entrance, a south
-          // building of unknown use, a pool inside the entrance and underground passages; a Nilometer with a stair (McKenzie
-          // et al. 111). The temple has four columns across its front on the coins. The number, material and colour of the
-          // columns, the place and facing of the temple and the forms of the other buildings are estimates. The great column of
-          // the end of the 3rd century is later than the journey and is not drawn.
-          { const [x, y] = mid('serapeum'), w = 4.4, d = 2.2, H0 = .34, rockC = St('#b9a27e'), greyG = St('#8f948d'), pool = St('#4f8a99'), pit = St('#2c241e');
-            const X0 = x - w / 2, X1 = x + w / 2, Z0 = y - d / 2, Z1 = y + d / 2;
-            e.box(x - .1, 0, y, w + 1.1, H0 * .55, d + 1.0, rockC, M); e.box(x, H0 * .55, y, w + .5, H0 * .45, d + .45, dark, M);   // the hill and the platform
-            const sx0 = X1 + .25;   // the stair from the east, between two walls
-            for (let k = 0; k < 16; k++) e.box(sx0 + k * .045, 0, y, .046, H0 * (1 - k / 16), .86, k % 2 ? stone : lime2, M);
-            for (const sd of [-1, 1]) e.box(sx0 + .36, 0, y + sd * .47, .74, H0 * .62, .07, dark, M);
-            const WH = .22;   // the wall round the platform; on the east the gateway
-            e.box(x, H0, Z0, w, WH, .06, lime2, M); e.box(x, H0, Z1, w, WH, .06, lime2, M); e.box(X0, H0, y, .06, WH, d, lime2, M);
-            for (const sd of [-1, 1]) e.box(X1, H0, y + sd * (d / 4 + .23), .06, WH, d / 2 - .46, lime2, M);
-            for (const dz of [-.33, -.11, .11, .33]) col(X1 + .03, y + dz, H0, .3, .026, granite);   // the gateway: four columns and a pediment
-            e.box(X1 + .03, H0 + .3, y, .16, .05, .84, marble, M); gable(X1 + .03, y, .16, .84, H0 + .35, .1, tile, false);
-            const rowC = (ax, az, bx, bz, n) => { for (let i = 0; i <= n; i++) col(ax + (bx - ax) * i / n, az + (bz - az) * i / n, H0, .2, .014, greyG); };
-            for (const t of [.13, .27]) { rowC(X0 + t, Z0 + t, X1 - .32, Z0 + t, 26); rowC(X0 + t, Z1 - t, X1 - .32, Z1 - t, 26); rowC(X0 + t, Z0 + t + .14, X0 + t, Z1 - t - .14, 11); }   // two rows of columns on three sides
-            e.box(x - .16, H0 + .2, Z0 + .17, w - .32, .028, .36, roofC, PL); e.box(x - .16, H0 + .2, Z1 - .17, w - .32, .028, .36, roofC, PL); e.box(X0 + .17, H0 + .2, y, .36, .028, d - .7, roofC, PL);
-            e.box(x + .1, H0, y, w - .6, .006, d - .62, St('#ddd2bb'), PL);   // the paved court
-            e.box(X1 - .42, H0, y, .36, .02, .5, stone, M); e.quad([X1 - .58, H0 + .021, y - .23], [X1 - .26, H0 + .021, y - .23], [X1 - .26, H0 + .021, y + .23], [X1 - .58, H0 + .021, y + .23], pool, PL, [X1 - .42, -1, y]);   // the pool inside the entrance
-            const tx = x - .35, tz = Z0 + .78, tw = 1.3, td = .72;   // the temple of Serapis: podium, cella, four columns in front (east), pediment
-            e.box(tx, H0, tz, tw + .12, .1, td + .1, stone, M);
-            e.box(tx - .14, H0 + .1, tz, tw - .34, .38, td - .08, lime, M);
-            for (const dz of [-.27, -.09, .09, .27]) col(tx + tw / 2 - .07, tz + dz, H0 + .1, .34, .028, marble);
-            for (const sd of [-1, 1]) col(tx + tw / 2 - .26, tz + sd * .27, H0 + .1, .34, .028, marble);
-            e.box(tx, H0 + .44, tz, tw, .05, td, marble, M); gable(tx, tz, tw, td, H0 + .49, td * .2, tile, true);
-            for (let k = 0; k < 4; k++) e.box(tx + tw / 2 + .08 + k * .04, H0, tz, .04, .1 * (1 - k / 4), .5, lime2, M);   // the steps of the temple
-            e.box(tx + tw / 2 + .38, H0, tz, .08, .07, .1, marble, M);   // the altar before it
-            e.box(x + .35, H0, Z1 - .66, 1.9, .26, .42, lime2, M); e.box(x + .35, H0 + .26, Z1 - .66, 1.98, .02, .5, roofC, PL);   // the south building
-            for (let i = 0; i < 6; i++) col(x - .5 + i * .34, Z1 - .92, H0, .24, .016, greyG);
-            e.quad([tx + tw / 2 + .12, H0 + .008, tz + .5], [tx + tw / 2 + .3, H0 + .008, tz + .5], [tx + tw / 2 + .3, H0 + .008, tz + .62], [tx + tw / 2 + .12, H0 + .008, tz + .62], pit, PL, [0, -1, 0]);   // the way down to the passages
-            const nx = x - 1.45, nz = Z1 - .55;   // the Nilometer: a stair going down into a shaft
-            e.box(nx, H0, nz, .34, .03, .3, stone, M); e.quad([nx - .14, H0 + .031, nz - .12], [nx + .14, H0 + .031, nz - .12], [nx + .14, H0 + .031, nz + .12], [nx - .14, H0 + .031, nz + .12], pit, PL, [0, -1, 0]);
-            for (let k = 0; k < 5; k++) e.quad([nx - .14, H0 + .032, nz - .12 + k * .03], [nx - .06, H0 + .032, nz - .12 + k * .03], [nx - .06, H0 + .032, nz - .1 + k * .03], [nx - .14, H0 + .032, nz - .1 + k * .03], St(['#b8a47e', '#97835f', '#776646', '#5a4c36', '#3e342a'][k]), PL, [0, -1, 0]);
-            for (const [px, pz] of [[x + .9, y + .25], [x + .3, y + .45], [x + 1.2, y - .5], [x - .3, y + .45]]) {   // statues on bases in the court (Ammianus)
-              e.box(px, H0, pz, .07, .06, .07, marble, M); e.prism(xi(px, pz, .02, 6), H0 + .06, H0 + .15, St('#e8e2d6'), M); }
+          // ---- the Serapeum (2026-12-11 (8)), with the measures of the Roman precinct given by PAThs (after McKenzie,
+          // Gibson & Reyes 2004 and Pensabene 1993): a colonnaded court of about 205.70 x 105.55 m on the only hill of the
+          // city, a double row of grey granite columns about 7 m high on the north, east and south sides, a central propylon
+          // on the east reached by a stair of about a hundred steps (sixteen are drawn), the temple of about 21 x 31 m with
+          // six red granite columns across the front and eight on the other sides, the shrine of Harpocrates against its east
+          // side, a square pool of about 10.5 m before the entrance, a south building of 24.60 x 27.50 m; rooms for books
+          // within the colonnade on the west (Aphthonius; McKenzie et al.). The court long from north to south, the temple in
+          // the northern part facing south, the heights and the places of the pool, the Nilometer and the statues are
+          // estimates (as in the precinct walked at true size). The great column of the end of the 3rd century is not drawn.
+          { const [x, y] = mid('serapeum'), mm = v => v / 40, W = mm(105.55), D = mm(205.7), H0 = .34, rockC = St('#b9a27e'), greyG = St('#8f948d'), pool = St('#4f8a99'), pit = St('#2c241e');
+            const X0 = x - W / 2, X1 = x + W / 2, Z0 = y - D / 2, Z1 = y + D / 2;
+            e.box(x + .05, 0, y, W + .95, H0 * .55, D + .8, rockC, M); e.box(x, H0 * .55, y, W + .35, H0 * .45, D + .3, dark, M);   // the hill and the platform
+            const sx0 = X1 + .175;   // the stair from the east, between two walls
+            for (let k = 0; k < 16; k++) e.box(sx0 + k * .04, 0, y, .041, H0 * (1 - k / 16), .3, k % 2 ? stone : lime2, M);
+            for (const sd of [-1, 1]) e.box(sx0 + .32, 0, y + sd * .165, .66, H0 * .62, .03, dark, M);
+            const WH = .2;   // the wall round the court (about 8 m), with the gate in the middle of the east side
+            e.box(x, H0, Z0, W, WH, .025, lime2, M); e.box(x, H0, Z1, W, WH, .025, lime2, M); e.box(X0, H0, y, .025, WH, D, lime2, M);
+            for (const sd of [-1, 1]) e.box(X1, H0, y + sd * (D / 4 + .07), .025, WH, D / 2 - .14, lime2, M);
+            for (const dz of [-.09, -.03, .03, .09]) col(X1 + .045, y + dz, H0, .13, .009, greyG);   // the propylon
+            e.box(X1 + .03, H0 + .13, y, .08, .02, .25, marble, M); gable(X1 + .03, y, .08, .25, H0 + .15, .035, tile, false);
+            const rowC = (ax, az, bx, bz, n) => { for (let i = 0; i <= n; i++) col(ax + (bx - ax) * i / n, az + (bz - az) * i / n, H0, .095, .006, greyG); };
+            for (const t of [.06, .14]) {   // two rows of columns on the north, east and south
+              rowC(X0 + .24, Z0 + t, X1 - .04, Z0 + t, 24); rowC(X0 + .24, Z1 - t, X1 - .04, Z1 - t, 24);
+              rowC(X1 - t, Z0 + .04, X1 - t, y - .14, 23); rowC(X1 - t, y + .14, X1 - t, Z1 - .04, 23);
+            }
+            rowC(X0 + .2, Z0 + .04, X0 + .2, Z1 - .04, 52);   // one row before the rooms on the west
+            e.box(x + .1, H0 + .095, Z0 + .1, W - .2, .012, .2, roofC, PL); e.box(x + .1, H0 + .095, Z1 - .1, W - .2, .012, .2, roofC, PL);
+            e.box(X1 - .1, H0 + .095, y, .2, .012, D - .2, roofC, PL);
+            e.box(X0 + .1, H0, y, .17, .105, D - .05, lime2, M); e.box(X0 + .1, H0 + .105, y, .19, .01, D - .05, roofC, PL);   // the rooms on the west
+            e.box(x + .08, H0, y, W - .5, .004, D - .45, St('#ddd2bb'), PL);   // the paved court
+            const px = X1 - .32;   // the pool inside the entrance
+            e.box(px, H0, y, .29, .012, .29, stone, M); e.quad([px - .13, H0 + .013, y - .13], [px + .13, H0 + .013, y - .13], [px + .13, H0 + .013, y + .13], [px - .13, H0 + .013, y + .13], pool, PL, [px, -1, y]);
+            const tx = x, tz = Z0 + 1.2, tw = mm(21), td = mm(31), th = .15;   // the temple: six columns across the front (south) and back, eight on the sides
+            e.box(tx, H0, tz, tw + .03, .01, td + .03, stone, M);
+            e.box(tx, H0 + .01, tz - .02, tw * .55, th, td * .7, lime, M);
+            for (let i = 0; i < 6; i++) { const cx = tx - tw / 2 + .02 + i * (tw - .04) / 5; col(cx, tz - td / 2 + .02, H0 + .01, th, .008, granite); col(cx, tz + td / 2 - .02, H0 + .01, th, .008, granite); }
+            for (let j = 1; j < 7; j++) { const cz = tz - td / 2 + .02 + j * (td - .04) / 7; col(tx - tw / 2 + .02, cz, H0 + .01, th, .008, granite); col(tx + tw / 2 - .02, cz, H0 + .01, th, .008, granite); }
+            e.box(tx, H0 + .01 + th, tz, tw + .01, .025, td + .01, marble, M); gable(tx, tz, tw + .01, td + .01, H0 + .035 + th, .06, tile, false);
+            e.box(tx, H0, tz + td / 2 + .04, .2, .008, .05, lime2, M);   // the steps on the south
+            e.box(tx, H0, tz + td / 2 + .11, .03, .025, .03, marble, M);   // the altar
+            e.box(tx + tw / 2 + .08, H0, tz, mm(5), .07, mm(8.8), lime2, M); gable(tx + tw / 2 + .08, tz, mm(5), mm(8.8), H0 + .07, .02, tile, false);   // the shrine of Harpocrates
+            e.quad([tx + .2, H0 + .006, tz + td / 2 + .07], [tx + .26, H0 + .006, tz + td / 2 + .07], [tx + .26, H0 + .006, tz + td / 2 + .13], [tx + .2, H0 + .006, tz + td / 2 + .13], pit, PL, [0, -1, 0]);   // the way down to the passages
+            const sbz = Z1 - .9;   // the south building
+            e.box(x - .05, H0, sbz, mm(24.6), .13, mm(27.5), lime2, M); e.box(x - .05, H0 + .13, sbz, mm(24.6) + .02, .01, mm(27.5) + .02, roofC, PL);
+            const nx = X1 - .55, nz = Z1 - .45;   // the Nilometer: a stair going down into a shaft
+            e.box(nx, H0, nz, .1, .008, .11, stone, M); e.quad([nx - .04, H0 + .009, nz - .05], [nx + .04, H0 + .009, nz - .05], [nx + .04, H0 + .009, nz + .05], [nx - .04, H0 + .009, nz + .05], pit, PL, [0, -1, 0]);
+            for (const [qx, qz] of [[x - .55, y - .4], [x + .55, y - .5], [x - .55, y + .5], [x + .55, y + .6]]) {   // statues on bases in the court (Ammianus)
+              e.box(qx, H0, qz, .03, .03, .03, marble, M); e.prism(xi(qx, qz, .008, 6), H0 + .03, H0 + .08, St('#e8e2d6'), M); }
           }
           // ---- the theatre above the royal harbour (Strabo): the cavea opens to the north, toward the sea
           { const cx = 104, cz = 53.75, R = 1.5, rows_ = 7, n = 20, P2 = (a, r, yy) => [cx + Math.cos(a) * r, yy, cz + Math.sin(a) * r];
