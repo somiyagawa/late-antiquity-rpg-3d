@@ -7602,7 +7602,7 @@ const diorama = (() => {
       markers.push({ x: l.x, z: l.y, y: (l.model === 'pharos' || l.model === 'pyramid') ? 1.2 : l.model === 'temple' ? 1.38 : l.model === 'courtyard' ? 1.38 : 1.02, symbol: done ? '✓' : '◇', color: '#f9dd93', kind: 'landmark', done, pulse: !done });
     }
     for (const d of zone.specialDoors || []) markers.push({ x: d.x, z: d.y, y: 1.3, symbol: d.symbol, color: '#e4d6ad' });
-    for (const d of zone.districtDoors || []) markers.push({ x: d.x, z: d.y, y: 1.0, symbol: (z=>!!z&&(z.monumentSite||z.templeModel||z.siteEntrance||z.customScene))(resolveGameZone(d.target)) ? '名所' : d.edgeGate ? '門' : '↗', color: '#dce7bd' });
+    for (const d of zone.districtDoors || []) markers.push({ x: d.x, z: d.y, y: 1.0, symbol: (z=>!!z&&(z.monumentSite||z.templeModel||z.siteEntrance||z.customScene))(resolveGameZone(d.target)) ? (resolveGameZone(d.target).interiorKind === 'home'/*mh-home-door*/ ? '家' : '名所') : d.edgeGate ? '門' : '↗', color: '#dce7bd' });
     if (zone.innDoor) markers.push({ x: zone.innDoor.x, z: zone.innDoor.y, y: 1.3, symbol: '宿', color: '#f3e5bd' });
     if (zone.houseDoor) markers.push({ x: zone.houseDoor.x, z: zone.houseDoor.y, y: 1.3, symbol: '戸', color: '#f3e5bd' });
     if (zone.indoor) for (const f of zone.furniture) {

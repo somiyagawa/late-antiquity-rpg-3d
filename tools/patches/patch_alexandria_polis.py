@@ -172,6 +172,13 @@ if '/*mh-herd*/' not in eng:
     eng = eng.replace(a2, '  if (a.walkU !== undefined) { speed = 1; u = a.walkU; graze = 0; }   /*mh-herd*/\n' + a2, 1)
     a3 = 'e.seaSheet&&mhSeaSheet(e,c,d,h,s);return{group:c,'; assert eng.count(a3) == 1
     eng = eng.replace(a3, 'e.seaSheet&&mhSeaSheet(e,c,d,h,s);try{let HZ=e.__src||e;HZ.herd&&mhHerdAttach(c,HZ,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt},e.__rs||1,h)}catch(mhE){console.warn("[herd]",mhE)}return{group:c,', 1)
+if '/*mh-fleet*/' not in eng:
+    # Ships of a large map (zone.fleet), moored, at anchor and under way (2026-12-11 (6)): alexandria-fleet.js
+    fleet = open(os.path.join(here, 'alexandria-fleet.js'), encoding='utf-8').read()
+    a1 = 'function mhAnimalsAttach(group, zone, mat, T) {'; assert eng.count(a1) == 1
+    eng = eng.replace(a1, '/*mh-fleet*/\n' + fleet + a1, 1)
+    a2 = 'HZ.herd&&mhHerdAttach(c,HZ,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt},e.__rs||1,h)'; assert eng.count(a2) == 1
+    eng = eng.replace(a2, a2 + ';HZ.fleet&&mhFleetAttach(c,HZ,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt},h)', 1)
 out = out[:ea] + eng.encode('utf-8') + out[eb:]
 # ---- the game: what a map of half a million tiles needs
 gtag = b'<script data-offline-module="game.js">'; assert out.count(gtag) == 1
@@ -258,5 +265,12 @@ if '/*mh-alex-music*/' not in gam:
     new = '<p class="musicHelp">全21曲。自動を選ぶと、地図を開いたときや、船に乗ったときにも曲が切り替わります。「古代の楽譜から」とある7曲は、残された楽譜を現代の読みに従って鳴らしたもので、速さ・楽器・伴奏は推定です。フルリ人の讃歌は楽譜の読み方そのものが定まっていないので、2つの読みを入れ、選んだときだけ鳴らします。ほかの14曲（アレクサンドリアの2曲を含む）はこのゲームのための新作で、古代音楽の復元ではありません。'.encode('utf-8')
     assert out.count(old) == 1
     out = out.replace(old, new, 1)
+# ---- the door of a house that can be entered is marked 家 on the map, not 名所 (2026-12-11 (6))
+ga = out.index(gtag) + len(gtag); gb = out.index(b'</script>', ga); gam = out[ga:gb].decode('utf-8')
+if '/*mh-home-door*/' not in gam:
+    a_ = "(resolveGameZone(d.target)) ? '名所' : d.edgeGate ? '門' : '↗'"
+    assert gam.count(a_) == 1, a_
+    gam = gam.replace(a_, "(resolveGameZone(d.target)) ? (resolveGameZone(d.target).interiorKind === 'home'/*mh-home-door*/ ? '家' : '名所') : d.edgeGate ? '門' : '↗'", 1)
+    out = out[:ga] + gam.encode('utf-8') + out[gb:]
 open(dst, 'wb').write(out)
 print(len(data['rows'][0]), 'x', len(data['rows']))

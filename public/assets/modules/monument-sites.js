@@ -3042,6 +3042,25 @@ const MONUMENT_SITES = (() => {
           }
           g.forEach((r, i) => { rows[i] = r.join(''); });
         }
+        // ---- the Necropolis (2026-12-11 (6)): west of the walls lay a suburb with many gardens, tombs and houses for the
+        // embalming of the dead (Strabo 17.1.10); at Gabbari, underground tombs for many dead and surface cemeteries have
+        // been dug out. Here blocks of 80 m, with paths of 40 m between them, hold underground tombs round a court reached
+        // by a stair, built tombs, graves with stelae, gardens and embalming houses; the blocks are not walked into.
+        // Which block holds what, the forms and the sizes are estimates.
+        const nhash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+        const NECRO = [], NECROC = new Set(), NG = DATA.gates.necropolis;
+        {
+          const outside = (x, y) => { for (let i = x; i < W; i++) { const c = rows[y][i]; if (c === '#') return true; if (c !== '.') return false; } return false; };
+          for (let by = 84; by < H - 2; by += 3) for (let bx = 1; bx < 34; bx += 3) {
+            const cells = [[bx, by], [bx + 1, by], [bx, by + 1], [bx + 1, by + 1]];
+            if (!cells.every(([x, y]) => rows[y] && rows[y][x] === '.' && outside(x, y))) continue;
+            if (Math.hypot(bx + .5 - NG[0], by + .5 - NG[1]) < 4.5) continue;
+            const r = nhash(bx, by); if (r < .16) continue;   // open ground
+            const kind = r < .4 ? 'hypogeum' : r < .56 ? 'tomb' : r < .74 ? 'graves' : r < .9 ? 'garden' : 'embalm';
+            NECRO.push({x: bx + .5, y: by + .5, kind, k: bx * 31 + by});
+            for (const [x, y] of cells) { rows[y] = rows[y].slice(0, x) + 'L' + rows[y].slice(x + 1); NECROC.add(x + ',' + y); }
+          }
+        }
         const near = (g, x, y, avoid) => {  // the nearest street tile to (x, y)
           for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
             if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
@@ -3059,7 +3078,9 @@ const MONUMENT_SITES = (() => {
                    porph: {url: 'https://sacred-texts.com/cla/plotenn/enn001.htm', title: 'Porphyry, On the Life of Plotinus 3 (MacKenna translation, sacred-texts.com)'},
                    eus7: {url: 'https://www.newadvent.org/fathers/250107.htm', title: 'Eusebius, Church History 7.11 and 7.22 (NPNF, New Advent)'},
                    alyc: {url: 'https://www.newadvent.org/fathers/0618.htm', title: 'Alexander of Lycopolis, Of the Manichaeans 2 and 4 (ANF, New Advent)'},
-                   jerome: {url: 'https://www.newadvent.org/fathers/3001107.htm', title: 'Jerome, Letter 107.2 (NPNF, New Advent)'}};
+                   jerome: {url: 'https://www.newadvent.org/fathers/3001107.htm', title: 'Jerome, Letter 107.2 (NPNF, New Advent)'},
+                   lucian: {url: 'https://cts.perseids.org/read/greekLit/tlg0062/tlg065/perseus-eng4/5-10', title: 'Lucian, The Ship or The Wishes (Navigium) 5–10 (Fowler translation, Perseids)'},
+                   gabbari: {url: 'https://whitelevy.fas.harvard.edu/rescue-excavations-necropolis-gabbari-bridge-excavations-alexandria-excavated-centre-d', title: 'Rescue Excavations in the Necropolis of Gabbari (Gabbari Bridge excavations, CEAlex, 1997–2000), White-Levy Program, Harvard'}};
         const z = {id: ZID, parentZone: city.id, parentCity: 'alexandria', cityNodeId: city.cityNodeId || 'alexandria', indoor: true, isDistrictRoom: true,
           interiorKind: 'palace', siteFloor: true, trueScale: true, mergeWalls: true, noCut: false, cutR: .9,   // an opening the size of a walker through what stands in front of them
           openAir: true,   // under the open sky, as the other maps of the city
@@ -3215,6 +3236,9 @@ const MONUMENT_SITES = (() => {
         rec3(P.agorion[0] + 4, P.agorion[1] + 3, 'christians', '疫病と信徒', 'エウセビオス『教会史』7.22に引かれたディオニュシオス司教の手紙は、疫病のとき信徒の多くが恐れずに病人を見舞い、看病してうつって死んだ者も多かったと書く。異教の人々は病人を見捨てたともいうが、信徒の側からの記述である。7.11には、長官アエミリアヌスが司教に神々を拝むよう迫った問答が記録されている。', S.eus7, '3世紀中葉の手紙（4世紀初めの書に引用）');
         rec3(P.agorion[0] - 6, P.agorion[1] + 1, 'manichaeans', 'マニの教えを伝えた人', 'リュコポリスのアレクサンドロス（300年ごろ）は、マニの教えを最初に伝えたのはパポスという人で、そのあとにトマスらが続いたと書く。教えを守る人々は命あるものを食べず、野菜で暮らし、結婚を避けるともいう。この街にいつ、どれほどのマニ教徒がいたかは分からず、ここに描く信徒は推定である。', S.alyc, '300年ごろの記述');
         rec3(G.canopic[0] - 6, G.canopic[1] - 1, 'mithras', 'ミトラスの秘儀', 'ヒエロニュムス（書簡107.2）は、ミトラスの洞窟の聖所と入信者の位の名を挙げる（カラス、花婿、兵士、獅子、ペルシア人、太陽の使者、父と読まれる）。ソクラテス・スコラスティコス（『教会史』3.2）によれば、4世紀のアレクサンドリアには長く放置されたミトラスの聖所があった。街の東のニコポリスには第二トラヤヌス軍団の陣営があり、3世紀の兵士の墓石が多く見つかっている。兵士とミトラス信仰を結びつけたのは推定。', S.jerome, '4世紀末の記述');
+        // 2026-12-11 (6): the great grain ship at the quay of the Emporium, and the excavated cemeteries of the Necropolis
+        rec3(79, 56, 'isis_ship', 'イシス号 — ルキアノスの穀物船', '2世紀の作家ルキアノスの対話『船』（5以下）では、エジプトから来た巨大な穀物船イシス号がピレウスの港に入り、人びとが見物に押しかける。長さ180フィート（約55 m）、幅はその4分の1より少し広く、甲板から船倉を通って船底までの深さは44フィート。帆柱は高く、大きな帆桁を前支索が支える。船尾はゆるやかに反って高く上がり、金色の飾りで終わる。舳先の両側には、船の名の女神イシスの像がある。絵が描かれ、上の帆は緋色。錨と巻き上げ機、船尾の船室が目を引き、乗組員は小さな軍隊のようで、アッティカの人びと全員を一年養えるほどの穀物を積んでいたという。船はファロスを出て、7日目にアカマス岬を見たと語られる。この波止場に停めた船は、その描写にならって作ったもの。ここにいたことと、細部の形と色は推定。', S.lucian, '2世紀の作品');
+        rec3(6, 99, 'gabbari', 'ガッバリの墓地の発掘', '1996年、アレクサンドリア西部のガッバリで、カイロからの幹線道路を西の港へつなぐ高架道路の工事中に、地下の共同墓が次々に見つかり、工事は止まった。アレクサンドリア研究センター（CEAlex）が1997〜2000年に救済発掘を行った。ある区画（墓地4）では、地上の墓地2か所と、さまざまな形の地下墓（ヒュポゲイオン）9基があり、ヘレニズム後期からローマ後期までの230を超える埋葬が見つかった。この区画は初期ヘレニズム時代から7世紀まで使われていた。別の区画（墓地3）には、骨壺に納めた火葬の埋葬が49ある。祭壇のある中庭をもつ墓もあった。ここに並ぶ地下墓、建てた墓、墓碑の並ぶ墓地、庭、遺体の処理場の配置と形は推定。', S.gabbari, '1997〜2000年の発掘');
         const sp0 = near(rows, sq[0], sq[1] - 1, [sq]), back = {x: sp0[0], y: sp0[1]};
         z.spawn = back;
         // the street-level map of the crossing gets a way up to the whole city
@@ -3462,6 +3486,8 @@ const MONUMENT_SITES = (() => {
               mantle: {style: 'diag', color: pick(['#efe9da', '#e2d8c2', '#cfc3a8'])}, head: 'none', props: [pick(['scroll', 'scroll', 'staff'])]}}),
             cynic: () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'curly', beard: 'full', tunic: pick(['#6d5c46', '#5d5040']), len: 'knee', belt: '#3a2a1c',
               mantle: {style: 'diag', color: pick(['#5d4c3a', '#4e4436'])}, head: 'none', props: ['staff', 'satchel']}}),
+            mourner: () => { const f = rnd() < .55; return {look: {...base, sex: f ? 'f' : 'm', skin: pick(skins), hair: pick(hairs), hairStyle: f ? 'bun' : 'short', beard: f ? 'none' : pick(['full', 'short']), tunic: pick(['#4a423a', '#5a5048', '#3e3833']), len: 'ankle', belt: '#2e2620',
+              mantle: {style: f ? 'palla' : 'diag', color: pick(['#3a3430', '#2e2a28', '#45403a'])}, head: f ? 'veil' : 'none', headCol: '#2e2a28', props: rnd() < .3 ? ['basket'] : []}}; },
             elect: () => { const f = rnd() < .3; return {look: {...base, sex: f ? 'f' : 'm', skin: pick(skins), hair: pick(hairs), hairStyle: f ? 'bun' : 'short', beard: f ? 'none' : 'full', tunic: '#f3efe6', len: 'ankle', belt: '#e8e2d4',
               mantle: {style: f ? 'palla' : 'diag', color: '#f6f3ec'}, head: f ? 'veil' : 'none', headCol: '#f6f3ec', props: ['codex']}}; },
             soldier: () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'short', beard: pick(['short', 'none']), tunic: pick(['#c9b38c', '#d8cdb4', '#a8452f']), len: 'knee', belt: '#2e2218',
@@ -3510,9 +3536,112 @@ const MONUMENT_SITES = (() => {
           for (let i = 0; i < 40; i++) walker(gate, () => LOOK.soldier());
           for (let i = 0; i < 120; i++) walker(avenue.length ? avenue.filter(([x]) => x > P.mesonpedion[0]) : gate, () => LOOK.soldier());
           for (let i = 0; i < 40; i++) walker(quarter('palaces', 7), () => LOOK.soldier()); for (let i = 0; i < 30; i++) walker(harbour, () => LOOK.soldier());
+          // 2026-12-11 (6): mourners at the tombs of the Necropolis (dark clothes for mourning: an estimate)
+          for (const n of NECRO) { const c = near([Math.round(n.x), Math.round(n.y)], 2); if (c.length && n.kind !== 'garden' && rnd() < .45) group(c, 2 + Math.floor(rnd() * 3), () => LOOK.mourner()); }
+          for (let i = 0; i < 60; i++) walker(near(P.necropolis, 9), () => rnd() < .5 ? LOOK.mourner() : LOOK.town([]));
+          // a seller behind each stall and now and then a buyer or two in front of it
+          for (const s of STALLS) { const ax = s.dy ? 1 : 0, ay = s.dx ? 1 : 0, sx = s.fx + s.dx * .4, sz = s.fy + s.dy * .4;
+            add(LOOK.town(rnd() < .3 ? ['basket'] : []), sx, sz, sx, sz, Math.atan2(-s.dx, -s.dy));
+            const nb = rnd() < .55 ? 1 + Math.floor(rnd() * 2) : 0;
+            for (let i = 0; i < nb; i++) { const u = (rnd() - .5) * .9, bx = s.fx - s.dx * 1.05 + ax * u, bz = s.fy - s.dy * 1.05 + ay * u;
+              if (clear(bx, bz, bx, bz)) add(LOOK.town(rnd() < .6 ? [pick(['basket', 'jar', 'sack'])] : []), bx, bz, bx, bz, Math.atan2(s.dx, s.dy)); } }
           return crowd;
         };
         { let made = null; Object.defineProperty(z, 'crowd', {get: () => made || (made = makeCrowd()), enumerable: false, configurable: true}); }
+        // ---- market stalls (2026-12-11 (6)): stalls under awnings at the edges of the streets near the Emporium, the agora
+        // of Rhakotis, the crossing of the two great streets, the Kibotos and the Serapeum, a seller behind each and buyers
+        // in front (in the crowd). A stall takes a tile of 8 m at the edge of a street, so that the walker goes round it.
+        // Their places, goods and numbers are estimates.
+        const STALLS = [];
+        {
+          const taken = new Set([...z.districtDoors, ...z.npcs, ...z.furniture, ...(z.specialDoors || [])].map(o => o.x + ',' + o.y));
+          for (const d of z.districtDoors) for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) taken.add((d.x + a) + ',' + (d.y + b));
+          const all = ['fish', 'bread', 'fruit', 'jars', 'cloth', 'glass', 'baskets', 'papyrus', 'herbs'];
+          const where = [[P.emporium, 7, .5, ['fish', 'jars', 'cloth', 'glass', 'baskets', 'papyrus']], [P.agorion, 7, .45, ['bread', 'fruit', 'herbs', 'baskets', 'jars', 'cloth']],
+                         [P.mesonpedion, 7, .4, all], [G.kibotos, 5, .45, ['fish', 'jars', 'fruit', 'baskets']], [P.serapeum, 5, .3, ['herbs', 'bread', 'fruit']]];
+          let sd = 9091; const rr = () => (sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296;
+          const setG = (x, y, ch) => { z.grid[y] = z.grid[y].slice(0, x) + ch + z.grid[y].slice(x + 1); };
+          for (const [c, R, p, goods] of where) for (let y = Math.max(1, c[1] - R); y <= Math.min(H - 2, c[1] + R); y++) for (let x = Math.max(1, c[0] - R); x <= Math.min(W - 2, c[0] + R); x++) {
+            if (rows[y][x] !== '.') continue;
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              if (rows[y + dy][x + dx] !== 'L' || NECROC.has((x + dx) + ',' + (y + dy))) continue;
+              const ax = dy ? 1 : 0, ay = dx ? 1 : 0;
+              for (const o of [-1, 1]) {
+                if (rr() > p) continue;
+                const fx = up(x) + dx * KO + ax * o, fy = up(y) + dy * KO + ay * o;
+                if (!z.grid[fy] || z.grid[fy][fx] !== '.' || taken.has(fx + ',' + fy)) continue;
+                if (z.grid[fy - dy][fx - dx] !== '.' || z.grid[fy + ay][fx + ax] !== '.' || z.grid[fy - ay][fx - ax] !== '.') continue;   // the street stays open beside it
+                setG(fx, fy, 'L'); taken.add(fx + ',' + fy);
+                STALLS.push({fx, fy, dx, dy, kind: goods[Math.floor(rr() * goods.length)]});
+              }
+            }
+          }
+        }
+        // ---- ships (2026-12-11 (6)): merchant ships moored along the quays of the Great Harbour and the Eunostos, boats on
+        // the canal and the lake, ships coming in, going out and passing by (zone.fleet, drawn and moved by the engine).
+        // Lucian (The Ship 5) describes the Isis, a grain ship from Egypt: 180 feet long, more than a quarter of that wide,
+        // the mast with a huge yard held by a forestay, the high stern curving to a gilded beak, the figures of Isis on
+        // either side of the prow, paintings and a scarlet topsail. A ship drawn after that description lies at the quay of
+        // the Emporium (that she lies here is an estimate: Lucian's friends saw her at Piraeus, come from Pharos). The other
+        // ships, their numbers, sizes, colours, places and ways, and the speed at which they go, are estimates.
+        {
+          const cl = (v, n) => Math.max(0, Math.min(n - 1, Math.round(v)));
+          const wetT = (x, y) => rows[cl(y, H)][cl(x, W)] === '~';   // beyond the map: as the edge (the sea sheet goes on)
+          const wetP = (x, y, m) => [[0, 0], [m, 0], [-m, 0], [0, m], [0, -m], [m * .7, m * .7], [-m * .7, m * .7], [m * .7, -m * .7], [-m * .7, -m * .7]].every(([a, b]) => wetT(x + a, y + b));
+          let seed = 51507; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+          const fleet = [], N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], hullC = ['#3f5f7a', '#a5523a', '#b38a3e', '#6b7a45', '#d8cdb4', '#5a4636', '#7a3b2a'];
+          const ship = (o) => fleet.push({id: 's' + fleet.length, len: .6, kind: 'merchant', sail: 'furled', col: pick(hullC), ...o});
+          // the Isis at the quay of the Emporium
+          ship({x: 80.6, z: 55.16, h: 0, len: 1.36, kind: 'grain', sail: 'furled', col: '#2f4a66', isis: true, top: '#b3261e'});
+          const berth = new Set(); for (let x = 78; x <= 84; x++) berth.add(x + ',55');
+          // moored ships: a water tile with land on one side, water on the other and along a straight shore
+          const harbours = [[62, 13, 118, 56, .6], [1, 32, 58, 58, .45], [100, 108, 174, 116, .25]];
+          for (const [x0, y0, x1, y1, p] of harbours) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+            if (!wetT(x, y) || berth.has(x + ',' + y) || x < 0 || y < 0 || x >= W || y >= H) continue;
+            for (const [dx, dy] of N4) {
+              const land = rows[y + dy] && rows[y + dy][x + dx]; if (!land || land === '~') continue;
+              const ax = dy ? 1 : 0, ay = dx ? 1 : 0;
+              if (!wetT(x - dx, y - dy) || !wetT(x - dx + ax, y - dy + ay) || !wetT(x - dx - ax, y - dy - ay)) continue;
+              const l1 = rows[y + dy + ay] && rows[y + dy + ay][x + dx + ax], l2 = rows[y + dy - ay] && rows[y + dy - ay][x + dx - ax];
+              if ((!l1 || l1 === '~') && (!l2 || l2 === '~')) continue;
+              if (fleet.some(s => Math.abs(s.x - x) + Math.abs(s.z - y) < 1.6)) continue;
+              if (rnd() > p) continue;
+              const big = rnd() < .55, len = big ? .5 + rnd() * .35 : .18 + rnd() * .14, off = .5 - (big ? .2 : .13);
+              const h = Math.atan2(-ay, ax) + (rnd() < .5 ? Math.PI : 0);
+              ship({x: x + dx * off, z: y + dy * off, h, len, kind: big ? 'merchant' : 'boat', sail: big ? 'furled' : 'none'});
+            }
+          }
+          // ships at anchor out in the harbours
+          for (let i = 0, n = 0; i < 400 && n < 14; i++) {
+            const [x0, y0, x1, y1] = pick(harbours.slice(0, 2)), x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0);
+            if (!wetP(x, y, 1.2) || fleet.some(s => Math.hypot(s.x - x, s.z - y) < 2.5)) continue;
+            ship({x, z: y, h: rnd() * 6.28, len: .5 + rnd() * .4, sail: 'furled'}); n++;
+          }
+          // ships under way: a closed way (loop) or a way gone to and fro; the corners are rounded
+          const round = (pts, loop) => { let p = pts.map(q => q.slice());
+            for (let k = 0; k < 3; k++) { const out = loop ? [] : [p[0]], n = p.length;
+              for (let i = 0; i < (loop ? n : n - 1); i++) { const a = p[i], b = p[(i + 1) % n]; out.push([a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25], [a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75]); }
+              if (!loop) out.push(p[n - 1]); p = out; }
+            return p; };
+          const way = (pts, loop, m, ships) => { const path = round(pts, loop);
+            const bad = path.filter(([x, y]) => !wetP(x, y, m)); if (bad.length) { console.warn('[fleet] a way crosses land', pts[0]); return; }
+            for (const o of ships) ship({path, loop, sail: 'set', ...o}); };
+          way([[104, -30], [104, -4], [100, 12], [91, 22], [85, 34], [82, 45], [80, 52], [84, 51], [86, 43], [87, 32], [95, 24], [107, 14], [111, -4], [111, -30]], true, .7,
+            [{len: .8, v: .09, ph: .05}, {len: .65, v: .09, ph: .38}, {len: .7, v: .09, ph: .71, col: '#7a3b2a'}]);
+          way([[66, 30], [76, 22], [92, 18], [100, 26], [86, 34], [84, 44], [74, 48], [66, 42]], true, .6,
+            [{len: .22, v: .07, ph: 0, kind: 'boat', sail: 'none'}, {len: .26, v: .07, ph: .5, kind: 'boat'}, {len: .2, v: .07, ph: .25, kind: 'boat', sail: 'none'}]);
+          way([[96, 28], [106, 22], [114, 30], [112, 36], [104, 34], [97, 34]], true, .6,
+            [{len: .24, v: .06, ph: .2, kind: 'boat'}, {len: .2, v: .06, ph: .7, kind: 'boat', sail: 'none'}]);
+          way([[-40, 40], [-4, 40], [18, 44], [36, 50], [30, 55], [12, 52], [-8, 48], [-40, 48]], true, .7,
+            [{len: .7, v: .09, ph: .1}, {len: .5, v: .09, ph: .6}, {len: .24, v: .07, ph: .35, kind: 'boat'}]);
+          way([[-60, -8], [240, -8], [240, -18], [-60, -18]], true, 1, [{len: .75, v: .1, ph: .02}, {len: .6, v: .1, ph: .27}, {len: .85, v: .1, ph: .52, col: '#7a3b2a'}, {len: .55, v: .1, ph: .77}]);
+          // boats on the canal and on the lake (to and fro)
+          { let a = 0, b = -1, s0 = -1; for (let x = 55; x <= 100; x++) if (wetT(x, 107)) { if (s0 < 0) s0 = x; if (x - s0 > b - a) { a = s0; b = x; } } else s0 = -1;
+            if (b - a > 4) way([[a + .3, 107], [b - .3, 107]], false, .2, [{len: .2, v: .05, ph: .1, kind: 'river'}, {len: .18, v: .05, ph: 1.1, kind: 'river', sail: 'none'}]); }
+          way([[110, 119], [176, 119]], false, .6, [{len: .24, v: .06, ph: .3, kind: 'river'}, {len: .22, v: .06, ph: 1.4, kind: 'river'}]);
+          way([[118, 123], [190, 122]], false, .6, [{len: .2, v: .05, ph: .8, kind: 'river', sail: 'none'}]);
+          z.fleet = fleet; z.fleetWater = -.05;
+        }
         // ---- animals (2026-12-11 (4)): donkeys in the streets, camels at the Canopic gate, at the landings and on the
         // Canopic street, dogs, cats and hens by the houses, goats and sheep near the gates and the gardens. The engine
         // draws the nearest few dozen (zone.herd); their numbers, kinds and places are estimates.
@@ -3664,7 +3793,7 @@ const MONUMENT_SITES = (() => {
           const lot = (x, z, w, d, ht, k) => { e.box(x, 0, z, w, ht, d, fac[k % 6], M); roofTop(x, z, w, d, ht, k); };
           const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-            if (rows[y][x] !== 'L' || inMon(x, y)) continue;
+            if (rows[y][x] !== 'L' || inMon(x, y) || NECROC.has(x + ',' + y)) continue;
             const r = hash(x, y), r2 = hash(y, x), r3 = hash(x + 7, y * 3), k = x * 131 + y, dr = doorAt.get(x + ',' + y);
             const st = (n) => .1 * n + .01, av = (dx, dy) => onAvenue.has((x + dx) + ',' + (y + dy));
             const enterOn = (dx, dy) => dr && dr.sx === dx && dr.sy === dy ? dr.color : null;
@@ -3715,6 +3844,96 @@ const MONUMENT_SITES = (() => {
               e.prism(xi(x - a * .2, y + .2, .055, 7), 0, .07, St('#a0705a'), M, St('#3a2a22'));                               // a kiln
               for (let j = 0; j < 3; j++) e.prism(xi(x - a * (.02 + j * .05), y + .02, .014, 5), 0, .03, tile, M);           // jars
               SIDES.forEach(([dx, dy], i) => { if (street(x + dx, y + dy)) face(x + dx * .45, y + dy * .45, dx, dy, .45, st(1), k + i, false, [x, .05, y], null); });
+            }
+          }
+          // ---- the Necropolis (2026-12-11 (6); see NECRO above): each block has a low wall with an opening. Underground tombs
+          // are seen by their open courts cut in the rock and the stairs that go down to them, with an altar and a small
+          // shelter above; built tombs with gables, steps or a pyramid; graves with stelae, some painted; gardens with palms;
+          // embalming houses with sheds, tables, jars and linen hung to dry. All forms, sizes and colours are estimates.
+          {
+            const rock = St('#c9b48e'), pit = St('#2f261e'), pitF = St('#4a3c2e'), stuc = St('#e8dfca'), stuc2 = St('#d6c9ad'), stele = St('#e9e1cc'), earth = St('#b9a27a');
+            const paints = [St('#9a4a32'), St('#3f5f7a'), St('#b38a3e'), St('#5f7a3e')], encW = St('#cbb894'), linenC = St('#efe8d6'), wood = St('#6a4a2e'), bed = St('#6f8a45');
+            const encl = (x, z, half, ht, gap) => { [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(([dx, dz], i) => {
+              for (const [a, b] of i === gap ? [[-half, -.09], [.09, half]] : [[-half, half]]) { const m = (a + b) / 2, l = b - a;
+                if (dx) e.box(x + dx * half, 0, z + m, .025, ht, l, encW, M); else e.box(x + m, 0, z + dz * half, l, ht, .025, encW, M); } }); };
+            const flat = (x0, z0, x1, z1, y, c) => e.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], c, PL, [(x0 + x1) / 2, -1, (z0 + z1) / 2]);
+            const court = (cx, cz, w, d, k) => {   // the court of an underground tomb, the stair coming down to it from the north
+              for (const [ox, oz, ww, dd] of [[0, d / 2 + .025, w + .1, .05], [-w / 2 - .025, 0, .05, d], [w / 2 + .025, 0, .05, d], [-w / 4 - .045, -d / 2 - .025, w / 2 - .04, .05], [w / 4 + .045, -d / 2 - .025, w / 2 - .04, .05]])
+                e.box(cx + ox, 0, cz + oz, ww, .042, dd, rock, M);
+              flat(cx - w / 2, cz - d / 2, cx + w / 2, cz + d / 2, .029, pit); flat(cx - w * .32, cz - d * .3, cx + w * .32, cz + d * .34, .03, pitF);
+              for (let i = 0; i < 3; i++) { const u = (i - 1) * w * .3; flat(cx + u - .025, cz + d / 2 - .035, cx + u + .025, cz + d / 2 - .005, .031, pit); }   // doorways of the burial rooms
+              for (let s = 0; s < 7; s++) { const f = s / 7, c = St(['#b8a47e', '#a8946e', '#968260', '#806e52', '#6a5a44', '#584a38', '#463a2e'][s]);
+                flat(cx - .045, cz - d / 2 - .16 + f * .2, cx + .045, cz - d / 2 - .16 + (f + 1 / 7) * .2, .029 + s * .0002, c); }
+              for (const sx of [-1, 1]) e.box(cx + sx * .058, 0, cz - d / 2 - .07, .02, .05, .18, rock, M);   // the low walls along the stair
+            };
+            const naiskos = (x, z, w, d, ht, alongX) => { e.box(x, 0, z, w + .025, .02, d + .025, rock, M); e.box(x, .02, z, w, ht, d, stuc, M); gable(x, z, w + .012, d + .012, .02 + ht, (alongX ? d : w) * .28, St('#b98b62'), alongX); };
+            for (const n of NECRO) {
+              const {x, y, kind, k} = n, r1 = hash(k, 3), r2 = hash(k, 7), r3 = hash(k, 11);
+              flat(x - .98, y - .98, x + .98, y + .98, .026, earth);   // the ground within the walls of the block: earth, not paving (estimate)
+              encl(x, y, .92, kind === 'embalm' ? .08 : .05, Math.floor(r1 * 4));
+              if (kind === 'hypogeum') {
+                const two = r2 > .55;
+                court(two ? x - .4 : x - .05, y + .1 + (r3 - .5) * .2, .46, .4, k);
+                if (two) court(x + .45, y - .15, .34, .3, k + 1);
+                const ax = two ? x + .45 : x + .55, az = two ? y + .45 : y + .5;
+                e.box(ax, 0, az, .05, .035, .05, stone, M); e.box(ax, .035, az, .065, .008, .065, stuc, M);   // an altar
+                if (r1 > .4) { e.box(x - .6, 0, y - .6, .22, .07, .16, stuc2, M); e.box(x - .6, .07, y - .6, .25, .008, .19, St('#b9a684'), PL); }   // a shelter for the meals at the tomb
+                if (r3 > .35) palm(x + .7, y - .7, .7 + r2 * .3);
+              } else if (kind === 'tomb') {
+                const spots = [[-.5, -.45], [.45, -.45], [-.5, .45], [.45, .45]];
+                spots.forEach(([a, b], i) => { const q = hash(k, i + 20), tx = x + a, tz = y + b;
+                  if (q < .4) naiskos(tx, tz, .26, .2, .1 + q * .08, i % 2 === 0);
+                  else if (q < .65) for (let s = 0; s < 3; s++) e.box(tx, s * .035, tz, .26 - s * .07, .035, .26 - s * .07, [stuc, stuc2, stuc][s], M);
+                  else if (q < .85) { const h0 = .05, s2 = .13, ap = [tx, h0 + .16, tz]; e.box(tx, 0, tz, s2 * 2, h0, s2 * 2, stuc2, M);
+                    for (const [p0, p1] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]]) e.tri([tx + p0[0] * s2, h0, tz + p0[1] * s2], [tx + p1[0] * s2, h0, tz + p1[1] * s2], ap, stuc, M, [tx, h0, tz]); }
+                  else { e.box(tx, 0, tz, .3, .06, .08, stuc2, M); for (let j = 0; j < 4; j++) e.box(tx - .11 + j * .073, .06, tz, .03, .06, .02, stele, M); }   // a bench with stelae
+                  if (q < .85) { const fz = tz + (q < .4 ? .102 : .132), fy = q < .4 ? .02 : .002; e.quad([tx - .02, fy, fz], [tx + .02, fy, fz], [tx + .02, fy + .05, fz], [tx - .02, fy + .05, fz], pit, PL, [tx, .04, tz]); }   // the door
+                });
+                if (r2 > .5) tree(x, y, .6);
+              } else if (kind === 'graves') {   // a cemetery on the surface: graves in rows, a stele at the head of many of them
+                for (let i = 0; i < 5; i++) for (let j = 0; j < 6; j++) { if (hash(k + i * 7, j) < .18) continue;
+                  const gx = x - .72 + j * .288, gz = y - .66 + i * .33, c = [stuc, stuc2, earth][Math.floor(hash(j, k + i) * 3)];
+                  e.box(gx, 0, gz, .07, .036 + hash(i, j + k) * .012, .15, c, M);
+                  if (hash(k * 3 + i, j) < .7) { e.box(gx, 0, gz - .085, .05, .07, .012, stele, M);
+                    if (hash(k * 5 + i, j) < .5) e.quad([gx - .017, .036, gz - .0915], [gx + .017, .036, gz - .0915], [gx + .017, .062, gz - .0915], [gx - .017, .062, gz - .0915], paints[(i + j + k) % 4], PL, [gx, .03, gz]); }
+                }
+              } else if (kind === 'garden') {   // a garden of the dead: palms, trees, beds and a well
+                for (let i = 0; i < 4; i++) palm(x - .6 + i * .4, y - .6 + hash(k, i) * .2, .7 + hash(i, k) * .4);
+                for (let i = 0; i < 3; i++) tree(x - .5 + i * .5, y + .5, .6 + hash(k, i + 5) * .4);
+                for (let i = 0; i < 3; i++) e.box(x - .45 + i * .45, 0, y + .02, .3, .038, .18, bed, FO);
+                e.prism(xi(x + .62, y + .05, .035, 8), 0, .03, stone, M);
+              } else {   // an embalming house: a court with sheds, tables, jars and linen hung to dry
+                e.box(x, 0, y - .6, 1.5, .1, .3, stuc2, M); flat(x - .76, y - .76, x + .76, y - .44, .101, St('#cdbf9f'));
+                e.box(x - .6, 0, y + .2, .3, .1, .9, stuc2, M); flat(x - .76, y - .26, x - .44, y + .66, .101, St('#cdbf9f'));
+                for (let i = 0; i < 3; i++) e.box(x - .05 + i * .25, 0, y - .1, .18, .04, .07, wood, M);   // tables
+                for (let i = 0; i < 6; i++) e.prism(xi(x + .1 + (i % 3) * .14, y + .25 + Math.floor(i / 3) * .1, .02, 6), 0, .05, St('#a0705a'), M);   // jars
+                for (const sx of [-1, 1]) e.box(x + .3 + sx * .35, 0, y + .65, .012, .11, .012, wood, M);
+                for (let i = 0; i < 5; i++) { const lx = x + .03 + i * .13; e.quad([lx - .05, .105, y + .65], [lx + .05, .105, y + .65], [lx + .05, .05, y + .652], [lx - .05, .05, y + .652], linenC, PL, [lx, .08, y + .9]);
+                  e.quad([lx - .05, .105, y + .65], [lx + .05, .105, y + .65], [lx + .05, .05, y + .648], [lx - .05, .05, y + .648], linenC, PL, [lx, .08, y + .4]); }
+              }
+            }
+          }
+          // ---- market stalls (2026-12-11 (6); see STALLS above): a counter with goods under an awning on four poles
+          {
+            const tableC = St('#8a6a46'), poleC = St('#5a4030'), awn = [St('#a5523a'), St('#3f5f7a'), St('#b38a3e'), St('#6b7a45'), St('#d8cdb4'), St('#7a3b2a')];
+            const GOODS = {fish: [St('#9aa3a6'), St('#7d8a8e')], bread: [St('#b07a3e'), St('#c99a5a')], fruit: [St('#d08a2a'), St('#7a8a3a'), St('#6a3a5a'), St('#c9b04a')],
+              jars: [St('#b5734a'), St('#a06a44')], cloth: [St('#a5523a'), St('#3f5f7a'), St('#d8cdb4'), St('#b38a3e')], glass: [St('#6fa39a'), St('#9bc0b0'), St('#5a8a9a')],
+              baskets: [St('#b59a62'), St('#a0844e')], papyrus: [St('#ddd0a2'), St('#cbb98a')], herbs: [St('#5f7a3e'), St('#7a8a4a')]};
+            for (const s of STALLS) {
+              const cx = (s.fx - KO) / KS, cz = (s.fy - KO) / KS, {dx, dy} = s, ax = dy ? 1 : 0, az = dx ? 1 : 0, k = s.fx * 7 + s.fy * 13, A = .075, Dp = .035;
+              const at = (u, v) => [cx + ax * u + dx * v, cz + az * u + dy * v];   // u along the edge of the street, v toward the houses
+              e.box(cx, 0, cz, ax ? .15 : .07, .04, az ? .15 : .07, tableC, M);
+              for (const u of [-A, A]) for (const v of [-Dp - .01, Dp + .03]) { const [px, pz] = at(u, v); e.box(px, 0, pz, .006, v > 0 ? .13 : .112, .006, poleC, M); }
+              const [a0x, a0z] = at(-A - .012, Dp + .04), [a1x, a1z] = at(A + .012, Dp + .04), [a2x, a2z] = at(A + .012, -Dp - .03), [a3x, a3z] = at(-A - .012, -Dp - .03);
+              e.quad([a0x, .13, a0z], [a1x, .13, a1z], [a2x, .112, a2z], [a3x, .112, a3z], awn[Math.floor(hash(k, 5) * awn.length)], PL, [cx, -1, cz]);
+              const gc = GOODS[s.kind] || GOODS.jars;
+              for (let i = 0; i < 5; i++) { const u = -A + .015 + i * (2 * A - .03) / 4, [px, pz] = at(u, (hash(k, i) - .5) * .02), c = gc[i % gc.length];
+                if (s.kind === 'jars') e.prism(xi(px, pz, .009, 6), .04, .066, c, M);
+                else if (s.kind === 'baskets' || s.kind === 'glass') e.prism(xi(px, pz, s.kind === 'glass' ? .006 : .011, 6), .04, s.kind === 'glass' ? .055 : .052, c, M);
+                else if (s.kind === 'fish') e.box(px, .04, pz, ax ? .022 : .008, .004, az ? .022 : .008, c, M);
+                else if (s.kind === 'cloth' || s.kind === 'papyrus') e.box(px, .04, pz, .022, .006 + (i % 3) * .004, .022, c, M);
+                else e.prism(xi(px, pz, .01, 6), .04, .046 + hash(k, i + 9) * .006, c, M); }
+              if (hash(k, 3) < .5) { const [px, pz] = at(A + .03, -Dp - .015); e.prism(xi(px, pz, .012, 6), 0, .03, gc[0], M); }   // more goods on the ground
             }
           }
           // ---- the circuit of the walls: a line of 8 m and about 11 m high, with towers at intervals (thickness, height,
@@ -3811,21 +4030,7 @@ const MONUMENT_SITES = (() => {
           { const [x, y] = mid('antirrhodos'); e.box(x, 0, y, 1.6, .22, .9, warm, M); gable(x, y, 1.6, .9, .22, .1, tile, true); palm(x - 1, y + .4, .8); palm(x + 1, y - .3, .8); }
           { const [x, y] = at('timonium'); e.box(x, 0, y, .8, .2, .6, warm, M); gable(x, y, .8, .6, .2, .08, tile, true); }
           { const [x, y] = at('poseidium'); temple(x + .5, y + .5, .5, .8, .18, false); }
-          // ---- ships at anchor and at the quays of the Great Harbour and the Eunostos (their number and places are estimates)
-          const ship = (x, z, len, ang) => {
-            const c = Math.cos(ang), s = Math.sin(ang), pt = (u, v) => [x + u * c - v * s, z + u * s + v * c];
-            const outline = [[-len / 2, 0], [-len * .38, -len * .14], [len * .3, -len * .14], [len / 2, 0], [len * .3, len * .14], [-len * .38, len * .14]].map(([u, v]) => pt(u, v));
-            e.prism(outline, -.06, .04, hull, M);
-            const [mx, mz] = pt(len * .06, 0); e.prism(xi(mx, mz, .015, 5), .04, .04 + len * .55, hull, M);
-            const [a1, b1] = pt(len * .06, -len * .22), [a2, b2] = pt(len * .06, len * .22);
-            const [fx, fz] = pt(len, 0), [bx, bz] = pt(-len, 0), y0 = .1 + len * .12, y1 = .04 + len * .5;   // the square sail, seen from both sides
-            e.quad([a1, y0, b1], [a2, y0, b2], [a2, y1, b2], [a1, y1, b1], sail, PL, [fx, (y0 + y1) / 2, fz]);
-            e.quad([a1, y0, b1], [a2, y0, b2], [a2, y1, b2], [a1, y1, b1], sail, PL, [bx, (y0 + y1) / 2, bz]);
-          };
-          const wet = (x, y) => rows[Math.round(y)] && rows[Math.round(y)][Math.round(x)] === '~';
-          const ships = [[86, 50, 1, .3], [82, 52, .9, -.2], [96, 44, .8, 1.2], [108, 44, .5, .1], [79, 47, .9, .5], [91, 52, .6, -.4],
-                         [48, 54, .9, .1], [42, 50, .8, -.3], [52, 48, .7, .7], [36, 55, .5, 1.4], [70, 20, .9, .2], [100, 30, .8, -.6]];
-          for (const [x, y, l, a] of ships) if (wet(x, y) && wet(x + .6, y) && wet(x - .6, y)) ship(x, y, l, a);
+          // the ships are drawn by the engine (zone.fleet, above)
         };
         if (typeof report !== 'undefined' && report.zones) report.zones.push(ZID);
       }

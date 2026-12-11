@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 820797665,
-  "standalone_sha256": "b5f8e3169edc2ce2bf673c63905ddd08e3d5c03aafa4b1d362f6c0d73c990412",
+  "standalone_bytes": 820853947,
+  "standalone_sha256": "c79495f14debfeace01e7b99c59c595aedc7ea78c053bde7eba2874dfb09c72a",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -13,9 +13,9 @@
       "hosted_bytes": 9968
     },
     "mihr3d-engine.js": {
-      "standalone_sha256": "50b1dd84bb9b29c67bda47781e988ad07f4649bf861962a9fb4be221c106ee82",
-      "hosted_sha256": "ea7aac0cff372bd51069ca7a5632e14dbcb011b2b091b74b3abc512304407f22",
-      "hosted_bytes": 1962469
+      "standalone_sha256": "9ae00644c3c85b5f55e81f7583681608f3c552b8b777dbdb089375d85584770a",
+      "hosted_sha256": "abc99bc40ddfc43738ec5499aab1d0d239c64177d23ae2732ae748cd7259ad0c",
+      "hosted_bytes": 1977703
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -23,9 +23,9 @@
       "hosted_bytes": 1007333
     },
     "game.js": {
-      "standalone_sha256": "8ef0e13a61ebd3eeb726cf49463f7ea61191024156096170793c32e99fb97e64",
-      "hosted_sha256": "8e1fb037924bef357c3ca971f7fa2378a567eaa26ee8b78a48bc8210d8975a38",
-      "hosted_bytes": 1604612
+      "standalone_sha256": "cb61b73f86e82ef01cdc48aa4d308b2058fdda7e121073db55b82af42b0e4658",
+      "hosted_sha256": "7f00b16c2de5a27974a7031eeba2c5d98347521553e8496e41df50b1aa76828f",
+      "hosted_bytes": 1604690
     },
     "regions-expansion.js": {
       "standalone_sha256": "fe80161e3efb9c5183812dedb05e94a396271f60c9028784a7ced35c2bf407b5",
@@ -83,9 +83,9 @@
       "hosted_bytes": 22643
     },
     "monument-sites.js": {
-      "standalone_sha256": "1f72e200ace2c87fa88b385b87510625b4431dbd275e07d723abd4fceb582d18",
-      "hosted_sha256": "c30dc753623a926cf0713399fd5f4db36aeb01a171c0c58b56a189e9f6a18fdf",
-      "hosted_bytes": 811817
+      "standalone_sha256": "03ff10274716ab348ffe70eae41bce04e7505fd2d99ad8bd5fa18c9b8606fb48",
+      "hosted_sha256": "6c808b266c7262b4a2c02fa1d5744388ae6d0485b8f4b080c4c532a2572cab80",
+      "hosted_bytes": 835814
     },
     "city-quarters.js": {
       "standalone_sha256": "cb5007b3687ad3eba456495d16ede225cd9d5c920d918d1c17992524e5efa7c4",
@@ -158,19 +158,19 @@
       "hosted_bytes": 11357
     },
     "i18n-en.js": {
-      "standalone_sha256": "90c6c488d6a80a0933ee2e00e4ba173454070d9958a2c3a74aac69ff071e51d2",
-      "hosted_sha256": "90c6c488d6a80a0933ee2e00e4ba173454070d9958a2c3a74aac69ff071e51d2",
-      "hosted_bytes": 2678387
+      "standalone_sha256": "cbf06dac402b9f82cf3ab9f9cc7f6775036dc4c5e40cfab5ba198fa9d3d0fd04",
+      "hosted_sha256": "cbf06dac402b9f82cf3ab9f9cc7f6775036dc4c5e40cfab5ba198fa9d3d0fd04",
+      "hosted_bytes": 2682318
     },
     "i18n-grc.js": {
-      "standalone_sha256": "f3ea9a11c994145de7e20a12483098acb289f508eacf7c4cd893f707acd4acc9",
-      "hosted_sha256": "f3ea9a11c994145de7e20a12483098acb289f508eacf7c4cd893f707acd4acc9",
-      "hosted_bytes": 3788415
+      "standalone_sha256": "e37f7f555558149154f126434158d8070e4becdc63f5e43b0bcfe98a3e3322eb",
+      "hosted_sha256": "e37f7f555558149154f126434158d8070e4becdc63f5e43b0bcfe98a3e3322eb",
+      "hosted_bytes": 3794481
     },
     "i18n-cop.js": {
-      "standalone_sha256": "224c2b1def2794df796a3d5b59b84223f5c9a2a7c34ab5809b45a591b78be370",
-      "hosted_sha256": "224c2b1def2794df796a3d5b59b84223f5c9a2a7c34ab5809b45a591b78be370",
-      "hosted_bytes": 4259231
+      "standalone_sha256": "3482625f8dad0e3b73f82988530ec2685e384afe97a885689aff9cfa3a52e704",
+      "hosted_sha256": "3482625f8dad0e3b73f82988530ec2685e384afe97a885689aff9cfa3a52e704",
+      "hosted_bytes": 4266207
     },
     "i18n.js": {
       "standalone_sha256": "38b3dbcd3fe1e63e9d0abbe60b269b8ffde3d015acefa09ace9c3d42c34de2a2",
@@ -271,5 +271,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "f2ff614cdb72d92f8f7cbc24743c8200413451f5b324a07a12a79656820c3fba"
+  "index_sha256": "50a23bfd2c07f84319e6287e7a6a6dcb55772d9810e00f9932e4df0cd7db8dea"
 }
