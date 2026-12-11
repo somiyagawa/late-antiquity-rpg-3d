@@ -3054,14 +3054,23 @@ const MONUMENT_SITES = (() => {
                    strabo: {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A1*.html', title: 'Strabo, Geography 17.1.6–10 (LacusCurtius, Loeb translation)'},
                    balex: {url: 'https://atlas.perseus.tufts.edu/nodes/urn:cts:latinLit:phi0428.phi001.dll-ed-lat1:1.3/', title: 'Bellum Alexandrinum 1.3 (Perseus / Digital Latin Library)'},
                    achilles: {url: 'https://www.roger-pearse.com/weblog/tag/achilles-tatius', title: 'Achilles Tatius, Leucippe and Clitophon 5.1 (Gaselee’s Loeb translation, quoted by R. Pearse)'},
-                   pliny: {url: 'https://csun.edu/~hcfll004/obelisks.html', title: 'Pliny, Natural History 36.69 (Latin and translation, CSUN)'}};
+                   pliny: {url: 'https://csun.edu/~hcfll004/obelisks.html', title: 'Pliny, Natural History 36.69 (Latin and translation, CSUN)'},
+                   diod: {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/17C*.html', title: 'Diodorus Siculus 17.52 (LacusCurtius, Loeb translation)'},
+                   porph: {url: 'https://sacred-texts.com/cla/plotenn/enn001.htm', title: 'Porphyry, On the Life of Plotinus 3 (MacKenna translation, sacred-texts.com)'},
+                   eus7: {url: 'https://www.newadvent.org/fathers/250107.htm', title: 'Eusebius, Church History 7.11 and 7.22 (NPNF, New Advent)'},
+                   alyc: {url: 'https://www.newadvent.org/fathers/0618.htm', title: 'Alexander of Lycopolis, Of the Manichaeans 2 and 4 (ANF, New Advent)'},
+                   jerome: {url: 'https://www.newadvent.org/fathers/3001107.htm', title: 'Jerome, Letter 107.2 (NPNF, New Advent)'}};
         const z = {id: ZID, parentZone: city.id, parentCity: 'alexandria', cityNodeId: city.cityNodeId || 'alexandria', indoor: true, isDistrictRoom: true,
-          interiorKind: 'palace', siteFloor: true, trueScale: true, mergeWalls: true, noCut: true,
+          interiorKind: 'palace', siteFloor: true, trueScale: true, mergeWalls: true, noCut: false, cutR: .9,   // an opening the size of a walker through what stands in front of them
           openAir: true,   // under the open sky, as the other maps of the city
-          floorY: .01,     // the height of the paving under the walkers (the engine's own lookup covers 16 x 11 tiles only)
+          floorY: .05,     // the height of the paving under the walkers (the engine's own lookup covers 16 x 11 tiles only)
+          // walked on tiles of 8 m and drawn from the plan of 40 m five times larger (2026-12-11, the user: the people were
+          // too large; the city is made larger so that people and houses keep the proportions of the other maps of the city).
+          // A storey of a house is then about 1.5 times a figure, as in the street-level maps.
+          renderScale: 5, fieldFigureScale: .45, openDist: 5.2, openPitch: .5, camMax: 1600, fogScale: 3, crowdR: 28, crowdMax: 45,
           seaSheet: {level: -.05, depthPerTile: .16, extend: 700, colors: {shallow: '#58b3b4', deep: '#14567a', foam: .7}},   // the colours of the engine's coast
           archOverrides: {wall: '#d8c9a8', wall2: '#cbb995', band: '#bfa983', floor: '#cfc1a2', floor2: '#c9ba9a'}, title: 'アレクサンドリア — 街の全図', shortTitle: 'アレクサンドリア — 街の全図',
-          sub: '1マス40 mの実測にもとづく街', badgeType: 'アレクサンドリア', theme: city.theme, grid: rows, landmarks: [], furniture: [], npcs: [], exits: {},
+          sub: '実測にもとづく街（家並みの1区画は40 m）', badgeType: 'アレクサンドリア', theme: city.theme, grid: rows, landmarks: [], furniture: [], npcs: [], exits: {},
           wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 1, wallH: .42, camPitch: .95, camDist: 24, districtDoors: [],
           hint: '上が海、下がマレオティス湖へ向かう南です。カノーポス通りが街を横切り、真ん中の交差点から通りの広場へ下りられます。北の大港の向こうにファロス島と大灯台、西の丘にセラペイオン、港の東に王宮とムセイオンがあります。東のカノーポス門と西の墓地の門から街の外へ出られます。',
           siteScope: scope, historyNote: scope, loreKind: '街の記録', siteArtwork: null};
@@ -3158,6 +3167,54 @@ const MONUMENT_SITES = (() => {
         rec3(P.mesonpedion[0] - 6, P.mesonpedion[1] + 2, 'houses', 'アレクサンドリアの家', '『アレクサンドリア戦記』（1.3）は、この街はほとんど火事に強いと書く。建物は床や梁に木を使わず、石積みとヴォールト（穹窿）で組み、屋根は砕石の層か敷石で覆っていたからだという。この地図の家は、この記述に従って平らな屋根にした。中庭を囲む形、階数、色は推定。', S.balex, '前1世紀の記述');
         rec3(P.mesonpedion[0] + 8, P.mesonpedion[1] - 1, 'avenue', '柱の並ぶ大通り', '2世紀の小説家アキレウス・タティオス（『レウキッペとクレイトポン』5.1）は、「太陽の門」から街に入ると、「月の門」まで、まっすぐ二列の柱が続いていたと書く。この地図では、その柱をカノーポス通りの両側に並べた。ボッティの図は「月の門」を南の城壁に置いており、どの通りに当たるか、柱の数と間隔は推定。', S.achilles, '2世紀の記述');
         rec3(P.obelisks[0] - 1, P.obelisks[1] - 1, 'caesareum', 'カイサレイオンとオベリスク', 'プリニウス（『博物誌』36.69）は、アレクサンドリアの港のそば、カエサルの神殿の境内に、メスプレス王が切り出した高さ42クビト（約20 m）のオベリスクが2本あると書く。この地図の境内の柱廊と神殿の形と大きさは推定。', S.pliny, '1世紀の記述');
+        // ---- 2026-12-11: a great city's people (the user: townspeople, philosophers, Christians, Manichaeans and Mithraists
+        // in numbers). The persons are invented; what they say is taken from the sources named in the records beside them
+        // (Porphyry, Diogenes Laertius, Eusebius, Alexander of Lycopolis, Jerome, Strabo).
+        talker(z, 'platonist', 'プラトン派の学徒 ヘルミアス（創作）', 'pattig', spot(P.museum[0], P.museum[1] - 4),
+          'プロティノスという人を知っていますか。この街でアンモニオス先生に十一年ついて学び、ペルシア人とインド人の哲学を知りたいと、皇帝ゴルディアヌスのペルシア遠征に加わったそうです。',
+          [['なぜアンモニオス先生に？', 'どの先生の講義にも満足できず、ふさぎこんでいたところを友人に連れていかれたそうです。話を聞くなり「探していたのはこの人だ」と言ったとか。'],
+           ['遠征のあとは？', '皇帝がメソポタミアで亡くなり、やっとのことでアンティオキアへ逃れたと聞きました。四十歳でローマに落ち着いたそうです。']],
+          {sex: 'm', skin: '#c99a72', hair: '#3a2c22', hairStyle: 'curly', beard: 'full', tunic: '#e6dfcf', len: 'ankle', belt: '#8a7a5a', mantle: {style: 'diag', color: '#efe9da'}, head: 'none', trim: null, trousers: null, boots: null, props: ['scroll']});
+        talker(z, 'cynic', 'キュニコス派の老人 アンティオコス（創作）', 'pattig', spot(P.gymnasium[0] - 3, P.gymnasium[1] + 2),
+          '持ち物か？ 二重に折った外套と、食べ物を入れる頭陀袋と、杖だけだ。ディオゲネスにならっている。',
+          [['その外套で寒くない？', '夜はこれにくるまって眠る。ディオゲネスが外套を二重に折ったのも、それで眠るためだったというぞ。'],
+           ['どこで暮らしているの？', 'どこでもだ。朝飯も、眠るのも、人と話すのも、場所を選ばん。これもディオゲネスのやり方さ。']],
+          {sex: 'm', skin: '#a8754e', hair: '#6a625a', hairStyle: 'curly', beard: 'full', tunic: '#6d5c46', len: 'knee', belt: '#3a2a1c', mantle: {style: 'diag', color: '#5d4c3a'}, head: 'none', trim: null, trousers: null, boots: null, props: ['staff', 'satchel']});
+        talker(z, 'christian_nurse', 'キリスト教徒の女 テオナ（創作）', 'pattig', spot(P.agorion[0] + 2, P.agorion[1] + 1),
+          '疫病のとき、私たちの仲間は病人のそばを離れませんでした。看病していてうつり、亡くなった人も大勢います。',
+          [['怖くなかった？', '怖かったです。それでも、ディオニュシオス司教の手紙には、兄弟たちが恐れずに病人を見舞ったと書かれています。'],
+           ['ほかの人たちは？', '司教の手紙では、異教の人の多くは病人を見捨て、親しい人からも逃げて、死者を葬らずに置いたといいます。書いたのは私たちの側ですけれど。']],
+          {sex: 'f', skin: '#b07f5a', hair: '#2a1c12', hairStyle: 'bun', beard: 'none', tunic: '#c9b58e', len: 'ankle', belt: '#6b4a2a', mantle: {style: 'palla', color: '#7b5a48'}, head: 'veil', headCol: '#7b5a48', trim: null, trousers: null, boots: null, props: ['codex']});
+        talker(z, 'christian_tanner', 'キリスト教徒の革なめし ペトロス（創作）', 'pattig', spot(P.mesonpedion[0] - 4, P.mesonpedion[1] + 4),
+          '長官アエミリアヌスは、帝国を守る神々を拝めと司教に迫った。司教は「私たちは万物を造られた唯一の神を拝む」と答えたそうだ。',
+          [['長官は何と？', '「神であるなら、生まれながらの神々といっしょに拝めばよいではないか」と言ったそうだ。司教は「ほかのものは拝まない」と答えた。'],
+           ['あなたは怖くない？', '怖いさ。だから仕事場では黙って革をなめしている。それでも集まりには顔を出すよ。']],
+          {sex: 'm', skin: '#9a6a48', hair: '#4a4038', hairStyle: 'short', beard: 'full', tunic: '#a08a66', len: 'knee', belt: '#4a3424', mantle: null, head: 'none', trim: null, trousers: null, boots: null, props: ['sack']});
+        talker(z, 'manichaean', 'マニ教の聴聞者 ゾシモス（創作）', 'pattig', spot(P.agorion[0] - 5, P.agorion[1] - 2),
+          'パポスという人から、神と物質、善と悪という二つの始まりの話を聞きました。そのあと、トマスという人も来たそうです。',
+          [['どんな暮らしをしているの？', '教えを深く守る人たちは、命あるものを食べず、野菜で暮らし、結婚もしません。私はまだそこまでできないので、その人たちを支えています。'],
+           ['どこで集まるの？', '家で、少人数で。この街では、私たちの教えはまだ新しいのです。']],
+          {sex: 'm', skin: '#b88a62', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#d8cba8', len: 'knee', belt: '#6b4a2a', mantle: {style: 'diag', color: '#8a6e50'}, head: 'none', trim: null, trousers: null, boots: null, props: ['basket']});
+        talker(z, 'mithraist', 'ニコポリスの兵士 ガイウス（創作）', 'pattig', spot(G.canopic[0] - 4, G.canopic[1] + 1),
+          '東のニコポリスの陣営から来た。第二トラヤヌス軍団の兵だ。あそこの墓地には、仲間の墓石が並んでいる。',
+          [['ミトラスを拝んでいるって本当？', '仲間うちの秘儀だから、多くは言えん。洞窟の聖所で、位が七つある。カラス、花婿、兵士、獅子、ペルシア人、太陽の使者、父。俺はまだ「兵士」だ。'],
+           ['この街にも聖所はある？', 'あるさ。場所は言えんがね。']],
+          {sex: 'm', skin: '#c08c64', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#c9b38c', len: 'knee', belt: '#2e2218', mantle: {style: 'cape', color: '#7a3b2a'}, boots: '#3a2a1e', head: 'none', trim: null, trousers: null, props: ['staff']});
+        talker(z, 'glassworker', 'ガラス職人 アポロニオス（創作）', 'pattig', spot(P.emporium[0] + 5, P.emporium[1] + 3),
+          'エジプトには、ガラスに向いた特別な土がある。これがなければ、色とりどりの手のこんだ細工はできないんだ。',
+          [['ローマにも職人はいるの？', 'いるとも。向こうでは色のつけ方も作り方も工夫が進んで、ガラスの杯が銅貨一枚で買えるそうだ。'],
+           ['どうやって覚えたの？', '父の窯のそばでさ。火の色の見方は、言葉より目で覚えるものだよ。']],
+          {sex: 'm', skin: '#a8754e', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#b8865a', len: 'knee', belt: '#5a3a22', mantle: null, head: 'cap', headCol: '#8a6a4a', trim: null, trousers: null, boots: null, props: ['jar']});
+        talker(z, 'merchant', '港の商人 ヘロン（創作）', 'pattig', spot(P.emporium[0] - 3, P.emporium[1] + 2),
+          'この港から出ていく荷は、入ってくる荷より多い。出ていく船は重く、入ってくる船は軽いんだ。',
+          [['どうしてわかるの？', 'ここかディカイアルケイアの港で、船の出入りを見ていればわかる。荷の重さは船の沈み方に出るからね。'],
+           ['港はいつもにぎやか？', '毎日だよ。担ぐ者、量る者、帳面につける者で、波止場は朝からいっぱいだ。']],
+          {sex: 'm', skin: '#c99a72', hair: '#3a2c22', hairStyle: 'short', beard: 'short', tunic: '#7b4a3a', len: 'ankle', belt: '#3a2a1c', mantle: {style: 'diag', color: '#d9c9a4'}, head: 'none', trim: null, trousers: null, boots: null, props: ['scroll']});
+        rec3(P.mesonpedion[0] + 3, P.mesonpedion[1] + 3, 'people', '大都会の人びと', 'ディオドロス（17.52）は、自分がエジプトにいたとき、戸籍を管理する役人から、この街の自由人は30万人を超えると聞いたと書く。多くの人がこの街を文明世界で第一の都市と数えたともいう。この地図で通りを行き交う群衆の数と顔ぶれ（町人、哲学者、キリスト教徒、マニ教徒、ミトラス教を信じる兵士）は推定で、服装で宗教を見分けることはできない。マニ教の「選ばれた者」の白い衣と兵士の軍装も推定。', S.diod, '前1世紀の記述');
+        rec3(P.museum[0] + 3, P.museum[1] - 4, 'philosophers', 'この街の哲学者', 'ポルピュリオス『プロティノス伝』3によれば、プロティノスはこの街でアンモニオスに11年学び、ペルシア人とインド人の哲学を知るため、ゴルディアヌス帝のペルシア遠征（242年ごろ）に加わった。キュニコス派の姿（二重に折った外套、頭陀袋、杖）は、ディオゲネス・ラエルティオス（6.22–23）が伝えるディオゲネスにならった。', S.porph, '4世紀初めの記述');
+        rec3(P.agorion[0] + 4, P.agorion[1] + 3, 'christians', '疫病と信徒', 'エウセビオス『教会史』7.22に引かれたディオニュシオス司教の手紙は、疫病のとき信徒の多くが恐れずに病人を見舞い、看病してうつって死んだ者も多かったと書く。異教の人々は病人を見捨てたともいうが、信徒の側からの記述である。7.11には、長官アエミリアヌスが司教に神々を拝むよう迫った問答が記録されている。', S.eus7, '3世紀中葉の手紙（4世紀初めの書に引用）');
+        rec3(P.agorion[0] - 6, P.agorion[1] + 1, 'manichaeans', 'マニの教えを伝えた人', 'リュコポリスのアレクサンドロス（300年ごろ）は、マニの教えを最初に伝えたのはパポスという人で、そのあとにトマスらが続いたと書く。教えを守る人々は命あるものを食べず、野菜で暮らし、結婚を避けるともいう。この街にいつ、どれほどのマニ教徒がいたかは分からず、ここに描く信徒は推定である。', S.alyc, '300年ごろの記述');
+        rec3(G.canopic[0] - 6, G.canopic[1] - 1, 'mithras', 'ミトラスの秘儀', 'ヒエロニュムス（書簡107.2）は、ミトラスの洞窟の聖所と入信者の位の名を挙げる（カラス、花婿、兵士、獅子、ペルシア人、太陽の使者、父と読まれる）。ソクラテス・スコラスティコス（『教会史』3.2）によれば、4世紀のアレクサンドリアには長く放置されたミトラスの聖所があった。街の東のニコポリスには第二トラヤヌス軍団の陣営があり、3世紀の兵士の墓石が多く見つかっている。兵士とミトラス信仰を結びつけたのは推定。', S.jerome, '4世紀末の記述');
         const sp0 = near(rows, sq[0], sq[1] - 1, [sq]), back = {x: sp0[0], y: sp0[1]};
         z.spawn = back;
         // the street-level map of the crossing gets a way up to the whole city
@@ -3165,6 +3222,135 @@ const MONUMENT_SITES = (() => {
           const [cx, cy] = near(city.grid, 8, 6, (city.districtDoors || []).map(d => [d.x, d.y]));
           (city.districtDoors = city.districtDoors || []).push({x: cx, y: cy, target: ZID, title: 'アレクサンドリア — 街の全図', label: '街の全図を歩く', spawn: back});
         }
+        // ---- the walking grid: each tile of the plan (40 m) becomes 5 x 5 tiles of 8 m; doors, people, records and the
+        // places of arrival move to the middle tile of their block. The plan stays for drawing (renderGrid).
+        const KS = 5, KO = (KS - 1) / 2, up = (v) => v * KS + KO;
+        const avenueSet = new Set(DATA.avenue.map(([x, y]) => x + ',' + y)), onAvenueCell = (x, y) => avenueSet.has(x + ',' + y);
+        // The walls run as a line of 8 m through the middle of their tiles (their thickness is an estimate): from the
+        // middle tile of a wall tile, an arm runs to each side where the neighbour is wall, sea, houses or the edge of the
+        // map, so that the line meets them and leaves no way round its ends; where two wall tiles touch only at a corner and
+        // both other corners are open ground, the line turns through one of them. A gate (open ground between walls)
+        // stays open. The rest of a wall tile is ground on either side of the line.
+        const WALL = new Set(), addW = (x, y) => WALL.add(x + ',' + y);
+        const isW = (x, y) => rows[y] && rows[y][x] === '#', shut = (x, y) => !rows[y] || rows[y][x] === undefined || '#~L'.includes(rows[y][x]);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          if (!isW(x, y)) continue;
+          const cx = up(x), cy = up(y); addW(cx, cy);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (shut(x + dx, y + dy)) for (let k = 1; k <= KO; k++) addW(cx + dx * k, cy + dy * k);
+          for (const dx of [-1, 1]) {   // a wall tile below, to the left or right, touching only at the corner
+            if (!isW(x + dx, y + 1) || isW(x + dx, y) || isW(x, y + 1) || shut(x + dx, y) || shut(x, y + 1)) continue;
+            for (let k = 1; k <= KS; k++) addW(cx + dx * k, cy);
+            for (let k = 1; k <= KS; k++) addW(cx + dx * KS, cy + k);
+          }
+        }
+        // The free parts of the wall tiles must not join parts of the city that the plan keeps apart (where the line
+        // turns, a free corner of a wall tile can touch two of them): the parts reached from the plan's open tiles are
+        // compared, and the wall tiles that touch a part joined by mistake stay whole (it is drawn as the line all the same).
+        const FW = W * KS, FH = H * KS, wallM = new Uint8Array(FW * FH), solid = new Uint8Array(W * H);
+        for (const k of WALL) { const [a, b] = k.split(',').map(Number); wallM[b * FW + a] = 1; }
+        const open = (x, y) => '.:'.includes(rows[y][x]);
+        const comps = (Wd, Hd, walk) => { const id = new Int32Array(Wd * Hd).fill(-1), q = new Int32Array(Wd * Hd), size = []; let n = 0;
+          for (let s0 = 0; s0 < Wd * Hd; s0++) { if (id[s0] >= 0 || !walk(s0)) continue; let qn = 0; q[qn++] = s0; id[s0] = n;
+            for (let i = 0; i < qn; i++) { const c = q[i], x = c % Wd; for (const k of [x > 0 ? c - 1 : -1, x < Wd - 1 ? c + 1 : -1, c - Wd, c + Wd]) if (k >= 0 && k < Wd * Hd && id[k] < 0 && walk(k)) { id[k] = n; q[qn++] = k; } }
+            size.push(qn); n++; }
+          return {id, size}; };
+        const C = comps(W, H, (c) => open(c % W, (c - c % W) / W));
+        for (let pass = 0; pass < 6; pass++) {
+          const F = comps(FW, FH, (k) => { const fx = k % FW, fy = (k - fx) / FW, cx = (fx - fx % KS) / KS, cy = (fy - fy % KS) / KS, ch = rows[cy][cx];
+            return !wallM[k] && ('.:'.includes(ch) || (ch === '#' && !solid[cy * W + cx])); });
+          const join = new Map();
+          for (let c = 0; c < W * H; c++) { if (C.id[c] < 0) continue; const x = c % W, y = (c - x) / W, f = F.id[up(y) * FW + up(x)]; if (f < 0) continue; (join.get(f) || join.set(f, new Set()).get(f)).add(C.id[c]); }
+          let found = false;
+          for (const set of join.values()) {
+            if (set.size < 2) continue; found = true;
+            const big = [...set].sort((a, b) => C.size[b] - C.size[a])[0];
+            for (let c = 0; c < W * H; c++) { if (!set.has(C.id[c]) || C.id[c] === big) continue; const x = c % W, y = (c - x) / W;
+              for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (isW(x + dx, y + dy)) solid[(y + dy) * W + x + dx] = 1; }
+          }
+          if (!found) break;
+        }
+        z.renderGrid = rows.map(r => r.replace(/#/g, '.'));   // the walls are drawn by the hook
+        z.grid = rows.flatMap((r, y) => { const out = [];
+          for (let j = 0; j < KS; j++) { let line = ''; for (let x = 0; x < W; x++) for (let i = 0; i < KS; i++) {
+            const fx = x * KS + i, fy = y * KS + j, ch = r[x];
+            line += wallM[fy * FW + fx] || (ch === '#' && solid[y * W + x]) ? '#' : ch === '#' ? '.' : ch;
+          } out.push(line); }
+          return out; });
+        z.wallTiles = [...WALL].map(k => k.split(',').map(Number));
+        for (const d of z.districtDoors) { d.x = up(d.x); d.y = up(d.y); }
+        for (const f of z.furniture) { f.x = up(f.x); f.y = up(f.y); }
+        for (const n of z.npcs) { n.x = up(n.x); n.y = up(n.y); }
+        back.x = up(back.x); back.y = up(back.y);
+        // ---- the crowd (2026-12-11): people who walk to and fro in the streets or stand talking, drawn near the walker by
+        // the engine (zone.crowd) and not persons of the game. Their numbers, places and dress are estimates: philosophers
+        // in the long mantle near the Mouseion, the gymnasium and the Serapeum; Christians and the hearers of Mani look as
+        // the other townspeople (some Christians carry a codex); the elect of Mani in white; soldiers of Nicopolis in the
+        // military cloak, near the Canopic gate and on the Canopic street.
+        // The list is made the first time the engine asks for it (about ten thousand people, of whom the engine draws the
+        // nearest few dozen), so that the start of the game does not wait for it.
+        const makeCrowd = () => {
+          let seed = 20261211; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+          const skins = ['#c99a72', '#b07f5a', '#9a6a48', '#8e5e3e', '#d2a47c', '#a8754e'], hairs = ['#2a1c12', '#3a2c22', '#1c140e', '#4a4038', '#6a625a'];
+          const base = {trim: null, trousers: null, boots: null, armor: null};
+          const LOOK = {
+            town: (props) => ({townsfolk: true, look: {sex: rnd() < .35 ? 'f' : 'm', props}}),
+            christian: () => ({townsfolk: true, look: {sex: rnd() < .45 ? 'f' : 'm', props: rnd() < .4 ? ['codex'] : []}}),
+            hearer: () => ({townsfolk: true, look: {sex: rnd() < .4 ? 'f' : 'm', props: rnd() < .5 ? ['basket'] : []}}),
+            philosopher: () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: pick(['curly', 'short']), beard: 'full', tunic: pick(['#e6dfcf', '#ddd3bd']), len: 'ankle', belt: '#8a7a5a',
+              mantle: {style: 'diag', color: pick(['#efe9da', '#e2d8c2', '#cfc3a8'])}, head: 'none', props: [pick(['scroll', 'scroll', 'staff'])]}}),
+            cynic: () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'curly', beard: 'full', tunic: pick(['#6d5c46', '#5d5040']), len: 'knee', belt: '#3a2a1c',
+              mantle: {style: 'diag', color: pick(['#5d4c3a', '#4e4436'])}, head: 'none', props: ['staff', 'satchel']}}),
+            elect: () => { const f = rnd() < .3; return {look: {...base, sex: f ? 'f' : 'm', skin: pick(skins), hair: pick(hairs), hairStyle: f ? 'bun' : 'short', beard: f ? 'none' : 'full', tunic: '#f3efe6', len: 'ankle', belt: '#e8e2d4',
+              mantle: {style: f ? 'palla' : 'diag', color: '#f6f3ec'}, head: f ? 'veil' : 'none', headCol: '#f6f3ec', props: ['codex']}}; },
+            soldier: () => ({look: {...base, sex: 'm', skin: pick(skins), hair: pick(hairs), hairStyle: 'short', beard: pick(['short', 'none']), tunic: pick(['#c9b38c', '#d8cdb4', '#a8452f']), len: 'knee', belt: '#2e2218',
+              mantle: {style: 'cape', color: pick(['#7a3b2a', '#6b5a44', '#8a4a32'])}, boots: '#3a2a1e', head: 'none', props: []}}),
+          };
+          const streets = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) if (rows[y][x] === '.' && z.grid[up(y)][up(x)] === '.') streets.push([x, y]);
+          const near = (a, r) => streets.filter(([x, y]) => Math.max(Math.abs(x - a[0]), Math.abs(y - a[1])) <= r);
+          const clear = (x0, z0, x1, z1) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0)) + 1; for (let i = 0; i <= n; i++) { const X = Math.round(x0 + (x1 - x0) * i / n), Z = Math.round(z0 + (z1 - z0) * i / n); if (!z.grid[Z] || z.grid[Z][X] !== '.') return false; } return true; };
+          const crowd = []; let nid = 0;
+          const add = (who, x0, z0, x1, z1, h) => { const len = Math.hypot(x1 - x0, z1 - z0);
+            crowd.push({id: 'c' + nid++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: .2 + rnd() * .08, ph: rnd() * 2, h: h || 0, k: 6}); };
+          const walker = (cells, make) => { for (let t = 0; t < 12; t++) {
+            const [x, y] = pick(cells), dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => [1, 2].every(k => rows[y + dy * k] && rows[y + dy * k][x + dx * k] === '.'));
+            if (!dirs.length) continue;
+            const [dx, dy] = pick(dirs), L = 2 + Math.floor(rnd() * 3), lat = (rnd() - .5) * 3.2;
+            let l = L; while (l > 1 && !(rows[y + dy * l] && rows[y + dy * l][x + dx * l] === '.')) l--;
+            const x0 = up(x) + (dy ? lat : 0), z0 = up(y) + (dx ? lat : 0), x1 = up(x + dx * l) + (dy ? lat : 0), z1 = up(y + dy * l) + (dx ? lat : 0);
+            if (!clear(x0, z0, x1, z1)) continue;
+            add(make(), x0, z0, x1, z1); return; } };
+          const group = (cells, n, make) => { for (let t = 0; t < 12; t++) {
+            const [x, y] = pick(cells), cx = up(x) + (rnd() - .5) * 2, cz = up(y) + (rnd() - .5) * 2, r = .32 + rnd() * .1;
+            if (!clear(cx - 1, cz, cx + 1, cz) || !clear(cx, cz - 1, cx, cz + 1)) continue;
+            const a0 = rnd() * 6.28;
+            for (let i = 0; i < n; i++) { const a = a0 + i * 6.28 / n + (rnd() - .5) * .4, X = cx + Math.sin(a) * r, Z = cz + Math.cos(a) * r; add(make(i), X, Z, X, Z, Math.atan2(cx - X, cz - Z)); }
+            return; } };
+          const all = streets, avenue = streets.filter(([x, y]) => onAvenueCell(x, y));
+          const quarter = (k, r) => near(P[k], r), gate = near(G.canopic, 8), harbour = near(P.emporium, 7);
+          // townspeople
+          const centre = near(P.mesonpedion, 10);
+          for (let i = 0; i < 4000; i++) walker(all, () => LOOK.town(rnd() < .5 ? [pick(['basket', 'jar', 'sack', 'basket'])] : []));
+          for (let i = 0; i < 900; i++) walker(centre, () => LOOK.town(rnd() < .5 ? [pick(['basket', 'jar', 'sack'])] : []));
+          for (let i = 0; i < 1200; i++) walker(avenue.length ? avenue : all, () => LOOK.town(rnd() < .4 ? [pick(['basket', 'jar'])] : []));
+          for (let i = 0; i < 800; i++) walker(harbour, () => LOOK.town([pick(['sack', 'basket', 'jar'])]));
+          for (let i = 0; i < 300; i++) group(avenue.length ? avenue : all, 2 + Math.floor(rnd() * 3), () => LOOK.town(rnd() < .5 ? [pick(['basket', 'jar'])] : []));
+          for (let i = 0; i < 200; i++) group(centre, 2 + Math.floor(rnd() * 3), () => LOOK.town(rnd() < .5 ? [pick(['basket', 'jar'])] : []));
+          for (let i = 0; i < 150; i++) group(harbour, 3, () => LOOK.town([pick(['sack', 'basket'])]));
+          // philosophers
+          for (const k of ['museum', 'gymnasium', 'serapeum', 'soma', 'dicasterion']) { for (let g = 0; g < 10; g++) group(quarter(k, 6), 3 + Math.floor(rnd() * 2), () => LOOK.philosopher()); for (let i = 0; i < 40; i++) walker(quarter(k, 7), () => LOOK.philosopher()); }
+          for (let i = 0; i < 40; i++) walker(all, () => LOOK.cynic()); for (let i = 0; i < 20; i++) walker(centre, () => LOOK.cynic());
+          // Christians
+          for (const k of ['agorion', 'mesonpedion', 'lageion', 'gardens', 'serapeum']) { for (let g = 0; g < 12; g++) group(quarter(k, 7), 3 + Math.floor(rnd() * 2), () => LOOK.christian()); for (let i = 0; i < 60; i++) walker(quarter(k, 8), () => LOOK.christian()); }
+          // the elect of Mani and their hearers
+          for (const k of ['agorion', 'emporium', 'mesonpedion']) { for (let g = 0; g < 5; g++) group(quarter(k, 7), 3, (i) => i === 0 ? LOOK.elect() : LOOK.hearer()); for (let i = 0; i < 12; i++) walker(quarter(k, 8), () => LOOK.elect()); for (let i = 0; i < 12; i++) walker(quarter(k, 8), () => LOOK.hearer()); }
+          // soldiers of Nicopolis
+          for (let g = 0; g < 12; g++) group(gate, 3 + Math.floor(rnd() * 2), () => LOOK.soldier());
+          for (let i = 0; i < 40; i++) walker(gate, () => LOOK.soldier());
+          for (let i = 0; i < 120; i++) walker(avenue.length ? avenue.filter(([x]) => x > P.mesonpedion[0]) : gate, () => LOOK.soldier());
+          for (let i = 0; i < 40; i++) walker(quarter('palaces', 7), () => LOOK.soldier()); for (let i = 0; i < 30; i++) walker(harbour, () => LOOK.soldier());
+          return crowd;
+        };
+        { let made = null; Object.defineProperty(z, 'crowd', {get: () => made || (made = makeCrowd()), enumerable: false, configurable: true}); }
         // the hook: blocks of houses, the walls, and the great buildings at their places
         (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[ZID] = (e, zz, h) => {
           const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
@@ -3173,7 +3359,7 @@ const MONUMENT_SITES = (() => {
           const wallS = St('#d3c3a1'), tile = St('#b98b62'), bronze = St('#9a7a44'), green = St('#5f7a3e'), hull = St('#6e4f35'), sail = St('#ece2cc');
           const hash = (x, y) => { let k = (x * 374761393 + y * 668265263) >>> 0; k = (k ^ (k >>> 13)) * 1274126177 >>> 0; return (k % 1000) / 1000; };
           const inMon = (x, y) => Object.values(MON).some(([a, b, c, d]) => x >= a - .5 && x <= c + .5 && y >= b - .5 && y <= d + .5);
-          const col = (x, z, y0, ht, r = .045, c = marble) => { e.prism(xi(x, z, r, 8), y0, y0 + ht, c, M); e.box(x, y0 + ht - .015, z, r * 2.6, .03, r * 2.6, c, M); };
+          const col = (x, z, y0, ht, r = .022, c = marble) => { e.prism(xi(x, z, r, 8), y0, y0 + ht, c, M); e.box(x, y0 + ht - .015, z, r * 2.6, .03, r * 2.6, c, M); };
           // a gabled roof over (x, z) w × d, ridge along x (alongX) or z, eaves at y0
           const gable = (x, z, w, d, y0, rise, c, alongX) => {
             const a = alongX ? [[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z], [x - w / 2, z]] : [[x - w / 2, z - d / 2], [x - w / 2, z + d / 2], [x, z + d / 2], [x, z - d / 2]];
@@ -3194,10 +3380,10 @@ const MONUMENT_SITES = (() => {
             gable(x, z, w, d, y + .115 + ht, (alongX ? d : w) * .16, tile, alongX);
           };
           // a court with porticoes on its sides (inner columns, a roof strip and a back wall); sides: which of n s w e
-          const stoa = (x0, z0, x1, z1, ht, sides = 'nswe', step = .2, y = 0) => {
+          const stoa = (x0, z0, x1, z1, ht, sides = 'nswe', step = .11, y = 0) => {
             const depth = .16, run = (ax, az, bx, bz, ox, oz) => {
               const len = Math.hypot(bx - ax, bz - az), n = Math.max(2, Math.round(len / step));
-              for (let i = 0; i <= n; i++) col(ax + (bx - ax) * i / n, az + (bz - az) * i / n, y, ht, .035);
+              for (let i = 0; i <= n; i++) col(ax + (bx - ax) * i / n, az + (bz - az) * i / n, y, ht, .016);
               const cx = (ax + bx) / 2 + ox * depth / 2, cz = (az + bz) / 2 + oz * depth / 2;
               const w = Math.abs(bx - ax) + (ox ? depth : 0) + .04, d = Math.abs(bz - az) + (oz ? depth : 0) + .04;
               e.box(cx, y + ht, cz, w, .04, d, roofC, PL);
@@ -3260,7 +3446,7 @@ const MONUMENT_SITES = (() => {
               e.box(x - o + t / 2, 0, y, t, hW, 2 * o - 2 * t, c, M); e.box(x + o - t / 2, 0, y, t, hE, 2 * o - 2 * t, c2, M);
               e.box(x, .002, y, 2 * o - 2 * t, .004, 2 * o - 2 * t, St('#bfae8c'), PL);                     // the paved court
               if (r3 > .55) e.box(x - o + .12, hN, y - o + .1, .16, .06, .14, c2, M);                         // a room on the roof
-              if (r2 > .72) for (const [a, b] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) col(x + a, y + b, 0, .09, .018);   // a peristyle
+              if (r2 > .72) for (const [a, b] of [[-.17, -.17], [.17, -.17], [-.17, .17], [.17, .17]]) col(x + a, y + b, 0, .09, .01);   // a peristyle
               else if (r2 < .18) tree(x, y, .55);                                                              // a tree in the court
               e.box(x - o + t / 2, Math.min(hN, hW), y - o + t / 2, t, .012, t, St('#9c8a6c'), PL);          // the stair-head on the roof
               faces(x, y, k, o, [hN, hS, hW, hE]);
@@ -3278,12 +3464,28 @@ const MONUMENT_SITES = (() => {
               faces(x, y, k, .44, [hT, hT, hT, hT]);
             }
           }
-          // ---- the circuit of the walls: towers at intervals (spacing and height are estimates)
-          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rows[y][x] === '#' && hash(x * 5, y * 7) < .16) e.box(x, 0, y, 1.08, .62, 1.08, wallS, M);
-          // ---- the Canopic street: a row of columns on each side (Achilles Tatius 5.1; which street, and the spacing, are estimates)
+          // ---- the circuit of the walls: a line of 8 m and about 11 m high, with towers at intervals (thickness, height,
+          // spacing of the towers are estimates). The line follows the tiles kept closed in the walking grid (wallTiles).
+          {
+            const WH = .28, cell = 1 / KS, on = new Set(z.wallTiles.map(([a, b]) => a + ',' + b)), done = new Set();
+            const cxy = (f) => (f - KO) / KS;
+            for (const [fx, fy] of z.wallTiles) {
+              if (done.has(fx + ',' + fy)) continue;
+              let ex = fx; while (on.has((ex + 1) + ',' + fy) && !done.has((ex + 1) + ',' + fy)) ex++;
+              if (ex > fx) { for (let a = fx; a <= ex; a++) done.add(a + ',' + fy); e.box((cxy(fx) + cxy(ex)) / 2, 0, cxy(fy), (ex - fx + 1) * cell, WH, cell, wallS, M); continue; }
+              let ey = fy; while (on.has(fx + ',' + (ey + 1)) && !done.has(fx + ',' + (ey + 1))) ey++;
+              for (let b = fy; b <= ey; b++) done.add(fx + ',' + b);
+              e.box(cxy(fx), 0, (cxy(fy) + cxy(ey)) / 2, cell, WH, (ey - fy + 1) * cell, wallS, M);
+            }
+            for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rows[y][x] === '#' && hash(x * 5, y * 7) < .16) {
+              e.box(x, 0, y, .3, .4, .3, wallS, M); e.box(x, .4, y, .33, .02, .33, lime3, M);
+            }
+          }
+          // ---- the Canopic street: a row of columns on each side (Achilles Tatius 5.1; which street, the spacing of about 10 m
+          // and the thickness of about 1 m are estimates). Since the city is drawn five times larger, the columns are thinner than before.
           for (const [x, y] of DATA.avenue) for (const side of [-1, 1]) {
             if (rows[y + side] && rows[y + side][x] === '.') continue;   // no column across a side street
-            for (const dx of [-.25, .25]) col(x + dx, y + side * .44, 0, .2, .04);
+            for (const dx of [-.375, -.125, .125, .375]) col(x + dx, y + side * .44, 0, .2, .014);
             e.box(x, .2, y + side * .47, 1.0, .03, .1, roofC, PL);
           }
           const at = (k) => [P[k][0], P[k][1]], mid = (k) => [(MON[k][0] + MON[k][2]) / 2, (MON[k][1] + MON[k][3]) / 2];
@@ -3317,7 +3519,7 @@ const MONUMENT_SITES = (() => {
             for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI, a1 = (i + 1) / n * Math.PI, am = (a0 + a1) / 2;   // the outer wall
               e.quad(P2(a0, R, 0), P2(a1, R, 0), P2(a1, R, rows_ * .03 + .05), P2(a0, R, rows_ * .03 + .05), lime2, M, P2(am, R - 1, .1)); }
             e.box(cx, 0, cz - .12, 2.4, .2, .22, lime, M);                                  // the stage building
-            for (let i = 0; i < 9; i++) col(cx - 1.0 + i * .25, cz - .26, 0, .17, .028); }
+            for (let i = 0; i < 9; i++) col(cx - 1.0 + i * .25, cz - .26, 0, .17, .015); }
           // ---- the Caesareum: a precinct with porticoes and the temple; the two obelisks stand by the harbour (Pliny 36.69)
           { const [x, y] = mid('caesareum'); stoa(x - 2.3, y - 1.8, x + 2.3, y + 1.8, .2, 'nswe', .24);
             temple(x, y + .2, .9, 1.4, .3, false);

@@ -1309,6 +1309,7 @@ function travelThroughExit(direction,origin){
 }
 
     function findSafeZoneSpawn(zone) {
+      if(zone.renderScale&&zone.spawn&&!isBlockedTile(zone,zone.spawn.x,zone.spawn.y))return {x:zone.spawn.x,y:zone.spawn.y};
       if(zone.archaeologyRevision){const floor=archaeologicalMainFloor(zone),heal=zone.npcs.find(n=>n.role==='healer');return floor.sort((a,b)=>(Math.abs(a.x-(heal?.x||7))+Math.abs(a.y-(heal?.y||5)))-(Math.abs(b.x-(heal?.x||7))+Math.abs(b.y-(heal?.y||5)))||a.y-b.y||a.x-b.x)[0]||{x:4,y:5};}
       const healNpc = (zone.npcs || []).find((n) => n.role === "healer");
       if (healNpc) {
@@ -7491,7 +7492,7 @@ const legacyDiorama = (() => {
   function direction(dir){if(state.fieldStyle==='painted'||failed)return dir;
     const dirs=['up','right','down','left'];const turns=Math.round((targetAngle+.28)/(Math.PI/2));
     return dirs[(dirs.indexOf(dir)+turns%4+4)%4];}
-  return {render,control,direction,profile,buildMesh(zone){const savedT=triangles,savedM=material;buildGround(zone);const out=groundMesh;zoneKey='';triangles=savedT;material=savedM;return out;}};
+  return {render,control,direction,profile,buildMesh(zone){const savedT=triangles,savedM=material,gw=GRID_W,gh=GRID_H;/*mh-mesh-grid*/if(zone.__rs)mhGridFor(zone);try{buildGround(zone)}finally{GRID_W=gw;GRID_H=gh}const out=groundMesh;zoneKey='';triangles=savedT;material=savedM;return out;}};
 })();
 
 // ---------------------------------------------------------------------------
@@ -7521,6 +7522,12 @@ const diorama = (() => {
       (zone.districtDoors || []).find(d => d.x === x && d.y === y) || (zone.specialDoors || []).find(d => d.x === x && d.y === y) ||
       (gate ? { label: '出口 → ' + resolveGameZone(gate.target).title, gate: true } : null);
   }
+  const mhTravelCache = new WeakMap();
+  function mhTravelTiles(zone) {   // the cache is used on large maps only, so the small ones behave as before
+    const g = zone.grid, find = () => { const t = []; for (let z = 0; z < GRID_H; z++) for (let x = 0; x < GRID_W; x++) if ('^<>v'.includes(g[z][x])) t.push([x, z]); return t; };
+    if (GRID_W * GRID_H <= 40000) return find();
+    let c = mhTravelCache.get(g); if (!c || c.w !== GRID_W || c.h !== GRID_H) { c = {w: GRID_W, h: GRID_H, t: find()}; mhTravelCache.set(g, c); } return c.t;
+  }
   function frameData() {
     const zone = getCurrentZone();
     const activeNpcs = zone.npcs.filter(n => n.role !== 'chest' || !state.openedChests.includes(n.id));
@@ -7546,7 +7553,7 @@ const diorama = (() => {
       const trainer = n.role === 'trainer' && !state.defeatedTrainers?.includes(n.id);
       markers.push({ x: n.x, z: n.y, y: n.role === 'chest' ? .72 : 1.25, npcId: n.role === 'chest' ? null : n.id, symbol: markerSymbol(n), color: n.learning ? '#bfe0f5' : n.role === 'healer' ? '#a9e2b3' : '#fff0be', kind: boss ? 'boss' : '', pulse: boss || trainer });
     }
-    for (let z = 0; z < GRID_H; z++) for (let x = 0; x < GRID_W; x++) if ('^<>v'.includes(zone.grid[z][x])) markers.push({ x, z, y: .55, symbol: '旅', color: '#adf1df' });
+    for (const [x, z] of mhTravelTiles(zone)) markers.push({ x, z, y: .55, symbol: '旅', color: '#adf1df' });
     let hover = null;
     if (hoverTile && hoverTile.x >= 0 && hoverTile.x < GRID_W && hoverTile.y >= 0 && hoverTile.y < GRID_H) {
       const ob = objectAt(zone, hoverTile.x, hoverTile.y, activeNpcs);
@@ -12669,7 +12676,23 @@ function getFieldObjective(zone=getCurrentZone()){
  const preferred=pts.find(p=>p.kind==='exit'&&gateDestination(zone,p.x,p.y)?.target===next?.id)||pts.find(p=>p.kind==='exit');
  return {text:records.length?'この土地の調査を終えた。出口から旅を続ける':'道標と出口を確かめ、次の街へ',point:preferred};
 }
-function guideWalkPath(zone,tx,ty,sx=state.px,sy=state.py){
+function guideWalkPath(zone,tx,ty,sx=state.px,sy=state.py){/*mh-fast-path*/
+ if(tx<0||tx>=GRID_W||ty<0||ty>=GRID_H)return null;
+ if(tx===sx&&ty===sy)return [{x:sx,y:sy}];
+ const W=GRID_W,H=GRID_H,N=W*H,now=performance.now(),S=sy*W+sx;let m=guideWalkPath.memo;
+ if(!m||m.zone!==zone||m.grid!==zone.grid||m.S!==S||m.W!==W||m.H!==H||now-m.t>250){
+  const seen=new Uint8Array(N),prev=new Int32Array(N).fill(-1),q=new Int32Array(N),hard=zone.renderScale?'~#L':'';let qn=0;seen[S]=1;q[qn++]=S;
+  for(let i=0;i<qn;i++){const c=q[i],cx=c%W,cy=(c-cx)/W;
+   for(const [dx,dy]of [[0,-1],[0,1],[-1,0],[1,0]]){
+    const x=cx+dx,y=cy+dy;if(x<0||y<0||x>=W||y>=H)continue;const k=y*W+x;if(seen[k])continue;
+    if(prev[k]<0)prev[k]=c;
+    if((hard&&hard.includes(zone.grid[y][x]))||isBlockedTile(zone,x,y)||gateDestination(zone,x,y)||(typeof walkAvoidTile==='function'&&walkAvoidTile(zone,x,y)))continue;
+    seen[k]=1;q[qn++]=k;}}
+  m=guideWalkPath.memo={zone,grid:zone.grid,S,W,H,t:now,prev};
+ }
+ const T=ty*W+tx;if(m.prev[T]<0)return null;const path=[];for(let c=T;c!==S;c=m.prev[c])path.push({x:c%W,y:(c-c%W)/W});path.push({x:sx,y:sy});return path.reverse();
+}
+function mhOldGuideWalkPath(zone,tx,ty,sx=state.px,sy=state.py){
  if(tx<0||tx>=GRID_W||ty<0||ty>=GRID_H)return null;
  if(tx===sx&&ty===sy)return [{x:sx,y:sy}];
  const queue=[{x:sx,y:sy,path:[{x:sx,y:sy}]}],seen=new Set([sx+','+sy]);
@@ -12750,7 +12773,22 @@ function localTerrainPlan(zone,ox,oy,unit){
  return start+base+details+'</g>';
 }
 
-function localGuideMap(zone,points,selected,path){
+function mhScaledGuideMap(zone,points,selected,path){
+ const K=zone.renderScale,g=zone.renderGrid,w=408,h=304,cell=11,cx=w/2,cy=150,X=x=>cx+(x-state.px)*cell/K,Y=y=>cy+(y-state.py)*cell/K;
+ const fill=t=>t==='~'||t==='='?'#6a9698':t==='#'||t==='W'?'#88775e':'LFBMHC'.includes(t)?'#b7a181':'#d6c7a4';
+ const c0=Math.floor((state.px-K/2)/K-cx/cell)-1,c1=Math.ceil((state.px-K/2)/K+(w-cx)/cell)+1,r0=Math.floor((state.py-K/2)/K-cy/cell)-1,r1=Math.ceil((state.py-K/2)/K+(h-cy)/cell)+1;
+ let base='';
+ for(let r=Math.max(0,r0);r<=Math.min(g.length-1,r1);r++){const row=g[r];for(let c=Math.max(0,c0);c<=Math.min(row.length-1,c1);){const col=fill(row[c]);let e=c+1;while(e<=Math.min(row.length-1,c1)&&fill(row[e])===col)e++;
+  base+='<rect x="'+X(c*K-.5).toFixed(1)+'" y="'+Y(r*K-.5).toFixed(1)+'" width="'+((e-c)*cell+.3).toFixed(1)+'" height="'+(cell+.3).toFixed(1)+'" fill="'+col+'"/>';c=e;}}
+ const line=path?.length>1?'<polyline points="'+path.map(p=>X(p.x).toFixed(1)+','+Y(p.y).toFixed(1)).join(' ')+'" fill="none" stroke="#f5d38e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':'';
+ let marks='';
+ for(const p of points){const chosen=p.id===selected?.id,x=X(p.x),y=Y(p.y);if(!chosen&&(x<-10||y<-10||x>w+10||y>h+10))continue;
+  const px=Math.max(12,Math.min(w-12,x)),py=Math.max(30,Math.min(h-22,y)),symbol=p.site?'名所':p.kind==='exit'?'門':p.kind==='building'?'入':p.kind==='person'?'人':p.kind==='object'?'箱':p.done?'✓':'◇';
+  marks+=`<g role="button" tabindex="0" data-action="guide-select" data-guide-id="${escapeHTML(p.id)}" aria-label="${escapeHTML(p.title)}" aria-pressed="${chosen}" class="guideMapPoint"><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${chosen?11:9}" fill="${chosen?'#e4c18a':'#152b2c'}" stroke="${chosen?'#fff3c4':p.done?'#a4b78d':'#c9bf9d'}" stroke-width="${chosen?2:1}"/><text x="${px.toFixed(1)}" y="${(py+4).toFixed(1)}" text-anchor="middle" fill="${chosen?'#102224':'#ece6ce'}" font-size="${symbol.length>1?8:11}" aria-hidden="true">${symbol}</text></g>`;
+ }
+ return `<svg viewBox="0 0 ${w} ${h}" class="guideMap" role="group" aria-label="${escapeHTML(zone.shortTitle||zone.title)}の探索用略図"><g aria-hidden="true" pointer-events="none">${base}</g><text x="385" y="18" fill="#d8c9a1" font-size="12" text-anchor="end">北</text>${line}${marks}<circle cx="${cx}" cy="${cy}" r="6" fill="#fff7df" stroke="#263432" stroke-width="2" pointer-events="none"/><text x="16" y="302" fill="#b7c5b5" font-size="11">白丸：現在地　金の線：選んだ目的地までの道　1マス40 m</text></svg>`;
+}
+function localGuideMap(zone,points,selected,path){if(zone.renderScale&&zone.renderGrid)return mhScaledGuideMap(zone,points,selected,path);
  const unit=24,ox=12,oy=28,w=408,h=304,terrain=localTerrainPlan(zone,ox,oy,unit);
  const line=path?.length>1?`<polyline points="${path.map(p=>(ox+p.x*unit+12)+','+(oy+p.y*unit+12)).join(' ')}" fill="none" stroke="#f5d38e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:'';
  let marks='';
