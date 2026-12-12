@@ -141,7 +141,7 @@
         door('serapeum', 'alexandria_serapeum_court', 'セラペイオン', '大階段を上ってセラピスの神域へ', [61, 57], [MON.serapeum[2] + 1, (MON.serapeum[1] + MON.serapeum[3]) / 2]);   // the precinct at true size (2026-12-11 (8))
         door('museum', 'alexandria_mouseion_court', 'ムセイオン', 'ムセイオンの門へ入る', [28, 41]);   // the precinct in the palace quarter (2026-12-12 (9))
         door('emporium', 'district_alexandria_harbour', '大港の波止場', '波止場へ下りる');
-        door('agorion', 'alexandria_q_rhakotis', 'ラコティス', 'ラコティスの通りへ入る');
+        door('agorion', 'alexandria_rhakotis', 'ラコティス', 'ラコティスの通りへ入る', [62, 21]);   // the quarter at true size (2026-12-12 (15))
         door('palaces', 'alexandria_q_brucheion', 'ブルケイオン', '王宮地区の通りへ入る');
         rec('mesonpedion', 'streets', '二本の大通り', 'ストラボンによれば、街は騎馬と車の通れる通りで縦横に区切られ、そのうち直角に交わる二本は幅1プレトロン（約30 m）を超える。東西に走る一本がカノーポス通りと考えられており、この交差点で南北の大通りと交わる。', S.strabo, '前1世紀末の記述');
         rec('palaces', 'palaces', '王宮地区', 'ストラボンは、王宮が街の周囲の4分の1から3分の1を占め、王たちが次々に建て増したので、互いにつながり、港やその外の建物ともつながっていたと書く。ムセイオンもその一部だった。', S.strabo, '前1世紀末の記述');
@@ -776,9 +776,9 @@
           for (const x of [44.3, 47.7]) box(x, 0, 3, .6, 3.7, 1.3, marble);
           box(46, 3.7, 3, 4.6, .45, 1.4, marble); gable(46, 3, 4.6, 1.4, 4.15, .8, tile, true);
           box(46, 0, -3.6, 16, 6.4, 12, lime); box(46, 6.4, -3.6, 16.6, .3, 12.6, marble); gable(46, -3.6, 16.6, 12.6, 6.7, 2.0, tile, true);
-          e.quad([44.8, 0, 2.43], [47.2, 0, 2.43], [47.2, 3.1, 2.43], [44.8, 3.1, 2.43], St('#2c241c'), PL, [46, 1.5, 6]);
-          for (let k = 0; k < 5; k++) { const zz2 = -8.4 + k * 2.4; e.quad([54.03, 3.4, zz2 - .5], [54.03, 3.4, zz2 + .5], [54.03, 5.2, zz2 + .5], [54.03, 5.2, zz2 - .5], St('#3a3026'), PL, [60, 4.3, zz2]); }
-          for (let k = 0; k < 6; k++) { const xx = 39.5 + k * 2.6; e.quad([xx - .45, 4.6, 2.43], [xx + .45, 4.6, 2.43], [xx + .45, 5.7, 2.43], [xx - .45, 5.7, 2.43], St('#3a3026'), PL, [xx, 5.1, 6]); }
+          e.quad([44.8, 0, 2.43], [47.2, 0, 2.43], [47.2, 3.1, 2.43], [44.8, 3.1, 2.43], St('#2c241c'), PL, [46, 1.5, -3]);   // the reference point lies inside the building (2026-12-12 (15))
+          for (let k = 0; k < 5; k++) { const zz2 = -8.4 + k * 2.4; e.quad([54.03, 3.4, zz2 - .5], [54.03, 3.4, zz2 + .5], [54.03, 5.2, zz2 + .5], [54.03, 5.2, zz2 - .5], St('#3a3026'), PL, [46, 4.3, zz2]); }
+          for (let k = 0; k < 6; k++) { const xx = 39.5 + k * 2.6; e.quad([xx - .45, 4.6, 2.43], [xx + .45, 4.6, 2.43], [xx + .45, 5.7, 2.43], [xx - .45, 5.7, 2.43], St('#3a3026'), PL, [xx, 5.1, -3]); }
           box(14, 0, 43, 23, WH, 1, lime2); box(42, 0, 43, 23, WH, 1, lime2);
           box(53, 0, 17, 1, WH, 29, lime2); box(53, 0, 39, 1, WH, 9, lime2);
           for (const x of [25, 31]) { box(x, 0, 44, 1.2, 4.2, 1.2, lime); }
@@ -1623,11 +1623,214 @@
             f.__mhLibrary = true; prepareInteriorTransition = f;
           }
         };
+        // ===== 2026-12-12 (15): Rhakotis, the old quarter below the hill of the Serapeum, walked at 1.85 m a tile. Strabo 17.1.6:
+        // the earlier kings of Egypt, who disliked seafarers and above all Greeks, set a guard over the harbour region and gave
+        // it Rhacotis to live in, "that part of the city of the Alexandrians which lies above the ship-houses, but was at that
+        // time a village", with the land round about given to herdsmen. Tacitus, Histories 4.84: the temple of Serapis was built
+        // in the quarter called Rhacotis, where an older shrine of Serapis and Isis had stood. The Satrap Stela (311 BC, Ritner's
+        // translation): Ptolemy made his residence at the Fortress of King Alexander, "whose former name was Rakotis", on the
+        // shore of the great green sea of the Greeks. Pleiades: ⲣⲁⲕⲟⲧⲉ, the standard Coptic name of Alexandria in Late Antiquity.
+        // Nothing of the quarter's streets and houses has been found: the plan, the houses, the market and the shrine are
+        // estimates; the great column on the hill (late 3rd century) is later than the journey and is not drawn.
+        S.satrap = {url: 'https://www.attalus.org/egypt/lagides.html', title: 'The Satrap Stela, Cairo CG 22182 (311 BC), translated by R. K. Ritner (attalus.org)'};
+        S.pleiades = {url: 'https://pleiades.stoa.org/places/727070/rakote', title: 'Pleiades, “Rakote” (ⲣⲁⲕⲟⲧⲉ), a name of Alexandria'};
+        S.wrhak = {url: 'https://en.wikipedia.org/wiki/Rhacotis', title: 'Wikipedia, “Rhacotis” (on r-ꜥ-qd(y)t, M. Chauveau and J. Baines)'};
+        const RK = 'alexandria_rhakotis', RW = 64, RH = 50;
+        const rkScope = 'ラコティスの通りと家並みは見つかっていません（いまのアレクサンドリアの街の下にあります）。ストラボン『地理書』17.1.6（船渠の上手の市街）、タキトゥス『同時代史』4.84（セラペイオンの建つ地区）、ボッティの1898年の図（セラペイオンの丘のまわり）をもとにした推定図です。通りの幅と向き、家の高さと間取り、市場と祠と水槽の場所はすべて推定。丘の上の大柱（いわゆる「ポンペイウスの柱」）は3世紀末のもので、旅の時代より後なので描いていません。';
+        const rkSpecial = new Set();
+        const rkGrid = (() => {
+          const g = []; for (let y = 0; y < RH; y++) g.push(Array(RW).fill('L'));
+          const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+          const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+          fill(0, 20, 63, 23, '.');                                     // the long street, from the city (east) to the west gate
+          fill(12, 2, 13, 47, '.'); fill(28, 2, 29, 47, '.'); fill(46, 2, 47, 39, '.');   // three lanes from north to south
+          fill(14, 24, 27, 34, '.');                                    // the market
+          fill(30, 6, 40, 12, '.');                                     // the little square of the street shrine
+          fill(14, 10, 27, 11, '.'); fill(30, 30, 45, 31, '.'); fill(48, 12, 61, 13, '.'); fill(2, 32, 11, 33, '.');   // alleys
+          fill(36, 40, 57, 47, '.'); fill(44, 48, 49, 49, '.');         // the foot of the hill and the first steps up to the Serapeum
+          for (const [x, y] of [[16, 25], [19, 25], [22, 25], [25, 25], [16, 34], [19, 34], [22, 34], [25, 34]]) { set(x, y, 'L'); rkSpecial.add(x + ',' + y); }   // stalls
+          for (const [x, y] of [[20, 29], [21, 29], [20, 30], [21, 30], [35, 6], [35, 9]]) { set(x, y, 'L'); rkSpecial.add(x + ',' + y); }   // the cistern, the shrine, its altar
+          return g.map(r => r.join(''));
+        })();
+        const RZ = {id: RK, parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'quarter', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: false, cutR: .9, openAir: true,
+          title: 'ラコティス — セラペイオンの丘の下の古い街', shortTitle: 'ラコティス — セラペイオンの丘の下の古い街', sub: '史料とボッティの図にもとづく推定図（1マス1.85 m）', badgeType: 'ラコティス', theme: city.theme,
+          grid: rkGrid, spawn: {x: 62, y: 21}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'egypt', columnH: 3.0, wallH: 3.2, camPitch: .9, camDist: 14,
+          archOverrides: {wall: '#dccaa6', wall2: '#cfba92', band: '#8a6e4a', floor: '#cdbd9c', floor2: '#c3b18e'}, districtDoors: [], crowdR: 30, crowdMax: 40,
+          hint: '東の端から入ると、西へまっすぐの通りが街を貫きます。通りの南に市場、北に街角の祠、南の丘のふもとに広場があり、広場の奥の階段を上るとセラペイオンです。東の端から街の全図へ、西の端からリビア海岸の道へ出られます。',
+          siteScope: rkScope, historyNote: rkScope, loreKind: '史料の記録', siteArtwork: null};
+        INTERIOR_ZONES[RK] = RZ;
+        for (const y of [20, 21, 22, 23]) RZ.districtDoors.push({x: 63, y, target: ZID, title: 'アレクサンドリア — 街の全図', label: '通りを東へ、街の中心へ', get spawn() {
+          const d = z.districtDoors.find(q => q.target === RK); if (!d) return z.spawn;
+          for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (walk(z.grid, d.x + a, d.y + b)) return {x: d.x + a, y: d.y + b};
+          return z.spawn; }});
+        for (const y of [20, 21, 22, 23]) RZ.districtDoors.push({x: 0, y, target: 'road_libya_coast', title: '墓地の門（西の門）', label: '西の門を出て、リビア海岸の道へ', get spawn() {
+          const T = OVERWORLD_ZONES.road_libya_coast || INTERIOR_ZONES.road_libya_coast; if (!T) return {x: 8, y: 9};
+          const [X, Y] = near(T.grid, 14, 5); return {x: X, y: Y}; }});
+        for (const x of [44, 45, 46, 47, 48, 49]) RZ.districtDoors.push({x, y: 49, target: SZ, title: 'セラペイオン', label: '丘の階段を上ってセラピスの神域へ', get spawn() {
+          const [X, Y] = near(SC.grid, 61, 57); return {x: X, y: Y}; }});
+        // records
+        lore(RZ, 'raqedet', 58, 20, 'stoneblock', 'ラコティスという名', '前311年のサトラップ碑文（カイロ CG 22182、R. K. リトナーの英訳）によれば、太守プトレマイオス（のちの1世）は、「上下エジプトの王、ラーの子アレクサンドロスの城塞」と名づけられ、以前の名をラコティスという所を住まいとした。そこはギリシア人の大いなる緑の海（地中海）の岸にある。エジプト語の名はr-ꜥ-qd(y)tと書かれる。', S.satrap, '前311年の碑文');
+        lore(RZ, 'meaning', 28, 40, 'stoneblock', '「建設の場」か、古い村の名か', 'r-ꜥ-qd(y)tのqdは「建てる」の意で、r-ꜥは動作を表す名詞を作るので、「建設の場」「工事中のところ」と解釈されることが多い。ミシェル・ショーヴォーは、ラコティスはアレクサンドリアの建設現場を指すエジプト語の名にすぎなかったかもしれないとし、ジョン・ベインズは名の形と使われ方から、もっと古い名だと論じる（Wikipedia の Rhacotis の項による要約。元の論文はこのゲームでは確かめていない）。', S.wrhak, '現代の研究');
+        lore(RZ, 'guard', 5, 23, 'stoneblock', '番兵と牧人の村', 'ストラボン『地理書』17.1.6によれば、昔のエジプトの王たちは海から来る者、とくにギリシア人を嫌い、港のあたりに番兵を置いて近づく者を追い払わせた。その番兵に住まいとして与えたのがラコティスで、いまはアレクサンドリア市のうち船渠の上手にあたる部分だが、当時は村だった。村のまわりの土地は牧人たちに与えられ、彼らもよそ者を近づけなかった。', S.strabo, '前1世紀末の記述');
+        lore(RZ, 'shrine', 40, 46, 'stoneblock', '古い祠の上の神殿', 'タキトゥス『同時代史』4.84によれば、セラピスの神殿は、街の大きさにふさわしいものとして、ラコティスと呼ばれる地区に建てられた。そこにはもともとセラピスとイシスの古い祠があったという。この地図の南の丘の上がセラペイオンで、広場の奥の階段から神域へ上る。', S.tacitus, '2世紀初めの記述');
+        lore(RZ, 'rakote', 38, 6, 'stoneblock', 'コプト語の「ラコテ」', 'コプト語ではアレクサンドリアをⲣⲁⲕⲟⲧⲉ（ラコテ。ボハイラ方言ではⲣⲁⲕⲟϯ）と呼ぶ。古代の地名の辞典 Pleiades は、ⲣⲁⲕⲟⲧⲉを古代末期（300〜640年）のアレクサンドリアのコプト語の標準の名とする。ギリシア語の名とは別に、エジプト語の古い名が残ったことになる。', S.pleiades, '古代末期の名');
+        lore(RZ, 'houses', 14, 11, 'stoneblock', '木を使わない家々', '『アレクサンドリア戦記』1.3（前1世紀）によれば、アレクサンドリアの家々は木を使わず、石積みとヴォールトでできていて、屋根は砕石か敷石だった。この地区の家の高さ（2〜4階）、壁の色、戸口と窓、屋上の小屋や日よけはすべて推定。', S.balex, '前1世紀の記述');
+        lore(RZ, 'where', 62, 23, 'stoneblock', 'この地図について', rkScope, S.botti, '推定');
+        talker(RZ, 'potter', '壺作り ホリオン（創作）', 'pattig', [55, 13],
+          'ギリシアの人はこの街をアレクサンドリアと呼ぶが、わしらの言葉ではラコテだ。祖父の祖父の代からそうさ。',
+          [['ラコテってどういう意味？', 'さあな。「建てるところ」だと言う神官もいる。わしにとっては、生まれた街の名前だ。'],
+           ['何を作っているの？', '水を冷やす素焼きの壺と、灯火の皿さ。セラペイオンへ参る人がよく買っていく。']],
+          {sex: 'm', skin: '#9a6a48', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#bfae8a', len: 'knee', belt: '#5a3e26', mantle: null, head: 'none', props: ['jar']});
+        talker(RZ, 'water', '水を汲む女 セヌリス（創作）', 'pattig', [22, 30],
+          'この槽の水は、運河から地下の水路で来るの。濁っているから、汲んだらしばらく置いて澄ませるのよ。',
+          [['井戸はないの？', 'この街には泉がないの。だから皆、運河から引いた水をためて使うのよ。'],
+           ['重くない？', '頭にのせれば平気よ。子どものころから毎朝こうしているもの。']],
+          {sex: 'f', skin: '#b07f5a', hair: '#1e140e', hairStyle: 'long', beard: 'none', tunic: '#c9b089', len: 'ankle', belt: '#6b4a2a', mantle: {style: 'palla', color: '#8a6a4a'}, head: 'none', props: ['jar']});
+        challenger({
+          id: 'rhakotis_elder', name: '古い祠の守り手 オンノフリス（創作）', role: 'ラコティスの街角の祠を守る老人（創作の人物）', city: 'alexandria', sprite: 'egyptian_priest', portrait: 'philosopher', rank: 'I', level: 20,
+          label: '旧市街の試問', accolade: 'ラコテの古老', type: '伝承', playerType: '釈義', theme: 'ラコティスの名と歴史',
+          look: {sex: 'm', skin: '#9a6a48', hair: '#e2ddd2', hairStyle: 'short', beard: 'full', tunic: '#e8e0cc', len: 'ankle', belt: '#7a6a4a', mantle: {style: 'diag', color: '#c8b994'}, head: 'none', props: ['staff']},
+          intro: 'この街の古い名を知っているか。知らぬなら、少し教えてやろう。',
+          stance: 'ラコティスの成り立ちと名を、ストラボン・タキトゥス・サトラップ碑文から確かめる。',
+          evidence: 'ストラボン『地理書』17.1.6は王たちが置いた番兵の村を、タキトゥス『同時代史』4.84はセラピスとイシスの古い祠を、前311年のサトラップ碑文はアレクサンドロスの城塞の以前の名を伝える。',
+          sources: [S.strabo, S.tacitus, S.satrap],
+          questions: [
+            {src: 0, q: 'ストラボンによれば、昔のエジプトの王たちがラコティスに住まわせたのは？', choices: ['港に近づく者を追い払う番兵', '王の墓を守る神官', '船を造る職人'], answer: 0, hint: '王たちは海から来る者、とくにギリシア人を嫌いました。',
+             explanation: 'ストラボン『地理書』17.1.6によれば、王たちは港のあたりに番兵を置いて近づく者を追い払わせ、ラコティスをその住まいとして与えた。当時は村で、まわりの土地は牧人たちに与えられた。', label: 'ストラボン『地理書』17.1.6', speech: 'わしらの先祖は、海を見張る側だったわけだ。'},
+            {src: 1, q: 'タキトゥスによれば、ラコティスにセラピスの神殿が建つ前、そこにあったのは？', choices: ['セラピスとイシスの古い祠', 'ギリシア人の体育場', 'ペルシア人の城塞'], answer: 0, hint: '神殿と同じ神々の祠です。',
+             explanation: 'タキトゥス『同時代史』4.84によれば、神殿はラコティスと呼ばれる地区に建てられ、そこにはもともとセラピスとイシスの古い祠があった。', label: 'タキトゥス『同時代史』4.84', speech: '新しい神殿も、古い祠の上に建ったのだ。'},
+            {src: 2, q: '前311年のサトラップ碑文は、プトレマイオスが住まいとした「アレクサンドロス王の城塞」の以前の名を何と記す？', choices: ['ラコティス', 'カノーポス', 'ニコポリス'], answer: 0, hint: 'この地区の名です。',
+             explanation: 'サトラップ碑文（カイロ CG 22182、リトナーの英訳）によれば、プトレマイオスは、アレクサンドロス王の城塞と名づけられ、以前の名をラコティスという所を住まいとした。エジプト語ではr-ꜥ-qd(y)tと書かれる。', label: 'サトラップ碑文（前311年）', speech: 'わしらは今も、この街をラコテと呼ぶ。'}],
+          scene: {opening: '街角の小さな祠の前で、白い髭の老人が灯火の芯を整えていた。顔を上げて、ゆっくりと笑う。\n\n「ギリシアの人はアレクサンドリアと呼ぶ。だが、ここはもっと古い名を持っておる。」',
+            choices: [{id: 'name', label: '古い名って？', reply: 'ラコテ。わしらの言葉でそう呼ぶ。王が来る前から、ここには人が住んでいたと言う者もおる。', trust: 2},
+              {id: 'shrine', label: 'この祠は何の神の？', reply: '家と子どもを守る神々さ。名は人によって違う。大事なのは、毎晩灯をともすことだ。', trust: 1},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つだ。王たちの番兵、古い祠、そして石に刻まれた名だ。', trust: 1}],
+            closing: '答えられたら、この街の古い話をもっと聞かせよう。'}
+        }, RZ, [33, 9]);
+        try { MH_ALEX_PLACES.add(RK); } catch (err) { /* the music keeps its default */ }
+        // the hook of Rhakotis: the houses (flat roofs, no timber, after the Bellum Alexandrinum 1.3; heights, colours,
+        // doors and windows are estimates), the market stalls, the cistern, the street shrine, the city round about, the sea far
+        // in the north and the hill of the Serapeum in the south with its stair and the wall of the precinct (all estimates)
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[RK] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          const box = (x, y0, z, w, ht, d, c, m = M) => e.box(x, y0, z, w, ht, d, c, m);
+          const walls = ['#dccaa6', '#cfb88f', '#e4d7bb', '#c4a77c', '#d8c09a'].map(c => St(c));
+          const lime = St('#ece5d4'), lime2 = St('#ddd3bc'), marble = St('#f1ece2'), stone = St('#cdbb98'), tile = St('#b98b62'), granite = St('#8e8a86');
+          const wood = St('#7a5a3a'), reed = St('#c8b07a'), dark = St('#2c241c'), dark2 = St('#3a3026'), earth = St('#c9b58f'), earth2 = St('#bfa982'), ground = St('#cfbf9e'), sea = St('#2f6f8f'), water = St('#4f6f74');
+          const greens = [St('#5f7a3e'), St('#3f5a2e')];
+          const goods = ['#d8a040', '#8a3a2a', '#e6d9b0', '#6b8a3a', '#b5651d', '#9aa6b0'].map(c => St(c));
+          const G = RZ.grid, isL = (x, y) => G[y] && G[y][x] === 'L', open = (x, y) => G[y] && '.:'.includes(G[y][x]);
+          const hill = (x, y) => y >= 48 && x >= 34 && x <= 59;
+          const palm = (x, z, s = 1) => { e.prism(xi(x, z, .14 * s, 6), 0, 3.4 * s, wood, M); for (let k = 0; k < 7; k++) { const a = k * .9; e.quad([x, 3.4 * s, z], [x + Math.cos(a) * 1.8 * s, 2.8 * s, z + Math.sin(a) * 1.8 * s], [x + Math.cos(a + .3) * 1.8 * s, 2.9 * s, z + Math.sin(a + .3) * 1.8 * s], [x, 3.4 * s, z], greens[k % 2], FO, [x, 0, z]); } };
+          const face = (x, y, dx, dy, y0, y1, hw, c) => {
+            if (dx) { const X = x + dx * .502; e.quad([X, y0, y - hw], [X, y0, y + hw], [X, y1, y + hw], [X, y1, y - hw], c, PL, [x, (y0 + y1) / 2, y]); }
+            else { const Z = y + dy * .502; e.quad([x - hw, y0, Z], [x + hw, y0, Z], [x + hw, y1, Z], [x - hw, y1, Z], c, PL, [x, (y0 + y1) / 2, y]); }
+          };
+          // the ground round the quarter and the sea far in the north (below the ship-houses, after Strabo 17.1.6)
+          e.quad([-150, -.03, -150], [220, -.03, -150], [220, -.03, 200], [-150, -.03, 200], ground, PL, [32, -5, 25]);
+          e.quad([-300, -.25, -300], [380, -.25, -300], [380, -.25, -150], [-300, -.25, -150], sea, PL, [32, -5, -220]);
+          // the houses of the quarter: one height for each 4 × 4 lot, a box for each closed tile, doors and windows on the streets
+          const hOf = (x, y) => { const cx = Math.floor(x / 4), cy = Math.floor(y / 4); return [2.6, 3.4, 4.2, 5.0][Math.floor(hash(cx, cy) * 4)]; };
+          for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) {
+            if (!isL(x, y) || rkSpecial.has(x + ',' + y) || hill(x, y)) continue;
+            const cx = Math.floor(x / 4), cy = Math.floor(y / 4), ht = hOf(x, y), c = walls[Math.floor(hash(cx + 7, cy + 3) * walls.length)];
+            box(x, 0, y, 1.0, ht, 1.0, c, PL);
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+              if (!open(x + dx, y + dy)) continue;
+              const r = hash(x * 3 + dx, y * 5 + dy);
+              if (r < .22) face(x, y, dx, dy, 0, 1.15, .26, dark);                                   // a door
+              else if (r < .55 && ht > 3) face(x, y, dx, dy, ht - 1.1, ht - .75, .16, dark2);       // a small high window
+              if (ht > 4 && hash(x + dx * 7, y + dy * 11) < .4) face(x, y, dx, dy, ht - 2.4, ht - 2.05, .16, dark2);
+            }
+          }
+          // on the roofs: small rooms and shades of palm ribs on posts (estimates)
+          for (let cy = 0; cy * 4 < RH; cy++) for (let cx = 0; cx * 4 < RW; cx++) {
+            const x = cx * 4 + 1 + Math.floor(hash(cx, cy + 9) * 2), y = cy * 4 + 1 + Math.floor(hash(cx + 9, cy) * 2);
+            if (!isL(x, y) || !isL(x + 1, y) || !isL(x, y + 1) || !isL(x + 1, y + 1) || rkSpecial.has(x + ',' + y) || hill(x, y)) continue;
+            const ht = hOf(x, y), r = hash(cx + 3, cy + 5);
+            if (hOf(x + 1, y) !== ht || hOf(x, y + 1) !== ht || hOf(x + 1, y + 1) !== ht) continue;
+            if (r < .4) { box(x + .5, ht, y + .5, 1.4, 1.1, 1.2, walls[Math.floor(r * 10) % walls.length], PL); face(x + .5, y + .5, 0, 1, ht, ht + .8, .2, dark); }
+            else if (r < .65) { for (const [a, b] of [[-.6, -.5], [.6, -.5], [-.6, .5], [.6, .5]]) box(x + .5 + a, ht, y + .5 + b, .08, 1.0, .08, wood); box(x + .5, ht + 1.0, y + .5, 1.5, .06, 1.3, reed, PL); }
+          }
+          // the market: stalls with shades and goods, the cistern with its frame
+          for (const k of rkSpecial) {
+            const [x, y] = k.split(',').map(Number);
+            if (!((y === 25 || y === 34) && x >= 16 && x <= 25)) continue;
+            box(x, 0, y, .95, .8, .7, wood); for (const [a, b] of [[-.45, -.4], [.45, -.4], [-.45, .4], [.45, .4]]) box(x + a, 0, y + b, .06, 1.7, .06, wood);
+            box(x, 1.7, y, 1.1, .05, 1.0, [reed, St('#b5651d'), St('#e6d9b0')][Math.floor(hash(x, y) * 3)], PL);
+            for (let j = 0; j < 3; j++) { const g = goods[Math.floor(hash(x + j, y) * goods.length)]; e.prism(xi(x - .3 + j * .3, y, .12, 8), .8, .98, g, PL); }
+          }
+          e.prism(xi(20.5, 29.5, .95, 14), 0, .85, stone, M); e.prism(xi(20.5, 29.5, .75, 14), .85, .87, water, PL);
+          for (const s of [-1, 1]) box(20.5 + s * .8, 0, 29.5, .12, 1.9, .12, wood); box(20.5, 1.9, 29.5, 1.8, .1, .12, wood);
+          // the street shrine and its altar
+          box(35, 0, 6, .95, 1.6, .8, lime); face(35, 6, 0, 1, .55, 1.25, .22, dark);
+          for (const s of [-1, 1]) e.quad([35 - .55, 1.6, 6 + s * .45], [35 + .55, 1.6, 6 + s * .45], [35 + .55, 2.0, 6], [35 - .55, 2.0, 6], tile, M, [35, 1.2, 6]);
+          box(35, 0, 9, .7, .8, .7, stone); box(35, .8, 9, .85, .1, .85, lime2);
+          // the city round the quarter (outside the map; estimates)
+          for (let i = 0; i < 300; i++) {
+            const x = -70 + hash(i, 31) * 210, zq = -60 + hash(i, 32) * 120;
+            if (x > -3 && x < 66 && zq > -3 && zq < 52) continue;
+            if (zq > 47 && x > 0 && x < 96) continue;   // the hill
+            const w = 3 + hash(i, 33) * 5, d = 3 + hash(i, 34) * 5, ht = 2.4 + hash(i, 35) * 3.2;
+            box(x, 0, zq, w, ht, d, walls[Math.floor(hash(i, 36) * walls.length)], PL);
+          }
+          for (let i = 0; i < 26; i++) { const x = -40 + hash(i, 41) * 150, zq = -45 + hash(i, 42) * 90; if (!(x > -3 && x < 66 && zq > -3 && zq < 52) && !(zq > 47 && x > 0 && x < 96)) palm(x, zq, .9); }
+          // the hill of the Serapeum in the south: the slope, the stair from the square, the wall of the precinct on top
+          const Y = 6.5;
+          e.quad([0, 0, 49.6], [43.2, 0, 49.6], [43.2, Y, 56], [0, Y, 56], earth, PL, [20, 0, 56]);
+          e.quad([49.8, 0, 49.6], [96, 0, 49.6], [96, Y, 56], [49.8, Y, 56], earth, PL, [70, 0, 56]);
+          e.quad([0, Y, 56], [96, Y, 56], [96, Y, 150], [0, Y, 150], earth2, PL, [48, 0, 100]);
+          for (let k = 0; k < 13; k++) box(46.5, 0, 49.85 + k * .5, 6.6, (k + 1) * .5, .5, stone);
+          for (const s of [-1, 1]) box(46.5 + s * 3.55, 0, 52.8, .5, Y + .6, 6.6, lime2);
+          box(23, Y, 58.6, 40, 3.4, .9, lime2); box(72, Y, 58.6, 44, 3.4, .9, lime2);   // the precinct wall, open at the stair
+          for (const s of [-1, 1]) box(46.5 + s * 3.2, Y, 58.6, 1.2, 5.0, 1.6, marble);
+          box(46.5, Y + 5.0, 58.6, 7.8, .6, 1.8, marble);
+          for (const s of [-1, 1]) e.quad([42.4, Y + 5.6, 58.6 + s * .9], [50.6, Y + 5.6, 58.6 + s * .9], [50.6, Y + 6.6, 58.6], [42.4, Y + 6.6, 58.6], tile, M, [46.5, Y + 5, 58.6]);
+          for (let x = 6; x <= 90; x += 2.6) if (Math.abs(x - 46.5) > 5) e.prism(xi(x, 60.4, .3, 8), Y, Y + 3.8, granite, M);   // the colonnade inside the wall
+          box(48, Y + 3.8, 60.4, 86, .45, 1.0, lime);
+          box(40, Y, 92, 11, 8, 17, marble);                                                     // the temple of Serapis, far up on the hill
+          for (const s of [-1, 1]) e.quad([34.2, Y + 8, 92 + s * 8.7], [45.8, Y + 8, 92 + s * 8.7], [45.8, Y + 10.2, 92], [34.2, Y + 10.2, 92], tile, M, [40, Y + 7, 92]);
+        };
+        // the crowd of Rhakotis: walkers on the street and the lanes, buyers at the stalls, women with jars at the cistern,
+        // pilgrims at the foot of the stair (all estimates)
+        {
+          let seed = 151; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];
+          const town = (props, sex) => ({townsfolk: true, look: {sex: sex || (rnd() < .45 ? 'f' : 'm'), props}});
+          const free = (x, y) => RZ.grid[y] && RZ.grid[y][x] === '.' && !RZ.furniture.some(f => f.x === x && f.y === y) && !RZ.npcs.some(n => n.x === x && n.y === y) && !RZ.districtDoors.some(d => d.x === x && d.y === y) && !(x === 43 && y === 42) && !(x === 17 && y === 27);   // the two people moved here later
+          const line = (x0, y0, x1, y1) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let i = 0; i <= n; i++) if (!free(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n))) return false; return true; };
+          const crowd = []; let id = 0;
+          const add = (who, x0, z0, x1, z1, h) => { const len = Math.hypot(x1 - x0, z1 - z0); crowd.push({id: 'r' + id++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: .4 + rnd() * .2, ph: rnd() * 2, h: h || 0, k: 1}); };
+          for (let i = 0; i < 12; i++) { const y = 20 + Math.floor(rnd() * 4), x0 = 3 + Math.floor(rnd() * 44), x1 = x0 + 6 + Math.floor(rnd() * 10); if (line(x0, y, x1, y)) add(town(pick([[], [], ['basket'], ['jar'], ['sack']])), x0, y, x1, y); }   // the long street
+          for (const x of [12, 13, 28, 29, 46, 47]) for (let i = 0; i < 2; i++) { const y0 = 3 + Math.floor(rnd() * 30), y1 = y0 + 5 + Math.floor(rnd() * 8); if (line(x, y0, x, y1)) add(town(pick([[], ['basket'], ['jar']])), x, y0, x, y1); }   // the lanes
+          for (const [x, y] of [[16, 26], [19, 26], [22, 26], [25, 26], [16, 33], [19, 33], [22, 33], [25, 33]]) if (rnd() < .8 && free(x, y)) add(town(pick([[], ['basket']])), x, y, x, y, y < 30 ? Math.PI : 0);   // buyers at the stalls
+          for (const [x, y] of [[19, 29], [19, 30], [22, 29]]) if (free(x, y)) add(town(['jar'], 'f'), x, y, x, y, x < 20 ? -Math.PI / 2 : Math.PI / 2);   // at the cistern
+          for (let i = 0; i < 6; i++) { const x = 38 + Math.floor(rnd() * 18), y = 41 + Math.floor(rnd() * 6); if (free(x, y) && free(x, y - 1)) add(town(pick([[], ['basket']])), x, y - 1, x, y, 0); }   // pilgrims below the stair
+          for (let i = 0; i < 3; i++) { const x = 31 + i * 3; if (free(x, 11)) add(town([]), x, 11, x, 11, Math.PI); }   // before the shrine
+          RZ.crowd = crowd;
+        }
+        // After the quarters are built: the earlier map of Rhakotis (alexandria_q_rhakotis, a 16 × 11 quarter) is no longer the
+        // way in. Every door to it now opens this map, and its two people come here with the same ids.
+        window.mhRhakotisLate = () => {
+          const Q = OVERWORLD_ZONES.alexandria_q_rhakotis || INTERIOR_ZONES.alexandria_q_rhakotis; if (!Q || RZ.__moved) return; RZ.__moved = true;
+          for (const [id, x, y] of [['npc_q_rhakotis_lamp', 43, 42], ['npc_q_rhakotis_market', 17, 27]]) {
+            const i = (Q.npcs || []).findIndex(n => n.id === id); if (i < 0) continue;
+            const n = Q.npcs.splice(i, 1)[0]; Object.assign(n, {x, y}); RZ.npcs.push(n);
+          }
+          for (const R of [INTERIOR_ZONES, OVERWORLD_ZONES]) for (const Z of Object.values(R)) {
+            if (Z === RZ || Z === Q) continue;
+            for (const key of ['districtDoors', 'specialDoors']) for (const d of Z[key] || []) if (d.target === Q.id) {
+              d.target = RK; const ds = Object.getOwnPropertyDescriptor(d, 'spawn'); if (!(ds && ds.get)) d.spawn = {x: 62, y: 21};
+            }
+            for (const ex of Object.values(Z.exits || {})) if (ex && ex.target === Q.id) Object.assign(ex, {target: RK, x: 62, y: 21});
+          }
+        };
         { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
           if (typeof prev === 'function' && !prev.__mhSerapeum) {
-            const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate, window.mhLibraryLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
+            const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate, window.mhLibraryLate, window.mhRhakotisLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
             f.__mhSerapeum = true; window.initWorldExpansionWorld = f;
-          } else if (typeof prev !== 'function') { window.mhSerapeumLate(); window.mhMouseionLate(); window.mhLibraryLate(); } }
+          } else if (typeof prev !== 'function') { window.mhSerapeumLate(); window.mhMouseionLate(); window.mhLibraryLate(); window.mhRhakotisLate(); } }
         const sp0 = near(rows, sq[0], sq[1] - 1, [sq]), back = {x: sp0[0], y: sp0[1]};
         z.spawn = back;
         // the street-level map of the crossing gets a way up to the whole city
