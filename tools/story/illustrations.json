@@ -1,0 +1,119 @@
+{
+ "_about": "物語の本文案（claude.ai プロジェクト「ゲーム開発」の claude/物語の本文案.md 第3稿）の場面に合わせて、利用者が Google Gemini で描かせた挿絵（2026-12-12）。1672×941、webp（品質82）。ファイル名は内容の sha256。まだゲームには組み込んでいない。notes は史実との違い（差し替えや描き直しの候補）。共通の注：アッダーの姿は白衣・頭巾で、選ばれた者の白衣には合うが、イエスの絵の型に近い。",
+ "scenes": {
+  "s01_ship_pharos": {
+   "file": "public/assets/illustrations/0c7b0592864e0ca53b4c4f3b5bae388468129d37f3b89e32a519be921e6d174d.webp",
+   "chapter": "序章1",
+   "caption_ja": "アレクサンドリアの沖、ファロスの灯を見るアッダー",
+   "notes": "索具（縄ばしご状の段索・滑車）は中世以降の帆船の姿。3世紀の商船は横帆と両舷の舵櫂。ファロスは実際には三段（方形・八角・円筒）の巨大な塔で、絵では小さい。"
+  },
+  "s02_papos_harbour": {
+   "file": "public/assets/illustrations/abeb8988ad36ee76ac7f7b450a4ed9f36d94ad98bdd21edcbf8e4c68d39bc9b8.webp",
+   "chapter": "序章5・第1章",
+   "caption_ja": "波止場でパポスが果実の籠を手に迎える",
+   "notes": "果実の籠は『告白』3.10.18 の聴聞者の務め。ファロスの形は s01 と同じ注。左奥の三角帆は後期古代に例があるが、3世紀には少ない。"
+  },
+  "s03_stay_letter": {
+   "file": "public/assets/illustrations/eabe96664ec554aa4f324447a7fbc6ad5cce889210f9cc5bcf2400ff77d3365e.webp",
+   "chapter": "序章4",
+   "caption_ja": "「留まれ」という師の手紙。書記たちが書物を運んでくる",
+   "notes": "手紙は巻いたパピルスで可。書記が冊子本を運ぶのも、マニ教徒が冊子本を用いたことに合う。"
+  },
+  "s04_elephantine_nilometer": {
+   "file": "public/assets/illustrations/2152e74552d609aa92b0bb737ebf58892c31c2c4c5e9dffe44f298d8cbdac37e.webp",
+   "chapter": "第7章",
+   "caption_ja": "エレファンティネのナイロメーターの石段に座るアッダー",
+   "notes": "壁の目盛りの刻みは架空（実物はギリシア文字・デモティックの数字の刻文）。"
+  },
+  "s05_letter_271": {
+   "file": "public/assets/illustrations/c5a05ccf284dad208060420c53a434e76db875e143d3acb7c4e0c1d47f635dbe.webp",
+   "chapter": "転回2",
+   "caption_ja": "271年、東からの手紙。門の外に兵士",
+   "notes": "描き直し済み（12-12 22:55）：紐で縛ったパピルスの手紙、門の外はパルミラ軍の弓兵と鱗鎧の騎兵。"
+  },
+  "s06_pelusium_departure": {
+   "file": "public/assets/illustrations/1222b9019dc345ad5466bd5d0c73772064c7cc84092678f7267d1a09e6e743af.webp",
+   "chapter": "第9章",
+   "caption_ja": "ペルシウムから海沿いの道を東へ",
+   "notes": "特になし。"
+  },
+  "s07_lycopolis_portico": {
+   "file": "public/assets/illustrations/bc81b79f546eb56556dd67f89d60e54d7c2f196e4afa4a3a7a2fe2441061bece.webp",
+   "chapter": "第5章",
+   "caption_ja": "リュコポリスの柱廊で若い哲学者と問答",
+   "notes": "背景の崖はアシュートの西の山並みに合う。"
+  },
+  "s08_palmyra_272": {
+   "file": "public/assets/illustrations/8a3fb4b36acc77acf4fe1695ea5b3a422138dcc0c77dcb9c1282a7fcfe0b6e23.webp",
+   "chapter": "第10章",
+   "caption_ja": "272年、包囲されたパルミラを抜ける",
+   "notes": "城壁の鋸壁は中世風。柱の配置は架空。"
+  },
+  "s09_longinus": {
+   "file": "public/assets/illustrations/fa6b19e91c5a5e140a931be3ef75b92527d126c416e4df438264a9ef2193499d.webp",
+   "chapter": "第10章",
+   "caption_ja": "ロンギノスが嘆く友を慰める",
+   "notes": "描き直し済み（12-12 22:55）：巻物の仕切り棚・円筒形の革の筒・蝋板。兵は鎖帷子・鱗鎧に丸い盾。"
+  },
+  "s10_dura_ruins": {
+   "file": "public/assets/illustrations/a125ede9dc45e142fd0cd9bb0aa381ed41747cb0d675cea0a7255bdd0145e78d.webp",
+   "chapter": "第11章",
+   "caption_ja": "ユーフラテス河岸の崖の上、廃墟のドゥラ",
+   "notes": "256年の攻囲後の廃墟として可。"
+  },
+  "s11_roof_prayer": {
+   "file": "public/assets/illustrations/6ae2f6a1cfcfb94335d787eeba58f55019317bf99293a2fa5ea8952e259811eb.webp",
+   "chapter": "第14章前半",
+   "caption_ja": "ホルミズド・アルダシール、夜明けに屋根で祈る師（M 4579）",
+   "notes": "特になし。"
+  },
+  "s12_audience_bahram": {
+   "file": "public/assets/illustrations/f77522f6e4fa51f96fccb050db43a0537db3060d7481ed057d406f45bfde9581.webp",
+   "chapter": "第14章後半",
+   "caption_ja": "ベート・ラパトの謁見。王は食卓にいて、まだ手を洗っていない（M 3）",
+   "notes": "王冠（光条と球）とカルティールの帽子の鋏形の徽章は浮彫に合う。マニの横の人物は通訳ヌーフザーダグに見立てられる。"
+  },
+  "s13_kartir_fire": {
+   "file": "public/assets/illustrations/4d09195529ebf03b450f28fa2f9e7cdeea5df9047f1b7fc0999143ffb639281e.webp",
+   "chapter": "第14章後半",
+   "caption_ja": "火の祭壇の前のカルティール（最後の論戦）",
+   "notes": "描き直し済み（12-12 22:55）：上下に段のある柱形の祭壇の上の鉢に火。祭司は口覆いをつけ、バルスムを持つ。帽子に鋏形の徽章。"
+  },
+  "s14_three_women": {
+   "file": "public/assets/illustrations/237f691b9ee9cbcaa63e42ea035fc4539ba88ada24afea217d79f43660f0745c.webp",
+   "chapter": "第15章2",
+   "caption_ja": "牢で師に仕える三人の女（『説教集』59.3–7）",
+   "notes": "描き直し済み（12-12 22:55）：煉瓦の筒形天井と泥漆喰の壁、木格子の窓、板戸（s14〜s16 共通）。"
+  },
+  "s15_seal_letter": {
+   "file": "public/assets/illustrations/108e43b92d8ea4a0d7ff2364a0d7f06e5d62b060659bc509d90a7f2ca8d47e9f.webp",
+   "chapter": "第15章3",
+   "caption_ja": "アンモーに『封印の書簡』を託す（M 454）",
+   "notes": "描き直し済み（12-12 22:55）：s14 と同じ牢。手紙は折って封をしたパピルス。"
+  },
+  "s16_farewell": {
+   "file": "public/assets/illustrations/b591c463c8eb31d4a738b350cec2666e23903972eee3b8410a981770d85946d9.webp",
+   "chapter": "第15章5",
+   "caption_ja": "別れ。鎖は首・手・足",
+   "notes": "描き直し済み（12-12 22:55）：s14 と同じ牢。鎖は首・手・足で伝承に合う。"
+  },
+  "s17_empty_cell": {
+   "file": "public/assets/illustrations/ed0d59a91a5c2411d54e064ec586db9f94e728ec3c304c4f0bedba5dcfc5714f.webp",
+   "chapter": "第15章6",
+   "caption_ja": "二十七日目、空になった牢",
+   "notes": "牢の建物が中世ヨーロッパ風の石造り。描き直し（煉瓦の牢）は Gemini で済み、ファイルの受け取り待ち。"
+  },
+  "s18_road_west": {
+   "file": "public/assets/illustrations/06d90f43c2d1bcf0ff0d664fedb12f865a164ce7d7ca58c6f34a15288dfbef0d.webp",
+   "chapter": "終幕2",
+   "caption_ja": "帰り道、西へ",
+   "notes": "特になし。"
+  },
+  "s19_return_pharos": {
+   "file": "public/assets/illustrations/d86e7222f2ec5932e66a76c4d38ce94bb6299b89a9734d88491beb6701eadfdb.webp",
+   "chapter": "終幕4",
+   "caption_ja": "夜、ふたたび見えるファロスの灯",
+   "notes": "灯が近代の灯台のレンズ光のように描かれている（古代は火）。ファロスの形は s01 と同じ注。"
+  }
+ }
+}
