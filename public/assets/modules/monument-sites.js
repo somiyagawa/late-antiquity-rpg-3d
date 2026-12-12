@@ -4840,6 +4840,202 @@ const MONUMENT_SITES = (() => {
             for (const ex of Object.values(Z.exits || {})) if (ex && ex.target === Q.id) Object.assign(ex, {target: RK, x: 62, y: 21});
           }
         };
+        // ===== 2026-12-12 (16): the Paneion. Strabo 17.1.10: "Here, too, is the Paneium, a 'height,' as it were, which was
+        // made by the hand of man; it has the shape of a fir-cone, resembles a rocky hill, and is ascended by a spiral road;
+        // and from the summit one can see the whole of the city lying below it on all sides" (the Loeb note: sanctuary of
+        // Pan). The sentence before: "in the middle are both the court of justice and the groves". Its place is not known.
+        // The Egypt Exploration Fund's report of 1894–1895 (p. 18) took the easternmost ("Reservoir") summit of the hill
+        // south of the boulevard, next to Kom el-Dikka, to be in all probability Strabo's artificial mound; others have put
+        // other buildings there. Here the Paneion stands on the block south-west of the great crossing, as an estimate. Two
+        // maps at 1.85 m a tile: the garden round the foot of the mound (the floor of the game is flat, so the spiral road
+        // is drawn on the mound and walked as a door), and the summit, from which the city of the city map is drawn below
+        // on all sides. The height (about 30 m), the form and the shrine of Pan are estimates.
+        S.eef = {url: 'https://digi.ub.uni-heidelberg.de/diglit/archaeological_report1894_1895/0030', title: 'Egypt Exploration Fund, Archaeological Report 1894–1895, p. 18 (the report on Alexandria)'};
+        const PN = 'alexandria_paneion', PNT = 'alexandria_paneion_top', PNW = 52, PNH = 52, PCX = 26, PCZ = 24, PR = 16.5, PHT = 19, PTOP = .85, PTR = 3.6, PCAP = 6.5;
+        const PNC = [90, 88];   // the block of the city map (40 m a tile) where the mound is put (an estimate)
+        const pnScope = 'パネイオンの場所と形は見つかっていません。ストラボン『地理書』17.1.10の「人の手で築いた高み、松かさの形で岩山に似て、らせんの道で上り、頂から街じゅうが見える」という記述をもとにした推定図です。場所（大きな交差点の南西の区画）、高さ（約30 m）、すその広さ、らせんの道の巻き数、頂のパンの祠、まわりの木立はすべて推定。床が平らなので、らせんの道は丘に描き、上り口の扉から頂の地図へ移ります。';
+        const pnRadius = (t) => PR * Math.pow(Math.max(0, 1 - t), .75) * (1 + .22 * Math.sin(Math.PI * t));   // a fir-cone: full below the middle, a blunt point (estimate)
+        const pnGrid = (() => {
+          const g = []; for (let y = 0; y < PNH; y++) g.push(Array(PNW).fill('L'));
+          const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
+          const fill = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
+          fill(2, 2, PNW - 3, PNH - 3, '.');                            // the garden round the mound
+          fill(23, 0, 29, 1, '.');                                      // the way in from the street in the north
+          for (let y = 0; y < PNH; y++) for (let x = 0; x < PNW; x++) if (Math.hypot(x - PCX, y - PCZ) <= PR) set(x, y, 'L');   // the foot of the mound
+          for (const x of [25, 26, 27]) set(x, 8, '.');                 // the start of the spiral road
+          for (let k = 0; k < 24; k++) {                                // the grove round the mound
+            const a = k * Math.PI / 12, x = Math.round(PCX + Math.cos(a) * 21.5), y = Math.round(PCZ + Math.sin(a) * 21.5);
+            if (y < 10 && Math.abs(x - PCX) < 5) continue;
+            set(x, y, 'L');
+          }
+          return g.map(r => r.join(''));
+        })();
+        const pnTrees = []; for (let y = 0; y < PNH; y++) for (let x = 0; x < PNW; x++) if (pnGrid[y][x] === 'L' && x >= 2 && x <= PNW - 3 && y >= 2 && y <= PNH - 3 && Math.hypot(x - PCX, y - PCZ) > PR + 1) pnTrees.push([x, y]);
+        const PB = {id: PN, parentZone: ZID, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: false, cutR: .9, openAir: true,
+          title: 'パネイオン — 人の手で築いた松かさの丘', shortTitle: 'パネイオン — 人の手で築いた松かさの丘', sub: 'ストラボンの記述にもとづく推定図（1マス1.85 m）', badgeType: 'パネイオン', theme: city.theme,
+          grid: pnGrid, spawn: {x: 26, y: 3}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 3.0, wallH: 3.2, camPitch: .9, camDist: 16,
+          archOverrides: {wall: '#e4dccb', wall2: '#d6ccb6', band: '#9a8a6a', floor: '#cdbf9a', floor2: '#c2b48d'}, districtDoors: [], crowdR: 30, crowdMax: 30,
+          hint: '北の入口から入ると、正面が人の手で築いた丘で、まわりを木立が囲みます。丘の北の上り口から、らせんの道を頂へ上れます。北の入口から街の全図へ出られます。',
+          siteScope: pnScope, historyNote: pnScope, loreKind: '史料の記録', siteArtwork: null};
+        INTERIOR_ZONES[PN] = PB;
+        const PTW = 9, PTH = 9;
+        const ptGrid = (() => {
+          const g = []; for (let y = 0; y < PTH; y++) g.push(Array(PTW).fill('L'));
+          for (let y = 0; y < PTH; y++) for (let x = 0; x < PTW; x++) if (Math.hypot(x - 4, y - 4) <= PTR) g[y][x] = '.';
+          for (const x of [3, 4, 5]) g[8][x] = '.';                    // where the spiral road comes up
+          for (const [x, y] of [[3, 1], [4, 1], [5, 1]]) g[y][x] = 'L';   // the little shrine of Pan (estimate)
+          return g.map(r => r.join(''));
+        })();
+        const PT = {id: PNT, parentZone: PN, parentCity: 'alexandria', cityNodeId: 'alexandria', indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: true, cutR: .9, openAir: true,
+          title: 'パネイオンの頂 — 街じゅうを見下ろす', shortTitle: 'パネイオンの頂 — 街じゅうを見下ろす', sub: 'ストラボンの記述にもとづく推定図（1マス1.85 m）。眼下の街は街の全図の区画から描く', badgeType: 'パネイオン', theme: city.theme,
+          grid: ptGrid, spawn: {x: 4, y: 7}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 3.0, wallH: 3.2, camPitch: .3, camDist: 16, openPitch: .26, openDist: 17,   // a low camera, to look out over the city
+          archOverrides: {wall: '#cbb892', wall2: '#bfa982', band: '#8a6e4a', floor: '#b9a888', floor2: '#ad9b7c'}, districtDoors: [], crowdR: 12, crowdMax: 6,
+          hint: '頂は小さな平らな台で、北にパンの祠（推定）があります。まわりを見回すと、北に港と大灯台、西の丘にセラペイオン、南に湖が見えます。南の下り口から、らせんの道を丘のふもとへ下りられます。',
+          siteScope: pnScope, historyNote: pnScope, loreKind: '史料の記録', siteArtwork: null};
+        INTERIOR_ZONES[PNT] = PT;
+        for (const x of [23, 24, 25, 26, 27, 28, 29]) PB.districtDoors.push({x, y: 0, target: ZID, title: 'アレクサンドリア — 街の全図', label: '入口を出て街へ', get spawn() {
+          const d = z.districtDoors.find(q => q.target === PN); if (!d) return z.spawn;
+          for (const [a, b] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) if (walk(z.grid, d.x + a, d.y + b)) return {x: d.x + a, y: d.y + b};
+          return z.spawn; }});
+        for (const x of [25, 26, 27]) PB.districtDoors.push({x, y: 8, target: PNT, title: 'パネイオンの頂', label: 'らせんの道を頂へ上る', spawn: {x: 4, y: 7}});
+        for (const x of [3, 4, 5]) PT.districtDoors.push({x, y: 8, target: PN, title: 'パネイオンのふもと', label: 'らせんの道を下りる', spawn: {x: 26, y: 7}});
+        door(null, PN, 'パネイオン', 'パネイオンの丘のふもとへ入る', [26, 3], [PNC[0] - 1, PNC[1] - 4]);
+        rec3(PNC[0] - 4, PNC[1] - 4, 'paneion', 'パネイオン（推定の場所）', 'ストラボン『地理書』17.1.10によれば、街には人の手で築いた高み、パネイオン（ローブ版の注ではパンの聖所）があり、松かさの形で岩山に似て、らせんの道で上り、頂から街じゅうが見えた。場所は見つかっておらず、この区画に置いたのは推定。', S.strabo, '前1世紀末の記述');
+        // records
+        lore(PB, 'strabo', 20, 6, 'stoneblock', '人の手で築いた高み', 'ストラボン『地理書』17.1.10によれば、パネイオンは「いわば高み」で、人の手で築かれた。松かさの形をして岩山に似ており、らせんの道で上る。ローブ版の注はパネイオンを「パンの聖所」と説明する。', S.strabo, '前1世紀末の記述');
+        lore(PB, 'where', 32, 6, 'stoneblock', 'パネイオンはどこに？', 'エジプト探検基金の1894〜1895年の報告（18頁）は、大通りの南の丘のうち、東の頂（「貯水池の頂」）を、ストラボンのいう人工の丘である可能性が高いとし、西の頂コム・エル＝ディッカ（クレタン砦）の上の部分は砦を築いたときに盛った土だとする。のちの研究には、この辺りに別の建物を置く説もある。この地図で大きな交差点の南西の区画に置いたのは推定。', S.eef, '19世紀末の調査');
+        lore(PB, 'grove', 8, 30, 'stoneblock', '法廷と木立', 'ストラボン『地理書』17.1.10は、ギュムナシオンの柱廊を述べたあと、「真ん中には法廷と木立がある」と書き、続けてパネイオンを挙げる（ローブ版の注は、街の真ん中の意とする）。丘のまわりの木立はこれにならった推定で、木の種類と並びは創作。', S.strabo, '前1世紀末の記述');
+        lore(PB, 'form', 44, 30, 'stoneblock', '松かさの形', 'この地図の丘は、すその半径約30 m、高さ約30 mで、下の3分の1がふくらんだ松かさの形にした。表面は岩山に似せ、らせんの道を2巻き半とした。いずれも推定で、ストラボンは高さも広さも書いていない。', S.strabo, '推定');
+        lore(PT, 'view', 1, 4, 'stoneblock', '頂からの眺め', 'ストラボン『地理書』17.1.10によれば、パネイオンの頂からは、まわりのどの方角にも、眼下に広がる街じゅうが見えた。眼下の街は、このゲームの街の全図（ボッティの1898年の図にもとづく、1マス40 m）の区画から描いた。建物の高さは推定。', S.strabo, '前1世紀末の記述');
+        lore(PT, 'shrine', 7, 3, 'stoneblock', 'パンの祠', 'ローブ版のストラボンの注は、パネイオンを「パンの聖所」と説明する。頂に小さな祠を置いたのは推定で、祠の形、神像の有無、祭りの様子を伝える史料は見つかっていない。', S.strabo, '推定');
+        talker(PB, 'gardener', '木立の庭師 アンムーン（創作）', 'pattig', [10, 26],
+          'この木立の手入れをしている。丘に上る人は多いが、木の下で休む人も多いよ。',
+          [['丘は誰が築いたの？', '昔の王さまだと聞くが、どの王さまかは知らない。土と石を運んで、あの形に積み上げたそうだ。'],
+           ['なぜ松かさの形なの？', 'さあね。わしには、地面から生えた大きな実のように見えるよ。']],
+          {sex: 'm', skin: '#9a6a48', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#a89a72', len: 'knee', belt: '#5a3e26', mantle: null, head: 'none', props: ['broom']});
+        talker(PB, 'boy', '丘を駆け上る少年 テオン（創作）', 'pattig', [42, 11],
+          'らせんの道を二回半まわれば頂上だ！ 一番乗りは、いつも僕さ。',
+          [['頂上から何が見える？', '街じゅう全部！ 大灯台も、セラペイオンの丘も、南の湖もだよ。'],
+           ['危なくないの？', '道は広いから平気。でも、風の強い日は母さんに止められる。']],
+          {sex: 'm', skin: '#c99a72', hair: '#3a2c22', hairStyle: 'curly', beard: 'none', tunic: '#e0d4b4', len: 'knee', belt: '#8a6a4a', mantle: null, head: 'none', props: []});
+        talker(PT, 'elder', '眺めを語る老人 ヘラクレイデス（創作）', 'pattig', [6, 6],
+          'ここに上ると、この街がどれほど大きいかがわかる。海から湖まで、家また家だ。',
+          [['北に見える塔は？', 'ファロスの大灯台だ。夜には火が焚かれ、船乗りの目印になる。'],
+           ['南の水は？', 'マレオティス湖だ。湖の港にも、ナイルから舟が着く。']],
+          {sex: 'm', skin: '#d2a47c', hair: '#d8d2c8', hairStyle: 'short', beard: 'full', tunic: '#d8cdb4', len: 'ankle', belt: '#6b4a2a', mantle: {style: 'diag', color: '#7a6a5a'}, head: 'none', props: ['staff']});
+        challenger({
+          id: 'paneion_keeper', name: 'パンの祠の番人 ニコストラトス（創作）', role: 'パネイオンの頂の祠を守る番人（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'I', level: 20,
+          label: '丘の試問', accolade: '頂に立つ者', type: '伝承', playerType: '釈義', theme: 'パネイオンとストラボンの記述',
+          look: {sex: 'm', skin: '#c99a72', hair: '#4a4038', hairStyle: 'curly', beard: 'full', tunic: '#cbbd9a', len: 'knee', belt: '#6b4a2a', mantle: {style: 'cape', color: '#6b5a44'}, head: 'none', props: ['staff']},
+          intro: '頂まで上ってきたか。ならば、この丘のことを答えてもらおう。',
+          stance: 'パネイオンの形と上り方と眺め、そしてそのまわりにあったものを、ストラボン『地理書』17.1.10から確かめる。',
+          evidence: 'ストラボン『地理書』17.1.10は、パネイオンを人の手で築いた高みとし、その形、上り方、頂からの眺めを書き、すぐ前に街の真ん中の法廷と木立を挙げる。',
+          sources: [S.strabo],
+          questions: [
+            {src: 0, q: 'ストラボンによれば、パネイオンは何の形をしていた？', choices: ['松かさ', 'ピラミッド', '半球'], answer: 0, hint: '木の実の形です。',
+             explanation: 'ストラボン『地理書』17.1.10によれば、パネイオンは人の手で築いた高みで、松かさの形をし、岩山に似ていた。', label: 'ストラボン『地理書』17.1.10', speech: '木の実を思わせる丘とは、うまく言ったものだ。'},
+            {src: 0, q: 'ストラボンによれば、パネイオンの頂へはどう上った？', choices: ['らせんの道で', '縄ばしごで', '地下の階段で'], answer: 0, hint: '丘のまわりをめぐる道です。',
+             explanation: 'ストラボン『地理書』17.1.10によれば、パネイオンはらせんの道で上り、頂からはまわりのどの方角にも、眼下の街じゅうが見えた。', label: 'ストラボン『地理書』17.1.10', speech: '二度半まわれば頂だ。'},
+            {src: 0, q: 'ストラボンがパネイオンのすぐ前に挙げる、街の真ん中にあったものは？', choices: ['法廷と木立', '劇場と港', '王たちの墓所'], answer: 0, hint: '裁きの場と木々です。',
+             explanation: 'ストラボン『地理書』17.1.10は、ギュムナシオンの柱廊を述べたあと、「真ん中には法廷と木立がある」と書き、続けてパネイオンを挙げる。', label: 'ストラボン『地理書』17.1.10', speech: '裁きの場の近くに、木陰と高みがあったわけだ。'}],
+          scene: {opening: '頂の小さな祠の前で、日に焼けた男が街を見下ろしていた。振り返って、杖で眼下を指す。\n\n「見ろ、海から湖まで街だ。この眺めを語れる者は少ない。」',
+            choices: [{id: 'view', label: 'ここから全部見えるの？', reply: 'ストラボンも、頂から街じゅうが見えると書いた。北の灯台から南の湖までな。', trust: 2},
+              {id: 'god', label: 'この祠は誰のもの？', reply: '牧人の神パンだと言われている。だが、昔の書き手が詳しく書いたわけではない。', trust: 1},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つだ。丘の形、上る道、そして丘のそばにあったもの。', trust: 1}],
+            closing: '答えられたら、この眺めをゆっくり楽しむがいい。'}
+        }, PT, [2, 6]);
+        try { MH_ALEX_PLACES.add(PN); MH_ALEX_PLACES.add(PNT); } catch (err) { /* the music keeps its default */ }
+        // the hook of the foot: the garden, the grove, the houses round about, and the mound with its spiral road and the
+        // shrine on top (all estimates)
+        const pnMound = (e, h, cx, cz, y0, withShrine) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar;
+          const rocks = [St('#b9a888'), St('#ad9b7c'), St('#c3b292'), St('#a8957a')], slab = St('#e0d5bc'), lime = St('#ece5d4'), tile = St('#b98b62');
+          const N = 20, TOPY = y0 + PHT * PTOP;
+          for (let k = 0; k < N; k++) {   // the body, layer on layer, a little uneven like a rocky hill
+            const t0 = PTOP * k / N, t1 = PTOP * (k + 1) / N, r = pnRadius((t0 + t1) / 2);
+            e.prism(xi(cx + Math.sin(k * 1.7) * .25, cz + Math.cos(k * 2.3) * .25, r, 20), y0 + t0 * PHT, y0 + t1 * PHT + .02, rocks[k % rocks.length], M);
+          }
+          e.prism(xi(cx, cz, PCAP, 24), TOPY - 2.6, TOPY, rocks[1], M);   // the flat top, a little below which the body is wider
+          const S = 240;   // the spiral road: two and a half turns from the north foot to the south edge of the top
+          for (let i = 0; i <= S; i++) {
+            const s = i / S, t = s * PTOP, a = -Math.PI / 2 + s * 2.5 * 2 * Math.PI, r = Math.max(pnRadius(t), t * PHT > PHT * PTOP - 2.6 ? PCAP : 0) + .35;
+            e.box(cx + Math.cos(a) * r, y0 + t * PHT - .05, cz + Math.sin(a) * r, .9, .12, .9, slab, M);
+          }
+          if (withShrine) {   // the little shrine of Pan on the top (estimate)
+            e.box(cx, TOPY, cz - 3, 2.6, 1.7, 1.2, lime, M);
+            for (const s of [-1, 1]) e.quad([cx - 1.45, TOPY + 1.7, cz - 3 + s * .7], [cx + 1.45, TOPY + 1.7, cz - 3 + s * .7], [cx + 1.45, TOPY + 2.2, cz - 3], [cx - 1.45, TOPY + 2.2, cz - 3], tile, M, [cx, TOPY + 1, cz - 3]);
+            e.quad([cx - .45, TOPY, cz - 2.38], [cx + .45, TOPY, cz - 2.38], [cx + .45, TOPY + 1.2, cz - 2.38], [cx - .45, TOPY + 1.2, cz - 2.38], St('#2c241c'), h.we.plaster, [cx, TOPY + .6, cz - 3]);
+          }
+        };
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[PN] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster, FO = h.we.foliage;
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          const walls = ['#dccaa6', '#cfb88f', '#e4d7bb', '#c4a77c', '#d8c09a'].map(c => St(c)), ground = St('#cfbf9e'), wood = St('#7a5a3a'), greens = [St('#5f7a3e'), St('#3f5a2e'), St('#6b8a44')];
+          e.quad([-150, -.03, -150], [210, -.03, -150], [210, -.03, 210], [-150, -.03, 210], ground, PL, [26, -5, 26]);
+          for (let i = 0; i < 260; i++) {   // the houses round the garden (outside the map; estimates)
+            const x = -60 + hash(i, 51) * 172, zq = -60 + hash(i, 52) * 172;
+            if (x > -2 && x < PNW + 1 && zq > -2 && zq < PNH + 1) continue;
+            if (Math.abs(x - 26) < 6 && zq < 0 && zq > -40) continue;   // the street to the north
+            const w = 3 + hash(i, 53) * 5, d = 3 + hash(i, 54) * 5, ht = 2.4 + hash(i, 55) * 3.4;
+            e.box(x, 0, zq, w, ht, d, walls[Math.floor(hash(i, 56) * walls.length)], PL);
+          }
+          for (let y = 0; y < PNH; y++) for (let x = 0; x < PNW; x++) if ((x < 2 || x > PNW - 3 || y < 2 || y > PNH - 3) && pnGrid[y][x] === 'L') e.box(x, 0, y, 1, 2.4 + hash(x, y) * 1.2, 1, walls[Math.floor(hash(y, x) * walls.length)], PL);   // the garden wall and the houses on its edge
+          for (const [x, y] of pnTrees) {   // the grove: pines and palms (estimate)
+            if (hash(x, y) < .5) { e.prism(xi(x, y, .16, 6), 0, 1.4, wood, M); e.prism(xi(x, y, 1.1, 8), 1.2, 2.6, greens[0], FO); e.prism(xi(x, y, .8, 8), 2.6, 3.6, greens[1], FO); e.prism(xi(x, y, .4, 8), 3.6, 4.3, greens[2], FO); }
+            else { e.prism(xi(x, y, .14, 6), 0, 3.6, wood, M); for (let k = 0; k < 7; k++) { const a = k * .9; e.quad([x, 3.6, y], [x + Math.cos(a) * 1.8, 3.0, y + Math.sin(a) * 1.8], [x + Math.cos(a + .3) * 1.8, 3.1, y + Math.sin(a + .3) * 1.8], [x, 3.6, y], greens[k % 2], FO, [x, 0, y]); } }
+          }
+          pnMound(e, h, PCX, PCZ, 0, true);
+          e.quad([25.2, 0, 7.6], [26.8, 0, 7.6], [26.8, 1.6, 7.6], [25.2, 1.6, 7.6], St('#8a7a5e'), PL, [26, .8, 9]);   // the opening of the road at the foot
+        };
+        // the hook of the summit: the mound below the platform, and the whole city round about, drawn from the blocks of
+        // the city map (40 m a tile = 21.6 tiles of 1.85 m): houses on the blocks, the sea and the lake, the walls, the Pharos
+        // in the north and the hill of the Serapeum in the west. The heights of the houses are estimates.
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[PNT] = (e, zz, h) => {
+          const St = h.St, xi = h.xi, M = h.we.ashlar, PL = h.we.plaster;
+          const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+          const Y = -PHT * PTOP, K = 40 / 1.85;
+          const walls = ['#dccaa6', '#cfb88f', '#e4d7bb', '#c4a77c', '#d8c09a', '#ece5d4'].map(c => St(c)), ground = St('#cfbf9e'), sea = St('#2f6f8f'), lake = St('#4f7f86'), wallC = St('#bba98a'), lime = St('#ece5d4'), marble = St('#f1ece2');
+          const toX = (gx) => 4 + (gx - PNC[0]) * K, toZ = (gy) => 4 + (gy - PNC[1]) * K;
+          e.quad([-2000, Y - .02, -2000], [2000, Y - .02, -2000], [2000, Y - .02, 2000], [-2000, Y - .02, 2000], ground, PL, [4, Y - 5, 4]);
+          pnMound(e, h, 4, 4, Y, true);   // the mound under the top, with the road and the shrine
+          const gx0 = PNC[0], gy0 = PNC[1], R = 40, rows0 = DATA.rows;
+          for (let gy = Math.max(0, gy0 - R); gy < Math.min(rows0.length, gy0 + R); gy++) for (let gx = Math.max(0, gx0 - R); gx < Math.min(rows0[0].length, gx0 + R); gx++) {
+            if (Math.hypot(gx - gx0, gy - gy0) > R) continue;
+            const c = rows0[gy][gx], X = toX(gx), Z = toZ(gy);
+            if (c === '~') { e.quad([X - K / 2, Y + .03, Z - K / 2], [X + K / 2, Y + .03, Z - K / 2], [X + K / 2, Y + .03, Z + K / 2], [X - K / 2, Y + .03, Z + K / 2], gy > 100 ? lake : sea, PL, [X, Y - 3, Z]); continue; }
+            if (c === '#') { e.box(X, Y, Z, K * .55, 6, K * .55, wallC, M); continue; }
+            if (c !== 'B') continue;
+            if (Math.abs(gx - gx0) <= 1 && Math.abs(gy - gy0) <= 1) continue;   // the mound's own block
+            const n = Math.hypot(gx - gx0, gy - gy0) <= 16 ? 3 : 2, q = K / n;   // houses on a block: nine near, four far
+            for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+              const r = hash(gx * 5 + i, gy * 5 + j), ht = 2.6 + r * 3.6;
+              e.box(X - K / 2 + q * (i + .5), Y, Z - K / 2 + q * (j + .5), q - 1.1, ht, q - 1.1, walls[Math.floor(hash(gx + i * 3, gy - j * 7) * walls.length)], PL);
+            }
+          }
+          // the Pharos in the north (three storeys; heights estimated) and the hill of the Serapeum in the west
+          const ph = DATA.places.pharos, PX = toX(ph[0]), PZ = toZ(ph[1]);
+          e.box(PX, Y, PZ, 30, 30, 30, lime, M); e.prism(xi(PX, PZ, 11, 8), Y + 30, Y + 45, lime, M); e.prism(xi(PX, PZ, 6, 16), Y + 45, Y + 54, marble, M);
+          const sp = DATA.places.serapeum, SX = toX(sp[0]), SZ2 = toZ(sp[1]);
+          e.box(SX, Y, SZ2, 60, 7, 115, St('#c9b58f'), PL); e.box(SX, Y + 7, SZ2, 11, 9, 17, marble, M);
+        };
+        // the crowd of the garden and the top: walkers round the mound, people resting in the grove (estimates)
+        {
+          let seed = 173; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+          const town = (props) => ({townsfolk: true, look: {sex: rnd() < .45 ? 'f' : 'm', props}});
+          const mk = (Z, pre, spots) => {
+            const free = (x, y) => Z.grid[y] && Z.grid[y][x] === '.' && !Z.furniture.some(f => f.x === x && f.y === y) && !Z.npcs.some(n => n.x === x && n.y === y) && !Z.districtDoors.some(d => d.x === x && d.y === y);
+            const crowd = []; let id = 0;
+            for (const [x0, y0, x1, y1, h] of spots) if (free(x0, y0) && free(x1, y1)) { const len = Math.hypot(x1 - x0, y1 - y0); crowd.push({id: pre + id++, key: 'pattig', name: '', ...town(rnd() < .3 ? ['basket'] : []), x0, z0: y0, x1, z1: y1, len, cx: (x0 + x1) / 2, cz: (y0 + y1) / 2, v: .4 + rnd() * .2, ph: rnd() * 2, h: h || 0, k: 1}); }
+            Z.crowd = crowd;
+          };
+          const ring = [];
+          for (let k = 0; k < 14; k++) { const a = k * Math.PI / 7 + .2, a2 = a + .35, r = 18.6; ring.push([Math.round(PCX + Math.cos(a) * r), Math.round(PCZ + Math.sin(a) * r), Math.round(PCX + Math.cos(a2) * r), Math.round(PCZ + Math.sin(a2) * r), 0]); }
+          for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + .4, r = 24.5; const x = Math.round(PCX + Math.cos(a) * r), y = Math.round(PCZ + Math.sin(a) * r); ring.push([x, y, x, y, Math.atan2(PCX - x, PCZ - y)]); }
+          mk(PB, 'pn', ring);
+          mk(PT, 'pt', [[2, 2, 2, 2, Math.PI], [6, 3, 6, 3, 0], [2, 4, 2, 4, Math.PI / 2]]);
+        }
         { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
           if (typeof prev === 'function' && !prev.__mhSerapeum) {
             const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate, window.mhLibraryLate, window.mhRhakotisLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
