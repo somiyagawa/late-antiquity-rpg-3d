@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""The new order of the story: the journey starts at Alexandria (2026-12-12).
+
+  python3 tools/patches/patch_story_order.py IN.html OUT.html     (after patch_veh_ardashir.py)
+
+Step 2 of the story plan (claude.ai project doc claude/物語の構成案.md):
+  Part 1 「エジプトの年月」  1 Alexandria, 2 Memphis, 3 Narmouthis, 4 Kellis, 5 Lycopolis, 6 Panopolis,
+                            7 Elephantine, 8 Myos Hormos (a side trip)
+  Part 2 「東へ」            9 Pelusium, 10 Palmyra, 11 Dura, 12 Karkā, 13 Ctesiphon
+The city bosses keep their questions; the level, stage and difficulty of each place follow its new
+position. A new game starts in Alexandria. The Alexandria final chapter (the scraped minutes) opens with
+the eight seals of Part 1 and becomes the end of Part 1. The prologue gains a last page with the
+arrival at Alexandria (painting: tools/story/illustrations.json, s01).
+Running it on its own output changes nothing. Translations: story-order-i18n.json (add_dict_entries.py).
+"""
+import base64, json, os, re, sys
+src, dst = sys.argv[1:]
+here = os.path.dirname(os.path.abspath(__file__))
+repo = os.path.dirname(os.path.dirname(here))
+d = open(src, 'rb').read()
+
+ORDER = ['alexandria', 'memphis', 'narmouthis', 'kellis', 'lycopolis', 'panopolis', 'elephantine', 'myoshormos',
+         'pelusium', 'palmyra', 'dura', 'kirkuk', 'ctesiphon']
+
+
+def module(name):
+    tag = ('<script data-offline-module="%s">' % name).encode()
+    assert d.count(tag) == 1, name
+    a = d.index(tag) + len(tag); b = d.index(b'</script>', a)
+    return a, b, d[a:b].decode('utf-8')
+
+
+def swap(js, old, new, label):
+    if old == new:
+        return js
+    if js.count(old) == 0 and js.count(new) >= 1:
+        return js            # already done
+    assert js.count(old) == 1, (label, js.count(old))
+    return js.replace(old, new)
+
+
+# ---------------------------------------------------------------- game.js
+a, b, g = module('game.js')
+block = ("/*mh-story-order*/;(function(){\n"
+         "  // Story order (2026-12-12): Part 1 in Egypt from Alexandria, Part 2 east to Ctesiphon.\n"
+         "  // Each place takes the level, difficulty and stage label of its new position.\n"
+         "  const ORDER=" + json.dumps(ORDER) + ";\n"
+         "  const by={};for(const n of NODES)by[n.id]=n;\n"
+         "  if(ORDER.length!==NODES.length||ORDER.some(id=>!by[id]))return;\n"
+         "  const steps=NODES.slice().sort((p,q)=>p.order-q.order).map(n=>[n.gymLv,n.difficulty,n.stageLabel]);\n"
+         "  NODES.length=0;\n"
+         "  ORDER.forEach((id,i)=>{const n=by[id];n.order=i+1;[n.gymLv,n.difficulty,n.stageLabel]=steps[i];NODES.push(n);});\n"
+         "  window.MH_STORY={part1:ORDER.slice(0,8),part2:ORDER.slice(8),start:'alexandria'};\n"
+         "})();/*mh-story-order-end*/\n")
+if '/*mh-story-order*/' in g:
+    i = g.index('/*mh-story-order*/'); j = g.index('/*mh-story-order-end*/\n', i) + len('/*mh-story-order-end*/\n')
+    g = g[:i] + block + g[j:]
+else:
+    i = g.index('const NODES = ['); j = g.index('];', i) + 2
+    assert g[j] == '\n'
+    g = g[:j + 1] + block + g[j + 1:]
+
+# the zone titles carry the place's number
+for k, cid in enumerate(ORDER):
+    pat = r'("cityNodeId":"%s","badgeType":"[^"]*","title":")(\d+)(\. )' % cid
+    assert len(re.findall(pat, g)) == 1, cid
+    g = re.sub(pat, lambda m: m.group(1) + str(k + 1) + m.group(3), g)
+
+g = swap(g, "const JOURNEY_CHAPTERS=[{title:'西方への派遣',range:[1,4],lead:'メソポタミアとシリアの町で、旅の手がかりを集める。'}, {title:'ナイルの問い',range:[5,8],lead:'港と河谷を歩き、人々が語る世界に耳を傾ける。'}, {title:'文書の記憶',range:[9,12],lead:'神殿と文書を訪ね、異なる時代の記録を読み分ける。'}, {title:'海に開かれた都',range:[13,13],lead:'アレクサンドリアで、旅の記録をひとつにする。'}];",
+         "const JOURNEY_CHAPTERS=[{title:'エジプトの年月',range:[1,8],lead:'アレクサンドリアに着き、ナイルを上って南の果てエレファンティネへ。紅海の港にも寄り、八つの調査印を集める。'}, {title:'東へ',range:[9,13],lead:'七年ののち、師の身を案じてエジプトを発つ。ペルシウムからパルミラ、ドゥラ、カルハーを経て、クテシフォンへ。'}];",
+         'chapters')
+g = swap(g, "${i===3?'終章':['第一章','第二章','第三章'][i]}", "${['第1部','第2部','第3部'][i]||''}", 'chapter labels')
+g = swap(g, '<p class="journeyFinePrint">章立てと都市の順序はゲーム用の構成です。アッダーの実証された旅程を示すものではありません。</p>`',
+         '<p class="journeyFinePrint">章立てと都市の順序はゲーム用の構成です。アッダーの実証された旅程を示すものではありません。</p><p class="journeyFinePrint">アッダーが260年代から270年代までエジプトに長く留まる設定は創作です。宣教史が伝えるのはアッダーらのアレクサンドリア到達までで、その後の消息は分かりません。</p>`',
+         'fine print')
+g = swap(g, 'zoneId: "ctesiphon",\n        px: 4,\n        py: 5,\n        pDir: "up",\n        visitedZones: ["ctesiphon"],',
+         'zoneId: "alexandria",\n        px: 10,\n        py: 7,\n        pDir: "up",\n        visitedZones: ["alexandria"],', 'start')
+g = swap(g, "st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'ctesiphon';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'ctesiphon';",
+         "st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';",
+         'fallback')
+g = swap(g, "const first=OVERWORLD_ZONES.ctesiphon.landmarks[0],steps=[{label:'史料を調べる',detail:'クテシフォンの「西方宣教の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'祭司と対話し、都市ボス論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('ctesiphon')}, {label:'西方への一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='ctesiphon')}];",
+         "const first=OVERWORLD_ZONES.alexandria.landmarks[0],steps=[{label:'史料を調べる',detail:'アレクサンドリアの「ファロス大灯台の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'この町の都市ボスと対話し、論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('alexandria')}, {label:'ナイルへの一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='alexandria')}];",
+         'first steps')
+g = swap(g, "setFieldDialogue('西方への派遣','西方への旅が始まる。右下の「目的地へ歩く」で、最初の史料を訪ねよう。",
+         "setFieldDialogue('アレクサンドリアの港','262年ごろ、アッダーはアレクサンドリアの港に着いた。右下の「目的地へ歩く」で、最初の史料を訪ねよう。",
+         'first words')
+g = swap(g, " if (state.finale?.completed || zone.indoor) return null;\n const next = NODES.find(node => !state.clearedNodes.includes(node.id));\n if (!next) return {key:'finale', text:'アッダー、十三の調査印がそろったね。旅のメニューから終章を開いてごらん。アレクサンドリアで、君の証言を待つ人がいる。'};\n",
+         " if (zone.indoor) return null;\n const next = NODES.find(node => !state.clearedNodes.includes(node.id));\n const part1 = window.MH_STORY?.part1 || [];\n if (!state.finale?.completed && part1.length && part1.every(id => state.clearedNodes.includes(id))) return {key:'finale', text:'アッダー、エジプトの八つの調査印がそろったね。旅のメニューから第1部の終章を開いてごらん。アレクサンドリアで、君の証言を待つ人がいる。'};\n if (!next) return null;\n",
+         'mani direction')
+d = d[:a] + g.encode('utf-8') + d[b:]
+
+# ---------------------------------------------------------------- finale.js
+a, b, f = module('finale.js')
+f = swap(f, "const unlocked = (st=state)=>NODES.every(n=>(st.clearedNodes||[]).includes(n.id));",
+         "const unlocked = (st=state)=>(window.MH_STORY?.part1||NODES.map(n=>n.id)).every(id=>(st.clearedNodes||[]).includes(id));", 'unlocked')
+f = swap(f, "showToast('十三の調査印を集めると、終章が開きます。')", "showToast('エジプトの八つの調査印を集めると、第1部の終章が開きます。')", 'toast 1')
+f = swap(f, "showToast('十三の調査印を集めると、ディオニュシオスとの最終論戦へ進めます。')", "showToast('エジプトの八つの調査印を集めると、ディオニュシオスとの最終論戦へ進めます。')", 'toast 2')
+f = swap(f, "'終章 — 十三の調査印で解放'", "'第1部の終章 — エジプトの八つの調査印で解放'", 'menu')
+f = swap(f, '<p>十三の土地を旅したアッダーは、アレクサンドリアの港で、ある書記に呼び止められる。</p>',
+         '<p>ナイルを上り、エジプトの町々を旅して戻ったアッダーは、アレクサンドリアの港で、ある書記に呼び止められる。</p>', 'arrival')
+f = swap(f, "'終章・完'", "'第1部・完'", 'end')
+d = d[:a] + f.encode('utf-8') + d[b:]
+
+# ---------------------------------------------------------------- prologue.js
+a, b, p = module('prologue.js')
+old_mission = '''      "k": "mission",
+      "index": "アッダーとして旅立つ",
+      "head": "目指すはアレクサンドリア",
+      "text": "旅の仲間を一人選んだら、クテシフォンの「周辺案内」から教師パッティーグを訪ねよう。「目的地へ」を押すと、最初の史料「西方宣教の史料」へ向かえる。町々で人と語り、十三の調査印を集めて、アレクサンドリアを目指そう。",
+      "src": [
+        "m2"
+      ],
+      "cap": "アレクサンドリアは宣教史に名が残る町です。地図に示す十三の町を結ぶ道筋は、ゲームのために構成しました。"
+    }'''
+new_mission = '''      "k": "mission",
+      "index": "西への長い道",
+      "head": "カルハーから、海の向こうへ",
+      "text": "パッティーグは一年ののち師のもとへ帰った。アッダーは書記たちとともに西の地方に留まり、町々をめぐって教えを伝えた。やがてアッダーは、海を渡ってエジプトへ向かう。",
+      "src": [
+        "m2"
+      ],
+      "cap": "パッティーグの帰還と、師が書記を送ってアッダーを留まらせたことは、中期ペルシア語の宣教史 M 2 I によります。カルハーから海を渡る道筋と、エジプトに長く留まる設定は、ゲームの創作です。"
+    },
+    {
+      "k": "arrival",
+      "index": "アッダーとして旅立つ",
+      "head": "アレクサンドリアの港へ",
+      "text": "262年ごろ、アッダーの船はファロスの灯を目指してアレクサンドリアに入る。旅の仲間を一人選んだら、「目的地へ」で最初の史料へ向かおう。まずナイルを上り、エジプトの町々で人と語って、八つの調査印を集めよう。",
+      "src": [
+        "m2"
+      ],
+      "cap": "アッダーらのアレクサンドリア到達は宣教史が伝えます。年と船旅の場面は創作です。地図に示す十三の町を結ぶ道筋は、ゲームのために構成しました。"
+    }'''
+p = swap(p, old_mission, new_mission, 'prologue pages')
+art = json.load(open(os.path.join(repo, 'tools', 'story', 'illustrations.json'), encoding='utf-8'))['scenes']['s01_ship_pharos']['file']
+uri = 'data:image/webp;base64,' + base64.b64encode(open(os.path.join(repo, art), 'rb').read()).decode()
+if '"arrival":"data:image/webp' not in p:
+    p = swap(p, 'const PAINTED_SCENES = {"firstman":', 'const PAINTED_SCENES = {"arrival":"' + uri + '","firstman":', 'painting')
+p = swap(p, 'const PAINTING_DESCRIPTIONS = {\n    "worlds":',
+         'const PAINTING_DESCRIPTIONS = {\n    "arrival": "夕暮れの海で、船べりのアッダーが遠くのファロスの灯を見つめる想像図。",\n    "worlds":', 'painting text')
+d = d[:a] + p.encode('utf-8') + d[b:]
+
+# ---------------------------------------------------------------- the help page
+old = '<p>マニに西方へ送り出された司教アッダーとして、3世紀中葉の街々を旅します。街人との会話を楽しみ、同じ時代を生きる人々との論戦で十三の調査印を集めると、アレクサンドリアの終章が開きます。</p></section><ol class="journeyInstructions">'.encode()
+new = '<p>マニに西方へ送り出された司教アッダーとして、3世紀中葉の街々を旅します。旅はアレクサンドリアから始まります。街人との会話を楽しみ、同じ時代を生きる人々との論戦でエジプトの八つの調査印を集めると、アレクサンドリアで第1部の終章が開き、そのあと東へ向かいます。</p></section><ol class="journeyInstructions">'.encode()
+if d.count(new) == 0:
+    assert d.count(old) == 1, d.count(old)
+    d = d.replace(old, new)
+
+open(dst, 'wb').write(d)
+print('story order: written', dst)

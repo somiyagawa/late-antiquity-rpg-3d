@@ -63,13 +63,23 @@ const PROLOGUE = (() => {
     },
     {
       "k": "mission",
-      "index": "アッダーとして旅立つ",
-      "head": "目指すはアレクサンドリア",
-      "text": "旅の仲間を一人選んだら、クテシフォンの「周辺案内」から教師パッティーグを訪ねよう。「目的地へ」を押すと、最初の史料「西方宣教の史料」へ向かえる。町々で人と語り、十三の調査印を集めて、アレクサンドリアを目指そう。",
+      "index": "西への長い道",
+      "head": "カルハーから、海の向こうへ",
+      "text": "パッティーグは一年ののち師のもとへ帰った。アッダーは書記たちとともに西の地方に留まり、町々をめぐって教えを伝えた。やがてアッダーは、海を渡ってエジプトへ向かう。",
       "src": [
         "m2"
       ],
-      "cap": "アレクサンドリアは宣教史に名が残る町です。地図に示す十三の町を結ぶ道筋は、ゲームのために構成しました。"
+      "cap": "パッティーグの帰還と、師が書記を送ってアッダーを留まらせたことは、中期ペルシア語の宣教史 M 2 I によります。カルハーから海を渡る道筋と、エジプトに長く留まる設定は、ゲームの創作です。"
+    },
+    {
+      "k": "arrival",
+      "index": "アッダーとして旅立つ",
+      "head": "アレクサンドリアの港へ",
+      "text": "262年ごろ、アッダーの船はファロスの灯を目指してアレクサンドリアに入る。旅の仲間を一人選んだら、「目的地へ」で最初の史料へ向かおう。まずナイルを上り、エジプトの町々で人と語って、八つの調査印を集めよう。",
+      "src": [
+        "m2"
+      ],
+      "cap": "アッダーらのアレクサンドリア到達は宣教史が伝えます。年と船旅の場面は創作です。地図に示す十三の町を結ぶ道筋は、ゲームのために構成しました。"
     }
   ];
   let root = null, idx = 0, timer = null, autoAdvance = false;
@@ -90,13 +100,14 @@ const PROLOGUE = (() => {
   // [name, lat, lng, label side ('r' right / 'l' left), label dy]
   const ROUTE = [['クテシフォン', 33.09, 44.58, 'l', 22], ['カルハー', 35.47, 44.4, 'l', -10], ['ドゥラ', 34.75, 40.73, 'r', -12], ['パルミラ', 34.55, 38.27, 'l', -12], ['アエラ', 29.53, 35.0, 'r', 0], ['ミュオス・ホルモス', 26.15, 34.24, 'r', 0], ['エレファンティネ', 24.09, 32.89, 'r', 6], ['パノポリス', 26.57, 31.75, 'r', 14], ['リュコポリス', 27.18, 31.18, 'r', -6], ['ケリス', 25.52, 29.1, 'l', 0], ['ナルムティス', 29.19, 30.64, 'l', 8], ['メンフィス', 29.85, 31.25, 'r', 4], ['ペルシウム', 31.04, 32.54, 'r', 4], ['アレクサンドリア', 31.2, 29.9, 'l', -14]];
 
-  const PAINTED_SCENES = {"firstman":"./assets/illustrations/f4d855bef372664c51f03ec30a4e04d7cf6583b0683fc0b0a8ec305ed9919315.webp","world":"./assets/illustrations/b61fc30142b74d94ade2cf1cec50b5bb7a12ceeebd7be6515f68a61dbfb9840f.webp","ships":"./assets/illustrations/c28260a3071cf7451265bd6b451c54481ba81f0caddfd05b5abd4e1392cf1aed.webp","elect":"./assets/illustrations/8f0e0f634533f230a9d80ae368501976efad8c4bed8cdd84f7876e19cc633693.webp","end":"./assets/illustrations/49afe7464dde8b05d33cd0f7a25bf32f838a615614748db9a294e0334c8783e0.webp","debate":"./assets/illustrations/3cedc781242e409fe69170606f46d1a897d13c7a680a2574f2ced59b6e5341f9.webp","meal":"./assets/illustrations/52b0e74070da6f077ec5ed878e42d1e8b0388008e2f273547268493ac81e0637.webp"};
+  const PAINTED_SCENES = {"arrival":"./assets/illustrations/0c7b0592864e0ca53b4c4f3b5bae388468129d37f3b89e32a519be921e6d174d.webp","firstman":"./assets/illustrations/f4d855bef372664c51f03ec30a4e04d7cf6583b0683fc0b0a8ec305ed9919315.webp","world":"./assets/illustrations/b61fc30142b74d94ade2cf1cec50b5bb7a12ceeebd7be6515f68a61dbfb9840f.webp","ships":"./assets/illustrations/c28260a3071cf7451265bd6b451c54481ba81f0caddfd05b5abd4e1392cf1aed.webp","elect":"./assets/illustrations/8f0e0f634533f230a9d80ae368501976efad8c4bed8cdd84f7876e19cc633693.webp","end":"./assets/illustrations/49afe7464dde8b05d33cd0f7a25bf32f838a615614748db9a294e0334c8783e0.webp","debate":"./assets/illustrations/3cedc781242e409fe69170606f46d1a897d13c7a680a2574f2ced59b6e5341f9.webp","meal":"./assets/illustrations/52b0e74070da6f077ec5ed878e42d1e8b0388008e2f273547268493ac81e0637.webp"};
   const SHARED_PAINTINGS = {
     worlds: 'openingCosmologyImage',
     mani: 'openingManiImage',
     mission: 'openingJourneyImage'
   };
   const PAINTING_DESCRIPTIONS = {
+    "arrival": "夕暮れの海で、船べりのアッダーが遠くのファロスの灯を見つめる想像図。",
     "worlds": "穏やかな金色の光と、うねる藍色の闇が境を接する。",
     "firstman": "暗い渦へ降りる「最初の人」のまわりに、五つの光の元素が流れる。",
     "world": "幾重もの天の下で、葦の葉と地層に小さな光が宿る。",

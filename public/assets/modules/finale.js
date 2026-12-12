@@ -108,7 +108,7 @@ const finaleChapter = (() => {
     ],next:'decision'}
   };
   const fresh = ()=>({version:VERSION,scene:'prologue',choices:{},dionysiusCleared:false,herakleidesCleared:false,completed:false,bestScore:0,herBest:0});
-  const unlocked = (st=state)=>NODES.every(n=>(st.clearedNodes||[]).includes(n.id));
+  const unlocked = (st=state)=>(window.MH_STORY?.part1||NODES.map(n=>n.id)).every(id=>(st.clearedNodes||[]).includes(id));
   const isBattle = b=>!!b&&b.finaleChapter===CHAPTER_ID;
   const progress = ()=>{if(!state.finale||state.finale.version!==VERSION)state.finale=fresh();return state.finale;};
   const byId=id=>document.getElementById(id);
@@ -149,7 +149,7 @@ const finaleChapter = (() => {
     const p=progress(),host=byId('finaleDocument');if(!host)return;
     let body='';
     if(p.scene==='prologue'){
-      body=header('削られた議事録')+`<div class="finaleArrival"><img src="${esc(art('harbor'))}" alt="アレクサンドリアの港の想像画"><div><p>十三の土地を旅したアッダーは、アレクサンドリアの港で、ある書記に呼び止められる。</p><p>村々で開かれた公開の検討の控えから、異議を述べた人の名と言葉が削られていた。誰が、何のために削ったのか。司教ディオニュシオスが、あなたの読み方を問う。</p><p>人々の声を残すための、最後の問い。</p><div class="finaleActions">${button('begin','終章をはじめる')}${button('leave','いまは街へ戻る')}</div></div></div>`;
+      body=header('削られた議事録')+`<div class="finaleArrival"><img src="${esc(art('harbor'))}" alt="アレクサンドリアの港の想像画"><div><p>ナイルを上り、エジプトの町々を旅して戻ったアッダーは、アレクサンドリアの港で、ある書記に呼び止められる。</p><p>村々で開かれた公開の検討の控えから、異議を述べた人の名と言葉が削られていた。誰が、何のために削ったのか。司教ディオニュシオスが、あなたの読み方を問う。</p><p>人々の声を残すための、最後の問い。</p><div class="finaleActions">${button('begin','終章をはじめる')}${button('leave','いまは街へ戻る')}</div></div></div>`;
     }else if(conversations[p.scene]){
       const s=conversations[p.scene],choice=s.choices.find(c=>c.id===p.choices[p.scene]);
       body=header(s.title,'終章・'+s.number)+`<div class="finaleConversation">${picture(s.portrait,s.speaker)}<section class="finaleSpeech"><p class="finaleSpeaker">${esc(s.speaker)}</p><div class="finaleParagraphs">${s.text.split('\n\n').map(t=>`<p>${esc(t)}</p>`).join('')}</div><div class="finaleChoices" aria-label="返答を選ぶ">${s.choices.map(c=>button('choose',esc(c.label),`data-choice="${c.id}" aria-pressed="${p.choices[p.scene]===c.id}"`)).join('')}</div>${choice?`<div class="finaleReply" tabindex="-1" aria-live="polite"><p class="finaleSpeaker">${esc(s.speaker)}</p><p>${esc(choice.reply)}</p></div><div class="finaleActions">${button('advance',({trial:'ディオニュシオスのもとへ',pursuit:'大灯台へ向かう',duel:'最後の論戦へ'})[s.next]||'続きを聞く')}</div>`:'<p class="finaleHint">返答を選ぶと、会話が進みます。正解・不正解はありません。</p>'}</section></div>`;
@@ -166,21 +166,21 @@ const finaleChapter = (() => {
       const publicReading=p.choices.ending==='assembly';
       const artwork=publicReading?endingArtwork.assembly:endingArtwork.annotate;
       const ending=publicReading?'書き手たちは順に立ち、自分が何を見て、何を述べたのかを語った。意見は揃わなかった。それでも、途中で言葉を削られる者はいなかった。':'異なる控えが並べられ、同じ所と異なる所に注釈が添えられた。一つにまとめなかった余白が、次に読む人のための道になった。';
-      body=header('言葉を、次の人へ。','終章・完')+`<div class="finaleEnding"><img src="${artwork.src}" alt="${esc(artwork.alt)}" width="1600" height="727"><p>${ending}</p><p>ディオニュシオスは、返された控えに目を通した。「納得したと書くなら、何に納得したのかも残しておくことだ。」</p><p>アッダーは手帳を閉じる。ヴェー・アルダシールから携えてきた教えは、旅先のすべての言葉と同じにはならない。それでも、人の言葉を聞き、確かめ、次の人へ渡すことはできる。</p><div class="finaleSeal"><strong>最終論戦を達成</strong><span>ディオニュシオス　最高記録 ${p.bestScore} / 5問</span><span>ヘーラクレイデース　最高記録 ${p.herBest} / 5問</span><span>大灯台の頂で文書係と論じ、原本を取り戻した</span></div><div class="finaleActions">${button('leave','街の探索をつづける')}${button('replay','終章を読み返す')}${button('rematch','ディオニュシオスと再論する')}${button('rematch2','ヘーラクレイデースと再論する')}</div><p class="finaleHint">再論の達成報酬は重複しません。選択を変えて終章を読み返すこともできます。</p></div>`;
+      body=header('言葉を、次の人へ。','第1部・完')+`<div class="finaleEnding"><img src="${artwork.src}" alt="${esc(artwork.alt)}" width="1600" height="727"><p>${ending}</p><p>ディオニュシオスは、返された控えに目を通した。「納得したと書くなら、何に納得したのかも残しておくことだ。」</p><p>アッダーは手帳を閉じる。ヴェー・アルダシールから携えてきた教えは、旅先のすべての言葉と同じにはならない。それでも、人の言葉を聞き、確かめ、次の人へ渡すことはできる。</p><div class="finaleSeal"><strong>最終論戦を達成</strong><span>ディオニュシオス　最高記録 ${p.bestScore} / 5問</span><span>ヘーラクレイデース　最高記録 ${p.herBest} / 5問</span><span>大灯台の頂で文書係と論じ、原本を取り戻した</span></div><div class="finaleActions">${button('leave','街の探索をつづける')}${button('replay','終章を読み返す')}${button('rematch','ディオニュシオスと再論する')}${button('rematch2','ヘーラクレイデースと再論する')}</div><p class="finaleHint">再論の達成報酬は重複しません。選択を変えて終章を読み返すこともできます。</p></div>`;
     }
     host.innerHTML=body+historyMarkup();
     const modal=byId('readerModal');if(modal)modal.classList.add('hasFinale');
     updateMenu();
   }
   function showScene(id){
-    if(!unlocked()){showToast('十三の調査印を集めると、終章が開きます。');return false;}
+    if(!unlocked()){showToast('エジプトの八つの調査印を集めると、第1部の終章が開きます。');return false;}
     const p=progress();if(!sceneIds.includes(id))return false;
     if(AFTER_DIONYSIUS.includes(id)&&!p.dionysiusCleared)return false;
     if(AFTER_HERAKLEIDES.includes(id)&&!p.herakleidesCleared)return false;
     p.scene=id;syncSummit();render();openReader('finale');saveState();return true;
   }
   function open(){
-    if(!unlocked()){showToast('十三の調査印を集めると、ディオニュシオスとの最終論戦へ進めます。');return false;}
+    if(!unlocked()){showToast('エジプトの八つの調査印を集めると、ディオニュシオスとの最終論戦へ進めます。');return false;}
     if(typeof closeConversation==='function')closeConversation(false);
     byId('campMenuModal')?.classList.add('hidden');
     if(state.currentTab!=='battle'){
@@ -265,7 +265,7 @@ const finaleChapter = (() => {
   function updateMenu(){
     const b=byId('finaleMenuBtn');
     if(b){const p=progress(),paused=isBattle(state.battle)&&!state.battle.finished;b.disabled=!unlocked();
-      b.textContent=!unlocked()?'終章 — 十三の調査印で解放':p.completed?'終章を読み返す — 削られた議事録':paused?(foeOf(state.battle)==='herakleides'?'最後の論戦を再開 — ヘーラクレイデース':'最終論戦を再開 — ディオニュシオス'):p.scene==='pursuit'&&p.dionysiusCleared&&!p.herakleidesCleared?'大灯台へ — 原本を追う':p.dionysiusCleared?'終章の続きを見る':'終章へ — 削られた議事録';}
+      b.textContent=!unlocked()?'第1部の終章 — エジプトの八つの調査印で解放':p.completed?'終章を読み返す — 削られた議事録':paused?(foeOf(state.battle)==='herakleides'?'最後の論戦を再開 — ヘーラクレイデース':'最終論戦を再開 — ディオニュシオス'):p.scene==='pursuit'&&p.dionysiusCleared&&!p.herakleidesCleared?'大灯台へ — 原本を追う':p.dionysiusCleared?'終章の続きを見る':'終章へ — 削られた議事録';}
     const ending=byId('battleEpilogueBtn');if(ending&&unlocked())ending.textContent=isBattle(state.battle)&&state.battle.outcome==='win'?(foeOf(state.battle)==='herakleides'?'印章の主を確かめる':'原本の行方を確かめる'):'終章へ進む';
   }
   function init(){
