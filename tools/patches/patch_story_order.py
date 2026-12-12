@@ -23,6 +23,31 @@ ORDER = ['alexandria', 'memphis', 'narmouthis', 'kellis', 'lycopolis', 'panopoli
          'pelusium', 'palmyra', 'dura', 'kirkuk', 'ctesiphon']
 
 
+SPEECH = '根拠を確かめて、答えを選ぼう。'
+STRABO = ('https://websites.uta.edu/hunnicut/reading-list/readings-western-civilization/strabo-description-of-alexandria',
+          'Strabo, Geography 17.1（英訳抄、UTA “Readings in Western Civilization”）')
+INTRO = [
+    {'q': 'アレクサンドリアの町の名は、誰にちなむ？', 'choices': ['アレクサンドロス大王', '皇帝アウグストゥス'], 'answer': 0,
+     'explanation': '町の名は、この町を建てたアレクサンドロス大王にちなむ。ストラボンは、大王がこの地の利を見て、港に面して町を建てると決めたと書く。',
+     'sourceUrl': STRABO[0], 'sourceLabel': STRABO[1], 'sourceKey': 'pharos', 'category': '入門 · 町の名',
+     'hint': '町の名前の中に、答えが入っています。'},
+    {'q': 'ファロス島の高い塔は、何のための建物？', 'choices': ['船を導く灯台', '王の墓所'], 'answer': 0,
+     'explanation': '古典史料は、ファロスの塔を航海の目印として記す。灯台を意味する語「ファロス」は、この島の名から生まれた。',
+     'sourceUrl': 'https://pharos.cealex.org/les-phares-antiques/', 'sourceLabel': 'Centre d’Études Alexandrines, Les Phares antiques',
+     'sourceKey': 'harbours', 'category': '入門 · 港の目印', 'hint': '港に入る船の身になって考えよう。'},
+    {'q': '3世紀なかばのアレクサンドリアで、教会を率いた司教は？', 'choices': ['ディオニュシオス', 'アウグスティヌス'], 'answer': 0,
+     'explanation': 'ディオニュシオスは247/248年ごろから264/265年ごろまでアレクサンドリアの司教だった。エウセビオス『教会史』7巻が、その書簡を多く伝える。アウグスティヌスは4〜5世紀の北アフリカの人。',
+     'sourceUrl': 'https://www.newadvent.org/fathers/250107.htm', 'sourceLabel': 'Eusebius, Church History 7（NPNF 2/1, A. C. McGiffert 訳）',
+     'sourceKey': 'eusebius', 'category': '入門 · 町の人', 'hint': 'エウセビオス『教会史』7巻が、多くの書簡を伝える人です。'},
+    {'q': '宣教史が、アッダーらが着いたと伝えるエジプトの町は？', 'choices': ['アレクサンドリア', 'テーベ'], 'answer': 0,
+     'explanation': '中期イラン語の宣教史は、アッダーらのアレクサンドリア到達を伝える。どの道を通り、いつ着いたかは分からない。',
+     'sourceUrl': 'https://www.iranicaonline.org/articles/adda-one-of-the-earliest-disciples-of-mani-to-judge-from-the-cologne-mani-codex-p/',
+     'sourceLabel': 'Werner Sundermann, “Addā”, Encyclopaedia Iranica (1983)', 'sourceKey': 'adda', 'category': '入門 · 史料を読む',
+     'hint': 'いま立っている町の名前を思い出そう。'},
+]
+for k, q in enumerate(INTRO):
+    q.update({'speech': SPEECH, 'id': 'alexandria-intro-%d' % (k + 1), 'level': 1, 'nodeId': 'alexandria'})
+
 def module(name):
     tag = ('<script data-offline-module="%s">' % name).encode()
     assert d.count(tag) == 1, name
@@ -50,6 +75,9 @@ block = ("/*mh-story-order*/;(function(){\n"
          "  const steps=NODES.slice().sort((p,q)=>p.order-q.order).map(n=>[n.gymLv,n.difficulty,n.stageLabel]);\n"
          "  NODES.length=0;\n"
          "  ORDER.forEach((id,i)=>{const n=by[id];n.order=i+1;[n.gymLv,n.difficulty,n.stageLabel]=steps[i];NODES.push(n);});\n"
+         "  // Alexandria is now the first city: four introductory questions (two choices) for its city boss.\n"
+         "  const alex=by.alexandria;\n"
+         "  if(alex&&!alex.questions.some(q=>q.id==='alexandria-intro-1'))alex.questions.push(..." + json.dumps(INTRO, ensure_ascii=False) + ");\n"
          "  window.MH_STORY={part1:ORDER.slice(0,8),part2:ORDER.slice(8),start:'alexandria'};\n"
          "})();/*mh-story-order-end*/\n")
 if '/*mh-story-order*/' in g:
@@ -81,6 +109,9 @@ g = swap(g, "st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'ctesiphon';st.sel
 g = swap(g, "const first=OVERWORLD_ZONES.ctesiphon.landmarks[0],steps=[{label:'史料を調べる',detail:'クテシフォンの「西方宣教の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'祭司と対話し、都市ボス論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('ctesiphon')}, {label:'西方への一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='ctesiphon')}];",
          "const first=OVERWORLD_ZONES.alexandria.landmarks[0],steps=[{label:'史料を調べる',detail:'アレクサンドリアの「ファロス大灯台の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'この町の都市ボスと対話し、論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('alexandria')}, {label:'ナイルへの一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='alexandria')}];",
          'first steps')
+g = swap(g, "      const rank = (q) => missed.has(q.id) ? 0 : !mastered.has(q.id) ? 1 : 2;\n",
+         "      const easy = node.difficulty <= 1 && node.questions.some(q => q.level <= 1);\n      const rank = (q) => (easy && q.level > 1 ? 3 : 0) + (missed.has(q.id) ? 0 : !mastered.has(q.id) ? 1 : 2);\n",
+         'boss picks')
 g = swap(g, "setFieldDialogue('西方への派遣','西方への旅が始まる。右下の「目的地へ歩く」で、最初の史料を訪ねよう。",
          "setFieldDialogue('アレクサンドリアの港','262年ごろ、アッダーはアレクサンドリアの港に着いた。右下の「目的地へ歩く」で、最初の史料を訪ねよう。",
          'first words')

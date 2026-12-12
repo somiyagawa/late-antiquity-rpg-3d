@@ -106,6 +106,9 @@ function preloadCharacterAtlas(){
   const steps=NODES.slice().sort((p,q)=>p.order-q.order).map(n=>[n.gymLv,n.difficulty,n.stageLabel]);
   NODES.length=0;
   ORDER.forEach((id,i)=>{const n=by[id];n.order=i+1;[n.gymLv,n.difficulty,n.stageLabel]=steps[i];NODES.push(n);});
+  // Alexandria is now the first city: four introductory questions (two choices) for its city boss.
+  const alex=by.alexandria;
+  if(alex&&!alex.questions.some(q=>q.id==='alexandria-intro-1'))alex.questions.push(...[{"q": "アレクサンドリアの町の名は、誰にちなむ？", "choices": ["アレクサンドロス大王", "皇帝アウグストゥス"], "answer": 0, "explanation": "町の名は、この町を建てたアレクサンドロス大王にちなむ。ストラボンは、大王がこの地の利を見て、港に面して町を建てると決めたと書く。", "sourceUrl": "https://websites.uta.edu/hunnicut/reading-list/readings-western-civilization/strabo-description-of-alexandria", "sourceLabel": "Strabo, Geography 17.1（英訳抄、UTA “Readings in Western Civilization”）", "sourceKey": "pharos", "category": "入門 · 町の名", "hint": "町の名前の中に、答えが入っています。", "speech": "根拠を確かめて、答えを選ぼう。", "id": "alexandria-intro-1", "level": 1, "nodeId": "alexandria"}, {"q": "ファロス島の高い塔は、何のための建物？", "choices": ["船を導く灯台", "王の墓所"], "answer": 0, "explanation": "古典史料は、ファロスの塔を航海の目印として記す。灯台を意味する語「ファロス」は、この島の名から生まれた。", "sourceUrl": "https://pharos.cealex.org/les-phares-antiques/", "sourceLabel": "Centre d’Études Alexandrines, Les Phares antiques", "sourceKey": "harbours", "category": "入門 · 港の目印", "hint": "港に入る船の身になって考えよう。", "speech": "根拠を確かめて、答えを選ぼう。", "id": "alexandria-intro-2", "level": 1, "nodeId": "alexandria"}, {"q": "3世紀なかばのアレクサンドリアで、教会を率いた司教は？", "choices": ["ディオニュシオス", "アウグスティヌス"], "answer": 0, "explanation": "ディオニュシオスは247/248年ごろから264/265年ごろまでアレクサンドリアの司教だった。エウセビオス『教会史』7巻が、その書簡を多く伝える。アウグスティヌスは4〜5世紀の北アフリカの人。", "sourceUrl": "https://www.newadvent.org/fathers/250107.htm", "sourceLabel": "Eusebius, Church History 7（NPNF 2/1, A. C. McGiffert 訳）", "sourceKey": "eusebius", "category": "入門 · 町の人", "hint": "エウセビオス『教会史』7巻が、多くの書簡を伝える人です。", "speech": "根拠を確かめて、答えを選ぼう。", "id": "alexandria-intro-3", "level": 1, "nodeId": "alexandria"}, {"q": "宣教史が、アッダーらが着いたと伝えるエジプトの町は？", "choices": ["アレクサンドリア", "テーベ"], "answer": 0, "explanation": "中期イラン語の宣教史は、アッダーらのアレクサンドリア到達を伝える。どの道を通り、いつ着いたかは分からない。", "sourceUrl": "https://www.iranicaonline.org/articles/adda-one-of-the-earliest-disciples-of-mani-to-judge-from-the-cologne-mani-codex-p/", "sourceLabel": "Werner Sundermann, “Addā”, Encyclopaedia Iranica (1983)", "sourceKey": "adda", "category": "入門 · 史料を読む", "hint": "いま立っている町の名前を思い出そう。", "speech": "根拠を確かめて、答えを選ぼう。", "id": "alexandria-intro-4", "level": 1, "nodeId": "alexandria"}]);
   window.MH_STORY={part1:ORDER.slice(0,8),part2:ORDER.slice(8),start:'alexandria'};
 })();/*mh-story-order-end*/
 
@@ -136,7 +139,8 @@ function preloadCharacterAtlas(){
     function pickCityBossQuestions(node) {
       // 間違えた問い → まだ正解していない問い → 正解済みの問い の順に優先し、同じ順位の中は無作為
       const missed = new Set(state.missedQuestions || []), mastered = new Set(state.masteredQuestions || []);
-      const rank = (q) => missed.has(q.id) ? 0 : !mastered.has(q.id) ? 1 : 2;
+      const easy = node.difficulty <= 1 && node.questions.some(q => q.level <= 1);
+      const rank = (q) => (easy && q.level > 1 ? 3 : 0) + (missed.has(q.id) ? 0 : !mastered.has(q.id) ? 1 : 2);
       const ranked = shuffleArray(node.questions).sort((a, b) => rank(a) - rank(b));
       return shuffleArray(ranked.slice(0, cityBossQuestionCount(node)));
     }
