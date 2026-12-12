@@ -72,6 +72,35 @@ MEMPHIS_INTRO = [
 for k, q in enumerate(MEMPHIS_INTRO):
     q.update({'speech': SPEECH, 'id': 'memphis-intro-%d' % (k + 1), 'level': 1, 'nodeId': 'memphis'})
 
+# Narmouthis is the third city (stage 基礎): four basic questions with three choices (2026-12-13).
+# The facts are those of its existing questions and their sources (University of Pisa; Gardner, “Kephalaia”).
+PISA = ('https://egittologia.cfs.unipi.it/en/research/concluded-excavations/eng-medinet-madi/', 'University of Pisa, Medinet Madi')
+KEPH = ('https://www.iranicaonline.org/articles/kephalaia/', 'Iain Gardner, “Kephalaia”, Encyclopaedia Iranica (2018)')
+NARMOUTHIS_BASIC = [
+    {'q': 'アッダーの時代（3世紀）、ナルムティスの神殿はどんな建物だった？',
+     'choices': ['中王国に建てられ、のちに増築された古い神殿', '3世紀に建てられたばかりの神殿', 'マニ教徒が建てた集会所'], 'answer': 0,
+     'explanation': '神殿の中核は中王国の建物で、プトレマイオス・ローマ期に増築が加えられた。3世紀には、すでに長い歴史をもつ神殿だった。マニ教の写本は、神殿とは別の時期の資料として扱う。',
+     'sourceUrl': PISA[0], 'sourceLabel': PISA[1], 'sourceKey': 'madi', 'category': '基礎 · 神殿の歴史',
+     'hint': 'エジプトの神殿は、何百年もかけて建て増しされることが多い。'},
+    {'q': 'メディネト・マーディ出土とされるマニ教写本が、世に知られたのは？',
+     'choices': ['1929年、カイロの古物市場に現れたとき', '3世紀、アッダーが神殿に納めたとき', '前196年、メンフィスの神官会議のとき'], 'answer': 0,
+     'explanation': 'コプト語で書かれた大型のパピルス写本は、1929年にカイロの古物市場に現れ、メディネト・マーディの出土とされる。写本が作られたのは400年ごろで、アッダーの時代より百年以上あと。',
+     'sourceUrl': KEPH[0], 'sourceLabel': KEPH[1], 'sourceKey': 'kephalaia', 'category': '基礎 · 写本の発見',
+     'hint': '写本が見つかったのは、ずっと後の時代です。'},
+    {'q': 'クヌムとサテトは、ナルムティスの神々ではない。どこで祀られた神々？',
+     'choices': ['エレファンティネ', 'アレクサンドリア', 'クテシフォン'], 'answer': 0,
+     'explanation': 'ナルムティスの神殿はレネヌテトとソベクに捧げられた。クヌムとサテトは、ナイルを上った南の果てエレファンティネの神々。',
+     'sourceUrl': PISA[0], 'sourceLabel': PISA[1], 'sourceKey': 'madi', 'category': '基礎 · 町の神々',
+     'hint': '第1部の旅で、ナイルを上った南の果ての町です。'},
+    {'q': 'マニの教えを論点ごとにまとめた書物で、ナルムティスの写本に含まれるのは？',
+     'choices': ['『ケファライア』', '『エンネアデス』', '『ストロマテイス』'], 'answer': 0,
+     'explanation': '『ケファライア』はギリシア語・コプト語で「章」「要点」を意味し、マニの教説を論点ごとにまとめた形をとる。『エンネアデス』はプロティノスの、『ストロマテイス』はアレクサンドリアのクレメンスの著作。',
+     'sourceUrl': KEPH[0], 'sourceLabel': KEPH[1], 'sourceKey': 'kephalaia', 'category': '基礎 · 写本を読む',
+     'hint': '書名は「章」「要点」を意味します。'},
+]
+for k, q in enumerate(NARMOUTHIS_BASIC):
+    q.update({'speech': SPEECH, 'id': 'narmouthis-basic-%d' % (k + 1), 'level': 2, 'nodeId': 'narmouthis'})
+
 def module(name):
     tag = ('<script data-offline-module="%s">' % name).encode()
     assert d.count(tag) == 1, name
@@ -104,6 +133,8 @@ block = ("/*mh-story-order*/;(function(){\n"
          "  if(alex&&!alex.questions.some(q=>q.id==='alexandria-intro-1'))alex.questions.push(..." + json.dumps(INTRO, ensure_ascii=False) + ");\n"
          "  const mem=by.memphis;\n"
          "  if(mem&&!mem.questions.some(q=>q.id==='memphis-intro-1'))mem.questions.push(..." + json.dumps(MEMPHIS_INTRO, ensure_ascii=False) + ");\n"
+         "  const nar=by.narmouthis;\n"
+         "  if(nar&&!nar.questions.some(q=>q.id==='narmouthis-basic-1'))nar.questions.push(..." + json.dumps(NARMOUTHIS_BASIC, ensure_ascii=False) + ");\n"
          "  window.MH_STORY={part1:ORDER.slice(0,8),part2:ORDER.slice(8),start:'alexandria'};\n"
          "})();/*mh-story-order-end*/\n")
 if '/*mh-story-order*/' in g:
@@ -136,7 +167,10 @@ g = swap(g, "const first=OVERWORLD_ZONES.ctesiphon.landmarks[0],steps=[{label:'�
          "const first=OVERWORLD_ZONES.alexandria.landmarks[0],steps=[{label:'史料を調べる',detail:'アレクサンドリアの「ファロス大灯台の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'この町の都市ボスと対話し、論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('alexandria')}, {label:'ナイルへの一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='alexandria')}];",
          'first steps')
 g = swap(g, "      const rank = (q) => missed.has(q.id) ? 0 : !mastered.has(q.id) ? 1 : 2;\n",
-         "      const easy = node.difficulty <= 1 && node.questions.some(q => q.level <= 1);\n      const rank = (q) => (easy && q.level > 1 ? 3 : 0) + (missed.has(q.id) ? 0 : !mastered.has(q.id) ? 1 : 2);\n",
+         "      // 入門の町では level 1、基礎の町では level 2 までの問いを、全部正解するまで先に出す\n"
+         "      const cap = node.difficulty <= 1 ? 1 : node.difficulty <= 2 ? 2 : 0, easyQs = cap ? node.questions.filter(q => q.level <= cap) : [];\n"
+         "      const easy = easyQs.length > 0 && !easyQs.every(q => mastered.has(q.id));\n"
+         "      const rank = (q) => (easy && q.level > cap ? 3 : 0) + (missed.has(q.id) ? 0 : !mastered.has(q.id) ? 1 : 2);\n",
          'boss picks')
 g = swap(g, "setFieldDialogue('西方への派遣','西方への旅が始まる。右下の「目的地へ歩く」で、最初の史料を訪ねよう。",
          "setFieldDialogue('アレクサンドリアの港','262年ごろ、アッダーはアレクサンドリアの港に着いた。右下の「目的地へ歩く」で、最初の史料を訪ねよう。",
