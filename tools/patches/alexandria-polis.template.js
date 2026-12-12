@@ -682,6 +682,7 @@
           for (let x = 9; x <= 47; x += 2) if (x < 25 || x > 31) set(x, 39, 'L');   // the walk on the south
           for (const x of [9, 11, 13, 43, 45, 47]) set(x, 7, 'L');      // the walk on the north, beside the house
           fill(26, 23, 30, 27, 'L');                                    // the basin in the middle of the garden
+          fill(45, 3, 47, 3, '.');                                      // the door in the north wall to the rooms of books (2026-12-12 (14))
           for (let y = 16; y <= 35; y += 4) for (let x = 20; x <= 38; x += 4) if (Math.abs(x - 28) > 2 && Math.abs(y - 25) > 2) set(x, y, 'L');   // trees
           return {rows: g.map(r => r.join('')), ex};
         })();
@@ -690,7 +691,7 @@
           title: 'ムセイオン — 王宮の中の学びの神域', shortTitle: 'ムセイオン — 王宮の中の学びの神域', sub: 'ストラボンの記述にもとづく推定図（1マス1.85 m）', badgeType: 'ムーセイオンと大図書館', theme: city.theme,
           grid: muse.rows, spawn: {x: 28, y: 41}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'mouseion', columnH: 3.0, wallH: 3.2, camPitch: .9, camDist: 14,
           archOverrides: {wall: '#e4dccb', wall2: '#d6ccb6', band: '#b49a74', floor: '#d9d0bb', floor2: '#cfc5ae'}, districtDoors: [], crowdR: 30, crowdMax: 40,
-          hint: '南の門から入ると庭で、まわりを列柱の散歩道が囲みます。北が学者たちの食事の大きな家（中の広間と書庫の部屋へ続きます）、西がムーサたちの祠、東が座席のあるエクセドラ。南の門から街の全図へ、東の門から王宮地区の通りへ出られます。',
+          hint: '南の門から入ると庭で、まわりを列柱の散歩道が囲みます。北が学者たちの食事の大きな家（中の広間と書庫の部屋へ続きます）、北東の隅の扉が書物の部屋（大図書館の閲覧室）、西がムーサたちの祠、東が座席のあるエクセドラ。南の門から街の全図へ、東の門から王宮地区の通りへ出られます。',
           siteScope: museScope, historyNote: museScope, loreKind: '大図書館の記録', siteArtwork: null};
         INTERIOR_ZONES[MZ] = MC;
         for (const x of [26, 27, 28, 29, 30]) MC.districtDoors.push({x, y: 46, target: ZID, title: 'アレクサンドリア — 街の全図', label: '門を出て街へ', get spawn() {
@@ -699,6 +700,7 @@
           return z.spawn; }});
         MC.districtDoors.push({x: 56, y: 33, target: 'alexandria_q_brucheion', title: 'ブルケイオン', label: '東の門から王宮地区の通りへ', spawn: {x: 7, y: 1}});
         for (const x of [27, 28, 29]) MC.districtDoors.push({x, y: 11, target: 'mouseion_oikos', title: '会食の広間', label: '大きな館に入る', spawn: {x: 14, y: 5}});
+        for (const x of [45, 46, 47]) MC.districtDoors.push({x, y: 3, target: 'library_alexandria', title: 'アレクサンドリア大図書館', label: '大図書館に入る', spawn: {x: 8, y: 9}});   // see mhLibraryLate
         // records
         lore(MC, 'walk', 5, 30, 'stoneblock', '散歩道', 'ストラボン『地理書』17.1.8によれば、ムセイオンは王宮の一部で、散歩道（ペリパトス）をもつ。この地図では庭を囲む屋根のある列柱の廊下にしたが、形・長さ・柱の数は推定。', S.strabo, '前1世紀末の記述');
         lore(MC, 'exedra', 41, 18, 'stoneblock', '座席のあるエクセドラ', 'ストラボン『地理書』17.1.8は、ムセイオンに座席のあるエクセドラがあったと書く。エクセドラは、腰掛けを備えた半円形や長方形の張り出しの間で、語り合いや講義に使われた。この地図の半円の形・大きさ・座席の段数と向きは推定。', S.strabo, '前1世紀末の記述');
@@ -768,7 +770,15 @@
           for (let i = 0; i < 30; i++) { const a = hash(i, 9) * 6.283, r = 38 + hash(i, 10) * 90; palm(28 + Math.cos(a) * r * 1.2, 23 + Math.sin(a) * r, .9); }
           // the wall of the precinct (about 6 m; an estimate), with the gates on the south and the east
           const WH = 3.2;
-          box(28, 0, 3, 51, WH, 1, lime2); box(3, 0, 23, 1, WH, 41, lime2);
+          box(23.5, 0, 3, 42, WH, 1, lime2); box(50.5, 0, 3, 6, WH, 1, lime2); box(3, 0, 23, 1, WH, 41, lime2);   // the north wall, open at x 45–47
+          // the rooms of books behind the north-east corner (an estimate): a door in the wall with a frame and a pediment,
+          // and a long building behind it with windows on its east side (Vitruvius 6.4.1: libraries should face east)
+          for (const x of [44.3, 47.7]) box(x, 0, 3, .6, 3.7, 1.3, marble);
+          box(46, 3.7, 3, 4.6, .45, 1.4, marble); gable(46, 3, 4.6, 1.4, 4.15, .8, tile, true);
+          box(46, 0, -3.6, 16, 6.4, 12, lime); box(46, 6.4, -3.6, 16.6, .3, 12.6, marble); gable(46, -3.6, 16.6, 12.6, 6.7, 2.0, tile, true);
+          e.quad([44.8, 0, 2.43], [47.2, 0, 2.43], [47.2, 3.1, 2.43], [44.8, 3.1, 2.43], St('#2c241c'), PL, [46, 1.5, 6]);
+          for (let k = 0; k < 5; k++) { const zz2 = -8.4 + k * 2.4; e.quad([54.03, 3.4, zz2 - .5], [54.03, 3.4, zz2 + .5], [54.03, 5.2, zz2 + .5], [54.03, 5.2, zz2 - .5], St('#3a3026'), PL, [60, 4.3, zz2]); }
+          for (let k = 0; k < 6; k++) { const xx = 39.5 + k * 2.6; e.quad([xx - .45, 4.6, 2.43], [xx + .45, 4.6, 2.43], [xx + .45, 5.7, 2.43], [xx - .45, 5.7, 2.43], St('#3a3026'), PL, [xx, 5.1, 6]); }
           box(14, 0, 43, 23, WH, 1, lime2); box(42, 0, 43, 23, WH, 1, lime2);
           box(53, 0, 17, 1, WH, 29, lime2); box(53, 0, 39, 1, WH, 9, lime2);
           for (const x of [25, 31]) { box(x, 0, 44, 1.2, 4.2, 1.2, lime); }
@@ -1543,11 +1553,81 @@
           for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, x = OX + Math.cos(a) * 3.2, z = OZ + 1 + Math.sin(a) * 2.6; if (free(Math.round(x), Math.round(z))) add(town([]), x, z, x, z, a + Math.PI / 2, .2); }   // dancers in the orchestra
           TS.crowd = crowd;
         }
+        // ===== The rooms of books (2026-12-12 (14)): the reading room of the "Great Library" (library_alexandria) and the
+        // seven rooms behind it now open from a door in the north-east corner of the Museum's precinct, not from the edge of
+        // the palace quarter. Where the Library stood is not known; this placement is an estimate (see libScope).
+        S.aristeas = {url: 'https://topostext.org/work/565', title: 'Letter of Aristeas 9–10 (Andrews translation 1913, ToposText)'};
+        S.strabo13 = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/13A3*.html', title: 'Strabo, Geography 13.1.54 (LacusCurtius, Loeb translation)'};
+        S.plutcaes = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Caesar*.html', title: 'Plutarch, Life of Caesar 49.6 (LacusCurtius, Loeb translation)'};
+        S.gellius = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Gellius/7*.html', title: 'Aulus Gellius, Attic Nights 7.17.3 (LacusCurtius, Loeb translation)'};
+        S.suetcl = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Suetonius/12Caesars/Claudius*.html', title: 'Suetonius, Life of Claudius 42.2 (LacusCurtius, Loeb translation)'};
+        S.encrom = {url: 'https://penelope.uchicago.edu/~grout/encyclopaedia_romana/greece/paganism/library.html', title: 'J. Grout, Encyclopaedia Romana, “The Great Library of Alexandria”'};
+        S.vitr6 = {url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Vitruvius/6*.html', title: 'Vitruvius, On Architecture 6.4.1 (LacusCurtius, Gwilt translation)'};
+        const LB = INTERIOR_ZONES.library_alexandria;
+        const libScope = 'この閲覧室と奥の部屋の並び・家具・人物・依頼は創作です。図書館がムセイオンの中の蔵書だったのか、別の建物だったのかはわかっていません（ペルガモンの図書館の遺構からは、ムセイオンの一部だったとも考えられます）。この地図では、ムセイオンの神域の北東の壁の奥に置きました。3世紀の書庫の場所・建物・蔵書を伝える同時代の史料は見つかっていません。';
+        if (LB) {
+          Object.assign(LB, {siteScope: libScope, historyNote: libScope, loreKind: '大図書館の記録', siteArtwork: null, loreNext: '館内を歩き、ほかの記録と照らし合わせましょう。'});
+          lore(LB, 'aristeas', 5, 1, 'scrolls', '王の書庫の二十万巻', 'アリステアスの手紙9–10（前2世紀ごろ、アレクサンドリアのユダヤ人が書いたとされる。プトレマイオス2世の時代の目撃談の形をとるが、後の時代の作）によれば、王の図書館の長ファレロンのデメトリオスは、世界じゅうの書物を集めるために莫大な資金を受け、買い取りと書き写しで集めた。王に書物の数を問われると、二十万巻を超え、まもなく五十万巻にすると答えた。この数を確かめる手立てはない。', S.aristeas, '前3世紀前半を描く前2世紀ごろの作');
+          lore(LB, 'aristotle', 10, 1, 'shelf', 'アリストテレスの教え', 'ストラボン『地理書』13.1.54によれば、アリストテレスは書物を集めた最初の人で、エジプトの王たちに図書館の並べ方を教えた。アリストテレスの書物はテオフラストスからネレウスに渡り、スケプシスでその子孫が地下に隠したという。', S.strabo13, '前1世紀末の記述');
+          lore(LB, 'fire', 1, 3, 'scrolls', 'カエサルの戦争の火', 'プルタルコス『カエサル伝』49.6によれば、前48年、カエサルは船を奪われそうになって火を放ち、その火が造船所から広がって大図書館を焼いた。ローブ版の注は、焼けたのは図書館の一部だけだったろうとする。カッシウス・ディオ42.38.2（3世紀初め）も、造船所や穀物の倉などとともに、数が多くすぐれていたという書物が焼けたと伝える。', S.plutcaes, '前48年の出来事（後1〜3世紀の記述）');
+          lore(LB, 'number', 14, 4, 'shelf', '焼けた書物の数', 'アウルス・ゲリウス『アッティカの夜』7.17.3（2世紀）によれば、プトレマイオス家の王たちのもとでおよそ70万巻が集められたり書かれたりしたが、最初のアレクサンドリア戦争で、命令によらず、援軍の兵士たちの手で偶然すべて焼けた。セネカ『心の平静について』9.5は、焼けた書物を4万巻とする。古代の数は書き手ごとに大きく違う。', S.gellius, '前48年の出来事（後1〜2世紀の記述）');
+          lore(LB, 'claudius', 4, 9, 'scrolls', 'クラウディウスの新しいムセイオン', 'スエトニウス『クラウディウス伝』42.2によれば、クラウディウス帝（在位41〜54年）はギリシア語でエトルリアの歴史20巻とカルタゴの歴史8巻を書き、そのためにアレクサンドリアの古いムセイオンに、帝の名をもつ新しいムセイオンが加えられた。毎年、一方のムセイオンではエトルリアの歴史が、もう一方ではカルタゴの歴史が、朗読者が交代で初めから終わりまで読み上げられた。新しいムセイオンの場所と形はわからない。', S.suetcl, '後1世紀中ごろ');
+          lore(LB, 'where', 11, 9, 'shelf', '図書館はどこにあったか', 'J. グラウトの『エンキュクロペディア・ロマーナ』は、図書館がムセイオンの中の蔵書だったのか、別の建物だったのかはわからないとし、ペルガモンの図書館の遺構からはムセイオンの一部だったとも考えられるとする。12世紀のツェツェスは、王宮地区の中に40万巻の混ざった巻物と9万巻の単独の巻物、外のセラペイオンに4万2800巻があったと書くが、こうした数は疑われている。この閲覧室を神域の北東の壁の奥に置いたのは推定。', S.encrom, '現代の研究と12世紀の記述');
+        }
+        // the door from the precinct: a record, a porter and the keeper of the books
+        lore(MC, 'east', 52, 5, 'stoneblock', '東を向く書物の部屋', 'ウィトルウィウス『建築について』6.4.1によれば、寝室と図書館は朝の光を要するので東に向けるのがよい。東向きなら書物は傷まず、南や西に向いた部屋では虫と湿気で傷み、湿った風が書物をかびさせる。この地図の書物の建物は東の壁に窓を並べたが、形と大きさは推定。', S.vitr6, '前1世紀末の記述');
+        talker(MC, 'porter', '書物の箱を運ぶ荷運び パエシス（創作）', 'pattig', [42, 5],
+          '港から書物の箱が届いた。まず倉に入れて、それから中の部屋へ運ぶんだ。',
+          [['どこから来た書物？', '海の向こうからさ。船で着いた書物は、いったん倉に預けると聞いている。'],
+           ['重いの？', '巻物は軽いが、箱に詰めればそれなりだ。湿気に当てると先生方に叱られる。']],
+          {sex: 'm', skin: '#9a6a48', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#bfae8a', len: 'knee', belt: '#5a3e26', mantle: null, head: 'none', props: ['basket']});
+        challenger({
+          id: 'library_keeper', name: '大図書館の書物番 ヘルモドロス（創作）', role: 'ムセイオンの書物の部屋を預かる書物番（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'II', level: 23,
+          label: '書庫の試問', accolade: '王の書庫', type: '伝承', playerType: '釈義', theme: 'アレクサンドリアの図書館の歴史',
+          look: {sex: 'm', skin: '#c99a72', hair: '#8a8278', hairStyle: 'short', beard: 'full', tunic: '#ece6d6', len: 'ankle', belt: '#8a7a5a', mantle: {style: 'diag', color: '#d8cfb8'}, head: 'none', props: ['scroll']},
+          intro: '書物の部屋に入りたいのか。ならば、この書庫の歴史を少し答えてもらおう。',
+          stance: 'アレクサンドリアの図書館の始まりと、火と、ローマの皇帝との関わりを、アリステアスの手紙・プルタルコス・スエトニウスから確かめる。',
+          evidence: 'アリステアスの手紙9–10は王の図書館の長デメトリオスと書物の数を、プルタルコス『カエサル伝』49.6は前48年の火を、スエトニウス『クラウディウス伝』42.2はクラウディウス帝の新しいムセイオンを伝える。',
+          sources: [S.aristeas, S.plutcaes, S.suetcl],
+          questions: [
+            {src: 0, q: 'アリステアスの手紙によれば、王に書物の数を問われたデメトリオスは何と答えた？', choices: ['二十万巻を超える', '二万巻ほど', '百万巻を超える'], answer: 0, hint: 'まもなく五十万巻にすると約束しました。',
+             explanation: 'アリステアスの手紙9–10によれば、デメトリオスは二十万巻を超えると答え、まもなく五十万巻にすると約束した。前2世紀ごろの作で、この数を確かめる手立てはない。', label: 'アリステアスの手紙9–10', speech: '数を誇るより、一巻ずつ確かめるほうが難しい。'},
+            {src: 1, q: 'プルタルコスによれば、前48年に大図書館を焼いた火は、どこから広がった？', choices: ['造船所', '劇場', 'セラペイオン'], answer: 0, hint: 'カエサルが船を奪われまいとして放った火です。',
+             explanation: 'プルタルコス『カエサル伝』49.6によれば、カエサルが放った火は造船所から広がり、大図書館を焼いた。ローブ版の注は、焼けたのは一部だけだったろうとする。', label: 'プルタルコス『カエサル伝』49.6', speech: '火は、書物にとっていちばんの敵だ。'},
+            {src: 2, q: 'スエトニウスによれば、クラウディウス帝の名をもつ新しいムセイオンで、毎年読み上げられたのは？', choices: ['クラウディウス自身が書いたエトルリアの歴史とカルタゴの歴史', 'ホメロスの二つの叙事詩', 'アウグストゥスの業績録'], answer: 0, hint: '帝自身がギリシア語で書いたものです。',
+             explanation: 'スエトニウス『クラウディウス伝』42.2によれば、毎年、一方のムセイオンではクラウディウスのエトルリアの歴史が、もう一方ではカルタゴの歴史が、朗読者が交代で初めから終わりまで読み上げられた。', label: 'スエトニウス『クラウディウス伝』42.2', speech: '皇帝の書いた本でも、読み手は交代で読んだのだ。'}],
+          scene: {opening: '書物の部屋の扉の前で、白い衣の男が蝋板に何かを書きつけていた。目を上げると、扉の前に立った。\n\n「書物を見たいなら、まずこの書庫がどう生まれ、どう焼けたかを知っておくことだ。」',
+            choices: [{id: 'count', label: 'ここには何巻あるの？', reply: '数を言うのは易しいが、確かめるのは難しい。昔の書き手は二十万とも七十万とも書いている。', trust: 2},
+              {id: 'fire', label: '図書館は焼けたんじゃないの？', reply: 'カエサルの戦のときに火が出たと、多くの書き手が伝えている。どれだけ焼けたかは、書き手ごとに違う。', trust: 1},
+              {id: 'pass', label: '問いを出してほしい。', reply: '三つだ。書物の数、火の出どころ、そして皇帝の新しいムセイオン。', trust: 1}],
+            closing: '答えられたら、扉を開けよう。'}
+        }, MC, [49, 5]);
+        // After the quarters are built: the reading room opens onto the precinct. The edge door of the palace quarter
+        // (a special door that opened the room through enterInterior) becomes an ordinary door into the same room, and
+        // whoever leaves the reading room comes out in front of its door in the precinct.
+        window.mhLibraryLate = () => {
+          const L = INTERIOR_ZONES.library_alexandria; if (!L || L.__inMuseum) return; L.__inMuseum = true;
+          const front = {x: 46, y: 4};
+          L.parentZone = MZ; L.libraryParent = MZ; L.exits = L.exits || {}; L.exits.down = {target: MZ, ...front};
+          for (const R of [INTERIOR_ZONES, OVERWORLD_ZONES]) for (const Z of Object.values(R)) {
+            if (Z === MC || Z === L || !(Z.specialDoors || []).some(d => d.target === L.id)) continue;
+            for (const d of Z.specialDoors.filter(q => q.target === L.id))
+              (Z.districtDoors = Z.districtDoors || []).push({x: d.x, y: d.y, target: L.id, title: d.title, label: d.label, spawn: {x: 8, y: 9}, edgeSide: d.edgeSide, edgeGate: d.edgeGate});
+            Z.specialDoors = Z.specialDoors.filter(q => q.target !== L.id);
+          }
+          const prevT = typeof prepareInteriorTransition === 'function' ? prepareInteriorTransition : null;
+          if (prevT && !prevT.__mhLibrary) {
+            const f = function (target) { const r = prevT.apply(this, arguments);
+              if (target && target.id === L.id) { state.interiorReturn = {cityId: MZ, ...front, dir: 'down'}; L.exits.down = {target: MZ, ...front}; }
+              return r; };
+            f.__mhLibrary = true; prepareInteriorTransition = f;
+          }
+        };
         { const prev = window.initWorldExpansionWorld;   // world-expansion runs after this module in the start of the game
           if (typeof prev === 'function' && !prev.__mhSerapeum) {
-            const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
+            const f = function () { const r = prev.apply(this, arguments); for (const fn of [window.mhSerapeumLate, window.mhMouseionLate, window.mhLibraryLate]) try { fn && fn(); } catch (err) { console.error(err); } return r; };
             f.__mhSerapeum = true; window.initWorldExpansionWorld = f;
-          } else if (typeof prev !== 'function') { window.mhSerapeumLate(); window.mhMouseionLate(); } }
+          } else if (typeof prev !== 'function') { window.mhSerapeumLate(); window.mhMouseionLate(); window.mhLibraryLate(); } }
         const sp0 = near(rows, sq[0], sq[1] - 1, [sq]), back = {x: sp0[0], y: sp0[1]};
         z.spawn = back;
         // the street-level map of the crossing gets a way up to the whole city
