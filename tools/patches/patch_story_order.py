@@ -48,6 +48,30 @@ INTRO = [
 for k, q in enumerate(INTRO):
     q.update({'speech': SPEECH, 'id': 'alexandria-intro-%d' % (k + 1), 'level': 1, 'nodeId': 'alexandria'})
 
+# Memphis is now the second city (stage 入門): four introductory questions for its city boss too (2026-12-13).
+# The facts are those of its existing questions and their sources (UCL Digital Egypt, UNESCO, British Museum).
+UCL_MEMPHIS = ('https://www.ucl.ac.uk/museums-static/digitalegypt/memphis/background.html',
+               'UCL Digital Egypt, Memphis: background information')
+MEMPHIS_INTRO = [
+    {'q': 'メンフィスで最も重んじられた神は？', 'choices': ['プタハ', 'アメン'], 'answer': 0,
+     'explanation': 'メンフィスの主神は工芸の神プタハで、古王国の時代から大きな神殿が捧げられていた。アメンは南のテーベで重んじられた神。',
+     'sourceUrl': UCL_MEMPHIS[0], 'sourceLabel': UCL_MEMPHIS[1], 'category': '入門 · 町の神', 'hint': '職人の技と結びついた神です。'},
+    {'q': 'サッカラは、メンフィスにとってどんな場所？', 'choices': ['死者を葬る墓域', '船の集まる港'], 'answer': 0,
+     'explanation': 'サッカラは、市街から西へ離れた砂漠台地にあるメンフィスの墓域。人々は川に近い市街に住み、死者を西の砂漠台地に葬った。',
+     'sourceUrl': UCL_MEMPHIS[0], 'sourceLabel': UCL_MEMPHIS[1], 'category': '入門 · 町と墓域', 'hint': '市街から見て、西の砂漠台地にあります。'},
+    {'q': 'アッダーの時代（3世紀）から見て、サッカラにあるジェセル王の階段ピラミッドは？', 'choices': ['二千年以上前の記念物', '建てられて間もない建物'], 'answer': 0,
+     'explanation': 'ジェセル王の階段ピラミッドは古王国第3王朝の遺構で、3世紀には、すでに二千年以上前の記念物だった。',
+     'sourceUrl': 'https://whc.unesco.org/en/list/86/', 'sourceLabel': 'UNESCO World Heritage Centre, Memphis and its Necropolis',
+     'sourceKey': 'memphis', 'category': '入門 · 年代の区別', 'hint': '古王国は、3世紀からどれほど前の時代か考えよう。'},
+    {'q': 'ロゼッタ・ストーンに刻まれた勅令を出したのは？', 'choices': ['メンフィスに集まった神官会議', 'アレクサンドリアの司教'], 'answer': 0,
+     'explanation': '前196年、プトレマイオス5世の治世に、メンフィスに集まった神官会議が出した勅令である。アッダーの時代より四百年以上前の資料なので、3世紀の場面では比較資料として扱う。',
+     'sourceUrl': 'https://www.britishmuseum.org/sites/default/files/2022-10/Hieroglyphs_unlocking_ancient_Egypt_large_print_guide_The_British_Museum_2.pdf',
+     'sourceLabel': 'British Museum, Hieroglyphs: Unlocking Ancient Egypt, exhibition guide (2022)', 'sourceKey': 'rosetta',
+     'category': '入門 · 碑文を読む', 'hint': 'この勅令は「メンフィス勅令」とも呼ばれます。'},
+]
+for k, q in enumerate(MEMPHIS_INTRO):
+    q.update({'speech': SPEECH, 'id': 'memphis-intro-%d' % (k + 1), 'level': 1, 'nodeId': 'memphis'})
+
 def module(name):
     tag = ('<script data-offline-module="%s">' % name).encode()
     assert d.count(tag) == 1, name
@@ -78,6 +102,8 @@ block = ("/*mh-story-order*/;(function(){\n"
          "  // Alexandria is now the first city: four introductory questions (two choices) for its city boss.\n"
          "  const alex=by.alexandria;\n"
          "  if(alex&&!alex.questions.some(q=>q.id==='alexandria-intro-1'))alex.questions.push(..." + json.dumps(INTRO, ensure_ascii=False) + ");\n"
+         "  const mem=by.memphis;\n"
+         "  if(mem&&!mem.questions.some(q=>q.id==='memphis-intro-1'))mem.questions.push(..." + json.dumps(MEMPHIS_INTRO, ensure_ascii=False) + ");\n"
          "  window.MH_STORY={part1:ORDER.slice(0,8),part2:ORDER.slice(8),start:'alexandria'};\n"
          "})();/*mh-story-order-end*/\n")
 if '/*mh-story-order*/' in g:
