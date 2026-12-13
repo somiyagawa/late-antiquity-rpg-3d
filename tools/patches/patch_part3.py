@@ -4,11 +4,11 @@
   python3 tools/patches/patch_part3.py IN.html OUT.html     (after patch_battle_headline_i18n.py)
 
 Puts tools/patches/part3.template.js in as <script data-offline-module="part3.js"> right after
-finale.js, with the story paintings s11–s13 (tools/story/illustrations.json) as data URIs, and calls
+finale.js, with the story paintings s11–s19 (tools/story/illustrations.json) as data URIs, and calls
 initPart3World() from initializeGame() after the finale. It also gives Kartir his own words in the
 post-battle panel (battle-reactions.js). Part 3 opens when the five seals of Part 2
-are collected (window.MH_STORY.part2, set by patch_story_order.py). This version has the scenes up to
-the audience at court; the debate with Kartir, the prison and the epilogue come later.
+are collected (window.MH_STORY.part2, set by patch_story_order.py). The chapter runs from the audience
+at court through the debate with Kartir and the prison to the epilogue on the way west.
 Running it on its own output changes nothing. Translations: part3-i18n.json.
 """
 import base64, json, os, sys
@@ -24,7 +24,9 @@ if TAG not in d:
         data = open(os.path.join(repo, scenes[key]['file']), 'rb').read()
         return 'data:image/webp;base64,' + base64.b64encode(data).decode('ascii')
     js = open(os.path.join(here, 'part3.template.js'), encoding='utf-8').read()
-    for ph, key in (('__ART_ROOF__', 's11_roof_prayer'), ('__ART_AUDIENCE__', 's12_audience_bahram'), ('__ART_KARTIR__', 's13_kartir_fire')):
+    for ph, key in (('__ART_ROOF__', 's11_roof_prayer'), ('__ART_AUDIENCE__', 's12_audience_bahram'), ('__ART_KARTIR__', 's13_kartir_fire'),
+                    ('__ART_WOMEN__', 's14_three_women'), ('__ART_LETTER__', 's15_seal_letter'), ('__ART_FAREWELL__', 's16_farewell'),
+                    ('__ART_CELL__', 's17_empty_cell'), ('__ART_ROAD__', 's18_road_west'), ('__ART_PHAROS__', 's19_return_pharos')):
         assert js.count(ph) == 1, ph
         js = js.replace(ph, uri(key))
     assert '</script' not in js
