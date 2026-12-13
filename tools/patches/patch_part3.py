@@ -5,7 +5,8 @@
 
 Puts tools/patches/part3.template.js in as <script data-offline-module="part3.js"> right after
 finale.js, with the story paintings s11–s13 (tools/story/illustrations.json) as data URIs, and calls
-initPart3World() from initializeGame() after the finale. Part 3 opens when the five seals of Part 2
+initPart3World() from initializeGame() after the finale. It also gives Kartir his own words in the
+post-battle panel (battle-reactions.js). Part 3 opens when the five seals of Part 2
 are collected (window.MH_STORY.part2, set by patch_story_order.py). This version has the scenes up to
 the audience at court; the debate with Kartir, the prison and the epilogue come later.
 Running it on its own output changes nothing. Translations: part3-i18n.json.
@@ -42,5 +43,16 @@ if new not in g:
     assert g.count(old) == 1
     g = g.replace(old, new)
 d = d[:a] + g.encode('utf-8') + d[b:]
+# Kartir's own words after the debate (the post-battle 「相手の言葉」 panel); invented lines.
+tag = b'<script data-offline-module="battle-reactions.js">'
+assert d.count(tag) == 1
+a = d.index(tag) + len(tag); b = d.index(b'</script>', a)
+r = d[a:b].decode('utf-8')
+line = "    'part3-kartir': ['岩に刻んだ言葉を、よく読んだな。だが、王の判決は変わらない。', '碑文を読み直してから来るがよい。火の祭壇は、まだそこにある。'],\n"
+anchor = "    practice: ['よく考えて答えましたね。"
+if line not in r:
+    assert r.count(anchor) == 1
+    r = r.replace(anchor, line + anchor)
+d = d[:a] + r.encode('utf-8') + d[b:]
 open(dst, 'wb').write(d)
 print('part3: written', dst)
