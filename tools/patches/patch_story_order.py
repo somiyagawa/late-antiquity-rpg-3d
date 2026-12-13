@@ -159,12 +159,13 @@ g = swap(g, '<p class="journeyFinePrint">章立てと都市の順序はゲーム
          '<p class="journeyFinePrint">章立てと都市の順序はゲーム用の構成です。アッダーの実証された旅程を示すものではありません。</p><p class="journeyFinePrint">アッダーが260年代から270年代までエジプトに長く留まる設定は創作です。宣教史が伝えるのはアッダーらのアレクサンドリア到達までで、その後の消息は分かりません。</p>`',
          'fine print')
 g = swap(g, 'zoneId: "ctesiphon",\n        px: 4,\n        py: 5,\n        pDir: "up",\n        visitedZones: ["ctesiphon"],',
-         'zoneId: "alexandria",\n        px: 10,\n        py: 7,\n        pDir: "up",\n        visitedZones: ["alexandria"],\n        storyOrder: 2,', 'start')
+         'zoneId: "alexandria",\n        px: 10,\n        py: 7,\n        pDir: "up",\n        visitedZones: ["alexandria"],\n        storyOrder: 3,', 'start')
 g = swap(g, "st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'ctesiphon';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'ctesiphon';",
          "st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';"
-         # 2026-12-13: a save made before the story began at Alexandria (no storyOrder mark) that has not yet cleared a city
-         # starts at Alexandria; saves with progress keep their place (the title's new-game button starts over)
-         "if(raw.storyOrder!==2&&!st.clearedNodes.length&&(resolveGameZone(st.zoneId)?.cityNodeId||st.zoneId)!=='alexandria'){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}",
+         # 2026-12-13: a save made before the story began at Alexandria starts once at Alexandria; its progress (cleared
+         # cities, records, party) is kept. The mark is 3: saves marked 2 by the first form of this rule (which spared saves
+         # with cleared cities) are moved once too
+         "if(raw.storyOrder!==3&&(resolveGameZone(st.zoneId)?.cityNodeId||st.zoneId)!=='alexandria'){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}",
          'fallback')
 g = swap(g, "const first=OVERWORLD_ZONES.ctesiphon.landmarks[0],steps=[{label:'史料を調べる',detail:'クテシフォンの「西方宣教の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'祭司と対話し、都市ボス論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('ctesiphon')}, {label:'西方への一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='ctesiphon')}];",
          "const first=OVERWORLD_ZONES.alexandria.landmarks[0],steps=[{label:'史料を調べる',detail:'アレクサンドリアの「ファロス大灯台の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'この町の都市ボスと対話し、論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('alexandria')}, {label:'ナイルへの一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='alexandria')}];",
@@ -240,6 +241,62 @@ new = '<p>マニに西方へ送り出された司教アッダーとして、3世
 if d.count(new) == 0:
     assert d.count(old) == 1, d.count(old)
     d = d.replace(old, new)
+
+# ---------------------------------------------------------------- the direction of the journey (2026-12-13, evening)
+# The journey now begins at Alexandria and goes east. Texts that still sent Addā west from Ctesiphon or towards Egypt are
+# turned round: the opening line, the credits, the help page, the first words of the field dialogue, the map of the
+# prologue (now on the page of the arrival at Alexandria, drawn from Alexandria to Ctesiphon), the challenge and the
+# questioner at Ctesiphon, Kartir's first words, the people of Ctesiphon who spoke to a traveller setting out, a merchant
+# at Palmyra, the title of the end of the journey and the subtitle of Ctesiphon. Translations: story-order-i18n.json.
+def edit_module(name, pairs):
+    global d
+    a, b, t = module(name)
+    for old, new, label in pairs:
+        if old in t and t.count(old) > 1 and label.endswith('*'):
+            t = t.replace(old, new); continue
+        t = swap(t, old, new, label)
+    d = d[:a] + t.encode('utf-8') + d[b:]
+
+edit_module('game.js', [
+    ('"ctesiphon":"西へ向かうのか。ならば、君が誰から何を受け継いだのか、ここで聞かせてもらおう。"',
+     '"ctesiphon":"西から戻ってきたのか。ならば、君が誰から何を受け継いだのか、ここで聞かせてもらおう。"', 'ctes challenge'),
+    ("intro:'西へ向かう前に、君の教えがどこから来たのかを聞こう。地名と伝承を正しく語れるか。'",
+     "intro:'西から戻った君の教えが、どこから来たのかを聞こう。地名と伝承を正しく語れるか。'", 'ctes intro'),
+    ("label:'マニの教えを伝えるために、西へ向かう。'", "label:'マニの教えを伝えながら、ここまで旅をしてきた。'", 'ctes commission'),
+    ("opening:'出発前の顔だね。荷は整っていても、気持ちはまだ忙しそうだ。宿を探しているなら、ここで話を聞こう。',label:'出発する旅人には、何と声をかける？',reply:'大きなことは言わないよ。「忘れ物はないか」くらいだ。遠い土地の話をする人ほど、足元の荷を忘れることがある。君も、急ぐ前に一度座っていくといい。'",
+     "opening:'長い旅から着いた顔だね。荷はほどけても、気持ちはまだ忙しそうだ。宿を探しているなら、ここで話を聞こう。',label:'遠くから着いた旅人には、何と声をかける？',reply:'大きなことは言わないよ。「よく来た」くらいだ。遠い土地の話をする人ほど、足元の疲れを忘れることがある。君も、急ぐ前に一度座っていくといい。'", 'ctes innkeeper'),
+    ("西へ向かうと聞いたが、誰かに伝えておきたいことはあるかい。", "西から来たと聞いたが、誰かに伝えておきたいことはあるかい。", 'ctes resident'),
+    ("followup:'旅立つ人と話すと、私も普段見ているものを見直すよ。'", "followup:'旅をしてきた人と話すと、私も普段見ているものを見直すよ。'", 'ctes resident followup'),
+    ("opening:'まだこの街にいるうちに、荷と体の具合を確かめておこう。西への道を急ぎたいのは分かるけれど。',label:'出発前に、どこを確かめればいい？'",
+     "opening:'まだこの街にいるうちに、荷と体の具合を確かめておこう。長い道を来たのだから。',label:'着いたばかりで、どこを確かめればいい？'", 'ctes healer'),
+    ('"reply":"エジプトへ向かうのか。長い旅になりそうだな。', '"reply":"東へ向かうのか。長い旅になりそうだな。', 'palmyra merchant'),
+    ('titleEl.textContent = "西方への旅、その結び";', 'titleEl.textContent = "十三の町の旅、その結び";', 'end title'),
+    ('ティグリス河畔から西方へ', 'ティグリス河畔の王都', 'ctes subtitle*'),
+])
+edit_module('learning-dialogues.js', [
+    ('だが、王の火を守るのはわたしの務めだ。西へ向かう前に、君の言葉を確かめさせてもらおう。',
+     'だが、王の火を守るのはわたしの務めだ。西から来た君の言葉を、確かめさせてもらおう。', 'kartir intro'),
+    ('君は、誰から何を託されて西へ行く？」', '君は、誰から何を託されて、この都へ来た？」', 'kartir opening'),
+    ("label: 'マニの教えを伝えるために、西へ向かう。'", "label: 'マニの教えを伝えながら、ここまで旅をしてきた。'", 'kartir commission'),
+])
+ROUTE_OLD = "const ROUTE = [['クテシフォン', 33.09, 44.58, 'l', 22], ['カルハー', 35.47, 44.4, 'l', -10], ['ドゥラ', 34.75, 40.73, 'r', -12], ['パルミラ', 34.55, 38.27, 'l', -12], ['アエラ', 29.53, 35.0, 'r', 0], ['ミュオス・ホルモス', 26.15, 34.24, 'r', 0], ['エレファンティネ', 24.09, 32.89, 'r', 6], ['パノポリス', 26.57, 31.75, 'r', 14], ['リュコポリス', 27.18, 31.18, 'r', -6], ['ケリス', 25.52, 29.1, 'l', 0], ['ナルムティス', 29.19, 30.64, 'l', 8], ['メンフィス', 29.85, 31.25, 'r', 4], ['ペルシウム', 31.04, 32.54, 'r', 4], ['アレクサンドリア', 31.2, 29.9, 'l', -14]];"
+ROUTE_NEW = "const ROUTE = [['アレクサンドリア', 31.2, 29.9, 'l', -14], ['メンフィス', 29.85, 31.25, 'r', 4], ['ナルムティス', 29.19, 30.64, 'l', 8], ['ケリス', 25.52, 29.1, 'l', 0], ['リュコポリス', 27.18, 31.18, 'r', -6], ['パノポリス', 26.57, 31.75, 'r', 14], ['エレファンティネ', 24.09, 32.89, 'r', 6], ['ミュオス・ホルモス', 26.15, 34.24, 'r', 0], ['ペルシウム', 31.04, 32.54, 'r', 4], ['パルミラ', 34.55, 38.27, 'l', -12], ['ドゥラ', 34.75, 40.73, 'r', -12], ['カルハー', 35.47, 44.4, 'l', -10], ['クテシフォン', 33.09, 44.58, 'l', 22]];"
+edit_module('prologue.js', [
+    (ROUTE_OLD, ROUTE_NEW, 'route order'),
+    ("const showMap = scene.k === 'mission';", "const showMap = scene.k === 'arrival';", 'map page'),
+    ('aria-label="クテシフォンからアレクサンドリアまで、ゲームで訪ねる十三の町"', 'aria-label="アレクサンドリアからクテシフォンまで、ゲームで訪ねる十三の町"', 'map label'),
+])
+for old, new in [
+        ('<p class="openingOverline">メソポタミアから、エジプトへ。</p>', '<p class="openingOverline">エジプトから、メソポタミアへ。</p>'),
+        ('<span id="fieldSpeakerLabel">西方への旅</span>', '<span id="fieldSpeakerLabel">アッダーの旅</span>'),
+        ('<p id="fieldDialogueText">西方へ。エジプトに至るまで。</p>', '<p id="fieldDialogueText">アレクサンドリアから、東へ。</p>'),
+        ('<p>' + 'マニによって西方へ送り出された司教アッダーを主人公に、3世紀中葉のメソポタミア、シリア、エジプトを旅する歴史冒険ゲームです。宣教史が伝えるヴェー・アルダシールからの派遣を出発点に、旅の道筋と出会いを創作として描きます。' + '</p>', '<p>' + 'マニによって西方へ送り出された司教アッダーを主人公に、3世紀中葉のエジプト、シリア、メソポタミアを旅する歴史冒険ゲームです。宣教史が伝えるヴェー・アルダシールからの派遣とアレクサンドリアへの到達を背景に、アレクサンドリアから東へ向かう旅の道筋と出会いを創作として描きます。' + '</p>'),
+        # the help page: only the paragraph in the page itself (the same sentence is a key of the dictionaries)
+        ('<p>' + '選ばれた者の食事と聴聞者：アッダーは選ばれた者（エレクトス）として自分では実を摘まず、聴聞者から施されたメロンとキュウリを食べてHPを回復し、実に閉じ込められた光の粒子を解き放ちます（Sundermann, Encyclopaedia Iranica。アウグスティヌス『告白』3.10.18・『ファウストゥス駁論』5.10は、離反後の批判者としての証言）。創作の論戦相手は、勝つと聴聞者となって施しを差し出します。実在の人物は改宗させません。新しく始めた旅では、序章アニメーション「光と闇、そして使命」が、マニ教の世界観（二つの世界、最初の人と五つの光の元素、世界のしくみ、月と太陽の舟、選ばれた者と聴聞者、終末）と、マニがアッダーをエジプトへ送り、最後にアレクサンドリアで宣教させるという旅の目的を説明します（地図は実際の座標による。経路はゲームの旅程）。' + '</p>', '<p>' + '選ばれた者の食事と聴聞者：アッダーは選ばれた者（エレクトス）として自分では実を摘まず、聴聞者から施されたメロンとキュウリを食べてHPを回復し、実に閉じ込められた光の粒子を解き放ちます（Sundermann, Encyclopaedia Iranica。アウグスティヌス『告白』3.10.18・『ファウストゥス駁論』5.10は、離反後の批判者としての証言）。創作の論戦相手は、勝つと聴聞者となって施しを差し出します。実在の人物は改宗させません。新しく始めた旅では、序章アニメーション「光と闇、そして使命」が、マニ教の世界観（二つの世界、最初の人と五つの光の元素、世界のしくみ、月と太陽の舟、選ばれた者と聴聞者、終末）と、マニがアッダーを西へ送り、アッダーがやがて海を渡ってアレクサンドリアに着くまでを語り、旅がそこから東へ向かうことを説明します（地図は実際の座標による。経路はゲームの旅程）。' + '</p>')]:
+    o, n = old.encode(), new.encode()
+    if d.count(n) == 0:
+        assert d.count(o) == 1, (old[:40], d.count(o))
+        d = d.replace(o, n)
 
 open(dst, 'wb').write(d)
 print('story order: written', dst)

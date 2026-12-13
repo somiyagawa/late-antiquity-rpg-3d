@@ -98,7 +98,7 @@ const PROLOGUE = (() => {
   const EUPH = [[37.5, 38.1], [36.8, 38.0], [36.0, 38.1], [35.95, 39.0], [35.34, 40.14], [34.75, 40.73], [34.45, 40.92], [34.47, 41.98], [33.64, 42.83], [33.35, 43.78], [32.5, 44.4], [31.0, 46.0]];
   const TIGR = [[37.5, 42.3], [37.33, 42.19], [36.34, 43.13], [34.6, 43.68], [34.2, 43.87], [33.33, 44.4], [33.09, 44.58], [32.5, 45.8], [31.8, 46.0]];
   // [name, lat, lng, label side ('r' right / 'l' left), label dy]
-  const ROUTE = [['クテシフォン', 33.09, 44.58, 'l', 22], ['カルハー', 35.47, 44.4, 'l', -10], ['ドゥラ', 34.75, 40.73, 'r', -12], ['パルミラ', 34.55, 38.27, 'l', -12], ['アエラ', 29.53, 35.0, 'r', 0], ['ミュオス・ホルモス', 26.15, 34.24, 'r', 0], ['エレファンティネ', 24.09, 32.89, 'r', 6], ['パノポリス', 26.57, 31.75, 'r', 14], ['リュコポリス', 27.18, 31.18, 'r', -6], ['ケリス', 25.52, 29.1, 'l', 0], ['ナルムティス', 29.19, 30.64, 'l', 8], ['メンフィス', 29.85, 31.25, 'r', 4], ['ペルシウム', 31.04, 32.54, 'r', 4], ['アレクサンドリア', 31.2, 29.9, 'l', -14]];
+  const ROUTE = [['アレクサンドリア', 31.2, 29.9, 'l', -14], ['メンフィス', 29.85, 31.25, 'r', 4], ['ナルムティス', 29.19, 30.64, 'l', 8], ['ケリス', 25.52, 29.1, 'l', 0], ['リュコポリス', 27.18, 31.18, 'r', -6], ['パノポリス', 26.57, 31.75, 'r', 14], ['エレファンティネ', 24.09, 32.89, 'r', 6], ['ミュオス・ホルモス', 26.15, 34.24, 'r', 0], ['ペルシウム', 31.04, 32.54, 'r', 4], ['パルミラ', 34.55, 38.27, 'l', -12], ['ドゥラ', 34.75, 40.73, 'r', -12], ['カルハー', 35.47, 44.4, 'l', -10], ['クテシフォン', 33.09, 44.58, 'l', 22]];
 
   const PAINTED_SCENES = {"arrival":"./assets/illustrations/0c7b0592864e0ca53b4c4f3b5bae388468129d37f3b89e32a519be921e6d174d.webp","firstman":"./assets/illustrations/f4d855bef372664c51f03ec30a4e04d7cf6583b0683fc0b0a8ec305ed9919315.webp","world":"./assets/illustrations/b61fc30142b74d94ade2cf1cec50b5bb7a12ceeebd7be6515f68a61dbfb9840f.webp","ships":"./assets/illustrations/c28260a3071cf7451265bd6b451c54481ba81f0caddfd05b5abd4e1392cf1aed.webp","elect":"./assets/illustrations/8f0e0f634533f230a9d80ae368501976efad8c4bed8cdd84f7876e19cc633693.webp","end":"./assets/illustrations/49afe7464dde8b05d33cd0f7a25bf32f838a615614748db9a294e0334c8783e0.webp","debate":"./assets/illustrations/3cedc781242e409fe69170606f46d1a897d13c7a680a2574f2ced59b6e5341f9.webp","meal":"./assets/illustrations/52b0e74070da6f077ec5ed878e42d1e8b0388008e2f273547268493ac81e0637.webp"};
   const SHARED_PAINTINGS = {
@@ -245,7 +245,7 @@ const PROLOGUE = (() => {
     style.textContent = CSS;
     document.head.appendChild(style);
     root = document.getElementById('prologueRoot');
-    root.innerHTML = `<div class="plPlate" id="plPlate"><img class="plPicture" id="plPicture" alt="" /><svg id="plSvg" viewBox="376 8 980 644" preserveAspectRatio="xMidYMid meet" role="img" aria-label="クテシフォンからアレクサンドリアまで、ゲームで訪ねる十三の町" hidden><g id="plStage"></g></svg></div>
+    root.innerHTML = `<div class="plPlate" id="plPlate"><img class="plPicture" id="plPicture" alt="" /><svg id="plSvg" viewBox="376 8 980 644" preserveAspectRatio="xMidYMid meet" role="img" aria-label="アレクサンドリアからクテシフォンまで、ゲームで訪ねる十三の町" hidden><g id="plStage"></g></svg></div>
 <div class="plPanel"><p class="plIndex" id="plIndex"></p><div aria-live="polite" aria-atomic="true"><h2 class="plHead" id="plHead"></h2><p class="plText" id="plText"></p></div><p class="plCap" id="plCap"></p></div>
 <div class="plBar"><div class="plOptions"><button type="button" id="plPause" aria-pressed="false">自動送り OFF</button><button type="button" id="plVoice" aria-pressed="true">声 ON</button><button type="button" id="plReplay" aria-label="この場面の音声をもう一度聞く">もう一度聞く</button></div><div class="plNav"><button type="button" id="plSkip">序章を飛ばす</button><button type="button" id="plPrev">前へ</button><button type="button" class="plStart" id="plNext">次へ</button></div></div>`;
     control('plPrev').addEventListener('click', () => go(idx - 1));
@@ -305,7 +305,7 @@ const PROLOGUE = (() => {
     idx = page;
     const scene = SCENES[idx];
     setPainting(control('plPicture'), scene.k);
-    const showMap = scene.k === 'mission';
+    const showMap = scene.k === 'arrival';
     control('plPlate').classList.toggle('withMap', showMap);
     control('plSvg').toggleAttribute('hidden', !showMap);
     control('plStage').innerHTML = showMap ? routeMap() : '';

@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 825104339,
-  "standalone_sha256": "1d38e2cc3a49be69da601a4e72ea076bb031db59f9165f9fba992ad8bb5aad25",
+  "standalone_bytes": 825131827,
+  "standalone_sha256": "9a2154637517636692cdce92fee15aa97952c911997ed3a39c477dd091c39e40",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -23,9 +23,9 @@
       "hosted_bytes": 1007333
     },
     "game.js": {
-      "standalone_sha256": "64682a503d88e3959a5d10e283cae6a0e622a10770002a64f61838a962f6eaf6",
-      "hosted_sha256": "e9036d5a8b98fcf05c8ba100c566ddd996e33c6c35d616a11c0427c498cd35c1",
-      "hosted_bytes": 1620131
+      "standalone_sha256": "efa45df9b7a3f1ff20239a0151e406736aad2ec64c91b98ad05f8515f3034cf5",
+      "hosted_sha256": "4d2e15b0818f0ac315ec62ef551c53343e0a09ff3c00b77be5987ba5a9eb24ff",
+      "hosted_bytes": 1620109
     },
     "regions-expansion.js": {
       "standalone_sha256": "fe80161e3efb9c5183812dedb05e94a396271f60c9028784a7ced35c2bf407b5",
@@ -103,9 +103,9 @@
       "hosted_bytes": 22737
     },
     "learning-dialogues.js": {
-      "standalone_sha256": "dad4b2febe22548c432369dae4c87bc6d4bd8668cc0c8c57d539cfa6aacd6759",
-      "hosted_sha256": "dad4b2febe22548c432369dae4c87bc6d4bd8668cc0c8c57d539cfa6aacd6759",
-      "hosted_bytes": 84412
+      "standalone_sha256": "0f627c5d35902e41617307c869f6a058b69328414c22ff555edba7b9f9328b49",
+      "hosted_sha256": "0f627c5d35902e41617307c869f6a058b69328414c22ff555edba7b9f9328b49",
+      "hosted_bytes": 84427
     },
     "sect-opponents.js": {
       "standalone_sha256": "51ad095192fe67e168f784d7800bee19a4af8b1b4d1e1f7036d208f394532de3",
@@ -128,9 +128,9 @@
       "hosted_bytes": 12448
     },
     "prologue.js": {
-      "standalone_sha256": "6fec4811e8c0e07fe466be4b8453c21dcdaddaf26826e1bacc0953d8ed58fc21",
-      "hosted_sha256": "65e6f38abcdca35e851aa15de486fce9cbb8e852f5a561c1f88997144ffc2b6a",
-      "hosted_bytes": 24128
+      "standalone_sha256": "45a992b5bf7613acaa7f782dd63a7ef737cebdf6c9a138ca00cfe1cbeeafba4e",
+      "hosted_sha256": "fadd969ad27e1b81bde27b84003ad62050820ff0fc47ec4bceafa70c641a434a",
+      "hosted_bytes": 24092
     },
     "battle-reactions.js": {
       "standalone_sha256": "81f5a7aef7bdb836b273bf6dcbaaeb1fc8a2b5817253c10d43c2deff3b70307a",
@@ -163,19 +163,19 @@
       "hosted_bytes": 11357
     },
     "i18n-en.js": {
-      "standalone_sha256": "48ef5cb27c6a8a62db06c6d46ba3dfec86602d6b6b96673c81d2b8092269839d",
-      "hosted_sha256": "48ef5cb27c6a8a62db06c6d46ba3dfec86602d6b6b96673c81d2b8092269839d",
-      "hosted_bytes": 2980484
+      "standalone_sha256": "c41ae28f3ab0ec965e562c81ea04ad1a7b6d8990e8b847a84d197f889a429315",
+      "hosted_sha256": "c41ae28f3ab0ec965e562c81ea04ad1a7b6d8990e8b847a84d197f889a429315",
+      "hosted_bytes": 2987312
     },
     "i18n-grc.js": {
-      "standalone_sha256": "c3a1cbeeabc248e5001a21b52b16317f5d258ea44e5427576e08793e8623086a",
-      "hosted_sha256": "c3a1cbeeabc248e5001a21b52b16317f5d258ea44e5427576e08793e8623086a",
-      "hosted_bytes": 4220219
+      "standalone_sha256": "c1a1a4078514e8ea07372cd746797a3160d148b0db4ed0f6ee01030eaacdc092",
+      "hosted_sha256": "c1a1a4078514e8ea07372cd746797a3160d148b0db4ed0f6ee01030eaacdc092",
+      "hosted_bytes": 4230150
     },
     "i18n-cop.js": {
-      "standalone_sha256": "c6558ac1160449207d3c08c2f07bdbb3d8df4b1c8f6dc6a5906a1386420305df",
-      "hosted_sha256": "c6558ac1160449207d3c08c2f07bdbb3d8df4b1c8f6dc6a5906a1386420305df",
-      "hosted_bytes": 4757388
+      "standalone_sha256": "00a6c2ad0c5c0a14319e38368daa3ee72518b546867b5445040981d2b070ae65",
+      "hosted_sha256": "00a6c2ad0c5c0a14319e38368daa3ee72518b546867b5445040981d2b070ae65",
+      "hosted_bytes": 4768028
     },
     "i18n.js": {
       "standalone_sha256": "38b3dbcd3fe1e63e9d0abbe60b269b8ffde3d015acefa09ace9c3d42c34de2a2",
@@ -276,5 +276,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "a224e8d9e5a85fd4e4d87334853a910e12f31e755a2176574d47b403402041db"
+  "index_sha256": "4c09eea1cf2d9a06ced6724c401aa9e1a3af495f041c1f6dfc3a5e35b6cabb9d"
 }
