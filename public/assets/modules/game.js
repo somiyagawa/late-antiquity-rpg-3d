@@ -298,7 +298,7 @@ for(const c of STARTER_COMPANIONS)PORTRAITS[c.portrait]=STARTER_CHARACTER_ART[c.
         py: 7,
         pDir: "up",
         visitedZones: ["alexandria"],
-        storyOrder: 3,
+        storyOrder: 4,
         discoveredLandmarks: [],
         relicsFound: [],
         defeatedTrainers: [],
@@ -12386,7 +12386,7 @@ function normaliseSave(raw){
  st.prologueSeen = raw.prologueSeen === true;
  st.prologuePage = !st.prologueSeen && PROLOGUE.SCENES.some(scene => scene.k === raw.prologuePage) ? raw.prologuePage : '';
  st.storyStarted=raw.storyStarted===true||st.stepsTaken>0||st.clearedNodes.length>0;
- st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';if(raw.storyOrder!==3&&(resolveGameZone(st.zoneId)?.cityNodeId||st.zoneId)!=='alexandria'){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}
+ st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';const mhOrd=raw.storyOrder|0,mhCity=resolveGameZone(st.zoneId)?.cityNodeId||st.zoneId;if((mhOrd<3&&mhCity!=='alexandria')||(mhOrd<4&&mhCity==='ctesiphon'&&!st.clearedNodes.length)){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}
  normaliseInteriorSave(raw,st);
  normaliseStarterSave(raw,st);
  normaliseConversationSave(raw,st);
@@ -13394,7 +13394,7 @@ function initBattleFixedViewport(){
           unlockFutureSaveForReset();
           state = createInitialState();
           saveState();
-          enterZone("ctesiphon", 4, 5, false);
+          enterZone("alexandria", 10, 7, false);
           renderSelectedNodeDossier();
           renderMapOverlays();
           renderChronicleView();
