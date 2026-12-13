@@ -298,7 +298,7 @@ for(const c of STARTER_COMPANIONS)PORTRAITS[c.portrait]=STARTER_CHARACTER_ART[c.
         py: 7,
         pDir: "up",
         visitedZones: ["alexandria"],
-        storyOrder: 4,
+        storyOrder: 5,
         discoveredLandmarks: [],
         relicsFound: [],
         defeatedTrainers: [],
@@ -12386,7 +12386,7 @@ function normaliseSave(raw){
  st.prologueSeen = raw.prologueSeen === true;
  st.prologuePage = !st.prologueSeen && PROLOGUE.SCENES.some(scene => scene.k === raw.prologuePage) ? raw.prologuePage : '';
  st.storyStarted=raw.storyStarted===true||st.stepsTaken>0||st.clearedNodes.length>0;
- st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';const mhOrd=raw.storyOrder|0,mhCity=resolveGameZone(st.zoneId)?.cityNodeId||st.zoneId;if((mhOrd<3&&mhCity!=='alexandria')||(mhOrd<4&&mhCity==='ctesiphon'&&!st.clearedNodes.length)){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}
+ st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';const mhOrd=raw.storyOrder|0,mhCity=resolveGameZone(st.zoneId)?.cityNodeId||st.zoneId;if((mhOrd<3&&mhCity!=='alexandria')||(mhOrd<4&&mhCity==='ctesiphon'&&!st.clearedNodes.length)){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}const mhPol=INTERIOR_ZONES.alexandria_polis;if(mhOrd<5&&st.zoneId==='alexandria'&&mhPol&&mhPol.spawn){st.zoneId='alexandria_polis';st.selectedNodeId='alexandria';raw={...raw,px:mhPol.spawn.x,py:mhPol.spawn.y,pDir:'up',interiorReturn:null};}
  normaliseInteriorSave(raw,st);
  normaliseStarterSave(raw,st);
  normaliseConversationSave(raw,st);
@@ -13394,7 +13394,7 @@ function initBattleFixedViewport(){
           unlockFutureSaveForReset();
           state = createInitialState();
           saveState();
-          enterZone("alexandria", 10, 7, false);
+          INTERIOR_ZONES.alexandria_polis?.spawn ? enterZone("alexandria_polis", INTERIOR_ZONES.alexandria_polis.spawn.x, INTERIOR_ZONES.alexandria_polis.spawn.y, false) : enterZone("alexandria", 10, 7, false);
           renderSelectedNodeDossier();
           renderMapOverlays();
           renderChronicleView();
@@ -13618,7 +13618,7 @@ function initBattleFixedViewport(){
       document.getElementById("battleCommands").open=false;
       document.getElementById("mapCityPicker").innerHTML=NODES.map(n=>`<option value="${n.id}">${n.order}. ${n.name} — ${n.stageLabel}</option>`).join("");
       document.getElementById("mapCityPicker").addEventListener("change",e=>selectNode(e.target.value,true));
-      enterZone(state.zoneId || "ctesiphon", state.px ?? 4, state.py ?? 5, false);
+      {const P=INTERIOR_ZONES.alexandria_polis;if(P&&P.spawn&&state.zoneId==="alexandria"&&state.px===10&&state.py===7&&!state.clearedNodes.length){state.zoneId="alexandria_polis";state.px=P.spawn.x;state.py=P.spawn.y;state.selectedNodeId="alexandria";}}enterZone(state.zoneId || "alexandria", state.px ?? 10, state.py ?? 7, false);
       renderSelectedNodeDossier();
       setMapMode(state.mapMode || "physical");
       renderCodexView("");

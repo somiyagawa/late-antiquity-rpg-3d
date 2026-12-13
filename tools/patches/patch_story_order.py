@@ -159,7 +159,9 @@ g = swap(g, '<p class="journeyFinePrint">章立てと都市の順序はゲーム
          '<p class="journeyFinePrint">章立てと都市の順序はゲーム用の構成です。アッダーの実証された旅程を示すものではありません。</p><p class="journeyFinePrint">アッダーが260年代から270年代までエジプトに長く留まる設定は創作です。宣教史が伝えるのはアッダーらのアレクサンドリア到達までで、その後の消息は分かりません。</p>`',
          'fine print')
 g = swap(g, 'zoneId: "ctesiphon",\n        px: 4,\n        py: 5,\n        pDir: "up",\n        visitedZones: ["ctesiphon"],',
-         'zoneId: "alexandria",\n        px: 10,\n        py: 7,\n        pDir: "up",\n        visitedZones: ["alexandria"],\n        storyOrder: 4,', 'start')
+         # 2026-12-13 (night, 2): the first state is made before the maps exist, so it still names the crossing; the boot
+         # and the new-game button move it to the whole map of Alexandria (see below)
+         'zoneId: "alexandria",\n        px: 10,\n        py: 7,\n        pDir: "up",\n        visitedZones: ["alexandria"],\n        storyOrder: 5,', 'start')
 g = swap(g, "st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'ctesiphon';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'ctesiphon';",
          "st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';"
          # 2026-12-13: a save made before the story began at Alexandria starts once at Alexandria; its progress (cleared
@@ -168,7 +170,10 @@ g = swap(g, "st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'ctesiphon';st.sel
          # 2026-12-13 (night): the title's new-game button reset the save and then put the player at Ctesiphon (4, 5);
          # saves made so (mark 3, at Ctesiphon, no city cleared) are moved once too; the mark is now 4
          "const mhOrd=raw.storyOrder|0,mhCity=resolveGameZone(st.zoneId)?.cityNodeId||st.zoneId;"
-         "if((mhOrd<3&&mhCity!=='alexandria')||(mhOrd<4&&mhCity==='ctesiphon'&&!st.clearedNodes.length)){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}",
+         "if((mhOrd<3&&mhCity!=='alexandria')||(mhOrd<4&&mhCity==='ctesiphon'&&!st.clearedNodes.length)){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}"
+         # 2026-12-13 (night, 2): a save left on the street map of the crossing by the rules above or by a new game (mark < 5)
+         # moves once to the place of arrival on the whole map of Alexandria, next to the door of the crossing; the mark is now 5
+         "const mhPol=INTERIOR_ZONES.alexandria_polis;if(mhOrd<5&&st.zoneId==='alexandria'&&mhPol&&mhPol.spawn){st.zoneId='alexandria_polis';st.selectedNodeId='alexandria';raw={...raw,px:mhPol.spawn.x,py:mhPol.spawn.y,pDir:'up',interiorReturn:null};}",
          'fallback')
 g = swap(g, "const first=OVERWORLD_ZONES.ctesiphon.landmarks[0],steps=[{label:'史料を調べる',detail:'クテシフォンの「西方宣教の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'祭司と対話し、都市ボス論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('ctesiphon')}, {label:'西方への一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='ctesiphon')}];",
          "const first=OVERWORLD_ZONES.alexandria.landmarks[0],steps=[{label:'史料を調べる',detail:'アレクサンドリアの「ファロス大灯台の史料」を調べる。',done:state.discoveredLandmarks.includes(first.id)}, {label:'最初の都市ボス',detail:'この町の都市ボスと対話し、論戦の4問中3問に正解する。時間制限はありません。',done:state.clearedNodes.includes('alexandria')}, {label:'ナイルへの一歩',detail:'街の出口、または地図から次の土地を訪ねる。',done:state.visitedZones.some(id=>OVERWORLD_ZONES[id]&&id!=='alexandria')}];",
@@ -261,7 +266,12 @@ def edit_module(name, pairs):
     d = d[:a] + t.encode('utf-8') + d[b:]
 
 edit_module('game.js', [
-    ('enterZone("ctesiphon", 4, 5, false);', 'enterZone("alexandria", 10, 7, false);', 'new game after reset'),
+    ('enterZone("ctesiphon", 4, 5, false);', 'INTERIOR_ZONES.alexandria_polis?.spawn ? enterZone("alexandria_polis", INTERIOR_ZONES.alexandria_polis.spawn.x, INTERIOR_ZONES.alexandria_polis.spawn.y, false) : enterZone("alexandria", 10, 7, false);', 'new game after reset'),
+    # 2026-12-13 (night, 2): at the boot, a journey not yet begun (at the crossing's place of arrival, no city cleared) starts on
+    # the whole map of Alexandria, at its place of arrival next to the door of the crossing
+    ('enterZone(state.zoneId || "ctesiphon", state.px ?? 4, state.py ?? 5, false);',
+     '{const P=INTERIOR_ZONES.alexandria_polis;if(P&&P.spawn&&state.zoneId==="alexandria"&&state.px===10&&state.py===7&&!state.clearedNodes.length){state.zoneId="alexandria_polis";state.px=P.spawn.x;state.py=P.spawn.y;state.selectedNodeId="alexandria";}}'
+     'enterZone(state.zoneId || "alexandria", state.px ?? 10, state.py ?? 7, false);', 'boot on the whole map'),
     ('"ctesiphon":"西へ向かうのか。ならば、君が誰から何を受け継いだのか、ここで聞かせてもらおう。"',
      '"ctesiphon":"西から戻ってきたのか。ならば、君が誰から何を受け継いだのか、ここで聞かせてもらおう。"', 'ctes challenge'),
     ("intro:'西へ向かう前に、君の教えがどこから来たのかを聞こう。地名と伝承を正しく語れるか。'",
