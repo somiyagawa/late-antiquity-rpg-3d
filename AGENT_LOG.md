@@ -265,3 +265,5 @@
 2026-12-14 02:03 Claude 開始: 2時間ごとの作り込みの回（18回目）。ナルムティス（メディネト・マーディ）。308a6440・53852606 は push の許可待ち（前回の終了行の f3da98eb は、修正後の 53852606 のこと）。
 2026-12-14 03:35 Claude 途中: ナルムティスのレネヌテトとソベクの神殿（narmouthis_sanctuary、1マス2 m）を作った。記録14・人4・論戦の相手1。試験：narmcheck（3787/3787マス）・narmwalk（参道の地図との出入り）・narmlang（en/grc/cop に日本語なし）・narmboss（ja・cop で勝利）・storyorder・regress・vehwalk・part3end・challtest17・serocheck・ptahcheck・resetflow。辞書 92語×3 追加のみ（cmpdict ch 0）。
 2026-12-14 03:45 Claude 終了: 18回目。a354f4ba（ナルムティスのレネヌテトとソベクの神殿）を作った。308a6440・53852606・a354f4ba は未公開（push は利用者の許可待ち）。考証メモ「ナルムティスの考証メモ」を新しく作った。
+2026-12-14 04:53 Claude 開始: 2時間ごとの作り込みの回（19回目）。ケリス（イスマント・エル＝ハラブ）。308a6440・53852606・0608e53d は push の許可待ち（前回の終了行の a354f4ba は、修正後の 0608e53d のこと）。
+2026-12-14 05:47 Claude 途中: ケリスの「囲い1」とトゥトゥ神殿、家4・家1〜3（kellis_enclosure、120×56、1マス2 m）を作った。記録15・人4・論戦の相手1・辞書98語×3（追加のみ、cmpdict ch 0）。試験：kelbfs（届かないマスなし）、kelcheck・kelwalk（村の (3, 4) ⇄ 東の端）、kellang（188語、日本語の残りなし）、kelboss（ja・cop で勝ち）、回帰（storyorder・regress・vehwalk・part3end・challtest17・serocheck・ptahcheck・narmcheck・resetflow）すべて通過。
