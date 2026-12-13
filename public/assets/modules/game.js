@@ -13596,7 +13596,7 @@ function initBattleFixedViewport(){
       initHistoricalOpponents();
       if(typeof initTownsfolkWorld==='function')initTownsfolkWorld();
       if(typeof initNarrativeEraWorld==='function')initNarrativeEraWorld();
-      if(typeof initFinaleWorld==='function')initFinaleWorld();
+      if(typeof initFinaleWorld==='function')initFinaleWorld();if(typeof initPart3World==='function')initPart3World();
       if(typeof initLibraryExpansionWorld==='function')initLibraryExpansionWorld();
       if(typeof initTempleExpansionWorld==='function')initTempleExpansionWorld();
       if(typeof initConnectingRoutesWorld==='function')initConnectingRoutesWorld();
