@@ -298,6 +298,7 @@ for(const c of STARTER_COMPANIONS)PORTRAITS[c.portrait]=STARTER_CHARACTER_ART[c.
         py: 7,
         pDir: "up",
         visitedZones: ["alexandria"],
+        storyOrder: 2,
         discoveredLandmarks: [],
         relicsFound: [],
         defeatedTrainers: [],
@@ -12385,7 +12386,7 @@ function normaliseSave(raw){
  st.prologueSeen = raw.prologueSeen === true;
  st.prologuePage = !st.prologueSeen && PROLOGUE.SCENES.some(scene => scene.k === raw.prologuePage) ? raw.prologuePage : '';
  st.storyStarted=raw.storyStarted===true||st.stepsTaken>0||st.clearedNodes.length>0;
- st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';
+ st.zoneId=resolveGameZone(raw.zoneId)?raw.zoneId:'alexandria';st.selectedNodeId=NODES.some(n=>n.id===raw.selectedNodeId)?raw.selectedNodeId:resolveGameZone(st.zoneId).cityNodeId||'alexandria';if(raw.storyOrder!==2&&!st.clearedNodes.length&&(resolveGameZone(st.zoneId)?.cityNodeId||st.zoneId)!=='alexandria'){st.zoneId='alexandria';st.selectedNodeId='alexandria';raw={...raw,px:10,py:7,pDir:'up',interiorReturn:null};}
  normaliseInteriorSave(raw,st);
  normaliseStarterSave(raw,st);
  normaliseConversationSave(raw,st);
