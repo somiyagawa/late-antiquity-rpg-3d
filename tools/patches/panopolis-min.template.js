@@ -52,7 +52,7 @@
         const HOUSES = [[26, 32, 3, 10], [35, 43, 3, 9], [12, 21, 15, 22], [25, 33, 14, 21], [36, 43, 13, 20], [12, 19, 25, 32], [35, 43, 24, 32], [12, 20, 63, 72], [35, 43, 61, 72], [24, 32, 64, 72], [50, 62, 3, 8], [66, 80, 3, 8], [84, 98, 3, 8]];
         const TRACK = {x0: 48, x1: 98, y0: 66, y1: 71, posts: [[51, 68], [51, 69], [95, 68], [95, 69]]};
         const pGrid = (() => {
-          const g = []; for (let y = 0; y < PH; y++) { const r = []; for (let x = 0; x < PW; x++) r.push(x <= RIV || y === 0 || y === PH - 1 || x === PW - 1 ? 'L' : '.'); g.push(r); }
+          const g = []; for (let y = 0; y < PH; y++) { const r = []; for (let x = 0; x < PW; x++) r.push(x <= RIV ? '~' : y === 0 || y === PH - 1 || x === PW - 1 ? 'L' : '.'); g.push(r); }   // the Nile: the engine's water sheet
           const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined) g[y][x] = c; };
           const fill = (x0, x1, y0, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) set(x, y, c); };
           const rect = (x0, x1, y0, y1, keep) => { for (let x = x0; x <= x1; x++) { set(x, y0, 'L'); set(x, y1, 'L'); } for (let y = y0; y <= y1; y++) { set(x0, y, 'L'); set(x1, y, 'L'); } for (const [x, y] of keep || []) set(x, y, '.'); };
@@ -124,12 +124,12 @@
           '亜麻を細く紡いで、ここで織るの。神官さまの衣も、亡くなった人を包む布も、この町の布よ。',
           [['どうしてこの町の布がいいの？', '母から娘へ、ずっと織り方を伝えてきたから。それに、ナイルのそばで亜麻がよく育つの。'],
            ['模様は？', '縁に、紫の糸で小さな模様を織り込むの。ギリシア風の人たちが好むのよ。']],
-          {sex: 'f', skin: '#a07656', hair: '#1c140e', hairStyle: 'long', beard: 'none', tunic: '#ece2cc', len: 'ankle', belt: '#7a5a3a', mantle: {style: 'veil', color: '#8a6a8a'}, head: 'none', props: []});
+          {sex: 'f', skin: '#a07656', hair: '#1c140e', hairStyle: 'long', beard: 'none', tunic: '#ece2cc', len: 'ankle', belt: '#7a5a3a', mantle: {style: 'palla', color: '#8a6a8a'}, head: 'none', props: []});
         talker(PZD, 'clerk', 'ストラテゴスの役所の書記 アウレリオス（創作）', 'pattig', spot(17, 7),
           'テーバイスの役所から、毎日のように手紙が来る。麦を出せ、兵に払え、記録を写せ、とな。',
           [['大変そうだね。', '手紙はみんな写しを取っておく。あとで「出していない」と言われないようにな。'],
            ['何語で書くの？', 'もちろんギリシア語だ。役所の言葉だからな。']],
-          {sex: 'm', skin: '#a07656', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#e4dac4', len: 'knee', belt: '#6b4a2a', mantle: {style: 'himation', color: '#c8b894'}, head: 'none', props: ['scroll']});
+          {sex: 'm', skin: '#a07656', hair: '#2a1c12', hairStyle: 'short', beard: 'short', tunic: '#e4dac4', len: 'knee', belt: '#6b4a2a', mantle: {style: 'diag', color: '#c8b894'}, head: 'none', props: ['scroll']});
         talker(PZD, 'priest', 'ミンの神官 パミン（創作）', 'egyptian_priest', spot(59, 34),
           'ミンさまは東の砂漠の道を守り、畑を実らせてくださる。ギリシア人は、パンさまと呼ぶがね。',
           [['同じ神さま？', '名前が二つあっても、この町の神さまは一柱だ。祭りの日には、ギリシア風の競技もある。'],
@@ -143,7 +143,7 @@
         challenger({
           id: 'pan_min', name: '競技の審判 パニスコス（創作）', role: 'パノポリスのパンの大祭の競技を取り仕切る審判（創作の人物）', city: 'panopolis', sprite: 'greek_philosopher', portrait: 'priest', rank: 'I', level: 24,
           label: 'パンの町の試問', accolade: 'パンの大祭の審判', type: '町の記録', playerType: '伝承', theme: 'メリトアメンの巨像・ペルセウスの競技・ストラテゴスの手紙',
-          look: {sex: 'm', skin: '#b08866', hair: '#d8d0c0', hairStyle: 'short', beard: 'long', tunic: '#ece6d6', len: 'ankle', belt: '#8a6e4a', mantle: {style: 'himation', color: '#8a3a3a'}, head: 'none', props: ['staff']},
+          look: {sex: 'm', skin: '#b08866', hair: '#d8d0c0', hairStyle: 'short', beard: 'long', tunic: '#ece6d6', len: 'ankle', belt: '#8a6e4a', mantle: {style: 'diag', color: '#8a3a3a'}, head: 'none', props: ['staff']},
           intro: 'ミンさまの神殿へ進む前に、この町の言い伝えを三つ尋ねよう。',
           stance: 'メリトアメンの花崗岩の巨像、ペルセウスの競技、ストラテゴスあての手紙を、記録から確かめる。',
           evidence: 'エジプト観光考古省は巨像の大きさを、ハーフェズは競技を、ダンカン＝ジョーンズは手紙の年代を伝える。',
@@ -177,10 +177,8 @@
             ls = St('#d6c8a6'), ls2 = St('#c8b892'), ls3 = St('#e4d8bc'), mud = St('#a88e68'), mud2 = St('#9a8260'), mud3 = St('#b49c78'), white = St('#ece6d6'),
             granite = St('#b8847a'), granite2 = St('#a87468'), dark = St('#2e2620'), red = St('#9a4a34'), ochre = St('#c8963c'), blue = St('#4a6a8a'), wood = St('#6a4c30'), linen = St('#eee6d2'), purple = St('#6a3a6a');
           // the ground, the river, the paved way and the track
-          e.quad([-200, -.02, -200], [320, -.02, -200], [320, -.02, 280], [-200, -.02, 280], sand, EA, [55, -5, 38]);
+          e.quad([RIV + .5, -.02, -200], [320, -.02, -200], [320, -.02, 280], [RIV + .5, -.02, 280], sand, EA, [55, -5, 38]);
           e.quad([RIV + .5, .02, .5], [PW - .5, .02, .5], [PW - .5, .02, PH - .5], [RIV + .5, .02, PH - .5], earth, EA, [55, -5, 38]);
-          e.quad([-120, .01, -60], [RIV + .5, .01, -60], [RIV + .5, .01, PH + 60], [-120, .01, PH + 60], water, PL, [-20, -5, 38]);
-          for (let i = 0; i < 8; i++) { const z = 6 + i * 9 + hash(i, 1) * 3, x = -6 - hash(i, 2) * 18; e.quad([x - 2.5, .05, z - .5], [x + 2.5, .05, z - .5], [x + 2.5, .05, z + .5], [x - 2.5, .05, z + .5], water2, PL, [x, 0, z]); }
           for (const [x, z] of [[4, 20], [3, 46], [5, 60]]) { span(x - 2.2, x + 2.2, z - .6, z + .6, .05, .4, wood, WD); box(x, .45, z, .08, 2.6, .08, wood, WD); e.quad([x, 3.0, z], [x + 1.6, 1.2, z], [x + 1.6, 1.2, z + .02], [x, 3.0, z + .02], linen, PL, [x, 2, z]); }   // boats with sails
           span(QX - .5, QX + .3, .5, PH - .5, 0, .25, ls2, ASH);                                                                   // the quay edge
           e.quad([QX + 1.5, .03, AY - 2.5], [EN.x0 - .5, .03, AY - 2.5], [EN.x0 - .5, .03, AY + 2.5], [QX + 1.5, .03, AY + 2.5], pave, PL, [28, -5, AY]);
