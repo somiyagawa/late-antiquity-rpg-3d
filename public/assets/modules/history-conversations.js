@@ -500,7 +500,10 @@ const HISTORY_CONVERSATIONS = (() => {
     w_cyrene: 'africa', w_leptis: 'africa', w_carthage: 'africa',
     w_jebel_barkal: 'kush', w_meroe: 'kush', w_aksum: 'kush', w_sanaa: 'kush', w_shibam: 'kush'
   };
-  const ZONE = {road_libya_coast: 'africa', lake_delta_north: 'delta', road_delta_west: 'delta', road_berenike_edfu: 'redsea', v15_euphrates_path: 'persia'};
+  const ZONE = {road_libya_coast: 'africa', lake_delta_north: 'delta', road_delta_west: 'delta', road_berenike_edfu: 'redsea', v15_euphrates_path: 'persia',
+    w_road_najran: 'kush', w_road_hijaz: 'syria',   // 2026-12-15: South Arabia; the Hijaz from Petra
+    w_road_khorasan: 'persia', w_road_parthia: 'persia', w_road_margiana: 'persia', w_road_hindukush: 'persia', w_road_gandhara: 'persia', w_road_sogdiana: 'persia'};
+  const ROAD_LABEL = {w_road_khorasan: 'イラン高原と中央アジア', w_road_parthia: 'イラン高原と中央アジア', w_road_margiana: 'イラン高原と中央アジア', w_road_hindukush: 'イラン高原と中央アジア', w_road_gandhara: 'イラン高原と中央アジア', w_road_sogdiana: 'イラン高原と中央アジア'};
   const ANCHOR = {
     ctesiphon: ['eran', 'deportees'], kirkuk: ['adiabene', 'ardashir'], road_tigris: ['samuel', 'rav'], v15_euphrates_path: ['samuel', 'rav', 'hatra'],
     v13_ctes_river: ['deportees'], w_seleucia: ['vehard'], w_hatra: ['hatra'], w_road_singara: ['hatra', 'resaena'], w_road_zab: ['adiabene'],
@@ -682,7 +685,7 @@ const HISTORY_CONVERSATIONS = (() => {
       const pool = NAMES[region][c], name = pool[Math.floor((i - 1) / CAST[region].length) % pool.length];
       const topics = topicsForRoad(z);
       const p = {key: 'hist_' + z.id, zones: [z.id], at: [7 + (i % 3), 5 + (i % 2)], name: role + ' ' + name, sprite, look: LOOK[look],
-        role: '道中の語らい · ' + LABEL[region], place: (z.title || '旅の途中').replace(/^\d+\.\s*/, ''), opening,
+        role: '道中の語らい · ' + (ROAD_LABEL[z.id] || LABEL[region]), place: (z.title || '旅の途中').replace(/^\d+\.\s*/, ''), opening,
         topics: topics.map(t => ({id: t.id, q: t.q, say: t.say, note: t.note, src: t.src, title: t.title, period: t.period}))};
       const rec = LEARNING_DIALOGUES.place(p);
       if (rec) { LEARNING_DIALOGUES.PEOPLE.push(p); travellers.push({zone: z.id, region, id: rec.id, name: p.name, topics: topics.map(t => t.key)}); }
