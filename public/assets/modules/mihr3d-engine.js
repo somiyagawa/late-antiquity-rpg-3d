@@ -12267,7 +12267,7 @@ const MH_TEMPLE_VIEWS={
         court: {L: 46.88, W: 42.305, cols: 12, colH: 11, colR: 1, kind: 'edfu-composite', back: false},
         hall: {W: 38, D: 20, H: 16, nx: 6, nz: 3, colH: 13, colR: 1.1, kind: 'open', screen: true, screenH: 6.5},
         inner: [{W: 34, D: 15, H: 13}, {W: 34, D: 40, H: 11}]},
-  komombo:{name: 'コム・オンボの二重神殿', stone: '#cfb48b', stone2: '#b89b72', capital: '#d9c29a', zf: 3.5, double: 9,
+  komombo:{name: 'コム・オンボの二重神殿', custom: 'komombo', dims: {W: 28.5, L: 44}, stone: '#cfb48b', stone2: '#b89b72', capital: '#d9c29a', zf: 3.5, double: 8.7,
         pylon: {w: 50, h: 18, t: 8, gate: 5}, court: {L: 30, W: 40, cols: 4, colH: 8, colR: .9, kind: 'open'},
         hall: {W: 36, D: 14, H: 13, nx: 6, nz: 2, colH: 11, colR: 1, kind: 'open', screen: true, screenH: 5.5},
         inner: [{W: 32, D: 12, H: 11}, {W: 30, D: 26, H: 9}]},
@@ -13335,6 +13335,77 @@ function mhEdfuCourtColumn(m,x,y,z,r,h,shaft,capital) {
   m.box(x,crownY,z,r*3.65,r*3.42,h*.08,shaft,U.ashlar,light);
   return {variant,shaftH};
 }
+
+// Kom Ombo as an intact mid-third-century sanctuary, not as the cleared ruin
+// visible today.  The 28.5 x 44 m inner temple follows Arnold's published
+// dimensions; the forecourt has sixteen columns, and each hypostyle has ten.
+// The two cult axes remain distinct through every doorway and end in paired
+// sanctuaries.  River positions are interpretive: current research places the
+// sanctuary on a plateau between two former Nile arms, but neither third-
+// century bank line nor the landing stage has been recovered exactly.
+function mhKomOmboTemple(m,x,y,z,s){
+  const stone=Ee(s.stone||'#cfb48b'), edge=Ee(s.stone2||'#b89b72');
+  const cap=Ee(s.capital||'#d9c29a'), dark=Ee('#2a221b');
+  const earth=Ee('#a78c68'), wet=Ee('#416f72'), floor=Ee('#c6aa80');
+  const T=y+l(2.35), X=v=>x+l(v), Z=v=>z+l(v);
+  const box=(cx,yy,cz,w,d,h,c=stone,mat=U.ashlar,trim=edge)=>m.box(X(cx),yy,Z(cz),l(w),l(d),l(h),c,mat,trim);
+  const column=(cx,cz,h=9,r=.72,kind='open')=>ra(m,X(cx),T,Z(cz),l(r),l(h),stone,cap,kind);
+  const twinWall=(cz,w,h,doorW=2.7,axis=4.4,depth=1.35)=>{
+    const cuts=[-w/2,-axis-doorW/2,-axis+doorW/2,axis-doorW/2,axis+doorW/2,w/2];
+    for(let k=0;k<cuts.length-1;k+=2){const a=cuts[k],b=cuts[k+1];if(b>a)box((a+b)/2,T,cz,b-a,depth,h);}
+    for(const ax of[-axis,axis]){
+      box(ax,T+l(6.4),cz,doorW+1.15,depth,1.1,edge);
+      m.quad([X(ax-doorW/2),T+.01,Z(cz+depth/2+.02)],[X(ax+doorW/2),T+.01,Z(cz+depth/2+.02)],
+        [X(ax+doorW/2),T+l(6.35),Z(cz+depth/2+.02)],[X(ax-doorW/2),T+l(6.35),Z(cz+depth/2+.02)],dark,[X(ax),T+l(3),Z(cz+2)],U.dark);
+    }
+  };
+
+  // High alluvial/desert terrace and the two channels that bounded it.
+  m.frustum(x,y-.04,Z(-40),l(92),l(112),l(78),l(101),l(2.4),earth,U.rubble,floor,U.rubble);
+  for(const side of[-1,1])m.quad([X(side*38),y+.035,Z(10)],[X(side*54),y+.035,Z(10)],
+    [X(side*50),y+.035,Z(-94)],[X(side*35),y+.035,Z(-94)],wet,[x,y-4,Z(-40)],U.sea);
+  // Low access ramps are plausible necessities; their exact courses are lost.
+  for(let k=0;k<7;k++)box(0,y+l(k*.34),7.8-k*.95,17-k*.8,1.25,.34,k%2?edge:stone);
+
+  // Three-metre stone enclosure, rectangular court and Ptolemy XII gate zone.
+  box(-23,T, -35.5,3,85,4.2,edge); box(23,T,-35.5,3,85,4.2,edge);
+  box(0,T,-78,49,3,4.2,edge); twinWall(7,49,9.2,3.1,4.8,2.7);
+  // Sixteen columns: five on either side and three along each transverse side.
+  for(const sx of[-18,18])for(let k=0;k<5;k++)column(sx,-1-k*6.1,7.7,.68);
+  for(const zz of[-2,-27.5])for(const xx of[-9,0,9])column(xx,zz,7.7,.68);
+  box(0,T-.02,-14.8,43,27,.18,floor,U.ashlar);
+  for(const sx of[-18,18])box(sx,T+l(7.7),-14.8,3.2,28,1.05,edge);
+
+  // The 28.5 x 44 m temple proper: pronaos and two ten-column halls.
+  const sideWall=(cx,cz,d,h)=>box(cx,T,cz,1.55,d,h);
+  twinWall(-29,28.5,12.7,2.75,4.35,1.55);
+  sideWall(-13.72,-51,44,11.4); sideWall(13.72,-51,44,11.4);
+  const row5=(zz,h=9.7)=>[-10.4,-5.2,0,5.2,10.4].forEach(xx=>column(xx,zz,h,.78,'open'));
+  row5(-32.3,10.4); row5(-35.9,10.4);
+  row5(-39.5,8.9); row5(-43.1,8.9);
+  // Screen walls leave both processional axes open, and low side screens make
+  // the dual facade legible from the court.
+  for(const xx of[-7.8,0,7.8])box(xx,T,-30.05,3.2,1.0,4.8,edge);
+  box(0,T+l(11.1),-36.5,28.5,15.0,1.2,edge);
+  for(const zz of[-32.5,-36.1,-39.7,-43.3])box(0,T+l(9.7),zz,28.5,1.15,.9,edge);
+
+  // Three transverse rooms, then paired bark sanctuaries within an ambulatory.
+  for(const zz of[-46,-50,-54])twinWall(zz,28.5,8.7,2.45,4.35,1.25);
+  twinWall(-58,28.5,8.7,2.35,4.35,1.25);
+  twinWall(-73,28.5,8.7,2.35,4.35,1.25);
+  // Divider and sanctuary side walls; paired dark granite pedestals survive as
+  // the visual endpoints of the two axes.
+  box(0,T,-65.5,1.15,15,8.7,edge);
+  for(const ax of[-4.35,4.35]){
+    box(ax,T+.02,-68.2,2.9,4.0,.72,Ee('#514c49'),U.granite);
+    box(ax,T+.02,-71.0,6.3,2.8,6.6,stone);
+  }
+  box(0,T+l(8.7),-59.5,28.5,27.0,1.0,edge);
+  // Roof stairs and service rooms are compressed into the east ambulatory.
+  for(let k=0;k<6;k++)box(10.8,T+l(k*.58),-59.2-k*.62,4.1,1.1,.6,k%2?stone:edge);
+
+  return {height:l(15.1),prim:{cx:x,cz:Z(-4),ax:l(25),az:l(12),y0:y,h:l(11),tx:l(8),tz:l(8)}};
+}
 /* landscape-3c:end */
 function mhKaranisSite(i, t) {
   const mud = Ee('#a58b66'), mud2 = Ee('#957a58'), lime = Ee('#d9ccad'), dark = Ee('#2a211b'), wood = Ee('#6b4a2c');
@@ -14066,7 +14137,7 @@ function mhPhilaeTemple(i, e, t, n, s) {
   const H = H1 + HC;
   return {height: l(H), prim: {cx: X(.3), cz: Z(-T / 2), ax: l(19.7), az: l(T / 2), y0: t, h: l(H), tx: l(18.2), tz: l(T / 2 - B)}};
 }
-const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};
+const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple};
 
 // Plate panels: an engraving prepared as a transparent texture (dark lines on clear ground), laid on the stone.
 const mhPlateTextures = new Map();

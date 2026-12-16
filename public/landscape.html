@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -77,6 +77,10 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 </nav></details></nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
+<nav id="komomboAngles" hidden>
+<button data-key="komombocourt">16柱の前庭と二重軸</button>
+<button data-key="komomboterrace">二つの流路に挟まれた高台</button>
+</nav>
 <nav id="esnaAngles" hidden>
 <button data-key="esnafacade">六柱のファサード</button>
 <button data-key="esnacolumns">柱頭とスクリーン壁</button>
@@ -106,7 +110,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=d229e2e03ccd"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=636163c53aa4"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -136,7 +140,9 @@ const presets={
  edfu:['edfu',[15,4.2,29],[0,8,-3],"エドフの大塔門","Great pylon at Edfu","実測幅69.745メートル、復元高33.53メートル。四つの旗竿溝には締結孔が二つずつあるが、旗竿は設置されなかった可能性が高い。","The pylon is 69.745 metres wide and 33.53 metres high as reconstructed. Each of four mast channels has two clamp openings; the masts were probably never erected."],
  edfugate:['edfu',[0,2.4,-10.5],[0,7.1,-2.8],"扉口と塔門橋","Gateway and pylon bridge","中庭から幅5.34メートルの通路と、高さ21.46メートルの橋を見上げる。大型石梁の本数は模型上の近似。","Look from the court through the 5.34-metre passage to the bridge at 21.46 metres. The number of modelled stone beams is approximate."],
  edfucourt:['edfu',[0,3.8,-9.2],[0,5.2,-28.5],"32柱の中庭","Court of thirty-two columns","側面12本ずつ、南側4本二列。大半が複合式柱頭だったことを反映し、植物の組合せは四種に要約した。","Twelve columns line each side and two southern rows contain four each. Most capitals were composite; four restrained variants summarize their plant forms."],
- komombo:['komombo',[12,10,21],[0,4,-4],"コム・オンボ","Kom Ombo","ソベクとハロエリスの二重神殿。並んだ入口を上から見渡す。","A raised view of the twin entrances to the temple of Sobek and Haroeris."],
+ komombo:['komombo',[28,11,24],[0,4,-18],"コム・オンボの二重神殿","Double Temple of Kom Ombo","二本の軸が前庭、二つの列柱室、横長室を貫き、二つの聖所へ至る。主殿は28.5×44メートル。","Two axes cross the court, both hypostyle halls and transverse rooms to reach twin sanctuaries. The inner temple measures 28.5 by 44 metres."],
+ komombocourt:['komombo',[22,8,-5],[0,3.0,-27],"16柱の前庭と二重軸","Sixteen-column court and twin axes","前庭の周囲に16柱。奥の大小二列柱室には各10柱が立ち、ソベクとハロエリスの動線を並行させる。","Sixteen columns line the court. Each of the two hypostyle halls has ten columns, preserving parallel routes for Sobek and Harwer."],
+ komomboterrace:['komombo',[0,43,12],[0,0,-40],"二つの流路に挟まれた高台","Plateau between two river arms","神域は二つの旧流路に縁取られた高台に置く。3世紀の水際と船着場の正確な位置は不明なので、河岸線は推定。","The sanctuary stands on a plateau bordered by two former channels. The third-century banks and landing place are not known precisely, so their lines are interpretive."],
  tebtunis:['tebtunis',[9,6,18],[0,2,-6],"テブトゥニス","Tebtunis","日干し煉瓦の囲壁と、石造の神殿門。門前から内側を望む。","A view through the stone gateway in the mudbrick enclosure."],
  crocodilopolis:['crocodilopolis',[-10,5,17],[0,3,-3],"クロコディロポリス","Crocodilopolis","ソベク神殿の復元案。塔門から列柱室へと続く。","A conjectural approach to the hall of Sobek through the pylon."],
  antinoe:['antinoe',[10,5,18],[0,3,-3],"アンティノオポリス","Antinoopolis","ローマの都市に先立つラメセス2世の神殿。残存する高さは推定。","A temple of Ramesses II predating the Roman city. Its surviving height is conjectural."],
@@ -260,7 +266,7 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
@@ -297,7 +303,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

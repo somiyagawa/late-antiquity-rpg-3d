@@ -10097,11 +10097,11 @@ const MONUMENT_SITES = (() => {
     }
     /*mh-thebes-furnish-end*/
 
-    templeDungeon({id: 'komombo_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'コム・オンボの二重神殿', sub: 'ソベクとハロエリスの二つの門', scope: '二重の構成と建造の年代は史料に基づき、塔門・中庭・列柱室・聖所の大きさと柱の数は推定です。神官・会話・試問は学習用の創作です。',
+    templeDungeon({id: 'komombo_temple', parent: 'road_thebes_aswan', city: 'elephantine', title: 'コム・オンボの二重神殿', sub: 'ソベクとハロエリスの二つの門', scope: '主殿28.5×44メートル、二重軸、前庭16柱、大小二つの列柱室各10柱、三つの横長室、二聖所と周廊は専門研究に基づきます。3世紀の屋根・彩色・河岸線、門外の段丘と船着場の細部は推定です。神官・会話・試問は学習用の創作です。',
       anchor: {key: 'komombo', x: 11, y: 9, title: 'コム・オンボ（オンボス）への道', desc: 'コム・オンボ（古代エジプト語でネビト）は、ナイルの屈曲部の崖の上、肥沃な土地の北側にある。', src: SRC.komGEM, period: '地理'},
       hint: '二つの門から、二柱の神の神殿へ。南の出口から街道へ戻れます。',
       court: {fill: 'R', set: [[2, 5, 'G'], [13, 5, 'G'], [2, 9, 'T'], [13, 9, 'T']]},
-      model: {name: 'コム・オンボの二重神殿', stone: '#cfb48b', stone2: '#b89b72', capital: '#d9c29a', zf: 3.5, double: 9,
+      model: {name: 'コム・オンボの二重神殿', custom: 'komombo', dims: {W: 28.5, L: 44}, stone: '#cfb48b', stone2: '#b89b72', capital: '#d9c29a', zf: 3.5, double: 8.7,
         pylon: {w: 50, h: 18, t: 8, gate: 5}, court: {L: 30, W: 40, cols: 4, colH: 8, colR: .9, kind: 'open'},
         hall: {W: 36, D: 14, H: 13, nx: 6, nz: 2, colH: 11, colR: 1, kind: 'open', screen: true, screenH: 5.5},
         inner: [{W: 32, D: 12, H: 11}, {W: 30, D: 26, H: 9}]},

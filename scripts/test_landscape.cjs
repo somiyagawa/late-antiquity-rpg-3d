@@ -455,6 +455,20 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   console.log('Edfu surveyed court, composite capitals and pylon passage OK');
 }
 
+// Kom Ombo is a purpose-built dual sanctuary rather than the generic pylon
+// model. Both former river channels remain visible around the raised plateau.
+{
+  const {mhTempleStudy,MH_TEMPLE_VIEWS,Nc,we}=window.test;
+  const model=MH_TEMPLE_VIEWS.komombo;
+  assert.equal(model.custom,'komombo');
+  assert.deepEqual([model.dims.W,model.dims.L,model.double],[28.5,44,8.7]);
+  const temple=new Nc();mhTempleStudy(temple,'komombo');
+  assert.ok(temple.p.length>9000,'Kom Ombo custom temple should contain the dual court and halls');
+  assert.match(engine,/for\(const side of\[-1,1\]\)m\.quad.*U\.sea/s,
+    'Kom Ombo should retain both river channels');
+  console.log('Kom Ombo dual temple, court, halls and river terrace OK');
+}
+
 // The new scenery must stay clear of the playable court, the towpath
 // and the crossing. Test the same geometry at non-zero water elevation.
 {

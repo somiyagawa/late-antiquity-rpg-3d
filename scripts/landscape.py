@@ -159,6 +159,9 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    ('const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};',
+     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple};'),
+
     ('function ra(i,e,t,n,s,r,a,o,c){\nif(i.templeOverview',
      'function ra(i,e,t,n,s,r,a,o,c){\nif(c==="edfu-composite")return mhEdfuCourtColumn(i,e,t,n,s,r,a,o);\nif(i.templeOverview'),
     ("ra(i,e+side*l(3.9+col*4.15),t,g-l(1.8),A,S,r,o,'open');",

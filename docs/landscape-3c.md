@@ -315,3 +315,23 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 **記録に直接基づく部分**は塔門と中庭の上記寸法、32柱の配列、四つの旗竿溝と各二つの締結孔、橋の高さと石梁、採光・通風孔の存在である。**妥当な再構成**として、中庭の柱頭を単一の花形から四種の控えめな複合式へ替え、砂岩の色幅を限定した。個々の柱頭を現存柱番号と一対一には対応させていない。塔門正面に見せる採光孔は総数62の一部を代表させたもので、位置と布張り木枠の外観は未確定。梁の本数、目地、風化、堆砂も模型上の推定である。**創作**は見学用の光、空、カメラ位置。既存のアッダーの進行、NPC、会話、試問、移動グリッド、衝突、保存形式は変更しない。
 
 時代錯誤を避けるため、計画だけで終わった可能性の高い旗竿を完成状態で立てず、近代の照明・柵・舗装、キリスト教期以後の転用施設も加えない。現存の浮彫写真は既存の正面貼付を維持し、読めない碑文や彩色を新作していない。
+
+## 2026-12-17　コム・オンボ、二重神殿とナイル河岸段丘
+
+本編の `komombo_temple` と内部 `komombo_halls`、見学の [二重神殿](../public/landscape.html#komombo)、[16柱の前庭](../public/landscape.html#komombocourt)、[河岸段丘](../public/landscape.html#komomboterrace)。アッダーが旅する西暦240〜270年代には、プトレマイオス6世以来の主殿、プトレマイオス12世の門・前室、アウグストゥス期の増築、トラヤヌス帝までの装飾がすでに存在し得る。現在の崩落・近代の再建状態ではなく、3世紀に機能する神域として復元した。
+
+### 根拠と年代
+
+- Dieter Arnold, *Temples of the Last Pharaohs* (Oxford University Press, 1999), pp.188–190。Smithsonian Institution の [Eliot Elisofon Photographic Archives, object EEPA 1973-001, ref.34121](https://www.si.edu/es/object/archives/components/sova-eepa-1973-001-ref34121) に同書の要約が併載され、主殿28.5 × 44 m、二つの行列軸、正面の二門と側門、二聖所を囲む周廊、前方の三つの横長室と列柱室、厚さ3 mの石造周壁と柱廊前庭を確認できる。模型はこの関係を優先し、従来の一般的な大塔門模型を撤去した。
+- Françoise Labrique, [« Kom Ombo », *Dialogues d'histoire ancienne* 40.1 (2014), pp.164–165, fig.2](https://www.persee.fr/doc/dha_0755-7256_2014_num_40_1_3912)。PM VI 180 に基づく平面、大小列柱室と中央室の位置、2014年の写真・碑文記録事業を照合した。これは現代の保存状態の平面であり、屋根の3世紀の残り方を直接示さない。
+- Shafei Abd El-Monem Shafei, [“Notes on the Bandeau-Texts of Columns of Kom Ombo Temple,” *Bulletin of the Center of Papyrological Studies* 36.1 (2019), pp.287–302, esp. p.289 fig.1](https://bcps.journals.ekb.eg/article_58898_a487a5d7fb9bb016deeaa8915530be23.pdf#page=3)。中庭柱をティベリウス期、外列柱室をプトレマイオス12世、内列柱室をプトレマイオス8世に帰し、スクリーン壁に組み込まれた柱を除く三空間の柱を計36本とする。PM VI 180 の図と照合し、前庭16本、外列柱室10本、内列柱室10本として配置した。
+- Rosalind L. B. Moss and Ethel W. Burney, [*Topographical Bibliography of Ancient Egyptian Hieroglyphic Texts, Reliefs, and Paintings*, VI: Upper Egypt: Chief Temples, 2nd ed. (Oxford, 1952), pp.180–199, plan](https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf#page=198)。中庭、大小列柱室、横長室、二聖所と外周廊を番号付き平面で確認した。模型は個々の番号付き浮彫を転写せず、空間関係だけを採用する。
+- Aurélie Terrier, [“Temple de Kom-Ombo,” Institut de recherche sur l’architecture antique](https://www.iraa.mom.fr/recherche-activites/autres-recherches/temple-de-kom-ombo)、§§15–24。東岸の神殿が二つの旧流路に縁取られた高台にあり、その流路が後の大きな崩落に関係したこと、プトレマイオス6世からローマ時代までの建設、プトレマイオス12世末までの装飾、小ハトホル祠・誕生殿・井戸・池の存在を参照した。今回の模型では周辺建物を完了扱いにせず、位置を確定できないものは追加していない。
+- Aurélie Terrier, [“Sobek and Haroeris in Kom Ombo,” EPFL LAPIS](https://www.epfl.ch/labs/lapis/en/architectural-study-and-restitution-of-the-greco-roman-temple-of-sobek-and-haroeris-in-kom-ombo-upper-egypt-2/)。高台と二流路、プトレマイオス6世からローマ期の段階的建設、最後の装飾がトラヤヌス帝治下であることを独立して照合した。
+- Irene Forstner-Müller and Pamela Rose (eds.), [*Kom Ombo: City and Hinterland*](https://austriaca.at/0xc1aa5572_0x003f41fd.pdf), Austrian Archaeological Institute, 2024, pp.99–107, esp. pp.103–107, figs.113–120。ナイル流路の東方移動、旧流路、河岸侵食、19世紀末以後の護岸・土地拡張を確認。現代護岸、観光道、アスワン・ダム後の堆積地を3世紀へ遡らせない。
+
+### 実装と復元の確度
+
+**記録に直接基づく部分**は主殿28.5 × 44 m、左右二軸、前庭16柱、外列柱室2列×5柱、内列柱室10柱、三つの横長室、二聖所、周廊、厚さ3 mの石造囲壁である。**妥当な再構成**として、二つの扉を前庭から両列柱室・横長室・聖所まで同じ間隔で通し、黒色花崗岩の聖舟台を各軸の終点に置いた。屋根、梁の分節、階段、戸口高、柱高、スクリーン壁、砂岩の色と摩耗は個別実測を欠くため推定。**地形の推定**は、二つの流路の間に約2.35 m持ち上げた台地と低い取付階段を置くこと。3世紀の流路幅、水位、河岸線、船着場の正確な位置は判明しない。
+
+**創作**は見学用の空、光、カメラ、簡略化した水面。ソベクとハロエリスの神官・会話・試問は既存の学習用創作のまま。近現代のワニ博物館、観光船桟橋、護岸、照明、売店、後代の教会利用に伴う破壊を入れない。現存の崩落したマミシを完成形で追加せず、周辺小祠・井戸・池は次回以降の個別調査対象として残す。移動グリッド、入口、NPC、内室への接続、衝突、保存形式は変更していない。
