@@ -390,6 +390,11 @@ function mhLandscapeView(canvas,software=false) {
       if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
       else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
+      else if(id==='sphinx')mhGizaSphinxView(data);
+      else if(id==='giza'||id==='saqqara')mhPyramidStudy(data,id);
+      else if(id==='memphis')mhMemphisStudy(data);
+      else if(id==='babylon')mhBabylonView(data);
+      else if(Object.hasOwn(MH_TEMPLE_VIEWS,id))mhTempleStudy(data,id);
       else if(id==='syene')mhSyeneView(data);
       else if(id==='zeugma')mhZeugmaView(data);
       else if(id==='edessa'){
@@ -427,9 +432,11 @@ function mhLandscapeView(canvas,software=false) {
       site=id;
     }
     // Keep the full arc inside the shadow map in the wide view.
-    const offshore=id==='pharos'||id==='emporium';
-    scene.fog.near=offshore?88:22;scene.fog.far=offshore?343:196;
-    const span=id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const temple=Object.hasOwn(MH_TEMPLE_VIEWS,id);
+    const offshore=id==='pharos'||id==='emporium'||id==='giza'||id==='saqqara'||temple;
+    scene.fog.near=id==='sphinx'?60:offshore?88:22;
+    scene.fog.far=id==='sphinx'?492:offshore?343:196;
+    const span=id==='giza'?96:id==='saqqara'?60:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -2165,6 +2172,8 @@ function mhSoftwareView(canvas){
   if(!ctx)throw new Error('Canvas 2D unavailable');
   const light=new O(), normal=new O(), src=new Float64Array(9), screen=new Float64Array(12);
   let image,depth,w,h,painted=false;
+  const wall=new Float64Array(6);
+  let dressed=false;
   function triangle(i,j,k,r,g,b){
     const x=screen[i],y=screen[i+1],q=screen[i+2];
     const left=Math.max(0,Math.ceil(Math.min(x,screen[j],screen[k])));
@@ -2186,7 +2195,19 @@ function mhSoftwareView(canvas){
         if(z<=depth[p])continue;
         depth[p]=z;
         const t=p*4;
-        data[t]=r;data[t+1]=g;data[t+2]=b;data[t+3]=255;
+        let tone=1;
+        if(dressed){
+          // Project in world units, so seams stay attached while orbiting.
+          const y=(wall[1]+wall[3]*u+wall[5]*v)/z;
+          const course=Math.floor(y);
+          const x=(wall[0]+wall[2]*u+wall[4]*v)/z+course*.46;
+          const block=Math.floor(x);
+          const fade=Math.min(1,Math.max(0,(z-.017)*35));
+          const joint=y-course<.033||x-block<.015;
+          const tint=(((block*103+course*197)^(course*79))&31)-15;
+          tone+=fade*(tint*.0019-(joint?.104:0));
+        }
+        data[t]=r*tone;data[t+1]=g*tone;data[t+2]=b*tone;data[t+3]=255;
         painted=true;
       }
     }
@@ -2239,6 +2260,17 @@ function mhSoftwareView(canvas){
         const r=255*Math.sqrt(col[j]*(base+lit*sun.color.r))*(1-haze)+228*haze;
         const g=255*Math.sqrt(col[j+1]*(base+lit*sun.color.g))*(1-haze)+221*haze;
         const b=255*Math.sqrt(col[j+2]*(base+.06+lit*sun.color.b))*(1-haze)+200*haze;
+        const type=attr.aMat?.array[j/3];
+        dressed=(type===13||type===14)&&Math.abs(normal.y)<.78&&size===9&&
+          Math.min(src[2],src[5],src[8])>=near;
+        if(dressed){
+          const side=Math.abs(normal.x)>Math.abs(normal.z)?2:0;
+          for(let k=0;k<3;k++){
+            const off=(idx?idx[i+k]:i+k)*3;
+            wall[2*k]=pos[off+side]*1.85/1.67*screen[3*k+2]-(k?wall[0]:0);
+            wall[2*k+1]=pos[off+1]*1.85/.83*screen[3*k+2]-(k?wall[1]:0);
+          }
+        }
         triangle(0,3,6,r,g,b);
         if(size===12)triangle(0,6,9,r,g,b);
       }
@@ -2246,4 +2278,632 @@ function mhSoftwareView(canvas){
     ctx.putImageData(image,0,0);
   }
   return {render,inspect:()=>painted};
+}
+
+// Dressed temple wall faces. Only tag ashlar, leaving granite, unfired
+// brick, painted reliefs, cut rock and shadowed door openings intact.
+// Work in the source buffers at construction time, before batching.
+function mhTempleFinish(m,start,base,name) {
+  if(!name || name.includes('バルカル'))return;
+  const sandstone=/デンデラ|カルナク|ルクソール|エスナ|エドフ|コム・オンボ|フィラエ/.test(name);
+  const kind=sandstone?13:14;
+  for(let i=start;i<m.p.length;i+=9){
+    if(m.k[i/3]!==U.ashlar)continue;
+    const ny=m.n[i+1], underside=ny<-.45;
+    for(let j=i;j<i+9;j+=3){
+      m.k[j/3]=kind;
+      // Dust and reflected sand light at the foot, lost skylight below
+      // projecting mouldings. Vary gently across contiguous stonework.
+      const height=Math.max(0,m.p[j+1]-base);
+      const foot=Math.max(0,1-height/1.35);
+      const fleck=.026*Math.sin(m.p[j]*.89+m.p[j+2]*1.21+height*1.76);
+      const shade=(underside?.75:1)+fleck-.15*foot;
+      m.c[j]*=shade+.052*foot;
+      m.c[j+1]*=shade+.012*foot;
+      m.c[j+2]*=shade-.046*foot;
+    }
+  }
+}
+
+function mhTempleInside(zone,ground){
+  if(!zone.indoor||zone.interiorKind!=='temple')return;
+  if(zone.archStyle!=='egypt'&&!zone.templeExpansion&&
+    !['temple_kellis','temple_elephantine','temple_narmouthis','alexandria_serapeum_cella'].includes(zone.id))return;
+  const a=ground.group.getObjectByName('architecture')?.geometry.attributes;
+  if(!a?.color||!a.normal||!a.position||!a.kind)return;
+  // Different material numbering in the world batch. Restrict to stone
+  // and leave printed surfaces, floor slabs, lamps and timber untouched.
+  const c=a.color.array,p=a.position.array,n=a.normal.array,k=a.kind.array;
+  for(let j=0;j<k.length;j++){
+    if(k[j]!==4)continue;
+    const i=j*3, ny=n[i+1];
+    if(ny>.78)continue;
+    const foot=Math.max(0,1-Math.abs(p[i+1])/.87);
+    const shade=(ny<-.55?.78:1)-foot*.18+.029*Math.sin(p[i]*1.5+p[i+2]*.7+p[i+1]*3.1);
+    c[i]*=shade+.054*foot;
+    c[i+1]*=shade;
+    c[i+2]*=shade-.031*foot;
+  }
+  a.color.needsUpdate=true;
+}
+
+// Inspection only. The temple definitions are exact copies of the fifteen
+// monument-sites.js model literals (checked in test_landscape.cjs) so this
+// small page can run without initialising the game world or a save file.
+
+const MH_TEMPLE_VIEWS={
+  dendera:{name: 'デンデラのハトホル神殿', reliefs: false, stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
+        hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'dendera-hathor', screen: true, screenH: 7.5, roofKiosk: {dx:-10, dz:65, w:9, h:5, baseH:13, hathorPerimeter:true}},
+        inner: [{W: 34, D: 20, H: 15}, {W: 34, D: 46, H: 13}]},
+  karnak:{name: 'カルナクのアメン大神殿', stone: '#cdb38a', stone2: '#b9996f', capital: '#d6bf96', zf: 3.5, footY: -.04,
+        pylon: {w: 113, h: 31.65, hL: 21.7, hR: 31.65, unfinished: true, t: 14.5, gate: 12, gateH: 27.5, doorW: 7.4, doorH: 19.36, batter: 5, ramp: {L: 34, H: 19}},
+        court: {L: 82, W: 101, cols: 12, colH: 10, colR: 1, kind: 'bud', back: false},
+        hall: {W: 103, D: 52, H: 17, nx: 16, nz: 9, colH: 15, colR: 1.8, kind: 'bud', nave: {w: 8, n: 6, adj: 7, colH: 21, colR: 1.9, H: 24}},
+        inner: [{W: 70, D: 30, H: 14}, {W: 46, D: 60, H: 10}],
+        ramAvenue: true, taharqoKiosk:true,
+        sphinxes: [{dx: -8.3, dz: 4.6}, {dx: 8.3, dz: 4.6}, {dx: -8.3, dz: 8.3}, {dx: 8.3, dz: 8.3}]},
+  luxor:{name: 'ルクソール神殿', stone: '#d0b58a', stone2: '#ba9c71', capital: '#d8c198', zf: 3.5,
+        pylon: {w: 65, h: 24, t: 12, gate: 8, flags: true}, reliefs: {pylon: 'kadesh', crown: 'blue', swap: true},
+        obelisks: [{dx: -10.2, dz: 4.6, h: 25}, {dx: 10.2, dz: 4.6, h: 23}], luxorKings:true, colossi:[-25,-15,-6.5,6.5,15,25].map(dx=>({dx,dz:3.3,h:Math.abs(dx)>7?11:14,standing:Math.abs(dx)>7})),
+        court: {L: 57, W: 51, cols: 10, rows: 2, colH: 11, colR: .9, kind: 'bud', back: true},
+        colonnade: {L: 52, n: 7, colH: 16, colR: 1.7, gap: 10},
+        inner: [{W: 52, D: 45, H: 13}, {W: 36, D: 30, H: 10}]},
+  abydos:{seti: true, name: 'アビュドスのセティ1世神殿', stone: '#ddd0b3', stone2: '#c9b996', capital: '#e4d8bd', zf: 3.5,
+        court: {L: 10, W: 56}, hall: {W: 56, D: 33.5, H: 12}, inner: [{W: 56, D: 20, H: 10}, {W: 56, D: 16, H: 9}]},
+  athribis:{name: 'アトリビスのレピト神殿', stone: '#d9cba8', stone2: '#c5b48f', capital: '#e0d2b0', zf: 3.5,
+        hall: {W: 36, D: 16, H: 15, nx: 6, nz: 2, colH: 13, colR: 1, kind: 'hathor', screen: true, screenH: 6}, inner: [{W: 45, D: 59, H: 12}]},
+  herakleopolis:{name: 'ヘラクレオポリスのヘリシェフ神殿', stone: '#d6c8a6', stone2: '#c2b28e', capital: '#ddcfab', zf: 3.5,
+        pylon: {w: 35, h: 13, t: 9, gate: 6}, colossi: [{dx: -6, dz: 3.2, h: 7}, {dx: 6, dz: 3.2, h: 7}],
+        court: {L: 18, W: 31, cols: 4, colH: 7, colR: .7, kind: 'bud'}, hall: {W: 33, D: 22, H: 11, nx: 6, nz: 4, colH: 9.5, colR: .8, kind: 'bud'}, inner: [{W: 24, D: 19, H: 9}]},
+  gebelein:{name: 'ゲベレインのハトホル神殿（丘の上）', reliefs: false, stone: '#c9b089', stone2: '#b39670', zf: 3.5, hill: {r: 40, h: 22, twin: {dx: -95, dz: -10, r: 34, h: 26}},
+        enclosure:{W:27,L:31,H:3.2,t:1.3,gate:5.4}, hall: {W:12,D:9,H:5,nx:2,nz:1,colH:4,colR:.50}, inner:[{W:11,D:10,H:4.5}]},
+  esna:{name: 'エスナのクヌム神殿', esnaFloral:true, stone: '#c7a27e', stone2: '#b08a68', capital: '#d2b38c', zf: 3.5,
+        hall: {W: 33, D: 17, H: 15, nx: 6, nz: 4, colH: 13, colR: 1, kind: 'open', screen: true, screenH: 6}, inner: [{W: 28, D: 30, H: 11}]},
+  edfu:{name: 'エドフのホルス神殿', reliefs: false, stone: '#d3ba8f', stone2: '#bea277', capital: '#dcc59c', zf: 3.5,
+        enclosure: {W: 54, L: 120, H: 13, stone: true, front: -12, frontWall: false, t: 2.5},
+        edfuPylon: true, pylon: {w: 69.745, h: 33.53, t: 11.55, gate: 7.25},
+        court: {L: 46, W: 44, cols: 12, colH: 11, colR: 1, kind: 'open', back: false},
+        hall: {W: 38, D: 20, H: 16, nx: 6, nz: 3, colH: 13, colR: 1.1, kind: 'open', screen: true, screenH: 6.5},
+        inner: [{W: 34, D: 15, H: 13}, {W: 34, D: 40, H: 11}]},
+  komombo:{name: 'コム・オンボの二重神殿', stone: '#cfb48b', stone2: '#b89b72', capital: '#d9c29a', zf: 3.5, double: 9,
+        pylon: {w: 50, h: 18, t: 8, gate: 5}, court: {L: 30, W: 40, cols: 4, colH: 8, colR: .9, kind: 'open'},
+        hall: {W: 36, D: 14, H: 13, nx: 6, nz: 2, colH: 11, colR: 1, kind: 'open', screen: true, screenH: 5.5},
+        inner: [{W: 32, D: 12, H: 11}, {W: 30, D: 26, H: 9}]},
+  tebtunis:{name: 'テブトゥニスのソクネブトゥニス神殿', stone: '#d6c3a0', stone2: '#c0aa84', zf: 3.5, mud: '#a58b66',
+        enclosure: {W: 60, L: 80, H: 9, front: 0, gate: 14, t: 4}, gateway: {w: 14, h: 10, t: 5},
+        court: {L: 22, W: 50, cols: 0, wallH: 0.1}, hall: {W: 16, D: 12, H: 8, nx: 4, nz: 2, colH: 6.5, colR: .6, screen: true, screenH: 3.5}, inner: [{W: 16, D: 22, H: 7}],
+        kiosks: [{dz: 2.9, w: 4.8, h: 4.0}, {dz: 8.1, w: 5.2, h: 4.6}]},
+  crocodilopolis:{name: 'クロコディロポリスのソベク神殿', stone: '#d2bc95', stone2: '#bda37c', zf: 3.5, footY: .02,
+        pylon: {w: 40, h: 14, t: 8, gate: 6}, hall: {W: 26, D: 16, H: 11, nx: 4, nz: 2, colH: 9, colR: .9, screen: true, screenH: 4.5}, inner: [{W: 22, D: 30, H: 9}]},
+  antinoe:{name: 'ラメセス2世の神殿（アンティノオポリス）', stone: '#d7c6a4', stone2: '#c1ad87', zf: 3.5, antinoeTerrace:true,
+        pylon: {w: 40, h: 14, t: 8, gate: 6}, court: {L: 30, W: 30, cols: 6, colH: 8, colR: .8, kind: 'bud'},
+        hall: {W: 28, D: 16, H: 11, nx: 4, nz: 2, colH: 9, colR: .9}, inner: [{W: 22, D: 20, H: 9}]},
+  berenike:{name: 'ベレニケのイシス神殿', reliefs: false, stone: '#ddd2bb', stone2: '#c7baa0', capital: '#e3d8c2', zf: 3.5,
+        court: {L: 12, W: 24, cols: 0, wallH: 3.5}, hall: {W: 16, D: 9, H: 7, nx: 4, nz: 1, colH: 6, colR: .55}, inner: [{W: 12, D: 12, H: 6}],
+        statue: {dx: -8.3, dz: 3.2, h: .71}},
+  philae:{name: 'フィラエのイシス神殿', custom: 'philae', dims: {L: 77, W: 40, H: 18.1}, rearAxis:-.109, reliefs: {god: {female: true, dress: true, crown: 'throne', staff: true}}, stone: '#dccaa4', stone2: '#c6b089', capital: '#e2d2ad', zf: 3.5,
+        pylon: {w: 45.5, h: 18, t: 9, gate: 6},
+        court: {L: 28, W: 38, cols: 8, sides: [1], colH: 7, colR: .8, kind: 'open', wallH: 7, mammisi: {side: -1, W: 14, L: 22, H: 7.5, cols: 5}},
+        pylon2: {w: 32, h: 12, t: 7, gate: 5},
+        hall: {W: 22, D: 13, H: 10.5, nx: 4, nz: 2, colH: 9, colR: .9, kind: 'open', screen: true, screenH: 4},
+        inner: [{W: 20, D: 12, H: 8}, {W: 16, D: 14, H: 7}]},
+};
+
+function mhTempleStudy(data,id) {
+  const model=MH_TEMPLE_VIEWS[id];
+  // Use the map overview's simpler capitals and statuary here. Esna's
+  // hand-built floral meshes live in the full game, outside this module.
+  data.templeOverview=true;
+  Jy(data,0,0,0,{...model,esnaFloral:false,luxorKings:false});
+  data.box(0,-.68,0,620,620,.655,Ee('#c4a77c'),U.rubble);
+}
+
+// Pink granite, framed by older limestone casing. Give the lunette its paired
+// outward-facing sphinxes, without pretending to transcribe the damaged text.
+function mhDreamStela(m,x,y,z,k) {
+  const p=(u,v,w)=>[x+u*k,y+v*k,z+w*k], rear=p(-.35,1.5,0);
+  const rose=Ee('#a16753'), cut=Ee('#71473b'), edge=Ee('#bc8568');
+  const profile=[[-1.06,-.06],[1.06,-.06]];
+  for(let j=0;j<=12;j++) {
+    const a=Math.PI*j/12;
+    profile.push([1.06*Math.cos(a),2.72+.88*Math.sin(a)]);
+  }
+  for(let j=0;j<profile.length;j++) {
+    const [w,v]=profile[j], [b,h]=profile[(j+1)%profile.length];
+    m.tri(p(0,v,w),p(0,h,b),p(0,1.6,0),rose,rear,U.rubble);
+    m.quad(p(0,v,w),p(0,h,b),p(-.66,h,b),p(-.66,v,w),edge,rear,U.rubble);
+    m.tri(p(-.66,v,w),p(-.66,h,b),p(-.66,1.6,0),rose,rear,U.rubble);
+  }
+  const mark=(w,v,d,h,col)=>m.quad(p(.012,v,w),p(.012,v,w+d),
+    p(.012,v+h,w+d),p(.012,v+h,w),col,rear,U.rubble);
+  mark(-.96,2.2,1.92,.048,cut);
+  for(const s of [-1,1]) {
+    const a=(w,v,d,h)=>mark(s*w,v,s*d,h,cut);
+    a(.07,2.34,.61,.07); a(.09,2.42,.38,.11);
+    a(.34,2.53,.11,.14); a(.31,2.67,.16,.14);
+    a(.7,2.32,.06,.44); a(.68,2.77,.09,.12);
+    for(let j=0;j<4;j++)m.box(...p(-.41,.74*j-.05,s*1.41),.92*k,.68*k,.735*k,
+      Ee(j%2?'#cbad84':'#bea27d'),U.ashlar);
+  }
+}
+
+// Plateau sculpture in metres. Sections follow Lehner, Archaeology of an
+// Image, §§5.3–4. Intermediate profiles and the survival of colour are estimates.
+function mhGizaSphinx(m,x0,y0,z0) {
+  const p=(x,y,z)=>[x0+l(x),y0+l(y),z0+l(z)];
+  const tint=(col,f)=>col.map(c=>c*f), rand=mhRng(36077);
+  const rock=Ee('#c7aa81'), casing=Ee('#d4bb94'), patch=Ee('#e0cfb1');
+  const head=Ee('#b48e65'), face=Ee('#b77d5b'), shade=Ee('#85573e');
+  // Sloping beds cut back at different rates. Pinch the waist between
+  // haunches and elbows. Keep a narrow crest along the back.
+  const sections=[[-36.27,0,4.7],[-35.8,3.1,5.9],[-34,6,8.8],[-31,7.8,10.45],
+    [-27,8.65,11.65],[-23,8.3,11.5],[-19,7,11.22],[-16,5.7,11.15],
+    [-13,5.15,11.2],[-10,5,11.42],[-7,5.35,11.64],[-4,5.9,11.9],
+    [-1,6.6,12.15],[2,7.4,12.35],[5,7.85,12.38],[8,7.65,12.31],
+    [11,7.3,12],[13,6.35,10.74],[14.8,4.6,8.9],[15.68,2.8,6.85],[16,0,5.6]];
+  const beds=[[-.012,.98,.75],[.12,1,.94],[.25,.99,.97],[.28,.985,.87],
+    [.31,.91,.74],[.37,.95,.96],[.42,.94,1.02],[.46,.855,.87],[.51,.88,.87],
+    [.57,.94,1.06],[.62,.91,.91],[.67,.825,.78],[.73,.84,.94],[.77,.855,1.05],
+    [.85,.76,.95],[.91,.71,.99],[.97,.53,1.06],[1,.31,1.08],[1.005,0,1.06]];
+  for(const sign of [-1,1]) {
+    let prev;
+    for(const [x,w,h] of sections) {
+      const row=beds.map(([y,b])=>p(x,h*(y+.01*Math.sin(x*.31+y*9)*Math.sin(y*Math.PI)),
+        sign*w*b*(1+.036*(rand()-.5))));
+      // Explicit winding also covers the near-vertical chest and the rump.
+      if(prev)for(let j=1;j<row.length;j++) {
+        const a=sign>0?prev:row,b=sign>0?row:prev;
+        m.quad(a[j-1],b[j-1],b[j],a[j],tint(j<4?casing:rock,beds[j][2]*(.96+.07*rand())),
+          null,j<4?U.ashlar:U.bedrock);
+      }
+      prev=row;
+    }
+  }
+  // Joined superellipse rings: [height, centre x, centre z, radii x,z, tone].
+  function loft(rows,col,N=16,power=.8,mat=U.bedrock) {
+    const pow=a=>Math.sign(a)*Math.pow(Math.abs(a),power);
+    let prev;
+    for(const [y,x,z,a,b,f=1] of rows) {
+      const ring=Array.from({length:N},(_,j)=>{
+        const u=j*2*Math.PI/N;
+        return p(x+a*pow(Math.cos(u)),y,z+b*pow(Math.sin(u)));
+      });
+      const c=tint(col,f);
+      if(prev)for(let j=0;j<N;j++) {
+        const k=(j+1)%N;
+        m.quad(prev[j],ring[j],ring[k],prev[k],c,null,mat);
+      } else for(let j=1;j<N-1;j++)m.tri(ring[0],ring[j],ring[j+1],c,p(x,y+1,z),mat);
+      prev=ring;
+    }
+    const [y,x,z,,,f=1]=rows[rows.length-1];
+    for(let j=1;j<N-1;j++)m.tri(prev[0],prev[j],prev[j+1],tint(col,f),p(x,y-1,z),mat);
+  }
+  for(const s of [-1,1]) {
+    loft([[-.15,-24,s*7,9,2.5],[2,-24,s*7,9.4,2.55,.92],[3.3,-24,s*7,9.2,2.39],
+      [5,-24.7,s*7,8.2,2.04,.95],[7,-25.5,s*6.6,6.6,1.93],[8.9,-26,s*5.55,4.9,1.3]],
+      rock,16,.85);
+    loft([[-.1,7,s*6.28,8.8,2.87],[2.5,7,s*6.28,8.6,2.97],[4.6,7.5,s*6,7.3,2.72],
+      [6.1,7,s*5.86,6.6,2.1,.89],[8.3,7,s*5.2,5.2,1.9],[10.75,6.5,s*4,3.65,1.94]],
+      rock,16,.81);
+    loft([[-.18,22,s*4.75,13.75,3],[1.73,22,s*4.75,13.55,3,.94],
+      [2.61,22,s*4.75,13.43,2.89],[3.33,21,s*4.75,12.62,2.67,1.035],
+      [3.84,19,s*4.75,10.2,2.22],[4.7,13,s*4.75,5.2,2,.97]],casing,20,.39,U.ashlar);
+    const toe=s===1?34.55:34.29;
+    for(let j=0;j<4;j++) {
+      const x=toe-(j===0||j===3?.34:0), z=s*(2.73+j*1.36);
+      loft([[-.1,x,z,1.73,.77],[1.09,x,z,1.73,.78,.96],[2.27,x-.18,z,1.62,.76],
+        [2.77,x-.4,z,1.42,.72],[3.06,x-1.12,z,.8,.67]],casing,10,.66,U.ashlar);
+    }
+    // Small pale replacement stones embedded in older facing.
+    for(let r=0;r<5;r++)for(let j=0;j<7-r;j++){
+      const x=22+j*.91+r*.44+(s<0?-4:0);
+      m.box(...p(x,r*.365,s*(7.64-.011*r)),l(.88),l(.32),l(.35),
+        tint(patch,.9+rand()*.13),U.rubble);
+    }
+  }
+  mhDreamStela(m,x0+l(16.39),y0,z0,l(1));
+
+  // Neck and nemes, with flared wings behind the ears and two falling lappets.
+  loft([[9,10,0,4.3,4.6],[11.4,10.6,0,4.25,4.36],[13.45,11.54,0,3.64,3.4,.89],
+    [14.9,11.8,0,3.54,2.93]],rock);
+  loft([[12.32,11,0,3.25,3.27],[13.73,11.37,0,3.7,3.75,.9],
+    [16.32,11.05,0,4.09,5.15],[17.13,10.95,0,4,4.92,.94],
+    [18.24,11.45,0,4.01,3.68],[18.8,12.01,0,4.69,2.9,1.08],
+    [19.43,12.3,0,3.82,2.65],[19.91,12.42,0,2.7,2.3,1.04],
+    [20.05,12.64,0,1.71,1.54]],head,24,.68,U.rubble);
+  for(const s of [-1,1]) {
+    loft([[10.18,13.29,s*2.91,1.19,1.05],[11.12,13.31,s*3,1.36,1.24,.96],
+      [13.67,13.87,s*3.16,1.36,1.13],[16.28,13.1,s*3.67,1.43,1.34,1.02],
+      [17.21,12.86,s*3.08,1.14,1.36],[18.4,12.73,s*2.45,1.24,.96]],
+      head,12,.57,U.rubble);
+    loft([[15.56,14.8,s*2.17,.32,.28],[16.53,14.89,s*2.21,.57,.53],
+      [17.29,14.9,s*2.24,.53,.49],[17.58,14.82,s*2.19,.35,.37]],
+      face,12,.81,U.rubble);
+  }
+
+  // Model the relief in the face itself to let the moving sun pick out
+  // the orbital rims, the bridge of the nose, philtrum, lips and chin.
+  const gauss=u=>Math.exp(-u*u);
+  function relief(y,z) {
+    const v=Math.abs(z), eye=(v-1)/.61;
+    const base=16.66-.115*v*v-.18*gauss((y-14.28)/.32);
+    const brow=.22*gauss((y-17.71+.18*eye*eye)/.18)*gauss(eye*.62);
+    const orbit=gauss(eye)*(-.26*gauss((y-17.15)/.43)+.21*gauss((y-17.08)/.16));
+    const cheek=.16*gauss((y-16.26)/.49)*gauss((v-1.13)/.72);
+    const nose=gauss(v/.38)*(.54*gauss((y-16.81)/.92)+.56*gauss((y-16.13)/.31))
+      +.38*gauss((v-.4)/.23)*gauss((y-16.03)/.21);
+    const line=y-15.26-.055*Math.pow(v,2);
+    const lips=(.21*gauss((line-.13)/.104)+.22*gauss((line+.105)/.104))*gauss(v/.99);
+    return base+brow+orbit+cheek+nose+lips+.12*gauss((y-14.63)/.23)*gauss(v/.86);
+  }
+  const offsets=[0,.16,.29,.46,.63,.81,1,1.18,1.35,1.53,1.75,1.97,2.225];
+  const widths=offsets.slice(1).reverse().map(v=>-v).concat(offsets);
+  let prev;
+  for(const y of [14.34,14.47,14.65,14.89,15.03,15.15,15.26,15.39,15.51,15.74,15.91,
+    16.04,16.18,16.42,16.67,16.88,17.03,17.14,17.28,17.47,17.68,17.82,18.02,18.41,18.81]) {
+    const w=Math.min(1,.61+.32*(y-14.34)), row=widths.map(o=>{
+      const z=o*w;
+      return p(relief(y,z)-.52*Math.pow(o/2.225,8),y,z);
+    });
+    row.push(p(13.1,y,w*1.79),p(13.1,y,-w*1.79));
+    const mid=p(14.4,16.5,0);
+    if(prev)for(let j=0;j<row.length;j++) {
+      const k=(j+1)%row.length;
+      m.quad(prev[j],row[j],row[k],prev[k],tint(face,.97+.042*rand()),null,U.rubble);
+    }
+    if(!prev||y===18.81)for(let j=0;j<row.length;j++)
+      m.tri(row[j],row[(j+1)%row.length],p(15,y,0),shade,mid,U.rubble);
+    prev=row;
+  }
+  // Shallow worn edges in the stone. Avoid contrasting eyeballs.
+  for(const s of [-1,1]) {
+    function ridge(u,y,w) {
+      return p(relief(y,u)-.52*Math.pow(u/2.225,8)+w,y,s*u);
+    }
+    function stroke(start,width,curve,h,color) {
+      for(let j=0;j<10;j++) {
+        const a=start+width*j/10,b=a+width/10;
+        const edge=(z,k)=>ridge(z,curve((z-start)/width)+k,.039);
+        m.quad(edge(a,0),edge(b,0),edge(b,h),edge(a,h),color,p(13,16.5,0),U.rubble);
+      }
+    }
+    stroke(.39,1.22,t=>17.035+.115*Math.sin(Math.PI*t)+.05*t,.051,shade);
+    stroke(.39,1.22,t=>17.035-.1*Math.sin(Math.PI*t)+.05*t,-.034,shade);
+    stroke(.19,1.64,t=>17.61+.18*Math.sin(Math.PI*t)-.12*t,.082,shade);
+    stroke(0,1.04,t=>15.26+.055*t*t,.04,shade);
+  }
+  loft([[18.58,15.92,0,.58,.34],[19.19,16.35,0,.46,.45],[19.97,16.2,0,.44,.32],
+    [20.22,16.05,0,.25,.25]],head,12,.75,U.rubble);
+  return {height:l(20.2),prim:{cx:x0,cz:z0,ax:l(26),az:l(9),y0:y0,h:l(13),tx:l(24),tz:l(7)}};
+}
+
+// The close inspection view includes the cut along the north of the hollow.
+// Keep it separate from the terrain and footpaths of the playable plateau.
+function mhGizaSphinxView(m) {
+  mhGizaSphinx(m,0,0,0);
+  mhSphinxApron(m,0,-.041,0);
+  // Use the long sight lines from the playable plateau. Only the two
+  // nearer pyramids enter this inspection view's far clipping distance.
+  const landmarks=[];
+  kp(landmarks,-l(328),-l(433),{detail:false});
+  for(const item of landmarks.slice(0,2))item.build(m,0);
+  m.box(-165,-.6,-99,860,770,.58,Ee('#d8bd95'),U.rubble);
+  // Shallow aprons of accumulated sand against the paws and haunches.
+  const R=mhRng(245);
+  for(const sign of [-1,1]){
+    let prev;
+    for(let j=0;j<=64;j++){
+      const x=-18+j*.56;
+      const w=x<-8?Math.sqrt(Math.max(0,1-((x+13)/5.7)**2))*4.4:
+        x<0?3.35+.68*Math.cos(.54*x):x<8?4.28+.44*Math.sin(.55*x):4.04;
+      const row=[[-.42,.14],[.35,.073],[1.34,.031],[2.53,-.022]].map(([dz,y])=>
+        [x,y+.05*R(),sign*(w+dz+.27*R())]);
+      if(prev)for(let k=1;k<4;k++)
+        m.quad(prev[k-1],row[k-1],row[k],prev[k],Ee('#d8bd95',[0,.77,.94,1][k]+.025*R()),[x,-5,0],U.rubble);
+      prev=row;
+    }
+  }
+  const rock=Ee('#caad84'), sand=Ee('#d4b88c');
+  let prev;
+  for(let j=0;j<=32;j++) {
+    const x=-40+j*2, z=-11.7+Math.sin(j*.47)*.5;
+    const h=3.95-.056*x+.23*Math.cos(.75*j);
+    const row=[[-.01,z+2],[.4,z+.62],[h*.27,z+.19],[h*.36,z-.21],[h*.47,z],
+      [h*.52,z-.06],[h*.66,z-.44],[h*.88,z-.21],[h,z-.45],[h+.4,z-16]].map(([y,v])=>[x,y,v]);
+    if(prev)for(let k=1;k<row.length;k++)m.quad(prev[k-1],row[k-1],row[k],prev[k],
+      k===1||k===9?sand:rock,[x,0,z-20],k===1||k===9?U.rubble:U.bedrock);
+    prev=row;
+  }
+}
+
+// Limestone paving east of the forepaws. Keep it flush with the flat
+// ground reserved for the statue. No new obstacle, altar or trigger.
+function mhSphinxApron(m,x,y,z){
+  const rand=mhRng(199200);
+  for(let row=0;row<9;row++){
+    const edge=4.7+rand()*.82;
+    let a=-edge;
+    while(a<edge-.05){
+      const b=Math.min(edge,a+1.17+rand()*.88);
+      const X=x+l(36.4+row*1.01), Z=z+l(a), h=y+l(.105+rand()*.014);
+      const d=l(b-a-.016), w=l(.985);
+      const fade=.83+.15*rand();
+      m.quad([X,h,Z],[X+w,h,Z],[X+w,h,Z+d],[X,h,Z+d],
+        Ee('#dfc79f',fade),[X,h-1,Z],U.rubble);
+      a=b;
+    }
+  }
+}
+
+// Giza, in the existing Khufu / Khafre / Menkaure footprints. Large patches
+// group stones with similar weathering; the field shader supplies finer joints.
+function mhCasedPyramid(mesh,x,y,z,width,height,opts={}) {
+  const radius=l(width)/2, h=l(height), centre=[x,y+h*.25,z], rand=mhRng(width*100);
+  const granite=opts.granite||0, rough=granite>10, foot=qi(2*radius,2*radius);
+  const pale=Ee(granite?'#d9cfb6':'#e1d5b9'), rose=Ee(rough?'#ab7560':'#b48572');
+  mesh.ring(x,y-l(1.8),z,foot,foot,l(1.8),(granite?rose:pale).map(a=>a*.8),
+    {mat:granite?U.granite:U.casing,cap:false,center:centre});
+  for(let side=0;side<4;side++){
+    const ax=[0,1,0,-1][side], az=[1,0,-1,0][side];
+    function point(t,v,out=0){
+      const size=radius*(1-v/height), u=size*(2*t-1), w=size+l(out);
+      return [x+ax*w+az*u,y+l(v),z+az*w-ax*u];
+    }
+    let v=0;
+    while(v<height){
+      const red=v<granite, next=Math.min(red?granite:height,v+(red?1:v<4?1.25:5.5));
+      const count=Math.ceil(width*(1-v/height)/(red?6:v<4?3.6:11));
+      let start=0;
+      for(let j=0;j<count;j++){
+        const end=j===count-1?1:(j+.64+rand()*.72)/count;
+        const a=point(start,v), b=point(end,v), c=point(end,next), d=point(start,next);
+        const dust=1-.22*Math.exp(-v/3)*(.6+.4*Math.cos(21*start+side));
+        const shade=dust*(1+(rand()-.5)*(red?.30:.109));
+        const color=(red?rose:pale).map(q=>q*shade);
+        if(red&&rough&&rand()<.63){
+          // Unfinished faces stand proud of the dressed edges. Stay within
+          // the original base and leave all four arrises joined.
+          const s=start+(end-start)*.11, t=end-(end-start)*.11, depth=.12+.13*rand();
+          const e=point(s,v+.36,depth), f=point(t,v+.36,depth);
+          mesh.quad(a,b,f,e,color.map(q=>q*.8),centre,U.granite);
+          mesh.quad(e,f,c,d,color,centre,U.granite);
+          mesh.tri(a,e,d,color,centre,U.granite);
+          mesh.tri(b,c,f,color,centre,U.granite);
+        }else if(next===height) mesh.tri(a,b,c,color,centre,U.casing);
+        else mesh.quad(a,b,c,d,color,centre,red?U.granite:U.casing);
+        start=end;
+      }
+      v=next;
+    }
+  }
+  return {height:h,prim:{cx:x,cz:z,ax:radius,az:radius,y0:y,h,tx:0,tz:0}};
+}
+
+// Keep the six battered stages, preserving the irregular terraces between
+// them. Pale surviving faces alternate with patches of exposed local stone.
+function mhDjoserCourses(mesh,low,high,core,centre,stage,row){
+  const middle=low.map((p,i)=>p.map((q,k)=>(q+high[i][k])*.5));
+  const pale=Ee('#d9c9a7'), count=low.length;
+  for(let i=0;i<count;i++){
+    const j=(i+1)%count, phase=i*2*Math.PI/count;
+    for(let band=0;band<2;band++){
+      const a=band?middle:low, b=band?high:middle, r=2*row+band;
+      const worn=Math.cos(phase*7+stage*1.32)+.45*Math.sin(phase*13+r*.5)+r*.14;
+      const intact=worn<.48, shade=(.91+.17*Jt(i+stage*count,r))*(r===0?.85:1);
+      mesh.quad(a[i],a[j],b[j],b[i],(intact?pale:core).map(q=>q*shade),
+        centre,intact?U.casing:U.core);
+    }
+  }
+}
+
+function mhPyramidStudy(mesh,id) {
+  const giza=id==='giza', scale=giza?.25:1, first=mesh.p.length;
+  if(giza){
+    // Same builders as the playable site. Scale the entire inspection model
+    // uniformly so both ends of the diagonal fit the viewer's depth range.
+    const items=[];
+    kp(items,0,0,{main:true,near:true});
+    for(const item of items) item.build(mesh,0,()=>0);
+  }else{
+    Np(mesh,0,0,0,{near:true});
+    zp(mesh,0,0,l(18),l(278),l(545),()=>0);
+    Op(mesh,l(-154),0,l(300),57.8,43,.62);
+    Op(mesh,l(202),0,l(-166),73.3,49,.5);
+  }
+  if(scale!==1)for(let k=first;k<mesh.p.length;k++) mesh.p[k]*=scale;
+  // Only the viewer needs a substitute for the game's terrain. Shallow
+  // windrows break up the ground without covering the foot of the buildings.
+  const sand=Ee('#c9b18a'), below=[0,-100,0], rand=mhRng(7301);
+  const ground=(x,z)=>{
+    const ripple=Math.sin(x*.21+z*.36+.72*Math.sin(x*.19-z*.06));
+    return [x+.68*Math.sin(.53*z+x*.36),-.038+.082*ripple+.033*Math.cos(z*.23),z+.85*Math.cos(.62*x-z*.88)];
+  };
+  for(let i=-27;i<27;i++)for(let j=-27;j<27;j++){
+    const edge=t=>t*(3.8+.009*t*t), x=edge(i), a=edge(i+1), z=edge(j), b=edge(j+1);
+    const p=ground(x,z), q=ground(a,z), r=ground(a,b), s=ground(x,b);
+    const shade=.988+.021*rand()-.029*Math.cos(x*.12+z*.11);
+    mesh.quad(p,q,r,s,sand.map(v=>v*shade),below,U.rubble);
+  }
+}
+
+// Memphis, southern approach to Ptah. MO85 and MO1/26 are types from this
+// approach, not a matched pair. The sides follow the playable gate map.
+function mhPtahHedjet(S, cy, zh, u, stone, rough) {
+  const rows = [[1.8, 0, 1.02], [2.12, -.03, 1.06], [2.8, -.09, 1.03],
+    [3.65, -.14, .96], [4.68, -.2, .80], [5.6, -.24, .59],
+    [6.06, -.26, .43], [6.35, -.25, .43], [6.68, -.22, .51],
+    [6.94, -.2, .41], [7.08, -.18, .16]];
+  S.loft('y', rows.map(([h,z,r]) => [cy+h*u, 0, zh+z*u, r*u, r*u, r*u]),
+    stone, {rows:22, sides:26, q:1, rough, cap1:true, cap0:true});
+}
+function mhPtahSouth(i, x, t, z, height) {
+  const base = t + l(.58);
+  for (const s of [-1,1]) {
+    const cx = x + s*l(10), cz = z + l(8), west = s < 0;
+    // Keep within the existing statue footprints apart from a shallow
+    // projecting footing. A ledge picks up the oblique light.
+    i.frustum(cx,t-.05,cz, l(4.52),l(5.55),l(4.33),l(5.36),l(.39)+.05,Ee('#9a8468'),U.ashlar);
+    i.box(cx,t+l(.39),cz,l(4.24),l(5.28),l(.19),Ee('#c9b593'),U.ashlar);
+    if (west) {
+      const start = i.c.length;
+      carveLuxorColossus(i,cx,base,cz,l(height),true);
+      mhLimestone(i,start);
+    } else {
+      const h = l(height*.87), u = .95/23.56, Y = n => .05+n*u;
+      const P = {body:Ee('#a77461'),light:Ee('#b68a70'),dark:Ee('#855848')};
+      const project = ([a,b,c]) => [cx+a*h,base+b*h,cz+c*h];
+      const stone = templeStoneCarver(i,true,project,U.granite);
+      stone.brick(0,0,.4*u,7.2*u,.05,9*u,P.dark);
+      stone.brick(0,.05,-2*u,4.2*u,Y(17.2)-.05,1.6*u,P.dark);
+      stone.brick(0,.05,-.8*u,.9*u,Y(7.2)-.05,2.4*u,P.dark);
+      mhStandingKing(mhSculptor(i,project,U.granite),Y,u,P,
+        {crown:'ptahHedjet',beard:true,wear:.14,rough:.018*u*h});
+    }
+  }
+
+  // A dark joint bed and offset, individually chamfered flags. The centre
+  // wears lower than the silted margins. No new walk or collision surface.
+  let seed = 1852;
+  const rnd = () => (seed = Math.imul(seed,1664525)+1013904223 >>> 0)/4294967296;
+  const bed = Ee('#998362');
+  i.box(x,t-.045,z+l(18),l(8),l(44),.074,bed,U.bedrock);
+  for (let row=0;row<27;row++) {
+    const za = z+l(-4+row*44/27), zb = za+l(44/27);
+    const cuts = row%2 ? [-4,-2.8,-.65,1.74,4] : [-4,-1.65,1.04,4];
+    let a = -4;
+    for (let k=1;k<cuts.length;k++) {
+      const b = k===cuts.length-1 ? 4 : cuts[k]+(rnd()-.5)*.6;
+      const w=l(b-a)-.012, d=zb-za-.012, xx=x+l((a+b)/2);
+      const h=.019+rnd()*.008+Math.abs(a+b)*.003;
+      const tone=.88+.17*rnd(), sand=Ee('#ccb894',tone);
+      i.frustum(xx,t+.028,(za+zb)/2,w,d,w-.036-rnd()*.035,d-.044,h,
+        Ee('#ae9876'),U.bedrock,sand,U.bedrock);
+      a=b;
+    }
+  }
+  for (const s of [-1,1]) {
+    let edge, toe, foot, bank;
+    for (let j=0;j<=40;j++) {
+      const zz = z+l(4+j*.9);
+      const a=[x+s*l(3.6+.52*rnd()),t+.042+rnd()*.055,zz];
+      const b=[x+s*l(4.8+1.2*rnd()),t-.04,zz];
+      if (edge) i.quad(edge,toe,b,a,Ee('#b99f74',.92+rnd()*.11),[x,t-4,zz],U.rubble);
+      edge=a; toe=b;
+      // Slumped mud against the enclosure, receding behind the colossi.
+      const xx=x+s*l(7.45+j*1.16), y=l(.38+.33*rnd()+.2*Math.sin(j*.7));
+      const f=[xx,t+y,z+l(3.96)], g=[xx,t-.04,z+l(4.72+.73*rnd())];
+      if (foot) i.quad(foot,bank,g,f,Ee('#886f50',.9+rnd()*.2),[xx,t-3,z],U.rubble);
+      foot=f; bank=g;
+    }
+  }
+}
+function mhMemphisStudy(data) {
+  mhMemphisPtah(data,0);
+  data.box(0,-.84,-44,340,320,.82,Ee('#b49a71'),U.rubble);
+}
+
+// Egyptian Babylon. Face the east bank and return the stonework along
+// the existing mouth. Use the zone's water datum and leave both crossings free.
+function mhBabylonQuay(m,t) {
+  const rand=mhRng(110250), tone=(c,k)=>c.map(v=>v*k);
+  const shell=['#c9b28a','#c7ac86','#d6bf9a','#b7a079','#c0a47c'].map(c=>Ee(c));
+  const wet=Ee('#625842'), dark=Ee('#53402c'), wood=Ee('#876447');
+  // Dress the edges individually. The small upper bevels catch a raking light.
+  function block(x,z,w,d,lo,h,col) {
+    const W=w*.5,D=d*.5, a=.006+rand()*.012,b=.006+rand()*.011;
+    const corners=(k)=>[[-W+k,-D+a],[-W+b,-D+k],[W-a,-D+k],[W-k,-D+b],
+      [W-k,D-a],[W-b,D-k],[-W+a,D-k],[-W+k,D-b]];
+    const ring=corners(0),bevel=.005+rand()*.004;
+    m.ring(x,t+lo,z,ring,ring,h-bevel,col,{cap:false,mat:U.ashlar,shade:()=>.90+.15*rand()});
+    m.ring(x,t+lo+h-bevel,z,ring,corners(bevel),bevel,tone(col,1.05),{mat:U.ashlar});
+  }
+  function wall(start,end,side) {
+    const quay=!side, mid=(start+end)/2, width=end-start;
+    const place=(u,f,w,d,y,h,c)=>quay?block(f,u,d,w,y,h,c):block(u,f,w,d,y,h,c);
+    if(quay)m.box(2.33,t-.07,mid,.336,width,.289,wet,U.ashlar);
+    else m.box(mid,t-.07,5+side*.474,width,.050,.289,wet,U.ashlar);
+    for(let j=0;j<3;j++){
+      const lo=[-.075,.046,.157][j],ht=[.118,.109,.088][j];
+      let u=start;
+      while(u<end-.001){
+        const w=end-u<.79?end-u:.34+rand()*.23;
+        const d=(quay?.418:.092)+(j===2?.026:0)+rand()*.016;
+        const f=quay?2.50-d/2:5+side*(.4999-d/2);
+        const c=j===0?tone(wet,.88+.24*rand()):tone(mhPick(rand,shell),j===1?.79:1);
+        place(u+w/2,f,w-.004,d,lo,ht+rand()*.002,c);
+        // A broken damp line under the paler, drying middle course.
+        if(j===1)for(let i=0;i<4;i++){
+          const v=u+i*w/4, face=quay?2.499-d:5+side*(.499-d);
+          const p=(q,y)=>quay?[face,t+y,q]:[q,t+y,face];
+          m.quad(p(v,.043),p(v+w/4,.043),p(v+w/4,.058+rand()*.032),p(v,.062+rand()*.022),
+            tone(wet,1.06+.22*rand()),quay?[2.5,t,v]:[v,t,5+side],U.ashlar);
+        }
+        u+=w;
+      }
+    }
+  }
+  wall(.65,2.4,0);wall(3.18,4.5,0);wall(5.5,9.35,0);
+  for(const s of [-1,1]){wall(2.5,6.43,s);wall(7.57,10.72,s);}
+  // A recessed landing within the water cells, clear of the Giza exit.
+  for(let k=0;k<4;k++){
+    const h=.035+.07*k;
+    block(1.96+.154*k,2.79,.153,.776,-.06,h+.06,k? tone(shell[k],.61+k*.112):wet);
+  }
+  for(const z of [1.38,3.72,6.14,8.4]){
+    const x=2.23, y=t+.245;
+    m.cylinder(x,y,z,.083,.071,.22,9,wood,.1,12,dark);
+    m.cylinder(x,y+.211,z,.074,.069,.024,9,dark,.1,12,wood);
+    for(let j=0;j<3;j++)m.cylinder(x,y+.031+j*.017,z,.09,.09,.014,12,Ee('#b19664'),0,12);
+    // Hand-laid rope flattens into a spiral beside two of the posts.
+    if(z===3.72||z===8.4){
+      let prev;
+      for(let k=0;k<=64;k++){
+        const a=k*Math.PI/8,r=.048+.00142*k;
+        const row=[-1,0,1].map(i=>[x+(r+i*.011)*Math.cos(a),y+(i?.002:.018),z+.299+(r+i*.011)*Math.sin(a)]);
+        if(prev)for(let j=0;j<2;j++)m.quad(prev[j],prev[j+1],row[j+1],row[j],tone(Ee('#b49158'),j?.85:1),[x,t-1,z+.299],12);
+        prev=row;
+      }
+    }
+  }
+}
+
+// Only this inspection view supplies the surroundings normally drawn by the zone.
+function mhBabylonView(m) {
+  mhBabylonQuay(m,0);
+  const rand=mhRng(11254), sand=Ee('#c9ad84'), timber=Ee('#695139'), shade=Ee('#3f3023');
+  const water=['#426e6b','#527876','#738879','#657d6e'].map(c=>Ee(c));
+  let prev;
+  for(let j=0;j<=116;j++){
+    const z=-14+j*.32;
+    const row=[-60,-8,-5,-3,-1,0,1,1.7,2.3,3.3,5.4,8,14,50].map((x,k)=>[x+rand()*.14,0,z+(k%2)*.083]);
+    if(prev)for(let k=0;k<row.length-1;k++){
+      const col=water[k<5?0:k<7?1:k<9?2:3], light=(k===7||k>=9?.75:.96)+.08*rand();
+      m.quad(prev[k],prev[k+1],row[k+1],row[k],col.map(v=>v*light),[0,-4,0],U.sea);
+    }
+    prev=row;
+  }
+  for(const side of [-1,1]){
+    m.box(21.25,-.17,5+side*10.5,37.5,20,.397,sand,11);
+    for(let i=0;i<8;i++){
+      const x=4.35+i*2.84,z=5+side*(2.67+rand()*.65),h=1.58+rand()*1.88;
+      const clay=mhPick(rand,['#b39267','#a98763','#ccb48a','#b79b73'].map(c=>Ee(c)));
+      m.box(x,.222,z,2.66,3,h,clay,11);
+      m.box(x,h+.222,z,2.72,3.08,.09,timber,12);
+      m.box(x,h+.31,z,2.67,3,.19,clay,11);
+      for(const dz of [-.91,0,.91]){
+        m.box(x-1.332,.226,z+dz,.017,.5,1.06,shade,U.dark);
+        m.box(x-1.363,1.286,z+dz,.086,.67,.092,timber,12);
+        for(let n=0;n<4;n++)m.box(x-1.349,.228,z+dz-.18+n*.122,.017,.114,1.02,timber,12);
+      }
+      for(let b=0;b<3;b++){
+        const xx=x-.85+b*.85,zz=z-side*1.51;
+        m.box(xx,.22+h*.61,zz,.32,.046,.36,shade,U.dark);
+        m.box(xx,.22+h*.61+.36,zz,.48,.09,.062,timber,12);
+      }
+    }
+    for(let n=0;n<38;n++){
+      const x=2.71+rand()*3,z=5+side*(.59+rand()*1.2);
+      m.cylinder(x,.226,z,.021+rand()*.042,.02,.01+rand()*.022,5,rand()<.5?sand:timber,rand(),U.rubble);
+    }
+  }
 }

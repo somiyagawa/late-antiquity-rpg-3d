@@ -21,7 +21,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -368,6 +368,61 @@ for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }
 console.log('Mesh, material injection, manifest and camera checks passed.');
+
+
+// Inspect the production monument builders, including their unmodified
+// collision proxies. These are separate from the isolated gallery floors.
+{
+  const {kp,Ny,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS}=window.test;
+  const a=new Nc(), unit=1/1.85;
+  const {prim}=mhGizaSphinx(a,0,0,0);
+  const approach=new Nc();
+  assert.deepEqual(Ny(approach,0,0,0).prim,prim);
+  assert.ok(approach.k.length>a.k.length);
+  assert.ok(Math.abs(prim.ax-26*unit)<1e-6 && Math.abs(prim.az-9*unit)<1e-6);
+  const lo=[Infinity,Infinity,Infinity],hi=lo.map(v=>-v);
+  for(let i=0;i<a.p.length;i++){
+    const d=i%3;
+    lo[d]=Math.min(lo[d],a.p[i]);hi[d]=Math.max(hi[d],a.p[i]);
+  }
+  for(const [actual,m] of [[hi[0]-lo[0],72.55],[hi[2]-lo[2],19.1],[hi[1],20.22]])
+    assert.ok(Math.abs(actual/unit-m)<.04,actual/unit);
+  assert.ok(a.k.length/3<8000);
+  const items=[];
+  kp(items,0,0,{detail:false});
+  assert.equal(items.length,4);
+  for(const [i,width] of [230.3,215.3,103.4].entries()){
+    const p=new Nc(), body=items[i].build(p,0);
+    assert.ok(Math.abs(body.prim.ax-width*.5*unit)<1e-6);
+    assert.ok(p.k.includes(0)&&p.k.includes(2)===(i>0));
+    assert.ok(p.p.every(Number.isFinite)&&p.c.every(Number.isFinite));
+  }
+  const sites=read('public/assets/modules/monument-sites.js');
+  assert.equal(Object.keys(MH_TEMPLE_VIEWS).length,15);
+  for(const [id,model] of Object.entries(MH_TEMPLE_VIEWS)){
+    const start=engine.indexOf('  '+id+':{',engine.indexOf('const MH_TEMPLE_VIEWS={'))+id.length+3;
+    let end=start+1,level=1;
+    while(level&&end<engine.length){
+      const char=engine[end++];
+      level+=(char==='{')-(char==='}');
+    }
+    assert.ok(model.name&&sites.includes('model: '+engine.slice(start,end)+','),id);
+    const mesh=new Nc();
+    mhTempleStudy(mesh,id);
+    assert.ok(mesh.k.includes(13)||mesh.k.includes(14),id);
+    assert.ok(mesh.p.every(Number.isFinite)&&mesh.c.every(Number.isFinite),id);
+    assert.ok(html.includes('data-key="'+id+'"'),id);
+  }
+  const attrs={kind:{array:[4,5]},position:{array:[0,0,0,0,0,0]},
+    normal:{array:[0,0,1,0,0,1]},color:{array:[1,1,1,1,1,1]}};
+  const ground={group:{getObjectByName:()=>({geometry:{attributes:attrs}})}};
+  const zone={indoor:true,interiorKind:'temple',archStyle:'egypt'};
+  mhTempleInside({...zone,archStyle:'roman'},ground);
+  assert.ok(attrs.color.array.every(x=>x===1));
+  mhTempleInside(zone,ground);
+  assert.ok(attrs.color.array[0]<1&&attrs.color.array.slice(3).every(x=>x===1));
+  console.log('Giza footprint, Sphinx dimensions, 15 temple models and indoor stone checks passed.');
+}
 
 // Run actual fallback rasterisation, including rigs and the near-plane clip,
 // on every preset without needing a browser, a driver, a GPU or a save file.

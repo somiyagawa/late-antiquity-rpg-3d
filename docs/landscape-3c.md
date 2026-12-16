@@ -1,6 +1,6 @@
 # アッダーの旅　街路と河岸の復元記録
 
-2026年12月16日更新。物語の舞台は西暦3世紀、アッダーの旅はゲーム上の240〜270年代に置く。年代の幅は物語の設定であり、派遣年や個別の訪問を確定するものではない。旧版の414年の物語は別の制作記録として扱う。
+2026年12月17日更新。物語の舞台は西暦3世紀、アッダーの旅はゲーム上の240〜270年代に置く。年代の幅は物語の設定であり、派遣年や個別の訪問を確定するものではない。旧版の414年の物語は別の制作記録として扱う。
 
 [カラニスの街路](https://late-antiquity-rpg-3d.vercel.app/landscape.html#karanis) ／ [穀倉の中庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#granary) ／ [ティグリスの船着場](https://somiyagawa.github.io/late-antiquity-rpg-3d/landscape.html#tigris) ／ [岸のヤシ林](https://somiyagawa.github.io/late-antiquity-rpg-3d/landscape.html#palms)
 
@@ -223,3 +223,45 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - 大港・ファロス、カノーポス通り、荷役、パムーンの既存会話までを確認。ラコティス `alexandria_q_rhakotis`、ブルケイオン `alexandria_q_brucheion`、デルタの `pelusium` は別に点検する。
 - シエネは今回、東岸の露頭を実装。次に南口の `road_cataract` とフィラエ方面、対岸の `elephantine` と `elephantine_khnum`、北口の `road_thebes_aswan` を確認。
 - 上エジプトのエドフ・エスナ・テーベ・デンデラ・アビュドス、中部の `w_hermopolis`、`w_oxyrhynchus`、メンフィス西街区とギザ、ファイユームのカラニス既改修範囲外とナルムーティス、西方のケリス・カルガ・シワも残る。神域や住居内部、連絡路、海岸と砂漠、人物、会話を地図ごとに追う。
+
+## 2026-12-17　ギザからメンフィスへ、エジプトの神殿の石肌
+
+[大スフィンクス](https://late-antiquity-rpg-3d.vercel.app/landscape.html#sphinx) ／ [夢の碑](https://late-antiquity-rpg-3d.vercel.app/landscape.html#dream) ／ [ギザ台地](https://late-antiquity-rpg-3d.vercel.app/landscape.html#giza) ／ [サッカラ](https://late-antiquity-rpg-3d.vercel.app/landscape.html#saqqara) ／ [メンフィス](https://late-antiquity-rpg-3d.vercel.app/landscape.html#memphis) ／ [バビロン河港](https://late-antiquity-rpg-3d.vercel.app/landscape.html#babylon) ／ [神殿の見学](https://late-antiquity-rpg-3d.vercel.app/landscape.html#esna)
+
+### 神殿と石材
+
+- **石材調査**　James A. Harrell, [“Varieties and sources of sandstone used in ancient Egyptian temples,” *Journal of Ancient Egyptian Architecture* 1 (2016), 11–37](https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1_Harrell.pdf), figs. 3, 8, Appendix 1 の各遺跡項目。デンデラ、カルナク、ルクソール、エスナ、エドフ、コム・オンボ、フィラエの砂岩面に細かな粒と弱い斜交層理を加えた。粒径、層の向き、部材ごとの採石場は再現値を確定できない。石種の異なる彫像、日干し煉瓦は区別し、外壁に近現代の露出面の黒ずみを一律に施さなかった。
+- **仕上げ**　P. J. Brand and W. J. Murnane, [*The Great Hypostyle Hall in the Temple of Amun at Karnak*, I.2, Translation and Commentary, メンフィス大学掲載稿 pp. 152–153, “Paint”, “Observations”, n. 199](https://www.memphis.edu/hypostyle/pdfs/commentary.pdf#page=153)。目地や穴の粗い充塡と仕上げ層、彩色痕を参照。ほかの遺跡への類推は目地の陰と表面の濃淡に限る。既存の絵画・浮彫・写真に文字や色を創作して重ねていない。石積みの割付、覆いの残る範囲、壁裾の砂の反射、庇の陰は演出。
+- **年代と限界**　J. Hallof, [“Esna,” *UCLA Encyclopedia of Egyptology* (2011)](https://escholarship.org/uc/item/6k78t4w9), figs. 2–5, Esna 495。ローマ期の列柱室を使用し、デキウス期（249–251年）の装飾をそれ以前の場面に新設していない。列柱室の外法と既存モデルの柱列寸法、柱頭の形と彩色範囲の個別照合は次の課題。
+- **適用範囲**　上記七遺跡とアビュドス、アトリビス、ヘラクレオポリス、ゲベレイン、テブトゥニス、クロコディロポリス、アンティノオポリス、ベレニケの計15モデルの既存の切石面を調整。別に組むアレクサンドリアのセラペイオン、ヒビス、シーワ、フィラエの列柱廊、カラニスの南北神殿なども切石の範囲を限定した。エジプト式の屋内神殿では石壁の下部と下面を施工時に調色。エジプト全神殿の建築・礼拝状況の個別復原は継続中。
+- **見学画面**　神殿15か所のモデル定義は本編と照合。本編の柱頭や像の一部は見学時のみ簡略化。周囲の地面は背景用で、フィラエの旧島の輪郭や各地の実際の植生・地形を示さない。見学用の模型に進行条件やセーブ操作はない。WebGL 2 が使えない場合も、CPUで石積みの継ぎ目を簡略表示する。
+
+### ギザの大スフィンクス
+
+- **実測に従う部分**　Mark Lehner, *Archaeology of an Image: The Great Sphinx of Giza* (Yale PhD, 1991), [§§5.3–5.4, pp. 171–172](https://gizamedia.rc.fas.harvard.edu/documents/lehner_diss_1991.pdf#page=193)。台地の像は東向き。修復石を含む全長72.55 m、腰の最大幅19.10 m、腹の底幅10 m、両肘間18.50 m、頭巾幅10.30 m、こめかみ幅4.45 m、現存頂部高20.22 mを造形の基準にした。前脚の先端は南側を0.26 m長くした。実測値は調査時点のもの。3世紀の外形と完全に一致する保証はない。
+- **岩盤と補修**　[AERA, “Geology of the Sphinx”](https://aeraweb.org/geology-of-the-sphinx/)、[“Mapping the Sphinx”](https://aeraweb.org/mapping-the-sphinx/) および [Lehner, “Ancient Restorations of the Sphinx”](https://gizamedia.rc.fas.harvard.edu/documents/lehner_treasures_172-189.pdf#page=18)。侵食差のある胴部の石灰岩層、より暗い頭部、前脚の古い被覆石と小ぶりの白い補修石を描き分けた。第III期の補修年代には幅があり、個々の石の位置・3世紀までの施工範囲、岩盤の断面、鑑賞用の北の掘割は推定。
+- **前脚間の祭祀空間**　Christiane Zivie-Coche, *Sphinx: History of a Monument*, trans. David Lorton (Cornell University Press, 2002), [トトメス4世の石碑](https://gizamedia.rc.fas.harvard.edu/documents/zivie-coche_sphinx.pdf#page=63)、[pp. 104–105, figs. 16–17](https://gizamedia.rc.fas.harvard.edu/documents/zivie-coche_sphinx.pdf#page=119)。新王国時代の「夢の碑」は高さ約3.6 mの桃色花崗岩。上段の背中合わせの二像と王を略示し、碑文は補作しない。近接区画では既存の縮尺に合わせた。東側基壇の199〜200年の断片銘はアッダーの旅以前の整備を示すが、前脚手前の石灰岩舗装は同書p. 105の遺構記述から狭い範囲を復元。敷石の割付、当時の舗装の全容や旅の時点の砂の堆積量は不明。
+- **顔の復元**　大プリニウス『博物誌』[36.17.77](https://www.attalus.org/translate/pliny_hn36a.html#77) は岩盤の彫像と顔の赤色顔料を伝える。1世紀の記述から3世紀の発色は決められない。台地版は赤褐色を控えめに残し、鼻・目元・唇・頭巾の垂れを推定造形した。現代の欠損状態や20世紀の修築をそのまま遡らせていない。近接区画の既存像は温存した。
+
+### ギザの三基とサッカラの六段
+
+アッダーの時代（西暦240〜270年代）にすでに古跡だった王墓を扱う。ギザは `giza_plateau` とナイル対岸の `babylon`・`babylon_fort`、ジェセル王墓は `saqqara_court` と `memphis` で同じ形状生成処理を使う。見学用の [ギザ](https://late-antiquity-rpg-3d.vercel.app/landscape.html#giza) は全体を一律に1/4に縮小。[サッカラ](https://late-antiquity-rpg-3d.vercel.app/landscape.html#saqqara) では六段の斜面と段上の堆積を見分けられる。本編の基底寸法、高さ、衝突判定、調査点は維持した。
+
+- **古代の観察**　ストラボン『地理誌』[17.1.30、33–34](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A3*.html#1.30) にバビロン側からの眺望、二大ピラミッドと小ぶりな第三の対比、石屑の記述がある。3世紀より早い記録で、外装の残存率はわからない。§32 の砂に埋まったスフィンクス群はメンフィスのセラペウムに関する記述で、ギザ大スフィンクスの埋没深度には使わない。
+- **外装材**　エジプト観光考古省 [The Great Pyramid](https://egymonuments.gov.eg/monuments/the-great-pyramid/) 第2段落、[Pyramid Complex of Menkaure](https://egymonuments.gov.eg/en/monuments/pyramid-complex-of-menkaure) 第2・4段落。クフ王墓のトゥラ産石灰岩、メンカウラー王墓下部約1/4のアスワン産花崗岩と削り残しの根拠。D. Klemm & R. Klemm, [The Stones of the Pyramids](https://gizamedia.rc.fas.harvard.edu/documents/klemm-klemm_stones_gizeh.pdf), De Gruyter, 2010, pp. 90–96, figs. 96, 102–105 はカフラー王墓下部の桃色花崗岩と上方の灰白色石灰岩、メンカウラー王墓の花崗岩帯約15 mを記載。既存モデルの帯高2.2 mと16 mは近似として残し、後者にのみ粗面の膨らみを付けた。
+- **石積みと時代差**　M. Lehner, [“Building an Old Kingdom Pyramid,”](https://gizamedia.rc.fas.harvard.edu/documents/lehner_treasures_032-045.pdf#page=12) in Z. Hawass (ed.), *The Treasures of the Pyramids*, 2003, pp. 38–39。ギザの平滑な外装の多くが中世に失われたことと、ジェセル王墓の六段・内傾する増積層を参照。前身マスタバの白色化粧石と、最終形の3世紀当時の表面は区別する。エジプト観光考古省 [The Step Pyramid Complex of Djoser](https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser) 第3段落も六段を確認。
+- **推定と演出**　ギザで広く残ると仮定した淡色面、ジェセル王墓の各段に残る明るい面と露出した粗い石の分布、砂塵による裾の暗さ、見学用の起伏は仮説。大きな色面は風化の似た石のまとまりを示す。個々の石の寸法や石数を表示したものではない。中世以降の剝ぎ取りや近現代の補修状態をそのまま遡らせない。
+
+### メンフィス市街から望むプタハ神殿南門（`memphis`）
+
+- [ヘロドトス『歴史』2.153.1](https://lexundria.com/hdt/2.153.1/mcly) に南向きの門の記述がある。前5世紀の証言で、アッダーの時代の門の高さや保存状態は判明しない。
+- Aude Gräzer Ohara, *Treasures from the Lost City of Memphis* (AERA, 2020), [MO85, p.126](https://aeraweb.org/wp-content/uploads/2022/08/AERA_TreasuresFromLostCityMemphis.pdf#page=158) に石灰岩のラムセス2世像、ネメスと二重冠、南北の舗装参道、1852年にヘケキャンが確認した台座基礎からの南向きの推定。[MO1・26, p.134](https://aeraweb.org/wp-content/uploads/2022/08/AERA_TreasuresFromLostCityMemphis.pdf#page=166) に同じ参道の赤色花崗岩の白冠像。彩色のあった転用像で、古代の解体時期は特定できない。
+- **復元上の仮定**　3世紀に立像が残る仮説を採用。主画面の二体は異なる作例の要約で、出土した一対の再現ではない。MO85を東の塔前に置く説もあるが、既存の `memphis_ptah_south` の見え方に合わせて西に石灰岩像、東に花崗岩像を置いた。高低差、台座二段、顔料の残存度、敷石の目地、摩耗、壁裾の堆積は推定。[N. Marković, JEA 104.2 (2018), 要旨](https://doi.org/10.1177/0307513319856863) が指摘する3世紀初頭以降の史料の空白を踏まえ、祭礼や聖牛の飼育を新たに描いていない。
+
+### エジプトのバビロン河港（`babylon`）・ナイル東岸から運河口へ
+
+- **遺構と年代**　Peter Sheehan, [*Babylon of Egypt: The Archaeology of Old Cairo and the Origins of the City*](https://doi.org/10.5743/cairo/9789774162992.001.0001)（American University in Cairo Press, 2010）, [第2章 “The River of Trajan,” pp. 35–54](https://doi.org/10.5743/cairo/9789774162992.003.0003)。2000〜06年の調査に基づく同書および同章の公開要旨で、トラヤヌス治下の紀元110年頃に河港が築かれ、その中に運河入口が組み込まれたこと、運河に大規模な石壁があったことを確認。240〜270年代にもこの構造が残り得ると判断。川側の石積みを運河の両岸へ折り返し、上から見ても水路の口をたどれるようにした。
+- **文書の限界**　[*P.Cair.Isid.* 81（TM 10412）, 6–12、29–30行](https://papyri.info/editions/p.cair.isid/81)。297年の契約にトラヤヌスの運河で代わりに働く取り決めがある。名称と労役の後代の傍証に限る。作中の特定年の通航状況、季節水位、河港の形はこの契約から決められない。ディオクレティアヌス治下の現存城塞（300年頃）、円塔や後代の聖堂は加えない。`babylon_fort` の比較用地区も変更しない。
+- **推定と演出**　水際の暗色、乾いた面、摩耗した笠石を三段に描き分けた。色と段数、係留杭、縄、段状の船着きは推定で、観察画面の土造家屋は周辺を示す補景。入口の幅や石材寸法は移動用の既存の縮尺に合わせた。実測復原やメソポタミアのバビロンの景観としては扱わない。
+
+**検証範囲**　元の単一HTMLの全再生成は行わず、公開モジュールから可逆変換で得た原本をマニフェストのSHA-256と照合し、公開処理を再適用。見学用の地面と光、遠景の位置は簡略化した。スフィンクスの背景は本編のギザ台地の座標を利用し、近くの二基を描く。端末速度は各見学画面の「描画テスト 5秒」で確認できる。

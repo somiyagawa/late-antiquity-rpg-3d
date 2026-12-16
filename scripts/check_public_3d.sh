@@ -24,7 +24,7 @@ for host in https://late-antiquity-rpg-3d.vercel.app https://somiyagawa.github.i
     failed=1
     continue
   fi
-  for view in pharos porters pamoun syene; do
+  for view in pharos porters pamoun syene sphinx dream giza saqqara memphis babylon esna philae; do
     url="$host/landscape.html?release=$version&check=frame#$view"
     if timeout 40s google-chrome --headless --use-gl=angle --use-angle=swiftshader \
       --user-data-dir="$(mktemp -d "$tmp/profile.XXXXXX")" --window-size=1024,768 \
