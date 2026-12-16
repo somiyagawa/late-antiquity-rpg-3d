@@ -10,6 +10,8 @@ main{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
 header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
+nav[hidden]{display:none}
+#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -75,6 +77,16 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 </nav></details></nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
+<nav id="saqqaraAngles" hidden>
+<button data-key="southcourt">南庭の標石</button>
+<button data-key="eastgate">東南の入口</button>
+<button data-key="colonnade">葦束の列柱廊</button>
+</nav>
+<nav id="babylonAngles" hidden>
+<button data-key="nileboat">荷舟と穀袋</button>
+<button data-key="mooring">獅子頭の係船石</button>
+<button data-key="quaysteps">水際の石段</button>
+</nav>
 <section>
 <canvas tabindex="0" aria-label="3D"></canvas>
 <aside><small id="era">光の使徒アッダー　／　3世紀中葉</small><h1 aria-live="polite"></h1></aside>
@@ -86,7 +98,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=3d2f0a10363a"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=ba7853bce93b"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -94,9 +106,15 @@ const presets={
  sphinx:['sphinx',[29,8.8,19],[4.4,4.25,0],"ギザの大スフィンクス","Great Sphinx of Giza","岩盤の層を追うと、前脚を覆う小ぶりの石が見えてくる。両脚の間にトトメス4世の「夢の碑」。顔に残る赤の濃さは推定。","Follow the rock beds to the smaller facing stones on the paws. The Dream Stela of Thutmose IV stands between them. The surviving red on the face is conjectural."],
  dream:['sphinx',[25.5,4.25,.72],[8.4,5.28,0],"夢の碑","Dream Stela","東から大スフィンクスを仰ぐ。前脚の間の花崗岩碑には、向きの異なる二体の像を略示した。","Look west between the paws. Two opposed sphinxes are sketched on the granite stela of Thutmose IV."],
  giza:['giza',[77,23,121],[-33,6,47],"ギザの三大ピラミッド","Pyramids of Giza","明るい石灰岩の外装と、メンカウラー王墓の裾をめぐる赤い花崗岩。3世紀に残っていた外装の範囲は推定。","Light limestone contrasts with the reddish granite at the foot of Menkaure’s pyramid. The extent of casing in the third century is conjectural."],
- saqqara:['saqqara',[48,13.5,71],[0,13,0],"サッカラの階段ピラミッド","Step Pyramid at Saqqara","ジェセル王の六段の王墓。内に傾く石積みと、各段の縁にたまる砂。風化の程度は推定。","Djoser’s six steps rise in inward-leaning masonry. The worn edges and pockets of sand are a reconstruction."],
+ saqqara:['saqqara',[44,17.5,80],[0,13.4,5],"サッカラの階段ピラミッド","Step Pyramid at Saqqara","六段の南面から大きく開けた南庭へ。足元では白っぽい化粧石の間に黄褐色の石がのぞく。","The South Court opens out below the six steps. Yellow-brown stone shows through patches of pale casing at the foot."],
+ southcourt:['saqqara',[3.7,2.97,89],[0,2.75,73.5],"南庭の標石","South Court markers","二つの弧をかたどった標石が南北に二組。王のセド祭と結びつけられている。3世紀の砂の深さは推定。","Two sets of curved markers lie along the court. They have been linked to the royal Sed festival. The sand level in Addā’s time is conjectural."],
+ eastgate:['saqqara',[82,1.75,115.57],[74,1.53,115.14],"東南の入口","Southeast entrance","幾重にも出入りする周壁。その間に人が一人通れるほどの狭い入口がある。残っていた壁の高さは推定。","The stepped recesses of the perimeter wall frame a passage about a metre wide. The surviving height of the wall is conjectural."],
+ colonnade:['saqqara',[70.15,1.12,115.24],[64.5,1.31,115.14],"葦束の列柱廊","Reed-bundle colonnade","葦を束ねた形を石で彫り出した二十対の付柱。頭上に残るのは丸太をまねた石の天井。屋根の残り方は推定。","Twenty pairs of attached columns imitate bundles of reeds. The stone soffit echoes split logs. The pattern of roof losses is conjectural."],
  memphis:['memphis',[3.35,2.44,-3.34],[7.56,3.2,-19.8],"メンフィスのプタハ神殿","Temple of Ptah at Memphis","南門への石敷きの道。二重冠の石灰岩像と白冠の花崗岩像を見比べられる。像の配置と残存状態は推定。","A paved approach to the south gate. Compare the double crown in limestone with the white crown in granite. The placement and survival of the statues are conjectural."],
- babylon:['babylon',[-3.35,1.3,3.44],[3.53,.41,5.12],"バビロンの河港","Babylon of Egypt","ナイル東岸、運河口で石の岸壁が折れ曲がる。水際の段と係留の様子は復元案。","The quay turns into the canal on the east bank of the Nile. The landing steps and moorings are conjectural."],
+ babylon:['babylon',[-4.58,1.99,6.85],[2.78,0.59,5.64],"バビロンの河港","Babylon of Egypt","ナイル東岸で運河が東へ分かれる。水位に合わせた段状の護岸のそばで、帆を畳んだ舟が荷を下ろす。","A canal branches east from the Nile. A boat with a furled sail lies alongside steps built for changing river levels."],
+ nileboat:['babylon',[-1.5,1.88,9.6],[1.35,0.67,7.1],"荷舟と穀袋","A Nile cargo boat","帆桁にくくった帆、舵櫂、口を結んだ穀袋。ナイルの運送記録と船の模型を手がかりにした想像復元。","A sail gathered on the yard, a steering oar and tied sacks. The cargo and rig are inferred from river transport records and boat models."],
+ mooring:['babylon',[1.28,0.57,5.87],[2.078,0.382,6.14],"獅子頭の係船石","Lion-headed mooring stone","岸壁の端で獅子が川に顔を向ける。エジプトのバビロンで発見された係船石をもとに、位置と向きを推定した。","A lion looks out over the river. A mooring stone was recovered here at Babylon of Egypt. Its position and orientation are conjectural."],
+ quaysteps:['babylon',[0.78,0.62,10.57],[2.27,0.28,9.26],"水際の石段","River steps","石段が弧を描いて岸の角を回る。増水のあとを想定した濡れ色の境は、時期によって上下したはずだ。","Steps curve around the quay. The dark band suggests a falling water level. The exact season is unknown."],
  dendera:['dendera',[9,3.9,17],[0,4.7,-3],"デンデラ","Dendera","ハトホル神殿の前室。柱の間の壁は、柱頭の下で途切れる。","Low screens leave the capitals visible across the front of the pronaos of Hathor."],
  karnak:['karnak',[23,7,43],[0,7,-4],"カルナク","Karnak","アメン神殿の第一塔門。左右で高さが異なり、造営の途中で止まった様子が見える。","The unequal wings of the unfinished first pylon frame the approach to Amun’s precinct."],
  luxor:['luxor',[-15,5,28],[0,6,-2],"ルクソール","Luxor","塔門の前に立つオベリスク。二本がそろっていた時代の神殿正面。","The temple approach with both obelisks still standing before the pylon."],
@@ -229,7 +247,9 @@ $('#motion').onclick=()=>{changed();paused=!paused;labels();syncMotion()};
 function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
- const p=presets[key];document.documentElement.lang=en?'en':'ja';
+ const p=presets[key];
+ for(const group of ['saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
@@ -257,8 +277,15 @@ function start(){
 function move(dx,dy,s=1){
 
  changed();yaw+=dx;
+ if(key==='colonnade'){
+   yaw=Math.max(1.49,Math.min(1.65,yaw));
+   pitch=Math.max(-.15,Math.min(.28,pitch+dy));
+   distance=Math.max(standard*.5,Math.min(standard*1.24,distance*s));
+   draw();return;
+ }
+ if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

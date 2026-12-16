@@ -436,13 +436,14 @@ function mhLandscapeView(canvas,software=false) {
     const offshore=id==='pharos'||id==='emporium'||id==='giza'||id==='saqqara'||temple;
     scene.fog.near=id==='sphinx'?60:offshore?88:22;
     scene.fog.far=id==='sphinx'?492:offshore?343:196;
-    const span=id==='giza'?96:id==='saqqara'?60:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='giza'?96:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
     const dir=uniforms.uSunDir.value;
     // East-facing halls: morning sun can reach the reliefs, evening sun is behind the roof.
-    if(id==='hatra')dir.set(-2.6,lowSun?2:4,lowSun?-5:6).normalize();
+    if(id==='babylon')dir.set(-4,lowSun?1.8:5,lowSun?-4:3).normalize();
+    else if(id==='hatra')dir.set(-2.6,lowSun?2:4,lowSun?-5:6).normalize();
     else dir.set(lowSun?-4:4,lowSun?2:6,id==='emporium'?-5:5).normalize();
     sun.position.copy(target).addScaledVector(dir,offshore?148:51);
     sun.color.setHex(lowSun?0xffc387:0xffe1b5);
@@ -2261,14 +2262,14 @@ function mhSoftwareView(canvas){
         const g=255*Math.sqrt(col[j+1]*(base+lit*sun.color.g))*(1-haze)+221*haze;
         const b=255*Math.sqrt(col[j+2]*(base+.06+lit*sun.color.b))*(1-haze)+200*haze;
         const type=attr.aMat?.array[j/3];
-        dressed=(type===13||type===14)&&Math.abs(normal.y)<.78&&size===9&&
+        dressed=(type===13||type===14||type===15)&&Math.abs(normal.y)<.78&&size===9&&
           Math.min(src[2],src[5],src[8])>=near;
         if(dressed){
           const side=Math.abs(normal.x)>Math.abs(normal.z)?2:0;
           for(let k=0;k<3;k++){
             const off=(idx?idx[i+k]:i+k)*3;
-            wall[2*k]=pos[off+side]*1.85/1.67*screen[3*k+2]-(k?wall[0]:0);
-            wall[2*k+1]=pos[off+1]*1.85/.83*screen[3*k+2]-(k?wall[1]:0);
+            wall[2*k]=pos[off+side]*1.85/(type===15?.58:1.67)*screen[3*k+2]-(k?wall[0]:0);
+            wall[2*k+1]=pos[off+1]*1.85/(type===15?.265:.83)*screen[3*k+2]-(k?wall[1]:0);
           }
         }
         triangle(0,3,6,r,g,b);
@@ -2691,7 +2692,7 @@ function mhDjoserCourses(mesh,low,high,core,centre,stage,row){
       const worn=Math.cos(phase*7+stage*1.32)+.45*Math.sin(phase*13+r*.5)+r*.14;
       const intact=worn<.48, shade=(.91+.17*Jt(i+stage*count,r))*(r===0?.85:1);
       mesh.quad(a[i],a[j],b[j],b[i],(intact?pale:core).map(q=>q*shade),
-        centre,intact?U.casing:U.core);
+        centre,intact?15:U.core);
     }
   }
 }
@@ -2849,7 +2850,11 @@ function mhBabylonQuay(m,t) {
     const h=.035+.07*k;
     block(1.96+.154*k,2.79,.153,.776,-.06,h+.06,k? tone(shell[k],.61+k*.112):wet);
   }
-  for(const z of [1.38,3.72,6.14,8.4]){
+  mhBabylonSteps(m,t);
+  mhBabylonLion(m,t);
+  mhBabylonBags(m,t);
+  mhNileTrader(m,t);
+  for(const z of [1.38,3.72,8.4]){
     const x=2.23, y=t+.245;
     m.cylinder(x,y,z,.083,.071,.22,9,wood,.1,12,dark);
     m.cylinder(x,y+.211,z,.074,.069,.024,9,dark,.1,12,wood);
@@ -2887,6 +2892,7 @@ function mhBabylonView(m) {
     for(let i=0;i<8;i++){
       const x=4.35+i*2.84,z=5+side*(2.67+rand()*.65),h=1.58+rand()*1.88;
       const clay=mhPick(rand,['#b39267','#a98763','#ccb48a','#b79b73'].map(c=>Ee(c)));
+      if(i===0)mhBabylonStorefront(m,side,h);
       m.box(x,.222,z,2.66,3,h,clay,11);
       m.box(x,h+.222,z,2.72,3.08,.09,timber,12);
       m.box(x,h+.31,z,2.67,3,.19,clay,11);
@@ -2906,4 +2912,433 @@ function mhBabylonView(m) {
       m.cylinder(x,.226,z,.021+rand()*.042,.02,.01+rand()*.022,5,rand()<.5?sand:timber,rand(),U.rubble);
     }
   }
+}
+
+// Djoser. Plan offsets are metres from the pyramid centre, +z south.
+// Keep all additions in the existing non-blocking precinct batch.
+function mhDjoserPrecinct(m,cx,base,cz,sample){
+  const R=mhRng(1962), X=x=>cx+l(x), Z=z=>cz+l(z);
+  const floor=(x,z)=>sample?sample(X(x),Z(z)):base;
+  const lime=Ee('#ddcfac'), pale=Ee('#e5dabb'), core=Ee('#b7a17b'), dust=Ee('#c5a775');
+  const tint=(c,n)=>c.map(q=>q*n);
+  const slab=(x,z,y,w,d,h,c,mat=15)=>m.box(X(x),y,Z(z),l(w),l(d),l(h),c,mat);
+  const P=(x,y,z)=>[X(x),y,Z(z)];
+  // Slumped edges of sand, broken chips and several bands of pale powder.
+  function bank(x,z,dx,dz,width,h,n,col=dust){
+    const len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len;
+    let prev;
+    for(let j=0;j<=n;j++){
+      const f=j/n, u=x+dx*f,v=z+dz*f;
+      const amp=Math.pow(Math.sin(f*Math.PI),.46), r=width*(.68+.4*R());
+      const top=h*amp*(.65+.46*R());
+      const row=[[-.8,-.3],[-.28,.53],[.07,1],[.53,.29],[1,-.27]].map(([q,k])=>{
+        const a=u+nx*q*r,b=v+nz*q*r;
+        return P(a,floor(a,b)+l(k<0?k:k*top),b);
+      });
+      if(prev)for(let k=1;k<5;k++)m.quad(prev[k-1],row[k-1],row[k],prev[k],
+        tint(col,(k===2?.93:1)*(.96+.08*R())),P(u,floor(u,v)-4,v),U.rubble);
+      prev=row;
+    }
+  }
+  function spall(x,z,s){
+    const y=floor(x,z),w=s*(.5+R()),d=s*(.41+R()*.55);
+    m.frustum(X(x),y-l(.1*s),Z(z),l(w),l(d),l(w*.66),l(d*.78),l((.23+.37*R())*s),
+      tint(R()<.54?lime:core,.81+.27*R()),U.rubble);
+  }
+
+  // Avoid a line of sky below the first step where its eroded mesh starts
+  // above grade. This plinth stays within the original 121 x 109 m base.
+  const foot=floor(0,0);
+  m.frustum(cx,foot-l(1.1),cz,l(120.8),l(108.86),l(118.2),l(106.5),l(2.7),core,15);
+  for(let j=0;j<9;j++){
+    const x=-59+j*13, d=Math.abs(x+6.9)<23?.39:2.1;
+    bank(x,54.38,13.8,.19,d,.53+R()*.58,12);
+    for(let k=0;k<10;k++){
+      const a=x+12*R();
+      if(Math.abs(a)>16.5)spall(a,55.2+R()*2,.24+R()*.47);
+    }
+  }
+
+  // Two groups of curved markers, not the separate chapels of the Sed court.
+  // The clear distance from the walkable southern exit is intentional.
+  for(const dir of [-1,1]){
+    const mid=126.5+dir*22.5,y=floor(0,mid);
+    for(const side of [-1,1]){
+      const centre=side*1.87;
+      for(let tier=0;tier<3;tier++){
+        const lo=y+l(-.19+tier*.35),ht=.34;
+        for(let j=0;j<11;j++){
+          const theta=k=>Math.PI*(.055+.89*(j+k)/11);
+          const r=1.73-tier*.095;
+          const p=(a,b)=>[l(b*Math.cos(a)),l(dir*(b*Math.sin(a)-.5))];
+          const u=theta(.008),v=theta(.99);
+          const ring=[p(u,r),p(v,r),p(v,.69),p(u,.69)];
+          m.ring(X(centre),lo,Z(mid),ring,ring,l(ht-R()*.03),tint(lime,.82+.17*R()),
+            {mat:U.rubble,capCol:pale});
+        }
+      }
+    }
+    bank(-4.6,mid-dir*.48,8.9,.03,1.03,.52,16);
+    for(let i=0;i<23;i++)spall((R()-.5)*10,mid+R()*4-2,.11+R()*.31);
+  }
+
+  // Low drifts trap limestone chips along the edge of the open court.
+  // Keep the middle of the approach free of props.
+  for(const side of [-1,1]){
+    for(let j=0;j<6;j++){
+      const x=side*(6+R()*21),z=89+R()*86;
+      bank(x,z,side*(3.2+R()*7),-1.4,1.1+R()*1.3,.19+R()*.36,9,
+        tint(dust,1.03+.09*R()));
+      for(let k=0;k<7;k++)spall(x+side*R()*7,z-1+R()*1.6,.12+R()*.37);
+    }
+  }
+
+  // Retain the 278 x 545 m game perimeter but set it farther north,
+  // clearing the neighbouring pyramid of Unas. Pale masonry behind a
+  // broken line of recessed limestone panels, highest at the SE passage.
+  const east=139, north=-305, south=240, gate=213;
+  function run(x,z,dx,dz,n){
+    const len=Math.hypot(dx,dz),ax=dx/len,az=dz/len,ox=az,oz=-ax;
+    for(let i=0;i<n;i++){
+      const a=x+(i+.5)*dx/n, b=z+(i+.5)*dz/n, y=floor(a,b), step=len/n;
+      const detail=a>138&&Math.abs(b-gate)<35;
+      const h=detail?4.4+R()*3.4:1.1+R()*2.7+Math.cos(i*.64)*.69;
+      const block=(along,offset,width,depth,height,c,mat)=>{
+        const u=a+ax*along+ox*offset,v=b+az*along+oz*offset;
+        slab(u,v,y-l(2),ax?width:depth,ax?depth:width,2+height,c,mat);
+      };
+      block(0,-2.92,step+.04,4.82,h,tint(lime,.78+.17*R()),15);
+      block(0,-.39,step+.006,.48,h-.15,tint(lime,.85+.15*R()),15);
+      if(detail||R()>.22)block(-step*.18,.31,step*.47,1.2,h+.23,lime,15);
+      if(detail){
+        for(const k of [-.35,-.18,0,.26,.39])
+          block(k*step,k<=0?.985:.056,.35,.38,h-.22-R()*.48,pale,15);
+      }
+      if(i%3===1)bank(a-ax*step*1.5+ox*.8,b-az*step*1.5+oz*.8,ax*3*step,az*3*step,3.5,h*.48,6);
+    }
+  }
+  run(-east,north,278,0,34);
+  run(east,north,0,gate-4-north,76);
+  run(east,gate+4,0,south-gate-4,4);
+  run(east,south,-278,0,34);
+  run(-east,south,0,-545,70);
+
+  // South Tomb and its adjacent recessed chapel. Only a few courses survive
+  // in this interpretation. No modern reconstruction of the cobra frieze.
+  const sy=floor(-62,213);
+  m.frustum(X(-62),sy-l(2),Z(213),l(78),l(14),l(75),l(11),l(6.1),core,U.core,lime,U.rubble);
+  for(let i=0;i<25;i++){
+    const x=-97+2.91*i,h=2.9+R()*1.42;
+    slab(x,205.8,sy-l(1),2.95,1.8,h+1,lime);
+    slab(x-.57,204.68,sy-l(1),1.15,.85,h+1.02,pale);
+  }
+  bank(-99,204,77,-.06,4,2.6,38);
+  bank(-125,78,4,106,12,3.4,45);
+  bank(60,81,2,103,5.6,1.67,42);
+  for(let j=0;j<80;j++)spall(R()<.5?55+R()*8:-127+12*R(),79+R()*116,.25+R()*1.1);
+
+  // Main east passage, mortices and stone door leaves. Backing walls run
+  // into the colonnade. A broken lintel and gaps in the roof admit light.
+  const deck=floor(105,gate);
+  const box=(x,z,y,w,d,h,c,mat)=>slab(x,gate+z,deck+l(y),w,d,h,c,mat);
+  for(const s of [-1,1]){
+    box(136.5,s*2.25,-2,5,3.5,8.3,lime);
+    for(let j=0;j<3;j++)box(139.47,s*(.96+j*1.18),-1,1.08,.61,7.53-R()*.72,pale);
+    box(133.81,s*.86,-.16,.38,1.24,3.62,pale);
+    box(103.6,s*5.91,-1,60.7,1.52,4.02,lime);
+  }
+  box(136.6,0,3.62,5.25,2.14,.91,core);
+  box(136.9,0,4.53,4.9,3.92,1.4,lime);
+  // A staggered floor with sand advancing between the joints.
+  box(105.1,0,-1,68.7,11,1.074,core,U.rubble);
+  for(let i=0;i<58;i++){
+    for(let j=-1;j<=1;j++)box(71.54+1.16*i+.39*(j&1),j*1.01,.012,1.15,1,.083+R()*.021,
+      tint(lime,.7+.19*R()),U.rubble);
+  }
+  // Each attached shaft has a scalloped section, not a cylinder mapped
+  // with vertical stripes. Lower surviving drums at breaks in the roof.
+  for(let j=0;j<20;j++){
+    const x=129-2.55*j-(j>=12?1.5:0);
+    const covered=(j>=1&&j<=3)||(j>=8&&j<=10);
+    for(const s of [-1,1]){
+      const h=covered?6:1.27+4.49*R(),ribs=j>15?19:17;
+      box(x,s*3.46,-.31,.58,3.7,h+.28,tint(core,.96+.12*R()));
+      const profile=r=>Array.from({length:ribs*2},(_,i)=>{
+        const a=i*Math.PI/ribs,d=l(r*(i%2?.93:1));
+        return [Math.cos(a)*d,Math.sin(a)*d];
+      });
+      m.cylinder(X(x),deck+l(.08),Z(gate+s*1.77),l(.64),l(.59),l(.26),16,core,0,15);
+      m.ring(X(x),deck+l(.33),Z(gate+s*1.77),profile(.526),profile(.526-h*.022),l(h-.33),
+        tint(lime,.9+.12*R()),{mat:15,shade:i=>i%2?.89:1,capCol:core});
+      if(covered){
+        box(x,s*1.77,5.72,1.14,1.14,.28,pale);
+        box(x,s*1.77,6,2.56,1,.55,lime);
+      }else if(h<2.5)spall(x+.92,gate+s*1.36,.71);
+      bank(x-1.7,gate+s*2.8,3.29,0,1.18,.78,6);
+    }
+    if(covered)for(let k=0;k<6;k++){
+      // Split-log soffit in stone, across the aisle.
+      const u=x-1.065+k*.425;
+      const strip=(angle,z)=>P(u+.21*Math.sin(angle),deck+l(6.56-.19*Math.cos(angle)),gate+z);
+      for(let r=0;r<4;r++){
+        const a=-Math.PI/2+r*Math.PI/4,b=a+Math.PI/4;
+        m.quad(strip(a,-2.53),strip(a,2.53),strip(b,2.53),strip(b,-2.53),core,P(u,deck+l(7),gate),U.rubble);
+      }
+      box(u,0,6.55,.428,5.08,.29,lime);
+    }
+  }
+  for(let j=0;j<78;j++)spall(140.7+R()*4,gate+(R()<.5?1:-1)*(1.1+R()*16),.17+R()*.7);
+}
+
+// Single zoomorphic mooring stone. HC3 documents a find, not a surveyed
+// berth. The broad block, leonine mask, mane and neck are modelled in relief.
+function mhBabylonLion(m,t){
+  const base=Ee('#675345'), mane=Ee('#715944'), brow=Ee('#876f55'), shade=Ee('#463629');
+  const x=2.23,z=6.14,y=t+.408;
+  const p=(u,v,w)=>[x-u,y+v,z+w];
+  m.frustum(x+.04,t+.241,z,.39,.235,.285,.164,.111,base,U.rubble);
+  m.frustum(x+.05,t+.35,z,.29,.174,.3,.193,.113,mane,U.rubble);
+  // Cross sections perpendicular to the snout.
+  function round(u,v,w,a,b,c,col,N=12){
+    const ctr=p(u,v,w),row=(f,k)=>{
+      const q=k*Math.PI*2/N;
+      return p(u+a*Math.sin(f),v+b*Math.cos(f)*Math.cos(q),w+c*Math.cos(f)*Math.sin(q));
+    };
+    for(let j=-3;j<3;j++)for(let k=0;k<N;k++){
+      const F=j*Math.PI/6,G=(j+1)*Math.PI/6;
+      m.quad(row(F,k),row(F,k+1),row(G,k+1),row(G,k),col,ctr,U.rubble);
+    }
+  }
+  round(.119,0,0,.089,.131,.146,mane,16);
+  for(let i=0;i<17;i++){
+    const q=i*2*Math.PI/17;
+    round(.153,.1*Math.sin(q),.115*Math.cos(q),.048,.03,.03,
+      Ee(i%2?'#786047':'#68523f'),7);
+  }
+  round(.187,.009,0,.077,.094,.097,brow);
+  for(const s of [-1,1]){
+    round(.14,.089,s*.1,.039,.044,.043,mane,8);
+    round(.241,.034,s*.046,.018,.014,.024,shade,8);
+    round(.232,.052,s*.049,.031,.014,.037,brow,8);
+    round(.24,-.031,s*.026,.041,.027,.035,brow,10);
+  }
+  round(.239,-.066,0,.026,.012,.05,shade,8);
+  round(.23,-.078,0,.034,.016,.047,mane,9);
+  round(.268,-.006,0,.019,.015,.029,base,9);
+  for(let k=0;k<2;k++){
+    const rim=Nh(.119,18).map(([a,b])=>[a*.91,b]);
+    m.ring(x,t+.309+.018*k,z,rim,rim,.014,Ee('#b19264'),{mat:12,cap:false});
+  }
+}
+
+// The exposed southwest return of the outer river wall. Keep the entire
+// stair in water tiles south of the berth. The gate to the canal stays open.
+function mhBabylonSteps(m,t){
+  const R=mhRng(112),cx=2.5,cz=9.35, top=Ee('#d5c09e');
+  for(let j=0;j<4;j++){
+    const radius=.448+(3-j)*.176,hi=.026+j*.073;
+    const p=(u,r)=>[-Math.cos(u)*r,Math.sin(u)*r];
+    const n=j<2?7:5;
+    for(let k=0;k<n;k++){
+      const a=(k+.009)*Math.PI/(2*n), b=(k+.991)*Math.PI/(2*n);
+      const ring=r=>[p(a,.008),p(a,r),p(b,r),p(b,.008)];
+      const c=Ee(['#665e48','#958363','#aa936d','#c2a881'][j],.91+.15*R());
+      m.ring(cx,t+hi-.103,cz,ring(radius),ring(radius),.096,c,{mat:U.rubble,cap:false});
+      m.ring(cx,t+hi-.007,cz,ring(radius),ring(radius-.009),.007,c,
+        {mat:U.rubble,capCol:j===3?top:c});
+    }
+    for(let k=0;k<3;k++)m.box(cx-radius+.09,t+hi-.109,cz-.22-.44*k,.178,.437,.108,
+      Ee(['#716549','#a99973','#b6a27e','#cbb88a'][j]),U.rubble);
+  }
+}
+
+// Dry unloading area between the moorings. Constrained to the original
+// stone ledge. The sacks' seams and form are an interpretation of bagged cargo.
+function mhBabylonBags(m,t){
+  const R=mhRng(2670), hemp=Ee('#945f33');
+  for(let i=0;i<8;i++){
+    const x=2.16+.205*(i%2),z=6.67+.273*Math.floor(i/2)+R()*.021;
+    const h=.25+.064*R(),y=t+.245;
+    const cloth=Ee(['#c7a879','#d7bd8c','#b99760'][i%3],.9+.11*R());
+    const lean=(R()-.5)*.05;
+    const ring=(r,shift)=>Nh(r,11,i*.71).map(([a,b])=>[a*.81+shift,b]);
+    const rows=[[0,.078,0],[.034,.113,0],[h*.57,.12,0],[h*.85,.089,lean],[h,.023,lean],[h+.034,.042,lean]];
+    for(let k=1;k<rows.length;k++){
+      const [lo,a,u]=rows[k-1],[hi,b,v]=rows[k];
+      m.ring(x,y+lo,z,ring(a,u),ring(b,v),hi-lo,cloth,{cap:k===5,capCol:hemp,
+        mat:U.rubble,shade:j=>(j%3?.97:.86)*(k===1?.64:1)});
+    }
+    m.cylinder(x+lean,y+h-.01,z,.033,.031,.02,9,hemp,0,U.rubble);
+  }
+}
+
+// Roman Egypt, Nile side of the canal mouth. Compressed to the river tiles.
+// A furled square sail on a braced yard, with a small mixed deck load.
+// The stays, cargo and exact sheer are conjectural. No collision or save data.
+function mhNileTrader(m,t){
+  const rand=mhRng(2140),x=1.16,z=7.4;
+  const p=(u,h,v)=>[x+u,t+h,z+v],timber=12,mat=U.rubble;
+  const tar=Ee('#402d26'),oak=Ee('#7c4931'),rail=Ee('#aa7345');
+  const flax=Ee('#ad8a59'),line=Ee('#62452e'),sail=Ee('#e0c996'),tie=Ee('#855836');
+  const shade=(c,f)=>c.map(a=>a*f);
+  // Axis-aligned cross sections around a 3D spar or line.
+  function rod(a,b,r,col,n=5,r2=r,material=timber){
+    const dir=b.map((q,i)=>q-a[i]), len=Math.hypot(...dir);
+    const [u,v,w]=dir.map(q=>q/len), d=Math.hypot(u,w);
+    const ca=d>1e-8?w/d:1,sa=d>1e-8?u/d:0;
+    const A=[],B=[];
+    for(let j=0;j<n;j++){
+      const sn=Math.sin(j*2*Math.PI/n),cs=Math.cos(j*2*Math.PI/n);
+      const tangent=[ca*cs-v*sa*sn,d*sn,-sa*cs-v*ca*sn];
+      A.push(a.map((q,k)=>q+r*tangent[k]));
+      B.push(b.map((q,k)=>q+r2*tangent[k]));
+    }
+    m.stitch(A,B,col,a,material);
+  }
+  function sag(a,b,r,fall,col=line){
+    let q=a;
+    for(let i=1;i<=6;i++){
+      const f=i/6,g=a.map((v,k)=>v+f*(b[k]-v)-(k===1?4*f*(1-f)*fall:0));
+      rod(q,g,r,col,4,r,mat);q=g;
+    }
+  }
+  const sheer=v=>.263+(v<0?.21:.306)*Math.pow(Math.abs(v/1.67),4);
+  const beam=v=>.417*(1-.96*Math.pow(Math.abs(v/1.67),v<0?2.42:3.05));
+  // Smooth outer planking, distinct wetted strakes, wale and inner face.
+  const planks=[tar,Ee('#4b3728'),Ee('#654431'),oak,Ee('#915d3a'),
+    Ee('#a16c42'),tar,Ee('#873c28'),rail,tar,Ee('#c18b56'),oak,tar];
+  for(const side of [-1,1]){
+    let last;
+    for(let j=0;j<=26;j++){
+      const v=(j-13)*1.67/13,W=beam(v),H=sheer(v),h=H-.263;
+      const section=[[0,-.132],[.78*W,-.106],[.88*W,.01],[.91*W,.054],
+        [.94*W,.10],[.96*W,.15],[.975*W,.197],[.975*W,.205],[W,.232],
+        [W+.011,.237],[W+.011,.264],[W-.014,.268],[W*.91,.14],[0,.10]];
+      const row=section.map(([a,b])=>p(side*a,h+b,v));
+      if(last)for(let i=0;i<planks.length;i++){
+        const ref=i===10?p(0,-.3,v):i>=11?p(side,.36,v):p(0,h+.105,v);
+        m.quad(last[i],row[i],row[i+1],last[i+1],shade(planks[i],.94+.12*rand()),ref,timber);
+      }
+      last=row;
+    }
+    // Thwarts, thole pieces, steering oars and a flared stern.
+    for(let j=-5;j<=5;j++){
+      const v=j*.244;
+      m.box(...p(side*(beam(v)*.90),.135,v),.027,.033,sheer(v)-.12,oak,timber,rail);
+    }
+    const end=side*1.67;
+    m.box(...p(0,sheer(end)-.37,end),.045,.046,.445,oak,timber,rail);
+    const v=side*1.17,H=sheer(v);
+    m.box(...p(0,H-.042,v),beam(v)*2,.138,.045,rail,timber);
+    m.cylinder(...p(.147,H,v),.027,.023,.10,7,oak,0,timber);
+    for(let k=0;k<3;k++)m.cylinder(...p(.147,H+.019+.013*k,v),.032,.032,.012,8,flax,0,mat);
+    sag(p(.147,H+.039,v),[2.23,t+.31,side===-1?6.14:8.4],.009,.064,flax);
+  }
+  for(let j=-12;j<=12;j++){
+    const v=.12*j;
+    m.box(...p(0,.108+.65*(sheer(v)-.263),v),1.84*beam(v),.118,.024,
+      shade(rail,.61+.28*rand()),timber);
+  }
+  // A steering oar rests against the aft quarter. A broad blade dips below water.
+  m.box(...p(-.304,.257,.95),.254,.06,.055,oak,timber);
+  rod(p(-.28,.611,.78),p(-.548,-.112,1.244),.016,rail,7,.022);
+  rod(p(-.439,.187,1.051),p(-.558,-.137,1.26),.028,oak,5,.052);
+  rod(p(-.285,.552,.81),p(-.113,.554,.81),.015,rail);
+  // Low stowage: fibre sacks behind the mast and six closed pottery jars
+  // secured in a rack forward of it.
+  for(const sign of [-1,1]){
+    m.box(...p(sign*.269,.133,.37),.026,.85,.145,oak,timber,rail);
+    m.box(...p(0,.133,.37+sign*.413),.52,.026,.145,rail,timber);
+  }
+  for(let i=0;i<6;i++){
+    const u=(i%3-1)*.15,v=-.86+Math.floor(i/3)*.19;
+    const clay=Ee(i%2?'#af633d':'#bd7951',.86+.18*rand());
+    const profile=[[.13,.022],[.215,.059],[.30,.067],[.328,.048],[.346,.021],[.389,.021],[.396,.029],[.411,.029]];
+    for(let k=1;k<profile.length;k++){
+      const [y,r]=profile[k-1],[h,s]=profile[k];
+      m.ring(x+u,t+y,z+v,Nh(r,8),Nh(s,8),h-y,clay,{mat,cap:k===7,capCol:tar});
+    }
+    for(const a of [-1,1]){
+      const elbow=p(u+a*.059,.379,v);
+      rod(p(u+a*.052,.318,v),elbow,.007,clay,4,.008,mat);
+      rod(elbow,p(u+a*.018,.38,v),.008,clay,4,.007,mat);
+    }
+  }
+  for(const a of [-1,1]){
+    m.box(...p(.235*a,.144,-.77),.023,.425,.126,rail,timber);
+    m.box(...p(0,.144,-.77+.204*a),.45,.018,.126,oak,timber,rail);
+    for(let j=0;j<4;j++){
+      const u=a*.124,v=.079+.193*j,h=.361+rand()*.048;
+      const bag=Ee(j%2?'#c4a372':'#cfae79',.91+.15*rand());
+      const rows=[[.14,.091],[.302,.11],[h-.027,.095],[h+.011,.02],[h+.029,.043]];
+      for(let k=1;k<rows.length;k++){
+        const [lo,b]=rows[k-1],[hi,c]=rows[k];
+        const seam=r=>Nh(r,8,.19*j).map(([X,Z])=>[X*1.14,Z*.91]);
+        m.ring(x+u,t+lo,z+v,seam(b),seam(c),hi-lo,bag,
+          {cap:k===4,mat,shade:i=>i%3===0?.88:1});
+      }
+      m.cylinder(...p(u,h+.004,v),.034,.026,.01,7,tie,0,mat);
+    }
+  }
+  // Single mast, foot, stays. Angle the yard inboard for mooring.
+  const step=-.313;
+  m.box(...p(0,.132,step),.153,.155,.094,oak,timber);
+  m.cylinder(...p(0,.153,step),.047,.022,1.64,10,rail,0,timber,oak);
+  for(const h of [.247,.271,1.405,1.428,1.687,1.711])
+    m.cylinder(...p(0,h,step),h<1?.052:.032,h<1?.052:.032,.018,8,tie,0,mat);
+  const top=p(0,1.701,step), spar=(u,h=0,w=0)=>p(.535*u-.064+.845*w,1.391+.042*u+h,step+.845*u-.535*w);
+  rod(p(0,1.39,step),spar(0),.028,tie,7,.03,mat);
+  for(const a of [-1,1]){
+    sag(top,p(0,sheer(a*1.67)+.04,a*1.67),.0065,.032);
+    sag(top,p(a*beam(.244)*.9,.268,.244),.005,.018);
+    sag(top,spar(a*.604),.006,.011);
+    rod(spar(0),spar(a*1.09),.025,oak,8,.016);
+    sag(spar(a*1.062),p(a*.214,sheer(a*1.17),a*1.17),.005,.052);
+  }
+  // The bunt droops between its ties. Each pleat follows the yard.
+  let prev;
+  for(let j=0;j<=48;j++){
+    const u=(j-24)/24, puff=Math.sin(Math.PI*j/6)**2;
+    const r=(.036+.025*puff)*(1-.43*u*u);
+    const section=[];
+    for(let k=0;k<10;k++){
+      const f=k*Math.PI/5;
+      section.push(spar(u,-r+.92*r*Math.sin(f),r*Math.cos(f)));
+    }
+    if(prev)for(let k=0;k<10;k++){
+      const next=(k+1)%10;
+      m.quad(prev[k],prev[next],section[next],section[k],
+        shade(sail,(k%2?.88:1.03)*(.94+.08*puff)),spar(u,-r),mat);
+    }
+    if(j%6===0)rod(spar(u-.008,-r*.6),spar(u+.008,-r*.6),r*1.59+.003,tie,8,r*1.59+.003,mat);
+    prev=section;
+  }
+}
+
+// Inspection backdrop only. The game's street grid and buildings are
+// supplied by the city map. Leave the canal and unloading face clear.
+function mhBabylonStorefront(m,side,h){
+  const wood=12, clay=11, palm=Ee('#826046'), fibre=Ee('#ba975d'), deep=Ee('#574131');
+  const R=mhRng(72+side),z=5+side*2.63;
+  const start=side===1?3.04:3.3;
+  const block=(u,y,v,w,d,H,c,k)=>m.box(start+u,y,z+v,w,d,H,c,k);
+  // Partial sunshade. Lintels, joist tails, shadows inside the woven edge.
+  for(let j=-2;j<=2;j++){
+    const v=j*.612, roof=1.674;
+    if(!(j%2)){
+      block(-.41,.22,v,.065,.067,1.41,palm,wood);
+      block(-.41,.225,v,.128,.132,.15,Ee('#ad9168'),U.rubble);
+    }
+    block(-.19,1.61,v,.92,.069,.071,deep,wood);
+    if(j===2)continue;
+    for(let n=0;n<15;n++){
+      if(j===1&&n>10)continue;
+      const a=v+n*.0406, dip=.034*Math.sin(n*Math.PI/15);
+      block(-.17,roof-dip,a,.78+.082*R(),.04,.019,fibre.map(c=>c*(.81+.26*R())),U.rubble);
+    }
+  }
+  block(-.411,1.56,0,.09,2.63,.071,palm,wood);
+  for(let k=0;k<9;k++)block(.077,h+.188,k*.355-1.4,.39,.12,.127,palm,wood);
+  // Patchy upper plaster ends in a broken parapet.
+  for(let i=0;i<11;i++)block(.092,h+.47,-1.34+i*.268,.19,.271,.046+.073*R(),Ee('#b19872'),clay);
 }

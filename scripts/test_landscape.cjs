@@ -21,7 +21,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -422,6 +422,43 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   mhTempleInside(zone,ground);
   assert.ok(attrs.color.array[0]<1&&attrs.color.array.slice(3).every(x=>x===1));
   console.log('Giza footprint, Sphinx dimensions, 15 temple models and indoor stone checks passed.');
+}
+
+// The new scenery must stay clear of the playable court, the towpath
+// and the crossing. Test the same geometry at non-zero water elevation.
+{
+  const {mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion}=window.test;
+  const check=(build,args,maxTriangles,visit)=>{
+    const mesh=new Nc();
+    assert.equal(build(mesh,...args)?.prim,undefined);
+    assert.ok(mesh.k.length>0&&mesh.k.length/3<maxTriangles,build.name);
+    for(const k of ['p','n','c','k'])assert.ok(mesh[k].every(Number.isFinite));
+    for(let i=0;i<mesh.p.length;i+=3)visit(mesh.p[i],mesh.p[i+1],mesh.p[i+2]);
+  };
+  const markers=[0,0],pairs=new Set();
+  check(mhDjoserPrecinct,[0,0,0],31000,(x,y,z)=>{
+    assert.ok(Math.abs(x)>8||z<54.5/1.85+.75||z>54.5/1.85+10.45,'court walk');
+    const u=x*1.85,v=z*1.85;
+    if(Math.abs(u)<3.7&&y>.32){
+      for(const [i,mid] of [104,149].entries())if(Math.abs(v-mid)<1.4)markers[i]++;
+    }
+    if(Math.abs(y*1.85-.33)<1e-5&&Math.abs(Math.abs(v-213)-1.77)<.6)
+      for(let i=0;i<20;i++)if(Math.abs(u-(129-2.55*i-(i>=12?1.5:0)))<.56)
+        pairs.add(i+(v>213?20:0));
+  });
+  assert.equal(pairs.size,40);
+  assert.ok(markers.every(n=>n>100));
+  const water=.7,levels=new Set();
+  check(mhBabylonQuay,[water],18000,(x,y,z)=>{
+    assert.ok(x<=2.50001||(z>=4.5&&z<=5.5&&(x<=6.43001||x>=7.56999)),'bridge and banks');
+  });
+  check(mhBabylonSteps,[water],650,(x,y,z)=>{
+    if(z>9.35)levels.add(Math.round((y-water)*1000));
+  });
+  assert.ok([26,99,172,245].every(h=>levels.has(h)));
+  check(mhBabylonLion,[water],2700,(x,y,z)=>assert.ok(y>=water+.24&&Math.abs(z-6.14)<.15));
+  check(mhNileTrader,[water],6000,(x,y,z)=>assert.ok(x<=2.5&&x>0&&z>5.5&&z<9.35));
+  console.log('Saqqara markers, 40 engaged shafts, Babylon steps, cargo and crossings OK');
 }
 
 // Run actual fallback rasterisation, including rigs and the near-plane clip,
