@@ -10295,6 +10295,7 @@ function mhLandscapeView(canvas,software=false) {
       else if(id==='giza'||id==='saqqara')mhPyramidStudy(data,id);
       else if(id==='memphis')mhMemphisStudy(data);
       else if(id==='babylon')mhBabylonView(data);
+      else if(id==='satet')mhElephantineSatet(data,0,0,0);
       else if(Object.hasOwn(MH_TEMPLE_VIEWS,id))mhTempleStudy(data,id);
       else if(id==='syene')mhSyeneView(data);
       else if(id==='zeugma')mhZeugmaView(data);
@@ -10337,7 +10338,7 @@ function mhLandscapeView(canvas,software=false) {
     const offshore=id==='pharos'||id==='emporium'||id==='giza'||id==='saqqara'||temple;
     scene.fog.near=id==='sphinx'?60:offshore?88:22;
     scene.fog.far=id==='sphinx'?492:offshore?343:196;
-    const span=id==='giza'?96:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='giza'?96:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -13585,6 +13586,77 @@ function mhElephantineKhnum(m,x,y,z,s={}){
   for(let k=0;k<17;k++) wall(-.7,21.43,.9,.035,.035,k%5===0?dark:graniteDark,-2.3+k*.15+cut);
 
   return {height:l(15),prim:{cx:X(-59),cz:Z(0),ax:l(61),az:l(18),y0:Y(-3.6),h:l(18),tx:0,tz:0}};
+}
+
+// Ptolemaic-Roman Satet sanctuary and the east-bank nilometer on Elephantine.
+// The c. 23 x 17.6 m temple house, two rows of four pronaos columns, kiosk
+// about 6 m east, cult-terrace axis and late-imperial cult life follow
+// Elephantine XXXVI (Jaritz, Laskowska-Kusztal and Niederberger 2019) and the
+// DAI/SIK 52nd-season report. The 90 roofed treads, lamp niches and graduated
+// scales follow Osama, El-Kady and Magdy 2016. Heights, colours and the exact
+// third-century waterline are interpretive; Arabic numerals and the 1870
+// restoration inscription are deliberately excluded.
+function mhElephantineSatet(m,x=0,y=0,z=0){
+  const stone=Ee('#d2b88d'),edge=Ee('#b79b71'),pale=Ee('#e1c99c');
+  const granite=Ee('#6c5b55'),dark=Ee('#2b241e'),bed=Ee('#77665b');
+  const green=Ee('#758b5b'),blue=Ee('#526f82'),red=Ee('#994e38');
+  const water=Ee('#376d79'),paving=Ee('#c5aa80');
+  const X=v=>x+l(v),Y=v=>y+l(v),Z=v=>z+l(v);
+  const box=(cx,cy,cz,w,d,h,c=stone,k=U.ashlar)=>m.box(X(cx),Y(cy),Z(cz),l(w),l(d),l(h),c,k,edge);
+  const col=(cx,cz,floral=false)=>{
+    ra(m,X(cx),Y(.08),Z(cz),l(.34),l(6.5),stone,floral?green:blue,floral?'papyrus':'open');
+  };
+  // A stepped rock platform makes the island's north/east descent legible.
+  m.frustum(X(-2),Y(-2.25),Z(0),l(53),l(29),l(48),l(25),l(2.3),bed,U.bedrock,Ee('#917b68'),U.rubble);
+  box(-2,-.04,0,48,25,.12,paving,U.paving);
+  m.quad([X(24),Y(-1.78),Z(-40)],[X(58),Y(-1.78),Z(-40)],[X(58),Y(-1.78),Z(40)],[X(24),Y(-1.78),Z(40)],water,[X(40),Y(-8),Z(0)],U.sea);
+
+  // Temple house: 23 x 17.6 m, east-facing.
+  const west=-25,east=-2.0,north=-8.8,south=8.8;
+  box((west+east)/2,0,north,east-west,1.15,7.2);
+  box((west+east)/2,0,south,east-west,1.15,7.2);
+  box(west,0,0,1.15,south-north,7.2);
+  box(east,0,-5.6,1.15,6.4,7.2);box(east,0,5.6,1.15,6.4,7.2);
+  // Inner sanctuary and restrained monolithic naos.
+  box(-17.3,0,-6.1,1.0,5.4,5.8,edge);box(-17.3,0,6.1,1.0,5.4,5.8,edge);
+  box(-22.1,.08,0,3.3,3.6,.65,granite);box(-22.1,.73,0,2.55,2.9,3.25,dark);
+  // Abstract, worn pigment bands rather than invented iconographic scenes.
+  for(let k=0;k<4;k++)m.quad([X(-20+k*4.1),Y(1.5),Z(north-.59)],[X(-17+k*4.1),Y(1.5),Z(north-.59)],[X(-17+k*4.1),Y(4.7),Z(north-.59)],[X(-20+k*4.1),Y(4.7),Z(north-.59)],[red,blue,green,pale][k],[X(-14),Y(2),Z(0)],U.plaster);
+
+  // Pronaos: four facade columns and four on the inner central row.
+  for(const zz of [-7.1,-2.4,2.4,7.1]){col(1.2,zz,true);col(-5.2,zz,false);}
+  for(const [a,b] of [[-7.1,-2.4],[-2.4,2.4],[2.4,7.1]])box(1.2,0,(a+b)/2,.65,b-a-.75,1.85,pale);
+
+  // All-sided kiosk approximately six metres east of the temple front.
+  for(const xx of [7.1,13.1])for(const zz of [-4,4])col(xx,zz,true);
+  box(10.1,6.55,-4,7.0,.9,.48,edge);box(10.1,6.55,4,7.0,.9,.48,edge);
+  box(7.1,6.55,0,.9,8.9,.48,edge);box(13.1,6.55,0,.9,8.9,.48,edge);
+  box(10.1,0,-4,5.1,.48,1.8,pale);box(10.1,0,4,5.1,.48,1.8,pale);
+
+  // Cult terrace and the full 90-tread descent to the east bank.
+  const start=15,end=45,steps=90,high=0,low=-4.8;
+  box((start+end)/2,low,-1.45,end-start,1.0,5.0,edge);
+  box((start+end)/2,low,1.45,end-start,1.0,5.0,edge);
+  for(let k=0;k<steps;k++){
+    const a=start+(end-start)*k/steps,b=start+(end-start)*(k+1)/steps;
+    const h=high+(low-high)*(k/steps);
+    box((a+b)/2,h,0,b-a+.02,2.0,.12,k%5?pale:stone);
+  }
+  // Roof slabs are spaced to keep the descent readable in the inspection view.
+  for(let k=0;k<15;k++){
+    const xx=start+(end-start)*(k+.5)/15,yy=high+(low-high)*(k+.5)/15;
+    box(xx,yy+2.5,0,2.12,3.85,.32,granite);
+  }
+  // Cubit subdivisions and dark lamp niches. No late Arabic scale.
+  for(let k=0;k<28;k++){
+    const xx=start+(end-start)*(k+.5)/28,yy=high+(low-high)*(k+.5)/28;
+    for(const side of [-1,1]){
+      m.quad([X(xx-.28),Y(yy+.62),Z(side*.94)],[X(xx+.28),Y(yy+.62),Z(side*.94)],[X(xx+.28),Y(yy+.69),Z(side*.94)],[X(xx-.28),Y(yy+.69),Z(side*.94)],dark,[X(xx),Y(yy+.6),Z(0)],U.dark);
+      if(k%7===3)m.quad([X(xx-.32),Y(yy+1.2),Z(side*.945)],[X(xx+.32),Y(yy+1.2),Z(side*.945)],[X(xx+.32),Y(yy+1.82),Z(side*.945)],[X(xx-.32),Y(yy+1.82),Z(side*.945)],dark,[X(xx),Y(yy+1.4),Z(0)],U.dark);
+    }
+  }
+  m.quad([X(end),Y(low-.02),Z(-1.1)],[X(57),Y(low-.02),Z(-1.1)],[X(57),Y(low-.02),Z(1.1)],[X(end),Y(low-.02),Z(1.1)],water,[X(51),Y(-8),Z(0)],U.sea);
+  return {height:l(7.3),prim:{cx:X(-3),cz:Z(0),ax:l(29),az:l(15),y0:Y(-4.8),h:l(12),tx:0,tz:0}};
 }
 /* landscape-3c:end */
 function mhKaranisSite(i, t) {

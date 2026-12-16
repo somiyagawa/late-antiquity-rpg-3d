@@ -11,6 +11,7 @@ const hash = text => createHash('sha256').update(text).digest('hex');
 const manifest = JSON.parse(read('build-manifest.json'));
 const name = 'mihr3d-engine.js';
 const engine = read('public/assets/modules/'+name);
+const monuments = read('public/assets/modules/monument-sites.js');
 const html = read('public/landscape.html');
 assert.equal(hash(engine),manifest.modules[name].hosted_sha256);
 assert.equal(hash(read('public/index.html')),manifest.index_sha256);
@@ -21,7 +22,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhElephantineKhnum,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhElephantineKhnum,mhElephantineSatet,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -500,6 +501,24 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   assert.ok(Math.abs(gallery.k.length-site.k.length)<100);
   assert.doesNotMatch(engine,/mhElephantineKhnum[\s\S]{0,9000}(?:church|basilica|聖堂)/i);
   console.log('Elephantine 120×35 m sanctuary, east terrace and nilometer stair OK');
+}
+
+// Satet's main-game zone and inspection model keep the published dimensions,
+// eight pronaos columns and all ninety treads. Later Arabic/1870 additions are
+// mentioned only as exclusions, never drawn as third-century details.
+{
+  const {mhElephantineSatet,Nc}=window.test;
+  const site=new Nc();mhElephantineSatet(site,0,0,0);
+  assert.ok(site.k.length/3>1800&&site.k.length/3<42000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.match(monuments,/const SAT = \{x0: 54, x1: 65, y0: 31, y1: 40/);
+  assert.match(monuments,/const SNIL = \{x0: 74, x1: 101, steps: 90\}/);
+  assert.match(monuments,/siteHeights: Array\.from\(\{length: PH\}/);
+  assert.match(monuments,/for \(let k = 0; k < SNIL\.steps; k\+\+\)/);
+  assert.match(monuments,/const satZ = \[32\.2, 34\.7, 37\.3, 39\.8\]/);
+  assert.match(monuments,/アラビア数字と1870年の修復銘は置いていません/);
+  assert.ok(html.includes('data-key="satetnilometer"'));
+  console.log('Satet 23×17.6 m temple, eight-column pronaos and 90-step nilometer OK');
 }
 
 // The new scenery must stay clear of the playable court, the towpath

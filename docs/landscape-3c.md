@@ -387,3 +387,31 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 ### エジプト優先の次回対象
 
 同じ島の `elephantine_abu` は港・サテト神域・雄羊墓地を含むが、地表の高低差とサテト水位計の90段、クヌム神殿との間の北斜面はなお概略である。次回はこの島内動線を本編で照合し、その後にフィラエ北半かエレファンティネ―シエネ渡しの集落景観へ進む。
+
+## 2026-12-17　エレファンティネ、サテト神殿・祭祀テラス・90段の水位計
+
+本編の `elephantine_abu` と見学の [神域全景](../public/landscape.html#satet)、[八柱の前室](../public/landscape.html#satetpronaos)、[90段の水位計](../public/landscape.html#satetnilometer)。従来は短い廊下と四柱の略景だったサテト神域を、アッダーが旅する西暦240〜270年代に活動し得た個別の神殿・祭祀テラス・水位計として改修した。
+
+### 根拠と年代
+
+- Horst Jaritz, Ewa Laskowska-Kusztal and Walter Niederberger, [*Elephantine XXXVI: Der ptolemäische Satettempel und seine Nebenanlagen und die Treppenanlage des nördlichen Sakralbezirks*](https://www.harrassowitz-verlag.de/title_5841.ahtml), Archäologische Veröffentlichungen 127 (Wiesbaden, 2019), ISBN 978-3-447-11207-9。神殿はプトレマイオス6世・8世のもとで建設され、帝政後期まで活動した。サテト祭祀と毎年の増水観測・シリウス再出現、ナイル河岸の付属建築と記念的階段との結び付きを確認した。刊行平面に基づき、神殿家約23×17.6 m、東正面の四柱ファサードと中央四柱列、前方約6 mの四方を開く小堂を造形した。
+- DAI Cairo / Swiss Institute, [*Temples and Town of Elephantine: Final Report on the 52nd Season 2023/2024*, pp.5–6, 14–15](https://swissinst.ch/downloads/Report%20on%20the%2052nd%20Season%202023-2024.pdf#page=7)。東市街の発掘は、西のサテト神殿と東岸の中王国水位計を結ぶ軸に、ギリシア・ローマ時代の大きな祭祀テラスが築かれたことを示す。プトレマイオス6世の建て替えとプトレマイオス8世の継続工事も同報告 pp.14–15 で照合した。
+- Peter Kopp, [“Elephantine, Ägypten. Grabungen in der Oststadt. Die Arbeiten von Oktober 2023 bis März 2024,” *e-Forschungsberichte des DAI* (2026), pp.1–13](https://doi.org/10.34780/13a7zb36)。サテト神殿前面の東市街とギリシア・ローマ期祭祀地形を、上記報告とは独立した査読刊行物で照合した。
+- Sherouk Osama, Marwa El-Kady and Heba Magdy, [“Types of Nilometers in Egyptian Temples during the Graeco-Roman Period,” *Journal of the Faculty of Tourism and Hotels, Alexandria University* 13.1 (2016), pp.26–27, 33](https://journals.ekb.eg/article_47388_57866fb5e6e4cb04e11b2e91c0d8284d.pdf#page=3)。サテト水位計は東へ折れてナイルへ下る90段、もとの花崗岩屋根、灯火用の壁龕、キュビト・パーム・指の尺度、ギリシア語・デモティックの数字を備える。アウグストゥスからセプティミウス・セウェルスまでの水位記録を挙げるため、これらは3世紀中葉までに存在し得る。
+- Stephan J. Seidlmayer, [“Die Bauten des Amasis im Vorfeld des Satet-Tempels von Elephantine: Teil I. Die Inschriften,” *MDAIK* 79 (2023), pp.1–79](https://doi.org/10.34780/e518-f10c)。アマシスの入口列柱と記念門がプトレマイオス期サテト神殿基礎から回収されたことを確認。3世紀の地表に旧建築を完成状態で並べず、再利用された下部構造として扱った。
+
+### 実装と復元の確度
+
+**記録に直接基づく部分**は神殿家約23×17.6 m、東正面二列各4柱、前方約6 mの独立小堂、神殿から東岸水位計へ続く祭祀軸、90段、花崗岩屋根、灯火龕、尺度である。本編の水位計は従来の12マスから27マスへ延長し、90枚の踏面を独立に造形した。`siteHeights` と同じ標高関数を本編の床、建物、人物接地に用い、北側の港から南のクヌム神域へ上がり、サテト神殿から東岸へ下る連続地形を作った。
+
+**妥当な再構成**は、旧市街南部が高く北・東へ下がる発掘地形を、滑らかな標高格子に要約したこと。祭祀テラスの欄干高、神殿柱間、柱頭四種への要約、神殿内壁の控えめな色帯、石材の摩耗、屋根板の残り方、3世紀の洪水位は推定である。色帯は装飾の存在を示すだけで、公刊されていない図像や碑文の複製ではない。
+
+**創作**は光、空、見学カメラ、人物と会話。既存のアッダーの進行、港からの入口、雄羊墓地、クヌム神殿、NPC、試問、保存形式は維持した。
+
+### 時代錯誤を避ける処理
+
+サテト水位計に現存するアラビア数字、1870年のケディヴ・イスマーイール期修復銘、近現代の清掃・手すり・見学路を造形しない。アマシスの前面建築をプトレマイオス期以後も完成状態で立てず、4世紀末以後のキリスト教転用、後代の教会、現代の博物館庭園も入れない。サテトの独立小堂をフィラエの「トラヤヌスのキオスク」の完成複製にはせず、刊行平面が示す開放形式だけを採用した。
+
+### エジプト優先の次回対象
+
+エレファンティネ南部はクヌム・サテト両神域と東岸下降を個別化した。次は同じ主要経路の `elephantine_abu` 北東港に接するローマ期の記念階段・オシリス＝ネスメティ神殿を3世紀の残存段階で照合するか、フィラエ北半のアウグストゥス神殿・ハレンドテス神殿・ハトホル神殿を個別化する。エジプト全訪問地の一巡は未完了である。

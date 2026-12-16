@@ -8248,6 +8248,9 @@ const MONUMENT_SITES = (() => {
           si: {url: 'https://si.edu/object/archives/components/sova-eepa-1973-001-ref35068', title: 'Smithsonian Institution Archives, “The Ruins of Elephantine Island. Aswan, Egypt”'},
           sat: {url: 'https://en.wikipedia.org/wiki/Temple_of_Satet', title: 'Wikipedia, “Temple of Satet”'},
           blu: {url: 'https://homepages.bluffton.edu/~SULLIVANM/egypt/aswan/satet.html', title: 'Bluffton University (M. Sullivan), “Satet Temple”'},
+          sat36: {url: 'https://www.harrassowitz-verlag.de/title_5841.ahtml', title: 'H. Jaritz, E. Laskowska-Kusztal and W. Niederberger, Elephantine XXXVI: Der ptolemäische Satettempel und seine Nebenanlagen (AV 127, 2019)'},
+          sat52: {url: 'https://swissinst.ch/downloads/Report%20on%20the%2052nd%20Season%202023-2024.pdf#page=7', title: 'DAI Cairo / Swiss Institute, Temples and Town of Elephantine: 52nd Season (2023–2024), pp. 5–6, 14–15'},
+          satnil: {url: 'https://journals.ekb.eg/article_47388_57866fb5e6e4cb04e11b2e91c0d8284d.pdf#page=3', title: 'S. Osama, M. El-Kady and H. Magdy, “Types of Nilometers in Egyptian Temples during the Graeco-Roman Period”, JFTH 13.1 (2016), pp. 26–27'},
           tri: {url: 'https://en.wikipedia.org/wiki/Satis_(goddess)', title: 'Wikipedia, “Satis (goddess)”'},
           ram: {url: 'https://egymonuments.gov.eg/collections/mummy-of-ram-7/', title: 'Egyptian Ministry of Tourism and Antiquities, “Ram Mummy”'},
           met: {url: 'https://metmuseum.org/art/collection/search/565085', title: 'The Metropolitan Museum of Art, “Obelisk” (Ptolemaic Period)'},
@@ -8264,8 +8267,11 @@ const MONUMENT_SITES = (() => {
         const HCOL = [75, 78, 81].flatMap(x => [62, 65, 71, 74].map(y => [x, y])), FCOL = [84, 87, 90].flatMap(x => [[x, 58], [x, 78]]);
         const JAMB = [[92, AY - 3], [92, AY + 3]];                              // the granite door jambs of the great portal
         const TER = {x0: 93, x1: 100, y0: 56, y1: 80}, KNIL = [96, 81];          // the terrace on the river and the nilometer of Khnum
-        const SAT = {x0: 54, x1: 66, y0: 30, y1: 42, san: [56, 61, 33, 39], naos: [58, 36]}, SY = 36, KIO = {x0: 69, x1: 73, y0: 34, y1: 38};
-        const SNIL = {x0: 90, x1: 101};                                         // the corridor nilometer of Satet, going down east to the river at y = SY
+        // The Ptolemaic temple house was c. 23 x 17.6 m.  Its eastern pronaos had
+        // four columns across the facade and another axial row of four; a separate
+        // all-sided kiosk stood c. 6 m farther east (Elephantine XXXVI).
+        const SAT = {x0: 54, x1: 65, y0: 31, y1: 40, san: [55, 60, 33, 38], naos: [57, 35]}, SY = 36, KIO = {x0: 69, x1: 73, y0: 34, y1: 38};
+        const SNIL = {x0: 74, x1: 101, steps: 90};                               // the covered corridor nilometer: 90 treads descending east to the Nile
         const RAMS = {x0: 66, x1: 86, y0: 44, y1: 51, ch: [75, 77, 46, 48], obe: [[73, 45], [79, 45], [73, 49], [79, 49]]};
         const SARC = [[68, 71, 45], [81, 84, 45], [68, 71, 49], [81, 84, 49]];
         const QUAY = {x0: 96, x1: 101, y0: 3, y1: 24}, STAIR = {x0: 91, x1: 95, y0: 9, y1: 13}, RS = {x0: 82, x1: 90, y0: 7, y1: 15, naos: [85, 11]};
@@ -8273,6 +8279,20 @@ const MONUMENT_SITES = (() => {
           [9, 22, 22, 30], [26, 40, 22, 30], [44, 50, 22, 28], [9, 22, 34, 42], [26, 40, 34, 42], [44, 50, 32, 40], [9, 22, 46, 54], [26, 36, 46, 54], [44, 50, 44, 50],
           [12, 24, 58, 66], [26, 34, 60, 70], [22, 32, 74, 82]];
         const BOULDERS = [[7, 57], [12, 71], [26, 84], [34, 90], [46, 90], [62, 89]];
+        // Archaeological topography: the Khnum precinct occupies the high southern
+        // old town and the surface drops north and east.  The precise third-century
+        // contour and flood level are not preserved, so this is a smooth, explicitly
+        // interpretive height field.  The Satet corridor alone follows the documented
+        // 90-step descent; values are rendering units, not claimed elevations.
+        const pHeight = (x, y) => {
+          if (x < 0 || x >= PW || y < 0 || y >= PH) return 0;
+          if (!land(Math.round(x), Math.round(y))) return -.45;
+          let v = .16 + Math.max(0, y - 3) * .029 - Math.max(0, x - 88) * .018;
+          if (x >= 50 && x <= 74 && y >= 28 && y <= 44) v = Math.max(v, 1.26 - Math.abs(y - SY) * .018);
+          if (x >= SNIL.x0 && x <= SNIL.x1 && Math.abs(y - SY) <= 1.6)
+            v = 1.26 - (x - SNIL.x0) / (SNIL.x1 - SNIL.x0) * 2.72;
+          return +v.toFixed(3);
+        };
         const pGrid = (() => {
           const g = []; for (let y = 0; y < PH; y++) { const r = []; for (let x = 0; x < PW; x++) r.push(land(x, y) ? '.' : '~'); g.push(r); }
           const set = (x, y, c) => { if (g[y] && g[y][x] !== undefined && land(x, y)) g[y][x] = c; };
@@ -8305,13 +8325,13 @@ const MONUMENT_SITES = (() => {
           return g.map(r => r.join(''));
         })();
         const pFree = (x, y) => pGrid[y] && pGrid[y][x] === '.';
-        const pScope = 'エレファンティネの島の南の古い町――北東の港とローマ時代の大階段と小さな聖所、町の家並み、サテトの神殿と前の小堂、ナイルへ下るサテトの水位計、聖なる雄羊の墓地と四本のオベリスク、クヌム神殿（奥の神殿・前室・前庭・花崗岩の大門）と川岸のテラス、テラスの南のクヌムの水位計、島の花崗岩の岩――を、3世紀後半の旅人が見たであろう姿として、1マス2 mで描いた推定図です。島の名と大きさ（ウィキペディア）、ストラボンの記述、二つの水位計（ウィキペディア、ロンリープラネット）、クヌム神殿の歴史（アーノルド、聖書考古学協会、PATHS、スミソニアン協会）、サテト神殿（ウィキペディア、ブラフトン大学）、三柱の神（ウィキペディア）、雄羊の墓地（PATHS、エジプト観光考古省、メトロポリタン美術館）、ユダヤ人の神殿とアラム語の文書（イラン百科事典、レッパー）、国境とシエネ（アクロテリオン誌、ドイツ・スーダン考古学協会誌、PATHS）は、示した出典によります。島の岸の形、すべての建物の位置・向き・大きさ、町の家並み、港、人物は推定です。神殿の屋根は、中を見せるため省き、町の家は見通しのため実際より低く描きました。';
+        const pScope = 'エレファンティネの島の南の古い町を、3世紀後半の旅人が歩く本編地図です。今回、サテト神殿を約23×17.6 mの神殿家、東正面の二列各4柱の前室、約6 m前方の独立小堂として個別化し、東岸へ下る屋根付き水位計を90段で造形しました。神殿と水位計を結ぶ祭祀テラス、プトレマイオス6世・8世の建築、帝政後期までの活動は Elephantine XXXVI と第52次調査報告に基づきます。90段、花崗岩屋根、灯火龕、キュビト・パーム・指の目盛、ギリシア語・デモティックの数字は Osamaほか（2016）に基づきます。3世紀には存在しないアラビア数字と1870年の修復銘は置いていません。島の連続する標高、当時の水位、彩色の個別図像、屋根の欠損、町の家並みと人物は推定です。神殿屋根は内部を見せるため省略しています。';
         const PZD = {id: EZ, parentZone: CZ, parentCity: 'elephantine', cityNodeId: 'elephantine', indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true,
           mergeWalls: true, noCut: false, cutR: .9, openAir: true,
           title: 'エレファンティネ — 島の南の古い町', shortTitle: 'エレファンティネ — 島の南の古い町', sub: '3世紀の姿の推定図（1マス2 m）', badgeType: 'クヌムとサテトの島', theme: 'egypt_temple',
-          grid: pGrid, spawn: {x: 99, y: 22}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'egypt', columnH: 3.0, wallH: 3.0, camPitch: .9, camDist: 14,
+          grid: pGrid, siteHeights: Array.from({length: PH}, (_, y) => Array.from({length: PW}, (_, x) => pHeight(x, y))), spawn: {x: 99, y: 22}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'egypt', columnH: 3.0, wallH: 3.0, camPitch: .9, camDist: 14,
           archOverrides: {wall: '#cdb894', wall2: '#bba680', band: '#8a6e4a', floor: '#c8b48c', floor2: '#bca882'}, districtDoors: [], crowdR: 30, crowdMax: 22,
-          hint: '北東の港から入ります。港の西にローマ時代の大階段と小さな聖所。南へ下ると、サテトの神殿とその前の小堂、東の岸へ下るサテトの水位計。その南が聖なる雄羊の墓地、さらに南が島の南端を占めるクヌム神殿です。神殿の正面は東、ナイルの側を向き、川岸のテラスの南にクヌムの水位計があります。港の東の端から町へ戻れます。',
+          hint: '北東の港から入ります。南へ進むと、東正面のサテト神殿、その前の八柱前室と独立小堂があります。小堂の東から屋根付きの水位計へ入り、90段を川面まで下れます。南の雄羊墓地を越えると、島の高所を占めるクヌム神殿です。港の東端から町へ戻れます。',
           siteScope: pScope, historyNote: pScope, loreKind: '史料の記録', siteArtwork: null};
         INTERIOR_ZONES[EZ] = PZD;
         for (let y = 20; y <= 24; y++) PZD.districtDoors.push({x: QUAY.x1, y, target: CZ, title: 'エレファンティネの町', label: '東へ、町へ戻る', spawn: {x: 11, y: 8}});
@@ -8333,13 +8353,14 @@ const MONUMENT_SITES = (() => {
         pLore('ivory', spot(88, 20), '象と象牙', 'ロンリープラネットの案内によれば、島の南の端が古代のアブの町の跡である。アブという名は「象」と「象牙」の両方を意味し、この島が象牙の交易で大きな役割を果たしたことを思い出させる。', S10.lp2, 'ファラオ時代〜');
         pLore('strabo', spot(93, 18), 'ストラボンの見た島', 'ストラボン（17.1.48）は、シエネはエチオピアとエジプトの境にある町で、エレファンティネはシエネの半スタディオン前にあるナイルの島だと書く。島には町があり、クヌピス（クヌム）の神殿と、メンフィスのものに似た水位計がある、という。', S10.st, '前1世紀末〜後1世紀初め');
         pLore('nilometer', spot(88, 34), '水位を読む井戸', 'ストラボン（17.1.48）によれば、水位計はナイルの岸の井戸で、ぴったり合わせた石で造られ、壁にはナイルの最も高い・低い・中ほどの増水の印が刻まれている。井戸の水は川と同時に上り下りする。印を調べる者は結果を人々に知らせ、農夫は水の配分に、役人は税の見積もりに役立てた。', S10.st, '前1世紀末〜後1世紀初め');
-        pLore('satnil', spot(88, 39), 'サテトの水位計', 'ウィキペディアのまとめによれば、エレファンティネには水位計が二つある。よく知られるのはサテトの神殿の近くの、石の階段が下っていく廊下形の水位計で、エジプトで最も古い水位計の一つ。最後に建て直されたのはローマ時代で、19世紀まで使われた。川へ下る90段には、アラビア数字・ローマ数字・ヒエログリフの数字が刻まれている（アラビア数字は後の時代のもの）。この地図の廊下の長さは縮めてある。', S10.wpw, 'ローマ時代');
+        pLore('satnil', spot(88, 39), 'サテトの水位計――90段', 'Osama・El-Kady・Magdy（2016, pp. 26–27）によれば、サテト神殿の北の水位計は、東へ折れてナイルへ下る90段の階段で、もとは花崗岩板で覆われていた。壁には灯火用の龕と、キュビト・パーム・指に分けた尺度があり、ギリシア語とデモティックの数字が読める。アラビア数字とケディヴ・イスマーイール期の修復銘は後代なので、3世紀のこの地図には置いていない。', S10.satnil, '後期王朝〜ローマ時代');
         pLore('khnil', spot(93, 78), 'クヌムの水位計', 'ロンリープラネットの案内によれば、クヌム神殿の水位計は神殿の南の欄干の下にある。第26王朝に造られ、石の階段が小さな水盤まで下り、ナイルの最も高い水位を測った。この地図の階段と水盤の形は推定である。', S10.lp, '第26王朝〜');
         pLore('khnum', spot(42, 72), 'クヌム神殿の建て替え', 'アーノルド（2017年）によれば、新王国のクヌム神殿はトトメス3世が建て、アメンヘテプ2世が大きく広げ、何百年ものあいだエレファンティネの町の姿を決めていた。それがネクタネボ2世（前360〜342年）のときから、しだいに新しい神殿に建て替えられた。古い神殿の石の多くは、新しい神殿の土台に使われている。', S10.arn, '新王国〜第30王朝');
         pLore('portal', spot(90, 64), '花崗岩の大門', '聖書考古学協会の案内によれば、今のエレファンティネでいちばん目立つのは、クヌム神殿の大きな門の、立ったままの花崗岩の門柱二本である。この門は前350年ごろ、エジプト生まれの最後のファラオ、ネクタネボ2世が建てた。この地図の門の高さとまぐさは推定である。', S10.bas, '第30王朝（前4世紀）');
         pLore('terrace', spot(98, 62), '川岸のテラスと大階段', 'PATHSのまとめによれば、プトレマイオス朝の王たち（とくにプトレマイオス6世と8世）がクヌム神殿の工事を引き継ぎ、アウグストゥスの時代に川岸の大きなテラスで仕上げた。ローマ時代には聖域がさらに広げられ、町の港の近くに大きな階段と聖所が造られた。この地図のテラスと港の階段の形は推定である。', S10.pa, 'プトレマイオス朝〜ローマ時代');
         pLore('antoninus', spot(86, 74), 'いちばん新しい装飾', 'スミソニアン協会の資料によれば、クヌム神殿は町の中心近くに立ち、時代ごとに広げられた。ローマ人はエレファンティネの神殿をふたたび広げて飾り、クヌム神殿のいちばん新しい装飾はアントニヌス・ピウス（138〜161年）の時代のものである。キリスト教が国の宗教となってから、神殿の一部は教会に変えられた（後の時代）。', S10.si, '2世紀（教会は後の時代）');
-        pLore('satet', spot(52, 36), 'サテトの神殿', 'ウィキペディアのまとめによれば、サテトはナイルの増水を表す女神で、その神殿は前3200年ごろに始まり、3000年にわたって何度も広げられ、建て直された。ファラオ時代の全体を通じて建築がたどれる、最もよい例である。プトレマイオス6世（前180〜145年）のときにまったく新しい長方形の神殿が建てられ、その前には独立した小堂が立った。新しい至聖所は、古王国の至聖所の真上ではなくなった。', S10.sat, 'プトレマイオス朝');
+        pLore('satet', spot(52, 36), 'サテトの神殿', 'Jaritz・Laskowska-Kusztal・Niederberger『Elephantine XXXVI』（2019）によれば、サテト神殿はプトレマイオス6世・8世のもとで造営され、帝政後期まで活動した。神殿家は約23×17.6 m。東正面には四柱のファサードと中央四柱列をもつ前室があり、約6 m前方には四方を開いた独立小堂が立った。柱頭・彩色・屋根の細部は残存が乏しいため、この復元では抑えている。', S10.sat36, 'プトレマイオス朝〜ローマ帝政後期');
+        pLore('satterrace', spot(78, 36), '神殿から水位計へ続く祭祀テラス', 'ドイツ考古学研究所・スイス研究所の第52次調査報告（2023/24, pp. 5–6）によれば、ギリシア・ローマ時代には、西のサテト神殿と東岸の古い水位計を結ぶ軸上に大きな祭祀テラスが築かれた。模型はその軸と東への下降を示すが、3世紀の舗装高・欄干・洪水位は復元である。', S10.sat52, 'ギリシア・ローマ時代');
         pLore('hatshepsut', spot(53, 44), '土台の中の女王の神殿', 'ブラフトン大学の解説によれば、第18王朝にはハトシェプストとトトメス3世が、サテトのより大きな神殿を建てた。その石は、のちのプトレマイオス朝の神殿の土台に使われ、500個を超える石が見つかって組み直された。アッダーの時代には、この女王の神殿はプトレマイオス朝の神殿の下に隠れていた（推定）。', S10.blu, '新王国（前15世紀、前の時代）');
         pLore('triad', spot(68, 40), '三柱の神', 'ウィキペディアのまとめによれば、サテトはクヌム、アヌケトとともにエレファンティネの三柱の神をなした。名は「注ぐ者」または「射る者」の意で、「エレファンティネの女主人」とも呼ばれた。クヌムとのあいだの子が、ナイルの女神アヌケトである。', S10.tri, 'ファラオ時代〜');
         pLore('rams', spot(64, 47), '聖なる雄羊の墓地', 'PATHSのまとめによれば、ギリシア・ローマ時代、クヌム神殿とサテト神殿のあいだに、聖なる雄羊を葬る墓地があった。エジプト観光考古省の解説によれば、雄羊は、ろくろで人の形を作る創造神クヌムの聖獣で、エレファンティネで見つかった雄羊のミイラは、雄羊の形に作ったカルトナージュに包まれ、前は色鮮やかに塗られ、頭は金で覆われていた。', S10.ram, 'ギリシア・ローマ時代');
@@ -8393,7 +8414,16 @@ const MONUMENT_SITES = (() => {
         // the hook: the river and its boats, the island, the far banks, the quay and the Roman staircase, the sanctuary, the houses,
         // the temple of Satet and its kiosk, the nilometer of Satet, the ram cemetery, the temple of Khnum, the terrace, the nilometer
         // of Khnum and the boulders (all forms: estimates)
-        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[EZ] = (e, zz, h) => {
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[EZ] = (raw, zz, h) => {
+          // Apply the same archaeological height field to the custom island mesh
+          // and to the engine's walkable grid.  Keeping the wrapper local avoids
+          // double-lifting the generic floors which vM draws after this hook.
+          const lift = (x, z) => pHeight(x, z), raised = p => [p[0], p[1] + lift(p[0], p[2]), p[2]];
+          const e = {
+            box: (x, y, z, w, ht, d, ...a) => raw.box(x, y + lift(x, z), z, w, ht, d, ...a),
+            quad: (a, b, c, d, ...r) => raw.quad(raised(a), raised(b), raised(c), raised(d), ...r),
+            prism: (pts, y0, y1, ...a) => { const q = pts.reduce((v, p) => v + lift(p[0], p[1]), 0) / pts.length; return raw.prism(pts, y0 + q, y1 + q, ...a); }
+          };
           const St = h.St, xi = h.xi, MB = h.we.mudbrick, PL = h.we.plaster, EA = h.we.earth, ASH = h.we.ashlar || h.we.plaster, WD = h.we.wood;
           const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
           const box = (x, y0, z, w, ht, d, c, m = ASH) => e.box(x, y0, z, w, ht, d, c, m);
@@ -8428,22 +8458,51 @@ const MONUMENT_SITES = (() => {
           HOUSES.forEach(([x0, x1, y0, y1], i) => { const ht = 1.3 + hash(i, 3) * .8;
             for (let y = y0; y <= y1; y++) { const a = Math.max(x0, xl(y)), b = Math.min(x1, xr(y)); if (a > b) continue; span(a - .5, b + .5, y - .5, y + .5, 0, ht, [mud, mud2, mud3, white][i % 4], MB); }
             for (let x = x0 + 1; x < x1; x += 3) { if (!land(x, y1)) continue; const z = pFree(x, y1 + 1) ? y1 + .52 : y0 - .52; e.quad([x - .35, .02, z], [x + .35, .02, z], [x + .35, 1.2, z], [x - .35, 1.2, z], St('#5a4028'), WD, [x, 1, (y0 + y1) / 2]); } });
-          // the temple of Satet (Ptolemy VI) and the free-standing kiosk before it (forms and sizes: estimates)
-          wallR(SAT.x0, SAT.x1, SAT.y0, SAT.y1, 3.2, ss, ASH, (x, y) => x === SAT.x1 && Math.abs(y - SY) <= 1);
-          span(SAT.x1 - .6, SAT.x1 + .6, SY - 1.5, SY + 1.5, 2.6, .6, ss2, ASH);
-          wallR(SAT.san[0], SAT.san[1], SAT.san[2], SAT.san[3], 2.8, ss3, ASH, (x, y) => x === SAT.san[1] && y === SY);
-          { const [nx, ny] = SAT.naos; box(nx, 0, ny, .9, .4, .9, gran2); box(nx, .4, ny, .7, 1.5, .7, dark, ASH); box(nx, 1.9, ny, .9, .2, .9, gran2); }
-          for (const [x0, x1] of [[SAT.x0 + 1, SAT.san[0] - 1], [SAT.san[1] + 1, SAT.x1 - 1]]) for (const z of [SAT.y0 + .52, SAT.y1 - .52]) e.quad([x0 - .3, .8, z], [x1 + .3, .8, z], [x1 + .3, 2.6, z], [x0 - .3, 2.6, z], [red, blue][(x0 + Math.round(z)) % 2], PL, [(x0 + x1) / 2, 1.5, SY]);   // painted scenes (estimate)
+          // Ptolemaic temple of Satet, c. 23 x 17.6 m.  The wall shell is the
+          // excavated plan; the muted pigments show that painted decoration
+          // existed but do not reproduce a lost scene.
+          wallR(SAT.x0, SAT.x1, SAT.y0, SAT.y1, 3.45, ss, ASH, (x, y) => x === SAT.x1 && Math.abs(y - SY) <= 1);
+          span(SAT.x1 - .6, SAT.x1 + .6, SY - 1.5, SY + 1.5, 2.75, .7, ss2, ASH);
+          wallR(SAT.san[0], SAT.san[1], SAT.san[2], SAT.san[3], 3.0, ss3, ASH, (x, y) => x === SAT.san[1] && y === SY);
+          { const [nx, ny] = SAT.naos; box(nx, 0, ny, 1.0, .45, 1.0, gran2); box(nx, .45, ny, .76, 1.55, .76, dark, ASH); box(nx, 2.0, ny, .98, .22, .98, gran2); }
+          for (const z of [SAT.y0 + .52, SAT.y1 - .52]) for (let k = 0; k < 3; k++) {
+            const a = SAT.x0 + .8 + k * 3.15, b = a + 2.2;
+            e.quad([a, .8, z], [b, .8, z], [b, 2.75, z], [a, 2.75, z], [red, blue, ochre][k], PL, [(a + b) / 2, 1.5, SY]);
+          }
+          // Pronaos: four columns at the eastern facade and four on the central
+          // inner row, with screen walls at the front.  These counts follow the
+          // published plan; capital profiles and exact spacing are reconstructed.
+          const satCol = (x, z, floral) => { box(x, 0, z, .68, .22, .68, ss2); e.prism(xi(x, z, .29, 12), .22, 2.75, ss, ASH); e.prism(xi(x, z, floral ? .48 : .42, 12), 2.75, 3.18, floral ? green : blue, ASH); box(x, 3.18, z, .72, .18, .72, ss2); };
+          const satZ = [32.2, 34.7, 37.3, 39.8];
+          for (const z of satZ) { satCol(66.4, z, true); satCol(63.0, z, false); }
+          for (let k = 0; k < satZ.length - 1; k++) span(66.15, 66.65, satZ[k] + .35, satZ[k + 1] - .35, 0, .92, ss3, ASH);
+          // All-sided kiosk about 6 m east of the temple front.
           for (const [x, y] of [[KIO.x0, KIO.y0], [KIO.x1, KIO.y0], [KIO.x0, KIO.y1], [KIO.x1, KIO.y1]]) { box(x, 0, y, .7, .25, .7, ss2); e.prism(xi(x, y, .3, 10), .25, 2.6, ss, ASH); e.prism(xi(x, y, .46, 10), 2.6, 3.0, green, ASH); }
           for (const y of [KIO.y0, KIO.y1]) span(KIO.x0 - .4, KIO.x1 + .4, y - .4, y + .4, 3.0, .35, ss2, ASH);
           for (const x of [KIO.x0, KIO.x1]) span(x - .4, x + .4, KIO.y0 - .4, KIO.y1 + .4, 3.0, .35, ss2, ASH);
-          for (const y of [KIO.y0, KIO.y1]) span(KIO.x0 + .4, KIO.x1 - .4, y - .15, y + .15, 0, .9, ss3, ASH);   // low screen walls between the columns
-          // the corridor nilometer of Satet: a roofed staircase going down east to the river (length shortened; forms: estimates)
-          for (let x = SNIL.x0; x <= SNIL.x1; x++) { const k = (x - SNIL.x0) / (SNIL.x1 - SNIL.x0);
-            for (const y of [SY - 1, SY + 1]) span(x - .5, x + .5, y - .5, y + .5, 0, 1.2, ss2, ASH);
-            e.quad([x - .5, .04, SY - .5], [x + .5, .04, SY - .5], [x + .5, .04, SY + .5], [x - .5, .04, SY + .5], St(k < .5 ? '#bca882' : k < .8 ? '#9a8a6a' : '#6e6450'), ASH, [x, 0, SY]);
-            if (x % 2 === 0) span(x - .5, x + .5, SY - 1.5, SY + 1.5, 1.2, .2, ss, ASH);                        // the roof slabs
-            for (const z of [SY - .48, SY + .48]) e.quad([x - .02, .3, z], [x + .02, .3, z], [x + .02, 1.0, z], [x - .02, 1.0, z], dark, PL, [x, .6, SY]); }   // the cubit marks
+          for (const y of [KIO.y0, KIO.y1]) span(KIO.x0 + .4, KIO.x1 - .4, y - .15, y + .15, 0, .9, ss3, ASH);
+          // The cult terrace lies on the east-west axis between temple and
+          // nilometer.  Retaining faces expose the drop without inventing a
+          // separate monumental gateway.
+          span(SNIL.x0 - .5, SNIL.x1 + .5, SY - 1.5, SY - 1.05, -1.52, 2.85, ss2, ASH);
+          span(SNIL.x0 - .5, SNIL.x1 + .5, SY + 1.05, SY + 1.5, -1.52, 2.85, ss2, ASH);
+          // Satet nilometer: all ninety treads, granite roof slabs, wall scales
+          // and lamp niches.  Only Greek/Demotic-era marks are represented;
+          // Arabic numerals and the 1870 restoration inscription are excluded.
+          const run = SNIL.x1 - SNIL.x0;
+          for (let k = 0; k < SNIL.steps; k++) {
+            const a = SNIL.x0 + run * k / SNIL.steps, b = SNIL.x0 + run * (k + 1) / SNIL.steps, x = (a + b) / 2;
+            box(x, .015, SY, b - a + .012, .075, 1.0, k % 5 ? ss3 : ss2, ASH);
+          }
+          for (let x = SNIL.x0; x <= SNIL.x1; x++) {
+            for (const y of [SY - 1, SY + 1]) span(x - .5, x + .5, y - .5, y + .5, 0, 1.34, ss2, ASH);
+            if ((x - SNIL.x0) % 2 === 0) span(x - .55, x + .55, SY - 1.5, SY + 1.5, 1.34, .22, gran, ASH);
+            for (const z of [SY - .48, SY + .48]) {
+              const major = (x - SNIL.x0) % 5 === 0;
+              e.quad([x - (major ? .32 : .18), .30, z], [x + (major ? .32 : .18), .30, z], [x + (major ? .32 : .18), .345, z], [x - (major ? .32 : .18), .345, z], dark, PL, [x, .3, SY]);
+              if ((x - SNIL.x0) % 8 === 4) e.quad([x - .22, .60, z], [x + .22, .60, z], [x + .22, 1.02, z], [x - .22, 1.02, z], dark, PL, [x, .8, SY]);
+            }
+          }
           e.quad([SNIL.x1 + .5, .03, SY - .5], [SNIL.x1 + 2, .03, SY - .5], [SNIL.x1 + 2, .03, SY + .5], [SNIL.x1 + .5, .03, SY + .5], water2, PL, [SNIL.x1 + 1, 0, SY]);
           // the cemetery of the sacred rams: the yard, a chapel, four sandstone obelisks, coffins (estimates)
           wallR(RAMS.x0, RAMS.x1, RAMS.y0, RAMS.y1, 1.6, mud3, MB, (x, y) => ((x === RAMS.x0 || x === RAMS.x1) && y === 47) || (y === RAMS.y1 && x >= 70 && x <= 72));
