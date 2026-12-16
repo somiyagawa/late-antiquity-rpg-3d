@@ -94,3 +94,14 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - [Strabo, *Geography* 16.1.23](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/16A%2A.html), trans. H. L. Jones。山麓と肥沃な地方の記述。3世紀に先立つ地理的証言。
 - Rocco Palermo, [“Nisibis, capital of the province of Mesopotamia: some historical and archaeological perspectives”](https://doi.org/10.1017/S1047759414001354), *Journal of Roman Archaeology* 27 (2014), 456–471, [p. 456, 本文と注3–4](https://journalofromanarchaeology.com/wp-content/uploads/2020/04/JRA27_21_Palermo_FINAL.pdf#page=1)。東西の水系、川と市域をめぐる異説、降雨に依存する農業。後代の記録は流路の議論の一部として参照。
 - Katleen Deckers and Simone Riehl, [“Fluvial environmental contexts for archaeological sites in the Upper Khabur basin (northeastern Syria)”](https://doi.org/10.1016/j.yqres.2006.11.005), *Quaternary Research* 67.3 (2007), 337–348, p. 337, Abstract。ジャグジャグ流域の植生の年代差と、紀元後3世紀頃まで地域にナラの疎林が残った可能性。ニシビス市域の樹木を直接示す資料ではない。
+
+## エデッサ　ダイサン川と職人の庭（2026-12-16）
+
+アッダーの旅の3世紀中葉。町の東、川の北側を対岸から望む。[川沿い](../public/landscape.html#edessa)と[作業中の床](../public/landscape.html#tesserae)は同じ模型。前景で建物が途切れるのは、氾濫後の措置を空間で読めるようにするため。
+
+- **文献にあること**　[『エデッサ年代記』§8](https://earlychristianwritings.com/fathers/chronicle_of_edessa.html)、B. H. Cowper 英訳、*Journal of Sacred Literature*, new series 5 (1864), 28–45頁、特に30–31頁。セレウコス紀元513年の第二ティシュリーン月（西暦201年11月）の増水。アブガルは職人の小屋を川から移し、川幅を広げさせたという。10月から4月の宿泊制限には対象と例外があり、通年の立入禁止とは読めない。
+- **伝承の限界**　Alberto Rigolio, [“Syriac Sources”](https://doi.org/10.1002/9781119037354.ch8), *A Companion to the Hellenistic and Roman Near East* (Wiley, 2021), ch. 8、[年代記と201年の洪水を論じる段落](https://static1.squarespace.com/static/6313648572c51e1c8ab857f8/t/631390371f2e7f7fc0daab68/1662226488226/Rigolio%2B2021.pdf#page=6)。古い記録を含み得る6世紀の編纂物。数十年後にも空地が残ったかは不明。記事中のキリスト教徒の集会所から後代の聖堂の外観を推定せず、後世の河道も写していない。
+- **物証**　John F. Healey, [“A New Syriac Mosaic Inscription”](https://doi.org/10.1093/jss/fgl005), *Journal of Semitic Studies* 51/2 (2006), 313–327頁、特に313–316頁。194年の紀年作の黒い縁と黒い石片、同市の228年の例（Am7）。物語以前に当地でモザイクが使われた根拠。出土地の確度には差があり、墓の図像・銘文は転用していない。
+- **推定と創作**　平水時の乾いた昼を想定。川から庇まで約8 m、作業場の間口約6.5–7.8 m、未完成の床面約1.6 × 1.0 mはゲーム縮尺での設定値。北岸への配置、石の腰積み、塗壁、木戸、葦の日除け、壺、踏み跡、仕分け箱と菱形文様は創作。河岸で工房が発掘されたとは想定しない。
+
+実装は `w_edessa` のみに追加。地形の補間範囲は東の x=16 から。既存の川（行7・8）、渡河点、ゼウグマ・レサイナ方面の出入口を維持し、川面の代替表示は見学画面だけで行う。既存の静的描画にまとめ、新規の衝突形状・保存項目は加えない。

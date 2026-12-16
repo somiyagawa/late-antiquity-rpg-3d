@@ -121,6 +121,15 @@ NISIBIS = (
 )
 
 
+# Keep the old river rows, bridge and both road exits. The eastern blend
+# starts at x=16. The short south edge leaves the engine's channel open.
+EDESSA = (
+    'n.unshift(n.pop()));e==="w_jebel_barkal"',
+    'n.unshift(n.pop()));e==="w_edessa"&&c({build:mhEdessaShops,x:36,z:-4,ground:!0,'
+    'foot:[11,5.5],footY:-.04});e==="w_jebel_barkal"',
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -135,7 +144,7 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
-    for change in (*SELEUCIA, HATRA, NISIBIS):
+    for change in (*SELEUCIA, HATRA, NISIBIS, EDESSA):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:

@@ -328,7 +328,16 @@ function mhLandscapeView(canvas) {
     if(site!==id) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
-      else if(id==='nisibis'){
+      else if(id==='edessa'){
+        mhEdessaShops(data,0);
+        // Only the isolated viewer needs a substitute for the game's
+        // existing two river rows and the ground beyond the diorama.
+        const earth=Ee('#b79f78');
+        data.box(35,-.84,-93.5,280,200,.8,earth,U.rubble);
+        data.box(35,-.84,108.5,280,200,.8,earth,U.rubble);
+        data.quad([-105,-.06,6.5],[175,-.06,6.5],[175,-.06,8.5],[-105,-.06,8.5],
+          Ee('#527975'),[35,-4,7.5],U.sea);
+      } else if(id==='nisibis'){
         mhNisibisBank(data,0);
         data.box(0,-.89,0,480,440,.8,Ee('#b8a07b'),U.rubble);
       } else if(id==='hatra'){
@@ -349,7 +358,7 @@ function mhLandscapeView(canvas) {
       site=id;
     }
     // Keep the full arc inside the shadow map in the wide view.
-    const span=id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -864,4 +873,154 @@ function mhNisibisBank(m,t){
     }
   }
   return {height:5,prim:null};
+}
+
+// Edessa after the flood of 201. No new channel or collision mesh.
+// The Chronicle describes a clearance, not the plan of a workshop.
+function mhEdessaShops(m,t){
+  const R=mhRng(201513), tint=(c,f)=>c.map(v=>v*f);
+  const dust=Ee('#bda47d'), stone=Ee('#b09a7a'), chalk=Ee('#d6c5a4');
+  const wood=Ee('#765039'), beam=Ee('#593d2a'), dim=Ee('#352b26');
+  const box=(x,h,z,w,b,d,c,k=11,cap=c)=>m.box(x,t+h,z,w,d,b,c,k,cap);
+  // Broad beaten bank. Each course follows the previous edge down
+  // to the existing north waterline (row 7 begins at z=6.5).
+  m.frustum(36,t-.32,-2.25,23,13.9,22,13.5,.46,stone,U.rubble,dust,U.rubble);
+  let prev;
+  const rim=x=>6.48+.11*Math.sin(x*1.8)+.046*Math.sin(x*5);
+  for(let j=0;j<=132;j++){
+    const x=25+j/6,z=rim(x), y=t+.14;
+    const row=[[x,y,4.5],[x,y-.042,5.27+.09*Math.sin(x)],
+      [x,y-.064-R()*.047,z-.42-R()*.14],[x,t-.016,z-.14],[x,t-.22,z+.13]];
+    if(prev)for(let k=0;k<4;k++){
+      const color=[dust,Ee('#af9771'),stone,Ee('#79664f')][k];
+      m.quad(prev[k],prev[k+1],row[k+1],row[k],tint(color,.96+.06*R()),null,U.rubble);
+    }
+    prev=row;
+  }
+  for(let j=0;j<270;j++){
+    const x=25.25+21.5*R(),z=rim(x)-R()*.5,r=.018+.075*R()**2;
+    m.cylinder(x,t-.125,z,r,r*.62,.123+r,6,tint(stone,.68+.49*R()),R(),U.rubble);
+  }
+  // Narrow plastered fronts, real recessed doorways and high vents.
+  // Local coordinates use the existing game scale of 1.85 m per tile.
+  function room(x,z,w,h,colour,open){
+    const face=Ee(colour), d=3.22, front=z+.12, u=x-w/2,v=x+w/2;
+    box(x,.14,z-d/2,w,.21,d+.52,stone,U.ashlar,chalk);
+    box(x,.35,z-d+.1,w,h-.35,.2,face);
+    for(const side of [-1,1])box(x+side*(w/2-.09),.35,z-d/2,.18,h-.35,d,face);
+    const door=x-.39, left=door-.38,right=door+.38;
+    for(const [a,b] of [[u,left],[right,v]]){
+      box((a+b)/2,.35,z,b-a,.33,.26,stone,U.ashlar);
+      box((a+b)/2,.68,z,b-a,h-.68,.24,face);
+    }
+    box(door,1.54,z,.76,h-1.54,.24,face);
+    box(door,1.48,front,.99,.115,.18,beam,12);
+    box(door,.14,front+.25,1.13,.098,.35,stone,U.ashlar,chalk);
+    box(door,.234,front+.1,1,.122,.32,chalk,U.ashlar);
+    for(const a of [left,right])box(a,.35,front,.067,1.15,.108,wood,12);
+    box(door,.35,z-.52,.98,1.28,.06,dim,U.dark);
+    for(let k=0;k<6;k++){
+      const a=open?right+.11+k*.119:left+.061+k*.128;
+      box(a,.36,front+(open?.092:-.16),.115,1.105,.043,tint(wood,.78+R()*.38),12);
+    }
+    for(const b of [.53,1.25])box(open?right+.41:door,b,front+(open?.121:-.13),.72,.061,.04,beam,12);
+    for(const a of [x-.77,x+.67]){
+      box(a,h-.54,front,.32,.25,.018,dim,U.dark);
+      box(a,h-.575,front,.42,.042,.147,chalk,U.ashlar);
+      for(const dx of [-.075,.075])box(a+dx,h-.54,front+.022,.022,.25,.022,beam,12);
+    }
+    box(x,h,z-d/2,w+.12,.145,d+.47,stone,11,dust);
+    for(let a=u+.17;a<v-.1;a+=.36)box(a,h-.064,front+.04,.087,.082,.34,beam,12);
+    box(x,h+.145,z+.095,w,.23,.16,face);
+    for(const a of [u+.05,v-.05])box(a,h+.145,z-d/2,.1,.22,d,face);
+    // Timber shade with alternating sun and shadow beneath a reed cover.
+    if(!open)return;
+    for(const a of [u+.23,v-.23]){
+      box(a,.14,z+1.53,.21,.2,.21,stone,U.ashlar);
+      m.cylinder(a,t+.34,z+1.53,.063,.046,1.26,9,wood,0,12);
+    }
+    box(x,1.59,z+1.53,w,.097,.102,wood,12);
+    for(let a=u+.12;a<v;a+=.42)box(a,1.69,z+.93,.076,.07,1.67,beam,12);
+    for(let j=0;j<43;j++){
+      const b=z+.18+j*.037;
+      if(j%16===0)continue;
+      box(x,1.76,b,w-.04-R()*.13,.026,.033,tint(dust,.72+.21*R()),12);
+    }
+  }
+  for(const args of [[27.25,.42,3.5,2.26,'#b69573',true],[31.15,.3,4.05,2.83,'#c8ae88',false],
+    [35.1,.5,3.65,2.34,'#d0b899',true],[39.65,.05,3.63,2.18,'#ad8b64',false],
+    [43.65,.48,4.2,2.77,'#c0a482',true]])room(...args);
+  for(let j=0;j<7;j++){
+    const x=26.8+2.97*j,h=2.5+R()*1.74;
+    box(x,.14,-6.22,2.82,h,3.5,tint(stone,.81+R()*.39));
+    box(x,h+.14,-6.22,2.94,.178,3.64,chalk);
+    for(const dx of [-.61,.61])box(x+dx,h-.52,-4.46,.33,.39,.05,dim,U.dark);
+  }
+  // Small wares and an open mouth with dark interior, in the sheltered strip.
+  function jar(x,z,s){
+    const clay=tint(Ee('#ac6744'),.78+.35*R());
+    const profile=[[0,.093],[.043,.109],[.22,.174],[.32,.15],[.396,.08],
+      [.43,.073],[.44,.089],[.463,.089],[.463,.062],[.39,.057]];
+    let last;
+    for(const [h,r] of profile){
+      const row=Array.from({length:18},(_,k)=>[x+s*r*Math.cos(k*Math.PI/9),t+.14+h*s,z+s*r*Math.sin(k*Math.PI/9)]);
+      if(last)for(let k=0;k<18;k++){
+        const n=(k+1)%18;
+        m.quad(last[k],row[k],row[n],last[n],r<.065?dim:clay,null,U.rubble);
+      }
+      last=row;
+    }
+    m.cylinder(x,t+.38*s+.14,z,.058*s,.058*s,.01*s,18,dim,0,U.dark);
+  }
+  for(const [x,z,s] of [[33.74,1.42,1.23],[34.02,1.68,.75],[36.45,1.39,1.41],
+    [43.01,1.51,.94],[29.38,1.07,1.52],[35.91,2.48,.64]])jar(x,z,s);
+  // Imagined geometric work in progress. No inscription or borrowed tomb image.
+  const tones=['#e3d3b2','#413732','#a45336','#be8d50'].map(c=>Ee(c));
+  box(35,.14,2.73,.91,.056,.604,stone,U.rubble);
+  box(35,.196,2.73,.866,.012,.561,Ee('#938574'),U.rubble);
+  const unit=.015;
+  for(let j=0;j<36;j++)for(let i=0;i<56;i++){
+    if(i+j*.62>57+2.9*Math.sin(j*.51)+R()*1.4)continue;
+    const border=Math.min(i,55-i,j,35-j);
+    const ring=Math.abs((i+12)%20-9.5)+Math.abs(j-17.5);
+    const k=border===1||border===4?1:border<5?0:
+      ring<2?3:ring<5?2:ring<7?0:ring<8.5?1:0;
+    const x=35+(i-27.5)*unit,z=2.73+(j-17.5)*unit;
+    box(x+R()*.001,.207,z+R()*.001,.0135,.008+.0025*R(),.0135,tint(tones[k],.86+.24*R()),U.rubble);
+  }
+  for(let j=0;j<4;j++){
+    const x=34.45+j*.304,z=2.25;
+    box(x,.14,z,.275,.024,.191,wood,12);
+    for(const s of [-1,1]){
+      box(x+s*.132,.164,z,.011,.055,.19,beam,12);
+      box(x,.164,z+s*.09,.26,.055,.012,wood,12);
+    }
+    for(let k=0;k<90;k++){
+      const a=x+R()*.224-.112,b=z+R()*.143-.071;
+      box(a,.164,b,.021,.017+.037*R(),.02,tint(tones[j],.8+.34*R()),U.rubble);
+    }
+  }
+  // Shallow worn tracks taper out in the open strip. Irregular low
+  // facets meet the apron instead of layering transparent decals.
+  function scuff(x,z,w,d,h,c){
+    const ring=Array.from({length:11},(_,j)=>{
+      const a=2*Math.PI*j/11,r=.71+R()*.29;
+      return [x+w*r*Math.sin(a),t+.139,z+d*r*Math.cos(a)];
+    });
+    for(let j=0;j<11;j++)m.tri(ring[j],ring[(j+1)%11],[x,t+.14+h,z],c,[x,t-.1,z],U.rubble);
+  }
+  for(const x of [26.86,30.76,34.71,39.26,43.26]){
+    for(let j=0;j<24;j++){
+      const z=1.1+R()*2.89;
+      scuff(x+R()*.65-.32+(x===34.71?-.38*(z-1):0),z,
+        .14+.28*R(),.24+.26*R(),.004+R()*.005,tint(dust,.89+.16*R()));
+    }
+  }
+  for(let j=0;j<135;j++){
+    const x=33.69+R()*2.53,z=2+R()*1.39;
+    if(x>34.25 && x<35.53 && z<3.07)continue;
+    const r=.004+R()**2*.012;
+    scuff(x,z,r*1.4,r,r,tint(tones[j%4],.74+R()*.28));
+  }
+  return {height:4.6,prim:null};
 }
