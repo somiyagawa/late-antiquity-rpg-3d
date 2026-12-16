@@ -154,3 +154,20 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 歩行は推定表現。実移動距離を身長と地図の人物倍率で割り、裾丈と荷物で一歩の長さを調整。支持脚の足首を路面に合わせ、反対側の膝を曲げる。腕の回転を持ち手で打ち消し、籠と壺には小さな揺れだけを残した。足首を独立させる一方、服の内側に隠れる脚の面を省き、首を胴体に統合。見学のアニメーションはこの視点だけで毎秒24回以内。動きを減らす設定では一時停止から始まる。
 
 `node scripts/test_landscape.cjs` で籠と壺について30／60 Hzでの接地・持ち手の傾き・描画メッシュ数・人物データ不変と、別視点への切替を検査。実機のフレームレートは未計測。
+
+## 2026-12-16　アレクサンドリア大港とファロスの外観
+
+アッダーの旅（西暦240〜270年代）の平時を想定。訪問の厳密な年や季節をこの外観からは決めない。都市全図 `alexandria_polis` と日英見学の `landscape.html#pharos`、`landscape.html#emporium`。内陸から来ると、倉庫のある南岸から海を隔てて島の塔を望む。二つの見学画面は別々の近景模型。
+
+### 史料と年代
+
+- [Strabo, *Geography* XVII.1.9, trans. H. C. Hamilton & W. Falconer](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:17.1.9/) の入港方向と末尾の Caesarium・Emporium・Apostaseis・船渠の列挙が、塔と商港、荷揚げ場の背後の倉庫を組み合わせる根拠。帝政初期の記述。3世紀の各戸や海岸線の実測図には使えない。
+- [*Roman Provincial Coinage* III, 5368](https://rpc.ashmus.ox.ac.uk/coins/3/5368)、アレクサンドリア鋳、ハドリアヌス治世第6年、裏面。塔頂の像を伴う図像。貨幣一枚から高さや像の神名は読めない。[CEAlex, “The Lighthouse of Alexandria”](https://pharos.cealex.org/the-lighthouse-of-alexandria/) のタポシリスの塔・テラコッタとローマ期貨幣の比較に従い、方形・八角・円形、張り出す蛇腹、開口、四隅の像の輪郭、段を刻んだ斜路を採用。2世紀までの意匠が存続したとの想定。灯火の位置には議論があり、巨大な鏡や頂上の炎は描かない。
+- [CEAlex, “Archaeological Excavations”](https://pharos.cealex.org/archaeological-excavations/) の海中の大型石材と別時期の構造物の記述、[CNRS・Fondation Dassault Systèmes, 2026年11月19日、pp.1–2](https://www.cnrs.fr/sites/default/files/press_info/2026-11/Secrets%20of%20the%20Lighthouse%20of%20Alexandria%20PR%20final%2019%20Nov%202026.pdf#page=2) の2025年引揚げ部材（敷居・縦枠・まぐさ）と外観復元案を区別。高さ13 mの門構えと16アーチは研究チームの仮説。[CNRS の概要](https://www.cnrs.fr/en/press/scientific-research-and-virtual-universes-reveal-secrets-lighthouse-alexandria) は全高約100 m。中世の旅行記を無修正で遡及させず、後代の礼拝施設やカーイトバーイ要塞を除外。
+- 年代の照合例。CEAlex の [AE 3, R.163](https://www.amphoralex.org/amphores/AE/AmphoresAE3.php) の型式年代は2世紀末まで、[AE 3 late, 28176](https://www.amphoralex.org/amphores/AE/AmphoresAE3late.php) は4世紀末以降。両例をアッダーの時期の積荷と認定せず、赤褐色の双耳容器は型式・産地・内容物を限定しない創作。船も既存の穀物船モデルを流用し、特定の船の3世紀の在港を主張しない。
+
+### 画面での推定と範囲
+
+全図は1マス40 m。従来の頂点は3.35マス（134 m）。現行の入場先の案内とそろえ、下層幅約30 m、敷居11 m、露台57 m、上の回廊85 m、像の杖先まで約103 m。階高・柱数・窓列・扉の色・周壁は模型の選択。南斜路を敷地内の約43.5 mに圧縮し、16区画のうち低い端は中実にした。全図の既存出入口から従来の斜路と各階へ移る。
+
+商港には長さ224 mの濡れた石積み、笠石、敷石、杭、綱と壺を追加。幅、潮位、風化の色と荷の置き方は推定。歩行中心を空け、高い荷物は岸端から1.4 m以内。見学用の倉庫列、荷役の庇、繋船索、島の付属棟と波は演出。本編は既存の街区・水面・船を使い、静止した船を重ねない。全図用追加メッシュは28,836三角形で既存の描画バッチに統合。地図、当たり判定、入場条件、会話、保存形式の変更なし。

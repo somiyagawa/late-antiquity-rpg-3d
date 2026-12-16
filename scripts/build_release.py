@@ -68,6 +68,17 @@ def tag(name, version='', *, lazy=True):
 def adapt(name, body, restore=False):
     if name == 'mihr3d-engine.js':
         body = adapt_landscape(body, restore)
+    if name == 'monument-sites.js':
+        # Delegate the exterior only. Older engines and offline restores
+        # still have the original model and all the interior room links.
+        old = b"          { const [x, y] = mid('pharos');"
+        new = b"          if (h.portFront) h.portFront(e); else { const [x, y] = mid('pharos');"
+        if restore and old in body:
+            return body
+        before, after = (new, old) if restore else (old, new)
+        if body.count(before) != 1:
+            raise ValueError("Expected one Pharos exterior")
+        body = body.replace(before, after)
     for original, hosted in CHANGES.get(name, []):
         before, after = (hosted, original) if restore else (original, hosted)
         before, after = before.encode(), after.encode()

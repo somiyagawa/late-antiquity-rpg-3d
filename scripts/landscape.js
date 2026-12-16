@@ -330,6 +330,7 @@ function mhLandscapeView(canvas) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
+      else if(id==='pharos'||id==='emporium')mhHarbourStudy(data,id);
       else if(id==='zeugma')mhZeugmaView(data);
       else if(id==='edessa'){
         mhEdessaShops(data,0);
@@ -363,15 +364,17 @@ function mhLandscapeView(canvas) {
       site=id;
     }
     // Keep the full arc inside the shadow map in the wide view.
-    const span=id==='alexwalk' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
-    Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
+    const offshore=id==='pharos'||id==='emporium';
+    scene.fog.near=offshore?88:22;scene.fog.far=offshore?343:196;
+    const span=id==='pharos'?73:id==='emporium'?55:id==='alexwalk' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
     const dir=uniforms.uSunDir.value;
     // East-facing halls: morning sun can reach the reliefs, evening sun is behind the roof.
     if(id==='hatra')dir.set(-2.6,lowSun?2:4,lowSun?-5:6).normalize();
-    else dir.set(lowSun?-4:4,lowSun?2:6,5).normalize();
-    sun.position.copy(target).addScaledVector(dir,51);
+    else dir.set(lowSun?-4:4,lowSun?2:6,id==='emporium'?-5:5).normalize();
+    sun.position.copy(target).addScaledVector(dir,offshore?148:51);
     sun.color.setHex(lowSun?0xffc387:0xffe1b5);
     sun.intensity=lowSun?3.25:3.55;sky.intensity=lowSun?.98:1.28;
     r.shadowMap.needsUpdate=true;
@@ -1512,4 +1515,322 @@ function mhAlexStreetStudy(){
     }
   }
   return {group,update,dispose(){for(const {fig} of cast)fig.dispose();cloth.dispose();}};
+}
+
+// The Great Harbour. Metres, local +z south. The city grid stays intact.
+function mhPortFront(batch){
+  function at(build,x,z){
+    const m=new Nc();
+    build(m,St);
+    const kinds={2:we.rock,3:we.paving,4:we.mudbrick,5:we.ashlar,7:we.rock,8:we.plaster,11:we.plaster,12:we.wood};
+    for(let i=0,j=0;i<m.k.length;i++,j+=3)
+      batch.a.push(x+m.p[j]/40,.013+m.p[j+1]/40,z+m.p[j+2]/40,
+        m.n[j],m.n[j+1],m.n[j+2],m.c[j],m.c[j+1],m.c[j+2],kinds[m.k[i]]);
+  }
+  at(mhPharosExterior,78,5);
+  at(mhEmporiumQuay,81,55.5);
+}
+function mhPharosExterior(m,C){
+  const r=mhRng(132133), lime=C('#e6ddc6'), marble=C('#f7edd4'), core=C('#b6a583');
+  const red=C('#9a6455'), bronze=C('#786445'), dark=C('#2c2824'), wood=C('#624335');
+  const box=(...args)=>m.box(...args), shade=(c,v)=>c.map(x=>x*v);
+  const drum=(y,a,b,h,n,c)=>m.cylinder(0,y,0,a,b,h,n,c,Math.PI/n);
+  // Stone podium, battered faces and a deeply shadowed ashlar surround.
+  box(0,0,0,42,42,1.15,core);
+  box(0,1.15,0,39,39,.65,marble);
+  box(0,1.8,0,33,33,1.2,core);
+  const width=y=>15-.032*(y-3);
+  for(let f=0;f<4;f++){
+    const dx=[1,0,-1,0][f],dz=[0,1,0,-1][f];
+    const pt=(u,y,d=0)=>[dx*u-dz*(width(y)+d),y,dz*u+dx*(width(y)+d)];
+    const center=[0,0,0], panel=(a,b,c,d,col)=>m.quad(a,b,c,d,col,center,U.ashlar);
+    for(let j=0;j<32;j++){
+      const lo=3+j*1.61,hi=lo+1.61;
+      let a=-1;
+      while(a<.999){
+        const b=Math.min(1,a+(.153+.056*r())*(a===-1&&j%2?.56:1));
+        const y=lo+.019,t=hi-.019;
+        panel(pt(a*width(y),y),pt(b*width(y),y),pt(b*width(t),t),pt(a*width(t),t),shade(lime,.944+r()*.066));
+        a=b;
+      }
+      panel(pt(-width(hi),hi-.021,-.009),pt(width(hi),hi-.021,-.009),pt(width(hi),hi+.021,-.009),pt(-width(hi),hi+.021,-.009),core);
+    }
+    for(let j=0;j<7;j++)for(const x of [-8.6,-4.3,0,4.3,8.6]){
+      if(!f&&Math.abs(x)<5&&j<3)continue;
+      const y=8.1+j*6.44;
+      const slab=(a,b,base,top,d,c)=>panel(pt(a,base,d),pt(b,base,d),pt(b,top,d),pt(a,top,d),c);
+      slab(x-.97,x+.97,y-.28,y+2.95,.046,core);
+      slab(x-.73,x+.73,y,y+2.7,.064,dark);
+      slab(x-.73,x-.5,y,y+2.7,.08,shade(core,.69));
+      slab(x-1.1,x+1.1,y+2.7,y+3.06,.12,marble);
+      const p=pt(x,y-.26,.2);
+      box(p[0],p[1],p[2],dx?2.13:.55,dx?.55:2.13,.26,marble);
+    }
+  }
+  // A recessed wooden door between massive dressed jambs. Threshold y=11.
+  box(0,10.6,15,11,3,.4,marble);
+  box(0,11,14.79,7.5,.46,11.6,dark,U.dark);
+  for(let i=0;i<12;i++)box((i-5.5)*.525,11,15.11,.495,.35,10.95,shade(wood,.83+r()*.22),12);
+  for(const x of [-4.3,4.3])box(x,11,15.24,1.64,2.4,11.35,red,U.granite);
+  for(const y of [12.2,16.1,20.4])box(0,y,15.34,6.38,.17,.28,bronze,U.bronze);
+  box(0,22.35,15.24,11.4,2.44,1.65,red,U.granite);
+  box(0,24,15.24,12.1,2.83,.47,marble);
+  // Linked to the game's southern approach. The city footprint compresses
+  // the length. The arch openings are empty all the way through the deck.
+  const pitch=2.72, top=z=>11-(z-16)*10.89/(16*pitch);
+  for(let j=0;j<16;j++){
+    const z=16+j*pitch, next=z+pitch, h=top(next), spring=h-1.8;
+    if(spring<.25){
+      box(0,-.04,z+pitch/2,10.6,pitch,h+.05,core);
+    }else{
+      box(0,0,z+.21,10.6,.42,spring+.02,core);
+    }
+    const point=(x,i)=>{
+      const a=Math.PI*i/10;
+      return [x,Math.max(0,spring)+Math.max(0,Math.min(1.14,spring+.1))*Math.sin(a),z+1.57-1.15*Math.cos(a)];
+    };
+    for(const side of [-1,1]){
+      const x=side*5.3, ref=[0,1,z];
+      for(let k=0;k<10;k++){
+        const a=point(x,k),b=point(x,k+1);
+        if(spring<.25){a[1]=b[1]=h-.02;}
+        m.quad(a,b,[x,top(b[2]),b[2]],[x,top(a[2]),a[2]],k%2?lime:shade(lime,.945),ref,U.ashlar);
+        if(side===1&&spring>=.25)m.quad(a,point(-x,k),point(-x,k+1),b,core,[0,h,z],U.ashlar);
+      }
+      const base=Math.max(0,spring);
+      m.quad([x,base,z],[x,base,z+.42],[x,top(z+.42),z+.42],[x,top(z),z],lime,ref,U.ashlar);
+      box(side*5.06,h-.12,z+pitch/2,.48,pitch,1.22,marble);
+    }
+    for(let k=0;k<4;k++){
+      const u=z+pitch*k/4;
+      box(0,top(u)-.23,u+pitch/8,10.02,pitch/4,.27,k%2?shade(lime,.915):lime);
+    }
+  }
+  for(const [y,w,h,c] of [[54.52,27.8,.5,core],[55.02,29,.85,lime],[55.87,30.4,.39,core],[56.26,31.4,.74,marble]]){
+    box(0,y,0,w,w,h,c);m.under(0,y,0,w,w,core);
+  }
+  for(const s of [-1,1]){
+    box(0,57,s*15,30,.6,1.05,lime);box(s*15,57,0,.6,29,1.05,lime);
+  }
+  // Eight faces, then a drum and an open lantern. Dimensions track the
+  // playable terrace and gallery. No mirror, medieval mosque or modern beacon.
+  drum(57,9.63,9.63,.94,8,marble);
+  drum(57.94,8.88,8.28,25.06,8,lime);
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
+    for(let j=0;j<4;j++){
+      const y=60+j*5.72;
+      const p=(x,t,d)=>[c*x+s*d,t,c*d-s*x],ref=[0,y,0];
+      const stripe=(w,b,h,d,col)=>m.quad(p(-w,b,d),p(w,b,d),p(w,b+h,d),p(-w,b+h,d),col,ref,U.ashlar);
+      const d=8.25-j*.125;
+      stripe(.79,y,3.02,d,dark);stripe(1.13,y-.22,.25,d+.07,marble);
+      stripe(1.04,y+3.02,.33,d+.07,core);
+    }
+  }
+  drum(83,8.75,9.42,1.1,8,core);drum(84.1,9.54,9.54,.9,8,marble);
+  drum(85,4.73,4.4,.87,24,core);drum(85.87,4.35,4.24,5.63,24,lime);
+  drum(91.5,4.61,4.61,.5,24,marble);
+  for(let j=0;j<10;j++){
+    const a=j*.2*Math.PI,x=3.64*Math.sin(a),z=3.64*Math.cos(a);
+    m.cylinder(x,92,z,.36,.29,4.2,9,marble);box(x,96,z,.86,.86,.4,core);
+  }
+  drum(96.4,4.85,4.85,.78,24,marble);drum(97.18,4.86,1.2,1.35,24,core);
+  drum(98.53,1.22,1.22,.46,10,bronze);
+  // Small silhouettes only. The identity and metal of the figure are uncertain.
+  const effigy=(x,y,z,k)=>{
+    const part=(h,a,b,t)=>m.cylinder(x,y+h*k,z,a*k,b*k,t*k,9,bronze,0,U.bronze);
+    part(0,.72,.39,1.96);part(1.96,.41,.7,1.12);part(3.06,.27,.36,.54);part(3.6,.36,.21,.24);
+    for(const s of [-1,1])box(x+s*.78*k,y+(s>0?2.72:2.32)*k,z,1.05*k,.32*k,.31*k,bronze,U.bronze);
+  };
+  effigy(0,99,0,1);
+  m.cylinder(1.25,99,0,.082,.082,4.18,6,bronze,0,U.bronze);
+  for(const x of [-14,14])for(const z of [-14,14]){
+    box(x,57,z,2.25,2.25,1.25,core);effigy(x,58.25,z,.72);
+  }
+  // Retain the court from the previous model, opening its southern edge
+  // at the approach. Coping and pilasters catch the late sun.
+  for(const side of [-1,1]){
+    for(const [x,z,w,d] of [[side*51,0,1.9,104],[side*29.5,51,44,1.9],[side*26,-51,52,1.9]]){
+      box(x,0,z,w,d,3.5,core);box(x,3.5,z,w+.26,d+.26,.43,lime);
+    }
+    for(let i=-4;i<=4;i++){
+      box(side*51,0,i*12.75,2.5,2.5,4.04,lime);
+      box(side*51,4.04,i*12.75,2.82,2.82,.38,marble);
+    }
+    for(let i=0;i<=3;i++){
+      const x=side*(8.5+i*10.6);
+      box(x,0,51,2.51,2.7,4.07,lime);
+      box(x,4.07,51,2.87,3,.38,marble);
+    }
+  }
+  // Dark splash line and broken rock along the northern edge, outside the walk grid.
+  for(let i=0;i<64;i++){
+    const x=-59+i*1.86,z=-61-r()*5;
+    m.cylinder(x,-3.42,z,3.3+r()*1.9,1.1+r()*1.4,2.45+r()*1.32,6,shade(core,.51+.28*r()),r(),U.granite);
+  }
+}
+
+function mhEmporiumQuay(m,C){
+  const R=mhRng(179), dark=C('#544536'), ash=C('#c7b493'), sand=C('#d4c6ac');
+  const tint=(c,f)=>c.map(x=>x*f);
+  // The straight margin immediately north of the Emporion door (407,287).
+  // Keep all objects above paving within 1.4 m of the edge, before the first
+  // walk centres at +4 m. The grain ship and sea sheet already exist in play.
+  m.box(0,-3.55,-.26,224,.7,3.48,dark,U.ashlar);
+  for(let row=0;row<5;row++){
+    for(let x=-112;x<111.97;){
+      const w=Math.min(112-x,1.9+R()*1.6);
+      if(w>.05)m.box(x+w/2,-3.47+row*.69,-.36,.01+w-.045,.77+R()*.16,.666,
+        tint(ash,(row===0?.52:row===1?.66:row===2?.77:.95)+R()*.07),U.ashlar);
+      x+=w;
+    }
+  }
+  for(let i=0;i<112;i++)m.box(-111+2*i,-.18,.33,1.97,2.62,.28,tint(sand,.88+R()*.15),U.ashlar);
+  for(let row=0;row<8;row++){
+    let x=-112;
+    while(x<111.95){
+      const b=Math.min(112,x+1.48+R()*1.25),z=1.66+row*1.22;
+      m.quad([x,.032,z],[b-.038,.032,z],[b-.038,.032,z+1.18],[x,.032,z+1.18],
+        tint(sand,.86+R()*.14),[x,-1,z],U.rubble);x=b;
+    }
+  }
+  const timber=C('#755034'),rope=C('#b69568');
+  for(let x=-104;x<112;x+=16){
+    m.cylinder(x,.1,.29,.34,.27,1.02,10,timber,0,12);
+    for(let j=0;j<4;j++)m.cylinder(x,.42+j*.069,.29,.358,.356,.055,10,rope,0,12);
+    m.box(x,-2.93,-1.02,.39,.42,3.06,tint(timber,.73),12);
+  }
+  for(const start of [-82,-44,-21,3,46,74]){
+    for(let j=0;j<7;j++){
+      const x=start+j*.64,z=.42+R()*.53;
+      const clay=C(['#bc724c','#b48962','#a95336'][Math.floor(R()*3)]);
+      const part=(y,a,b,h,c=clay)=>m.cylinder(x,y,z,a,b,h,9,c);
+      m.box(x,.1,z,.54,.56,.13,timber,12);
+      part(.23,.13,.252,.56);part(.79,.252,.19,.24);part(1.03,.19,.086,.13);
+      part(1.16,.086,.09,.26);part(1.42,.12,.12,.06);
+      m.cylinder(x,1.477,z,.079,.079,.01,9,dark);
+      for(const side of [-1,1]){
+        m.box(x+side*.193,1,z,.052,.065,.36,clay);
+        m.box(x+side*.144,1.31,z,.127,.065,.057,clay);
+      }
+    }
+  }
+}
+
+// Isolated views replace the city's existing fleet and water, never duplicate them in play.
+function mhHarbourStudy(m,id){
+  const light=id==='pharos', R=mhRng(1722);
+  const clay=Nt('#bdab8c'), lime=Nt('#e1d4b9'), roof=Nt('#b3704e'), wood=Nt('#825536'), dark=Nt('#42392e');
+  const wave=Nt('#427c83'),foam=Nt('#b7d9cf'),tint=(c,f)=>c.map(x=>x*f);
+  const ship=(x,z,len,h,col,sail,grain=false)=>{
+    const b=mhShipMesh({kind:grain?'grain':'merchant',len:len/40,col,sail,isis:grain,top:sail==='set'?'#a53729':null});
+    const c=Math.cos(h),s=Math.sin(h);
+    for(let i=0;i<b.p.length;i+=3){
+      m.p.push(x+40*(c*b.p[i]+s*b.p[i+2]),-2.52+40*b.p[i+1],z+40*(c*b.p[i+2]-s*b.p[i]));
+      m.n.push(c*b.n[i]+s*b.n[i+2],b.n[i+1],c*b.n[i+2]-s*b.n[i]);
+      m.c.push(b.c[i],b.c[i+1],b.c[i+2]);m.k.push(12);
+    }
+  };
+  // Low facets catch the sun. Long crests break into short strips by the shore.
+  const water=(i,j)=>[i*7,-2.56+.12*Math.sin(i*.67+j*1.72)+.07*Math.cos(i*1.55-j),j*3.6];
+  for(let i=-39;i<39;i++)for(let j=-75;j<(light?75:1);j++){
+    m.quad(water(i,j),water(i+1,j),water(i+1,j+1),water(i,j+1),tint(wave,.95+.08*R()),[i*7,-8,j*3.6],U.sea);
+  }
+  if(light){
+    mhPharosExterior(m,Nt);
+    m.box(0,-3,0,120,120,3,clay);
+    m.box(-146,-3,3,172,50,3,clay);
+    for(let i=0;i<79;i++){
+      const x=-63-i*2.15,z=29+4*Math.sin(i*.16);
+      m.cylinder(x,-4,z,7+R()*4,2.2+R()*2.8,3.2+R()*1.65,6,tint(clay,.52+R()*.32),R(),U.granite);
+    }
+    for(let i=0;i<12;i++){
+      const x=-71-i*13,z=-10+R()*18,h=3+R()*4;
+      m.box(x,0,z,11,12,h,lime,11);m.box(x,h,z,11.6,12.6,.34,clay);
+      m.box(x-2,0,z+6.01,1.6,.1,2.35,dark,12);
+    }
+    for(const side of [-1,1])for(let i=0;i<10;i++){
+      const x=side*(12+i*3.75);
+      m.cylinder(x,0,41,.52,.43,4,9,lime);
+      m.box(x,4,41,1.31,1.31,.46,clay);
+      m.box(x,4.46,45.8,3.75,11,.52,lime);
+    }
+    for(let i=0;i<138;i++){
+      const x=R()*122-61,z=(i%2?1:-1)*(59+R()*5);
+      m.cylinder(x,-3.9,z,4+R()*4,1+R()*2,2.5+R()*2,6,tint(clay,.48+.35*R()),R(),U.granite);
+    }
+    for(let j=0;j<68;j++)
+      m.cylinder(60+R()*5,-3.58,1.85*j-61,4.8,1.9,2+R()*2.2,6,tint(clay,.46+R()*.38),R(),U.granite);
+    for(let x=-50;x<55;x+=13){
+      if(Math.abs(x)<23)continue;
+      const h=3.4+R()*3;
+      m.box(x,0,-26,11,15,h,lime,11);m.box(x,h,-26,11.5,15.5,.4,clay);
+      m.box(x,0,-18.44,2.35,.17,3,dark,12);
+    }
+    ship(78,10,23,.21,'#814b37','furled');
+    ship(-43,73,28,-.52,'#486574','set');
+  }else{
+    mhEmporiumQuay(m,Nt);
+    m.box(0,-3.61,90,310,180,3.61,clay);
+    // Warehouse comparator on the landward side. In the game these blocks
+    // already have houses and gates, so do not place new walls across them.
+    for(let i=-6;i<=6;i++){
+      const x=i*17,y=8+Math.floor(R()*4),z=27+R()*3;
+      m.box(x,0,z,16.88,24,y,tint(lime,.82+R()*.18),11);
+      m.box(x,0,z-12.1,16.94,.27,1.27,clay);
+      m.box(x,y,z,17,24.64,.45,roof);
+      m.box(x,y+.45,z,16.75,24,.29,lime);
+      for(const dx of [-4,4]){
+        m.box(x+dx,0,z-12.26,5.02,.4,4.7,dark,U.dark);
+        m.box(x+dx,4.7,z-12.34,5.68,.62,.44,wood,12);
+        for(let j=0;j<6;j++)m.box(x+dx-2.21+.41*j,0,z-12.55,.39,.16,4.52,tint(wood,.83+R()*.2),12);
+        for(const h of [.64,3.85])m.box(x+dx-1.15,h,z-12.66,2.56,.16,.21,dark,12);
+      }
+      for(let j=-6;j<=6;j+=3){
+        m.box(x+j,y-2,z-12.04,1.4,.14,.87,dark,U.dark);
+        m.box(x+j,y-2.15,z-12.18,1.64,.46,.18,lime);
+      }
+      // Small projecting loading shelters, open to the water.
+      if(i%3!==0){
+        for(const dx of [-7.6,0,7.6]){
+          m.box(x+dx,0,z-17,.37,.37,5.16,wood,12);
+          m.box(x+dx,0,z-17,.68,.68,.68,clay);
+          m.box(x+dx,5,z-14.7,.34,5.62,.4,dark,12);
+        }
+        m.box(x,4.78,z-17.1,16.22,.39,.41,wood,12);
+        for(let j=0;j<18;j++){
+          const a=x-8.1+.9*j;
+          m.box(a+.44,5.42,z-14.98,.884,5.9,.19,tint(roof,.83+R()*.27));
+        }
+      }
+      const h=y+3+R()*7;
+      for(const dx of [-5,-2.5,0,2.5,5])m.box(x+dx,h-2,z+13.96,.81,.2,1.17,dark,12);
+      m.box(x,0,z+25,15,22,h,clay,11);m.box(x,h,z+25,16,23,.43,lime);
+    }
+    // Lines to the mooring posts in the cutaway only. The game ship moves.
+    for(const [x,u] of [[-40,.22],[8,.78],[40,.78],[56,.22]]){
+      const big=x<15,len=big?54.4:25;
+      const b=big?-16+len*(u-.5):42-len*(u-.5);
+      const height=-2.52+len*(.05+.07*(1-u)**3+.045*u**3);
+      const end=(big?-13.6:-8.6)+len*.135*Math.sin(Math.PI*(.08+.92*u))**.55;
+      for(let j=0;j<8;j++){
+        const p=(t,dx,dy)=>[x+(b-x)*t+dx,.58+(height-.58)*t-.32*t*(1-t)+dy,.29+(end-.29)*t];
+        const a=j/8,c=(j+1)/8;
+        for(const side of [-1,1]){
+          const d=.041*side;
+          m.quad(p(a,d,-.04),p(c,d,-.04),p(c,d,.04),p(a,d,.04),wood,p(a,0,0),12);
+          m.quad(p(a,-.04,d),p(c,-.04,d),p(c,.04,d),p(a,.04,d),wood,p(a,0,0),12);
+        }
+      }
+    }
+    ship(-16,-13.6,54.4,0,'#2f4a66','furled',true);
+    ship(42,-8.6,25,Math.PI,'#9b4b39','furled');
+    ship(-63,-64,21,.7,'#547786','set');
+    ship(25,-94,36,-.27,'#a25739','set');
+  }
+  for(let i=0;i<580;i++){
+    const x=R()*205-102,z=light?64+R()*96:-1.2-R()*101,w=R()*2.5+.45;
+    m.tri([x,-2.358,z],[x+w,-2.358,z+.16],[x+.3*w,-2.358,z+.08+R()*.125],
+      tint(foam,.65+R()*.31),[x,-5,z],U.sea);
+  }
 }

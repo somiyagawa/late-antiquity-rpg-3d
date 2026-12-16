@@ -5771,7 +5771,7 @@ const MONUMENT_SITES = (() => {
           const at = (k) => [P[k][0], P[k][1]], mid = (k) => [(MON[k][0] + MON[k][2]) / 2, (MON[k][1] + MON[k][3]) / 2];
           // ---- the Pharos: a square storey, an octagonal storey and a round one with the lantern and a statue,
           // in a walled court on the eastern point of the island (about 100 m in all; the proportions are estimates)
-          { const [x, y] = mid('pharos');
+          if (h.portFront) h.portFront(e); else { const [x, y] = mid('pharos');
             e.box(x, 0, y, 2.6, .12, 2.6, stone, M);
             for (const [dx, dz, w, d] of [[0, -1.25, 2.6, .1], [0, 1.25, 2.6, .1], [-1.25, 0, .1, 2.6], [1.25, 0, .1, 2.6]]) e.box(x + dx, .12, y + dz, w, .14, d, wallS, M);
             for (const [dx, dz] of [[-1.25, -1.25], [1.25, -1.25], [-1.25, 1.25], [1.25, 1.25]]) e.box(x + dx, .12, y + dz, .22, .24, .22, wallS, M);

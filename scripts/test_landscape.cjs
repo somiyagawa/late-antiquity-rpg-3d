@@ -21,9 +21,9 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
-const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
+const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
   const a=new Nc(), b=new Nc();
   build(a,0);build(b,0);
@@ -135,10 +135,45 @@ assert.ok(html.includes('data-key="seleucia"') && html.includes("seleucia:['veh'
   const shipped=S0(zone);
   assert.equal(shipped.length-baseline.length,a.length);
   assert.equal(JSON.stringify(zone),snapshot);
+  const monument='monument-sites.js', sites=read('public/assets/modules/'+monument);
+  assert.equal(hash(sites),manifest.modules[monument].hosted_sha256);
+  assert.ok(read('public/index.html').includes(monument+'?v='+hash(sites).slice(0,12)));
+  assert.ok(sites.includes('if (h.portFront) h.portFront(e); else'));
+  const port=new Xh();
+  mhPortFront(port);
+  const q=port.a;
+  assert.ok(q.length%30===0 && q.length/30<30000 && q.every(Number.isFinite));
+  let summit=0,edge=0,west=Infinity,east=-Infinity;
+  for(let i=0;i<q.length;i+=10){
+    const x=q[i],y=(q[i+1]-.013)*40,z=q[i+2];
+    if(z<20){
+      summit=Math.max(y,summit);edge=Math.max(edge,z);
+      if(y>0 && z>=3.5)assert.ok(x>76.5 && x<79.5 && z<6.5);
+    }else{
+      west=Math.min(west,x);east=Math.max(east,x);
+      if(y>.11)assert.ok(z<55.5351);
+      assert.ok(z>55.46 && z<55.80);
+    }
+  }
+  assert.ok(summit>103 && summit<104 && edge>6.48);
+  assert.ok(Math.abs((east-west)*40-224)<.001);
+  window.MH_TRUE_SCALE={alexandria_polis:(b,z,h)=>h.portFront(b)};
+  assert.equal(S0(zone).length,shipped.length+q.length);
+  delete window.MH_TRUE_SCALE;
+  assert.equal(JSON.stringify(zone),snapshot);
+  console.log('Pharos + quay',q.length/30,'triangles',summit,'m');
   console.log('alexandria_polis',a.length/30,'extra triangles with one stall');
 }
 for(const key of ['alexandria','alexmarket']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'alexandria'"));
+}
+for(const id of ['pharos','emporium']){
+  assert.ok(html.includes('data-key="'+id+'"') && html.includes(id+':['+"'"+id+"'"));
+  const mesh=new Nc();
+  mhHarbourStudy(mesh,id);
+  assert.ok(mesh.k.length>0 && mesh.k.length/3<46000);
+  for(const a of [mesh.p,mesh.n,mesh.c,mesh.k])assert.ok(a.every(Number.isFinite));
+  console.log(id,mesh.k.length/3,'triangles');
 }
 // A loaded pedestrian at the actual field scale. Check the sole's world
 // position through a support phase and the tilt of the load at both rates.
@@ -258,7 +293,7 @@ const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();'
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','pharos','emporium','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
     if(site==='zeugma'){
@@ -269,7 +304,7 @@ for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma',
     }
   }
 }
-assert.equal(frames,24);
+assert.equal(frames,28);
 for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }

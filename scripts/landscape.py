@@ -192,6 +192,9 @@ def adapt_landscape(body, restore=False):
         body = body[:a] + body[b:]
     elif START in body or END in body or body.count(ANCHOR) != 1:
         raise ValueError('Unexpected landscape anchor')
+    if restore:
+        body = body.replace(b'templeStoneCarver,portFront:mhPortFront});if(i.id==="alexandria_polis")',
+                            b'templeStoneCarver});if(i.id==="alexandria_polis")')
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
@@ -204,6 +207,10 @@ def adapt_landscape(body, restore=False):
             raise ValueError(f'Ambiguous field edit: {before[:60]!r}')
         body = body.replace(before.encode(), after.encode())
     if not restore:
+        hook = b'templeStoneCarver});if(i.id==="alexandria_polis")'
+        if body.count(hook) != 1:
+            raise ValueError('Expected one city renderer')
+        body = body.replace(hook, b'templeStoneCarver,portFront:mhPortFront});if(i.id==="alexandria_polis")')
         layer = Path(__file__).with_suffix('.js').read_bytes()
         body = body.replace(ANCHOR, START + layer + END + ANCHOR)
     return body

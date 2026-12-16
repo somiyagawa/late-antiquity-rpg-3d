@@ -39,6 +39,8 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button data-key="pontoons">舟と板床</button>
 <button data-key="alexandria">カノーポス通り</button>
 <button data-key="alexmarket">列柱の下の店</button>
+<button data-key="pharos">ファロス大灯台</button>
+<button data-key="emporium">アレクサンドリア大港</button>
 <button data-key="alexwalk">通りを行く人々</button>
 </nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
@@ -54,11 +56,13 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=e7959a5acede"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=adcb2de89781"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ pharos:['pharos',[84,38,153],[0,40,0],'ファロス大灯台','The Pharos','波をかぶる岩礁の先に、白い塔が三段に立ち上がる。斜路の上の大扉から、方形の塔へ。窓の並びや頂の像の姿は推定。','Beyond the surf, three stages rise from the rocks. A ramp leads to the great door in the square tower. The windows and the figure at the summit are conjectural.'],
+ emporium:['emporium',[-58,15,-72],[-9,13,-2],'アレクサンドリア大港','The Great Harbour of Alexandria','帆をたたんだ大船の向こうに、荷揚げ場と倉庫の戸口が並ぶ。岸壁の長さや倉庫の姿、荷の置き方は復元案。','Beyond the furled sail, warehouse doors open onto the landing. The quay length, warehouse fronts and arrangement of cargo are conjectural.'],
  alexwalk:['alexwalk',[-4.7,1.48,-8.35],[-8.35,1.01,-10.45],'通りを行く人々','Passing on Canopic Street','籠を提げて歩く人、赤い壺を手にすれ違う人。日除けの前では二人が立ち話をしている。衣と籠の文様はローマ期エジプトの資料をもとにした。','A basket swings past a passer-by carrying a red jug. Two people talk by the awning. The tunics and basket patterns draw on evidence from Roman Egypt.'],
  alexandria:['alexandria',[-18,4.95,-7],[10,3.3,-10],'カノーポス通り','Canopic Street','アレクサンドリア。赤い柱の列が灰色に変わる。向こうの横道で、列柱の影がふっと切れる。柱の色の並びは推定。','Alexandria. Red shafts give way to grey ones. At a side street the line of shadows breaks. The order of the colours is conjectural.'],
  alexmarket:['alexandria',[-1,1.9,-6],[-8,3.6,-16],'列柱の下の店','Under the colonnade','日除けの下に並ぶ壺。石畳に照り返す光が、壺の肩に届く。店構えと品揃えは想像による復元。','Light reflected off the paving catches the shoulders of the jars under the awning. The shopfront and its wares are imagined.'],
@@ -119,7 +123,7 @@ function move(dx,dy,s=1){
 
  yaw+=dx;
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;
