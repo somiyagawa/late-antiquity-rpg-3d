@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#elephantineAngles,#satetAngles,#philaeAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -52,6 +52,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="crocodilopolis">クロコディロポリス</button>
 <button data-key="antinoe">アンティノオポリス</button>
 <button data-key="berenike">ベレニケ</button>
+<button data-key="nesmeti">オシリス＝ネスメティ神殿</button>
 <button data-key="elephantine">エレファンティネ</button>
 <button data-key="satet">サテト神殿</button>
 <button data-key="philae">フィラエ</button>
@@ -79,6 +80,11 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 </nav></details></nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
+<nav id="nesmetiAngles" hidden>
+<button data-key="nesmetipronaos">二柱の前室と基壇</button>
+<button data-key="monumentalstair">12〜24キュビトの記念階段</button>
+<button data-key="nilusrelief">横臥するナイル神の浮彫</button>
+</nav>
 <nav id="elephantineAngles" hidden>
 <button data-key="elephantineterrace">急斜面上のローマ期テラス</button>
 <button data-key="elephantinenilometer">クヌム神殿南側の水位計</button>
@@ -125,7 +131,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=fd74abc4b928"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=05d56342db68"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -136,6 +142,10 @@ const presets={
  elephantine:['elephantine',[26,16,30],[-43,4,0],"エレファンティネのクヌム神殿","Temple of Khnum at Elephantine","神殿全体は約120×35メートル。ネクタネボ2世の神殿家からプトレマイオス朝の前室、ローマ期の列柱中庭と塔門、東岸テラスまでを一軸上に置く。","The sanctuary measures about 120 by 35 metres. A single axis links Nectanebo II's temple house, the Ptolemaic pronaos, the Roman colonnaded court and pylon, and the eastern terrace."],
  elephantineterrace:['elephantine',[24,7,19],[-3,2,0],"急斜面上のローマ期テラス","Roman terrace above the escarpment","東岸の急な岩盤に張り出す巨大テラスと河岸階段。段幅、欄干、3世紀の水位は推定だが、テラスの存在と建設段階は発掘報告に基づく。","The huge terrace projects over the steep eastern rock with river stairs. Step widths, parapets and the third-century water level are interpretive; the terrace and its phase are archaeological."],
  elephantinenilometer:['elephantine',[12,3,31],[-1,0.5,25],"クヌム神殿南側の水位計","Nilometer south of the Khnum temple","神殿テラス南側から水盤へ下る階段。壁の刻線は、アウグストゥスからセプティミウス・セウェルス期までの水位記録を示す抽象表現で、碑文の複製ではない。","Stairs descend south of the terrace to a basin. Wall cuts schematize water records from Augustus through Septimius Severus; they are not epigraphic facsimiles."],
+ nesmeti:['nesmeti',[18,7,16],[-4,2,0],"オシリス＝ネスメティ神殿と北東港","Temple of Osiris-Nesmeti and the north-east harbour","内陣6×9メートル、前室5×9メートル。ネロからトラヤヌスまでの不完全な装飾と、祭礼階段へ下る基壇を示す。","A 6 by 9 metre naos and 5 by 9 metre pronaos retain incomplete decoration from Nero through Trajan above the ritual stair."],
+ nesmetipronaos:['nesmeti',[5,3,12],[-6,2,0],"二柱の前室と基壇","Two-column pronaos and basement","前室は復元高約5.6メートル。二柱、低いスクリーン壁、外階段を造形した。柱頭の色と欠損は解釈的復元。","The pronaos rises to about 5.6 metres, with two columns, low screen walls and an outer stair. Capital colours and damage are interpretive."],
+ monumentalstair:['nesmeti',[24,1.5,8],[14,-1,0],"12〜24キュビトの記念階段","Monumental stair scaled from 12 to 24 cubits","高い二基の基壇に挟まれた祭礼用水位計。横臥するナイル神像二体と尺度は記録に基づき、28段と3世紀の水位は復元。","A ritual nilometer between two high podia. Two reclining Nilus figures and the scale are documented; twenty-eight treads and the third-century waterline are reconstructed."],
+ nilusrelief:['nesmeti',[17,0,7],[14,-1,-2.65],"横臥するナイル神の浮彫","Reclining Nilus relief","望ましい増水位を示した横臥像。位置と姿勢を抽象化し、現存浮彫の複製とはしていない。","The reclining figure marked a desirable flood level. Placement and posture are abstracted rather than copied from the surviving relief."],
  sphinx:['sphinx',[29,8.8,19],[4.4,4.25,0],"ギザの大スフィンクス","Great Sphinx of Giza","岩盤の層を追うと、前脚を覆う小ぶりの石が見えてくる。両脚の間にトトメス4世の「夢の碑」。顔に残る赤の濃さは推定。","Follow the rock beds to the smaller facing stones on the paws. The Dream Stela of Thutmose IV stands between them. The surviving red on the face is conjectural."],
  dream:['sphinx',[25.5,4.25,.72],[8.4,5.28,0],"夢の碑","Dream Stela","東から大スフィンクスを仰ぐ。前脚の間の花崗岩碑には、向きの異なる二体の像を略示した。","Look west between the paws. Two opposed sphinxes are sketched on the granite stela of Thutmose IV."],
  giza:['giza',[77,23,121],[-33,6,47],"ギザの三大ピラミッド","Pyramids of Giza","明るい石灰岩の外装と、メンカウラー王墓の裾をめぐる赤い花崗岩。3世紀に残っていた外装の範囲は推定。","Light limestone contrasts with the reddish granite at the foot of Menkaure’s pyramid. The extent of casing in the third century is conjectural."],
@@ -290,7 +300,7 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['elephantine','satet','philae','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['nesmeti','elephantine','satet','philae','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
@@ -327,7 +337,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

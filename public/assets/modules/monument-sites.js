@@ -8251,6 +8251,9 @@ const MONUMENT_SITES = (() => {
           sat36: {url: 'https://www.harrassowitz-verlag.de/title_5841.ahtml', title: 'H. Jaritz, E. Laskowska-Kusztal and W. Niederberger, Elephantine XXXVI: Der ptolemäische Satettempel und seine Nebenanlagen (AV 127, 2019)'},
           sat52: {url: 'https://swissinst.ch/downloads/Report%20on%20the%2052nd%20Season%202023-2024.pdf#page=7', title: 'DAI Cairo / Swiss Institute, Temples and Town of Elephantine: 52nd Season (2023–2024), pp. 5–6, 14–15'},
           satnil: {url: 'https://journals.ekb.eg/article_47388_57866fb5e6e4cb04e11b2e91c0d8284d.pdf#page=3', title: 'S. Osama, M. El-Kady and H. Magdy, “Types of Nilometers in Egyptian Temples during the Graeco-Roman Period”, JFTH 13.1 (2016), pp. 26–27'},
+          nes52: {url: 'https://swissinst.ch/downloads/Report%20on%20the%2052nd%20Season%202023-2024.pdf#page=36', title: 'DAI Cairo / Swiss Institute, Temples and Town of Elephantine: 52nd Season (2023–2024), pp. 35–40'},
+          nesU: {url: 'https://www.christianubertini.ch/en/pages/researches/2002_ty_en.html', title: 'C. Ubertini, Restitution Study of the Osiris-Nesmeti Temple in Elephantine (2001–2002)'},
+          nesV: {url: 'https://cejsh.icm.edu.pl/cejsh/element/bwmeta1.element.desklight-c7cf0063-2e44-4ea4-9f29-b4e93f729a5f/c/ET_28-Laskowska.pdf#page=2', title: 'E. Laskowska-Kusztal, “Aegyptiaca Vespasiani”, Études et Travaux 28 (2015), pp. 75–89'},
           tri: {url: 'https://en.wikipedia.org/wiki/Satis_(goddess)', title: 'Wikipedia, “Satis (goddess)”'},
           ram: {url: 'https://egymonuments.gov.eg/collections/mummy-of-ram-7/', title: 'Egyptian Ministry of Tourism and Antiquities, “Ram Mummy”'},
           met: {url: 'https://metmuseum.org/art/collection/search/565085', title: 'The Metropolitan Museum of Art, “Obelisk” (Ptolemaic Period)'},
@@ -8274,7 +8277,13 @@ const MONUMENT_SITES = (() => {
         const SNIL = {x0: 74, x1: 101, steps: 90};                               // the covered corridor nilometer: 90 treads descending east to the Nile
         const RAMS = {x0: 66, x1: 86, y0: 44, y1: 51, ch: [75, 77, 46, 48], obe: [[73, 45], [79, 45], [73, 49], [79, 49]]};
         const SARC = [[68, 71, 45], [81, 84, 45], [68, 71, 49], [81, 84, 49]];
-        const QUAY = {x0: 96, x1: 101, y0: 3, y1: 24}, STAIR = {x0: 91, x1: 95, y0: 9, y1: 13}, RS = {x0: 82, x1: 90, y0: 7, y1: 15, naos: [85, 11]};
+        const QUAY = {x0: 96, x1: 101, y0: 3, y1: 24};
+        // Temple Y / Osiris-Nesmeti: 6×9 m naos plus 5×9 m pronaos.
+        // The collision shell is rounded to the 2 m gameplay grid; NES keeps
+        // the published continuous dimensions for the visible true-scale mesh.
+        const RS = {x0: 84, x1: 90, y0: 8, y1: 14, naos: [86, 11]};
+        const NES = {x0: 84.5, x1: 90, y0: 8.75, y1: 13.25, split: 87.5, naos: [86.05, 11]};
+        const STAIR = {x0: 90.5, x1: 104, y0: 8, y1: 14, steps: 28};             // tread count and exact third-century river line are reconstructed
         const HOUSES = [[9, 22, 3, 10], [9, 22, 13, 18], [26, 40, 3, 10], [26, 40, 13, 18], [44, 52, 3, 10], [44, 52, 13, 18], [56, 66, 3, 10], [56, 66, 13, 18], [70, 78, 3, 10], [70, 78, 13, 18],
           [9, 22, 22, 30], [26, 40, 22, 30], [44, 50, 22, 28], [9, 22, 34, 42], [26, 40, 34, 42], [44, 50, 32, 40], [9, 22, 46, 54], [26, 36, 46, 54], [44, 50, 44, 50],
           [12, 24, 58, 66], [26, 34, 60, 70], [22, 32, 74, 82]];
@@ -8291,6 +8300,9 @@ const MONUMENT_SITES = (() => {
           if (x >= 50 && x <= 74 && y >= 28 && y <= 44) v = Math.max(v, 1.26 - Math.abs(y - SY) * .018);
           if (x >= SNIL.x0 && x <= SNIL.x1 && Math.abs(y - SY) <= 1.6)
             v = 1.26 - (x - SNIL.x0) / (SNIL.x1 - SNIL.x0) * 2.72;
+          if (x >= NES.x0 && x <= NES.x1 && y >= NES.y0 && y <= NES.y1) v = Math.max(v, .47);
+          if (x >= STAIR.x0 && x <= STAIR.x1 && y >= STAIR.y0 && y <= STAIR.y1)
+            v = .47 - (x - STAIR.x0) / (STAIR.x1 - STAIR.x0) * 1.34;
           return +v.toFixed(3);
         };
         const pGrid = (() => {
@@ -8318,20 +8330,28 @@ const MONUMENT_SITES = (() => {
           rect(RAMS.x0, RAMS.x1, RAMS.y0, RAMS.y1, [[RAMS.x0, 47], [RAMS.x1, 47], [70, RAMS.y1], [71, RAMS.y1], [72, RAMS.y1]]);
           fill(RAMS.ch[0], RAMS.ch[1], RAMS.ch[2], RAMS.ch[3], 'L'); for (const [x, y] of RAMS.obe) set(x, y, 'L');
           for (const [x0, x1, y] of SARC) fill(x0, x1, y, y, 'L');
-          // the harbour: the small Roman sanctuary at the head of the staircase
+          // the harbour: Osiris-Nesmeti's Roman temple at the head of the
+          // monumental ritual nilometer. The integer shell approximates the
+          // published 11×9 m footprint on a 2 m movement grid.
           rect(RS.x0, RS.x1, RS.y0, RS.y1, [[RS.x1, 10], [RS.x1, 11], [RS.x1, 12]]); set(RS.naos[0], RS.naos[1], 'L');
+          for (let x = Math.ceil(STAIR.x0); x <= Math.min(101, Math.floor(STAIR.x1)); x++) {
+            set(x, STAIR.y0, 'L'); set(x, STAIR.y1, 'L');
+          }
+          // A narrow lateral landing lets the player enter from the surviving
+          // quay while the river-end continuation remains outside the grid.
+          set(99, STAIR.y1, '.'); set(100, STAIR.y1, '.');
           for (const [x0, x1, y0, y1] of HOUSES) fill(x0, x1, y0, y1, 'L');
           for (const [x, y] of BOULDERS) fill(x, x + 1, y, y + 1, 'L');
           return g.map(r => r.join(''));
         })();
         const pFree = (x, y) => pGrid[y] && pGrid[y][x] === '.';
-        const pScope = 'エレファンティネの島の南の古い町を、3世紀後半の旅人が歩く本編地図です。今回、サテト神殿を約23×17.6 mの神殿家、東正面の二列各4柱の前室、約6 m前方の独立小堂として個別化し、東岸へ下る屋根付き水位計を90段で造形しました。神殿と水位計を結ぶ祭祀テラス、プトレマイオス6世・8世の建築、帝政後期までの活動は Elephantine XXXVI と第52次調査報告に基づきます。90段、花崗岩屋根、灯火龕、キュビト・パーム・指の目盛、ギリシア語・デモティックの数字は Osamaほか（2016）に基づきます。3世紀には存在しないアラビア数字と1870年の修復銘は置いていません。島の連続する標高、当時の水位、彩色の個別図像、屋根の欠損、町の家並みと人物は推定です。神殿屋根は内部を見せるため省略しています。';
+        const pScope = 'エレファンティネ南端の古い町を、3世紀後半の旅人が歩く本編地図です。北東港では、最後に建てられたローマ期神殿オシリス＝ネスメティ神殿を、内陣6×9 m、前室5×9 m、内陣高約4 m・前室高約5.6 mの公刊復元に合わせました。装飾はネロに始まり、ウェスパシアヌス、ティトゥス、ドミティアヌス、トラヤヌスへ続きます。河岸の記念階段は、高い二基の基壇、12〜24キュビトの祭礼尺度、横臥するナイル神像をもち、神域へ上る行列の起点でした。階段の正確な段数・幅、3世紀の水位、欠損、彩色の細部は復元です。6世紀の神殿解体・護岸への転用、現代の移築復元、ヌビア村、手すりは置いていません。サテト神殿と90段水位計、クヌム神殿、島の連続標高は前回までの考証を維持しています。';
         const PZD = {id: EZ, parentZone: CZ, parentCity: 'elephantine', cityNodeId: 'elephantine', indoor: true, isDistrictRoom: true, interiorKind: 'temple', siteFloor: true, trueScale: true,
           mergeWalls: true, noCut: false, cutR: .9, openAir: true,
           title: 'エレファンティネ — 島の南の古い町', shortTitle: 'エレファンティネ — 島の南の古い町', sub: '3世紀の姿の推定図（1マス2 m）', badgeType: 'クヌムとサテトの島', theme: 'egypt_temple',
           grid: pGrid, siteHeights: Array.from({length: PH}, (_, y) => Array.from({length: PW}, (_, x) => pHeight(x, y))), spawn: {x: 99, y: 22}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'egypt', columnH: 3.0, wallH: 3.0, camPitch: .9, camDist: 14,
           archOverrides: {wall: '#cdb894', wall2: '#bba680', band: '#8a6e4a', floor: '#c8b48c', floor2: '#bca882'}, districtDoors: [], crowdR: 30, crowdMax: 22,
-          hint: '北東の港から入ります。南へ進むと、東正面のサテト神殿、その前の八柱前室と独立小堂があります。小堂の東から屋根付きの水位計へ入り、90段を川面まで下れます。南の雄羊墓地を越えると、島の高所を占めるクヌム神殿です。港の東端から町へ戻れます。',
+          hint: '北東港の記念階段から入ります。二基の高い基壇のあいだに12〜24キュビトの尺度とナイル神像があり、上にはオシリス＝ネスメティ神殿が立ちます。南へ進むとサテト神殿と90段水位計、さらに雄羊墓地とクヌム神殿です。港の東端から町へ戻れます。',
           siteScope: pScope, historyNote: pScope, loreKind: '史料の記録', siteArtwork: null};
         INTERIOR_ZONES[EZ] = PZD;
         for (let y = 20; y <= 24; y++) PZD.districtDoors.push({x: QUAY.x1, y, target: CZ, title: 'エレファンティネの町', label: '東へ、町へ戻る', spawn: {x: 11, y: 8}});
@@ -8339,7 +8359,7 @@ const MONUMENT_SITES = (() => {
         for (let x = EN.x0; x <= QUAY.x1; x++) for (let y = AY - 2; y <= AY + 2; y++) used.add(x + ',' + y);   // the axis of Khnum stays open
         for (let x = SAT.x1; x <= SNIL.x1; x++) used.add(x + ',' + SY);                                          // the way to the nilometer of Satet
         for (let y = QUAY.y0; y <= QUAY.y1; y++) for (let x = QUAY.x1 - 2; x <= QUAY.x1; x++) used.add(x + ',' + y);   // the quay stays open
-        for (let y = STAIR.y0; y <= STAIR.y1; y++) for (let x = STAIR.x0; x <= STAIR.x1; x++) used.add(x + ',' + y);
+        for (let y = STAIR.y0; y <= STAIR.y1; y++) for (let x = Math.ceil(STAIR.x0); x <= Math.min(101, Math.floor(STAIR.x1)); x++) used.add(x + ',' + y);
         for (let y = KNIL[1] - 1; y <= KNIL[1] + 1; y++) used.add(KNIL[0] + ',' + y);
         for (const [x, y] of [[RAMS.x0 - 1, 47], [RAMS.x1 + 1, 47], [RAMS.x0 + 1, 47], [RAMS.x1 - 1, 47], [71, RAMS.y1 - 1], [71, RAMS.y1 + 1], [71, EN.y0 + 1], [EN.x0 - 1, AY], [SAT.san[1] + 1, SY], [TEM.san[1] + 1, AY]]) used.add(x + ',' + y);
         const spot = (px, py) => { let best = null, bd = 1e9;
@@ -8353,6 +8373,9 @@ const MONUMENT_SITES = (() => {
         pLore('ivory', spot(88, 20), '象と象牙', 'ロンリープラネットの案内によれば、島の南の端が古代のアブの町の跡である。アブという名は「象」と「象牙」の両方を意味し、この島が象牙の交易で大きな役割を果たしたことを思い出させる。', S10.lp2, 'ファラオ時代〜');
         pLore('strabo', spot(93, 18), 'ストラボンの見た島', 'ストラボン（17.1.48）は、シエネはエチオピアとエジプトの境にある町で、エレファンティネはシエネの半スタディオン前にあるナイルの島だと書く。島には町があり、クヌピス（クヌム）の神殿と、メンフィスのものに似た水位計がある、という。', S10.st, '前1世紀末〜後1世紀初め');
         pLore('nilometer', spot(88, 34), '水位を読む井戸', 'ストラボン（17.1.48）によれば、水位計はナイルの岸の井戸で、ぴったり合わせた石で造られ、壁にはナイルの最も高い・低い・中ほどの増水の印が刻まれている。井戸の水は川と同時に上り下りする。印を調べる者は結果を人々に知らせ、農夫は水の配分に、役人は税の見積もりに役立てた。', S10.st, '前1世紀末〜後1世紀初め');
+        pLore('nesmeti', spot(84, 16), 'オシリス＝ネスメティ神殿', 'DAI・スイス研究所第52次報告とUbertiniの建築復元によれば、島で最後に建てられたローマ期神殿は北端の祭祀域にあり、内陣6×9 mと前室5×9 mから成る。内陣は高さ約4 m、前室は約5.6 m。ネロ期に装飾が始まり、ウェスパシアヌス、ティトゥス、ドミティアヌス、トラヤヌス期へ続いた。3世紀には既存の神殿として立っていたが、全壁面が装飾済みだったとは描かない。', S10.nes52, '1世紀中葉〜3世紀');
+        pLore('monumentalstair', spot(96, 16), '北東港の記念階段', 'Elephantine XXXVI とLaskowska-Kusztal（2015）によれば、河岸の記念階段は神域への行列の起点であり、祭礼用の水位計でもあった。高い二基の基壇に挟まれ、下部は12〜16キュビト、上部は17〜24キュビトを示し、横臥するナイル神の浮彫が増水の望ましい高さを示した。造営年代には議論があるため、3世紀中葉に存在する形だけを採用し、特定皇帝の完成建築とは断定しない。', S10.nesV, 'ローマ時代（造営年代には議論あり）');
+        pLore('hapi', spot(99, 7), '横たわるナイル神', 'Laskowska-Kusztal（2015, pp. 78–79）は、記念階段下部に横臥するナイル神像が二つあり、一つが現位置に残ると報告する。像は望ましい増水位を示し、神殿のオシリス＝ネスメティ――幼児の姿をとる更新されたナイル――と祭礼上結び付く。模型の浅い浮彫は位置と横臥姿勢を示す抽象表現で、現存像の複製ではない。', S10.nesV, 'ローマ時代');
         pLore('satnil', spot(88, 39), 'サテトの水位計――90段', 'Osama・El-Kady・Magdy（2016, pp. 26–27）によれば、サテト神殿の北の水位計は、東へ折れてナイルへ下る90段の階段で、もとは花崗岩板で覆われていた。壁には灯火用の龕と、キュビト・パーム・指に分けた尺度があり、ギリシア語とデモティックの数字が読める。アラビア数字とケディヴ・イスマーイール期の修復銘は後代なので、3世紀のこの地図には置いていない。', S10.satnil, '後期王朝〜ローマ時代');
         pLore('khnil', spot(93, 78), 'クヌムの水位計', 'ロンリープラネットの案内によれば、クヌム神殿の水位計は神殿の南の欄干の下にある。第26王朝に造られ、石の階段が小さな水盤まで下り、ナイルの最も高い水位を測った。この地図の階段と水盤の形は推定である。', S10.lp, '第26王朝〜');
         pLore('khnum', spot(42, 72), 'クヌム神殿の建て替え', 'アーノルド（2017年）によれば、新王国のクヌム神殿はトトメス3世が建て、アメンヘテプ2世が大きく広げ、何百年ものあいだエレファンティネの町の姿を決めていた。それがネクタネボ2世（前360〜342年）のときから、しだいに新しい神殿に建て替えられた。古い神殿の石の多くは、新しい神殿の土台に使われている。', S10.arn, '新王国〜第30王朝');
@@ -8446,14 +8469,69 @@ const MONUMENT_SITES = (() => {
           for (let i = 0; i < 26; i++) { const x = 20 + hash(i, 11) * 90, z = 96 + hash(i, 12) * 40; boulder(x, z, .8 + hash(i, 13) * 1.6, .6 + hash(i, 14) * 1.4); }
           for (let i = 0; i < 8; i++) boulder(-3 - hash(i, 15) * 10, 60 + i * 5, .7 + hash(i, 16), .8);
           for (const [x, z] of [[110, 2], [112, 40], [108, 84]]) { span(x - 2.2, x + 2.2, z - .6, z + .6, .05, .4, wood, WD); box(x, .45, z, .08, 2.6, .08, wood, WD); e.quad([x, 3.0, z], [x + 1.6, 1.2, z], [x + 1.6, 1.2, z + .02], [x, 3.0, z + .02], linen, PL, [x, 2, z]); }   // boats with sails
-          // the quay, the Roman staircase and the small sanctuary at its head (estimates)
+          // The north-east quay. The water edge is interpretive, while the
+          // temple and ritual staircase below follow their published phases.
           e.quad([QUAY.x0 - .5, .03, QUAY.y0 - .5], [QUAY.x1 + .5, .03, QUAY.y0 - .5], [QUAY.x1 + .5, .03, QUAY.y1 + .5], [QUAY.x0 - .5, .03, QUAY.y1 + .5], pave, PL, [98, -5, 13]);
           span(QUAY.x1 + .5, QUAY.x1 + .9, QUAY.y0 - .5, QUAY.y1 + .5, -.6, .85, ss2, ASH);
-          for (let k = 0; k <= STAIR.x1 - STAIR.x0; k++) { const x = STAIR.x1 - k; span(x - .5, x + .5, STAIR.y0 - .5, STAIR.y1 + .5, 0, .04 + k * .05, ss3, ASH); }
-          wallR(RS.x0, RS.x1, RS.y0, RS.y1, 2.8, ss, ASH, (x, y) => x === RS.x1 && y >= 10 && y <= 12);
-          span(RS.x0 - .6, RS.x1 + .6, RS.y0 - .6, RS.y1 + .6, 2.8, .3, ss2, ASH);
-          for (const y of [9.5, 12.5]) { e.prism(xi(RS.x1 + .9, y, .28, 10), 0, 2.8, ss3, ASH); }
-          { const [nx, ny] = RS.naos; box(nx, 0, ny, .9, .4, .9, ss2); box(nx, .4, ny, .7, 1.4, .7, dark, ASH); }
+          // Osiris-Nesmeti / Temple Y. Ubertini reconstructs an 11×9 m
+          // building: a 6×9 m naos with sanctuary and offering room followed
+          // by a 5×9 m pronaos, on a basement reached by an outer stair.
+          span(NES.x0 - .24, NES.x1 + .28, NES.y0 - .24, NES.y1 + .24, 0, .38, ss2, ASH);
+          const nwall = (x0, x1, z0, z1, y0, ht, c = ss) => span(x0, x1, z0, z1, y0, ht, c, ASH);
+          nwall(NES.x0, NES.split, NES.y0, NES.y0 + .34, .38, 2.0);
+          nwall(NES.x0, NES.split, NES.y1 - .34, NES.y1, .38, 2.0);
+          nwall(NES.x0, NES.x0 + .34, NES.y0, NES.y1, .38, 2.0);
+          // Sanctuary and offering room inside the naos.
+          nwall(85.92, 86.22, NES.y0, 10.34, .38, 1.82, ss3);
+          nwall(85.92, 86.22, 11.66, NES.y1, .38, 1.82, ss3);
+          nwall(NES.split - .18, NES.split + .18, NES.y0, 10.28, .38, 2.0, ss2);
+          nwall(NES.split - .18, NES.split + .18, 11.72, NES.y1, .38, 2.0, ss2);
+          { const [nx, nz] = NES.naos; box(nx, .38, nz, .72, .30, .72, gran2); box(nx, .68, nz, .54, 1.02, .54, dark, ASH); box(nx, 1.70, nz, .74, .16, .74, gran, ASH); }
+          // Pronaos with two front columns and low screen walls. The lavish
+          // capitals are summarized, not copied from the broken originals.
+          for (const z of [9.9, 12.1]) {
+            box(89.32, .38, z, .52, .20, .52, ss2);
+            e.prism(xi(89.32, z, .23, 12), .58, 2.72, ss, ASH);
+            e.prism(xi(89.32, z, .42, 12), 2.72, 3.05, z < 11 ? green : blue, ASH);
+            box(89.32, 3.05, z, .62, .16, .62, ss2);
+          }
+          nwall(NES.split, NES.x1, NES.y0, NES.y0 + .30, .38, 1.28, ss3);
+          nwall(NES.split, NES.x1, NES.y1 - .30, NES.y1, .38, 1.28, ss3);
+          nwall(89.05, 89.58, NES.y0 + .30, 9.48, .38, .90, ss3);
+          nwall(89.05, 89.58, 10.32, 11.68, .38, .90, ss3);
+          nwall(89.05, 89.58, 12.52, NES.y1 - .30, .38, .90, ss3);
+          // Incomplete imperial decoration: Nero at the doorway, Vespasian in
+          // the sanctuary, and later work through Trajan. No invented full
+          // programme is painted on undecorated masonry.
+          for (const [x, z, c] of [[84.86,9.12,red],[84.86,12.88,blue],[87.32,9.12,ochre]])
+            e.quad([x,.72,z],[x,1.72,z],[x,1.72,z+.70],[x,.72,z+.70],c,PL,[NES.x0,1.2,11]);
+          for (let k = 0; k < 5; k++) span(90.0 + k * .23, 90.25 + k * .23, 9.72, 12.28, .08 + k * .075, .12, k % 2 ? ss2 : ss3, ASH);
+          // Monumental ritual nilometer: a descending processional stair
+          // between two high podia. Exact tread count and river edge are
+          // reconstructed; the 12–24 cubit scale and two Nilus reliefs are
+          // documented. One of the ancient reliefs remains in situ.
+          const stairRun = STAIR.x1 - STAIR.x0;
+          for (let k = 0; k < STAIR.steps; k++) {
+            const a = STAIR.x0 + stairRun * k / STAIR.steps, b = STAIR.x0 + stairRun * (k + 1) / STAIR.steps, x = (a + b) / 2;
+            box(x, .015, 11, b - a + .015, .10, 3.4, k % 4 ? ss3 : ss2, ASH);
+            for (const z of [8.62, 13.38]) if (!(z > 10 && k >= STAIR.steps - 3))
+              box(x, -.72, z, b - a + .025, 2.82, 1.22, k % 3 ? ss2 : ss, ASH);
+          }
+          // Cubit scale: thirteen major divisions, 12 through 24 cubits.
+          for (let k = 0; k <= 12; k++) {
+            const x = STAIR.x0 + stairRun * k / 12;
+            for (const z of [9.24, 12.76]) e.quad([x-.17,.38,z],[x+.17,.38,z],[x+.17,.43,z],[x-.17,.43,z],k%4?dark:red,PL,[x,.4,11]);
+          }
+          // Abstract low reliefs: reclining body, raised head and bent leg.
+          // These mark documented placement and posture, not a facsimile.
+          for (const [z,flip] of [[9.225,1],[12.775,-1]]) {
+            const x = 97.1;
+            e.quad([x-1.18,.72,z],[x+.72,.72,z],[x+.72,1.04,z],[x-1.18,1.04,z],ochre,PL,[x,.9,11]);
+            e.quad([x+.58,.90,z],[x+1.02,.90,z],[x+1.02,1.36,z],[x+.58,1.36,z],ochre,PL,[x,.9,11]);
+            e.quad([x-.42,.72,z],[x+.10,.72,z],[x-.16,.42,z],[x-.70,.42,z],ochre,PL,[x,.8,11]);
+            e.quad([x+.78,1.22,z],[x+1.38,1.78,z],[x+1.28,1.90,z],[x+.66,1.34,z],gold,PL,[x,.9,11+flip]);
+          }
+          e.quad([STAIR.x1-.2,.02,9.3],[STAIR.x1+2.1,.02,9.3],[STAIR.x1+2.1,.02,12.7],[STAIR.x1-.2,.02,12.7],water2,PL,[STAIR.x1+1,0,11]);
           // the houses of the town (estimates; drawn lower than reality)
           HOUSES.forEach(([x0, x1, y0, y1], i) => { const ht = 1.3 + hash(i, 3) * .8;
             for (let y = y0; y <= y1; y++) { const a = Math.max(x0, xl(y)), b = Math.min(x1, xr(y)); if (a > b) continue; span(a - .5, b + .5, y - .5, y + .5, 0, ht, [mud, mud2, mud3, white][i % 4], MB); }

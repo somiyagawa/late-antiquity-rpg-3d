@@ -415,3 +415,31 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 ### エジプト優先の次回対象
 
 エレファンティネ南部はクヌム・サテト両神域と東岸下降を個別化した。次は同じ主要経路の `elephantine_abu` 北東港に接するローマ期の記念階段・オシリス＝ネスメティ神殿を3世紀の残存段階で照合するか、フィラエ北半のアウグストゥス神殿・ハレンドテス神殿・ハトホル神殿を個別化する。エジプト全訪問地の一巡は未完了である。
+
+## 2026-12-17　エレファンティネ北東港、オシリス＝ネスメティ神殿と記念階段
+
+本編 `elephantine_abu` の北東港と、見学の [神殿・港全景](../public/landscape.html#nesmeti)、[二柱前室](../public/landscape.html#nesmetipronaos)、[記念階段](../public/landscape.html#monumentalstair)、[ナイル神浮彫](../public/landscape.html#nilusrelief) は同じ考証値を使う。従来の無名の約18×18 m「小神殿」と五段の階段を、オシリス＝ネスメティ神殿の公刊復元と祭礼用の記念階段へ置換した。
+
+### 根拠と年代
+
+- Christian Ubertini, [“Restitution Study of the Osiris-Nesmeti Temple in Elephantine” (Swiss Institute, 2001–2002)](https://www.christianubertini.ch/en/pages/researches/2002_ty_en.html)。回収された約500石材の加工痕・接合から、内陣6×9 m、前室5×9 m、内陣高4 m、前室高約5.6 m、基壇と外階段を復元する。内陣内部を祭室と供物室に分け、前室正面を二柱とした。
+- DAI Cairo / Swiss Institute, [*Temples and Town of Elephantine: Final Report on the 52nd Season 2023/2024*, pp.35–40](https://swissinst.ch/downloads/Report%20on%20the%2052nd%20Season%202023-2024.pdf#page=36)。この神殿はエレファンティネで最後に建立されたローマ期神殿で、北端祭祀域にあり、ナイルから記念的祭礼階段で接続された。現存カルトゥーシュという一次資料は、装飾がネロ期に始まり、ウェスパシアヌス、ティトゥス、ドミティアヌス、トラヤヌスへ続いたことを示す。約4分の1の石材だけが残り、装飾は未完成だった。
+- Ewa Laskowska-Kusztal, [“Aegyptiaca Vespasiani: Notes on Vespasian’s Presence on Elephantine,” *Études et Travaux* 28 (2015), pp.75–89, esp. pp.76–80](https://cejsh.icm.edu.pl/cejsh/element/bwmeta1.element.desklight-c7cf0063-2e44-4ea4-9f29-b4e93f729a5f/c/ET_28-Laskowska.pdf#page=2)。ウェスパシアヌス名の内陣装飾・奉献文という一次資料、オシリス＝ネスメティを幼児の姿をとる更新されたナイルとする神学、記念階段下部の横臥ナイル神二像、神域へ向かう行列起点との関係を確認した。
+- Horst Jaritz, Ewa Laskowska-Kusztal and Walter Niederberger, [*Elephantine XXXVI: Der ptolemäische Satettempel und seine Nebenanlagen und die Treppenanlage des nördlichen Sakralbezirks*](https://www.harrassowitz-verlag.de/title_5841.ahtml), AV 127 (Wiesbaden, 2019)。北東岸階段を、二つの高い基壇に挟まれた祭礼用水位計として扱う。下部12〜16キュビト、上部17〜24キュビトの尺度とナイル祭との関係を模型へ反映した。
+- Felix Arnold, [“Elephantine, Ägypten. Der Chnumtempel des Neuen Reiches,” *e-Forschungsberichte des DAI* (2017), pp.48–53](https://publications.dainst.org/journals/efb/article/download/1950/6091#page=5)。クヌム神殿が河面より高いため、船着場は神殿直前ではなく北の湾に置かれ、行列は旧市街の主路を北へ下ったとする。港―階段―北端神域―南のクヌム神域の動線を照合した。
+
+### 実装と復元の確度
+
+**記録に直接基づく部分**は、神殿の11×9 mの全体構成、6×9 m内陣、5×9 m前室、4 m・5.6 mの各復元高、祭室・供物室、二柱前室、基壇・外階段、ネロからトラヤヌスにわたる未完成装飾である。記念階段については二基の高い基壇、12〜24キュビトの尺度、二体の横臥ナイル神像、神域への行列起点という性格を採用した。
+
+**妥当な再構成**は、移動グリッド上の神殿外形を12×12 mに丸めつつ、可視模型を11×9 mで描いたこと、記念階段を28段として全長約27 mに要約したこと、基壇高、欄干幅、摩耗、欠損、柱頭二種である。古代階段の正確な段数と全長は今回参照した刊行記述から確定できないため、28段を実測値として扱わない。12〜24キュビトは13本の大目盛で示し、パーム・指の細分を推測で加えない。
+
+**創作**は3世紀の河面、港舗装、彩色の色相、光、空、見学カメラ、人物と会話。ナイル神浮彫は位置・横臥姿勢・祭礼機能を伝える低い抽象形で、現存彫刻の複製ではない。本編では東端が地図外になるため、南基壇末端に河岸から入る狭い横口を設けたが、これは既存動線を保つための創作である。本編の入口、町への出口、NPC、会話、試問、保存形式を維持した。
+
+### 時代錯誤を避ける処理
+
+神殿が解体されて石材が河岸テラスへ転用されるのは6世紀中葉なので、3世紀場面では神殿を立った状態にする。反対に、現代の南岸移築復元、欠損部を補う砂灰煉瓦・新材床、現代のヌビア村、発掘区、保護柵・手すり・説明板は置かない。ティトゥス名柱頭など後に回収・再組立された部材を、現代展示の台座付き状態では描かない。記念階段の造営年代には幅があるため、マルクス・アウレリウスまたは特定皇帝の完成事業とは断定しない。
+
+### エジプト優先の次回対象
+
+エレファンティネでは北東港―オシリス＝ネスメティ神殿―サテト神殿―雄羊墓地―クヌム神殿―東岸段丘という主要南北経路を個別化した。次は旧フィラエ北半のアウグストゥス神殿、ハレンドテス神殿、ハトホル神殿とビガ島への舟路を分離し、旧島全域の未改修神域を減らす。

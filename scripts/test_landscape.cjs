@@ -22,7 +22,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhElephantineKhnum,mhElephantineSatet,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -86,9 +86,11 @@ for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhT
   assert.equal(g.getAttribute('aMat').count,g.getAttribute('position').count);
   g.dispose();
   console.log(id,a.k.length/3,'triangles');
+  if(global.gc)global.gc();
 }
 // The ruins must stay west of the walking board, clear of the curtain,
 // with the surviving high core north of the low open orchestra.
+{
 const ruins=new Nc(), offset=new Nc();
 mhSeleuciaRuins(ruins,0,[.5,.4,.3]);
 mhSeleuciaRuins(offset,2,[.5,.4,.3]);
@@ -105,6 +107,8 @@ for(let i=0;i<ruins.p.length;i+=3){
 }
 assert.ok(high>50 && low>0);
 assert.ok(html.includes('data-key="seleucia"') && html.includes("seleucia:['veh'"));
+}
+if(global.gc)global.gc();
 // Test registration via the shipped scene planner, including the blend
 // margin beyond the model. No changes to exits, view list or collisions.
 // The playable road keeps its two wet columns, its level path and both
@@ -214,6 +218,7 @@ function walkAt(hz,kind){
 for(const kind of ['jar','basket'])assert.ok(Math.abs(walkAt(30,kind)-walkAt(60,kind))<1e-6);
 assert.ok(html.includes('data-key="alexwalk"') && html.includes("alexwalk:['alexwalk'"));
 console.log('Alexandria foot contact, grip, mesh count and 30/60 Hz stride checks passed.');
+if(global.gc)global.gc();
 // The hand stays on the tied neck through loading and toe-off. Test in
 // world space, with the same field-scale transform as a crowd actor.
 function shoulderAt(hz,sex,moving){
@@ -257,6 +262,8 @@ function shoulderAt(hz,sex,moving){
 for(const sex of ['m','f'])for(const hz of [30,60])for(const moving of [true,false])shoulderAt(hz,sex,moving);
 assert.ok(html.includes('data-key="porters"') && html.includes("porters:['porters'"));
 console.log('Emporion shoulder grip, crowd scope, mesh count and sole contact OK');
+if(global.gc)global.gc();
+{
 const crossing=Oc({id:'w_road_zeugma'});
 assert.deepEqual(Array.from(crossing.items,o=>o.build),[mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast]);
 for(const o of crossing.items){
@@ -286,6 +293,7 @@ for(const o of crossing.items){
 const zb=kh(crossing,()=>0);
 assert.equal(zb.prims.length+zb.items.length,0);
 console.log('w_road_zeugma',zb.geometry.getAttribute('position').count/3,'triangles');
+if(global.gc)global.gc();
 assert.ok(zb.geometry.getAttribute('position').count/3<35000);
 zb.geometry.dispose();
 {
@@ -324,6 +332,7 @@ assert.ok(!Oc({id:'elephantine'}).items.some(r=>r.build===syene.items[0].build))
   }
   console.log('Syene granite bank, clear crossing,',a.k.length/3,'triangles');
 }
+if(global.gc)global.gc();
 const bank=plan.items.find(o=>o.build===mhNisibisBank);
 assert.ok(bank && bank.ground && bank.x-bank.foot[0]-9>15);
 assert.ok(!Oc({id:'w_road_singara'}).items.some(o=>o.build===mhNisibisBank));
@@ -369,6 +378,8 @@ for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }
 console.log('Mesh, material injection, manifest and camera checks passed.');
+}
+if(global.gc)global.gc();
 
 
 // Inspect the production monument builders, including their unmodified
@@ -509,7 +520,7 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
 {
   const {mhElephantineSatet,Nc}=window.test;
   const site=new Nc();mhElephantineSatet(site,0,0,0);
-  assert.ok(site.k.length/3>1800&&site.k.length/3<42000,site.k.length/3);
+  assert.ok(site.k.length/3>1000&&site.k.length/3<42000,site.k.length/3);
   assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
   assert.match(monuments,/const SAT = \{x0: 54, x1: 65, y0: 31, y1: 40/);
   assert.match(monuments,/const SNIL = \{x0: 74, x1: 101, steps: 90\}/);
@@ -519,6 +530,23 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   assert.match(monuments,/アラビア数字と1870年の修復銘は置いていません/);
   assert.ok(html.includes('data-key="satetnilometer"'));
   console.log('Satet 23×17.6 m temple, eight-column pronaos and 90-step nilometer OK');
+}
+
+// The north-east harbour keeps Ubertini's 6×9 m naos plus 5×9 m
+// pronaos and distinguishes the ritual monumental stair from the Satet
+// corridor nilometer. Later demolition and modern anastylosis stay excluded.
+{
+  const {mhElephantineNesmeti,Nc}=window.test;
+  const site=new Nc();mhElephantineNesmeti(site,0,0,0);
+  assert.ok(site.k.length/3>1800&&site.k.length/3<42000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.match(monuments,/const NES = \{x0: 84\.5, x1: 90, y0: 8\.75, y1: 13\.25, split: 87\.5/);
+  assert.match(monuments,/const STAIR = \{x0: 90\.5, x1: 104, y0: 8, y1: 14, steps: 28\}/);
+  assert.match(monuments,/内陣6×9 m、前室5×9 m/);
+  assert.match(monuments,/12〜24キュビト/);
+  assert.match(monuments,/6世紀の神殿解体・護岸への転用、現代の移築復元、ヌビア村、手すりは置いていません/);
+  assert.ok(html.includes('data-key="monumentalstair"')&&html.includes('data-key="nilusrelief"'));
+  console.log('Osiris-Nesmeti 11×9 m temple and ritual monumental stair OK');
 }
 
 // The new scenery must stay clear of the playable court, the towpath
