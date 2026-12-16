@@ -21,7 +21,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -467,6 +467,22 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   assert.match(engine,/for\(const side of\[-1,1\]\)m\.quad.*U\.sea/s,
     'Kom Ombo should retain both river channels');
   console.log('Kom Ombo dual temple, court, halls and river terrace OK');
+}
+
+// Philae uses the dimensions of the old island rather than Agilkia. Its two
+// processional colonnades and the fourteen-column kiosk are part of the same
+// custom model used by both the playable temple and the inspection page.
+{
+  const {mhPhilaeIsland,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  assert.equal(MH_TEMPLE_VIEWS.philae.custom,'philae');
+  const island=new Nc();mhPhilaeIsland(island,0,0,0,MH_TEMPLE_VIEWS.philae);
+  assert.ok(island.k.length/3>3500&&island.k.length/3<30000,island.k.length/3);
+  assert.ok(island.p.every(Number.isFinite)&&island.n.every(Number.isFinite));
+  const temple=new Nc();mhTempleStudy(temple,'philae');
+  assert.ok(temple.k.length>island.k.length,'surveyed Isis temple must remain inside the island setting');
+  assert.match(engine,/for\(let k=0;k<32;k\+\+\).*for\(let k=0;k<16;k\+\+\)/s);
+  assert.match(engine,/for\(let j=0;j<5;j\+\+\).*for\(let j=1;j<3;j\+\+\)/s);
+  console.log('Old Philae island, 32/16-column approach and 14-column kiosk OK');
 }
 
 // The new scenery must stay clear of the playable court, the towpath

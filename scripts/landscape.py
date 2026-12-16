@@ -159,6 +159,9 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    ('function mhPhilaeTemple(i, e, t, n, s) {\n  const D = MH_PHILAE,',
+     'function mhPhilaeTemple(i, e, t, n, s) {\n  mhPhilaeIsland(i,e,t,n,s);\n  const D = MH_PHILAE,'),
+
     ('const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};',
      'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple};'),
 

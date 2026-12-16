@@ -13406,6 +13406,94 @@ function mhKomOmboTemple(m,x,y,z,s){
 
   return {height:l(15.1),prim:{cx:x,cz:Z(-4),ax:l(25),az:l(12),y0:y,h:l(11),tx:l(8),tz:l(8)}};
 }
+
+// Philae in its original First Cataract setting, before the modern transfer
+// to Agilkia.  The island outline follows the 385 x 176 m dimensions and the
+// elongated form in Lyons' 1896 survey; small shoreline bends are necessarily
+// interpretive.  The processional court is documented much more closely:
+// Kockelmann 2012 gives 77 m / 32 columns for the west colonnade and
+// 42 m / 16 columns for the unfinished east colonnade.  Trajan's kiosk is the
+// documented c. 15 x 20 m, 14-column, unfinished pavilion.  No churches,
+// Diocletianic arch, modern dam waterline or Agilkia landscaping are shown.
+function mhPhilaeIsland(m,x,y,z,s){
+  const sandstone=Ee(s.stone||'#dccaa4'), edge=Ee(s.stone2||'#c6b089');
+  const cap=Ee(s.capital||'#e2d2ad'), granite=Ee('#796b62');
+  const earth=Ee('#aa8e68'), wet=Ee('#386e77'), dark=Ee('#29231d');
+  const X=v=>x+l(v), Z=v=>z+l(v), Y=v=>y+l(v);
+  const rel=a=>a.map(([a,b])=>[l(a),l(b)]);
+  const beam=(a,b,w,h,yy=0,col=edge)=>{
+    const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,nx=-dz/L*w/2,nz=dx/L*w/2;
+    const p=[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]];
+    const cx=p.reduce((q,v)=>q+v[0],0)/4,cz=p.reduce((q,v)=>q+v[1],0)/4;
+    m.ring(X(cx),Y(yy),Z(cz),rel(p.map(v=>[v[0]-cx,v[1]-cz])),rel(p.map(v=>[v[0]-cx,v[1]-cz])),l(h),col,{mat:U.ashlar,center:[X(cx),Y(yy+h/2),Z(cz)]});
+  };
+
+  // Broad water sheet and the original island's granite/alluvial body. The
+  // temple axis occupies the southern half; the long, less monumental north
+  // end is retained so the island reads as a place rather than a display plinth.
+  // Two centimetres above the inspection ground keeps the river visible in
+  // both the WebGL world and the deterministic CPU fallback.
+  m.quad([X(-135),Y(.02),Z(150)],[X(135),Y(.02),Z(150)],[X(135),Y(.02),Z(-310)],[X(-135),Y(.02),Z(-310)],wet,[x,Y(-8),Z(-60)],U.sea);
+  const shore=[[-31,112],[34,108],[65,70],[82,-12],[86,-92],[70,-190],[45,-268],[-34,-274],[-66,-220],[-82,-120],[-78,-25],[-62,65]];
+  const upper=shore.map(([a,b])=>[a*.91,b<0?b*.985:b*.93]);
+  m.ring(x,Y(-.82),z,rel(shore),rel(upper),l(.94),earth,{mat:U.rubble,capCol:Ee('#b89b73'),center:[x,Y(-.35),z]});
+
+  // Cataract granite at the margins.  Positions are compositional within the
+  // surveyed outline, not claims for individual exposed rocks in the 250s CE.
+  for(const [rx,rz,rw,rd,rh] of [[-73,30,12,17,2.6],[73,-75,15,20,3.1],[-62,-205,13,19,2.4],[58,74,10,15,2.1],[-48,94,8,11,1.8]])
+    m.frustum(X(rx),Y(-.05),Z(rz),l(rw),l(rd),l(rw*.62),l(rd*.58),l(rh),granite,U.bedrock,Ee('#93847a'),U.rubble);
+
+  // Paved trapezoidal festival court south of the first pylon.
+  m.quad([X(-23),Y(.08),Z(2)],[X(23),Y(.08),Z(2)],[X(34),Y(.08),Z(78)],[X(-38),Y(.08),Z(78)],Ee('#c9af86'),[x,Y(8),Z(35)],U.ashlar);
+
+  const column=(cx,cz,h=6.9,r=.58,kind='open')=>ra(m,X(cx),Y(.09),Z(cz),l(r),l(h),sandstone,cap,kind);
+  // Western colonnade: 77 m, 32 shafts, backing wall with twelve openings.
+  for(let k=0;k<32;k++){
+    const f=k/31,cz=2+77*f,cx=-23-10*f;
+    column(cx,cz,7.2,.62,k%4===0?'papyrus':'open');
+  }
+  beam([-29,1],[-40,80],1.45,6.4,.08,sandstone);
+  for(let k=0;k<12;k++){
+    const f=(k+.5)/12,cx=-29-11*f,cz=1+79*f;
+    m.quad([X(cx-.08),Y(.15),Z(cz-1.1)],[X(cx+.08),Y(.15),Z(cz-1.1)],[X(cx+.08),Y(3.7),Z(cz-1.1)],[X(cx-.08),Y(3.7),Z(cz-1.1)],dark,[x,Y(2),z],U.dark);
+  }
+  beam([-23,1],[-33,79],1.25,1.0,7.15,edge);
+
+  // Eastern colonnade: 42 m and 16 shafts.  Its abrupt southern end and lack
+  // of a continuous architrave signal the ancient work's unfinished state.
+  for(let k=0;k<16;k++){
+    const f=k/15,cz=1+42*f,cx=23+5*f;
+    column(cx,cz,6.7,.6,k<6?'open':'papyrus');
+    if(k<6) m.box(X(cx),Y(6.78),Z(cz),l(2.2),l(1.15),l(.72),edge,U.ashlar);
+  }
+  beam([29,1],[34,43],1.25,5.9,.08,sandstone);
+
+  // Southern landing stair and low quay: a functional reconstruction at the
+  // documented processional approach; exact 3rd-century water level is unknown.
+  for(let k=0;k<7;k++)m.box(X(-3),Y(-.03+k*.13),Z(93-k*1.25),l(20-k*.65),l(1.35),l(.16),k%2?edge:sandstone,U.ashlar);
+  beam([-38,79],[-28,101],1.8,2.0,-.02,edge);
+  beam([-28,101],[25,103],1.8,1.8,-.02,edge);
+
+  // Kiosk of Nectanebo I at the southwest corner of the approach (compressed
+  // footprint, because its detailed elevations are outside this pass).
+  for(const [cx,cz] of [[-28,87],[-20,87],[-28,99],[-20,99]])column(cx,cz,5.2,.62,'papyrus');
+  beam([-30,85],[-18,85],1.1,.8,5.25,edge); beam([-30,101],[-18,101],1.1,.8,5.25,edge);
+
+  // Trajan's kiosk, east of the Isis temple: 14 perimeter columns (five on
+  // north/south, four on east/west, with shared corners) and unfinished screen
+  // walls.  No hypothetical completed roof is added.
+  const kx=48,kz=-22,kw=15,kd=20,kh=12.4,pts=[];
+  for(let j=0;j<5;j++){const xx=kx-kw/2+j*kw/4;pts.push([xx,kz-kd/2],[xx,kz+kd/2]);}
+  for(let j=1;j<3;j++){const zz=kz-kd/2+j*kd/3;pts.push([kx-kw/2,zz],[kx+kw/2,zz]);}
+  m.box(X(kx),Y(.13),Z(kz),l(kw+2),l(kd+2),l(.7),edge,U.ashlar);
+  for(let j=0;j<pts.length;j++)column(pts[j][0],pts[j][1],kh,.82,j%3===0?'papyrus':'open');
+  for(const [[ax,az],[bx,bz]] of [[[kx-kw/2,kz-kd/2],[kx+kw/2,kz-kd/2]],[[kx-kw/2,kz+kd/2],[kx+kw/2,kz+kd/2]],[[kx-kw/2,kz-kd/2],[kx-kw/2,kz+kd/2]],[[kx+kw/2,kz-kd/2],[kx+kw/2,kz+kd/2]]])
+    beam([ax,az],[bx,bz],1.15,.95,kh,edge);
+  for(const zz of [kz-6.7,kz,kz+6.7]){
+    m.box(X(kx-kw/2),Y(.16),Z(zz),l(1.0),l(4.4),l(3.7),sandstone,U.ashlar);
+    m.box(X(kx+kw/2),Y(.16),Z(zz),l(1.0),l(4.4),l(3.7),sandstone,U.ashlar);
+  }
+}
 /* landscape-3c:end */
 function mhKaranisSite(i, t) {
   const mud = Ee('#a58b66'), mud2 = Ee('#957a58'), lime = Ee('#d9ccad'), dark = Ee('#2a211b'), wood = Ee('#6b4a2c');
@@ -14056,6 +14144,7 @@ const MH_PLATES = {p1west:"./assets/illustrations/4b9d46b8ddb4f4d14c4ecfecb2e887
 // drawing stay plain. Model metres: x east of the middle of the gate of the first pylon, z toward the viewer from its
 // outer face, y up; the builder's e, t, n are that gate, the ground and that face.
 function mhPhilaeTemple(i, e, t, n, s) {
+  mhPhilaeIsland(i,e,t,n,s);
   const D = MH_PHILAE, stone = Ee(s.stone || '#dccaa4'), stone2 = Ee(s.stone2 || '#c6b089'), cap = Ee(s.capital || '#e2d2ad'), dark = Ee('#2a221b');
   const X = x => e + l(x), Y = y => t + l(y), Z = z => n + l(z), P = (x, y, z) => [X(x), Y(y), Z(z)];
   const centroid = poly => [poly.reduce((a, p) => a + p[0], 0) / poly.length, poly.reduce((a, p) => a + p[1], 0) / poly.length];
