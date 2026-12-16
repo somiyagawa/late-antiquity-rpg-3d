@@ -39,6 +39,7 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button data-key="pontoons">舟と板床</button>
 <button data-key="alexandria">カノーポス通り</button>
 <button data-key="alexmarket">列柱の下の店</button>
+<button data-key="alexwalk">通りを行く人々</button>
 </nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
@@ -50,14 +51,15 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <footer>
 <div><p id="note"></p><p><span id="help"></span>　<a href="https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/landscape-3c.md" id="evidence">復元根拠</a></p></div>
 <nav><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button>
-<button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
+<button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=2d9cfc7e68ae"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=e7959a5acede"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ alexwalk:['alexwalk',[-4.7,1.48,-8.35],[-8.35,1.01,-10.45],'通りを行く人々','Passing on Canopic Street','籠を提げて歩く人、赤い壺を手にすれ違う人。日除けの前では二人が立ち話をしている。衣と籠の文様はローマ期エジプトの資料をもとにした。','A basket swings past a passer-by carrying a red jug. Two people talk by the awning. The tunics and basket patterns draw on evidence from Roman Egypt.'],
  alexandria:['alexandria',[-18,4.95,-7],[10,3.3,-10],'カノーポス通り','Canopic Street','アレクサンドリア。赤い柱の列が灰色に変わる。向こうの横道で、列柱の影がふっと切れる。柱の色の並びは推定。','Alexandria. Red shafts give way to grey ones. At a side street the line of shadows breaks. The order of the colours is conjectural.'],
  alexmarket:['alexandria',[-1,1.9,-6],[-8,3.6,-16],'列柱の下の店','Under the colonnade','日除けの下に並ぶ壺。石畳に照り返す光が、壺の肩に届く。店構えと品揃えは想像による復元。','Light reflected off the paving catches the shoulders of the jars under the awning. The shopfront and its wares are imagined.'],
  zeugma:['zeugma',[20,6.9,21],[-12,2.8,3.2],'ゼウグマの渡し','The crossing at Zeugma','ユーフラテスを西へ渡る。平らな東岸を背に、岩を削って段をつけた町が見えてくる。西岸の家々は石灰岩の腰壁に日干し煉瓦を積んだ。家の並びは推定。','Crossing the Euphrates westward, you leave the flat eastern bank and see terraces cut into rock. Houses on the west bank had mudbrick walls above limestone bases. Their layout here is conjectural.'],
@@ -75,8 +77,26 @@ const presets={
  palms:['tigris',[15.7,2.05,3.1],[10.1,2.82,-6.4],'岸のヤシ林','Riverside palms','水際から少し上がったところにナツメヤシが立つ。葉は植物学の記載に基づく。樹木の位置と本数は推定。','Date palms grow above the waterline. Botanical descriptions inform the fronds. The number and placement of trees are estimates.']
 };
 let viewer, key, yaw, pitch, distance, standard, drag, low=false, en=false;
-function draw(){if(viewer)viewer.draw(yaw,pitch,distance,performance.now()/1000)}
+let paused=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, elapsed=0, tick=0, frame=0;
+function draw(){if(viewer)viewer.draw(yaw,pitch,distance,key==='alexwalk'?elapsed:performance.now()/1000)}
+function animate(now){
+ frame=0;
+ if(!viewer||key!=='alexwalk'||paused||document.hidden)return;
+ if(now-tick>=1000/24){
+  elapsed+=Math.min(.09,(now-tick)/1000);tick=now;draw();
+ }
+ frame=requestAnimationFrame(animate);
+}
+function syncMotion(){
+ if(frame)cancelAnimationFrame(frame);
+ frame=0;tick=performance.now();
+ if(viewer&&key==='alexwalk'&&!paused&&!document.hidden)frame=requestAnimationFrame(animate);
+}
+$('#motion').onclick=()=>{paused=!paused;labels();syncMotion()};
+window.addEventListener('visibilitychange',syncMotion);
 function labels(){
+ $('#motion').hidden=key!=='alexwalk';
+ $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
@@ -93,7 +113,7 @@ function start(){
  key=Object.hasOwn(presets,location.hash.slice(1))?location.hash.slice(1):'karanis';
  const [site,eye,at]=presets[key], [x,y,z]=eye.map((v,k)=>v-at[k]);
  distance=standard=Math.hypot(x,y,z);yaw=Math.atan2(x,z);pitch=Math.asin(y/distance);
- labels();viewer?.focus(site,at,low);draw();
+ elapsed=0;labels();viewer?.focus(site,at,low);draw();syncMotion();
 }
 function move(dx,dy,s=1){
 

@@ -148,6 +148,39 @@ ALEXANDRIA = (
 )
 
 
+# Keep the original rig and gait for all other actors, including Addā.
+ALEX_PEOPLE = (
+    ('/*mh-bearing-spec-end*/J=new Vc(Me,',
+     '/*mh-bearing-spec-end*/if(It?.id==="alexandria_polis"&&typeof F==="string"&&F.startsWith("crowd:"))mhAlexPedestrian(Me,ee);J=new Vc(Me,'),
+    ('o.head.rotation.x=this.look.y+.04*c}setFlash(',
+     'o.head.rotation.x=this.look.y+.04*c;if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash('),
+    ('    mhSheet(U, TL.grid, {axis: TL.axis, color: tr ? trousers : skin});',
+     '    if(!spec.alexWalk)mhSheet(U,TL.grid,{axis: TL.axis, color: tr ? trousers : skin});'),
+    ('      if (boots && t < -.13) return bootC;',
+     "      if(spec.alexWalk && t >= (len==='ankle'?-.17:len==='mid'?-.11:-.032))return null;\n"
+     "      if(boots && t < -.13)return bootC;"),
+    ("      const armOut = shX + (f ? .024 : .028) * bw * (st === 'cape' ? 1.95 : 1.3);",
+     "      const armOut=shX+(f?.024:.028)*bw*(st==='cape'?1.95:spec.alexWalk&&st==='palla'?2.05:1.3);"),
+    ("    if (hasHair && hs === 'bun') {",
+     "    if (hasHair && hs === 'bun' && !(spec.alexWalk && spec.head==='veil')) {"),
+    ("        const w = (st === 'shawl' ? .3 : .34) - .16 * mhStep(.12, .2, t); return [w, 2 * Math.PI - w];",
+     "        const w = (st === 'shawl' ? .3 : .34) - .16 * mhStep(.12, .2, t);\n"
+     "        const open=spec.alexWalk&&st==='palla'?mhStep(.275,.08,t):0;\n"
+     "        return [w+open*(spec.alexWalk?.load?1.55:1.25),2*Math.PI-w-open*1.26];"),
+    ('    // the foot, in its sandal, shoe or boot',
+     '    if(spec.alexWalk?.ankles)Lw.footStart=Lw.p.length; // pivot after the shin'),
+    ('    toMesh(hp, legU[k]); toMesh(kn, legL[k]);',
+     '    toMesh(hp, legU[k]); mhAlexLowerLeg(legL[k],kn,toMesh);'),
+    ('  toMesh(torso, parts.torso); toMesh(skirt, parts.skirt);',
+     '  if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso); toMesh(skirt,parts.skirt);'),
+    ("      if (q.includes('basket')) b.add(En([[0, 0], [.06, .004]",
+     "      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);\n"
+     "      else if(q.includes('basket')) b.add(En([[0, 0], [.06, .004]"),
+    ("      if (q.includes('jar')) b.add(En([[0, -.05]",
+     "      if (!spec.alexWalk?.load && q.includes('jar')) b.add(En([[0, -.05]"),
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -162,7 +195,7 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
-    for change in (*SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA):
+    for change in (*SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA, *ALEX_PEOPLE):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:

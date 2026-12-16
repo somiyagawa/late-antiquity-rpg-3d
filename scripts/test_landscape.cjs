@@ -21,9 +21,9 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
-const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
+const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
   const a=new Nc(), b=new Nc();
   build(a,0);build(b,0);
@@ -140,6 +140,44 @@ assert.ok(html.includes('data-key="seleucia"') && html.includes("seleucia:['veh'
 for(const key of ['alexandria','alexmarket']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'alexandria'"));
 }
+// A loaded pedestrian at the actual field scale. Check the sole's world
+// position through a support phase and the tilt of the load at both rates.
+function walkAt(hz,kind){
+  const p={id:'c5842',key:'pattig',townsfolk:true,len:10,look:{sex:'f',props:[kind]}};
+  const before=JSON.stringify(p),city={id:'alexandria_polis',theme:'alexandria'};
+  const s=mhDressSpec(P0(p.key,p,'egypt'),city,p,false);
+  mhBearingSpec(s,city,p,p.key,false);
+  assert.ok(!s.alexWalk);
+  const old=new Vc(s,null), cost=old.rig.meshes.length;
+  old.dispose();
+  mhAlexPedestrian(s,p);
+  const f=new Vc(s,null);
+  assert.equal(JSON.stringify(p),before);
+  assert.ok(!s.dress.orb && f.rig.meshes.length<=cost);
+  const foot=f.rig.legs[1].knee.userData.ankle, grip=f.rig.arms[1].elbow.userData.grip;
+  assert.ok(foot && grip && grip.children.length===1);
+  f.root.scale.setScalar(.45);
+  s.alexWalk.phase=0;
+  let contact;
+  for(let j=0;j<=hz;j++){
+    const t=j/hz;
+    f.setPosition(0,0,t*2*s.alexWalk.step*.45*s.height);
+    f.update(1/hz,t);
+    f.root.updateMatrixWorld(true);
+    const sole=new O(0,-.04,0).applyMatrix4(foot.matrixWorld);
+    assert.ok(Number.isFinite(sole.y) && sole.y>-.0001);
+    const up=new O(0,1,0).transformDirection(grip.matrixWorld);
+    assert.ok(up.y>.997);
+    if(j===0)contact=sole.z;
+    if(t<.5)assert.ok(Math.abs(sole.y)<.0001 && Math.abs(sole.z-contact)<.0001);
+    if(Math.abs(t-.75)<.02)assert.ok(sole.y>.01);
+  }
+  const angle=f.rig.legs[1].hip.rotation.x;
+  f.dispose();return angle;
+}
+for(const kind of ['jar','basket'])assert.ok(Math.abs(walkAt(30,kind)-walkAt(60,kind))<1e-6);
+assert.ok(html.includes('data-key="alexwalk"') && html.includes("alexwalk:['alexwalk'"));
+console.log('Alexandria foot contact, grip, mesh count and 30/60 Hz stride checks passed.');
 const crossing=Oc({id:'w_road_zeugma'});
 assert.deepEqual(Array.from(crossing.items,o=>o.build),[mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast]);
 for(const o of crossing.items){
@@ -220,7 +258,7 @@ const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();'
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
     if(site==='zeugma'){
@@ -231,7 +269,7 @@ for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma',
     }
   }
 }
-assert.equal(frames,22);
+assert.equal(frames,24);
 for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }

@@ -308,7 +308,7 @@ function mhLandscapeView(canvas) {
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias=-.00018; sun.shadow.normalBias=.011;
   scene.add(sun,sun.target,sky);
-  let mesh, site, lastW, lastH;
+  let mesh, site, lastW, lastH, pedestrians;
   const target=new O();
   function draw(yaw,elevation,distance,time) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -322,13 +322,14 @@ function mhLandscapeView(canvas) {
       r.getDrawingBufferSize(uniforms.uRes.value);
     }
     cam.position.setFromSphericalCoords(distance,Math.PI/2-elevation,yaw).add(target);
+    if(pedestrians){pedestrians.update(time);r.shadowMap.needsUpdate=true;}
     cam.lookAt(target);uniforms.uTime.value=time;r.render(scene,cam);
   }
   function focus(id,xyz,lowSun) {
     if(site!==id) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
-      else if(id==='alexandria')mhCanopic(data);
+      else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
       else if(id==='zeugma')mhZeugmaView(data);
       else if(id==='edessa'){
         mhEdessaShops(data,0);
@@ -357,10 +358,12 @@ function mhLandscapeView(canvas) {
       if(mesh){scene.remove(mesh);mesh.geometry.dispose();}
       mesh=new Gt(data.geometry(),mat);
       mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+      if(pedestrians){scene.remove(pedestrians.group);pedestrians.dispose();pedestrians=null;}
+      if(id==='alexwalk'){pedestrians=mhAlexStreetStudy();scene.add(pedestrians.group);}
       site=id;
     }
     // Keep the full arc inside the shadow map in the wide view.
-    const span=id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='alexwalk' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -1336,4 +1339,177 @@ function mhCanopic(m,zone){
       }
     }
   }
+}
+
+// Alexandria's anonymous street figures. No mutation of NPC definitions or saves.
+function mhAlexPedestrian(spec,p){
+  const seed=spec.seed>>>0, d=spec.dress;
+  if(!d)return spec;
+  const load=spec.props?.find(k=>k==='basket'||k==='jar');
+  if(p.townsfolk){
+    // Keep undecorated tunics too. Narrow stripes rather than assigning
+    // medallions from undated/later comparanda to these passers-by.
+    d.orb=null;
+    if(d.clavi){
+      d.clavi.w=.009+(seed%4)*.002;
+      if(seed%3===0){
+        spec.tunic='#e7deca';
+        d.clavi.color='#aa5857';
+        if(d.cuff)d.cuff=d.clavi.color;
+      }
+    }
+  }
+  const moving=p.len>0;
+  spec.alexWalk={moving,load,ankles:moving,phase:(seed%997)/997,
+    step:(spec.len==='knee'?.334:spec.len==='mid'?.30:.255)*(.95+.012*(seed%9))*(load?.93:1)};
+  return spec;
+}
+// Neck is fixed to the torso. Merge it to offset the cost of moving ankles.
+function mhAlexDrape(parts,spec){
+  // Ease below the belt only. Expanding the entire skirt opens a gap at the waist.
+  if(spec.alexWalk.moving){
+    const short=spec.len==='knee', skirt=parts.skirt.p;
+    for(let j=0;j<skirt.length;j+=3){
+      const ease=mhStep(-.03,short?-.23:-.30,skirt[j+1]);
+      skirt[j+2]=skirt[j+2]*(1+ease*.34)+ease*(short?.044:.024);
+    }
+  }
+  const a=parts.neck,b=parts.torso;
+  for(let i=0;i<a.p.length;i+=3){
+    b.p.push(a.p[i],a.p[i+1]+.29,a.p[i+2]-.006);
+    b.n.push(a.n[i],a.n[i+1],a.n[i+2]);
+    b.c.push(a.c[i],a.c[i+1],a.c[i+2]);
+  }
+  a.p.length=0;
+}
+function mhAlexLowerLeg(data,knee,mesh){
+  if(!data.footStart){mesh(knee,data);return;}
+  const foot={}, ankle=new ei();
+  for(const k of ['p','c','n'])foot[k]=data[k].splice(data.footStart);
+  for(let i=1;i<foot.p.length;i+=3)foot.p[i]+=.239;
+  ankle.position.y=-.239;
+  knee.add(ankle);knee.userData.ankle=ankle;
+  mesh(knee,data);mesh(ankle,foot);
+}
+function mhAlexLoad(elbow,b,kind,add){
+  const grip=new ei();
+  grip.position.set(.002,-.211,.012);elbow.add(grip);elbow.userData.grip=grip;
+  const curve=(pts,r,col)=>b.add(new Wr(new qs(pts.map(p=>new O(...p))),12,r,5,false),col);
+  if(kind==='basket'){
+    // Plaited palm leaf, open mouth, raised lip and staggered dyed strips.
+    const straw='#c9a267', reed='#9c713d';
+    b.add(En([[0,-.168],[.06,-.168],[.096,-.073],[.09,-.073],[.056,-.16],[0,-.16]],16),straw);
+    for(const [y,r] of [[-.073,.094],[-.085,.092],[-.157,.064]])
+      b.add(ms(r,.0035,4,16),reed,{p:[0,y,0],r:[Math.PI/2,0,0]});
+    for(let i=0;i<16;i++){
+      const a=i*Math.PI/8;
+      b.add(En([[.071,-.142],[.083,-.111],[.091,-.091]],1,a,.31),i%2?'#905234':'#67432c');
+    }
+    curve([[0,-.096,-.085],[0,-.024,-.058],[0,0,0],[0,-.024,.058],[0,-.096,.085]],.006,reed);
+  }else{
+    // A loop through the fingers, hollow neck and a defined foot ring.
+    const clay='#af6040';
+    b.add(En([[0,-.119],[.032,-.119],[.033,-.111],[.047,-.088],[.05,-.059],
+      [.046,-.038],[.02,-.018],[.017,.007],[.022,.01],[.022,.016],[.014,.016],[.012,-.022]],14),clay,{p:[.049,0,0]});
+    b.add(Ki(.013,.013,.003,10),'#47291f',{p:[.049,-.021,0]});
+    curve([[.033,.005,0],[.003,.011,0],[-.004,-.012,0],[.005,-.039,0]],.006,clay);
+    for(const [y,r] of [[-.108,.035],[-.043,.048],[-.036,.045]])
+      b.add(ms(r,.002,4,14),'#ce8660',{p:[.049,y,0],r:[Math.PI/2,0,0]});
+  }
+  add(grip,b);
+}
+// Local units: hip to knee .241, knee to ankle .239, ankle to ground .040.
+// Advance by actual distance, independent of frame rate and the legacy animK.
+// During support the foot travels backward by exactly the root's displacement.
+function mhAlexPose(fig,travel,time){
+  const s=fig.spec,w=s.alexWalk,o=fig.rig;
+  const phase=w.phase=(w.phase+travel/(2*w.step*fig.root.scale.x*s.height))%1;
+  const theta=phase*Math.PI*2, beat=Math.cos(theta), transfer=Math.sin(theta);
+  const sway=Math.sin(time*.84+fig.idleSeed), moving=w.moving;
+  if(moving){
+    o.body.position.y=.516-.028*beat*beat;
+    o.body.position.x=.012*transfer;
+    o.body.rotation.set(0,0,0);
+    o.torso.rotation.x=s.props?.includes('sack')?.115:.042;
+    o.torso.rotation.y=.086*beat;
+    o.torso.rotation.z=-.024*transfer+(w.load?.025:0);
+    // Bring the folds forward over the raised knee, especially on a short tunic.
+    const short=s.len==='knee';
+    o.skirt.rotation.x=-(short?.055:.022)+.018*transfer;
+    o.skirt.rotation.y=-.065*beat;
+    o.skirt.scale.set(1,1,1+.094*beat*beat);
+    for(const l of o.legs){
+      const u=(phase+(l.side<0?.5:0))%1, swing=Math.max(0,2*u-1);
+      const lift=Math.sin(Math.PI*swing)**2;
+      const z=w.step*(u<.5?.5-2*u:swing*swing*(3-2*swing)-.5);
+      const h=o.body.position.y-.04-.048*lift;
+      const a=.241,b=.239;
+      const bend=Math.acos(yt((h*h+z*z-a*a-b*b)/(2*a*b),-1,1));
+      const pitch=-Math.atan2(z,h)-Math.atan2(b*Math.sin(bend),a+b*Math.cos(bend));
+      l.hip.rotation.set(pitch,0,0);
+      l.knee.rotation.x=bend;
+      const ankle=l.knee.userData.ankle;
+      if(ankle)ankle.rotation.x=-pitch-bend+.18*lift;
+    }
+    for(const a of o.arms){
+      if(a.side<0 && (s.sling||mhGait(fig).load))continue;
+      const wrap=a.side>0&&s.mantle;
+      a.shoulder.rotation.x=beat*a.side*(wrap?.13:.32);
+      a.elbow.rotation.x=wrap?-.54:-.29+.095*transfer*a.side;
+    }
+    o.head.rotation.y=.14*Math.sin(.81*time+fig.idleSeed)-o.torso.rotation.y*.75;
+    o.head.rotation.x=.018*Math.sin(2*theta)+.024*sway;
+  }else{
+    o.head.rotation.x+=.045*Math.sin(time*2.24+fig.idleSeed);
+    o.torso.rotation.y=.06*sway;
+  }
+  if(w.load){
+    const arm=o.arms[1],grip=arm.elbow.userData.grip;
+    if(!grip)return;
+    arm.shoulder.rotation.set(moving?.08*beat:0,0,.31);
+    arm.elbow.rotation.set(-.32,0,.038);
+    // Cancel the whole upstream pitch/roll, keeping the handle in the hand.
+    grip.quaternion.copy(o.body.quaternion).multiply(o.torso.quaternion)
+      .multiply(arm.shoulder.quaternion).multiply(arm.elbow.quaternion).invert();
+    grip.rotateX(moving?.055*transfer:.018*sway);
+  }
+}
+
+// A small study using the same figures as the polis (metres in this viewer).
+// Only the staging is special to this view. Two neighbours stop to talk.
+function mhAlexStreetStudy(){
+  const city={id:'alexandria_polis',parentCity:'alexandria',theme:'alexandria'};
+  const cloth=new on({vertexColors:true,roughness:.9,side:oi}), group=new ei();
+  const cast=[
+    [5842,'f','basket',-8.55,-10.1,1.02,1.57],
+    [4464,'m','jar',-7.15,-11.4,-1.21,-1.57],
+    [4081,'m',null,-11.5,-8.8,1.3,1.57],
+    [7042,'m',null,-9.75,-12.3,0,1.33],
+    [7278,'f','basket',-8.5,-12.1,0,-1.75]
+  ].map(([id,sex,item,x,z,v,heading])=>{
+    const p={id:'c'+id,key:'pattig',name:'',townsfolk:true,len:v?14:0,look:{sex,props:item?[item]:[]}};
+    const s=mhDressSpec(P0(p.key,p,'egypt'),city,p,false);
+    mhBearingSpec(s,city,p,p.key,false);
+    mhAlexPedestrian(s,p);
+    const fig=new Vc(s,cloth,{x,y:.034,z,heading});
+    fig.root.scale.setScalar(1.85);group.add(fig.root);
+    return {fig,x,z,v,heading,phase:s.alexWalk.phase};
+  });
+  let last=0;
+  function update(t){
+    const dt=Math.max(0,Math.min(.1,t-last));last=t;
+    for(const {fig,x,z,v,heading,phase} of cast){
+      if(t===0){
+        fig.spec.alexWalk.phase=phase;
+        fig.heading=fig.targetHeading=heading;
+        fig.prev.set(x,.034,z);
+        fig.blend=fig.speed=0;
+        fig.look.set(0,0);
+      }
+      const u=((x+15+v*t)%28+28)%28;
+      fig.setPosition(-15+Math.min(u,28-u),.034,z);
+      fig.update(dt,t);
+    }
+  }
+  return {group,update,dispose(){for(const {fig} of cast)fig.dispose();cloth.dispose();}};
 }
