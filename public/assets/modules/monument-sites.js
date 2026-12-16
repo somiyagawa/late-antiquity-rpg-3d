@@ -21,7 +21,9 @@ const MONUMENT_SITES = (() => {
     khufu: {title: 'Wikipedia, Great Pyramid of Giza（底辺230.33 m・原高146.6 m）', url: 'https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza'},
     djoser: {title: 'エジプト観光・考古省, The Step Pyramid Complex of Djoser', url: 'https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser/'},
     djoserSize: {title: 'Wikipedia, Pyramid of Djoser（121×109 m、62.5 m、6段）', url: 'https://en.wikipedia.org/wiki/Pyramid_of_Djoser'},
-    manetho: {title: 'マネトー『エジプト史』断片11–12（LacusCurtius, Waddell訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Manetho/History_of_Egypt/1*.html'}
+    manetho: {title: 'マネトー『エジプト史』断片11–12（LacusCurtius, Waddell訳）', url: 'https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Manetho/History_of_Egypt/1*.html'},
+    khnumPilgrim: {title: 'C. von Pilgrim, “Stratigraphie d’un temple,” BSFE 151 (2001), 35–53, p. 36', url: 'https://doi.org/10.3406/bsfe.2001.2440'},
+    khnumDAI47: {title: 'DAI Cairo / Swiss Institute, Report on the 47th Season (2017–2018), pp. 16–17, 27–28', url: 'https://swissinst.ch/downloads/Report%20on%20the%2047th%20Season%202017-2018.pdf#page=17'}
   };
   const SCOPE = '建造物の寸法は記録に示した史料・調査値に基づく実寸です。内部の平面、部屋の数と配置、斜路の勾配、人物・会話・試問は学習用の再構成で、3世紀中葉の実測や特定の出来事の再現ではありません。';
   const report = {zones: [], records: [], people: [], challengers: []};
@@ -572,16 +574,16 @@ const MONUMENT_SITES = (() => {
     const A = districtZone('elephantine_khnum', 'elephantine', 'クヌム神殿 — 川岸のテラス', '花崗岩の門と、ナイルへ下る水位計', rowsOk([
       'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~',
       'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR.........F~', 'RRRRR..........~', 'RRRRR..vv......~']), {badgeType: '神殿の遺構', siteArtwork: 'elephantine_khnum'});
-    A.hint = '西の花崗岩の門から神殿の中へ、南東の階段から水位計（ナイロメーター）へ下りられます。神殿と塔門の比例は概略です。';
-    A.archaeologyCaption = '神殿の比例は概略の復元 · 位置関係は調査報告に基づく';
-    A.siteEvidence = '記録の内容は示した史料の要約です。神殿・塔門・テラスの寸法と比例は概略の復元で、実測平面ではありません。人物・小物の配置は探索用の補完です。';
-    A.localMap.limit = '神殿と塔門の比例、内部の平面、水位計の階段の折れ方は概略の再構成です。人物・会話・試問は学習用の再構成です。';
+    A.hint = '西の花崗岩門から神殿へ。東の急斜面を支えるテラスと、南東から川へ下る水位計を見渡せます。探索格子は実寸模型の一部です。';
+    A.archaeologyCaption = 'クヌム神殿約120×35 m · 東岸の段丘とローマ期列柱中庭';
+    A.siteEvidence = '神域外形120×35 m、旧市街最高所、東岸の急斜面を支えるテラス、ローマ期中庭列柱は発掘報告に基づきます。各室・階段・彩色の細部、人物と小物は3世紀の探索用復元です。';
+    A.localMap.limit = '表示中の16×11格子は約120×35 mの神域全体を圧縮した歩行図です。神殿家・前室・中庭・塔門・東岸テラスの順序は調査に基づき、段幅・欄干・水位は推定です。';
     enterFrom('elephantine', 'lm_ele_khnum', A, 'クヌム神殿', 'クヌム神殿のテラスへ歩く');
     door(A, 5, 4, 'khnum_temple', '花崗岩の門', '神殿の中へ入る', {x: 14, y: 5});
     door(A, 5, 5, 'khnum_temple', '花崗岩の門', '神殿の中へ入る', {x: 14, y: 5});
     door(A, 14, 9, 'khnum_nilometer', '水位計の入口', '水位計へ下りる', {x: 2, y: 2});
-    record(A, 'portal', 7, 1, '花崗岩の門', '今日エレファンティネで最も目立つのは、紀元前350年頃にネクタネボ2世が建てたクヌム神殿の大門の、立ったまま残る二本の花崗岩の側柱である。ゲームでは、3世紀に門と塔門がそろって立っていた姿を推定で表した。', SRC.khnumBAS, '前4世紀の建造', 'stoneblock');
-    record(A, 'terrace', 12, 1, '川岸の大テラス', 'ネクタネボ1世・2世が神殿の新しい神域を計画し、プトレマイオス朝が工事を続け、アウグストゥスの時代に川岸の大きなテラスで完成した。ローマ時代には神域が大きく広げられ、記念的な階段も造られた。', SRC.khnumPaths, '前4世紀〜ローマ時代', 'stoneblock');
+    record(A, 'portal', 7, 1, '神域の建築列', 'クヌム神殿は約4,200平方メートル、東西約120 m・南北約35 m。ネクタネボ2世の神殿家に、プトレマイオス6世・8世期の内囲壁と前室、のちの列柱中庭と塔門が東へ重ねられた。模型ではこの順序を一本の軸上に置いた。', SRC.khnumPilgrim, '前4世紀〜ローマ時代', 'stoneblock');
+    record(A, 'terrace', 12, 1, '急斜面上の大テラス', '神殿は旧市街の最高所にあり、地表は北と西へ下る。東側では急な岩盤斜面に巨大な人工テラスが張り出した。中庭列柱にはローマ皇帝期の沈み彫り、漆喰と多彩色が確認される。模型の色帯はその存在だけを控えめに示す。', SRC.khnumDAI47, 'ローマ時代までの建築段階', 'stoneblock');
     record(A, 'khnum', 9, 8, '牡羊の頭の神', '牡羊の頭をもつ急湍（カタラクト）の神クヌムはエジプト全土で崇拝され、第20王朝までにはエレファンティネのクヌム神殿が、サテト女神の神殿をしのぐ存在になっていた。', SRC.khnumBAS, '神殿の歴史', 'pottery');
     talker(A, 'boatman', '渡し守 パクミス', 'egyptian_priest', [10, 4], '向こう岸はシエネの町だ。川の水が上がり始めたら、真っ先に知らせが来る。', [['水位計はどこ？', 'テラスの南東から、川へ下りる階段がある。壁に目盛りが刻んであるのさ。'], ['神殿の門は誰が？', '昔のエジプト人の王が、硬い花崗岩で造らせた。ギリシア人の王もローマ人も、手を入れ続けてきた。'], ['川の神さまは？', 'クヌムさまだ。滝の下の洞穴から、水を送り出すと言われている。']]);
 
@@ -598,7 +600,7 @@ const MONUMENT_SITES = (() => {
       '#..#...........#',
       '################']), {parentZone: 'elephantine_khnum', parentCity: 'elephantine', cityNodeId: 'elephantine', theme: 'egypt_delta', interiorKind: 'temple', badgeType: 'クヌム神殿の内部', arch3d: 'hall', archStyle: 'egypt', columnH: 3.2,
         siteEntrance: true, exitLook: {v: 'door'}, loreKind: '神殿の記録', siteArtwork: 'elephantine_khnum',
-        siteScope: '列柱室・祠・水位計の平面と寸法は概略の再構成で、実測平面ではありません。人物・会話・試問は学習用の再構成です。'});
+        siteScope: '外郭約120×35 mと建築段階は調査に基づきます。列柱室・祠・水位計の細部平面は概略の再構成で、人物・会話・試問は創作です。'});
     B.hint = '奥（西）にクヌムの祠。東の門からテラスへ戻れます。水位計へ下りるには、神官の試問に答える必要があります。';
     lore(B, 'naos', 2, 2, 'stoneblock', '奥の祠', '神殿の奥には神像を納める祠（ナオス）が置かれた。この祠の形と、列柱室の柱の数・配置はゲームの推定で、ネクタネボ2世の神殿の実測平面ではない。', SRC.lyons, '平面は推定');
     lore(B, 'reused', 13, 9, 'columnbase', '基礎に眠る古い石', 'ネクタネボ2世の神殿の基礎からは、トトメス1世・2世やハトシェプスト女王の建物の石材が再利用された状態で見つかっている。神殿は古い神殿を建て替えながら続いてきた。', SRC.khnumPaths, '新王国時代の石材の再利用');

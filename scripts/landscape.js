@@ -2333,6 +2333,7 @@ function mhTempleInside(zone,ground){
 // small page can run without initialising the game world or a save file.
 
 const MH_TEMPLE_VIEWS={
+  elephantine:{name:'エレファンティネのクヌム神殿',custom:'elephantine',inspection:true,dims:{L:120,W:35,H:15},stone:'#d2b88d',stone2:'#b99b72',capital:'#d9c39a',zf:3.5},
   dendera:{name: 'デンデラのハトホル神殿', reliefs: false, stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
         hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'dendera-hathor', screen: true, screenH: 7.5, roofKiosk: {dx:-10, dz:65, w:9, h:5, baseH:13, hathorPerimeter:true}},
         inner: [{W: 34, D: 20, H: 15}, {W: 34, D: 46, H: 13}]},
@@ -3592,4 +3593,95 @@ function mhPhilaeIsland(m,x,y,z,s){
     m.box(X(kx-kw/2),Y(.16),Z(zz),l(1.0),l(4.4),l(3.7),sandstone,U.ashlar);
     m.box(X(kx+kw/2),Y(.16),Z(zz),l(1.0),l(4.4),l(3.7),sandstone,U.ashlar);
   }
+}
+
+// The Ptolemaic-Roman temple of Khnum at Elephantine as it could still be
+// used in the third century CE.  The 120 x 35 m overall footprint, sequence
+// of Nectanebo II temple house -> Ptolemaic pronaos -> Roman colonnaded court
+// and pylon -> huge eastern terrace follow von Pilgrim 2001, pp. 35-53.
+// Column count, wall heights, individual colours and the exact nilometer turn
+// are interpretive; no church or other late-antique conversion is included.
+function mhElephantineKhnum(m,x,y,z,s={}){
+  const sandstone=Ee(s.stone||'#d2b88d'), edge=Ee(s.stone2||'#b99b72');
+  const cap=Ee(s.capital||'#d9c39a'), granite=Ee('#98766c');
+  const graniteDark=Ee('#655651'), bedrock=Ee('#76655b');
+  const paving=Ee('#c7ad83'), water=Ee('#376d79'), dark=Ee('#2b241e');
+  const red=Ee('#9b4f38'), blue=Ee('#4f6f83'), ochre=Ee('#c59643');
+  const X=v=>x+l(v), Z=v=>z+l(v), Y=v=>y+l(v);
+  const inspect=!!s.inspection, riverY=inspect?.035:-2.8, cut=inspect?2.76:0;
+  const col=(cx,cz,h=8.6,r=.72,kind='open')=>ra(m,X(cx),Y(.12),Z(cz),l(r),l(h),sandstone,cap,kind);
+  const wall=(cx,cz,w,d,h,colr=sandstone,y0=0)=>m.box(X(cx),Y(y0),Z(cz),l(w),l(d),l(h),colr,U.ashlar,edge);
+  const panel=(xx,zz,w,h,c)=>m.quad([X(xx),Y(.8),Z(zz)],[X(xx),Y(.8+h),Z(zz)],[X(xx+w),Y(.8+h),Z(zz)],[X(xx+w),Y(.8),Z(zz)],c,[X(xx+w/2),Y(2),Z(zz-2)],U.plaster);
+
+  // The sanctuary occupies the island's highest old-town point.  A rock and
+  // masonry podium makes the steep eastern bank legible without changing the
+  // walkable floor level in the game.
+  m.frustum(X(-61),Y(-3.6),Z(0),l(124),l(39),l(120),l(35),l(3.7),bedrock,U.bedrock,Ee('#927d6d'),U.rubble);
+  m.box(X(-61),Y(-.18),Z(0),l(120),l(35),l(.22),paving,U.paving);
+  // Nile on the eastern face, with cataract granite breaking the water.
+  m.quad([X(5),Y(riverY),Z(-54)],[X(75),Y(riverY),Z(-54)],[X(75),Y(riverY),Z(54)],[X(5),Y(riverY),Z(54)],water,[X(0),Y(-8),Z(0)],U.sea);
+  for(const [rx,rz,rw,rd,rh] of [[18,-22,8,11,3.2],[31,15,11,15,4.1],[48,-6,9,13,3.5]])
+    m.frustum(X(rx),Y(-3+cut),Z(rz),l(rw),l(rd),l(rw*.55),l(rd*.58),l(rh),graniteDark,U.bedrock,granite,U.rubble);
+
+  // Temple house begun by Nectanebo II: thick outer shell and axial chapels.
+  const rear=-120, houseFront=-72, half=15;
+  wall((rear+houseFront)/2,-half,houseFront-rear,2.2,10.8);
+  wall((rear+houseFront)/2,half,houseFront-rear,2.2,10.8);
+  wall(rear,0,2.2,30,10.8);
+  for(const zz of [-10,0,10]) wall(-78,zz,12,1.5,8.8,edge);
+  for(const xx of [-111,-101,-91]) wall(xx,0,1.35,25,8.2,edge);
+  // Three small monolithic naoi: Nectanebo's pair was left unfinished; the
+  // exact roofs are unknown, so restrained straight-sided blocks are used.
+  for(const zz of [-8,0,8]){
+    wall(-115,zz,4.2,5.2,2.05,graniteDark,.05);
+    m.frustum(X(-115),Y(2.1),Z(zz),l(4.2),l(5.2),l(3.7),l(4.7),l(1.1),granite,U.granite,graniteDark,U.granite);
+  }
+
+  // Ptolemaic pronaos set against the older temple house.  The central stair
+  // and lateral entry follow the excavated arrangement; counts are schematic.
+  for(const zz of [-12,-4,4,12]) col(-65,zz,9.4,.78,zz===-12||zz===12?'papyrus':'open');
+  wall(-65,-15.7,15,1.0,5.3,edge); wall(-65,15.7,15,1.0,5.3,edge);
+  wall(-57,0,1.4,30,9.8,edge);
+  m.quad([X(-72),Y(.08),Z(-3)],[X(-57),Y(.08),Z(-3)],[X(-57),Y(.08),Z(3)],[X(-72),Y(.08),Z(3)],paving,[X(-64),Y(-5),Z(0)],U.paving);
+  for(let k=0;k<5;k++) wall(-56.4+k*.82,0,.82,7.2,.18,k%2?edge:sandstone,-.05+k*.18);
+
+  // Roman colonnaded court.  Trajan-Hadrian-Antoninus column fragments had
+  // sunken relief under plaster and polychrome; the muted bands are explicitly
+  // a reconstruction, not a transcription of a surviving scene.
+  const courtBack=-55,courtFront=-15;
+  wall((courtBack+courtFront)/2,-17.1,courtFront-courtBack,1.0,7.2,edge);
+  wall((courtBack+courtFront)/2,17.1,courtFront-courtBack,1.0,7.2,edge);
+  for(let k=0;k<9;k++){
+    const xx=courtBack+3+k*(courtFront-courtBack-6)/8;
+    col(xx,-14,8.8,.72,k%3===0?'papyrus':'open');
+    col(xx,14,8.8,.72,k%3===1?'papyrus':'open');
+  }
+  for(let k=0;k<6;k++){
+    const xx=-53+k*7.1,c=[red,blue,ochre][k%3];
+    panel(xx,-16.56,5.4,2.4,c);
+  }
+
+  // Pylon and Nectanebo II's rose-granite portal.  Wing height is deliberately
+  // conservative because no secure complete elevation survives.
+  for(const zz of [-10.2,10.2]){
+    m.frustum(X(-10),Y(0),Z(zz),l(8.2),l(13.5),l(7.0),l(10.5),l(15),sandstone,U.ashlar,edge,U.ashlar);
+    wall(-5.25,zz,.9,3.0,8.8,granite);
+  }
+  wall(-10,0,5.2,7.0,10.4,granite);
+  m.quad([X(-12.5),Y(.02),Z(-3.45)],[X(-7.5),Y(.02),Z(-3.45)],[X(-7.5),Y(8.8),Z(-3.45)],[X(-12.5),Y(8.8),Z(-3.45)],dark,[X(-10),Y(4),Z(-8)],U.dark);
+
+  // Augustan east-bank terrace on the escarpment.  The exact stair widths and
+  // balustrade profile are reconstructed, but the monumental terrace itself is
+  // documented.  Three stair flights accommodate changing river levels.
+  wall(-1.5,0,13,35,3.7,edge,-3.55);
+  wall(-1.5,-17,13,.8,1.1,sandstone); wall(-1.5,17,13,.8,1.1,sandstone);
+  for(let k=0;k<10;k++) wall(4.0+k*.72,0,.75,9.2,.22,k%2?edge:sandstone,-2.65+k*.29);
+  // Khnum nilometer south of the terrace: a descending, turning stair and
+  // water basin.  Marks represent the attested record series, not facsimiles.
+  wall(-1.5,22,8,1.1,2.6,edge,-2.45+cut); wall(-1.5,28,8,1.1,2.6,edge,-2.45+cut);
+  for(let k=0;k<13;k++) wall(-5+k*.62,25,.65,5.2,.16,k%2?edge:sandstone,-.18-k*.19+cut);
+  m.quad([X(3),Y(-2.72+cut),Z(22.5)],[X(9),Y(-2.72+cut),Z(22.5)],[X(9),Y(-2.72+cut),Z(27.5)],[X(3),Y(-2.72+cut),Z(27.5)],water,[X(0),Y(-8+cut),Z(25)],U.sea);
+  for(let k=0;k<17;k++) wall(-.7,21.43,.9,.035,.035,k%5===0?dark:graniteDark,-2.3+k*.15+cut);
+
+  return {height:l(15),prim:{cx:X(-59),cz:Z(0),ax:l(61),az:l(18),y0:Y(-3.6),h:l(18),tx:0,tz:0}};
 }

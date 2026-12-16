@@ -159,11 +159,13 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    ('const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};',
+     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum};'),
+    ('return i.id==="elephantine_khnum"?[t(2.2-e(76),2.2+e(4)+.3,4.5-e(23),4.5+e(23),e(17))]:',
+     'return i.id==="elephantine_khnum"?[t(2.2-e(120),2.2+e(5),4.5-e(18),4.5+e(18),e(18))]:'),
+
     ('function mhPhilaeTemple(i, e, t, n, s) {\n  const D = MH_PHILAE,',
      'function mhPhilaeTemple(i, e, t, n, s) {\n  mhPhilaeIsland(i,e,t,n,s);\n  const D = MH_PHILAE,'),
-
-    ('const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};',
-     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple};'),
 
     ('function ra(i,e,t,n,s,r,a,o,c){\nif(i.templeOverview',
      'function ra(i,e,t,n,s,r,a,o,c){\nif(c==="edfu-composite")return mhEdfuCourtColumn(i,e,t,n,s,r,a,o);\nif(i.templeOverview'),
@@ -190,7 +192,7 @@ TEMPLE_EDITS = (
     ('function Ny(i,e,t,n){let s=Ee("#c9ae84"),r=Ee("#cdb48c"),a=[[-36,3.5,4],[-34,7.5,9.5],[-29,9.2,11.6],[-22,8.8,11.4],[-12,8.6,11.8],[-2,8.8,12.2],[5,8.6,13],[9,7.8,13.6],[12,6.6,12.4],[14.5,4.6,9.2],[15.2,2.5,4]],o=a[0],c=Fy(i,e,t,n,a,s,U.bedrock);((u,g)=>{let M=[];for(let v=0;v<=14;v++){let p=Math.PI*v/14,x=Math.cos(p),b=Math.sin(p);M.push([e+l(u[0]),t+l(u[2])*Math.pow(b,.45),n+l(u[1])*Math.sign(x)*Math.pow(Math.abs(x),.55)])}for(let v=0;v<14;v++)i.tri(M[v],M[v+1],g,s,[e,t+l(4),n],U.bedrock)})(o,[e+l(o[0]-1),t+l(2),n]);for(let u=0;u<c.length-1;u++)i.tri(c[u],c[u+1],[e+l(15.8),t+l(2),n],s,[e,t+l(4),n],U.bedrock);for(let u of[-1,1]){let g=n+u*l(5.4);i.frustum(e+l(25),t,g,l(24),l(4.6),l(23),l(3.9),l(3.4),s,U.bedrock,s,U.bedrock),i.frustum(e+l(36.2),t,g,l(2.6),l(4.8),l(1.6),l(4.2),l(2.4),s.map(m=>m*.96),U.bedrock,s,U.bedrock)}for(let u of[-1,1])i.frustum(e-l(25),t,n+u*l(8.6),l(13),l(3.2),l(10),l(2.2),l(6.5),s.map(g=>g*.97),U.bedrock,s,U.bedrock);let f=e+l(12.4),d=t+l(12.6);return i.frustum(f,d,n,l(6.2),l(10.4),l(5.4),l(6.2),l(5.2),r,U.bedrock,r,U.bedrock),i.frustum(f+l(.4),d+l(5.2),n,l(5.4),l(6.2),l(4.2),l(4.6),l(2.3),r,U.bedrock,r,U.bedrock),i.frustum(f+l(2.9),d+l(.6),n,l(1.6),l(4.2),l(1.2),l(4.3),l(5.6),r.map(u=>u*1.03),U.bedrock,r,U.bedrock),i.box(f+l(3.65),d+l(2.4),n,l(.6),l(1.2),l(1.6),r.map(u=>u*.8),U.bedrock),i.frustum(f-l(.4),t+l(11),n,l(6.5),l(7.2),l(6),l(6.6),l(2.2),s,U.bedrock,s,U.bedrock),{height:l(20.2),prim:{cx:e,cz:n,ax:l(26),az:l(9),y0:t,h:l(13),tx:l(24),tz:l(7)}}}',
      'function Ny(i,e,t,n){mhSphinxApron(i,e,t,n);return mhGizaSphinx(i,e,t,n)}'),
     ('function mhRealSiteDetails(zoneId, addMon) {\n  const stone =',
-     "function mhRealSiteDetails(zoneId, addMon) {\n  if (zoneId === 'giza_sphinx') {\n    // Match the compact terrace mesh in drawSphinxTerrace, not the plateau's scale.\n    addMon({x:9.76, z:4.13, ground:true, build:m=>mhDreamStela(m,9.76,0,4.13,.14)});\n    return;\n  }\n  const stone ="),
+     "function mhRealSiteDetails(zoneId, addMon) {\n  if (zoneId === 'elephantine_khnum') {\n    addMon({build:(mesh,base)=>mhElephantineKhnum(mesh,2.2,base,4.5,{stone:'#d2b88d',stone2:'#b99b72',capital:'#d9c39a'}),x:2.2-l(60),z:4.5,name:'エレファンティネのクヌム神殿（約120×35 m）',view:true,main:true,r:l(64),height:l(15),foot:[l(61),l(18)],footAt:[2.2-l(60),4.5],footY:-.04});\n    return;\n  }\n  if (zoneId === 'giza_sphinx') {\n    // Match the compact terrace mesh in drawSphinxTerrace, not the plateau's scale.\n    addMon({x:9.76, z:4.13, ground:true, build:m=>mhDreamStela(m,9.76,0,4.13,.14)});\n    return;\n  }\n  const stone ="),
     ('aa(m,u,M,g,230.3,146.6)',
      'mhCasedPyramid(m,u,M,g,230.3,146.6)'),
     ('aa(m,u,M,g,215.3,143.5,{granite:2.2})',
@@ -365,6 +367,7 @@ def adapt_landscape(body, restore=False):
     elif START in body or END in body or body.count(ANCHOR) != 1:
         raise ValueError('Unexpected landscape anchor')
     if restore:
+        body = body.replace("function mhRealSiteDetails(zoneId, addMon) {\n  if (zoneId === 'giza_sphinx') {\n    // Match the compact terrace mesh in drawSphinxTerrace, not the plateau's scale.\n    addMon({x:9.76, z:4.13, ground:true, build:m=>mhDreamStela(m,9.76,0,4.13,.14)});\n    return;\n  }\n  const stone =".encode(), 'function mhRealSiteDetails(zoneId, addMon) {\n  const stone ='.encode())
         body = body.replace(b'templeStoneCarver,portFront:mhPortFront});if(i.id==="alexandria_polis")',
                             b'templeStoneCarver});if(i.id==="alexandria_polis")')
     changes = CHANGES

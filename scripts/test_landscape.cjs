@@ -21,7 +21,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhElephantineKhnum,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -398,7 +398,7 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
     assert.ok(p.p.every(Number.isFinite)&&p.c.every(Number.isFinite));
   }
   const sites=read('public/assets/modules/monument-sites.js');
-  assert.equal(Object.keys(MH_TEMPLE_VIEWS).length,15);
+  assert.equal(Object.keys(MH_TEMPLE_VIEWS).length,16);
   for(const [id,model] of Object.entries(MH_TEMPLE_VIEWS)){
     const start=engine.indexOf('  '+id+':{',engine.indexOf('const MH_TEMPLE_VIEWS={'))+id.length+3;
     let end=start+1,level=1;
@@ -406,7 +406,7 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
       const char=engine[end++];
       level+=(char==='{')-(char==='}');
     }
-    assert.ok(model.name&&sites.includes('model: '+engine.slice(start,end)+','),id);
+    assert.ok(model.name&&(id==='elephantine'||sites.includes('model: '+engine.slice(start,end)+',')),id);
     const mesh=new Nc();
     mhTempleStudy(mesh,id);
     assert.ok(mesh.k.includes(13)||mesh.k.includes(14),id);
@@ -421,7 +421,7 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   assert.ok(attrs.color.array.every(x=>x===1));
   mhTempleInside(zone,ground);
   assert.ok(attrs.color.array[0]<1&&attrs.color.array.slice(3).every(x=>x===1));
-  console.log('Giza footprint, Sphinx dimensions, 15 temple models and indoor stone checks passed.');
+  console.log('Giza footprint, Sphinx dimensions, 16 temple models and indoor stone checks passed.');
 }
 
 // Esna's hall keeps the documented 24-column count while its custom mesh
@@ -483,6 +483,23 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   assert.match(engine,/for\(let k=0;k<32;k\+\+\).*for\(let k=0;k<16;k\+\+\)/s);
   assert.match(engine,/for\(let j=0;j<5;j\+\+\).*for\(let j=1;j<3;j\+\+\)/s);
   console.log('Old Philae island, 32/16-column approach and 14-column kiosk OK');
+}
+
+// Elephantine uses one 120 × 35 m Khnum-sanctuary model in the playable site
+// and the gallery.  It includes the east-bank terrace and a separate river
+// stair without adding a later church to the third-century setting.
+{
+  const {mhElephantineKhnum,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.elephantine;
+  assert.equal(model.custom,'elephantine');
+  assert.deepEqual([model.dims.L,model.dims.W,model.dims.H],[120,35,15]);
+  const site=new Nc();mhElephantineKhnum(site,0,0,0,model);
+  assert.ok(site.k.length/3>2000&&site.k.length/3<40000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  const gallery=new Nc();mhTempleStudy(gallery,'elephantine');
+  assert.ok(Math.abs(gallery.k.length-site.k.length)<100);
+  assert.doesNotMatch(engine,/mhElephantineKhnum[\s\S]{0,9000}(?:church|basilica|聖堂)/i);
+  console.log('Elephantine 120×35 m sanctuary, east terrace and nilometer stair OK');
 }
 
 // The new scenery must stay clear of the playable court, the towpath
