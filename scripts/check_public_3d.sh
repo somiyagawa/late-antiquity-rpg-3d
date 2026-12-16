@@ -10,9 +10,9 @@ failed=0
 for host in https://late-antiquity-rpg-3d.vercel.app https://somiyagawa.github.io/late-antiquity-rpg-3d; do
   current=false
   for attempt in 1 2 3 4 5; do
-    if curl -fsS --max-time 12 "$host/landscape.html?release=$version" -o "$tmp/html" &&
+    if curl -fsS --compressed --max-time 12 "$host/landscape.html?release=$version" -o "$tmp/html" &&
        grep -Fq "mihr3d-engine.js?v=$version" "$tmp/html" &&
-       curl -fsS --max-time 20 "$host/assets/modules/mihr3d-engine.js?v=$version" -o "$tmp/js" &&
+       curl -fsS --compressed --max-time 20 "$host/assets/modules/mihr3d-engine.js?v=$version" -o "$tmp/js" &&
        echo "$expected  $tmp/js" | sha256sum --check --status; then
       current=true
       break
