@@ -281,3 +281,19 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - **出土と位置**　Peter Sheehan, [“The Port of Babylon in Egypt,”](https://www.academia.edu/24678520/BAR_International_Series_2346_2012_Navigated_Spaces_Connected_Places_Proceedings_of_Red_Sea_Project_V) in D. A. Agius et al. (eds.), *Navigated Spaces, Connected Places*, BAR International Series 2346 (2012), 103–115, esp. pp.110–111, figs.12:5–7, n.22。マル・ギルギス通りの立坑HC3で獅子頭の係船石を回収。港の南西隅は階段状に湾曲して東へ折れる。D. Karelin, [“The Reconstruction of the Diocletianic Fortress in Babylon of Egypt: Architectural Decorations and Details,”](https://doi.org/10.18688/aa199-1-17) (2019), [pp.182–183, fig.3](https://actual-art.org/files/sb/09/Karelin.pdf#page=4) の写真で形を照合。トラヤヌス期に遡る港の資料だけを参照し、後代の要塞・円塔・聖堂は加えなかった。出土地点と3世紀の原位置は区別する。
 - **積み荷と船**　[*P.Oxy.* XXXIII 2670](https://papyri.info/editions/p.oxy/33/2670)（127年）, col. I, ll.7–10, 13–19、特に16行の σάκκ(οι) と穀量。前代のエジプトの袋詰め輸送の例。[Met 89.2.2140, *Terracotta model of a Nile boat*](https://www.metmuseum.org/art/collection/search/245537)（2世紀頃）の船体と着脱式帆柱の可能性、および E. Khalil, [“The ploion hellenikon of Roman Egypt: What was Greek about it?”](https://www.cmauch.org/wp-content/uploads/2020/09/The-ploion-hellenikon-of-Roman-Egypt-What-was-Greek.pdf#page=3) *BMSAES* 19 (2012), pp.72–74 の2〜3世紀のナイル舟運を参照。特定の船種の同定や当港での積荷目録はできない。
 - **季節と推定**　J. P. Cooper, [“Egypt’s Nile–Red Sea Canals: Chronology, Location, Seasonality and Function,”](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/NileDelta/WadiTumilat-Cooper2009.pdf#page=12) *Connected Hinterlands*, BAR International Series 2052 (2009), pp.195–209, esp. pp.204–205 n.76。水際の暗い帯を水位が下がる局面とした。月、年間の通航可能期間は指定しない。石の色、係船位置、舵櫂と帆装、穀袋・壺の数、背後の土壁の倉と葦の日除けは演出。護岸四段・運河幅・舟長は既存の水域に収める縮尺で、発掘実測値の再現ではない。見学専用の倉の正面を除き、係船石・段・荷舟・穀袋は本編 `babylon` の水際と共通。通行判定、橋、対岸への出口、保存形式は変更しない。
+## 2026-12-17　エスナ、クヌム神殿の列柱室
+
+本編の `esna_temple` と内部 `esna_hypostyle`、見学の [全景](../public/landscape.html#esna)、[六柱の正面](../public/landscape.html#esnafacade)、[柱頭とスクリーン壁](../public/landscape.html#esnacolumns)。アッダーが通る249〜251年ごろには、デキウス帝名の装飾作業が終わる直前または直後とする。現存する列柱室より奥の失われた神殿は従来どおり推定模型で、今回の完了範囲には含めない。
+
+### 根拠と年代
+
+- Hisham el-Leithy, Christian Leitz and Daniel von Recklinghausen, [“Restoration at Esna Temple,” *Ancient Egypt* 125 (May/June 2021), pp.13–21, esp. pp.14–15](https://www.ancientegyptfoundation.org/downloads/Esna_Ancient_Egypt_125.pdf#page=2)。屋根を支える24本のうち独立柱18本、正面6本、独立柱が6本ずつ3列、東西方向の梁6本が天井を7区画に分ける平面を採用。同論文18–19頁の天文図像をもつ6区画（三つずつ主軸の両側）も配置の根拠とした。
+- Daniel von Recklinghausen and Christian Leitz, [University of Tübingen, “Tempel von Esna wieder in Farbe zu sehen,” 2020年11月10日](https://uni-tuebingen.de/universitaet/aktuelles-und-publikationen/newsfullview-aktuell/article/tempel-von-esna-wieder-in-farbe-zu-sehen/)。砂岩造、外寸37×20×15 m、クラウディウス帝期までの建設、18本の独立柱に異なる植物文様の柱頭、洗浄で確認された色を照合。
+- Christian Leitz and Daniel von Recklinghausen, [“The Temple of Esna,” University of Tübingen Esna Project](https://uni-tuebingen.de/en/faculties/faculty-of-humanities/departments/ancient-studies-and-art-history/institute-for-ancient-near-eastern-studies/research/egyptology/research-projects/the-temple-of-esna/)。Sauneron の刊行と現行の保存・記録事業を区別し、天井・柱・壁の清掃後資料を優先した。
+- Dieter Kessler, [“Esna,” *UCLA Encyclopedia of Egyptology* (2010), pp.5–6](https://escholarship.org/content/qt6k78t4w9/qt6k78t4w9.pdf#page=6)。37×20×15 m、18本の独立柱と6本の半柱、同一でない24柱頭を独立した概説で照合。3世紀の列柱室に後代の聖堂や現代の床面を加えない。
+
+### 実装と復元の確度
+
+外観の列柱室を37×20×15 mへ補正し、正面6本とスクリーン壁、内部の独立柱18本を分けた。内部はゲームの16×11マスに縮約しつつ、6本×3列、東西梁6本、天井7区画、主軸両側の天文区画三つずつという関係を維持する。黄と赤を主に、緑・青を抑えた色帯は保存後の色彩を参照した解釈的復元で、各柱の実測図・個別番号と一対一には対応しない。浮彫、ヒエログリフ、星座の個々の図像も省略した。外観の屋根、スクリーン壁の高さ、失われた奥殿、地盤、町並みは推定。既存の移動グリッド、入口、NPC、会話、衝突、保存形式は変更していない。
+
+自動検査では24柱（正面6・内部18）、梁6、天文区画6、有限頂点、外寸、50見学視点のCPU描画、日英切替、画面復旧を確認。WebGL 2は公開後に `landscape.html?check=1#esnafacade` と `#esnacolumns` で別途確認する。本編 `?fps=1` の実機値とは区別する。

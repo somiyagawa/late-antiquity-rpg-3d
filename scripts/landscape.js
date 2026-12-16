@@ -2359,7 +2359,7 @@ const MH_TEMPLE_VIEWS={
   gebelein:{name: 'ゲベレインのハトホル神殿（丘の上）', reliefs: false, stone: '#c9b089', stone2: '#b39670', zf: 3.5, hill: {r: 40, h: 22, twin: {dx: -95, dz: -10, r: 34, h: 26}},
         enclosure:{W:27,L:31,H:3.2,t:1.3,gate:5.4}, hall: {W:12,D:9,H:5,nx:2,nz:1,colH:4,colR:.50}, inner:[{W:11,D:10,H:4.5}]},
   esna:{name: 'エスナのクヌム神殿', esnaFloral:true, stone: '#c7a27e', stone2: '#b08a68', capital: '#d2b38c', zf: 3.5,
-        hall: {W: 33, D: 17, H: 15, nx: 6, nz: 4, colH: 13, colR: 1, kind: 'open', screen: true, screenH: 6}, inner: [{W: 28, D: 30, H: 11}]},
+        hall: {W: 37, D: 20, H: 15, nx: 6, nz: 4, colH: 11.3, colR: .86, kind: 'open', screen: true, screenH: 6.8}, inner: [{W: 28, D: 30, H: 11}]},
   edfu:{name: 'エドフのホルス神殿', reliefs: false, stone: '#d3ba8f', stone2: '#bea277', capital: '#dcc59c', zf: 3.5,
         enclosure: {W: 54, L: 120, H: 13, stone: true, front: -12, frontWall: false, t: 2.5},
         edfuPylon: true, pylon: {w: 69.745, h: 33.53, t: 11.55, gate: 7.25},
@@ -2395,7 +2395,7 @@ function mhTempleStudy(data,id) {
   // Use the map overview's simpler capitals and statuary here. Esna's
   // hand-built floral meshes live in the full game, outside this module.
   data.templeOverview=true;
-  Jy(data,0,0,0,{...model,esnaFloral:false,luxorKings:false});
+  Jy(data,0,0,0,{...model,luxorKings:false});
   data.box(0,-.68,0,620,620,.655,Ee('#c4a77c'),U.rubble);
 }
 
@@ -3341,4 +3341,65 @@ function mhBabylonStorefront(m,side,h){
   for(let k=0;k<9;k++)block(.077,h+.188,k*.355-1.4,.39,.12,.127,palm,wood);
   // Patchy upper plaster ends in a broken parapet.
   for(let i=0;i<11;i++)block(.092,h+.47,-1.34+i*.268,.19,.271,.046+.073*R(),Ee('#b19872'),clay);
+}
+
+// Floral capital shared by the true-scale exterior. Yellow and red dominate
+// the surviving cleaned colour, while the exact capital-to-capital scheme is
+// deliberately not claimed.
+function esnaFloralCapital(emit,x,y,z,r,h,variant=0){
+  const palette=['#d5a842','#a44d36','#d5a842','#4e8171'];
+  for(let tier=0;tier<3;tier++){
+    const petals=12+(tier===1?4:0),y0=y+h*(.04+tier*.22),y1=y+h*(.29+tier*.23);
+    const inner=r*(.62+tier*.09),outer=r*(1.03+tier*.20);
+    for(let k=0;k<petals;k++){
+      const a=2*Math.PI*(k+(tier&1)*.5)/petals,b=2*Math.PI*(k+.72+(tier&1)*.5)/petals;
+      const mid=(a+b)/2,half=.13+tier*.018,col=palette[(variant+tier+k)%palette.length];
+      emit([x+Math.cos(a)*inner,y0,z+Math.sin(a)*inner],
+        [x+Math.cos(b)*inner,y0,z+Math.sin(b)*inner],
+        [x+Math.cos(mid+half)*outer,y1,z+Math.sin(mid+half)*outer],
+        [x+Math.cos(mid-half)*outer,y1,z+Math.sin(mid-half)*outer],col);
+    }
+  }
+}
+
+// Esna's surviving pronaos. The 18 interior columns stand in three rows of
+// six behind the six-column facade. Capitals are deliberately varied without
+// claiming a one-to-one copy of every numbered capital or relief.
+function mhEsnaInterior(zone,m,{xi,St,we}) {
+  if(zone.id!=='esna_hypostyle')return null;
+  const shaft=St('#c7a27e'), deep=St('#8f573f'), yellow=St('#d5a842');
+  const red=St('#a44d36'), green=St('#4e8171'), blue=St('#3c6980');
+  const accents=[yellow,red,green,blue], xs=[2,4,6,9,11,13], zs=[2,4,6,8];
+  for(let row=0;row<zs.length;row++)for(let col=0;col<xs.length;col++){
+    const x=xs[col],z=zs[row],base=0,h=3.05;
+    m.prism(xi(x,z,.48,14),base,base+.18,shaft,we.ashlar);
+    m.prism(xi(x,z,.34,16),base+.18,h-.62,shaft,we.ashlar);
+    const theme=accents[(row*2+col)%accents.length];
+    for(let ring=0;ring<4;ring++){
+      const y=h-.62+ring*.105,r0=.39+ring*.055+((row+col+ring)%2)*.018;
+      m.prism(xi(x,z,r0,16,(ring&1)*Math.PI/16),y,y+.085,
+        ring===1?theme:shaft,we.ashlar,ring===2?yellow:null);
+    }
+    for(let petal=0;petal<12;petal++){
+      const a=petal*Math.PI/6,ca=Math.cos(a),sa=Math.sin(a),y=h-.17;
+      m.quad([x+ca*.26,y,z+sa*.26],[x+ca*.58,y+.02,z+sa*.58],
+        [x+ca*.47,y+.27,z+sa*.47],[x+ca*.20,y+.20,z+sa*.20],
+        petal%3===0?theme:shaft,we.ashlar,[x,y-.3,z]);
+    }
+    m.box(x,h+.02,z,1.02,.18,.98,shaft,we.ashlar,yellow);
+  }
+  // Six east-west architraves divide the roof into the documented seven bays.
+  for(let col=0;col<xs.length;col++){
+    const x=xs[col];
+    m.box(x,3.04,5,.38,.30,7.15,shaft,we.ashlar,deep);
+    for(let z=1.72;z<8.32;z+=.55)
+      m.box(x,3.342,z,.395,.018,.21,accents[(col+Math.round(z*2))%4],we.plaster);
+  }
+  // Alternating painted ceiling strips suggest the six astronomical fields.
+  for(const side of [-1,1])for(let bay=0;bay<3;bay++){
+    const x=7.5+side*(1.18+bay*1.63);
+    for(let z=1.6;z<8.45;z+=.42)
+      m.box(x,3.356,z,1.22,.012,.26,(Math.round(z*10)+bay)%3===0?blue:yellow,we.plaster);
+  }
+  return {columns:24,facade:6,interior:18,architraves:6,ceilingFields:6};
 }

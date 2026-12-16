@@ -159,6 +159,11 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    ('else if(b==="O")v(x,p,i.columnH||u);',
+     'else if(b==="O"){if(i.id!=="esna_hypostyle")v(x,p,i.columnH||u);}'),
+    ("if(i.id==='dendera_hall')denderaPaintedBay(e,i.columnH||u);",
+     "if(i.id==='esna_hypostyle')mhEsnaInterior(i,e,{xi,St,we});if(i.id==='dendera_hall')denderaPaintedBay(e,i.columnH||u);"),
+
     ('try{return Jy0(i,e,t,n,s)}finally{mhReliefSite=mhPrevSite}',
      'try{const start=i.p.length,out=Jy0(i,e,t,n,s);mhTempleFinish(i,start,t,s.name);return out}finally{mhReliefSite=mhPrevSite}'),
     ('mountTemplePhotos(F,jt),mountDuraMural',
@@ -352,12 +357,14 @@ def adapt_landscape(body, restore=False):
         changes += (VEH_YARD,)
     # Some temple hooks add lines beside an intact, unique source line.
     # Detect this revision by its wrapper, then require every edit to match.
-    if not restore or TEMPLE_EDITS[0][1].encode() in body:
+    if not restore or b'mhTempleFinish(i,start,t,s.name)' in body:
         changes += TEMPLE_EDITS
     for change in (*SYENE, *FIELD_METER, *SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA, *ALEX_PEOPLE, *PAMOUN):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:
+        if restore and old.encode() in body and new.encode() not in body:
+            continue
         before, after = (new, old) if restore else (old, new)
         if body.count(before.encode()) != 1:
             raise ValueError(f'Ambiguous field edit: {before[:60]!r}')

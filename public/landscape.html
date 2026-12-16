@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#esnaAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -77,6 +77,10 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 </nav></details></nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
+<nav id="esnaAngles" hidden>
+<button data-key="esnafacade">六柱のファサード</button>
+<button data-key="esnacolumns">柱頭とスクリーン壁</button>
+</nav>
 <nav id="saqqaraAngles" hidden>
 <button data-key="southcourt">南庭の標石</button>
 <button data-key="eastgate">東南の入口</button>
@@ -98,7 +102,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=ba7853bce93b"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=b49dc39abfc0"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -122,7 +126,9 @@ const presets={
  athribis:['athribis',[-10,4,16],[0,3.6,-3],"アトリビス","Athribis","上エジプトのレピト神殿。低い壁の上に前室の柱が並ぶ。","The columns of the temple of Repit in Upper Egypt rise above low screen walls."],
  herakleopolis:['herakleopolis',[7,3,16],[0,3,-2],"ヘラクレオポリス","Herakleopolis","ヘリシェフ神殿。巨像の間から中庭へ続く軸線は推定。","A reconstructed axis between the colossi into the court of Heryshef."],
  gebelein:['gebelein',[21,18,27],[0,9,-17],"ゲベレイン","Gebelein","岩丘の上のハトホル神域。丘の輪郭と囲壁は推定。","Hathor’s sanctuary stands above the plain. The hill profile and enclosure are conjectural."],
- esna:['esna',[7,3.5,17],[0,3.8,-2],"エスナ","Esna","クヌム神殿の列柱室。正面の六本と、仕切り壁の奥に続く三列。","Six columns front the hall of Khnum, with three more rows behind the screens."],
+ esna:['esna',[31,17,31],[7.5,4.4,-3.5],"エスナのクヌム神殿","Temple of Khnum at Esna","幅37メートル、奥行20メートル、高さ15メートルの列柱室。正面6本の柱とスクリーン壁の比率を考証値に合わせた。","The pronaos is 37 metres wide, 20 metres deep and 15 metres high. Its six-column facade and screen walls follow the documented proportions."],
+ esnafacade:['esna',[20,8,18],[7.5,5.8,1.0],"六柱のファサード","Six-column facade","六本の柱の間をスクリーン壁がつなぐ。柱頭の花形と色の組合せは、現存する多様性を圧縮した復元。","Screen walls link the six facade columns. The varied floral forms and colours are a condensed reconstruction."],
+ esnacolumns:['esna',[7.5,2.0,9.7],[7.5,2.25,4.4],"柱頭とスクリーン壁","Capitals and screen walls","正面の六本はスクリーン壁で結ばれる。奥には6本ずつ3列の独立柱があり、内部では六本の梁が天井を七区画に分ける。彩色は解釈的復元。","Screen walls link the six facade columns. Behind them stand three rows of six freestanding columns, with six architraves dividing the ceiling into seven zones. The colour is interpretive."],
  edfu:['edfu',[15,4.2,29],[0,8,-3],"エドフ","Edfu","ホルス神殿。わずかに内へ傾く塔門を下から見上げる。","Look up the inward-sloping wings of the great pylon of Horus."],
  komombo:['komombo',[12,10,21],[0,4,-4],"コム・オンボ","Kom Ombo","ソベクとハロエリスの二重神殿。並んだ入口を上から見渡す。","A raised view of the twin entrances to the temple of Sobek and Haroeris."],
  tebtunis:['tebtunis',[9,6,18],[0,2,-6],"テブトゥニス","Tebtunis","日干し煉瓦の囲壁と、石造の神殿門。門前から内側を望む。","A view through the stone gateway in the mudbrick enclosure."],
@@ -248,7 +254,7 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['esna','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
@@ -285,7 +291,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['esnafacade','esnacolumns','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

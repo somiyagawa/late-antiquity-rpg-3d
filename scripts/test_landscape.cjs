@@ -21,7 +21,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhEsnaInterior,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -422,6 +422,21 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   mhTempleInside(zone,ground);
   assert.ok(attrs.color.array[0]<1&&attrs.color.array.slice(3).every(x=>x===1));
   console.log('Giza footprint, Sphinx dimensions, 15 temple models and indoor stone checks passed.');
+}
+
+// Esna's hall keeps the documented 24-column count while its custom mesh
+// replaces the generic repeated capitals without touching movement tiles.
+{
+  const {mhEsnaInterior,xi,St,we,Xh,MH_TEMPLE_VIEWS}=window.test;
+  const mesh=new Xh();
+  const result=mhEsnaInterior({id:'esna_hypostyle'},mesh,{xi,St,we});
+  for(const [key,value] of Object.entries({columns:24,facade:6,interior:18,architraves:6,ceilingFields:6}))
+    assert.equal(result[key],value);
+  assert.ok(mesh.a.length>20000&&mesh.a.length<350000);
+  const bad=mesh.a.findIndex(x=>!Number.isFinite(x));
+  assert.equal(bad,-1,JSON.stringify(mesh.a.slice(Math.max(0,bad-8),bad+8)));
+  assert.deepEqual([MH_TEMPLE_VIEWS.esna.hall.W,MH_TEMPLE_VIEWS.esna.hall.D,MH_TEMPLE_VIEWS.esna.hall.H],[37,20,15]);
+  console.log('Esna 24-column hall, architraves and ceiling fields OK');
 }
 
 // The new scenery must stay clear of the playable court, the towpath

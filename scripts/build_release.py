@@ -39,6 +39,12 @@ def has_media(name, body):
 
 # Hosted source edits are reversible. The offline version retains all original text.
 CHANGES = {
+    'monument-sites.js': [
+        ("        hall: {W: 33, D: 17, H: 15, nx: 6, nz: 4, colH: 13, colR: 1, kind: 'open', screen: true, screenH: 6}, inner: [{W: 28, D: 30, H: 11}]},",
+         "        hall: {W: 37, D: 20, H: 15, nx: 6, nz: 4, colH: 11.3, colR: .86, kind: 'open', screen: true, screenH: 6.8}, inner: [{W: 28, D: 30, H: 11}]},"),
+        ("scope: '列柱室の柱の数（24本）と装飾の年代は史料に基づき、列柱室の幅・高さ、奥の神殿の大きさと平面は推定です。神官・浮彫師・会話・試問は学習用の創作です。',",
+         "scope: '列柱室の柱の数（24本）、外寸37×20×15メートルと装飾の年代は史料に基づきます。奥の神殿の大きさと平面、細部の配色は推定です。神官・浮彫師・会話・試問は学習用の創作です。',"),
+    ],
     'study-art.js': [
         ("    if (row.regionKey) return regionalImageSource(row.regionKey) || '';",
          "    if (row.regionKey) return regionalImageSource(row.regionKey) || '';\n"
@@ -80,6 +86,10 @@ def adapt(name, body, restore=False):
             raise ValueError("Expected one Pharos exterior")
         body = body.replace(before, after)
     for original, hosted in CHANGES.get(name, []):
+        # A newly introduced hosted-only edit may be absent from the previous
+        # release being used as the reproducible raw build input.
+        if restore and original.encode() in body and hosted.encode() not in body:
+            continue
         before, after = (hosted, original) if restore else (original, hosted)
         before, after = before.encode(), after.encode()
         if body.count(before) != 1:
