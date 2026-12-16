@@ -150,6 +150,9 @@ ALEXANDRIA = (
 
 # Keep the original rig and gait for all other actors, including Addā.
 ALEX_PEOPLE = (
+    ("  if (props.includes('sack')) { const b = bn();",
+     "  if (spec.alexWalk?.porter) addBn(torso,mhShoulderSack(bn(),shX,spec.seed));\n"
+     "  else if (props.includes('sack')) { const b = bn();"),
     ('/*mh-bearing-spec-end*/J=new Vc(Me,',
      '/*mh-bearing-spec-end*/if(It?.id==="alexandria_polis"&&typeof F==="string"&&F.startsWith("crowd:"))mhAlexPedestrian(Me,ee);J=new Vc(Me,'),
     ('o.head.rotation.x=this.look.y+.04*c}setFlash(',

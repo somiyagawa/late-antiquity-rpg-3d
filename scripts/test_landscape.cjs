@@ -213,6 +213,49 @@ function walkAt(hz,kind){
 for(const kind of ['jar','basket'])assert.ok(Math.abs(walkAt(30,kind)-walkAt(60,kind))<1e-6);
 assert.ok(html.includes('data-key="alexwalk"') && html.includes("alexwalk:['alexwalk'"));
 console.log('Alexandria foot contact, grip, mesh count and 30/60 Hz stride checks passed.');
+// The hand stays on the tied neck through loading and toe-off. Test in
+// world space, with the same field-scale transform as a crowd actor.
+function shoulderAt(hz,sex,moving){
+  const city={id:'alexandria_polis',theme:'alexandria'};
+  const p={id:'c4377',key:'pattig',name:'',townsfolk:true,x0:407,z0:278,len:moving?10:0,look:{sex,props:['sack']}};
+  const before=JSON.stringify(p);
+  function make(x0){
+    const q={...p,x0};
+    const s=mhDressSpec(P0(q.key,q,'egypt'),city,q,false);
+    mhBearingSpec(s,city,q,q.key,false);
+    return mhAlexPedestrian(s,q);
+  }
+  const s=make(407), other=make(445);
+  assert.ok(s.alexWalk.porter && !other.alexWalk.porter);
+  assert.ok(!s.mantle && !s.sling && s.dress.sleeve==='short');
+  const f=new Vc(s,null), old=new Vc(other,null);
+  assert.equal(f.rig.meshes.length,old.rig.meshes.length);
+  old.dispose();
+  f.root.scale.setScalar(.45);
+  const arm=f.rig.arms[0],foot=f.rig.legs[1].knee.userData.ankle;
+  s.alexWalk.phase=0;
+  let planted;
+  for(let i=0;i<=hz;i++){
+    const t=i/hz;
+    f.setPosition(0,0,moving?t*2*s.alexWalk.step*.45*s.height:0);
+    f.update(1/hz,t);
+    f.root.updateMatrixWorld(true);
+    const palm=new O(0,-.205,0).applyMatrix4(arm.elbow.matrixWorld);
+    const cord=new O(arm.shoulder.position.x-.01,.348,.152).applyMatrix4(f.rig.torso.matrixWorld);
+    const gap=palm.distanceTo(cord)/(.45*s.height);
+    assert.ok(gap>.012 && gap<.029,'palm-to-cord distance '+gap);
+    if(moving && t<.5){
+      const sole=new O(0,-.04,0).applyMatrix4(foot.matrixWorld);
+      if(!i)planted=sole.z;
+      assert.ok(Math.abs(sole.y)<.0001 && Math.abs(sole.z-planted)<.0001);
+    }
+  }
+  assert.equal(JSON.stringify(p),before);
+  f.dispose();
+}
+for(const sex of ['m','f'])for(const hz of [30,60])for(const moving of [true,false])shoulderAt(hz,sex,moving);
+assert.ok(html.includes('data-key="porters"') && html.includes("porters:['porters'"));
+console.log('Emporion shoulder grip, crowd scope, mesh count and sole contact OK');
 const crossing=Oc({id:'w_road_zeugma'});
 assert.deepEqual(Array.from(crossing.items,o=>o.build),[mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast]);
 for(const o of crossing.items){
@@ -293,7 +336,7 @@ const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();'
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','pharos','emporium','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','pharos','emporium','porters','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
     if(site==='zeugma'){
@@ -304,7 +347,7 @@ for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma',
     }
   }
 }
-assert.equal(frames,28);
+assert.equal(frames,30);
 for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }

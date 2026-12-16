@@ -41,6 +41,7 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button data-key="alexmarket">列柱の下の店</button>
 <button data-key="pharos">ファロス大灯台</button>
 <button data-key="emporium">アレクサンドリア大港</button>
+<button data-key="porters">大港の荷担ぎ</button>
 <button data-key="alexwalk">通りを行く人々</button>
 </nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
@@ -56,11 +57,12 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=adcb2de89781"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=c3fe39702edc"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ porters:['porters',[2.4,1.36,6.08],[-.84,1,3.75],'大港の荷担ぎ','Porters on the quay','「道をあけてくれ！」　袋の口を握り、肩に重みをかけて、二人が岸壁を行く。姿勢はオスティアの図像から推定。','“Make way!” Two porters pass along the quay, each gripping the neck of a sack over one shoulder. Their posture draws on images from Ostia.'],
  pharos:['pharos',[84,38,153],[0,40,0],'ファロス大灯台','The Pharos','波をかぶる岩礁の先に、白い塔が三段に立ち上がる。斜路の上の大扉から、方形の塔へ。窓の並びや頂の像の姿は推定。','Beyond the surf, three stages rise from the rocks. A ramp leads to the great door in the square tower. The windows and the figure at the summit are conjectural.'],
  emporium:['emporium',[-58,15,-72],[-9,13,-2],'アレクサンドリア大港','The Great Harbour of Alexandria','帆をたたんだ大船の向こうに、荷揚げ場と倉庫の戸口が並ぶ。岸壁の長さや倉庫の姿、荷の置き方は復元案。','Beyond the furled sail, warehouse doors open onto the landing. The quay length, warehouse fronts and arrangement of cargo are conjectural.'],
  alexwalk:['alexwalk',[-4.7,1.48,-8.35],[-8.35,1.01,-10.45],'通りを行く人々','Passing on Canopic Street','籠を提げて歩く人、赤い壺を手にすれ違う人。日除けの前では二人が立ち話をしている。衣と籠の文様はローマ期エジプトの資料をもとにした。','A basket swings past a passer-by carrying a red jug. Two people talk by the awning. The tunics and basket patterns draw on evidence from Roman Egypt.'],
@@ -82,10 +84,11 @@ const presets={
 };
 let viewer, key, yaw, pitch, distance, standard, drag, low=false, en=false;
 let paused=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, elapsed=0, tick=0, frame=0;
-function draw(){if(viewer)viewer.draw(yaw,pitch,distance,key==='alexwalk'?elapsed:performance.now()/1000)}
+function hasMotion(){return key==='alexwalk'||key==='porters'}
+function draw(){if(viewer)viewer.draw(yaw,pitch,distance,hasMotion()?elapsed:performance.now()/1000)}
 function animate(now){
  frame=0;
- if(!viewer||key!=='alexwalk'||paused||document.hidden)return;
+ if(!viewer||!hasMotion()||paused||document.hidden)return;
  if(now-tick>=1000/24){
   elapsed+=Math.min(.09,(now-tick)/1000);tick=now;draw();
  }
@@ -94,12 +97,12 @@ function animate(now){
 function syncMotion(){
  if(frame)cancelAnimationFrame(frame);
  frame=0;tick=performance.now();
- if(viewer&&key==='alexwalk'&&!paused&&!document.hidden)frame=requestAnimationFrame(animate);
+ if(viewer&&hasMotion()&&!paused&&!document.hidden)frame=requestAnimationFrame(animate);
 }
 $('#motion').onclick=()=>{paused=!paused;labels();syncMotion()};
 window.addEventListener('visibilitychange',syncMotion);
 function labels(){
- $('#motion').hidden=key!=='alexwalk';
+ $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
