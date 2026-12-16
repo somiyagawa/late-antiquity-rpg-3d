@@ -202,3 +202,24 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - WebGL 2が作れない場合は見学に限りCPUで同じ3D模型を描く。`?cpu=1` でも選択可能。奥行き、光の向き、人物の動き、視点操作を維持し、影や材質を簡略化。上限760×460ピクセル、通常再生は最高10 FPS。CPUの描画確認は深度判定を通った面の有無。両方式の数値を区別する。
 - 本編 `./?fps=1` はフィールドの合成描画終了ごとに数え、およそ1秒ごとにFPSと描画バッファの寸法を表示。非表示時はリセット。測るのはブラウザでのフレーム送出頻度。GPU実行時間、モニターの表示回数とは異なる。測定値や機種情報の送信、保存は行わない。
 - `node scripts/test_landscape.cjs` で全視点のCPU描画、手足の配置、計測の休止と再開などを検査。`bash scripts/check_public_3d.sh` はLinuxのCI用。両公開先のエンジンのSHA-256を照合し、ChromeのSwiftShaderで `?check=frame` の灯台・荷担ぎ・パムーンがWebGL 2の画素検査に通るかを確認。CPU代替をWebGL成功に数えない。実機の速度は各端末で別に測る。
+
+## シエネの渡し、ナイル東岸（2026-12-17）
+
+アッダーの旅のうち240〜270年代。エレファンティネから東の渡しで `elephantine_q_syene` へ。西口から入ると、南北に岩がせり出し、間に泥と丸石が残る。東岸の街から西口へ戻ることもできる。見学は [シエネの渡し](https://late-antiquity-rpg-3d.vercel.app/landscape.html#syene)。
+
+### 根拠と復元の限界
+
+- ストラボン『地理誌』[17.1.48–49](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A3*.html#1.48) のシエネに向かい合う島の記述に沿い、既存の渡しの方向を保つ。上流の急湍はこの市街地に置かない。大プリニウス『博物誌』[36.63](https://www.attalus.org/translate/pliny_hn36a.html#63) はシエネ周辺の花崗岩に言及。いずれも3世紀に先立つ記述で、当日の水位は示さない。
+- W. Müller, [Report on the 17th Season of the Joint Swiss-Egyptian Mission in Syene / Old Aswan (2016/2017)](https://swissinst.ch/downloads/Report%20Swiss_Egyptian%20Mission%20ASWAN%202017.pdf#page=16), §2, Area 3 総括、PDF p.16。調査区の南端から北端にかけて基岩面が約91.6 mから89.6 mに下がり、西の旧河岸（Area 52）へは約87.2 mまで急落する。川側に低くなる傾斜を採用。数値は基岩標高であり、当時の露頭の高さや河面の標高ではない。
+- G. A. El Bahariya et al., [“Geological, geomorphological, and environmental insights into the Neoproterozoic Aswan granites, Egypt,” Scientific Reports 16, 8588 (2026)](https://doi.org/10.1038/s41598-026-41770-2), figs. 5–7。節理に沿った割れと丸い風化面、上下で異なる変色を参照。UCL, Digital Egypt, [“Granite”](https://www.ucl.ac.uk/museums-static/digitalegypt/stone/granite.html), 冒頭の組成説明に基づき桃色の長石、灰色の石英、暗い鉱物を大小の斑点で表現した。粒の見え方は誇張している。
+- **推定・創作**　ローマ期の市街整備を経た岸全体が自然の岩浜だったとはいえない。渡し脇の二か所に限って露頭を仮置きした。露頭の個数、堆泥の広がり、減水時の暗色帯の幅、見学用の土造住宅・木戸・梁端は演出。後代の街路・近代護岸・ダムによる水位は転用しない。
+
+本編は元の水面高を参照し、水のマス内に固定形状9,282三角形を一括追加。中央の通路 z=5 とその両側1マス分、NPC・調査点・セーブ・衝突判定を変更しない。見学の家と水面は背景用で本編の家並みに重ならない。`?check=1#syene` で計測できる。公開検査には両サイトの `#syene` も含めた。
+
+### エジプト優先の引継ぎ
+
+現行の地区・経路・遺跡定義から抜き出した点検先。見学できる一地点の完成を地域全体の完了とは数えない。各回に到達経路と実際の描画先を再照合する。
+
+- 大港・ファロス、カノーポス通り、荷役、パムーンの既存会話までを確認。ラコティス `alexandria_q_rhakotis`、ブルケイオン `alexandria_q_brucheion`、デルタの `pelusium` は別に点検する。
+- シエネは今回、東岸の露頭を実装。次に南口の `road_cataract` とフィラエ方面、対岸の `elephantine` と `elephantine_khnum`、北口の `road_thebes_aswan` を確認。
+- 上エジプトのエドフ・エスナ・テーベ・デンデラ・アビュドス、中部の `w_hermopolis`、`w_oxyrhynchus`、メンフィス西街区とギザ、ファイユームのカラニス既改修範囲外とナルムーティス、西方のケリス・カルガ・シワも残る。神域や住居内部、連絡路、海岸と砂漠、人物、会話を地図ごとに追う。

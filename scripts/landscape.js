@@ -390,6 +390,7 @@ function mhLandscapeView(canvas,software=false) {
       if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
       else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
+      else if(id==='syene')mhSyeneView(data);
       else if(id==='zeugma')mhZeugmaView(data);
       else if(id==='edessa'){
         mhEdessaShops(data,0);
@@ -428,7 +429,7 @@ function mhLandscapeView(canvas,software=false) {
     // Keep the full arc inside the shadow map in the wide view.
     const offshore=id==='pharos'||id==='emporium';
     scene.fog.near=offshore?88:22;scene.fog.far=offshore?343:196;
-    const span=id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -789,6 +790,137 @@ function mhHatraMask(m,[x,y,z],style,col){
       m.quad(last[k],last[k+1],row[k+1],row[k],col,null,U.rubble);
     }
     last=row;
+  }
+}
+
+
+// East bank at Syene. The gridded district has water in columns 0..2
+// except at z=5. Leave the crossing, the shore walk and the exits clear.
+// Heights are relative to the existing river surface, not survey altitudes.
+function mhSyeneBank(m,t){
+  const rand=mhRng(170348), shade=(c,f)=>c.map(n=>n*f);
+  const rock=['#b17a65','#bd8872','#a37063','#8e7168','#a68679'].map(c=>Ee(c));
+  const grains=['#dfad91','#623f39','#c1b4a6','#3e3636','#987069'].map(c=>Ee(c));
+  const wet=Ee('#513d37'), below=[0,t-15,5];
+  // The fractures cut several blocks at a common oblique angle. A darker
+  // skirt follows the waterline independently of each block's height.
+  function block(x,z,w,d,h,lean,detail){
+    const base=mhPick(rand,rock), centre=[x,t+h*.3,z];
+    const shape=[[-.98,-.4],[-.64,-.91],[.2,-1],[.9,-.67],[1,.24],[.76,.88],[-.09,1],[-.82,.68]];
+    const rim=shape.map(([u,v])=>[u*(.92+.1*rand()),v*(.93+.08*rand()),rand()]);
+    const tilt=.23*rand()-.075,split=rand()*.29,facet=rand()>.57;
+    const levels=detail?[[-.32,.84],[.018,1],[.14,.96],[.62+split,.89],[.93,facet?.79:.61],[1,facet?.57:.27]]:[[-.65,.91],[.52,1],[1,.52]];
+    let prev;
+    function face(a,b,c,color){
+      m.tri(a,b,c,color,centre,U.granite);
+      if(!detail||a[1]<t+.06)return;
+      // Flecks lie on the sloping face, lifted just clear of its plane.
+      const n=m.n.slice(-3);
+      for(let k=0;k<6;k++){
+        const u=.12+rand()*.6,v=.06+rand()*(.79-u),r=.018+rand()*.043;
+        const at=(p,q)=>a.map((y,j)=>y+p*(b[j]-y)+q*(c[j]-y)+.0015*n[j]);
+        m.tri(at(u-r,v),at(u+r,v-.013),at(u,v+r),mhPick(rand,grains),centre,U.granite);
+      }
+    }
+    for(let k=0;k<levels.length;k++){
+      const [rise,scale]=levels[k];
+      const ring=rim.map(([u,v,j])=>{
+        const y=detail&&k<3 ? rise*(k===2?.76+j*.38:1) : h*rise*(.96+.09*j+tilt*u+(split-.15)*v);
+        return [x+w*(scale*(u+v*.14)+lean*rise-.08*v*v),t+y,z+d*v*scale];
+      });
+      if(prev)for(let a=0;a<8;a++){
+        const b=(a+1)%8,c=shade(detail&&k<=2?wet:base,.82+rand()*.21+k*.024);
+        face(prev[a],prev[b],ring[b],c);face(prev[a],ring[b],ring[a],c);
+      }
+      prev=ring;
+    }
+    for(let i=1;i<7;i++)face(prev[0],prev[i],prev[i+1],shade(base,1.12));
+  }
+  for(const [x,z,w,d,h,s] of [
+    [1.69,1.36,.54,.76,1.04,.18],[.72,1.24,.53,.56,.59,-.12],
+    [1.82,2.62,.48,.74,.78,.12],[.79,2.21,.51,.58,.39,.06],
+    [1.52,3.39,.69,.42,.37,-.05],[.13,2.47,.26,.34,.22,.02],
+    [1.59,6.83,.68,.58,.51,.09],[.74,7.56,.65,.75,.76,.08],
+    [1.83,7.84,.44,.62,1.11,.11],[1.48,8.99,.7,.49,.87,.04],
+    [.55,8.94,.4,.51,.46,-.06]
+  ])block(x,z,w,d,h,s,true);
+  for(const side of [-1,1]){
+    // Shallow lenses of alluvium between projections of the bedrock.
+    const silt=Ee('#9a7355');
+    let last;
+    for(let j=0;j<=31;j++){
+      const z=5+side*(1.12+j*.108),edge=1.43+.48*Math.cos(j*.34)+.14*rand();
+      const row=[[edge,t-.04,z],[edge+.28,t+.051*rand(),z],[2.42,t+.078,z]];
+      if(last)for(let i=0;i<2;i++)m.quad(last[i],row[i],row[i+1],last[i+1],
+        shade(silt,.82+rand()*.19),below,U.rubble);
+      last=row;
+    }
+    for(let i=0;i<58;i++){
+      const r=.027+rand()**3*.085;
+      block(.13+rand()*2.09,5+side*(1.28+3.16*rand()),r,r*.82,r*.86,0,false);
+    }
+    for(let j=0;j<58;j++){
+      const x=-.36+rand()*.79,z=5+side*(1.45+rand()*2.76);
+      m.tri([x,t+.007,z],[x+.05,t+.007,z+.003],[x+.08,t+.007,z+.035+rand()*.16],
+        shade(Ee('#98bab1'),.62+rand()*.37),below,U.sea);
+    }
+  }
+}
+
+// The playable district supplies its own ground, water, paths and houses.
+// Only the inspection cutaway needs a continuation of the eastern shore.
+function mhSyeneView(m){
+  mhSyeneBank(m,0);
+  const rand=mhRng(525),sand=Ee('#cda471'),mud=Ee('#997052'),base=[3,-4,0];
+  const wash=['#366565','#427574','#568784','#77a297','#878462'].map(c=>Ee(c));
+  const lanes=[-58,-9,...Array.from({length:32},(_,k)=>-6+k*.3)];
+  let prev,bank;
+  for(let j=0;j<=180;j++){
+    const z=j*.42-34;
+    const row=lanes.map((x,i)=>[x+(i===0?0:rand()*.16),0,z+.11*rand()]);
+    if(prev)for(let a=0;a<row.length-1;a++){
+      const mix=Math.min(3.99,Math.max(0,(row[a][0]+5)*.493+rand()*.125-.073));
+      const n=Math.floor(mix),f=mix-n;
+      const c=wash[n].map((v,i)=>(v*(1-f)+wash[n+1][i]*f)*(.971+rand()*.052));
+      const offset=Math.min(1,Math.hypot(row[a][0]-.72,(z-1.98)*.64)*.76);
+      m.quad(prev[a],prev[a+1],row[a+1],row[a],c.map(v=>v*(.55+.45*offset)),base,U.sea);
+    }
+    const edge=2.07+.24*Math.sin(z*.81)+.11*rand();
+    const slope=[[edge-.46,-.025,z],[edge,.062,z],[2.52,.168,z],[3.22,.143,z]];
+    if(bank)for(let k=0;k<3;k++)m.quad(bank[k],bank[k+1],slope[k+1],slope[k],
+      [mud,Ee('#b58c61'),sand][k].map(x=>x*(.93+.08*rand())),base,U.rubble);
+    bank=slope;
+    prev=row;
+    for(let k=0;k<13;k++){
+      const x=2.2-9*rand();
+      m.tri([x,.003,z],[x+.04,.003,z],[x+.06,.003,z+rand()*.27],
+        wash[k%4].map(v=>v*1.48),base,U.sea);
+    }
+  }
+  m.box(21,-.9,4,36.35,76,1.04,sand,U.rubble);
+  for(let j=-7;j<=7;j++){
+    const remote=9.5+rand()*4;
+    m.box(remote,.135,5+j*4.6,4.9,4.6,2.02+rand()*3.03,Ee(j%2?'#bf9269':'#cfa47a'),U.brick);
+    if(!j)continue;
+    const z=5+j*4.55,x=5.7+rand()*1.6,h=1.9+rand()*1.3;
+    const plaster=Ee(['#b68765','#d5ae80','#c79a72','#a87a56'][Math.abs(j)%4]);
+    m.box(x,.14,z,3,4.18,h,plaster,U.brick);
+    m.box(x,.14,z,3.04,4.21,.21,mud,U.rubble);
+    m.box(x-1.44,h+.21,z,.14,4.19,.25,plaster,U.brick);
+    for(let k=0;k<9;k++)m.box(x-1.55,h+.047,z-1.89+.47*k,.19,.094,.094,Ee('#62432b'),U.dark);
+    for(let k=0;k<2;k++)m.box(x-1.56,.14,z-.84+(k?1:-1)*.359,.12,.09,1.31,mud,U.brick);
+    for(let k=0;k<7;k++)m.box(x-1.556,.14,z-1.116+.092*k,.052,.087,1.235,
+      Ee(k%2?'#61442f':'#70503a'),U.dark);
+    for(let k=0;k<2;k++)m.box(x-1.597,.48+.65*k,z-.84,.04,.64,.068,Ee('#503926'),U.dark);
+    for(let k=0;k<13;k++){
+      const col=rand()<.5?'#a77d60':'#bd8960';
+      m.box(x-1.517,.36+.082*Math.floor(k/5),z+.31+.205*(k%5)-.095*(Math.floor(k/5)%2),
+        .039,.194,.079,Ee(col),U.brick);
+    }
+    m.box(x,h+.14,z,3.16,4.3,.13,sand,U.rubble);
+    m.box(x-1.517,.14,z-.84,.04,.65,1.27,Ee('#49362b'),U.dark);
+    m.box(x-1.556,1.41,z-.84,.12,.96,.078,Ee('#76533b'),U.dark);
+    for(let k=0;k<3;k++)m.box(x-1.54,h-.26,z+.33+k*.43,.09,.22,.34,Ee('#483731'),U.rubble);
   }
 }
 

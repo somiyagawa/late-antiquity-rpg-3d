@@ -307,6 +307,22 @@ for(const key of ['edessa','tesserae']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'edessa'"));
 }
 const plan=Oc({id:'w_nisibis'});
+const syene=Oc({id:'elephantine_q_syene',parentCity:'elephantine'});
+assert.equal(syene.items.length,1);
+assert.ok(syene.items[0].ground&&!syene.items[0].foot);
+assert.ok(!Oc({id:'elephantine'}).items.some(r=>r.build===syene.items[0].build));
+{
+  const a=new Nc(),b=new Nc();
+  syene.items[0].build(a,-.21);syene.items[0].build(b,-.21);
+  assert.deepEqual(a.p,b.p);
+  assert.ok(a.p.every(Number.isFinite)&&a.c.every(Number.isFinite)&&a.k.every(Number.isFinite));
+  assert.ok(a.k.length/3<13000);
+  for(let i=0;i<a.p.length;i+=3){
+    assert.ok(Math.abs(a.p[i+2]-5)>1 && a.p[i]<2.5 && a.p[i]>-.5);
+    assert.ok(a.p[i+2]>.5 && a.p[i+2]<9.5);
+  }
+  console.log('Syene granite bank, clear crossing,',a.k.length/3,'triangles');
+}
 const bank=plan.items.find(o=>o.build===mhNisibisBank);
 assert.ok(bank && bank.ground && bank.x-bank.foot[0]-9>15);
 assert.ok(!Oc({id:'w_road_singara'}).items.some(o=>o.build===mhNisibisBank));
@@ -336,7 +352,7 @@ const ctor='const r=cpu?null:new Ac({canvas,antialias:true,alpha:true}), scene=n
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','pharos','emporium','porters','pamoun','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','pharos','emporium','porters','pamoun','syene','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
     if(site==='zeugma'){
@@ -347,7 +363,7 @@ for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma',
     }
   }
 }
-assert.equal(frames,32);
+assert.equal(frames,34);
 for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }

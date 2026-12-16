@@ -148,6 +148,17 @@ ALEXANDRIA = (
 )
 
 
+# No new terrain masks, walkable tiles, picks or collision primitives.
+SYENE = (
+    ('e==="elephantine"&&(r.push({kind:"west",x0:-300,',
+     'e==="elephantine_q_syene"&&c({build:mhSyeneBank,x:1,z:5,ground:!0});'
+     'e==="elephantine"&&(r.push({kind:"west",x0: -300,'),
+    ('d.monPrims=[];let Ct=kh(G,(se,me)=>de(se,me));',
+     'd.monPrims=[];if(e.id==="elephantine_q_syene"&&Number.isFinite(v))'
+     'for(const item of G.items)if(item.build===mhSyeneBank)item.fixedY=v;'
+     'let Ct=kh(G,(se,me)=>de(se,me));'),
+)
+
 # Optional field meter. Count the completed composite, not individual passes.
 FIELD_METER = (
     ('r.setClearColor(723207,1);let a=new Gn,o=new Ai(34,1,.08,1600)',
@@ -231,7 +242,7 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
-    for change in (*FIELD_METER, *SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA, *ALEX_PEOPLE, *PAMOUN):
+    for change in (*SYENE, *FIELD_METER, *SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA, *ALEX_PEOPLE, *PAMOUN):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:
