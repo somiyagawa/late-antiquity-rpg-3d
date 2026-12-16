@@ -295,13 +295,64 @@ function mhBasketBoat(m,x,t,z,d) {
   }
 }
 
+// Query-only overlay. Leave the ordinary game loop, settings and saves alone.
+function mhFieldMeter(canvas){
+  if(new URLSearchParams(location.search).get('fps')!=='1')return null;
+  const badge=document.createElement('div');
+  badge.style.cssText='position:fixed;top:max(4px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:2147483646;padding:3px 8px;border-radius:5px;background:#13251fee;color:#ffedbf;font:12px/1.5 monospace;white-space:nowrap;pointer-events:none';
+  badge.setAttribute('aria-hidden','true');
+  document.body.append(badge);
+  let start=0,count=0,timer;
+  function reset(){
+    start=count=0;badge.hidden=true;
+    clearTimeout(timer);
+  }
+  reset();
+  document.addEventListener('visibilitychange',reset);
+  return {
+    frame(){
+      if(document.hidden)return;
+      const now=performance.now();
+      if(!start){start=now;return;}
+      count++;
+      if(now-start<1000)return;
+      badge.textContent=(count*1000/(now-start)).toFixed(1)+' FPS · '+canvas.width+'×'+canvas.height;
+      badge.hidden=false;
+      count=0;start=now;
+      clearTimeout(timer);timer=setTimeout(reset,2500);
+    },
+    dispose(){reset();document.removeEventListener('visibilitychange',reset);badge.remove();}
+  };
+}
+
+// Only read pixels immediately after an explicit inspection draw, never in
+// the timing loop. Sky is CSS and the clear colour has zero alpha.
+function mhFrameVisible(gl){
+  const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+  if(!w||!h||gl.isContextLost())return false;
+  const line=new Uint8Array(w*4);
+  let hits=0,min=765,max=0;
+  for(const y of [.28,.49,.65]){
+    gl.readPixels(0,Math.floor(h*y),w,1,gl.RGBA,gl.UNSIGNED_BYTE,line);
+    for(let i=0;i<line.length;i+=4){
+      if(line[i+3]<128)continue;
+      const sum=line[i]+line[i+1]+line[i+2];
+      min=Math.min(min,sum);max=Math.max(max,sum);hits++;
+    }
+  }
+  return gl.getError()===gl.NO_ERROR && hits>Math.min(32,w/3) && max-min>12;
+}
+
 // A small read-only field viewer. No story modules, audio or save APIs.
-function mhLandscapeView(canvas) {
-  const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();
+function mhLandscapeView(canvas,software=false) {
+  const cpu=software?mhSoftwareView(canvas):null;
+  const r=cpu?null:new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();
   const cam=new Ai(48,1,.035,430), uniforms=jp(), mat=Jp(uniforms);
   const sun=new Qr(0xffe1b5,3.55), sky=new Ya(0xe0f2ff,0xc5ac87,1.28);
-  r.setClearColor(0,0); r.outputColorSpace=Et; r.toneMapping=Sn;
-  r.shadowMap.enabled=true; r.shadowMap.type=Ks; r.shadowMap.autoUpdate=false;
+  if(r){
+    r.setClearColor(0,0); r.outputColorSpace=Et; r.toneMapping=Sn;
+    r.shadowMap.enabled=true; r.shadowMap.type=Ks; r.shadowMap.autoUpdate=false;
+  }
   scene.fog=new Nr(0xe4ddc8,22,196);
   sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
   Object.assign(sun.shadow.camera,{left:-17,right:17,bottom:-17,top:17,near:1,far:110});
@@ -315,22 +366,30 @@ function mhLandscapeView(canvas) {
     if(!mesh||!w||!h) return;
     if(w!==lastW||h!==lastH) {
       lastW=w;lastH=h;
-      r.setPixelRatio(Math.min(1.7,window.devicePixelRatio||1));
-      r.setSize(w,h,false);
+      if(cpu){
+        const scale=Math.min(1,760/w,460/h);
+        canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+      }else{
+        r.setPixelRatio(Math.min(1.7,window.devicePixelRatio||1));
+        r.setSize(w,h,false);
+      }
       cam.aspect=w/h;
       cam.fov=cam.aspect<1?66:48;cam.updateProjectionMatrix();
-      r.getDrawingBufferSize(uniforms.uRes.value);
+      if(r)r.getDrawingBufferSize(uniforms.uRes.value);
     }
     cam.position.setFromSphericalCoords(distance,Math.PI/2-elevation,yaw).add(target);
-    if(pedestrians){pedestrians.update(time);r.shadowMap.needsUpdate=true;}
-    cam.lookAt(target);uniforms.uTime.value=time;r.render(scene,cam);
+    if(pedestrians){pedestrians.update(time);if(r)r.shadowMap.needsUpdate=true;}
+    cam.lookAt(target);uniforms.uTime.value=time;
+    if(cpu)cpu.render(scene,cam,sun);
+    else r.render(scene,cam);
+    return true;
   }
   function focus(id,xyz,lowSun) {
     if(site!==id) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
-      else if(id==='pharos'||id==='emporium'||id==='porters')mhHarbourStudy(data,id);
+      else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
       else if(id==='zeugma')mhZeugmaView(data);
       else if(id==='edessa'){
         mhEdessaShops(data,0);
@@ -360,13 +419,16 @@ function mhLandscapeView(canvas) {
       mesh=new Gt(data.geometry(),mat);
       mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
       if(pedestrians){scene.remove(pedestrians.group);pedestrians.dispose();pedestrians=null;}
-      if(id==='alexwalk'||id==='porters'){pedestrians=mhAlexStreetStudy(id==='porters');scene.add(pedestrians.group);}
+      if(id==='alexwalk'||id==='porters'||id==='pamoun'){
+        pedestrians=id==='pamoun'?mhPamounStudy():mhAlexStreetStudy(id==='porters');
+        scene.add(pedestrians.group);
+      }
       site=id;
     }
     // Keep the full arc inside the shadow map in the wide view.
     const offshore=id==='pharos'||id==='emporium';
     scene.fog.near=offshore?88:22;scene.fog.far=offshore?343:196;
-    const span=id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -377,9 +439,9 @@ function mhLandscapeView(canvas) {
     sun.position.copy(target).addScaledVector(dir,offshore?148:51);
     sun.color.setHex(lowSun?0xffc387:0xffe1b5);
     sun.intensity=lowSun?3.25:3.55;sky.intensity=lowSun?.98:1.28;
-    r.shadowMap.needsUpdate=true;
+    if(r)r.shadowMap.needsUpdate=true;
   }
-  return {focus,draw};
+  return {focus,draw,inspect:()=>cpu?cpu.inspect():mhFrameVisible(r.getContext())};
 }
 
 // SW quarter, Veh-Ardashir. See docs/landscape-3c.md for phasing.
@@ -1886,4 +1948,170 @@ function mhHarbourStudy(m,id){
     m.tri([x,-2.358,z],[x+w,-2.358,z+.16],[x+.3*w,-2.358,z+.08+R()*.125],
       tint(foam,.65+R()*.31),[x,-5,z],U.sea);
   }
+}
+
+// Existing Caesareum conversation. Only the field figures change their
+// bearing. Neither the grid directions nor the dialogue state are modified.
+function mhPamounFrame(view,dx,dz,gap,aspect){
+  // Look across the two figures. Keep clear of the south wall at z=7
+  // and take the east side of the obelisk when approached along the quay.
+  const horizontal=Math.abs(dx)>=Math.abs(dz);
+  const distance=Math.max(2.05,(1.06+1.56*gap)/Math.max(.48,aspect));
+  view.dist=distance;
+  view.pitch=Math.atan2(.57,distance);
+  view.yaw=horizontal ? Math.PI-Math.sign(dx)*.29 : -Math.PI/2+Math.sign(dz)*.12;
+  // The engine raises its look point .45 at full blend above the dialogue midpoint.
+  view.focus.y-=.022;
+}
+
+function mhPamounFace(adda,sailor){
+  const dx=sailor.pos.x-adda.pos.x,dz=sailor.pos.z-adda.pos.z;
+  if(dx*dx+dz*dz<.001)return;
+  adda.targetHeading=Math.atan2(dx,dz);
+  sailor.targetHeading=Math.atan2(-dx,-dz);
+  // Vc measures its own eye at .90, independent of display scale.
+  const rise=(sailor.pos.y-adda.pos.y)+.9*(sailor.spec.height-adda.spec.height)*adda.root.scale.y;
+  adda.lookTarget={x:sailor.pos.x,y:adda.pos.y+.9+rise,z:sailor.pos.z};
+  sailor.lookTarget={x:adda.pos.x,y:sailor.pos.y+.9-rise,z:adda.pos.z};
+}
+
+function mhPamounPose(sailor,adda,t){
+  const [grip,free]=sailor.rig.arms;
+  // A steady right forearm counters the pole's local 1.20 rad inclination.
+  // Keep the pole planted even after the conversation closes.
+  grip.shoulder.rotation.x=-.27;
+  grip.shoulder.rotation.z=-.09;
+  grip.elbow.rotation.x=-.93;
+  grip.elbow.rotation.z=.09;
+  const say=sailor.talk;
+  if(!say)return;
+  const phase=t*.94+sailor.idleSeed;
+  const lift=(.5+.5*Math.sin(phase*2))**3;
+  const reply=(.5+.5*Math.sin(phase*2-2.58))**6;
+  free.shoulder.rotation.x-=say*(.11+.45*lift);
+  free.shoulder.rotation.z+=say*(.08+.21*lift);
+  free.elbow.rotation.x-=say*(.37+.79*lift);
+  sailor.rig.head.rotation.y+=say*.085*Math.cos(phase);
+  if(adda){
+    adda.rig.head.rotation.x+=say*.104*reply;
+    adda.rig.torso.rotation.x+=say*.036*reply;
+  }
+}
+
+// Same cast as monument-sites.js, shown on the existing cutaway quay.
+function mhPamounStudy(){
+  const city={id:'alexandria_caesareum',parentCity:'alexandria',theme:'alexandria'};
+  const cloth=new on({vertexColors:true,roughness:.9,side:oi}),group=new ei();
+  const npc={id:'alexandria_caesareum_sailor',name:'出航を待つ船乗り パムーン（創作）',role:'talk',
+    look:{sex:'m',skin:'#9a6a48',hair:'#2a1c12',hairStyle:'short',beard:'short',
+      tunic:'#a8916a',len:'knee',belt:'#5a3e26',mantle:null,head:'none',props:['pole']}};
+  function actor(key,p,x,heading){
+    const s=mhDressSpec(P0(key,p,'egypt'),city,p,!p);
+    mhBearingSpec(s,city,p,key,!p);
+    const fig=new Vc(s,cloth,{x,y:.034,z:3.7,heading});
+    fig.root.scale.setScalar(1.85);
+    group.add(fig.root);
+    return fig;
+  }
+  const adda=actor('adda',null,-.76,Math.PI/2),sailor=actor('pattig',npc,.76,-Math.PI/2);
+  sailor.talk=1;
+  mhPamounFace(adda,sailor);
+  let last=0;
+  function update(t){
+    const dt=t===0?1:Math.max(0,Math.min(.1,t-last));last=t;
+    adda.update(dt,t);
+    sailor.update(dt,t);
+    mhPamounPose(sailor,adda,t);
+  }
+  return {group,update,dispose(){adda.dispose();sailor.dispose();cloth.dispose();}};
+}
+
+// CPU path for the inspection viewer only. Rasterise the same landscape and
+// articulated figures, without WebGL textures, post-processing or shadow maps.
+function mhSoftwareView(canvas){
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw new Error('Canvas 2D unavailable');
+  const light=new O(), normal=new O(), src=new Float64Array(9), screen=new Float64Array(12);
+  let image,depth,w,h,painted=false;
+  function triangle(i,j,k,r,g,b){
+    const x=screen[i],y=screen[i+1],q=screen[i+2];
+    const left=Math.max(0,Math.ceil(Math.min(x,screen[j],screen[k])));
+    const right=Math.min(w-1,Math.floor(Math.max(x,screen[j],screen[k])));
+    const top=Math.max(0,Math.ceil(Math.min(y,screen[j+1],screen[k+1])));
+    const bottom=Math.min(h-1,Math.floor(Math.max(y,screen[j+1],screen[k+1])));
+    if(left>right||top>bottom)return;
+    const ax=screen[j]-x,ay=screen[j+1]-y,bx=screen[k]-x,by=screen[k+1]-y;
+    const area=ax*by-bx*ay;
+    if(Math.abs(area)<.001)return;
+    const du=by/area,dv=-ay/area,uq=screen[j+2]-q,vq=screen[k+2]-q;
+    const data=image.data;
+    // Barycentric coordinates and reciprocal depth are linear in screen space.
+    for(let row=top;row<=bottom;row++){
+      let u=(left-x)*du-(row-y)*bx/area,v=(left-x)*dv+(row-y)*ax/area;
+      for(let p=row*w+left,end=row*w+right;p<=end;p++,u+=du,v+=dv){
+        if(u<0||v<0||u+v>1)continue;
+        const z=q+u*uq+v*vq;
+        if(z<=depth[p])continue;
+        depth[p]=z;
+        const t=p*4;
+        data[t]=r;data[t+1]=g;data[t+2]=b;data[t+3]=255;
+        painted=true;
+      }
+    }
+  }
+  function render(scene,cam,sun){
+    w=canvas.width;h=canvas.height;
+    if(!image||w!==image.width||h!==image.height){
+      image=ctx.createImageData(w,h);
+      depth=new Float32Array(w*h);
+    }
+    image.data.fill(0);depth.fill(1/cam.far);painted=false;
+    scene.updateMatrixWorld(true);cam.updateMatrixWorld(true);
+    light.subVectors(sun.position,sun.target.position).normalize();
+    const near=cam.near,fx=w*.5*cam.projectionMatrix.elements[0],fy=h*.5*cam.projectionMatrix.elements[5];
+    function emit(i,x,y,z){
+      screen[i]=(w-1)*.5+fx*x/z;screen[i+1]=(h-1)*.5-fy*y/z;screen[i+2]=1/z;
+    }
+    scene.traverseVisible(mesh=>{
+      if(!mesh.isMesh)return;
+      const geo=mesh.geometry,attr=geo.attributes,idx=geo.index?.array;
+      const pos=attr.position.array,col=attr.color.array,norm=attr.normal.array;
+      const m=mesh.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse,mesh.matrixWorld).elements;
+      const count=idx?idx.length:attr.position.count;
+      for(let i=0;i<count;i+=3){
+        for(let a=0;a<3;a++){
+          const j=(idx?idx[i+a]:i+a)*3,x=pos[j],y=pos[j+1],z=pos[j+2];
+          src[a*3]=m[0]*x+m[4]*y+m[8]*z+m[12];
+          src[a*3+1]=m[1]*x+m[5]*y+m[9]*z+m[13];
+          src[a*3+2]=-(m[2]*x+m[6]*y+m[10]*z+m[14]);
+        }
+        if(Math.max(src[2],src[5],src[8])<near)continue;
+        // Clip land and water triangles that extend behind the camera.
+        let size=0;
+        for(let a=0,b=6;a<9;b=a,a+=3){
+          const z=src[a+2],prev=src[b+2];
+          if((z>=near)!==(prev>=near)){
+            const f=(near-prev)/(z-prev);
+            emit(size,src[b]+f*(src[a]-src[b]),src[b+1]+f*(src[a+1]-src[b+1]),near);
+            size+=3;
+          }
+          if(z>=near){emit(size,src[a],src[a+1],z);size+=3;}
+        }
+        if(size===9&&(Math.max(screen[0],screen[3],screen[6])<0||Math.min(screen[0],screen[3],screen[6])>=w||
+           Math.max(screen[1],screen[4],screen[7])<0||Math.min(screen[1],screen[4],screen[7])>=h))continue;
+        const j=(idx?idx[i]:i)*3;
+        normal.fromArray(norm,j).transformDirection(mesh.matrixWorld);
+        const base=.39+.13*normal.y,lit=Math.max(0,normal.dot(light))*sun.intensity*.29;
+        const d=Math.min(src[2],src[5],src[8]),fog=scene.fog;
+        const haze=Math.min(.88,Math.max(0,(d-fog.near)/(fog.far-fog.near)));
+        const r=255*Math.sqrt(col[j]*(base+lit*sun.color.r))*(1-haze)+228*haze;
+        const g=255*Math.sqrt(col[j+1]*(base+lit*sun.color.g))*(1-haze)+221*haze;
+        const b=255*Math.sqrt(col[j+2]*(base+.06+lit*sun.color.b))*(1-haze)+200*haze;
+        triangle(0,3,6,r,g,b);
+        if(size===12)triangle(0,6,9,r,g,b);
+      }
+    });
+    ctx.putImageData(image,0,0);
+  }
+  return {render,inspect:()=>painted};
 }

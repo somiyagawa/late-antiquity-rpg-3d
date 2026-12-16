@@ -20,7 +20,9 @@ canvas:active{cursor:grabbing}h1{font:500 clamp(1.3rem,3.1vw,2.25rem)/1.35 Georg
 aside{position:absolute;top:0;left:0;padding:24px 4vw 54px;width:100%;pointer-events:none;background:linear-gradient(#101c208c,transparent)}
 small{font-size:.73rem;letter-spacing:.14em;color:#ffedbf}footer{align-items:start;padding-block:20px}
 p{margin:0;font-size:.92rem;max-width:58em}footer div{flex:1 1 360px}footer p+p{font-size:.8rem;color:#bdcbbf;margin-top:.45rem}
-output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem}output:empty{display:none}
+output{position:absolute;bottom:4%;left:4%;max-width:92%;background:#10201dea;color:#f9f2df;padding:.42rem .8rem;border-radius:.4rem;font-size:.84rem;font-variant-numeric:tabular-nums;pointer-events:none}
+output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
+#check{color:#f1dba3;border-color:#af9f78}#check:hover{color:#1f2820}output:empty{display:none}
 @media(max-width:640px){header,footer{gap:9px;padding-block:10px}button,a{font-size:.78rem}button{padding:.52rem .57rem}aside{padding-top:12px}section{min-height:47svh}}
 </style>
 <main>
@@ -42,6 +44,7 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button data-key="pharos">ファロス大灯台</button>
 <button data-key="emporium">アレクサンドリア大港</button>
 <button data-key="porters">大港の荷担ぎ</button>
+<button data-key="pamoun">船乗りパムーン</button>
 <button data-key="alexwalk">通りを行く人々</button>
 </nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
@@ -54,14 +57,15 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <footer>
 <div><p id="note"></p><p><span id="help"></span>　<a href="https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/landscape-3c.md" id="evidence">復元根拠</a></p></div>
 <nav><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button>
-<button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
+<button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=c3fe39702edc"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=5ef3e8997e83"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ pamoun:['pamoun',[-.65,1.48,6.56],[0,1.08,3.7],'出航を待つパムーン','Pamoun before sailing','「帰ってきて神殿の屋根が見えると、やっと生きた心地がする。」　船乗りパムーンとアッダー。カイサレイオンでの会話を、大港の岸壁に移して再現。','“When I come back and see the temple roof, I can finally breathe again.” Pamoun the sailor speaks to Addā. Their conversation at the Caesareum is restaged here on the quay.'],
  porters:['porters',[2.4,1.36,6.08],[-.84,1,3.75],'大港の荷担ぎ','Porters on the quay','「道をあけてくれ！」　袋の口を握り、肩に重みをかけて、二人が岸壁を行く。姿勢はオスティアの図像から推定。','“Make way!” Two porters pass along the quay, each gripping the neck of a sack over one shoulder. Their posture draws on images from Ostia.'],
  pharos:['pharos',[84,38,153],[0,40,0],'ファロス大灯台','The Pharos','波をかぶる岩礁の先に、白い塔が三段に立ち上がる。斜路の上の大扉から、方形の塔へ。窓の並びや頂の像の姿は推定。','Beyond the surf, three stages rise from the rocks. A ramp leads to the great door in the square tower. The windows and the figure at the summit are conjectural.'],
  emporium:['emporium',[-58,15,-72],[-9,13,-2],'アレクサンドリア大港','The Great Harbour of Alexandria','帆をたたんだ大船の向こうに、荷揚げ場と倉庫の戸口が並ぶ。岸壁の長さや倉庫の姿、荷の置き方は復元案。','Beyond the furled sail, warehouse doors open onto the landing. The quay length, warehouse fronts and arrangement of cargo are conjectural.'],
@@ -84,12 +88,85 @@ const presets={
 };
 let viewer, key, yaw, pitch, distance, standard, drag, low=false, en=false;
 let paused=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, elapsed=0, tick=0, frame=0;
-function hasMotion(){return key==='alexwalk'||key==='porters'}
-function draw(){if(viewer)viewer.draw(yaw,pitch,distance,hasMotion()?elapsed:performance.now()/1000)}
+function hasMotion(){return key==='alexwalk'||key==='porters'||key==='pamoun'}
+const query=new URLSearchParams(location.search), check=query.get('check');
+let cpu=false, failure='', result=null, sample=null, run=0;
+function mode(){
+ return cpu?(en?'CPU · simplified 3D':'CPU・軽量3D'):'WebGL 2';
+}
+function report(){
+ const out=$('output'), btn=$('#check');
+ btn.disabled=!viewer||!!failure;
+ btn.textContent=sample?(en?'Stop test':'計測を中止'):result?(en?'Test again':'再計測'):(en?'Test 3D · 5 s':'描画テスト 5秒');
+ $('#game').href=sample||result?'./?fps=1':'./';
+ $('#game').textContent=sample||result?(en?'Game with FPS':'本編でFPS表示'):(en?'Play the game':'本編へ');
+ if(failure){
+   out.textContent=failure==='lost'?(en?'Graphics context lost. Reload to retry.':'描画が中断しました。再読み込みしてください。'):
+     (en?'Could not start the 3D viewer. Reload and try again.':'3Dを開始できません。再読み込みしてください。');
+ }else if(sample){
+   out.textContent=mode()+(en?' · Testing this view… Keep the tab visible.':' ｜ この視点を計測中です。タブを開いたままお待ちください。');
+ }else if(result){
+   const ok=result.visible;
+   out.textContent=mode()+' · '+result.size+(ok?(en?' · Image detected':' ｜ 描画確認'):(en?' · No image detected':' ｜ 描画未確認'))+
+     (ok&&result.fps?' · '+result.fps+' FPS'+(en?' avg · p95 ':' 平均 ｜ 95%のコマが ')+result.p95+' ms'+(en?'':' 以内'):'');
+ }else out.textContent=cpu?mode()+(query.get('cpu')==='1'?'':en?' · WebGL 2 unavailable':'（WebGL 2 なし）'):'';
+ out.dataset.status=failure?'error':sample?'testing':result?result.visible?cpu?'cpu-ok':'webgl-ok':'blank':'idle';
+}
+function clearCheck(){
+ if(run)cancelAnimationFrame(run);
+ sample=result=null;run=0;
+}
+let lastSize=[];
+function inspect(stats={}){
+ lastSize=[canvas.clientWidth,canvas.clientHeight];
+ result={...stats,visible:viewer.inspect(),size:canvas.width+'×'+canvas.height};
+ sample=null;run=0;
+ report();
+}
+function measure(){
+ clearCheck();
+ sample={start:0,last:0,warm:0,gaps:[]};syncMotion();report();
+ function step(){
+   run=0;
+   if(!sample||document.hidden)return;
+   // Only time submitted frames. Warm up shaders, then bypass the viewer's
+   // idle frame cap for 5 seconds. The pixel check comes after timing.
+   const t=performance.now();
+   if(!paused&&hasMotion())elapsed+=Math.min(.1,(t-tick)/1000);
+   tick=t;
+   if(draw()){
+     const now=performance.now(),s=sample;
+     if(!s.warm)s.warm=now;
+     if(now-s.warm>=650){
+       if(!s.start)s.start=now;
+       else s.gaps.push(now-s.last);
+       s.last=now;
+       if(now-s.start>=5000){
+         s.gaps.sort((a,b)=>a-b);
+         inspect({fps:(1000*s.gaps.length/(now-s.start)).toFixed(1),p95:s.gaps[Math.ceil(s.gaps.length*.95)-1].toFixed(1)});
+         syncMotion();return;
+       }
+     }
+   }
+   run=requestAnimationFrame(step);
+ }
+ run=requestAnimationFrame(step);
+}
+function changed(){
+ if(!sample&&!result)return;
+ clearCheck();report();syncMotion();
+}
+$('#check').onclick=()=>sample?changed():measure();
+document.addEventListener('visibilitychange',()=>{
+ if(sample)measure();
+ else syncMotion();
+});
+canvas.addEventListener('webglcontextlost',()=>{failure='lost';clearCheck();syncMotion();report()});
+function draw(){if(viewer&&!failure)return viewer.draw(yaw,pitch,distance,hasMotion()?elapsed:performance.now()/1000)}
 function animate(now){
  frame=0;
- if(!viewer||!hasMotion()||paused||document.hidden)return;
- if(now-tick>=1000/24){
+ if(!viewer||failure||sample||!hasMotion()||paused||document.hidden)return;
+ if(now-tick>=1000/(cpu?10:24)){
   elapsed+=Math.min(.09,(now-tick)/1000);tick=now;draw();
  }
  frame=requestAnimationFrame(animate);
@@ -97,10 +174,10 @@ function animate(now){
 function syncMotion(){
  if(frame)cancelAnimationFrame(frame);
  frame=0;tick=performance.now();
- if(viewer&&hasMotion()&&!paused&&!document.hidden)frame=requestAnimationFrame(animate);
+ if(viewer&&!sample&&!failure&&hasMotion()&&!paused&&!document.hidden)frame=requestAnimationFrame(animate);
 }
-$('#motion').onclick=()=>{paused=!paused;labels();syncMotion()};
-window.addEventListener('visibilitychange',syncMotion);
+$('#motion').onclick=()=>{changed();paused=!paused;labels();syncMotion()};
+
 function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
@@ -114,30 +191,43 @@ function labels(){
  $('#lang').textContent=en?'日本語':'English';$('#lang').lang=en?'ja':'en';$('#evidence').textContent=en?'Sources':'復元根拠';
  $('#zoomIn').ariaLabel=en?'Zoom in':'拡大';$('#zoomOut').ariaLabel=en?'Zoom out':'縮小';$('#views').ariaLabel=en?'Views':'視点';
  document.title=$('h1').textContent+(en?' | Addā':' ｜ アッダーの旅');
- if(!viewer)$('output').textContent=en?'WebGL 2 is required.':'表示には WebGL 2 が必要です。';
+ report();
 }
 function start(){
  key=Object.hasOwn(presets,location.hash.slice(1))?location.hash.slice(1):'karanis';
  const [site,eye,at]=presets[key], [x,y,z]=eye.map((v,k)=>v-at[k]);
  distance=standard=Math.hypot(x,y,z);yaw=Math.atan2(x,z);pitch=Math.asin(y/distance);
- elapsed=0;labels();viewer?.focus(site,at,low);draw();syncMotion();
+ clearCheck();elapsed=0;labels();
+ if(!viewer||failure)return;
+ viewer.focus(site,at,low);draw();
+ if(check==='frame')inspect();
+ if(check==='1')measure();else syncMotion();
 }
 function move(dx,dy,s=1){
 
- yaw+=dx;
+ changed();yaw+=dx;
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
  pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;
-$('#light').onclick=()=>{low=!low;$('#light').setAttribute('aria-pressed',String(low));$('section').classList.toggle('sunset',low);const [id,,at]=presets[key];viewer?.focus(id,at,low);draw()};
+$('#light').onclick=()=>{changed();low=!low;$('#light').setAttribute('aria-pressed',String(low));$('section').classList.toggle('sunset',low);const [id,,at]=presets[key];viewer?.focus(id,at,low);draw()};
 $('#zoomIn').onclick=()=>move(0,0,.83);$('#zoomOut').onclick=()=>move(0,0,1.2);
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
 canvas.onpointermove=e=>{if(!drag)return;move((drag[0]-e.clientX)*.006,(e.clientY-drag[1])*.005);drag=[e.clientX,e.clientY]};
 canvas.onlostpointercapture=()=>drag=null;
 canvas.onwheel=e=>{e.preventDefault();move(0,0,e.deltaY<0?.91:1.1)};
 canvas.onkeydown=e=>{const k=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].indexOf(e.key);if(k<0)return;e.preventDefault();move([.12,-.12,0,0,0,0][k],[0,0,.09,-.09,0,0][k],k===4?.9:k===5?1.1:1)};
-try{viewer=window.Mihr3D.createLandscape(canvas)}catch(e){console.error(e)}
-window.addEventListener('hashchange',start);new ResizeObserver(draw).observe(canvas);start();
+try{
+ cpu=query.get('cpu')==='1'||!canvas.getContext('webgl2',{alpha:true,antialias:true});
+ viewer=window.Mihr3D.createLandscape(canvas,cpu);
+}catch(e){failure='init';console.error(e)}
+window.addEventListener('hashchange',start);new ResizeObserver(()=>{
+ if(!viewer||failure)return;
+ if(sample){measure();return;}
+ if(result&&check!=='frame'&&(canvas.clientWidth!==lastSize[0]||canvas.clientHeight!==lastSize[1]))changed();
+ draw();
+ if(check==='frame')inspect();
+}).observe(canvas);start();
 </script>
 </html>

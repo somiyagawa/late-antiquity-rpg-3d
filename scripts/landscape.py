@@ -148,6 +148,16 @@ ALEXANDRIA = (
 )
 
 
+# Optional field meter. Count the completed composite, not individual passes.
+FIELD_METER = (
+    ('r.setClearColor(723207,1);let a=new Gn,o=new Ai(34,1,.08,1600)',
+     'r.setClearColor(723207,1);const fieldMeter=mhFieldMeter(i);let a=new Gn,o=new Ai(34,1,.08,1600)'),
+    ('q.render(ee),K.resize(ne,Ae,Math.min(2,devicePixelRatio||1))',
+     'q.render(ee),fieldMeter?.frame(),K.resize(ne,Ae,Math.min(2,devicePixelRatio||1))'),
+    ('F.dispose()),r.dispose(),ce.remove()}return{render:Zc,',
+     'F.dispose()),fieldMeter?.dispose(),r.dispose(),ce.remove()}return{render:Zc,'),
+)
+
 # Keep the original rig and gait for all other actors, including Addā.
 ALEX_PEOPLE = (
     ("  if (props.includes('sack')) { const b = bn();",
@@ -184,6 +194,26 @@ ALEX_PEOPLE = (
 )
 
 
+# The existing sailor carries his pole even outside the conversation.
+# No other figure, NPC descriptor, collision volume or dialogue line changes.
+PAMOUN = (
+    ('function mhBearingSpec(c, zone, npc, key, preset) {\n  if (!c',
+     'function mhBearingSpec(c, zone, npc, key, preset) {\n'
+     '  if(c && zone?.id==="alexandria_caesareum" && npc?.id==="alexandria_caesareum_sailor")c.pamoun=true;\n  if (!c'),
+    ("if (q.includes('pole')) b.add(Ki(.012, .014, 1.6, 7), '#7a5e3e', {p: [0, -.32, .09], r: [.42, 0, 0]});",
+     "if (q.includes('pole')) b.add(Ki(.012, .014, 1.6, 7), '#7a5e3e', spec.pamoun ? "
+     "{p: [0, -.109, .247], r: [1.2, 0, 0]} : {p: [0, -.32, .09], r: [.42, 0, 0]});"),
+    ('me.id=Me.id}Me||(me.id=null)',
+     'me.id=Me.id;if(ee.id==="alexandria_caesareum"&&Me.id==="alexandria_caesareum_sailor")'
+     'mhPamounFrame(me,He,ge,Re,Ae/J)}Me||(me.id=null)'),
+    ('for(let ve of Ct.values())ve.update(ee,De,o.position);if(ct&&!Oe&&',
+     'const pamoun=Re.id==="alexandria_caesareum"&&Ct.get("npc:alexandria_caesareum_sailor"),'
+     'atQuay=pamoun&&!te.active&&ge.talkingId==="alexandria_caesareum_sailor";'
+     'if(atQuay)mhPamounFace(gt,pamoun);for(let ve of Ct.values())ve.update(ee,De,o.position);'
+     'if(pamoun)mhPamounPose(pamoun,atQuay?gt:null,De);if(ct&&!Oe&&'),
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -201,7 +231,7 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
-    for change in (*SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA, *ALEX_PEOPLE):
+    for change in (*FIELD_METER, *SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA, *ALEX_PEOPLE, *PAMOUN):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:

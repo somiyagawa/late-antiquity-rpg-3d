@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# CI only. SwiftShader tests the WebGL 2 pipeline, not hardware speed.
+set -euo pipefail
+expected=$(jq -er '.modules["mihr3d-engine.js"].hosted_sha256' build-manifest.json)
+[[ "$expected" =~ ^[a-f0-9]{64}$ ]]
+version=${expected:0:12}
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+failed=0
+for host in https://late-antiquity-rpg-3d.vercel.app https://somiyagawa.github.io/late-antiquity-rpg-3d; do
+  current=false
+  for attempt in 1 2 3 4 5; do
+    if curl -fsS --max-time 12 "$host/landscape.html?release=$version" -o "$tmp/html" &&
+       grep -Fq "mihr3d-engine.js?v=$version" "$tmp/html" &&
+       curl -fsS --max-time 20 "$host/assets/modules/mihr3d-engine.js?v=$version" -o "$tmp/js" &&
+       echo "$expected  $tmp/js" | sha256sum --check --status; then
+      current=true
+      break
+    fi
+    sleep 5
+  done
+  if [[ $current != true ]]; then
+    echo "::error::$host does not yet serve engine $version"
+    failed=1
+    continue
+  fi
+  for view in pharos porters pamoun; do
+    url="$host/landscape.html?release=$version&check=frame#$view"
+    if timeout 40s google-chrome --headless --use-gl=angle --use-angle=swiftshader \
+      --user-data-dir="$(mktemp -d "$tmp/profile.XXXXXX")" --window-size=1024,768 \
+      --dump-dom "$url" >"$tmp/dom" 2>"$tmp/browser.log" &&
+      grep -Fq '<output data-status="webgl-ok">' "$tmp/dom" &&
+      grep -Eq "data-key=\"$view\" aria-pressed=\"true\"" "$tmp/dom"; then
+      echo "WebGL 2 pixels OK · $version · $url"
+    else
+      echo "::error::No verified WebGL 2 frame for $url"
+      failed=1
+    fi
+  done
+done
+exit "$failed"

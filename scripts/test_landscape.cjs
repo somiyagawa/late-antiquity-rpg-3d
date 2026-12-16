@@ -332,11 +332,11 @@ class Probe {
   }
 }
 context.Probe=Probe;context.window={};
-const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();';
+const ctor='const r=cpu?null:new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();';
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','pharos','emporium','porters','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','alexwalk','pharos','emporium','porters','pamoun','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
     if(site==='zeugma'){
@@ -347,8 +347,96 @@ for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma',
     }
   }
 }
-assert.equal(frames,30);
+assert.equal(frames,32);
 for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }
 console.log('Mesh, material injection, manifest and camera checks passed.');
+
+// Run actual fallback rasterisation, including rigs and the near-plane clip,
+// on every preset without needing a browser, a driver, a GPU or a save file.
+const views=vm.runInNewContext('('+html.split('const presets=')[1].split('};')[0]+'})');
+let pixels;
+const canvas={clientWidth:600,clientHeight:320,getContext(type){
+  assert.equal(type,'2d');
+  return {
+    createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),
+    putImageData:img=>{pixels=img.data}
+  };
+}};
+const soft=context.window.Mihr3D.createLandscape(canvas,true);
+for(const [k,[site,eye,at]] of Object.entries(views)){
+  soft.focus(site,at,false);
+  const [x,y,z]=eye.map((n,i)=>n-at[i]),d=Math.hypot(x,y,z);
+  const draw=t=>soft.draw(Math.atan2(x,z),Math.asin(y/d),d,t);
+  assert.ok(draw(0)&&soft.inspect(),k);
+  let count=0;
+  for(let i=3;i<pixels.length;i+=4)if(pixels[i])count++;
+  assert.ok(count>pixels.length/40,k);
+  if(k==='pamoun'){
+    const first=hash(pixels);draw(1.6);
+    assert.notEqual(first,hash(pixels));
+  }
+}
+console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK');
+
+// Feed a controlled foreground clock to the actual diagnostic UI. No test
+// result here is a device speed measurement.
+for(const backend of ['webgl','cpu']){
+  let now=1,serial=0,reads=0,visible=true;
+  const raf=new Map(),nodes={},listeners={};
+  const node=k=>nodes[k]??={dataset:{},setAttribute(){},addEventListener:(k,v)=>{listeners[k]=v}};
+  node('canvas').getContext=()=>backend==='webgl'?{}:null;
+  const ctx={
+    requestAnimationFrame:f=>{raf.set(++serial,f);return serial},cancelAnimationFrame:id=>raf.delete(id),
+    URLSearchParams,location:{hash:'#pamoun',search:'?check=1'},performance:{now:()=>now},console,
+    ResizeObserver:class{observe(){}},
+    document:{querySelector:node,querySelectorAll:()=>[],documentElement:{},addEventListener:(k,v)=>{listeners[k]=v}},
+    window:{addEventListener:(k,v)=>{listeners[k]=v},Mihr3D:{createLandscape:(c,cpu)=>{
+      assert.equal(cpu,backend==='cpu');
+      return {focus(){},draw(){return true},inspect(){reads++;return visible}};
+    }}}
+  };
+  function step(n){
+    for(let i=0;i<n;i++){now+=20;const work=[...raf.values()];raf.clear();work.forEach(f=>f(now))}
+  }
+  vm.runInNewContext(html.split('<script>')[1].split('</script>')[0],ctx);
+  step(60);ctx.document.hidden=true;listeners.visibilitychange();step(350);
+  assert.equal(reads,0);
+  ctx.document.hidden=false;listeners.visibilitychange();step(260);
+  assert.equal(reads,0);
+  step(30);assert.equal(reads,1);
+  assert.equal(node('output').dataset.status,backend+'-ok');
+  assert.match(node('output').textContent,/50\.0 FPS/);
+  node('#lang').onclick();assert.match(node('output').textContent,/Image detected/);
+  visible=false;node('#check').onclick();step(290);
+  assert.equal(node('output').dataset.status,'blank');
+  assert.doesNotMatch(node('output').textContent,/FPS/);
+  node('#check').onclick();listeners.webglcontextlost();step(5);
+  assert.equal(node('output').dataset.status,'error');
+  assert.equal(raf.size,0);
+}
+console.log('Visibility, timing, language, blank frame and context loss checks passed.');
+
+// WebGL readback accepts opaque scene variation, never the CSS sky or a
+// lost context. The optional field counter must retire with the engine.
+{
+  const helpers=engine.slice(engine.indexOf('function mhFieldMeter('),engine.indexOf('// A small read-only field viewer.'));
+  let now=50,timer,removed=false;
+  const badge={style:{},setAttribute(){},remove(){removed=true}};
+  const env={URLSearchParams,location:{search:''},performance:{now:()=>now},setTimeout:f=>(timer=f),clearTimeout:()=>{},
+    document:{body:{append(){}},createElement:()=>badge,addEventListener(){},removeEventListener(){}}};
+  vm.runInNewContext(helpers,env);
+  assert.equal(env.mhFieldMeter({}),null);
+  env.location.search='?fps=1';
+  const meter=env.mhFieldMeter({width:800,height:400});
+  for(let i=0;i<41;i++){meter.frame();now+=25}
+  assert.match(badge.textContent,/40\.0 FPS · 800×400/);
+  timer();assert.ok(badge.hidden);meter.dispose();assert.ok(removed);
+  const gl={drawingBufferWidth:100,drawingBufferHeight:60,isContextLost:()=>false,getError:()=>0,NO_ERROR:0,
+    readPixels:(x,y,w,h,f,t,line)=>line.fill(255)};
+  assert.equal(env.mhFrameVisible(gl),false);
+  gl.readPixels=(x,y,w,h,f,t,line)=>{line.fill(255);line[0]=0};
+  assert.ok(env.mhFrameVisible(gl));
+  gl.isContextLost=()=>true;assert.equal(env.mhFrameVisible(gl),false);
+}

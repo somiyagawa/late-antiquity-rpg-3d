@@ -1,0 +1,27 @@
+name: Check public WebGL 2 landscapes
+on:
+  workflow_run:
+    workflows: ["Deploy GitHub Pages"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  draw:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build-manifest.json
+            /scripts/check_public_3d.sh
+      - name: Verify release and draw the harbour on both hosts
+        run: bash scripts/check_public_3d.sh
