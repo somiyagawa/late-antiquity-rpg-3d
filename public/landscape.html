@@ -147,9 +147,6 @@ function report(){
  btn.disabled=!viewer||!!failure;
  btn.textContent=sample?(en?'Stop test':'計測を中止'):result?(en?'Test again':'再計測'):(en?'Test 3D · 5 s':'描画テスト 5秒');
  $('#game').href=sample||result?'./?fps=1':'./';
- $('#templeLabel').textContent=en?'15 temples':'神殿15か所';
- $('#otherLabel').textContent=en?'Towns and watersides':'街と水辺';
- if($('#temples').querySelector?.('[aria-pressed="true"]'))$('#note').textContent+=en?' Architectural study with simplified carving and terrain.':' 地形と彫刻を簡略化した建築模型。';
  $('#game').textContent=sample||result?(en?'Game with FPS':'本編でFPS表示'):(en?'Play the game':'本編へ');
  if(failure){
    out.textContent=failure==='lost'?(en?'Graphics context lost. Reload to retry.':'描画が中断しました。再読み込みしてください。'):

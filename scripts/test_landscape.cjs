@@ -472,6 +472,16 @@ for(const backend of ['webgl','cpu']){
     for(let i=0;i<n;i++){now+=20;const work=[...raf.values()];raf.clear();work.forEach(f=>f(now))}
   }
   vm.runInNewContext(html.split('<script>')[1].split('</script>')[0],ctx);
+  // The performance meter also refreshes on every visibility change.
+  // A caption belongs to a site and language, never to a meter refresh.
+  node('#temples').querySelector=()=>ctx.location.hash==='#esna'?{}:null;
+  ctx.location.hash='#esna';listeners.hashchange();
+  const checkCaption=phrase=>assert.equal(node('#note').textContent.split(phrase).length,2);
+  checkCaption('地形と彫刻を簡略化した建築模型');
+  node('#lang').onclick();checkCaption('Architectural study');
+  node('#lang').onclick();
+  ctx.location.hash='#pamoun';listeners.hashchange();
+  assert.ok(!node('#note').textContent.includes('地形と彫刻を簡略化した建築模型'));
   step(60);ctx.document.hidden=true;listeners.visibilitychange();step(350);
   assert.equal(reads,0);
   ctx.document.hidden=false;listeners.visibilitychange();step(260);
