@@ -159,6 +159,17 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    ('function ra(i,e,t,n,s,r,a,o,c){\nif(i.templeOverview',
+     'function ra(i,e,t,n,s,r,a,o,c){\nif(c==="edfu-composite")return mhEdfuCourtColumn(i,e,t,n,s,r,a,o);\nif(i.templeOverview'),
+    ("ra(i,e+side*l(3.9+col*4.15),t,g-l(1.8),A,S,r,o,'open');",
+     "ra(i,e+side*l(3.9+col*4.15),t,g-l(1.8),A,S,r,o,'edfu-composite');"),
+    ('const axis=front-depth/2, clear=l(4.9), jamb=(opening-clear)/2, doorH=l(14.3), bridgeTop=l(21);',
+     'const axis=front-depth/2, clear=l(5.34), jamb=(opening-clear)/2, doorH=l(14.21), bridgeTop=l(21.46);'),
+    ("    // Higher sockets mark the attachment points above the four mast channels.\n    for(const [a,b] of slots){\n      const u=(a+b)/2,w=.024;\n      mesh.quad(point(u-w,.935,-.025),point(u+w,.935,-.025),point(u+w,.958,-.025),point(u-w,.958,-.025),Ee('#514638'),inside,U.dark);\n    }",
+     "    // Two large clamp openings rise above each of the four mast channels.\n    // The masts themselves are omitted: the survey concludes that their planned\n    // installation probably never took place. Smaller apertures stand for the\n    // documented lighting and ventilation system; their exact shutters are lost.\n    for(const [a,b] of slots){\n      const u=(a+b)/2,w=.026;\n      for(const [lo,hi] of [[.704,.733],[.935,.962]])\n        mesh.quad(point(u-w,lo,-.028),point(u+w,lo,-.028),point(u+w,hi,-.028),point(u-w,hi,-.028),Ee('#443a30'),inside,U.dark);\n    }\n    const vents=sign<0?[[.16,.62],[.29,.79],[.69,.66],[.91,.82]]:[[.09,.82],[.31,.66],[.71,.79],[.84,.62]];\n    for(const [u,v] of vents){const w=.013,h=.011;\n      mesh.quad(point(u-w,v-h,-.031),point(u+w,v-h,-.031),point(u+w,v+h,-.031),point(u-w,v+h,-.031),Ee('#54493b'),inside,U.dark);\n    }"),
+    ('  mesh.under(cx,floor+doorH,axis,clear,depth*.93,shade,U.ashlar);\n  cornice(cx,floor+bridgeTop,axis,opening+l(2.1),depth*.94);',
+     '  mesh.under(cx,floor+doorH,axis,clear,depth*.93,shade,U.ashlar);\n  // Surveyed bridge construction used c. six-metre stone beams. Separate\n  // soffit courses make their bearing direction visible from the passage.\n  const beamN=7,beamD=depth*.82/beamN;\n  for(let k=0;k<beamN;k++)mesh.box(cx,floor+doorH,axis-depth*.41+(k+.5)*beamD,clear+l(.34),beamD-l(.06),l(.82),k%2?stone:edge,U.ashlar);\n  cornice(cx,floor+bridgeTop,axis,opening+l(2.1),depth*.94);'),
+
     ('else if(b==="O")v(x,p,i.columnH||u);',
      'else if(b==="O"){if(i.id!=="esna_hypostyle")v(x,p,i.columnH||u);}'),
     ("if(i.id==='dendera_hall')denderaPaintedBay(e,i.columnH||u);",

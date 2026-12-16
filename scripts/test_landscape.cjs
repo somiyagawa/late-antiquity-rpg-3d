@@ -21,7 +21,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhEsnaInterior,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -437,6 +437,22 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
   assert.equal(bad,-1,JSON.stringify(mesh.a.slice(Math.max(0,bad-8),bad+8)));
   assert.deepEqual([MH_TEMPLE_VIEWS.esna.hall.W,MH_TEMPLE_VIEWS.esna.hall.D,MH_TEMPLE_VIEWS.esna.hall.H],[37,20,15]);
   console.log('Esna 24-column hall, architraves and ceiling fields OK');
+}
+
+// Edfu keeps the surveyed court and gateway proportions. Composite capitals
+// replace only its 32 court columns; no mast is added to the pylon grooves.
+{
+  const {mhEdfuCourtColumn,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.edfu;
+  assert.deepEqual([model.court.L,model.court.W,model.court.cols,model.court.kind],
+    [46.88,42.305,12,'edfu-composite']);
+  const col=new Nc(),result=mhEdfuCourtColumn(col,0,0,0,.54,5.95,[.7,.6,.4],[.8,.7,.5]);
+  assert.ok(result.variant>=0&&result.variant<4&&col.k.length/3>150&&col.k.length/3<5000);
+  assert.ok(col.p.every(Number.isFinite)&&col.c.every(Number.isFinite));
+  const temple=new Nc();mhTempleStudy(temple,'edfu');
+  assert.ok(temple.k.length/3>8000&&temple.k.length/3<50000,temple.k.length/3);
+  assert.match(engine,/clear=l\(5\.34\).*doorH=l\(14\.21\).*bridgeTop=l\(21\.46\)/s);
+  console.log('Edfu surveyed court, composite capitals and pylon passage OK');
 }
 
 // The new scenery must stay clear of the playable court, the towpath

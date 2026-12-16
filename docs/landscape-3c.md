@@ -297,3 +297,21 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 外観の列柱室を37×20×15 mへ補正し、正面6本とスクリーン壁、内部の独立柱18本を分けた。内部はゲームの16×11マスに縮約しつつ、6本×3列、東西梁6本、天井7区画、主軸両側の天文区画三つずつという関係を維持する。黄と赤を主に、緑・青を抑えた色帯は保存後の色彩を参照した解釈的復元で、各柱の実測図・個別番号と一対一には対応しない。浮彫、ヒエログリフ、星座の個々の図像も省略した。外観の屋根、スクリーン壁の高さ、失われた奥殿、地盤、町並みは推定。既存の移動グリッド、入口、NPC、会話、衝突、保存形式は変更していない。
 
 自動検査では24柱（正面6・内部18）、梁6、天文区画6、有限頂点、外寸、50見学視点のCPU描画、日英切替、画面復旧を確認。WebGL 2は公開後に `landscape.html?check=1#esnafacade` と `#esnacolumns` で別途確認する。本編 `?fps=1` の実機値とは区別する。
+
+## 2026-12-17　エドフ、ホルス神殿の塔門と列柱中庭
+
+本編の `edfu_temple` と内部 `edfu_court`、見学の [塔門正面](../public/landscape.html#edfu)、[扉口と橋](../public/landscape.html#edfugate)、[32柱の中庭](../public/landscape.html#edfucourt)。神殿は前57年に公式に完成しており、アッダーの旅する西暦240〜270年代には既存の祭祀建築である。後世の埋没・近代の清掃状態をそのまま遡らせない。
+
+### 根拠と年代
+
+- Ulrike Fauerbach, [*Der große Pylon des Horus-Tempels von Edfu: eine bauforscherische Untersuchung*](https://extern.fis.uni-bamberg.de/entities/publication/c4da6c64-2bd4-4c05-b426-8b6f617f2701/) (Bamberg, 2009), pp.16, 34, 86, 161–162。塔門全幅69.745 m、奥行11.55 m、復元高33.53 m、扉口5.34 m、橋屋根21.46 mを採用。内部36室、8階と8中間階、62の採光・通風孔も同調査に基づく。正面の四溝には約40 mの旗竿が計画されたが、同研究は設置されなかった可能性が高いと結論するため、旗竿本体は置かない。
+- Ulrike Fauerbach, [“The Egyptian Capital: An Architectural Sketch,”](https://archiv.ub.uni-heidelberg.de/propylaeumdok/6092/1/Fauerbach_The_egyptian_capital_2009.pdf#page=5) in René Preys (ed.), *7. Ägyptologische Tempeltagung: Structuring Religion* (2009), pp.5–6, fig.8。中庭は東西の側列12本ずつと、後の設計変更による南側4本二列、計32本。多くが複合式柱頭であることを造形の根拠にした。
+- Fauerbach, [“Building Archaeology: Edfu,”](https://ahnp.ub.uni-heidelberg.de/journals/monsites/article/download/21800/15566#page=50), pp.49–51, pl.9。塔門橋に約6 m、断面約1 mの巨大石梁が用いられたとの観察を、扉口から見える梁下面の分節に反映した。
+- Commission des sciences et arts d’Égypte, [*Description de l’Égypte*, Antiquités I, pl.50](https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~320432~90089533)（刊行1820年）。平面・断面の照合に使用。これは作図当時の保存状態であり、3世紀の欠損を直接示す資料ではない。
+- [Yale Egyptology, “Overview of other Edfu monuments”](https://egyptology.yale.edu/expeditions/current-expeditions/tell-edfu-project/overview-other-edfu-monuments)。舗装中庭を三方から32柱が囲む配置を独立して照合した。現代の観光動線は復元に持ち込まない。
+
+### 実装と復元の確度
+
+**記録に直接基づく部分**は塔門と中庭の上記寸法、32柱の配列、四つの旗竿溝と各二つの締結孔、橋の高さと石梁、採光・通風孔の存在である。**妥当な再構成**として、中庭の柱頭を単一の花形から四種の控えめな複合式へ替え、砂岩の色幅を限定した。個々の柱頭を現存柱番号と一対一には対応させていない。塔門正面に見せる採光孔は総数62の一部を代表させたもので、位置と布張り木枠の外観は未確定。梁の本数、目地、風化、堆砂も模型上の推定である。**創作**は見学用の光、空、カメラ位置。既存のアッダーの進行、NPC、会話、試問、移動グリッド、衝突、保存形式は変更しない。
+
+時代錯誤を避けるため、計画だけで終わった可能性の高い旗竿を完成状態で立てず、近代の照明・柵・舗装、キリスト教期以後の転用施設も加えない。現存の浮彫写真は既存の正面貼付を維持し、読めない碑文や彩色を新作していない。

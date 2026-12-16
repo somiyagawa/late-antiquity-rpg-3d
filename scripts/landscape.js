@@ -2363,7 +2363,7 @@ const MH_TEMPLE_VIEWS={
   edfu:{name: 'エドフのホルス神殿', reliefs: false, stone: '#d3ba8f', stone2: '#bea277', capital: '#dcc59c', zf: 3.5,
         enclosure: {W: 54, L: 120, H: 13, stone: true, front: -12, frontWall: false, t: 2.5},
         edfuPylon: true, pylon: {w: 69.745, h: 33.53, t: 11.55, gate: 7.25},
-        court: {L: 46, W: 44, cols: 12, colH: 11, colR: 1, kind: 'open', back: false},
+        court: {L: 46.88, W: 42.305, cols: 12, colH: 11, colR: 1, kind: 'edfu-composite', back: false},
         hall: {W: 38, D: 20, H: 16, nx: 6, nz: 3, colH: 13, colR: 1.1, kind: 'open', screen: true, screenH: 6.5},
         inner: [{W: 34, D: 15, H: 13}, {W: 34, D: 40, H: 11}]},
   komombo:{name: 'コム・オンボの二重神殿', stone: '#cfb48b', stone2: '#b89b72', capital: '#d9c29a', zf: 3.5, double: 9,
@@ -3402,4 +3402,35 @@ function mhEsnaInterior(zone,m,{xi,St,we}) {
       m.box(x,3.356,z,1.22,.012,.26,(Math.round(z*10)+bay)%3===0?blue:yellow,we.plaster);
   }
   return {columns:24,facade:6,interior:18,architraves:6,ceilingFields:6};
+}
+
+// Edfu's court has thirty-two columns: twelve down each long side and
+// two southern rows of four. Fauerbach found that most capitals are
+// composite. The exact plant combination varies from column to column;
+// these four restrained variants reproduce that variety without claiming
+// a one-to-one epigraphic copy of every capital.
+function mhEdfuCourtColumn(m,x,y,z,r,h,shaft,capital) {
+  const variant=Math.abs(Math.round(x*91+z*137))%4;
+  const shaftH=h*.735, dark=capital.map(v=>v*.82), light=capital.map(v=>Math.min(1,v*1.075));
+  m.cylinder(x,y,z,r*1.10,r*.92,shaftH,12,shaft,0,U.ashlar);
+  m.cylinder(x,y+shaftH,z,r*.93,r*1.04,h*.055,12,dark,0,U.ashlar);
+  m.cylinder(x,y+shaftH+h*.052,z,r*1.02,r*(1.23+variant*.035),h*.073,12,capital,Math.PI/12,U.ashlar);
+  const tiers=variant===3?3:2;
+  for(let tier=0;tier<tiers;tier++){
+    const petals=8+tier*4, y0=y+shaftH+h*(.105+tier*.055), y1=y0+h*(.105-tier*.012);
+    const inner=r*(.82+tier*.08), outer=r*(1.42+tier*.15+variant*.035);
+    for(let k=0;k<petals;k++){
+      const a=2*Math.PI*(k+(tier&1)*.5)/petals, b=2*Math.PI*(k+.72+(tier&1)*.5)/petals;
+      const mid=(a+b)/2, spread=.14-tier*.018;
+      m.quad([x+Math.cos(a)*inner,y0,z+Math.sin(a)*inner],
+        [x+Math.cos(b)*inner,y0,z+Math.sin(b)*inner],
+        [x+Math.cos(mid+spread)*outer,y1,z+Math.sin(mid+spread)*outer],
+        [x+Math.cos(mid-spread)*outer,y1,z+Math.sin(mid-spread)*outer],
+        (k+tier+variant)%3?capital:light,[x,y+shaftH,z],U.ashlar);
+    }
+  }
+  const crownY=y+h*.92;
+  m.cylinder(x,crownY-h*.055,z,r*(1.45+variant*.04),r*(1.72+variant*.035),h*.07,12,capital,Math.PI/12,U.ashlar);
+  m.box(x,crownY,z,r*3.65,r*3.42,h*.08,shaft,U.ashlar,light);
+  return {variant,shaftH};
 }
