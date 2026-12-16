@@ -21,9 +21,9 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
-const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
+const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
   const a=new Nc(), b=new Nc();
   build(a,0);build(b,0);
@@ -108,6 +108,38 @@ assert.ok(html.includes('data-key="seleucia"') && html.includes("seleucia:['veh'
 // margin beyond the model. No changes to exits, view list or collisions.
 // The playable road keeps its two wet columns, its level path and both
 // exits. Only the viewer expands the span and supplies its own water.
+// The capital's hall renderer uses two grids. The street west of the
+// opening is free on both sides, and a stall exists only on the fine grid.
+{
+  const grid=Array(82).fill(' '.repeat(91));
+  grid[79]=grid[81]=' '.repeat(84)+'LL.LLLL';
+  grid[80]=' '.repeat(84)+'.......';
+  const fine=[];
+  fine[400]='.'.repeat(436)+'L';
+  const zone={id:'alexandria_polis',grid,arch3d:'hall',archStyle:'mouseion',__src:{grid:fine}};
+  const snapshot=JSON.stringify(zone);
+  const batch=new Xh();
+  mhCanopicField(batch,zone);
+  const a=batch.a;
+  assert.ok(a.length%30===0 && a.length/30<28000 && a.every(Number.isFinite));
+  let shafts=0,cloth=0,paving=0;
+  for(let i=0;i<a.length;i+=10){
+    const x=(a[i]-87)*40,y=(a[i+1]-.013)*40,z=(a[i+2]-80)*40;
+    if(y>.05)assert.ok(x<=-60+1e-5 || x>=-20-1e-5);
+    if(a[i+9]===9)shafts++;
+    if(a[i+9]===6){assert.ok(x>-12 && x<-4 && z<-13);cloth++;}
+    if(a[i+9]===2){assert.ok(y>0 && y<.05);paving++;}
+  }
+  assert.ok(shafts && cloth && paving);
+  const baseline=S0({...zone,id:'another_hall'});
+  const shipped=S0(zone);
+  assert.equal(shipped.length-baseline.length,a.length);
+  assert.equal(JSON.stringify(zone),snapshot);
+  console.log('alexandria_polis',a.length/30,'extra triangles with one stall');
+}
+for(const key of ['alexandria','alexmarket']){
+  assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'alexandria'"));
+}
 const crossing=Oc({id:'w_road_zeugma'});
 assert.deepEqual(Array.from(crossing.items,o=>o.build),[mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast]);
 for(const o of crossing.items){
@@ -188,7 +220,7 @@ const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();'
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','alexandria','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
     if(site==='zeugma'){
@@ -199,7 +231,7 @@ for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma',
     }
   }
 }
-assert.equal(frames,20);
+assert.equal(frames,22);
 for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }

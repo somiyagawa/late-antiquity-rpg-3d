@@ -37,6 +37,8 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button data-key="tesserae">モザイクの工房</button>
 <button data-key="zeugma">ゼウグマの渡し</button>
 <button data-key="pontoons">舟と板床</button>
+<button data-key="alexandria">カノーポス通り</button>
+<button data-key="alexmarket">列柱の下の店</button>
 </nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
@@ -51,11 +53,13 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=1cd7db420978"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=2d9cfc7e68ae"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ alexandria:['alexandria',[-18,4.95,-7],[10,3.3,-10],'カノーポス通り','Canopic Street','アレクサンドリア。赤い柱の列が灰色に変わる。向こうの横道で、列柱の影がふっと切れる。柱の色の並びは推定。','Alexandria. Red shafts give way to grey ones. At a side street the line of shadows breaks. The order of the colours is conjectural.'],
+ alexmarket:['alexandria',[-1,1.9,-6],[-8,3.6,-16],'列柱の下の店','Under the colonnade','日除けの下に並ぶ壺。石畳に照り返す光が、壺の肩に届く。店構えと品揃えは想像による復元。','Light reflected off the paving catches the shoulders of the jars under the awning. The shopfront and its wares are imagined.'],
  zeugma:['zeugma',[20,6.9,21],[-12,2.8,3.2],'ゼウグマの渡し','The crossing at Zeugma','ユーフラテスを西へ渡る。平らな東岸を背に、岩を削って段をつけた町が見えてくる。西岸の家々は石灰岩の腰壁に日干し煉瓦を積んだ。家の並びは推定。','Crossing the Euphrates westward, you leave the flat eastern bank and see terraces cut into rock. Houses on the west bank had mudbrick walls above limestone bases. Their layout here is conjectural.'],
  pontoons:['zeugma',[.48,1.58,7.97],[-.72,.04,5.36],'舟と板床','Boats beneath the deck','上流に舳先をそろえた舟。隣り合う舟に梁を渡し、その上に板を敷く。アッダーがここを通る日に舟橋があったかはわからない。川幅と舟の数は縮約した。','Bows point upstream. Beams link the boats and carry a deck of transverse planks. Whether a pontoon bridge was in place when Addā passed is unknown. Both river width and boat count are compressed.'],
  edessa:['edessa',[28.2,2.46,10.5],[35.7,1.05,2.95],'エデッサのダイサン川','The Daisan at Edessa','川と軒先のあいだに、広い空地がある。『エデッサ年代記』は、201年の洪水のあと、職人たちが水際から小屋を移すよう命じられたと伝える。建物の並びは推定。','An open strip separates the river from the eaves. The Chronicle of Edessa reports that after the flood of 201, artisans were ordered to move their huts away from the water. The layout is conjectural.'],

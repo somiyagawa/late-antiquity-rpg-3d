@@ -142,6 +142,12 @@ ZEUGMA = (
 )
 
 
+ALEXANDRIA = (
+    'templeStoneCarver});if(i.id==="edfu_court")',
+    'templeStoneCarver});if(i.id==="alexandria_polis")mhCanopicField(e,i);if(i.id==="edfu_court")',
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -156,7 +162,7 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
-    for change in (*SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA):
+    for change in (*SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:

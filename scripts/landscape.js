@@ -328,6 +328,7 @@ function mhLandscapeView(canvas) {
     if(site!==id) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
+      else if(id==='alexandria')mhCanopic(data);
       else if(id==='zeugma')mhZeugmaView(data);
       else if(id==='edessa'){
         mhEdessaShops(data,0);
@@ -359,7 +360,7 @@ function mhLandscapeView(canvas) {
       site=id;
     }
     // Keep the full arc inside the shadow map in the wide view.
-    const span=id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -1193,4 +1194,146 @@ function mhZeugmaView(m){
       glint,[x,-1,z],U.sea);
   }
   mhZeugmaBoats(m,0,19,2);
+}
+
+// Canopic Street, around the opening position (437,402). The city renderer
+// batches in 40 m units and sRGB. The inspection viewer takes metres and linear RGB.
+function mhCanopicField(batch,zone){
+  const m=new Nc();
+  mhCanopic(m,zone);
+  const kinds={2:we.rock,3:we.paving,5:we.ashlar,8:we.plaster,11:we.plaster,12:we.wood};
+  for(let i=0,j=0;i<m.k.length;i++,j+=3){
+    batch.a.push(87+m.p[j]/40,.013+m.p[j+1]/40,80+m.p[j+2]/40,
+      m.n[j],m.n[j+1],m.n[j+2],m.c[j],m.c[j+1],m.c[j+2],kinds[m.k[i]]);
+  }
+}
+function mhCanopic(m,zone){
+  const C=zone?St:Nt, R=mhRng(25887), shade=(c,f)=>c.map(x=>x*f);
+  const cream=C('#ede3cd'), sand=C('#cdbfa6'), joint=C('#92816b'), red=C('#984d38');
+  const oak=C('#815136'), dark=C('#392a23'), chalk=C('#f3ecdc'), stone=C('#c9bda6');
+  const box=(...a)=>m.box(...a);
+  if(!zone){
+    box(0,-.45,0,440,190,.45,stone,U.rubble);
+    box(0,0,0,200,40,.008,joint,U.rubble);
+    for(const side of [-1,1])for(const end of [-1,1]){
+      box(end*175,0,side*30,70,16,12,sand,11);
+      box(end*175,7.48,side*18.8,70,4,1.2,cream);
+      for(let i=145;i<210;i+=10)m.cylinder(end*i,0,17.6*side,.7,.62,7.48,8,joint);
+    }
+  }
+  // Offset courses. Break the joints and vary the tone at individual slab scale.
+  // No solid curbs or replacements of the walkable surface in the collision grid.
+  for(let row=-16;row<16;row++){
+    const z=row*1.25, h=.033, ref=[0,-1,z];
+    let a=-100,b=a;
+    while(a<100){
+      const edge=a+1.38+R()*1.22, end=edge>99.55?100:edge;
+      const d=end===100?end:end+.24*(R()-.5);
+      const buff=shade(row<-11||row>=11?sand:stone,.91+R()*.15);
+      const p=[a+.021,h,z+.019], q=[end-.021,h,z+.019];
+      const r=[d-.021,h,z+1.231], s=[b+.021,h,z+1.231];
+      if(end-a>.38 && R()<.18){
+        const cut=.07+.21*R(), u=[d-cut,h,r[2]], v=[d-.021,h,r[2]-cut];
+        m.quad(p,q,v,u,buff,ref,U.rubble);m.tri(p,u,s,buff,ref,U.rubble);
+      }else m.quad(p,q,r,s,buff,ref,U.rubble);
+      a=end;b=d;
+    }
+  }
+  // The isolated camera has no save state. Sample five stall positions
+  // from the polis initializer. In play always consult the live grid.
+  const stalls=new Set(['84,-1,1','84,1,-1','87,-1,-1','87,1,1','89,-1,-1']);
+  // Preserve interruptions at cross streets. Work over the existing column
+  // cores and roof, leaving distant stretches to the original city batch.
+  for(let cell=84;cell<=90;cell++)for(const side of [-1,1]){
+    if(zone?zone.grid[80+side]?.[cell]!=='L':cell===86)continue;
+    const X=40*(cell-87), Z=side*17.6, near=Math.abs(X)<=40;
+    const shaft=C((cell+side)%3===0?'#8e8d89':'#ae7162');
+    const facia=(z,y,w,h,c)=>box(X,y,side*z,40,w,h,c);
+    if(!zone){
+      facia(18.8,7.48,4,1.2,sand);
+      // Surroundings supplied by monument-sites in play.
+      for(let j=-15;j<=15;j+=10){
+        const x=X+j,H=10+(Math.abs(cell*3+(j+15)/10*2+side)%5)*1.48;
+        const plaster=C(['#d8bc96','#d8c8b0','#e5d7b4'][(cell+j+side+18)%3]);
+        box(x,0,side*30,10,16,H,plaster,11);
+        box(x,H,side*30,10,16.5,.29,cream);
+        box(x,0,side*21.95,10,.16,1.1,red,11);
+        box(x,0,side*21.8,4,.25,3.6,dark,8);
+        box(x,3.6,side*21.8,4.6,.48,.26,oak,12);
+        for(const a of [-1,1]){
+          box(x+a*2.04,0,side*21.68,.21,.36,3.6,sand);
+          for(let k=0;k<(a===1?4:2);k++)
+            box(x+a*(1.76-.46*k),0,side*21.58,.43,.16,3.55,shade(oak,.91+.04*k),12);
+          for(const y of [.42,2.96])box(x+a*(a===1?1.07:1.53),y,side*21.47,a===1?1.78:.86,.1,.15,dark,12);
+        }
+        for(let y=5;y<H-1.5;y+=3.45)for(const u of [-3,0,3]){
+          box(x+u,y,side*21.91,1.22,.22,1.53,dark,8);
+          box(x+u,y-.17,side*21.8,1.51,.52,.18,cream);
+          box(x+u-.31,y,side*21.74,.6,.15,1.52,oak,12);
+        }
+      }
+    }
+    facia(18.8,7.44,4.18,.25,cream);
+    m.under(X,7.438,side*18.8,40,4.18,joint);
+    facia(16.71,7.69,.23,.55,sand);
+    facia(16.57,7.84,.07,.106,red);
+    facia(16.67,8.24,.5,.15,cream);
+    facia(18.64,8.63,4.96,.24,cream);
+    facia(18.64,8.87,4.85,.105,C('#b67252'));
+    if(near)for(let j=-19.75;j<20;j+=.5)box(X+j,8.39,side*16.55,.27,.48,.24,cream);
+    for(const u of [-15,-5,5,15]){
+      const x=X+u, n=near?16:10;
+      const drum=(y,b,t,h,c,k=U.ashlar)=>m.cylinder(x,y,Z,b,t,h,n,c,0,k);
+      box(x,.035,Z,1.96,1.96,.29,sand);
+      drum(.325,.94,.86,.16,cream);
+      drum(.485,.8,.74,.12,joint);
+      drum(.605,.83,.71,.15,cream);
+      drum(.755,.706,.608,5.44,shade(shaft,.95+R()*.09),U.granite);
+      drum(6.195,.7,.73,.15,cream);
+      drum(6.345,.685,1.09,.535,chalk);
+      box(x,6.88,Z,1.97,1.97,.255,sand);
+      box(x,7.135,Z,2.18,2.18,.305,cream);
+      if(near)for(let j=0;j<12;j++){
+        const a=j*Math.PI/6;
+        const leaf=(r,y,t)=>[x+r*Math.cos(a+t),y,Z+r*Math.sin(a+t)];
+        const o=leaf(.56,6.63,0), tip=leaf(1.135,6.88,0), root=leaf(.72,6.38,0);
+        for(const sign of [-1,1])m.tri(root,leaf(1.013,6.71,sign*.2),tip,sign>0?cream:sand,o,U.ashlar);
+      }
+    }
+    for(const u of [-1,1]){
+      // L on the fine grid only. Never install a counter on a path or a doorway.
+      if(zone?zone.__src?.grid?.[402+2*side]?.[5*cell+2+u]!=='L':!stalls.has([cell,side,u].join(',')))continue;
+      const x=X+u*8, fabric=C(['#963f32','#386866','#a6682b'][(cell+side*2+u)%3]);
+      if(!zone){
+        box(x,0,16*side,6,2.8,1.08,oak,12);
+        for(const a of [-3,3])for(const d of [14.2,18.6])box(x+a,0,side*d,.17,.17,d===14.2?4:4.69,oak,12);
+        for(let j=-2;j<=2;j++){
+          const c=j%2?red:C('#bd784a');
+          m.cylinder(x+j,1.08,16*side,.19,.39,.57,10,c);
+          m.cylinder(x+j,1.65,16*side,.39,.16,.21,10,c);
+          m.cylinder(x+j,1.86,16*side,.14,.17,.23,10,c,0,U.ashlar,dark);
+          for(const a of [-1,1]){
+            box(x+j+a*.32,1.68,16*side,.061,.072,.3,c);
+            box(x+j+a*.24,1.965,16*side,.211,.072,.067,c);
+          }
+        }
+      }
+      for(let j=-2.75;j<3;j+=.5)box(x+j,.06,14.56*side,.477,.13,.94,shade(oak,.8+R()*.28),12);
+      box(x,1,14.51*side,6.12,.21,.09,sand);
+      for(const d of [14.2,18.6]){
+        const h=d===14.2?3.94:4.59;
+        box(x,h,d*side,6.44,.15,.17,oak,12);
+        for(const a of [-3,3])box(x+a,h+.1,d*side,.15,.15,.18,oak,12);
+      }
+      // Loose woven edge below the old taut canopy, striped across the warp.
+      const pt=(j,d)=>[x-3.51+j*.39,4.01+.72*d+.13*(1-Math.sin(j*Math.PI/18)),side*(13.32+5.72*d)];
+      for(let j=0;j<18;j++){
+        const c=j%6===1||j%6===4?cream:fabric;
+        const a=pt(j,0), b=pt(j+1,0);
+        const hem=(p,i)=>[p[0],p[1]-.31-.04*Math.sin(i*4),p[2]+side*.04];
+        m.quad(a,b,pt(j+1,1),pt(j,1),c,[x,-1,0],11);
+        m.quad(a,b,hem(b,j+1),hem(a,j),c,[x,3.8,side*17],11);
+      }
+    }
+  }
 }
