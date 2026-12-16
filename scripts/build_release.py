@@ -12,6 +12,7 @@ import re
 import tempfile
 from pathlib import Path
 
+from landscape import adapt_landscape
 from release_art import html_illustrations, illustrations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,6 +66,8 @@ def tag(name, version='', *, lazy=True):
 
 
 def adapt(name, body, restore=False):
+    if name == 'mihr3d-engine.js':
+        body = adapt_landscape(body, restore)
     for original, hosted in CHANGES.get(name, []):
         before, after = (hosted, original) if restore else (original, hosted)
         before, after = before.encode(), after.encode()

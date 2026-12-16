@@ -9866,6 +9866,337 @@ function mhHeliopolisSite(i, t) {
 // Karanis: multi-storey mud-brick houses in blocks along two broad north–south streets, a granary with vaulted
 // chambers round a court, the limestone South Temple (Pnepheros and Petesouchos; facade to the east, paved walk,
 // colonnaded court), the North Temple with its pylon (being abandoned in the mid-3rd century), dovecotes.
+/* landscape-3c:begin */
+// Third-century field details. These builders share the existing monument batch,
+// world scale and shadow pass. All dimensions inside a facade are in metres.
+// For evidence, assumptions and exclusions see docs/landscape-3c.md.
+function mhKaranisHome(mesh, cx, base, cz, row, column) {
+  const seed = row * 19 + column * 83 + 31, rand = mhRng(seed);
+  const tint = (c, f) => c.map(x => x * f);
+  const clay = Ee(['#b39972', '#ae906d', '#a48361', '#bc9e77', '#b09169'][seed % 5], .90 + .16 * rand());
+  const earth = 11, timber = 12, brown = Ee('#705034'), deep = Ee('#291e16');
+  const H = 5.88 + (seed % 3) * 1.27 + rand() * .36;
+  const floors = H < 6.5 ? 2 : 3, level = H / floors;
+  const half = 4.5, top = base + l(H);
+  const center = [cx, base + l(H / 2), cz];
+  // The four faces meet on the old 9 m square footprint. Cut out actual recesses
+  // and close them at depth, keeping the original non-enterable boundary.
+  for (let face = 0; face < 4; face++) {
+    const dx = [0, 1, 0, -1][face], dz = [1, 0, -1, 0][face];
+    const p = (u, h, d = 0) => [cx + l(dz * u + dx * (half + d)), base + l(h), cz + l(dx * -u + dz * (half + d))];
+    const box = (u, h, d, w, ht, dep, c, mat = timber) => {
+      const a = p(u, h, d);
+      mesh.box(...a, l(dx ? dep : w), l(dx ? w : dep), l(ht), c, mat);
+    };
+    const sheet = (x, y, X, Y, d, color, mat) => {
+      if (Y > y && X > x) mesh.quad(p(x,y,d), p(X,y,d), p(X,Y,d), p(x,Y,d), color, center, mat);
+    };
+    const hole = (x, y, w, h, door) => {
+      const X = x + w, Y = y + h, d = door ? -.23 : -.33;
+      const lining = [p(x,y), p(X,y), p(X,Y), p(x,Y)], back = lining.map((_, k) => p(k===1 || k===2 ? X : x, k>1 ? Y : y, d));
+      // The reveals face INTO the opening. Use one interior reference per side.
+      for (let j = 0; j < 4; j++) {
+        const k = (j + 1) % 4;
+        const ref = p(x + w * [.5,1.5,.5,-.5][j], y + h * [-.5,.5,1.5,.5][j], d / 2);
+        mesh.quad(lining[j], lining[k], back[k], back[j], tint(clay,[.95,.63,.42,.69][j]), ref, earth);
+      }
+      sheet(x,y,X,Y,d,door ? Ee('#57402e') : Ee('#181511'),U.dark);
+      const mid = x + w/2, frame = tint(brown, .84 + rand() * .28);
+      for (const side of [x+.04,X-.04]) box(side, y, -.06, .08,h,.14,frame);
+      box(mid, Y-.075, -.04, w+.21,.095,.18,tint(frame,1.14));
+      box(mid, y, -.045, w+.07,.065,.2,frame);
+      if (door) {
+        // A few joined panel doors and simpler planked leaves.
+        const panels = (seed % 4 === 1);
+        for (let n = 0; n < (panels ? 2 : 5); n++) {
+          const count = panels ? 2 : 5, size = (w-.16)/count, left = x+.08 + n*size;
+          sheet(left+.008,y+.06,left+size-.008,Y-.08,d+.012,tint(frame,.78+.25*rand()),timber);
+        }
+        if (panels) {
+          for (const a of [x+.12,mid,X-.12]) box(a,y+.055,d+.05,.075,h-.12,.08,frame);
+          for (const a of [.09,.48,1.25,1.8]) box(mid,y+a,d+.048,w-.14,.09,.07,tint(frame,1.12));
+        }
+        box(mid,y-.02,.06,w+.3,.09,.22,Ee('#ab9875'),U.rubble);
+      } else {
+        const vertical = rand() > .4;
+        for (const f of [.33,.66]) {
+          const u = vertical ? x+w*f : mid;
+          const v = vertical ? y+.04 : y+h*f;
+          box(u,v,-.097,vertical ? .043 : w-.1,vertical ? h-.08 : .042,.05,frame);
+        }
+      }
+    };
+    // Vary the height and alignment of construction lifts, rough repairs and
+    // upper windows. The openings sit high, tucked under the next floor.
+    const entrance = face === 0 ? (rand()-.5)*1.8 : null;
+    for (let storey = 0; storey < floors; storey++) {
+      const y = storey*level, Y = y+level, c = tint(clay,.95+rand()*.1);
+      const openings = [];
+      if (entrance !== null && storey===0) openings.push([entrance-.56,.03,1.12,1.99,true]);
+      if (face !== 2 || storey > 0) {
+        for (const side of [-1,1]) {
+          if (rand() < (face === 0 ? .14 : .42)) continue;
+          const h = .37 + rand()*.22, w = .51 + rand()*.37;
+          openings.push([side*(2.4+rand()*.65)-w/2,Y-.34-h-rand()*.18,w,h,false]);
+        }
+      }
+      let left = -half;
+      for (const [x,v,w,h,door] of openings.sort((a,b)=>a[0]-b[0])) {
+        sheet(left,y,x,Y,0,c,earth);
+        sheet(x,y,x+w,v,0,c,earth);
+        sheet(x,v+h,x+w,Y,0,c,earth);
+        hole(x,v,w,h,door);
+        left = x+w;
+      }
+      sheet(left,y,half,Y,0,c,earth);
+    }
+    // Branch ends visible only where the mud covering is worn away.
+    if (face % 2 === seed % 2) {
+      const start = -3.9 + rand()*4.4;
+      for (let j = 0; j < 8; j++) {
+        const w = .105 + .063*rand();
+        box(start+j*.275,H-.24+rand()*.048,.018,w,w,.07+.14*rand(),tint(brown,.72+.4*rand()));
+      }
+    }
+    box(0,H,-.16,face%2 ? 8.36 : 9,.23+rand()*.13,.32,tint(clay,1.06),earth);
+  }
+  mesh.quad([cx-l(half),top,cz-l(half)], [cx+l(half),top,cz-l(half)], [cx+l(half),top,cz+l(half)], [cx-l(half),top,cz+l(half)], tint(clay,1.12),center,U.rubble);
+  if (seed % 4 === 0) {
+    const x = cx + l(2), z = cz - l(2.3);
+    mesh.box(x,top,z,l(2.5),l(2.8),l(2.14),tint(clay,.94),earth,clay);
+    Fh(mesh,x,top,z+l(1.415),l(.81),l(1.79),deep);
+  }
+  // A small upper-level dovecote near the granary. Pots belong on the inner walls.
+  if (column === 0 && row === 1) {
+    const x = cx+l(1.75), z = cz-l(1.9);
+    for (const side of [-1,1]) {
+      mesh.box(x+side*l(1.3),top,z,l(.38),l(2.98),l(2.06),clay,earth);
+      mesh.box(x,top,z+side*l(1.3),l(2.22),l(.38),l(2.06),clay,earth);
+    }
+    for (let j=0;j<4;j++) for (let k=0;k<5;k++) {
+      const y=top+l(.28+j*.43), a=x+l((k-2)*.41);
+      const rim=(r,d)=>Nh(l(r),9).map(([u,v])=>[a+u,y+v,z-l(d)]);
+      const ref=[a,y,z-l(1.23)], mouth=rim(.113,1.033);
+      mesh.stitch(rim(.162,1.12),rim(.15,1.03),Ee('#a46846'),ref,U.rubble);
+      mesh.stitch(rim(.15,1.03),mouth,Ee('#c88659'),ref,U.rubble);
+      for(let b=1;b<8;b++) mesh.tri(mouth[0],mouth[b],mouth[b+1],deep,ref,U.dark);
+    }
+  }
+}
+
+// Phoenix dactylifera. Give nearby fronds separate pinnae, but use notched
+// folded surfaces across the 230 m reach. Young crowns sit lower in each stand.
+function mhDateStand(m, x, y, z, seed, height, close) {
+  const R = mhRng(seed), trunk = Ee('#786244'), dry = Ee('#99815b');
+  const H=l(height), radius=l(.16+.036*R()), angle=R()*6.28;
+  const off=H*(.025+.068*R()), axis=t=>[x+Math.cos(angle)*off*t*t, y+H*t, z+Math.sin(angle)*off*t*t];
+  const segments = close ? 13 : 3, sides=close?9:5;
+  let last;
+  for(let n=0;n<=segments;n++){
+    const a=axis(n/segments), r=radius*(n===0?1.6:n===segments?1.75:n%2?1:1.11);
+    const ring=Nh(r,sides).map(([u,v])=>[a[0]+u,a[1],a[2]+v]);
+    if(n) m.stitch(last,ring,trunk.map(t=>t*(n%2?.9:1.1)),a,12);
+    last=ring;
+  }
+  const [cx,cy,cz]=axis(1), count=close?26:16;
+  for(let k=0;k<count;k++){
+    const f=k/count, a=k*2.399963+angle+(R()-.5)*.37, u=Math.cos(a), v=Math.sin(a);
+    const dead=f>.86, hue=dead?dry:Ee(['#697c49','#587144','#859359','#4f6742'][k%4]);
+    const length=l(3.35+R()*1.5)*(dead?.79:1), spread=.4+Math.min(.6,1.5*f);
+    const at=(s,b=0,d=0)=>{
+      const h=length*((1.1-1.46*f)*s-(.34+.4*f)*s*s);
+      return [cx+length*u*spread*s-v*b,cy+h+d,cz+length*v*spread*s+u*b];
+    };
+    const N=close?9:4, ref=[cx,cy-length*2,cz];
+    for(let j=0;j<N;j++){
+      const s=j/N, t=(j+1)/N, w=l(close?.046:.48);
+      const width=q=>w*(.09+Math.sin(q*3.14)*.91)*(q===1?.03:1);
+      for(const side of [-1,1]){
+        const c=hue.map(a=>a*(side>0?1.06:.79));
+        m.quad(at(s),at(t),at(t,side*width(t),-width(t)*.36),at(s,side*width(s),-width(s)*.36),c,ref,U.dark);
+        if(!close || j===0) continue;
+        const reach=l(.32+.27*Math.sin(s*3.14))*(.88+.24*R());
+        m.tri(at(s),at(t-.008),at(s+.115,side*reach,l(.16-.49*f-.12*t)),c,ref,U.dark);
+      }
+    }
+  }
+}
+
+function mhTigrisShore(m,t,x0,W) {
+  const R=mhRng(245), wet=Ee('#78634c'), clay=Ee('#af9470'), top=Ee('#b79d77');
+  const river=t-l(1.2), x1=x0+W, below=[x0,t-8,5];
+  // Keep a single water surface and the old boat datum. Suspended silt changes
+  // the water colour gradually as the banks get shallower.
+  const bands=[0,1.3,3.8,9,W-10,W-3,W];
+  const colors=['#837c5f','#71775b','#576e60','#456964','#496b66','#686f56','#837957'].map(h=>Ee(h));
+  for(let j=1;j<bands.length;j++){
+    const a=x0+bands[j-1], b=x0+bands[j], pos=m.c.length;
+    m.quad([a,river,-120],[b,river,-120],[b,river,130],[a,river,130],colors[j],below,U.sea);
+    for(let k=pos;k<m.c.length;k+=3) if(m.p[k]===a) for(let ch=0;ch<3;ch++) m.c[k+ch]=colors[j-1][ch];
+  }
+  // Low irregular silt banks. Slopes extend below water so shoreline edges
+  // never float. The dry lip stays at the level of the existing shore.
+  for(const side of [1,-1]){
+    let prev;
+    for(let j=0;j<=125;j++){
+      const z=-120+2*j, bank=side===1?x0:x1, edge=side===1&&z>=-4&&z<=12;
+      const w=edge?.38+.08*R():.55+1.1*R()+.34*Math.sin(.37*z);
+      const pt=(a,h)=>[bank+a*side,t+l(h),z];
+      const row=[pt(side===1?-1.5:-2,0),pt(.10,0),pt(w*.75,-.76),pt(w,-1.11),pt(w+.38,-1.56)];
+      if(prev) for(let k=0;k<4;k++) m.quad(prev[k],row[k],row[k+1],prev[k+1],(k<2?clay:wet).map(q=>q*(.95+.1*R())),below,U.rubble);
+      prev=row;
+    }
+  }
+  // The jetty retains its old extents. Stringers, cross planks, piles and rope
+  // collars are a plausible reconstruction, not a claim for an excavated pier.
+  for(const z of [4,6]){
+    m.box(x0+2.4,t-l(.25),z,5.2,l(.28),l(.44),Ee('#543d2a'),12);
+    for(const x of [x0+.6,x0+2.4,x0+4.4]){
+      m.cylinder(x,t-l(1.96),z,l(.185),l(.161),l(2.74),9,Ee('#694b33'),0,12,Ee('#987959'));
+      for(let j=0;j<3;j++) m.cylinder(x,t+l(.43+.058*j),z,l(.181),l(.18),l(.048),9,Ee('#b1996e'),0,U.rubble);
+    }
+  }
+  for(let j=0;j<37;j++) {
+    const x=x0-.2+(j+.5)*5.2/37;
+    m.box(x,t+l(.165),5+(R()-.5)*.044,5.2/37-.006,2.37+R()*.05,l(.167+.013*R()),Ee('#927052',.75+.42*R()),12);
+  }
+  // Reed clumps with tapered leaves and loose panicles. Keep the boat approach
+  // clear and vary the edge, including alternating pockets of open water.
+  for(const [z0,width] of [[-17,4],[-9,3],[-4,1.8],[-.45,1.4],[10.9,1.9],[15.8,4.5],[23,3.4]]) {
+    for(let n=0;n<width*13;n++){
+      const z=z0+(R()-.5)*width, x=x0+.36+R()*.67, a=R()*6.28;
+      const dir=Math.cos(a), side=Math.sin(a), lean=.09+R()*.25, h=l(1.35+R()*1.95);
+      const stalk=Ee(['#7b8243','#899050','#566d40','#b09a62'][n%4],.76+.4*R());
+      const p=(q,d=0,b=0)=>[x+dir*(lean*q*q+d)-side*b,river-.19+h*q,z+side*(lean*q*q+d)+dir*b];
+      const ref=[x,river-4,z];
+      m.quad(p(0,0,-.015),p(0,0,.015),p(1,0,.006),p(1,0,-.006),stalk,ref,U.dark);
+      for(let j=0;j<5;j++){
+        const s=.29+.123*j, d=(j%2?1:-1)*(.14+R()*.23), b=.027+R()*.02;
+        const A=p(s), B=p(s+.13,d*.51,b), C=p(s+.13,d*.51,-b), D=p(s+.08+R()*.13,d);
+        m.tri(A,B,C,stalk,ref,U.dark); m.tri(B,C,D,stalk.map(k=>k*1.15),ref,U.dark);
+      }
+      if(n%4===0) m.tri(p(.91,0,-.04),p(.95,0,.044),p(1.14,.045),Ee('#b69c6e'),ref,U.dark);
+    }
+  }
+  // Complete the far bank and the near margin beyond the playable board.
+  m.box(x1+22,t-.12,5,40,250,l(1.55),top,U.rubble);
+  for(const [z0,z1] of [[-120,-1.4],[11.5,130]]) m.box(x0-7,t-.46,(z0+z1)*.5,11,z1-z0,.46,top,U.rubble);
+  for(const z of [-104,-83,-42,-28,-16,-6,4,24,47,60,91,116]){
+    for(let n=0;n<3;n++) mhDateStand(m,x1+3+4*n+R()*2,t+.58,z+R()*7,Math.floor(1e4*R()),6+R()*9,false);
+  }
+  for(const [x,z,h] of [[10,-5.8,10],[6,-6.3,7],[8,-11,12],[9,15,9],[5,16,13],[10,19,7.5],[6,22,10]]) {
+    mhDateStand(m,x,t-.03,z,Math.floor(R()*1e4),h,true);
+  }
+}
+
+// C123 is a guide to the form, not a plan of every granary. The vaulted rooms
+// face the central court. The vents are depicted as dark openings.
+function mhGranaryRange(m, x, y, z, width, depth, side) {
+  const cross = !side, span = cross ? width : depth, len = cross ? depth : width;
+  const bays = Math.round(span/l(2.6)), half = span/bays/2, spring=y+l(2.01), rise=l(1.07);
+  const c = Ee('#a78961'), shadow = Ee('#34281d');
+  m.box(x,y,z,width,depth,spring-y,c,11);
+  const p=(u,h,w)=>cross?[x+u,h,z+w]:[x-side*w,h,z+u];
+  for(let k=0;k<bays;k++) {
+    const a=half*(2*k+1)-span/2, tint=c.map(v=>v*(.93+.1*Jt(k,6)));
+    const cap=s=>spring+rise*Math.sqrt(Math.max(0,1-s*s));
+    const outside = p(a,spring-.12,0);
+    for(let b=0;b<16;b++){
+      const u=b/8-1, v=u+.125, L=a+half*u, R=a+half*v;
+      const high=cap(u), next=cap(v);
+      m.quad(p(L,high,-len/2),p(R,next,-len/2),p(R,next,len/2),p(L,high,len/2),tint,outside,11);
+      for(const face of [-1,1]){
+        const d=face*len/2;
+        m.quad(p(L,spring,d),p(R,spring,d),p(R,next,d),p(L,high,d),tint,outside,11);
+        if (b===7) {
+          const w=l(.19), h=spring+l(.47), f=d+face*l(.016);
+          m.quad(p(a-w,h,f),p(a+w,h,f),p(a+w,h+l(.3),f),p(a-w,h+l(.3),f),shadow,outside,U.dark);
+        }
+      }
+    }
+    const s=l(.41), d=len/2+l(.014);
+    m.quad(p(a-s,y,d),p(a+s,y,d),p(a+s,y+l(1.63),d),p(a-s,y+l(1.63),d),shadow,outside,U.dark);
+  }
+}
+
+// Reconstruct a low round basket hull with a dark exterior, coiled rim and
+// woven cargo baskets. No crew figures are placed on these moored boats.
+function mhBasketBoat(m,x,t,z,d) {
+  const r=l(d)/2, y=t-l(1.2), q=Ee('#382d23'), mat=Ee('#97744e');
+  const rim=(size,h)=>Nh(size*r,24).map(([u,v])=>[x+u,y+l(h),z+v]);
+  const ctr=[x,y+l(.46),z];
+  for(const [a,b,c,e] of [[.71,0,.94,.28],[.94,.28,1,.78],[1,.78,.96,.93]]) {
+    m.stitch(rim(a,b),rim(c,e),q,ctr,U.dark);
+  }
+  // The inner wall and floor catch the sky.
+  const floor=rim(.78,.3);
+  for(let j=1;j<23;j++) m.tri(floor[0],floor[j],floor[j+1],Ee('#594129'),[x,y-1,z],U.dark);
+  m.stitch(floor,rim(.91,.94),Ee('#755437'),ctr,U.dark);
+  for(let j=0;j<3;j++) m.stitch(rim(.97,.8+.055*j),rim(.985,.845+.055*j),mat,ctr,12);
+  m.stitch(rim(.99,.96),rim(.91,.94),mat,ctr,12);
+  for(const side of [-1,1]){
+    const u=x+r*side*.29, v=z+side*r*.11, bottom=y+l(.3), h=side===1?.65:.78;
+    m.cylinder(u,bottom,v,l(.28),l(.36),l(h),12,Ee('#ae8351'),0,12,Ee('#62472b'));
+    for(let j=0;j<4;j++){
+      m.cylinder(u,bottom+l(h*(j+.74)/4),v,l(.31+j*.02),l(.31+j*.02),l(.032),12,mat,0,12);
+    }
+  }
+}
+
+// A small read-only field viewer. No story modules, audio or save APIs.
+function mhLandscapeView(canvas) {
+  const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();
+  const cam=new Ai(48,1,.035,430), uniforms=jp(), mat=Jp(uniforms);
+  const sun=new Qr(0xffe1b5,3.55), sky=new Ya(0xe0f2ff,0xc5ac87,1.28);
+  r.setClearColor(0,0); r.outputColorSpace=Et; r.toneMapping=Sn;
+  r.shadowMap.enabled=true; r.shadowMap.type=Ks; r.shadowMap.autoUpdate=false;
+  scene.fog=new Nr(0xe4ddc8,22,196);
+  sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-17,right:17,bottom:-17,top:17,near:1,far:110});
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.bias=-.00018; sun.shadow.normalBias=.011;
+  scene.add(sun,sun.target,sky);
+  let mesh, site, lastW, lastH;
+  const target=new O();
+  function draw(yaw,elevation,distance,time) {
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!mesh||!w||!h) return;
+    if(w!==lastW||h!==lastH) {
+      lastW=w;lastH=h;
+      r.setPixelRatio(Math.min(1.7,window.devicePixelRatio||1));
+      r.setSize(w,h,false);
+      cam.aspect=w/h;
+      cam.fov=cam.aspect<1?66:48;cam.updateProjectionMatrix();
+      r.getDrawingBufferSize(uniforms.uRes.value);
+    }
+    cam.position.setFromSphericalCoords(distance,Math.PI/2-elevation,yaw).add(target);
+    cam.lookAt(target);uniforms.uTime.value=time;r.render(scene,cam);
+  }
+  function focus(id,xyz,lowSun) {
+    if(site!==id) {
+      const data=new Nc();
+      if(id==='karanis') mhKaranisSite(data,0);
+      else {
+        mhTigrisLandingSite(data,0);
+        // The playable ground is in another batch. Supply the missing land
+        // behind the quay only for this isolated inspection view.
+        data.box(-8,-.8,5,40,250,.776,Ee('#ac9776'),U.rubble);
+      }
+      if(mesh){scene.remove(mesh);mesh.geometry.dispose();}
+      mesh=new Gt(data.geometry(),mat);
+      mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+      site=id;
+    }
+    target.set(...xyz);sun.target.position.copy(target);
+    const dir=uniforms.uSunDir.value.set(lowSun?-4:4,lowSun?2:6,5).normalize();
+    sun.position.copy(target).addScaledVector(dir,51);
+    sun.color.setHex(lowSun?0xffc387:0xffe1b5);
+    sun.intensity=lowSun?3.25:3.55;sky.intensity=lowSun?.98:1.28;
+    r.shadowMap.needsUpdate=true;
+  }
+  return {focus,draw};
+}
+/* landscape-3c:end */
 function mhKaranisSite(i, t) {
   const mud = Ee('#a58b66'), mud2 = Ee('#957a58'), lime = Ee('#d9ccad'), dark = Ee('#2a211b'), wood = Ee('#6b4a2c');
   i.box(7.5, t - .3, -30, 70, 70, l(1), Ee('#bfa57f'), U.rubble);
@@ -9888,17 +10219,11 @@ function mhKaranisSite(i, t) {
   }
 /*mh-karanis-streets-end*/  for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) {
     if (c === 1 && r < 2) continue;
-    const hx = [-2, 7.5, 15.5, 22][c], hz = -4 - r * 6, h = l(6 + ((r * 3 + c) % 3) * 2.5);
-    i.box(hx, t, hz, l(9), l(9), h, (r + c) % 2 ? mud : mud2, U.brick, mud);
-    Fh(i, hx, t + .01, hz + l(4.52), l(1.2), l(2), dark);
-    if ((r + c) % 3 === 0) { i.cylinder(hx + l(2), t + h, hz, l(1.6), l(1.2), l(2.6), 10, Ee('#c2a47c'), 0, U.brick); } // dovecote
+    mhKaranisHome(i, [-2, 7.5, 15.5, 22][c], t - .3 + l(1) - .008, -4 - r * 6, r, c);
   }
   const gx = 7.5, gz = -6;                                                            // granary: vaulted chambers round a court
   for (const [dx, dz, w, d] of [[0, -l(7), l(16), l(3)], [-l(6.5), 0, l(3), l(12)], [l(6.5), 0, l(3), l(12)]]) {
-    i.box(gx + dx, t, gz + dz, w, d, l(3.2), mud2, U.brick, mud);
-    const n = Math.round(Math.max(w, d) / l(2.6));
-    for (let k = 0; k < n; k++) { const along = w > d, px = along ? gx + dx - w / 2 + (k + .5) * w / n : gx + dx, pz = along ? gz + dz : gz + dz - d / 2 + (k + .5) * d / n;
-      i.cylinder(px, t + l(3.2), pz, l(1.15), l(.3), l(1.1), 8, mud, 0, U.brick); }
+    mhGranaryRange(i, gx + dx, t - .3 + l(1) - .008, gz + dz, w, d, Math.sign(dx));
   }
   const sx = 24, sz = -32;                                                            // South Temple, facade east
   i.box(sx - l(6), t, sz, l(20), l(14), l(6), lime, U.ashlar);
@@ -10144,28 +10469,17 @@ function mhVehArdashirSite(i, t) {
 // with palms. The river's width here is estimated (no source gives it).
 function mhTigrisLandingSite(i, t) {
   const x0 = 13.5, W = l(230);
-  const brick = Ee('#b5946d'), brick2 = Ee('#9c7d59'), wood = Ee('#6e4e30'), reed = Ee('#5c6f3e');
-  mhRiver(i, t, x0, x0 + W, -120, 130);
+  const brick = Ee('#b5946d'), brick2 = Ee('#9c7d59'), wood = Ee('#6e4e30');
+  mhTigrisShore(i, t, x0, W);
   // Baked-brick Tigris quay embankment & timber mooring bollards along west shore
   i.box(x0 - .35, t - l(1.8), 5, l(1.6), 44, l(2.05), brick2, U.brick, brick);
   for (let bz = -10; bz <= 18; bz += 4) i.cylinder(x0 - .15, t + l(.2), bz, l(.22), l(.18), l(.95), 6, wood, 0, U.ashlar);
-  // Sturdy timber landing jetty projecting into the Tigris
-  i.box(x0 + 2.4, t + l(.12), 5.0, 5.2, 2.4, l(.22), wood, U.ashlar);
-  for (const px of [x0 + .6, x0 + 2.4, x0 + 4.4]) for (const pz of [4.0, 6.0]) i.cylinder(px, t - l(1.8), pz, l(.18), l(.16), l(2.15), 6, wood, 0, U.ashlar);
-  // Riverbank reed clusters along shallow water edge
-  for (let rz = -14; rz <= 22; rz += 2.2) {
-    if (Math.abs(rz - 5) < 2.2) continue;
-    const j = Jt(rz, 3);
-    i.cylinder(x0 + .45 + j * .6, t - l(.4), rz, l(.35), l(.12), l(1.6 + j * .8), 6, reed, rz, U.rubble);
-  }
+  // The pier and bank vegetation are part of mhTigrisShore.
   // Close-up quffas, kelek timber rafts, and Mesopotamian river barges
-  for (const [x, z, d] of [[15.6, 2.2, 3.2], [17.4, 7.6, 2.9], [20.5, 4.2, 3.3], [24, -3, 3.4], [31, 9, 3], [45, 1, 3.2]]) mhQuffa(i, x, t, z, d);
+  for (const [x, z, d] of [[15.6, 2.2, 3.2], [17.4, 7.6, 2.9], [20.5, 4.2, 3.3], [24, -3, 3.4], [31, 9, 3], [45, 1, 3.2]]) mhBasketBoat(i, x, t, z, d);
   mhKelek(i, 21.5, t, 8.8, 8.5, 5.2); mhKelek(i, 29, t, 2.2, 9, 5.5); mhKelek(i, 52, t, 12, 8, 5);
   mhRiverShip(i, 27, t, -4.5, 16, 1); mhRiverShip(i, 38, t, -6, 18, 1); mhRiverShip(i, 70, t, 14, 15, -1);
-  const far = x0 + W + 2, bank = Ee('#b49e7c');
-  i.box(far + 20, t - .05, 5, 40, 250, l(1.5), bank, U.rubble);
-  for (let k = 0; k < 24; k++) { const j = Jt(k, 4), px = far + 3 + j * 25, pz = -110 + k * 10;
-    i.cylinder(px, t, pz, l(.28), l(.22), l(11 + j * 4), 6, Ee('#6b5236'), 0, U.ashlar); i.cylinder(px, t + l(10 + j * 4), pz, l(3.4), l(.3), l(2.4), 9, Ee('#5f6d3d'), j, U.rubble); }
+  // The palm stands are batched with the banks.
   return {height: l(12), prim: null};
 }
 
@@ -10798,6 +11112,21 @@ uniform vec2 uRes;
           float soft = smoothstep(.55, .9, fract(layer * .5 + .3));
           diffuseColor.rgb *= (.88 + .16 * band) * (1. - soft * .12) * (.92 + .14 * wnoise);
           mhH = band * .8 - soft * 1.2 + mh_noise(uv * 1.7) * .3; mhR = .95; mhB = .03;
+        } else if (kind == 11) { // worn mud render over shallow curved brick courses
+          vec2 bed = uv;
+          bed.y += .076 * cos(uv.x * .69) + .013 * mh_noise(uv * 1.42);
+          ms = mhMasonry(bed, .113, .332, .014, 4.);
+          float grain = mh_noise(uv * 16.6);
+          float plaster = smoothstep(.34, .68, mh_fbm(uv * .68) + .065 * grain);
+          float joint = ms.x * (1. - .92 * plaster);
+          diffuseColor.rgb *= (.82 + .21 * plaster + .13 * grain + ms.y * .13) * (1. - joint * .42);
+          mhH = mix(ms.z * .53, .3 * grain, plaster) + .15 * grain;
+          mhR = .99; mhB = .019;
+        } else if (kind == 12) { // timber. Align the grain with jetty planks on top faces.
+          vec2 board = abs(Nw.y) > .78 ? P.xz : uv;
+          float streak = mh_noise(vec2(board.x * 25. + mh_noise(board * 3.), board.y * 1.75));
+          diffuseColor.rgb *= .76 + .44 * streak;
+          mhH = streak; mhR = .92; mhB = .006;
         } else if (kind == 7) { mhR = .45; } // bronze
         else if (kind == 10) { // open sea seen from a height: wind ripples and glitter
           float w1 = mh_fbm(P.xz * .045 + vec2(uTime * .06, uTime * .025));
@@ -10811,7 +11140,7 @@ if (kind == 9) totalEmissiveRadiance += diffuseColor.rgb * (1.4 + .25 * sin(uTim
 roughnessFactor = mhR;`).replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
 metalnessFactor = kind == 7 ? .35 : 0.;`).replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
 normal = mh_bump(-vViewPosition, normal, mhH, mhB);`).replace("#include <lights_fragment_begin>",Tt.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );",`getDirectionalLightInfo( directionalLight, directLight );
-		directLight.color *= mhShade;`))},e.customProgramCacheKey=()=>"mh-monument-4",e}function jp(){return{uTime:{value:0},uFocus:{value:new O(0,0,10)},uCut:{value:new Ut(.16,.55,.28,0)},uRes:{value:new pe(1,1)},uInterior:{value:0},uMonCut:{value:0},uCamXZ:{value:new pe(0,1)},uRoom:{value:new Ut(-.52,-.52,15.52,10.52)},uWaterLevel:{value:-10},uGroundY:{value:0},uWind:{value:1},uRipple:{value:0},uWet:{value:1},uTerrainTex:{value:null},uBounds:{value:new Ut(-26,-26,42,36)},uShallow:{value:new je(.25,.45,.42)},uDeep:{value:new je(.05,.16,.18)},uFlow:{value:new pe(0,.05)},uWaveAmp:{value:0},uFoam:{value:.5},uNight:{value:0},uNear:{value:new pe(1.4,3.4)},uNearS:{value:new pe(2.5,5)},uMonA:{value:Array.from({length:16},()=>new Ut)},uMonB:{value:Array.from({length:16},()=>new Ut)},uMonN:{value:0},uSunDir:{value:new O(0,1,0)},uGroundTex:{value:null},uGroundMix:{value:0}}}var Gh=`
+		directLight.color *= mhShade;`))},e.customProgramCacheKey=()=>"mh-monument-5",e}function jp(){return{uTime:{value:0},uFocus:{value:new O(0,0,10)},uCut:{value:new Ut(.16,.55,.28,0)},uRes:{value:new pe(1,1)},uInterior:{value:0},uMonCut:{value:0},uCamXZ:{value:new pe(0,1)},uRoom:{value:new Ut(-.52,-.52,15.52,10.52)},uWaterLevel:{value:-10},uGroundY:{value:0},uWind:{value:1},uRipple:{value:0},uWet:{value:1},uTerrainTex:{value:null},uBounds:{value:new Ut(-26,-26,42,36)},uShallow:{value:new je(.25,.45,.42)},uDeep:{value:new je(.05,.16,.18)},uFlow:{value:new pe(0,.05)},uWaveAmp:{value:0},uFoam:{value:.5},uNight:{value:0},uNear:{value:new pe(1.4,3.4)},uNearS:{value:new pe(2.5,5)},uMonA:{value:Array.from({length:16},()=>new Ut)},uMonB:{value:Array.from({length:16},()=>new Ut)},uMonN:{value:0},uSunDir:{value:new O(0,1,0)},uGroundTex:{value:null},uGroundMix:{value:0}}}var Gh=`
 {
   float nd = vViewPosition.z;
   if (nd < uNear.y) { float k = smoothstep(uNear.x, uNear.y, nd); if (mh_hash12(floor(gl_FragCoord.xy)) > k) discard; }
@@ -13389,7 +13718,7 @@ function mountSiteModels(F,jt,mats){
   }
 }
 // ---- end site models ----
-window.Mihr3D={appendPetraFacade,appendTempleOverview,appendSiwaOverview,appendPharosHarbour,createFieldEngine:O0,detectQuality:Jh,version:"1.0.0"};})();
+window.Mihr3D={createLandscape:mhLandscapeView,appendPetraFacade,appendTempleOverview,appendSiwaOverview,appendPharosHarbour,createFieldEngine:O0,detectQuality:Jh,version:"1.0.0"};})();
 /*! Bundled license information:
 
 three/build/three.core.js:

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#202922">
+<title>アッダーの旅 ｜ 3世紀の街と水辺</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,sans-serif;background:#182620;color:#f9f2df}
+main{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
+button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
+button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
+button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
+:focus-visible{outline:3px solid #e1984a;outline-offset:3px}
+section{position:relative;flex:1;min-height:52vh;background:linear-gradient(#729db7,#d1d8ce 38%,#e4ddc8 56%,#c79c66)}
+section.sunset{background:linear-gradient(#738b9e,#edcda7 40%,#e4ddc8 55%,#b3824d)}
+canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}h1{font:500 clamp(1.3rem,3.1vw,2.25rem)/1.35 Georgia,"Yu Mincho",serif;margin:.3rem 0}
+aside{position:absolute;top:0;left:0;padding:24px 4vw 54px;width:100%;pointer-events:none;background:linear-gradient(#101c208c,transparent)}
+small{font-size:.73rem;letter-spacing:.14em;color:#ffedbf}footer{align-items:start;padding-block:20px}
+p{margin:0;font-size:.92rem;max-width:58em}footer div{flex:1 1 360px}footer p+p{font-size:.8rem;color:#bdcbbf;margin-top:.45rem}
+output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem}output:empty{display:none}
+@media(max-width:640px){header,footer{gap:9px;padding-block:10px}button,a{font-size:.78rem}button{padding:.52rem .57rem}aside{padding-top:12px}section{min-height:47svh}}
+</style>
+<main>
+<header>
+<nav id="views" aria-label="視点">
+<button data-key="karanis">カラニスの街路</button><button data-key="granary">穀倉の中庭</button>
+<button data-key="tigris">ティグリスの船着場</button><button data-key="palms">岸のヤシ林</button>
+</nav>
+<nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
+</header>
+<section>
+<canvas tabindex="0" aria-label="3D"></canvas>
+<aside><small id="era">光の使徒アッダー　／　3世紀中葉</small><h1 aria-live="polite"></h1></aside>
+<output></output>
+</section>
+<footer>
+<div><p id="note"></p><p><span id="help"></span>　<a href="https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/landscape-3c.md" id="evidence">復元根拠</a></p></div>
+<nav><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button>
+<button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
+</footer>
+</main>
+<script src="./assets/modules/mihr3d-engine.js?v=16132a72210b"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
+const presets={
+ karanis:['karanis',[4.9,2.55,4.7],[1.7,1.8,-4.4],'カラニスの街路','Streets of Karanis','天井に近い小窓から、光と風が入る。木枠と格子は出土例に基づく。各戸の高さと並びは推定。','Light and air entered through high windows. Excavated examples inform the frames and bars. House heights and positions are estimates.'],
+ granary:['karanis',[7.5,2.36,-1.5],[7.5,1.05,-8.75],'穀倉の中庭','Granary court','中庭の三方を貯蔵室が囲む。ヴォールトと通気窓はカラニスの発掘例を参照。室数と外観は推定。','Vaulted stores flank three sides of the court. Vaults and vents follow excavated examples. The number of chambers and exterior are estimates.'],
+ tigris:['tigris',[12.83,2.15,12.78],[21.8,.7,2],'ティグリスの船着場','Tigris landing','浅い岸にアシが茂り、川面には丸舟が浮かぶ。地域の文献をもとにした復元案で、桟橋の形や位置は創作。','Reeds fringe the shoals and round boats lie alongside. This interpretation draws on regional sources. The pier and its location are conjectural.'],
+ palms:['tigris',[15.7,2.05,3.1],[10.1,2.82,-6.4],'岸のヤシ林','Riverside palms','水際から少し上がったところにナツメヤシが立つ。葉は植物学の記載に基づく。樹木の位置と本数は推定。','Date palms grow above the waterline. Botanical descriptions inform the fronds. The number and placement of trees are estimates.']
+};
+let viewer, key, yaw, pitch, distance, standard, drag, low=false, en=false;
+function draw(){if(viewer)viewer.draw(yaw,pitch,distance,performance.now()/1000)}
+function labels(){
+ const p=presets[key];document.documentElement.lang=en?'en':'ja';
+ for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
+ $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
+ $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
+ $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';
+ $('#game').textContent=en?'Play the game':'本編へ';$('#light').textContent=en?'Evening light':'夕方の光';$('#reset').textContent=en?'Reset view':'視点を戻す';
+ $('#lang').textContent=en?'日本語':'English';$('#lang').lang=en?'ja':'en';$('#evidence').textContent=en?'Sources':'復元根拠';
+ $('#zoomIn').ariaLabel=en?'Zoom in':'拡大';$('#zoomOut').ariaLabel=en?'Zoom out':'縮小';$('#views').ariaLabel=en?'Views':'視点';
+ document.title=$('h1').textContent+(en?' | Addā':' ｜ アッダーの旅');
+ if(!viewer)$('output').textContent=en?'WebGL 2 is required.':'表示には WebGL 2 が必要です。';
+}
+function start(){
+ key=Object.hasOwn(presets,location.hash.slice(1))?location.hash.slice(1):'karanis';
+ const [site,eye,at]=presets[key], [x,y,z]=eye.map((v,k)=>v-at[k]);
+ distance=standard=Math.hypot(x,y,z);yaw=Math.atan2(x,z);pitch=Math.asin(y/distance);
+ labels();viewer?.focus(site,at,low);draw();
+}
+function move(dx,dy,s=1){
+ yaw+=dx;pitch=Math.max(key==='palms'?-.11:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+}
+for(const b of views)b.onclick=()=>{if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
+$('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;
+$('#light').onclick=()=>{low=!low;$('#light').setAttribute('aria-pressed',String(low));$('section').classList.toggle('sunset',low);const [id,,at]=presets[key];viewer?.focus(id,at,low);draw()};
+$('#zoomIn').onclick=()=>move(0,0,.83);$('#zoomOut').onclick=()=>move(0,0,1.2);
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+canvas.onpointermove=e=>{if(!drag)return;move((drag[0]-e.clientX)*.006,(e.clientY-drag[1])*.005);drag=[e.clientX,e.clientY]};
+canvas.onlostpointercapture=()=>drag=null;
+canvas.onwheel=e=>{e.preventDefault();move(0,0,e.deltaY<0?.91:1.1)};
+canvas.onkeydown=e=>{const k=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-'].indexOf(e.key);if(k<0)return;e.preventDefault();move([.12,-.12,0,0,0,0][k],[0,0,.09,-.09,0,0][k],k===4?.9:k===5?1.1:1)};
+try{viewer=window.Mihr3D.createLandscape(canvas)}catch(e){console.error(e)}
+window.addEventListener('hashchange',start);new ResizeObserver(draw).observe(canvas);start();
+</script>
+</html>
