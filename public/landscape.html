@@ -32,6 +32,7 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button data-key="seleucia">セレウキアの劇場跡</button>
 <button data-key="hatra">ハトラの大イーワーン</button>
 <button data-key="masks">南大イーワーンの浮彫</button>
+<button data-key="nisibis">ニシビスの川辺</button>
 </nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
@@ -46,11 +47,12 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=918d922b461d"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=781a2da8f613"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ nisibis:['nisibis',[31.3,3.4,14],[35,.88,-1],'ニシビスのミュグドニオス川','The Mygdonius at Nisibis','春の終わり。北の山麓から流れる川の向こうに、雨で育った麦が色づく。ここでは川が町の東を流れたとする説を採った。季節や川幅、家並みは推定。','Late spring. Beyond the river from the northern foothills, rain-fed grain is ripening. This view follows the proposal that the river skirted the east of town. Season, channel width and houses are conjectural.'],
  hatra:['hatra',[-10.4,2.1,19],[-15,6.3,0],'ハトラの大イーワーン','The Great Iwans of Hatra','陥落後の神域。中庭から見上げると、くさび形の石の列が大きな弧を描く。奥へ続く丸天井の下は、昼もほの暗い。建物の残り方は推定。','The sanctuary after the fall of Hatra. Wedge-shaped stones trace the arches above the court. Even at noon the vaulted halls lie in shadow. Their state of preservation is conjectural.'],
  masks:['hatra',[-17.5,5.47,-1.58],[-14.99,6.09,-2.82],'南大イーワーンの人面浮彫','Carved faces in the Great South Iwan','壁の高いところで、三つの顔が広間を見渡す。古写真に残る一組はすでに一面を欠いていた。三面がそろう姿と顔立ちは復元案。','Three faces look out from high on the wall. An early photograph shows a group with one face already missing. The features and the complete trio are reconstructed.'],
  seleucia:['veh',[-22,13,42],[-45,1,20],'セレウキアの劇場跡','The ruined theatre of Seleucia','広場の北。客席の段は崩れ、日干し煉瓦の芯がのぞく。左手には、かつて客席へ上がった階段の跡。崩れ方と残った高さは推定。','North of the square the tiers have crumbled, exposing the mudbrick core. On the left, a few steps once led up to the seats. The pattern of collapse and surviving heights are conjectural.'],

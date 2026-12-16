@@ -112,6 +112,15 @@ HATRA = (
 )
 
 
+# The eastern apron starts at x=25; even the nine-tile terrain blend
+# ends outside the last playable column (x=15). No beacon or new gate.
+NISIBIS = (
+    '/*mh-landmarks2*/e==="w_hatra"',
+    '/*mh-landmarks2*/e==="w_nisibis"&&c({build:mhNisibisBank,x:52,z:5,ground:!0,'
+    'foot:[27,86],footY:-.09});e==="w_hatra"',
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -126,7 +135,7 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
-    for change in (*SELEUCIA, HATRA):
+    for change in (*SELEUCIA, HATRA, NISIBIS):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:

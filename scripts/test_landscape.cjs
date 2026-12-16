@@ -21,10 +21,10 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
-const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhXf,Nc,Jp,jp} = window.test;
-for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans})){
+const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
+for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank})){
   const a=new Nc(), b=new Nc();
   build(a,0);build(b,0);
   for (const k of ['p','n','c','k']) {
@@ -32,7 +32,18 @@ for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhT
     assert.ok(a[k].every(Number.isFinite));
     assert.deepEqual(a[k],b[k]);
   }
-  if(id==='w_seleucia'){
+  if(id==='w_nisibis'){
+    let water=0;
+    for(let j=0;j<a.p.length;j+=3){
+      const x=a.p[j], y=a.p[j+1], z=a.p[j+2];
+      assert.ok(x>16 || z<-50);
+      if(a.k[j/3]===10){
+        assert.ok(x>25 && x<45 && y>=0 && y<.01 && a.n[j+1]>.99);
+        water++;
+      }
+    }
+    assert.ok(water>3000);
+  } else if(id==='w_seleucia'){
     assert.ok(a.k.includes(8) && a.k.includes(3));
     assert.ok(a.p.some((n,i)=>i%3===0 && n>-5.8 && n<-5 && a.p[i+1]>.35 && a.p[i+2]<-17));
   } else if(id==='w_hatra'){
@@ -83,6 +94,17 @@ for(let i=0;i<ruins.p.length;i+=3){
 }
 assert.ok(high>50 && low>0);
 assert.ok(html.includes('data-key="seleucia"') && html.includes("seleucia:['veh'"));
+// Test registration via the shipped scene planner, including the blend
+// margin beyond the model. No changes to exits, view list or collisions.
+const plan=Oc({id:'w_nisibis'});
+const bank=plan.items.find(o=>o.build===mhNisibisBank);
+assert.ok(bank && bank.ground && bank.x-bank.foot[0]-9>15);
+assert.ok(!Oc({id:'w_road_singara'}).items.some(o=>o.build===mhNisibisBank));
+const batch=kh(plan,()=>0);
+assert.equal(batch.prims.length,0);
+assert.equal(batch.items.length,0);
+batch.geometry.dispose();
+assert.ok(html.includes('data-key="nisibis"') && html.includes("nisibis:['nisibis'"));
 const shader = {uniforms:{},vertexShader:'#include <common>',fragmentShader:'#include <common>\n#include <color_fragment>\n#include <map_fragment>'};
 const mat=Jp(jp());
 mat.onBeforeCompile(shader);
@@ -104,7 +126,7 @@ const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();'
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','hatra','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','nisibis','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
     if(site==='veh'){
@@ -112,7 +134,7 @@ for(const site of ['karanis','tigris','veh','hatra','karanis']){
     }
   }
 }
-assert.equal(frames,12);
+assert.equal(frames,14);
 for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }

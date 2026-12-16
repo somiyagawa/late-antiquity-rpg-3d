@@ -328,7 +328,10 @@ function mhLandscapeView(canvas) {
     if(site!==id) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
-      else if(id==='hatra'){
+      else if(id==='nisibis'){
+        mhNisibisBank(data,0);
+        data.box(0,-.89,0,480,440,.8,Ee('#b8a07b'),U.rubble);
+      } else if(id==='hatra'){
         mhHatraIwans(data,0);
         data.box(0,-.825,0,480,440,.8,Ee('#b39f7f'),U.rubble);
       } else if(id==='veh'){
@@ -708,4 +711,157 @@ function mhHatraMask(m,[x,y,z],style,col){
     }
     last=row;
   }
+}
+
+// Nisibis, late spring. A possible reach east of the settlement, not a
+// surveyed course. World tiles (1.85 m); the playable board ends at x=15.
+function mhNisibisBank(m,t){
+  const rand=mhRng(2440), tint=(c,v)=>c.map(a=>a*v), tau=Math.PI*2;
+  const silt=Ee('#8e7559'), dry=Ee('#bca47d'), soil=Ee('#987950');
+  const below=[35,t-25,0], wave=z=>35+1.62*Math.sin(z*.117)+.67*Math.sin(z*.29);
+  const half=z=>3.16+.53*Math.sin(.18*z+2)+.24*Math.cos(.43*z)+.11*Math.sin(z*2.71)+.07*Math.cos(z*5.6);
+  const shore=(z,s)=>wave(z)+s*half(z);
+  const water=['#8d8765','#657f6c','#396c6a','#356160','#507567','#948961'].map(c=>Ee(c));
+  // Each cross section shares its waterline with the two bank meshes.
+  // The bar grows opposite the steeper cut, changing sides at the bends.
+  let prev;
+  for(let j=0;j<=320;j++){
+    const z=-75+j*.5;
+    if(Math.abs(z)>30 && j%4)continue;
+    const mid=wave(z), w=half(z);
+    const stream=[-1,-.79,-.38,.23,.76,1].map(q=>[mid+w*q,t,z]);
+    const banks=[-1,1].map(s=>{
+      const bar=.5-.48*s*Math.sin(z*.117), x=shore(z,s);
+      const p=(d,h)=>[x+s*d,t+h,z];
+      return [p(0,0),p(.18+bar*.42+.13*Math.sin(z*3),.08),p(.37+bar*1.22+.11*Math.sin(z*2),.12+.092*rand()),
+        p(.65+bar*1.6+.16*Math.sin(z*2),.48-.25*bar+.09*rand()),p(1.4+bar*1.4+.19*Math.sin(z*2.3),.53+.105*rand()),
+        [s<0?25:45,t+.49,z],[s<0?23:47,t-.17,z]];
+    });
+    if(prev){
+      for(let k=0;k<5;k++){
+        const start=m.c.length;
+        m.quad(prev.stream[k],prev.stream[k+1],stream[k+1],stream[k],water[k],below,U.sea);
+        for(let n=start;n<m.c.length;n+=3){
+          if(m.p[n]===prev.stream[k+1][0]||m.p[n]===stream[k+1][0])
+            for(let c=0;c<3;c++)m.c[n+c]=water[k+1][c];
+        }
+      }
+      banks.forEach((b,i)=>{
+        const a=prev.banks[i];
+        for(let k=0;k<b.length-1;k++){
+          const base=k===0?silt:k===2?soil:k===4?Ee('#a19a58'):dry;
+          m.quad(a[k],b[k],b[k+1],a[k+1],tint(base,.95+.09*rand()),
+            [a[k][0],t-6,z],U.rubble);
+        }
+      });
+    }
+    prev={stream,banks};
+  }
+  // Pebble lenses, broken reed clumps and long, fine glints on the current.
+  for(let k=0;k<350;k++){
+    const z=rand()*51-23,s=Math.sin(z*.117)>0?-1:1;
+    const x=shore(z,s)+s*(.12+rand()*1.25),r=.028+rand()**3*.15;
+    m.cylinder(x,t+.015,z,r,r*.51,.17+r*.65,5,tint(dry,.46+rand()*.64),rand()*tau,U.rubble);
+  }
+  for(let k=0;k<74;k++){
+    const s=k%2?1:-1,z=rand()*78-36, c=Ee(k%3?'#73823c':'#909345');
+    for(let j=0;j<14;j++){
+      const v=z+rand()-.5,x=shore(v,s)+s*(rand()*.78-.12),a=tau*rand();
+      const h=.3+.75*rand(), dx=.24*Math.cos(a),dz=.24*Math.sin(a);
+      const u=[x,t-.055,v],p=[x+dx*.28,t+h*.78,v+dz*.28],q=[x+dx,t+h,v+dz];
+      const b=[p[0]-dz*.15,p[1],p[2]+dx*.15],col=tint(c,.68+.54*rand());
+      m.tri(u,p,b,col,null,U.rubble);m.tri(b,p,u,col,null,U.rubble);
+      m.tri(p,q,b,col,null,U.rubble);m.tri(b,q,p,col,null,U.rubble);
+    }
+  }
+  for(let j=0;j<150;j++){
+    const z=rand()*44-20,d=rand()*4-2,len=.1+rand()*.54;
+    m.tri([wave(z)+d,t+.006,z],[wave(z)+d+.026,t+.006,z+.12],
+      [wave(z+len)+d,t+.006,z+len],Ee('#8ba699'),below,U.sea);
+  }
+  // Rain-fed parcels with irregular earth baulks and narrow bands of grain.
+  const straw=['#c4aa55','#a69f49','#ba9a4b','#999743'].map(c=>Ee(c));
+  m.frustum(59,t-.18,4,38,147,32,142,.61,soil,U.rubble,soil,U.rubble);
+  for(let row=0;row<10;row++)for(let col=0;col<3;col++){
+    const x=44+col*10,z=-64+row*14+rand()*.69;
+    const c=straw[Math.floor(rand()*4)], height=.16+.13*rand();
+    m.frustum(x+4.7,t+.42,z+6.46,9.46,13.14,9.21,12.95,height,c,U.rubble,c,U.rubble);
+    for(let j=0;j<23;j++){
+      const u=x+.33+j*.394;
+      m.quad([u,t+.42+height,z+.12],[u+.12,t+.448+height,z+.12],
+        [u+.06,t+.448+height,z+12.8],[u-.12,t+.42+height,z+12.8],
+        tint(c,.76+.39*rand()),below,U.rubble);
+    }
+    if(col===0 && Math.abs(z)<27)for(let k=0;k<510;k++){
+      const u=x+.17+rand()*1.5,v=z+.24+rand()*12.46,y=t+.41+height;
+      const p=[u,y,v],q=[u+.044,y,v+.047],r=[u+.05,y+.05+.17*rand(),v+.024];
+      const color=tint(c,.9+.45*rand());
+      m.tri(p,q,r,color,null,U.rubble);m.tri(r,q,p,color,null,U.rubble);
+    }
+  }
+  // Reuse the regional vegetation silhouettes in one static batch.
+  const trees=['poplar','oak'].map((kind,k)=>mhRegTree(kind,243+k));
+  function tree(x,z,h,kind){
+    const g=trees[kind],p=g.attributes.position.array,c=g.attributes.color.array;
+    const point=k=>[x+h*p[k],t+.4+h*p[k+1],z+h*p[k+2]];
+    for(let k=0;k<p.length;k+=9){
+      const a=point(k),b=point(k+3),d=point(k+6),color=[c[k],c[k+1],c[k+2]];
+      m.tri(a,b,d,color,null,U.rubble);m.tri(d,b,a,color,null,U.rubble);
+    }
+  }
+  for(const z of [-21,-19,-8,6,8,23])tree(42.6+rand(),z,3.2+rand()*1.5,0);
+  for(const z of [-6,15,32])tree(27,z,3.4+rand()*1.2,0);
+  for(const z of [-8,20])tree(63,z,3.1+rand(),1);
+  trees.forEach(g=>g.dispose());
+  // Compressed outskirts. Unnamed domestic yards, no later church or bridge.
+  for(const z of [-25,-13,20]){
+    const wall=Ee('#baa079'), render=Ee('#d8be94'), wood=Ee('#70523b');
+    for(const [x,v,w,d,h] of [[26,z,2.8,5,2.43],[26.4,z+3.8,3.6,2.6,1.94]]){
+      m.box(x,t-.16,v,w,d,.96,soil,U.ashlar);
+      m.box(x,t+.8,v,w,d,h-.3,wall,11);
+      m.box(x,t+.5+h,v,w+.14,d+.16,.13,render,U.rubble);
+      for(let j=0;j<d-.25;j+=.47)m.box(x+w/2,t+.395+h,v-d/2+.25+j,.28,.108,.104,wood,12);
+      for(const s of [-1,1])m.box(x,t+.63+h,v+s*(d/2-.06),w,.12,.24,wall,11);
+      const front=x+w/2;
+      m.box(front,t+.5,v,.042,.7,1.2,Ee('#49392b'),U.dark);
+      m.box(front,t+1.7,v,.14,.94,.13,wood,12);
+      for(const s of [-1,1])m.box(front,t+1.81,v+s*d*.34,.05,.36,.33,Ee('#584636'),U.dark);
+    }
+  }
+  // Compressed northern foothills, with the valley open upstream.
+  for(let layer=0;layer<3;layer++){
+    let last;
+    for(let j=-50;j<=50;j++){
+      const x=35+j*3.4,d=Math.abs(x-35+layer*5),z=-65-layer*11;
+      const h=(6+layer*3+2*Math.sin(j*.35)+rand()*1.6)*Math.min(1,d/22);
+      const row=[[x,t-.35,z+8],[x,t+h*.38,z+3+rand()*2],[x,t+h,z-3],[x,t-.4,z-11]];
+      if(last)for(let k=0;k<3;k++)m.quad(last[k],row[k],row[k+1],last[k+1],
+        tint(Ee(['#99855e','#958a74','#918b80'][layer]),.84+.16*rand()),[x,t-30,z],U.rubble);
+      last=row;
+    }
+  }
+  // Dry tufts bunch on the high lip. Damp hollows stay greener.
+  for(let j=0;j<170;j++){
+    const z=rand()*32-18,s=j%3===0?1:-1;
+    const x=shore(z,s)+s*(2.9+rand()*2.52),size=.08+.31*rand();
+    const c=Ee(j%3?'#7c813d':'#b49f58');
+    for(let k=0;k<10;k++){
+      const a=rand()*tau,dx=Math.cos(a),dz=Math.sin(a),r=rand()*.24;
+      const p=[x+dx*r,t+.41,z+dz*r],q=[p[0]+dz*.052,t+.51,p[2]-dx*.052];
+      const tip=[p[0]+size*.62*dx,t+.6+size*rand(),p[2]+size*.62*dz];
+      const leaf=tint(c,.62+.67*rand());
+      m.tri(p,q,tip,leaf,null,U.rubble);m.tri(q,p,tip,leaf,null,U.rubble);
+    }
+  }
+  // Gravel fans emerging along the waterline.
+  for(let j=0;j<38;j++){
+    const z=rand()*26-14,s=j%2?1:-1, x=shore(z,s)+s*(rand()*.77-.08);
+    for(let k=0;k<10;k++){
+      const u=x+rand()*.41-.2,v=z+rand()*1.3-.65,r=.023+rand()**2*.105;
+      const cap=[u,t+.018+r*.65,v],c=tint(dry,.54+.6*rand());
+      const rim=Array.from({length:5},(_,n)=>[u+1.32*r*Math.sin(n*tau/5),t-.014,v+r*Math.cos(n*tau/5)]);
+      for(let n=0;n<5;n++)m.tri(rim[n],rim[(n+1)%5],cap,c,[u,t-.2,v],U.rubble);
+    }
+  }
+  return {height:5,prim:null};
 }

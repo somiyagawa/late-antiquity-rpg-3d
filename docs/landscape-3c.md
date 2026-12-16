@@ -79,3 +79,18 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - Rüdiger Schmitt, [“Hatra”](https://www.iranicaonline.org/articles/hatra/), *Encyclopaedia Iranica* XII/1 (2003), pp. 58–61。陥落を写本18.2–8と結びつける段落、神域と大イーワーンの建築・石材・彫刻を説明する段落を参照。写本とアンミアヌスの記述は同項を介して使用。
 - Enrico Foietta, [“An Unexpected Journey – The French Expedition of Charles Fossey at Hatra (Iraq)”](https://riviste.fupress.net/index.php/asiana/article/view/1132), *Asia Anteriore Antica* 3 (2021), pp. 153–172, DOI 10.36253/asiana-1132。Ross 1839, pp. 468–469 を扱う段落と図2–3（Ross の南大イーワーン内部図と Layard の人面・迫石の図）。石の割り方と壁の出入りの参考。
 - Gertrude Bell, [Newcastle University, Gertrude Bell Archive, GB/3/1/18/1/7](https://gertrudebell.ncl.ac.uk/p/gb-3-1-18-1-7), 1911年4月7–9日。南側広間の内壁にある柱形、突出した繰形、三面中二面が残る記録。写真目録の旧称 Palace は機能の確定に使わない。
+
+## 2026-12-16　ニシビス東郊のミュグドニオス川
+
+本編 `w_nisibis` と[川辺の見学](../public/landscape.html#nisibis)で同じ形状を使用。3世紀中葉の晩春を仮定した。アッダーがこの季節にここを通ったとの記録は未確認。西のレサイナ方面と南のシンガラ方面を空け、河岸を移動範囲の東に置いた。
+
+**史料で確認できる範囲**　247–249年の当地の貨幣では、都市のテュケーの下に泳ぐ河神が表される。都市と川の結び付きは同時代にさかのぼる。貨幣から川の位置や流向、神殿の実際の平面は読めない。ストラボンはニシビスをマシオス山麓の肥沃な一帯に置く。ジャグジャグ川（ミュグドニオス）と北の山麓、天水農耕の位置関係は地域研究に従った。
+
+**復元案**　川が市内を通ったとの異説もあり、ここでは町の東をかすめる説を採用。水面幅は中心値約12 mで、実測ではない。曲流の内側の礫、浅瀬と深みの色分け、草の群落、色づく麦、畑の畦、樹種と配置、石の基部に土壁を載せた家は推定。建物は既存の上メソポタミア向けの比較復元に合わせた。山までの距離、農地と市街の間隔を短縮した。流域下流側の古環境研究は疎らなナラ類を描く参考に限り、紀元前4千年紀の河畔林や湿地をそのまま移していない。
+
+**年代上の注意**　後世の攻城記事で述べられる水路や堰、298/299年の講和に由来する交易制度、後代の聖堂や現代のダムは景観に加えていない。3世紀の河道、当時の個別の家屋、特定の支配者の下での町の姿は確定できない。
+
+- [*Roman Provincial Coinage* VIII, 2440](https://rpc.ashmus.ox.ac.uk/coins/8/2440), Nisibis, Philip II Augustus, AD 247–9, “Dating”, “Reverse design”。本場面に近い年代の河神像。川の名前を銘文に読み込まない。
+- [Strabo, *Geography* 16.1.23](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/16A%2A.html), trans. H. L. Jones。山麓と肥沃な地方の記述。3世紀に先立つ地理的証言。
+- Rocco Palermo, [“Nisibis, capital of the province of Mesopotamia: some historical and archaeological perspectives”](https://doi.org/10.1017/S1047759414001354), *Journal of Roman Archaeology* 27 (2014), 456–471, [p. 456, 本文と注3–4](https://journalofromanarchaeology.com/wp-content/uploads/2020/04/JRA27_21_Palermo_FINAL.pdf#page=1)。東西の水系、川と市域をめぐる異説、降雨に依存する農業。後代の記録は流路の議論の一部として参照。
+- Katleen Deckers and Simone Riehl, [“Fluvial environmental contexts for archaeological sites in the Upper Khabur basin (northeastern Syria)”](https://doi.org/10.1016/j.yqres.2006.11.005), *Quaternary Research* 67.3 (2007), 337–348, p. 337, Abstract。ジャグジャグ流域の植生の年代差と、紀元後3世紀頃まで地域にナラの疎林が残った可能性。ニシビス市域の樹木を直接示す資料ではない。
