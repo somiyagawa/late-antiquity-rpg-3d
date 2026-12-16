@@ -328,6 +328,7 @@ function mhLandscapeView(canvas) {
     if(site!==id) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
+      else if(id==='zeugma')mhZeugmaView(data);
       else if(id==='edessa'){
         mhEdessaShops(data,0);
         // Only the isolated viewer needs a substitute for the game's
@@ -358,7 +359,7 @@ function mhLandscapeView(canvas) {
       site=id;
     }
     // Keep the full arc inside the shadow map in the wide view.
-    const span=id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -1023,4 +1024,173 @@ function mhEdessaShops(m,t){
     scuff(x,z,r*1.4,r,r,tint(tones[j%4],.74+R()*.28));
   }
   return {height:4.6,prim:null};
+}
+
+// Zeugma. Two pontoons at board scale. The separate study view repeats
+// the same hull and framing across a wider, still schematic channel.
+function mhZeugmaSpan(m,t){
+  mhZeugmaBoats(m,t,2,1);
+  return {height:.22,prim:null};
+}
+function mhZeugmaBoats(m,t,count,pitch){
+  const R=mhRng(5150), oak=Ee('#876044'), wet=Ee('#503a2e'), edge=Ee('#b08a5e');
+  const tint=(c,f)=>c.map(v=>v*f), len=count*pitch, start=9.5-len/2;
+  const plank=(x,y,z,w,d,h,col)=>m.box(x,t+y,z,w,d,h,col,12);
+  for(let j=0;j<count;j++){
+    const x=start+(j+.5)*pitch, col=tint(oak,.78+R()*.31);
+    // Narrower upstream ends. Build inside and outside separately, plus
+    // the exposed thickness of the gunwale, at each hull station.
+    let prev;
+    for(let k=0;k<=12;k++){
+      const u=k/6-1,z=5+u*1.64, rise=Math.max(0,Math.abs(u)-.37)**2*.41;
+      const w=.336*(1-.94*u**4)*(1+.13*u);
+      const section=[[0,-.276],[w*.76,-.18],[w,-.067],[w,rise],
+        [w*.88,rise],[w*.68,-.125],[0,-.135]];
+      const row=section.map(([a,b])=>[x+a,t+b,z]);
+      if(prev)for(const sign of [-1,1]){
+        const side=([a,b,c])=>[x+(a-x)*sign,b,c];
+        for(let i=0;i<6;i++){
+          const ref=[x,t-.066,z];
+          if(i>=4)ref[0]=x+sign;
+          if(i===5)ref[1]=t+1;
+          m.quad(side(prev[i]),side(row[i]),side(row[i+1]),side(prev[i+1]),
+            [wet,wet,col,edge,oak,wet][i],ref,12);
+        }
+      }
+      prev=row;
+    }
+    for(const s of [-1,1]){
+      plank(x,.001,5+s*1.64,.047,.036,.176,oak);
+      plank(x,-.012,5+s*.94,.574,.095,.038,col);
+      // The river shader is continuous, so a floor covers it inside each hull.
+      for(let n=0;n<7;n++){
+        const u=(.54+n*.16)/1.64, end=u+.051;
+        plank(x,-.061,5+s*u*1.64,.526*(1-.94*end**4)*(1+s*.13*u),.156,.02,tint(wet,.91+R()*.28));
+      }
+      for(const a of [-1,1]){
+        plank(x+a*.289,-.11,5+s*.71,.042,.042,.171,wet);
+        for(let r=0;r<3;r++)m.cylinder(x+a*.289,t+.007+r*.013,5+s*.71,.036,.036,.01,7,edge,0,12);
+      }
+    }
+  }
+  for(const side of [-1,1]){
+    plank(9.5,-.016,5+side*.396,len+.12,.112,.037,wet);
+    plank(9.5,-.025,5+side*(pitch===1?.46:.532),len+.12,.055,.047,oak);
+  }
+  const n=Math.round((len+.24)/.147),d=(len+.24)/n;
+  for(let j=0;j<n;j++){
+    const x=start-.12+(j+.5)*d;
+    plank(x,.021,5,d-.004,(pitch===1?.94:1.15)+R()*.053,.022+R()*.003,tint(edge,.80+R()*.28));
+    for(const s of [-1,1])m.cylinder(x,.046+t,5+s*.4,.012,.012,.003,6,wet,0,12);
+  }
+}
+
+// Exposed limestone and cut benches on the western side. Keep the
+// roofline fragmentary: the route is not keyed to a specific sack date.
+function mhZeugmaWest(m,t){
+  const R=mhRng(252253), tint=(c,f)=>c.map(v=>v*f);
+  const rock=Ee('#bda782'), soil=Ee('#b49162'), lime=Ee('#dac9a6');
+  const dark=Ee('#49392c'), earth=Ee('#b58d69');
+  const box=(x,y,z,w,d,h,c,k=U.ashlar)=>m.box(x,t+y,z,w,d,h,c,k);
+  let prev;
+  for(let j=0;j<=84;j++){
+    const z=j*.81-29, row=[];
+    for(let i=0;i<=22;i++){
+      const a=i/22, f=Math.min(1,(22-i)*.23,(42-Math.abs(j-42))*.16);
+      const cut=Math.sin(z*.26+a*4)+.38*Math.sin(z*.84-a*7);
+      const h=f*(Math.max(0,a-.1)*19+Math.min(1,a*2)*(cut*2+R()*.78));
+      row.push([-11-i*2,t+Math.max(0,h)-.095,z]);
+      if(i&&prev)m.quad(prev[i-1],prev[i],row[i],row[i-1],
+        tint(cut>.41?rock:soil,.88+R()*.19),[row[i][0],t-55,z],U.bedrock);
+    }
+    prev=row;
+  }
+  for(let level=0;level<3;level++){
+    const x=-14-level*5.25, y=1.06+level*3.08;
+    for(let lot=0;lot<8;lot++){
+      const z=-16.5+lot*6.1+level*.48, b=y+.42*R();
+      // A break through the terraces leaves the approach legible.
+      if(lot===3 || (level===2 && (lot===1||lot===6)))continue;
+      for(let r=0;r<=level*3+1;r++){
+        m.frustum(x-2.72,t+b-(r+1)*1.01,z,5.53+R()*.49,6.14,5.49+R()*.24,6.12,1.013,
+          tint(rock,.79+.22*R()),U.bedrock,soil,U.rubble);
+      }
+      const front=x-.34-.97*R(), h=.45+R()*1.63;
+      if(lot===5 && level===1)continue;
+      box(front-2.08,b,z,4.26,5.34,.08,lime);
+      for(const s of [-1,1]){
+        box(front-2,b+.08,z+s*2.53,4.14,.22,.84,rock,U.rubble);
+        box(front-2,b+.92,z+s*2.53,4.14,.22,h,earth,11);
+        // Piers with small rubble infill, not continuous ashlar courses.
+        for(const dz of [.63,2.42])for(let k=0;k<4;k++)
+          box(front,b+.08+k*.22,z+s*dz,.34,.32,.214,tint(lime,.82+R()*.19));
+        const rows=level?3:6,cols=level?3:5;
+        for(let k=0;k<rows;k++)for(let r=0;r<cols;r++)
+          box(front+R()*.041-.057,b+.08+k*.87/rows,z+s*(.79+1.47*(r+.5)/cols),.293,1.46/cols,.86/rows,
+            tint(rock,.74+.4*R()),U.rubble);
+        box(front,b+.96,z+s*1.525,.26,2.11,h,tint(earth,.94+R()*.15),11);
+        if(h>1)box(front+.132,b+h+.26,z+s*1.6,.018,.34,.36,dark,U.dark);
+      }
+      box(front-4,b+.08,z,.21,5,.88+h,earth,11);
+      if(h>1){
+        box(front,b+1.24,z,.26,.96,h-.28,earth,11);
+        box(front,b+1.18,z,.33,1.26,.108,dark,12);
+      }
+      if(h>1 && R()<.72)box(front-2,b+.96+h,z,4.71,5.42,.129,tint(soil,1.12),U.rubble);
+      else for(let k=0;k<14;k++){
+        const r=.07+R()*.17;
+        m.cylinder(front-.8+R()*1.39,b+t+.082,z+R()*.83-.41,r,r*.71,r*.83,5,rock,R(),U.rubble);
+      }
+    }
+  }
+  // A broken apron of weathered limestone at the base of the cut.
+  for(let j=0;j<130;j++){
+    const z=R()*47-18,r=.038+R()**3*.29;
+    if(Math.abs(z-3)<2.15)continue;
+    m.cylinder(-13.97+R()**2*2.47,t-.066,z,r,r*.68,.079+r*.77,5,tint(rock,.71+R()*.43),R(),U.bedrock);
+  }
+  return {height:18,prim:null};
+}
+
+// Low, dry alluvium on the opposite bank. Uneven strips of stubble,
+// with a clear path leading east. No mirror image of the western town.
+function mhZeugmaEast(m,t){
+  const R=mhRng(721), straw=Ee('#c6a25d');
+  for(let i=0;i<6;i++)for(const s of [-1,1]){
+    const x=33.5+i*6.8,z=5+s*17.2;
+    m.frustum(x,t-.12,z,6.8,31,6.53,30.4,.18+R()*.047,Ee('#957349'),U.rubble,
+      Ee(i%3===0?'#af905b':'#bea16b'),U.rubble);
+    for(let j=0;j<120;j++){
+      const u=x+(j%10-4.5)*.63+R()*.12,v=z+R()*29-14.5;
+      for(const a of [-1,1])m.tri([u-.041,t+.054,v],[u+.041,t+.054,v+.05*a],
+        [u+.092*a,t+.159+R()*.126,v+.086],straw,[u,t-.8,v],U.rubble);
+    }
+  }
+  return {height:.3,prim:null};
+}
+
+function mhZeugmaView(m){
+  mhZeugmaWest(m,0);mhZeugmaEast(m,0);
+  const R=mhRng(253), sand=Ee('#b49c71'), gravel=Ee('#8e795f');
+  for(const s of [-1,1]){
+    m.box(9.5+s*79.9,-1,5,120,210,.966,sand,U.rubble);
+    let prev;
+    for(let j=0;j<=320;j++){
+      const z=j*.65-99,x=9.5+s*(19+Math.min(1,Math.abs(z-5)*.16)*(.53*Math.sin(z*.82)+.32*R()));
+      const row=[[9.5+s*20.3,-.026,z],[x,.012,z],[x-s*.55,-.15,z]];
+      if(prev)for(let k=0;k<2;k++)m.quad(prev[k],row[k],row[k+1],prev[k+1],
+        k?gravel:sand,[x,-8,z],U.rubble);
+      prev=row;
+    }
+  }
+  m.quad([-11,-.075,-99],[-11,-.075,109],[30,-.075,109],[30,-.075,-99],
+    Ee('#457775'),null,U.sea);
+  // Short streaks of reflected light around the bows.
+  const glint=Ee('#7faaa1');
+  for(let j=0;j<19;j++)for(let k=0;k<18;k++){
+    const a=k%2?1:-1,x=-8.5+j*2,z=3.2+R()*1.13,u=x+a*(.14+.4*(z-3.2)+R()*.23);
+    m.tri([u,-.071,z],[u+.054*a,-.071,z+.05],[u+.12*a,-.071,z+.34*R()],
+      glint,[x,-1,z],U.sea);
+  }
+  mhZeugmaBoats(m,0,19,2);
 }

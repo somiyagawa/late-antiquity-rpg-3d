@@ -21,9 +21,9 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
-const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
+const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
   const a=new Nc(), b=new Nc();
   build(a,0);build(b,0);
@@ -106,6 +106,48 @@ assert.ok(high>50 && low>0);
 assert.ok(html.includes('data-key="seleucia"') && html.includes("seleucia:['veh'"));
 // Test registration via the shipped scene planner, including the blend
 // margin beyond the model. No changes to exits, view list or collisions.
+// The playable road keeps its two wet columns, its level path and both
+// exits. Only the viewer expands the span and supplies its own water.
+const crossing=Oc({id:'w_road_zeugma'});
+assert.deepEqual(Array.from(crossing.items,o=>o.build),[mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast]);
+for(const o of crossing.items){
+  const m=new Nc();
+  o.build(m,0);
+  assert.ok(!m.k.includes(10));
+  if(o.foot)assert.ok(o.x+o.foot[0]+9<0 || o.x-o.foot[0]-9>15);
+  let bows=0,sterns=0,deck=0;
+  for(let j=0;j<m.p.length;j+=3){
+    const x=m.p[j],y=m.p[j+1],z=m.p[j+2];
+    if(o.build===mhZeugmaWest)assert.ok(x<-10);
+    else if(o.build===mhZeugmaEast)assert.ok(x>29);
+    else{
+      assert.ok(x>=8.37 && x<=10.63 && z>3.3 && z<6.7);
+      if(Math.abs(z-5)<=.5){
+        assert.ok(y<.05);
+        if(y>.04 && m.n[j+1]>.99)deck++;
+      }else{
+        assert.ok(x>8.5 && x<10.5 || y<.03);
+        if(y>.1 && z<4)bows++;
+        if(y>.1 && z>6)sterns++;
+      }
+    }
+  }
+  if(o.build===mhZeugmaSpan)assert.ok(deck>80 && bows && sterns);
+}
+const zb=kh(crossing,()=>0);
+assert.equal(zb.prims.length+zb.items.length,0);
+console.log('w_road_zeugma',zb.geometry.getAttribute('position').count/3,'triangles');
+assert.ok(zb.geometry.getAttribute('position').count/3<35000);
+zb.geometry.dispose();
+{
+  const m=new Nc();
+  mhZeugmaView(m);
+  assert.ok(m.k.includes(10) && m.k.length/3<50000);
+  for(const k of ['p','n','c','k'])assert.ok(m[k].every(Number.isFinite));
+}
+for(const key of ['zeugma','pontoons']){
+  assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'zeugma'"));
+}
 const ed=Oc({id:'w_edessa'}), shops=ed.items.find(o=>o.build===mhEdessaShops);
 assert.ok(shops && shops.ground && shops.x-shops.foot[0]-9>15);
 assert.ok(!Oc({id:'w_road_zeugma'}).items.some(o=>o.build===mhEdessaShops));
@@ -146,15 +188,18 @@ const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();'
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','nisibis','edessa','zeugma','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
+    if(site==='zeugma'){
+      view.focus(site,[-.72,.04,5.36],low);view.draw(.41,.5,3,0);
+    }
     if(site==='veh'){
       view.focus(site,[-45,1,20],low);view.draw(.8,.4,34,0);
     }
   }
 }
-assert.equal(frames,16);
+assert.equal(frames,20);
 for(const key of ['hatra','masks']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
 }

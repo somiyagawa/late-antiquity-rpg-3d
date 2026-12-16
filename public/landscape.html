@@ -35,6 +35,8 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button data-key="nisibis">ニシビスの川辺</button>
 <button data-key="edessa">エデッサの川沿い</button>
 <button data-key="tesserae">モザイクの工房</button>
+<button data-key="zeugma">ゼウグマの渡し</button>
+<button data-key="pontoons">舟と板床</button>
 </nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
@@ -49,11 +51,13 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=ff96e0828395"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=1cd7db420978"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ zeugma:['zeugma',[20,6.9,21],[-12,2.8,3.2],'ゼウグマの渡し','The crossing at Zeugma','ユーフラテスを西へ渡る。平らな東岸を背に、岩を削って段をつけた町が見えてくる。西岸の家々は石灰岩の腰壁に日干し煉瓦を積んだ。家の並びは推定。','Crossing the Euphrates westward, you leave the flat eastern bank and see terraces cut into rock. Houses on the west bank had mudbrick walls above limestone bases. Their layout here is conjectural.'],
+ pontoons:['zeugma',[.48,1.58,7.97],[-.72,.04,5.36],'舟と板床','Boats beneath the deck','上流に舳先をそろえた舟。隣り合う舟に梁を渡し、その上に板を敷く。アッダーがここを通る日に舟橋があったかはわからない。川幅と舟の数は縮約した。','Bows point upstream. Beams link the boats and carry a deck of transverse planks. Whether a pontoon bridge was in place when Addā passed is unknown. Both river width and boat count are compressed.'],
  edessa:['edessa',[28.2,2.46,10.5],[35.7,1.05,2.95],'エデッサのダイサン川','The Daisan at Edessa','川と軒先のあいだに、広い空地がある。『エデッサ年代記』は、201年の洪水のあと、職人たちが水際から小屋を移すよう命じられたと伝える。建物の並びは推定。','An open strip separates the river from the eaves. The Chronicle of Edessa reports that after the flood of 201, artisans were ordered to move their huts away from the water. The layout is conjectural.'],
  tesserae:['edessa',[35.21,1.05,3.49],[35,.23,2.73],'石を並べる職人の庭','A mosaicist’s yard','白い石の列を、黒い縁が囲みかけている。エデッサには年代のわかる墓のモザイクが残る。川辺の工房と、この作りかけの模様は創作。','A dark border takes shape around rows of pale stone. Dated tomb mosaics survive from Edessa. This riverside workshop and its unfinished pattern are imagined.'],
  nisibis:['nisibis',[31.3,3.4,14],[35,.88,-1],'ニシビスのミュグドニオス川','The Mygdonius at Nisibis','春の終わり。北の山麓から流れる川の向こうに、雨で育った麦が色づく。ここでは川が町の東を流れたとする説を採った。季節や川幅、家並みは推定。','Late spring. Beyond the river from the northern foothills, rain-fed grain is ripening. This view follows the proposal that the river skirted the east of town. Season, channel width and houses are conjectural.'],

@@ -130,6 +130,18 @@ EDESSA = (
 )
 
 
+# The field has two water columns split by the existing east-west path.
+# Flatten the remote banks only, never the board or the playable crossing.
+ZEUGMA = (
+    'n.unshift(n.pop()));e==="w_pergamon"',
+    'n.unshift(n.pop()));e==="w_road_zeugma"&&('
+    'c({build:mhZeugmaSpan,x:9.5,z:5,ground:!0}),'
+    'c({build:mhZeugmaWest,x:-34,z:5,ground:!0,foot:[23,35],footY:-.05}),'
+    'c({build:mhZeugmaEast,x:51,z:5,ground:!0,foot:[21,35],footY:-.05}));'
+    'e==="w_pergamon"',
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -144,7 +156,7 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
-    for change in (*SELEUCIA, HATRA, NISIBIS, EDESSA):
+    for change in (*SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:
