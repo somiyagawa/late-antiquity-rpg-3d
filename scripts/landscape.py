@@ -71,6 +71,31 @@ VEH_YARD = ("""  const mud = Ee('#a08866'), mud2 = Ee('#8e7757'), ruin = Ee('#b4
   mhVehYards(i,t);""")
 
 
+# Preserve the exact input of older releases for restore.
+SELEUCIA = (
+    ("""    i.box(x + ca * ht, t + h - l(.55), z + sa2 * ht, l(.55), seg * .94, l(.45), trim, U.brick);""",
+     """    // Follow the tangent of each curtain. Axis-aligned strips projected into the air.
+    const band = qi(seg * .94, l(.55)).map(([u,v]) => [-sa2*u + ca*v, ca*u + sa2*v]);
+    i.ring(x + ca * ht, t + h - l(.55), z + sa2 * ht, band, band, l(.45), trim, {mat: U.brick});"""),
+    ("""// its south-western quarter still open ground with wells and ovens in this period. Seleucia, abandoned around
+// AD 200: a ruined grid city of about 550 ha with the theatre mound of Tell 'Umar (94 x 79 m, 13 m high).""",
+     """// its south-western quarter still open ground with wells and ovens in this period.
+// Seleucia: gradual decay around the northern agora. See docs/landscape-3c.md."""),
+    ("""  // Seleucia: the grid of streets with ruined blocks, roofless and half buried
+  for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) {
+    const bx = -10 - a * l(80), bz = -4 + b * l(40), j = Jt(a * 7 + b, 9);
+    for (const [dx, dz, w, d] of [[0, -l(15), l(70), l(1.2)], [0, l(15), l(70), l(1.2)], [-l(35), 0, l(1.2), l(30)], [l(35), 0, l(1.2), l(30)]])
+      if (Jt(a + b * 3 + dx, 5) > .25) i.box(bx + dx, t - .05, bz + dz, w, d, l(.6 + j * 1.8), ruin, U.rubble);
+  }
+  // Tell 'Umar: the theatre mound, its cavea open to the east
+  const ux = -44, uz = 4;
+  i.frustum(ux, t - .05, uz, l(94), l(79), l(40), l(30), l(13), Ee('#b9a17b'), U.rubble, Ee('#c2aa83'), U.rubble);
+  for (let r = 0; r < 8; r++) for (let a = 0; a < 10; a++) { const a0 = -Math.PI / 2 + Math.PI * a / 10, a1 = -Math.PI / 2 + Math.PI * (a + 1) / 10, rad = l(10 + r * 2.5), y = t + l(2 + r * 1.3);
+    i.quad([ux + Math.cos(a0) * rad, y, uz + Math.sin(a0) * rad], [ux + Math.cos(a1) * rad, y, uz + Math.sin(a1) * rad], [ux + Math.cos(a1) * (rad + l(2.5)), y + l(.05), uz + Math.sin(a1) * (rad + l(2.5))], [ux + Math.cos(a0) * (rad + l(2.5)), y + l(.05), uz + Math.sin(a0) * (rad + l(2.5))], Ee('#cbb48e'), [ux, y - 5, uz], U.rubble); }""",
+     """  mhSeleuciaRuins(i,t,ruin);"""),
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -85,6 +110,9 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
+    for change in SELEUCIA:
+        if not restore or change[0].encode() not in body:
+            changes += (change,)
     for old, new in changes:
         before, after = (new, old) if restore else (old, new)
         if body.count(before.encode()) != 1:

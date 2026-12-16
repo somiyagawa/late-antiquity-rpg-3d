@@ -53,3 +53,17 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - Centro Ricerche Archeologiche e Scavi di Torino, [Veh-Ardashir](https://www.centroscavitorino.it/en/siti-di-scavo/veh-ardashir-2/), 南西調査区の時期区分と Area 1・2 を説明する段落。居住開始の幅、初期の空地と施設、後続する日干し煉瓦建物の順序に用いた。
 - A. Cellerino & V. Messina, [“Terracotta Animal Figurines from Veh Ardashir (Coche)”](https://www.shamivalley.com/pdf/TERRACOTTA_ANIMAL_FIGURINES_FROM_VEH_ARD.pdf), in A. Peruzzetto, F. Dorna Metzger & L. Dirven (eds.), *Animals, Gods and Men from East to West*, Oxford, 2013, pp. 123–134, 特に冒頭 p. 123。初期の低密度な利用と、3世紀末以降に建物が増加する過程との区別。
 - St John Simpson, [“Sasanian Cities: Archaeological Perspectives on the Urban Economy and Built Environment of an Empire”](https://doi.org/10.3366/edinburgh/9781474401012.003.0002), *Sasanian Persia: Between Rome and the Steppes of Eurasia*, Edinburgh University Press, 2017, pp. 21–50, 特に pp. 38–39、図2.14。パン焼き炉という解釈と南部街区の平面。図は複数時期を含む参照資料として扱った。
+
+## 2026-12-16　セレウキア北部、テル・ウマルの劇場跡
+
+本編の `w_seleucia` 西方と[広場からの見学](../public/landscape.html#seleucia)は同じ形状を使う。アッダーの活動期のうち、隣のウェフ・アルダシールの初期街区と併せて3世紀後半（270年代まで）の一案を示す。本人がこの広場に立った年は分からない。
+
+**発掘と解釈**　北の広場のさらに北に、日干し煉瓦の厚い構造物が残る。トリノ隊の劇場説に従い、北側の量塊を客席の支持体、南西の遺構を側階段として表現した。上部客席の一部崩落と再建を経て、パルティア期末には劇場が荒廃したと考えられる。広場に面した旧文書庫上の建物では、後半の層でいくつかの部屋が大きな露天空間にまとまる。最上層の年代には3世紀初頭も含まれ、全市が西暦200年に一斉に無人になったとは扱わない。
+
+**推定と作画**　広場側に開く弧、侵食の溝、煉瓦の残り方、南西に残す9段、色、街路幅、周辺の間仕切りは模型上の補間。劇場中心から約40 mまでの範囲に高低差のある崩土と基礎を配置した。正確な直径や残存高は不明。都市間距離と街区は圧縮し、既存城壁との交差を避けた。城壁の帯は共通描画処理で壁面の向きに合わせた。装飾自体は従来の推定。住民の数、訪問季節と植生はこの資料から決められない。
+
+**年代上の注意**　現在のテルの底面94 × 79 m、高さ13 mは、後代の堆積も含む。これを当時の劇場の外形に当てず、サーサーン朝後期の塔と楕円形の囲壁も描かない。セレウコス朝期の文書庫や列柱廊をそのまま現役の施設として戻すことも避けた。
+
+- Centro Ricerche Archeologiche e Scavi di Torino, [Seleucia](https://www.centroscavitorino.it/en/siti-di-scavo/seleucia-2/), “Tell 'Umar” の冒頭と “Seleucid phase”, “Parthian phases”, “Sasanian phase”。現在の丘の寸法、広場との位置関係、基礎・階段・後世の塔。直前の文書庫上の建物の Levels II–I の説明が、露天空間と衰退過程の根拠。
+- Vito Messina, [*Seleucia al Tigri. Il monumento di Tell 'Umar. Lo scavo e le fasi architettoniche*](https://iris.unito.it/handle/2318/94300), Le Lettere, 2010, ISBN 9788860873996。公開要旨で劇場の部分再建と長い中断後の6世紀の塔を照合。第3章の内容は下記の著者自身の要約による。
+- Vito Messina, [“Parthian Mesopotamia”](https://iris.unito.it/handle/2318/158826), in *Art et civilisations de l’Orient hellénisé*, Picard, 2014, pp. 191–200, [公開校正刷 p. 4 注18](https://iris.unito.it/retrieve/e27ce42b-8d22-2581-e053-d805fe0acbaa/2014%20-%20Parthian%20Mesopotamia%20%28proofs%29.pdf#page=5)。日干し煉瓦の芯と焼成煉瓦の補強を区別し、上部客席の再建と塔の年代を確認。隣の図3はバビロンの劇場なので平面の転用はしていない。

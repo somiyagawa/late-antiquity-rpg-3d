@@ -10211,6 +10211,10 @@ function mhLandscapeView(canvas) {
       mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
       site=id;
     }
+    // Keep the full arc inside the shadow map in the wide view.
+    const span=id==='veh' && xyz[0]<-30 ? 29 : 17;
+    Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
+    sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
     const dir=uniforms.uSunDir.value.set(lowSun?-4:4,lowSun?2:6,5).normalize();
     sun.position.copy(target).addScaledVector(dir,51);
@@ -10311,6 +10315,130 @@ function mhVehYards(m,t) {
       const size=l(.028+.077*R());
       m.cylinder(u,v,w,size,size*.62,size*.36,5,j%4?soil:brick,a,U.rubble);
     }
+  }
+}
+
+// Seleucia, northern agora. Local metres east and south from the open
+// orchestra. The separate, late Sasanian tower is deliberately absent.
+function mhSeleuciaRuins(m,t,earth){
+  const R=mhRng(27019), tint=(c,f)=>c.map(v=>v*f);
+  const X=x=>-44+l(x), Z=z=>22+l(z), Y=h=>t+l(h);
+  const clay=Ee('#986d4c'), silt=Ee('#c3a67c'), soil=Ee('#8d6f51');
+  const P=(x,h,z)=>[X(x),Y(h),Z(z)];
+  // Wind-softened drifts and small fans of fallen brick. Vary the heights
+  // around the shoulder, keeping the feet buried in the common ground.
+  function drift(x,z,w,d,h,c,n=9){
+    const foot=[], rim=[], below=P(x,-1,z), peak=P(x-w*.09,h,z+d*.06);
+    for(let k=0;k<n;k++){
+      const a=k*2*Math.PI/n, r=.8+.31*R(), u=w*r*Math.cos(a), v=d*r*Math.sin(a);
+      foot.push(P(x+u,-.09,z+v));
+      rim.push(P(x+u*.54,h*(.46+.43*R()),z+v*.52));
+    }
+    for(let k=0;k<n;k++){
+      const j=(k+1)%n;
+      m.quad(foot[k],foot[j],rim[j],rim[k],c,below,U.rubble);
+      m.tri(rim[k],rim[j],peak,tint(c,.97+.06*R()),below,U.rubble);
+    }
+  }
+  // Distinct lower, middle and upper breaks in one continuous earthen
+  // section. A few sheer cuts reveal the core beneath slumped deposits.
+  const section=[[6,-.12],[12,.52],[15,.92],[15.55,2.2],[19,2.55],
+    [21,3.04],[21.35,4.74],[25,5.2],[27,5.66],[27.6,8.9],
+    [31,9.2],[33,8.32],[34,4.53],[37,2.06],[40,-.15]];
+  const N=96, rows=[];
+  for(let j=0;j<=N;j++){
+    const a=(j/N-.5)*3.52, edge=Math.min(1,j/10,(N-j)/12);
+    const notch=(k,w)=>Math.max(0,1-Math.abs(j*64/N-k)/w);
+    const remain=edge*(.94-.45*notch(17,5)-.66*notch(43,6)-.34*notch(29,3)+.06*Math.sin(j*.47));
+    const shift=1.16*Math.sin(j*.53)+R()*.85;
+    rows.push(section.map(([r,h],k)=>{
+      // The inner two scarps are often almost buried; gullies do
+      // not run concentrically with the surviving outer crest.
+      const buried=k<4?notch(10,7)+notch(33,12)+notch(55,9):
+        k<7?notch(17,9)+notch(39,7)+notch(58,6):notch(27,6)+notch(48,6);
+      const radius=r+shift+R()*.26+((k===2||k===5||k===8)?-1.55*buried:0);
+      const height=j===0||j===N ? -.13 : h<0 ? h : h*remain*(.86+.25*R())*(1-.49*buried)+.05;
+      return P(Math.sin(a)*radius,height,-Math.cos(a)*radius);
+    }));
+  }
+  for(let j=0;j<N;j++){
+    const f=rows[j],g=rows[j+1];
+    for(let k=0;k<section.length-1;k++){
+      const cut=k===2||k===5||k===8||k===11;
+      const exposed=cut && (f[k+1][1]-f[k][1])>l(.8);
+      const c=exposed?clay:k===0||k>11?silt:earth;
+      // Increasing angle followed by increasing radius faces upwards.
+      m.quad(f[k],g[k],g[k+1],f[k+1],tint(c,.88+.16*R()),null,exposed?U.brick:U.rubble);
+    }
+  }
+  // Loose clods on the crest and discontinuous rectangular stubs,
+  // rooted below the surface so they cannot hang free of the slope.
+  for(let j=6;j<N-6;j++){
+    if(j%14>8 || R()<.27)continue;
+    const [x,h,z]=rows[j][9];
+    const a=(j/N-.5)*3.52, c=Math.cos(a),s=Math.sin(a);
+    const face=(w,d)=>qi(l(w),l(d)).map(([u,v])=>[u*c-v*s,u*s+v*c]);
+    m.ring(x,Y(-.1),z,face(1.75,2),face(1.26,1.54),h-t+l(.35+1.45*R()),
+      tint(clay,.92+R()*.21),{mat:U.brick,capCol:earth,capMat:U.rubble});
+  }
+  for(let j=0;j<62;j++){
+    const a=R()*3.32-1.66,r=17+R()*10;
+    drift(Math.sin(a)*r,-Math.cos(a)*r,2+R()*4,2+R()*4,1.38+R()*3.74,
+      tint(earth,.77+.35*R()),7);
+  }
+  // A broken stair against the SW return, not a complete seating rake.
+  drift(-24,6,9,6,1.64,earth);
+  for(let k=0;k<9;k++){
+    const w=2.65-R()*.5;
+    m.box(X(-23.5+R()*.22),Y(-.08),Z(10.7-k*.46),l(w),l(.48),l(.3+k*.21),clay,U.brick,earth);
+  }
+  // The plaza remains open. No continuous paved floor or standing stoa.
+  for(let k=0;k<35;k++){
+    const x=R()*74-37,z=R()*41+3;
+    drift(x,z,2+R()*9,1+R()*3,.06+R()*.18,tint(earth,.8+.35*R()));
+  }
+  for(let k=0;k<38;k++){
+    const a=R()*3.55-1.775, r=9+R()*8;
+    const x=Math.sin(a)*r,z=-Math.cos(a)*r;
+    drift(x,z,2+R()*4,2+R()*3,.45+R()*1.64,tint(earth,.78+.33*R()));
+  }
+  // Broken room walls with a battered foot and irregular courses. Keep
+  // the former square clear between the side ranges; reduce distant detail.
+  function wall(x,z,dx,dz,h,near){
+    const n=near?8:4, w=.82+.53*R();
+    for(let k=0;k<n;k++){
+      if(R()<.16)continue;
+      const p=(k+.5)/n,u=x+p*dx,v=z+p*dz;
+      const a=dx?Math.abs(dx)/n+.08:w, b=dz?Math.abs(dz)/n+.08:w;
+      const rise=h*(.2+.57*R()+.23*Math.cos(p*4));
+      m.frustum(X(u),Y(-.14),Z(v),l(a+.35),l(b+.35),l(a),l(b),
+        l(Math.max(.22,rise+.14)),tint(clay,.9+.22*R()),U.brick,earth,U.rubble);
+      if(near && k%3===0)drift(u,v,2.3,2.4,.25+.6*R(),soil);
+    }
+  }
+  for(let col=0;col<6;col++)for(let row=0;row<4;row++){
+    const x=36-62*col, z=15+row*35, near=col<2 && row<2;
+    if(col===0 && row<2){
+      // Low returns along the two sides of the former agora.
+      for(const side of [-1,1]){
+        wall(side*34,z,0,27,2.6,near);
+        for(const off of [0,8,23])wall(side*34,z+off,side*13,0,1.8,near);
+      }
+      continue;
+    }
+    for(const side of [0,1]){
+      wall(x-54,z+side*27,54,0,.9+R()*1.8,near);
+      wall(x-side*54,z,0,27,.7+R()*2,near);
+    }
+    wall(x-19,z,0,13,1.8,near);
+    wall(x-19,z+13,19,0,1.3,near);
+  }
+  // Fallen fragments concentrate along the foot of the scarps and wings.
+  for(let k=0;k<210;k++){
+    const a=R()*3.9-1.95,r=6+R()*8,w=.14+R()*.58;
+    const x=k<130?Math.sin(a)*r:(k%2?1:-1)*(20+R()*14);
+    const z=k<130?-Math.cos(a)*r:6+R()*12;
+    drift(x,z,w,.68*w,w*(.43+.53*R()),tint(clay,.74+.65*R()),5);
   }
 }
 /* landscape-3c:end */
@@ -10439,7 +10567,9 @@ function mhRoundWall(i, cx, t, cz, R, a0, a1, H, thick, spacing, towerR, gates =
     const trim = Ee('#d1ba93'), slit = Ee('#2b231c');
     const tx = x + ca * (th / 2 + l(towerR) * .5), tz = z + sa2 * (th / 2 + l(towerR) * .5);
     // Curtain-wall brick stringcourse & stepped Sasanian merlons
-    i.box(x + ca * ht, t + h - l(.55), z + sa2 * ht, l(.55), seg * .94, l(.45), trim, U.brick);
+    // Follow the tangent of each curtain. Axis-aligned strips projected into the air.
+    const band = qi(seg * .94, l(.55)).map(([u,v]) => [-sa2*u + ca*v, ca*u + sa2*v]);
+    i.ring(x + ca * ht, t + h - l(.55), z + sa2 * ht, band, band, l(.45), trim, {mat: U.brick});
     const mc = Math.max(3, Math.round(seg / l(3.6)));
     for (let m = 0; m < mc; m++) {
       const u = -hw + (m + .5) * seg / mc;
@@ -10555,8 +10685,8 @@ function mhRiverShip(i, x, t, z, len = 16, dir = 1) {
 // The twin capital on the Tigris, mid-3rd century. Documented: Veh-Ardashir, founded by Ardashir I, an almost
 // circular city of about 700 ha (diameter ~3 km, derived), unbaked mud-brick walls 10 m thick built in straight
 // segments of 30–35 m with elongated semicircular towers at the joints (original height, gates, moat unknown);
-// its south-western quarter still open ground with wells and ovens in this period. Seleucia, abandoned around
-// AD 200: a ruined grid city of about 550 ha with the theatre mound of Tell 'Umar (94 x 79 m, 13 m high).
+// its south-western quarter still open ground with wells and ovens in this period.
+// Seleucia: gradual decay around the northern agora. See docs/landscape-3c.md.
 
 // w_seleucia: the wall of Veh-Ardashir to the north, the ruins of Seleucia to the west.
 function mhVehArdashirSite(i, t) {
@@ -10564,17 +10694,7 @@ function mhVehArdashirSite(i, t) {
   mhRoundWall(i, cx, t, cz, R, Math.PI / 2 - .004, Math.PI / 2 + .55, 11, 10, 32, 4, [{at: Math.PI / 2 + .012, w: 12}]);
   const ruin = Ee('#b49e7c');
   mhVehYards(i,t);
-  // Seleucia: the grid of streets with ruined blocks, roofless and half buried
-  for (let a = 0; a < 6; a++) for (let b = 0; b < 4; b++) {
-    const bx = -10 - a * l(80), bz = -4 + b * l(40), j = Jt(a * 7 + b, 9);
-    for (const [dx, dz, w, d] of [[0, -l(15), l(70), l(1.2)], [0, l(15), l(70), l(1.2)], [-l(35), 0, l(1.2), l(30)], [l(35), 0, l(1.2), l(30)]])
-      if (Jt(a + b * 3 + dx, 5) > .25) i.box(bx + dx, t - .05, bz + dz, w, d, l(.6 + j * 1.8), ruin, U.rubble);
-  }
-  // Tell 'Umar: the theatre mound, its cavea open to the east
-  const ux = -44, uz = 4;
-  i.frustum(ux, t - .05, uz, l(94), l(79), l(40), l(30), l(13), Ee('#b9a17b'), U.rubble, Ee('#c2aa83'), U.rubble);
-  for (let r = 0; r < 8; r++) for (let a = 0; a < 10; a++) { const a0 = -Math.PI / 2 + Math.PI * a / 10, a1 = -Math.PI / 2 + Math.PI * (a + 1) / 10, rad = l(10 + r * 2.5), y = t + l(2 + r * 1.3);
-    i.quad([ux + Math.cos(a0) * rad, y, uz + Math.sin(a0) * rad], [ux + Math.cos(a1) * rad, y, uz + Math.sin(a1) * rad], [ux + Math.cos(a1) * (rad + l(2.5)), y + l(.05), uz + Math.sin(a1) * (rad + l(2.5))], [ux + Math.cos(a0) * (rad + l(2.5)), y + l(.05), uz + Math.sin(a0) * (rad + l(2.5))], Ee('#cbb48e'), [ux, y - 5, uz], U.rubble); }
+  mhSeleuciaRuins(i,t,ruin);
   return {height: l(13), prim: null};
 }
 
