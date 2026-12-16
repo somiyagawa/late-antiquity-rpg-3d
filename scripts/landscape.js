@@ -139,17 +139,38 @@ function mhDateStand(m, x, y, z, seed, height, close) {
       return [cx+length*u*spread*s-v*b,cy+h+d,cz+length*v*spread*s+u*b];
     };
     const N=close?9:4, ref=[cx,cy-length*2,cz];
+    const leaves=mhRng(seed*41+k*17);
     for(let j=0;j<N;j++){
-      const s=j/N, t=(j+1)/N, w=l(close?.046:.48);
-      const width=q=>w*(.09+Math.sin(q*3.14)*.91)*(q===1?.03:1);
+      const s=j/N, t=(j+1)/N;
+      if(!close) {
+        // A single curved strip per distant frond instead of a doubled ridge.
+        const w=q=>l(.44)*(.08+Math.sin(q*Math.PI)*.92);
+        m.quad(at(s,-w(s)),at(t,-w(t)),at(t,w(t)),at(s,w(s)),hue,ref,U.dark);
+        continue;
+      }
+      const width=q=>l(.066-.055*q);
       for(const side of [-1,1]){
         const c=hue.map(a=>a*(side>0?1.06:.79));
         m.quad(at(s),at(t),at(t,side*width(t),-width(t)*.36),at(s,side*width(s),-width(s)*.36),c,ref,U.dark);
-        if(!close || j===0) continue;
-        const reach=l(.32+.27*Math.sin(s*3.14))*(.88+.24*R());
-        m.tri(at(s),at(t-.008),at(s+.115,side*reach,l(.16-.49*f-.12*t)),c,ref,U.dark);
       }
     }
+    if(!close) continue;
+    // Basal petiole, narrow obliquely attached pinnae, then a terminal V.
+    // Keep 120 pinnae on each nearby green frond. Group blades further inland.
+    const countPerSide = dead ? 20 : (z>-10 && z<16 ? 60 : 36);
+    for(const side of [-1,1]) for(let j=0;j<countPerSide;j++){
+      const q=(j+.18+leaves()*.56)/countPerSide;
+      const s=.294+q*.66, phase=Math.sin(Math.PI*q);
+      const reach=l((.18+.485*phase)*(.81+.28*leaves()))*(dead?.72:1);
+      const halfStep=.5*(.82+leaves()*.36)*.66/countPerSide;
+      const gap=side*(.76-.43*q*q)*reach;
+      const rise=reach*(.4-.54*f-.12*q+.33*(leaves()-.5));
+      const tip=at(s+reach*(.48+.24*q)/length,gap,rise);
+      const col=hue.map(ch=>ch*(.74+.4*leaves()+(side===1?.09:0)));
+      m.tri(at(s-halfStep),at(s+halfStep),tip,col,ref,U.dark);
+    }
+    for(const side of [-1,1])
+      m.tri(at(.954),at(1),at(1.046,side*l(.07),l(.035)),hue,ref,U.dark);
   }
 }
 
