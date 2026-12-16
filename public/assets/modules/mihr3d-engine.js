@@ -7654,16 +7654,8 @@ function mhHatraIwans(i, t) {
   const north = [[-7.75, 9, 8.6], [4.75, 9, 8.6]];
   i.box(l(-.05), t - .04, l(4), l(116), l(8), l(.5) + .04, st2, U.ashlar, lite);                       // paved terrace before the facade
   const y = t + l(.5);
-  mhArchWall(i, mc, y, l(-15), 82.1, H, 30, main, st, U.ashlar, st2);
-  mhArchWall(i, nc, y, l(-11), 30.5, H2, 22, north, st, U.ashlar, st2);
-  for (const [off, span, sp] of main) {                                                                // the back walls of the halls
-    const deep = span > 10 ? 28.5 : 11;
-    i.box(mc + l(off), y, l(-deep), l(span) + .05, l(1.5), l(sp + span / 2), shade, U.ashlar);
-    if (span > 10) Fh(i, mc + l(off), y + .01, l(-deep + .76), l(2.6), l(5.2), dark);
-    mhArchRim(i, mc + l(off), y, l(.12), span, sp, lite, span > 10 ? .62 : .4);
-    if (span < 10) { mhArchPatch(i, mc + l(off), y, l(.03), 3.4, H * .46, H * .56, dark); mhArchRim(i, mc + l(off), y, l(.1), 3.4, H * .56, lite, .32); }
-  }
-  for (const [off, span, sp] of north) { i.box(nc + l(off), y, l(-20), l(span) + .05, l(1.5), l(sp + span / 2), shade, U.ashlar); mhArchRim(i, nc + l(off), y, l(.12), span, sp, lite, .5); }
+  mhHatraVaults(i, mc, y, 82.1, H, 30, main, st, st2, lite, shade, dark);
+  mhHatraVaults(i, nc, y, 30.5, H2, 22, north, st, st2, lite, shade, dark);
   // engaged columns in two storeys on the piers
   for (const off of [-38.05, -28.3, -10, -1.25, 2.75, 11.5, 29.8, 38.8]) {
     const x = mc + l(off), h1 = l(H * .47), h2 = l(H * .36);
@@ -10197,7 +10189,10 @@ function mhLandscapeView(canvas) {
     if(site!==id) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
-      else if(id==='veh'){
+      else if(id==='hatra'){
+        mhHatraIwans(data,0);
+        data.box(0,-.825,0,480,440,.8,Ee('#b39f7f'),U.rubble);
+      } else if(id==='veh'){
         mhVehArdashirSite(data,0);
         data.box(0,-.825,0,480,440,.8,Ee('#ac9571'),U.rubble);
       } else {
@@ -10212,11 +10207,14 @@ function mhLandscapeView(canvas) {
       site=id;
     }
     // Keep the full arc inside the shadow map in the wide view.
-    const span=id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
-    const dir=uniforms.uSunDir.value.set(lowSun?-4:4,lowSun?2:6,5).normalize();
+    const dir=uniforms.uSunDir.value;
+    // East-facing halls: morning sun can reach the reliefs, evening sun is behind the roof.
+    if(id==='hatra')dir.set(-2.6,lowSun?2:4,lowSun?-5:6).normalize();
+    else dir.set(lowSun?-4:4,lowSun?2:6,5).normalize();
     sun.position.copy(target).addScaledVector(dir,51);
     sun.color.setHex(lowSun?0xffc387:0xffe1b5);
     sun.intensity=lowSun?3.25:3.55;sky.intensity=lowSun?.98:1.28;
@@ -10439,6 +10437,137 @@ function mhSeleuciaRuins(m,t,earth){
     const x=k<130?Math.sin(a)*r:(k%2?1:-1)*(20+R()*14);
     const z=k<130?-Math.cos(a)*r:6+R()*12;
     drift(x,z,w,.68*w,w*(.43+.53*R()),tint(clay,.74+.65*R()),5);
+  }
+}
+
+// Hatra. The same local +z facade is rotated east by the game. Dimensions
+// inherit the site plan. Counts of stones and carved details are interpretive.
+function mhHatraVaults(m,cx,y,width,height,depth,openings,stone,ochre,pale,shade,dark){
+  const rand=mhRng(241+depth), tint=(c,k)=>c.map(v=>v*k);
+  const P=(x,h,z)=>[cx+l(x),y+l(h),l(z)];
+  function box(x,h,z,w,b,d,c,top=c){
+    m.box(...P(x,h,z),l(w),l(d),l(b),c,U.ashlar,top);
+  }
+  function pier(lo,hi){
+    box((lo+hi)/2,0,-depth/2,hi-lo,height,depth,stone,ochre);
+  }
+  function voussoir(A,r,a,b,rim,key){
+    // Separate tapered voussoirs: recessed joints and a bevel catching light.
+    const out=.22+rand()*.045;
+    const ring=(inset,z)=>{
+      const gap=(.011+inset)/r;
+      const inner=r+inset, outer=r+rim-inset+(key ? .12 : 0);
+      return [A(a+gap,inner,z),A(b-gap,inner,z),A(b-gap,outer,z),A(a+gap,outer,z)];
+    };
+    const core=A((a+b)/2,r+rim*.5,.07), col=tint(pale,.81+.19*rand());
+    const base=ring(0,-.012),lip=ring(0,out),face=ring(.045,out+.054);
+    for(let f=0;f<4;f++){
+      const n=(f+1)%4;
+      m.quad(base[f],base[n],lip[n],lip[f],ochre,core,U.rubble);
+      m.quad(lip[f],lip[n],face[n],face[f],col,core,U.rubble);
+    }
+    m.quad(...face,col,core,U.rubble);
+  }
+  let edge=-width/2;
+  // Carry the terrace into each hall. The old rear walls and column
+  // positions remain at the same depth and the walking mesh is unchanged.
+  box(0,-.58,-depth/2,width,.58,depth,ochre,ochre);
+  for(const [x,w,h] of openings){
+    const r=w/2, great=w>10, count=great?35:w>6?23:15;
+    const back=great?28.5:w>6?20:11;
+    pier(edge,x-r);
+    edge=x+r;
+    const A=(a,rho,z)=>P(x+Math.cos(a)*rho,h+Math.sin(a)*rho,z);
+    const centre=P(x,h,-depth/2);
+    for(let k=0;k<count;k++){
+      const a=Math.PI*k/count,b=Math.PI*(k+1)/count;
+      const u=A(a,r,0),v=A(b,r,0), U0=A(a,r,-depth),V0=A(b,r,-depth);
+      const top=(p,z)=>[p[0],y+l(height),l(z)];
+      m.quad(u,v,top(v,0),top(u,0),stone,centre,U.ashlar);
+      m.quad(U0,V0,top(V0,-depth),top(U0,-depth),stone,centre,U.ashlar);
+      // Soffit normals point into the hall. The vault darkens with depth.
+      let left=u,right=v;
+      for(let j=1;j<=6;j++){
+        const z=-depth*j/6, p=A(a,r,z),q=A(b,r,z);
+        m.quad(left,right,q,p,tint(stone,.78-j*.072),A((a+b)/2,2*r,z),U.ashlar);
+        left=p;right=q;
+      }
+      voussoir(A,r,a,b,great?1.06:.62,k===(count-1)/2);
+    }
+    box(x,0,-back,w, h+r,1.5,shade);
+    if(w<6){
+      mhArchPatch(m,cx+l(x),y,l(.03),3.4,height*.46,height*.56,dark);
+      const upper=(a,rho,z)=>P(x+Math.cos(a)*rho,height*.56+Math.sin(a)*rho,z);
+      for(let k=0;k<11;k++)voussoir(upper,1.7,Math.PI*k/11,Math.PI*(k+1)/11,.42,k===5);
+    }
+    if(!great)continue;
+    Fh(m,...P(x,.01,-back+.76),l(2.6),l(5.2),dark);
+    // Projecting door frame and a broken rhythm of mouldings at the spring.
+    for(const s of [-1,1]){
+      box(x+s*1.56,0,-back+.84,.5,5.26,.26,ochre);
+      for(const [dh,b,d,c] of [[-.6,.25,.36,ochre],[-.35,.18,.52,pale],[-.17,.17,.74,stone]]){
+        box(x+s*(r-d*.45),h+dh,-13.86,d,b,27.72,c);
+      }
+      for(const z of [-5.2,-13.6,-22]){
+        box(x+s*(r-.12),0,z,.28,h-.6,1.2,stone);
+        box(x+s*(r-.22),0,z,.48,.62,1.58,ochre);
+        box(x+s*(r-.21),h-1.09,z,.46,.49,1.54,pale);
+      }
+    }
+    box(x,5.23,-back+.89,3.9,.56,.38,pale);
+    box(x,5.79,-back+.92,4.26,.22,.5,stone);
+    if(x<0){
+      // Bell GB/3/1/18/1/7: heads clustered high on a pilaster.
+      const wall=x+r, z=-5.2, level=h-2.45;
+      box(wall-.22,level-.74,z,.55,1.48,3.82,ochre);
+      box(wall-.33,level-.93,z,.73,.19,4.03,pale);
+      box(wall-.32,level+.74,z,.71,.21,4.12,pale);
+      for(let j=-1;j<=1;j++)mhHatraMask(m,P(wall-.49,level,z+j*1.24),j,stone);
+    }
+  }
+  pier(edge,width/2);
+  // Shallow projecting rings tied to the existing shafts and capitals.
+  if(depth===30)for(const dx of [-38.05,-28.3,-10,-1.25,2.75,11.5,29.8,38.8]){
+    for(const [base,z,r] of [[1.3,.1,.72],[height*.47+.7,.05,.58]]){
+      let h=base;
+      for(const [a,b,rise,c] of [[1.24,1.28,.12,ochre],[1.28,1.09,.13,pale],
+        [1.09,1.04,.12,ochre],[1.04,1.16,.085,stone],[1.16,1,.105,pale]]){
+        m.cylinder(...P(dx,h,z),l(r*a),l(r*b),l(rise),16,c,0,U.rubble);
+        h+=rise;
+      }
+    }
+  }
+}
+
+// A low relief cut on a single slab. The grid gives continuous surfaces
+// from brow to nose and lips without detached eyes or painted features.
+function mhHatraMask(m,[x,y,z],style,col){
+  const steps=48, fade=(a,b)=>Math.exp(-a*a-b*b);
+  let last;
+  for(let j=0;j<=steps;j++){
+    const v=j*2/steps-1,row=[];
+    for(let k=0;k<=steps;k++){
+      const u=k*2/steps-1, a=Math.abs(u), cheek=a-.305;
+      const r=Math.hypot(u*(1.31-.16*v+style*.045),v*1.07);
+      const edge=Math.max(0,1-r*r);
+      let depth=.251*edge/Math.sqrt(.055+edge);
+      depth+=.052*fade(cheek/.235,(v+.135)/.21);
+      depth+=.059*fade(cheek/.28,(v-.275+.38*cheek)/.067);
+      depth-=.065*fade(cheek/.22,(v-.122)/.108);
+      depth+=.06*fade(cheek/.155,(v-.123)/.046);
+      depth+=.128*fade(u/.094,(v+.01)/.31)+.106*fade(u/.142,(v+.176)/.082);
+      depth-=.03*fade((a-.104)/.04,(v+.216)/.042);
+      const lip=v+.414+u*u*.44+.022*style;
+      depth+=.047*fade(u/.218,lip/.099)-.054*fade(u/.215,lip/.024);
+      depth+=.052*fade(u/.25,(v+.66)/.139);
+      if(v>.15)depth+=.088*fade((r-.828)/.153,0)*(.72+.28*Math.cos(Math.atan2(v,u)*16));
+      const border=Math.min(1,(1-Math.max(a,Math.abs(v)))*16);
+      row.push([x-l((.046+depth)*border),y+l(v*.69),z+l(u*.592)]);
+    }
+    if(last)for(let k=0;k<steps;k++){
+      m.quad(last[k],last[k+1],row[k+1],row[k],col,null,U.rubble);
+    }
+    last=row;
   }
 }
 /* landscape-3c:end */

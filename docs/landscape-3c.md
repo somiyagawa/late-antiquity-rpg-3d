@@ -67,3 +67,15 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - Centro Ricerche Archeologiche e Scavi di Torino, [Seleucia](https://www.centroscavitorino.it/en/siti-di-scavo/seleucia-2/), “Tell 'Umar” の冒頭と “Seleucid phase”, “Parthian phases”, “Sasanian phase”。現在の丘の寸法、広場との位置関係、基礎・階段・後世の塔。直前の文書庫上の建物の Levels II–I の説明が、露天空間と衰退過程の根拠。
 - Vito Messina, [*Seleucia al Tigri. Il monumento di Tell 'Umar. Lo scavo e le fasi architettoniche*](https://iris.unito.it/handle/2318/94300), Le Lettere, 2010, ISBN 9788860873996。公開要旨で劇場の部分再建と長い中断後の6世紀の塔を照合。第3章の内容は下記の著者自身の要約による。
 - Vito Messina, [“Parthian Mesopotamia”](https://iris.unito.it/handle/2318/158826), in *Art et civilisations de l’Orient hellénisé*, Picard, 2014, pp. 191–200, [公開校正刷 p. 4 注18](https://iris.unito.it/retrieve/e27ce42b-8d22-2581-e053-d805fe0acbaa/2014%20-%20Parthian%20Mesopotamia%20%28proofs%29.pdf#page=5)。日干し煉瓦の芯と焼成煉瓦の補強を区別し、上部客席の再建と塔の年代を確認。隣の図3はバビロンの劇場なので平面の転用はしていない。
+
+## 2026-12-16　ハトラ陥落後の大イーワーン群
+
+本編 `w_hatra` と [中庭](../public/landscape.html#hatra)・[南大イーワーンの内壁](../public/landscape.html#masks) の見学に共通。アッダーの活動期のうち、陥落後の3世紀中葉を想定する。本人の来訪を実証する場面ではない。
+
+**年代と遺構**　『ケルン・マニ写本』18.2–8 の同時性の記述を踏まえた Schmitt の年代案（240/241年）を採用した。神域では、陥落前に築かれた開放正面の大広間と筒形ヴォールト、表面の切石と迫石、内壁の人面浮彫を表現した。祭礼や宮廷の活動は復元していない。363年にこの地を見たアンミアヌスの記述（25.8.5）は後代の証言で、陥落直後にどの天井が崩れていたかは特定できない。
+
+**模型で補った部分**　既存模型の大開口幅14.8 mと推定棟高25 mを継承。半円断面、迫石の分割数と面取り、柱脚の繰形、床と扉枠の仕上げ、色、残存状況は推定。南大イーワーン内壁の柱形に三面一組を横に置いた。ベルの写真記録では一面欠失。欠損を3世紀まで遡らせる証拠がないため、三面のそろった一案とし、人物の同定や銘文の補作は避けた。位置、顔立ちと寸法は創作。見学の朝夕の光は東向きの開口に対する陰影の例で、特定日の太陽位置ではない。1911年の写真や近現代の修復後の外観を陥落直後の全景とはみなさない。
+
+- Rüdiger Schmitt, [“Hatra”](https://www.iranicaonline.org/articles/hatra/), *Encyclopaedia Iranica* XII/1 (2003), pp. 58–61。陥落を写本18.2–8と結びつける段落、神域と大イーワーンの建築・石材・彫刻を説明する段落を参照。写本とアンミアヌスの記述は同項を介して使用。
+- Enrico Foietta, [“An Unexpected Journey – The French Expedition of Charles Fossey at Hatra (Iraq)”](https://riviste.fupress.net/index.php/asiana/article/view/1132), *Asia Anteriore Antica* 3 (2021), pp. 153–172, DOI 10.36253/asiana-1132。Ross 1839, pp. 468–469 を扱う段落と図2–3（Ross の南大イーワーン内部図と Layard の人面・迫石の図）。石の割り方と壁の出入りの参考。
+- Gertrude Bell, [Newcastle University, Gertrude Bell Archive, GB/3/1/18/1/7](https://gertrudebell.ncl.ac.uk/p/gb-3-1-18-1-7), 1911年4月7–9日。南側広間の内壁にある柱形、突出した繰形、三面中二面が残る記録。写真目録の旧称 Palace は機能の確定に使わない。

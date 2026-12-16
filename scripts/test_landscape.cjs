@@ -21,10 +21,10 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,Nc,Jp,jp};';
+const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
-const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,Nc,Jp,jp} = window.test;
-for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite})){
+const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhXf,Nc,Jp,jp} = window.test;
+for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans})){
   const a=new Nc(), b=new Nc();
   build(a,0);build(b,0);
   for (const k of ['p','n','c','k']) {
@@ -35,6 +35,23 @@ for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhT
   if(id==='w_seleucia'){
     assert.ok(a.k.includes(8) && a.k.includes(3));
     assert.ok(a.p.some((n,i)=>i%3===0 && n>-5.8 && n<-5 && a.p[i+1]>.35 && a.p[i+2]<-17));
+  } else if(id==='w_hatra'){
+    // Count the three facing relief grids and check the cylindrical intrados
+    // above the centre of the southern hall, independent of ashlar colour.
+    let faces=0, ceiling=0;
+    for(let j=0;j<a.p.length;j+=3){
+      const x=a.p[j]*1.85, y=a.p[j+1]*1.85, z=a.p[j+2]*1.85;
+      if(x<-27.48 && x>-28.2 && z<-3 && z>-7.3 && y>10.4 && y<12.1 &&
+        a.k[j/3]===3 && a.n[j]<0)faces++;
+      if(z<0 && z>-25 && y>19 && Math.abs(x+34.4)<3 && a.n[j+1]<-.8){
+        assert.ok(Math.abs(Math.hypot(x+34.4,y-13.7)-7.4)<1e-4);
+        ceiling++;
+      }
+    }
+    assert.ok(faces>=3*48*48*6 && ceiling>100);
+    const placed=new Nc();
+    mhXf(placed,-9,5,-Math.PI/2,m=>build(m,0));
+    assert.ok(placed.p.every((v,j)=>j%3!==0 || v<-4.6));
   } else if(id==='ctesiphon'){
     assert.ok(a.k.includes(4));
   } else {
@@ -87,7 +104,7 @@ const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();'
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','veh','karanis']){
+for(const site of ['karanis','tigris','veh','hatra','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
     if(site==='veh'){
@@ -95,5 +112,8 @@ for(const site of ['karanis','tigris','veh','karanis']){
     }
   }
 }
-assert.equal(frames,10);
+assert.equal(frames,12);
+for(const key of ['hatra','masks']){
+  assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'hatra'"));
+}
 console.log('Mesh, material injection, manifest and camera checks passed.');

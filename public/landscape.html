@@ -30,6 +30,8 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button data-key="tigris">ティグリスの船着場</button><button data-key="palms">岸のヤシ林</button>
 <button data-key="veh">城内の井戸とパン焼き炉</button>
 <button data-key="seleucia">セレウキアの劇場跡</button>
+<button data-key="hatra">ハトラの大イーワーン</button>
+<button data-key="masks">南大イーワーンの浮彫</button>
 </nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
@@ -44,11 +46,13 @@ output{position:absolute;bottom:8%;left:5%;background:#182620;padding:.5rem 1rem
 <button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=5aa52e30671b"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=918d922b461d"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ hatra:['hatra',[-10.4,2.1,19],[-15,6.3,0],'ハトラの大イーワーン','The Great Iwans of Hatra','陥落後の神域。中庭から見上げると、くさび形の石の列が大きな弧を描く。奥へ続く丸天井の下は、昼もほの暗い。建物の残り方は推定。','The sanctuary after the fall of Hatra. Wedge-shaped stones trace the arches above the court. Even at noon the vaulted halls lie in shadow. Their state of preservation is conjectural.'],
+ masks:['hatra',[-17.5,5.47,-1.58],[-14.99,6.09,-2.82],'南大イーワーンの人面浮彫','Carved faces in the Great South Iwan','壁の高いところで、三つの顔が広間を見渡す。古写真に残る一組はすでに一面を欠いていた。三面がそろう姿と顔立ちは復元案。','Three faces look out from high on the wall. An early photograph shows a group with one face already missing. The features and the complete trio are reconstructed.'],
  seleucia:['veh',[-22,13,42],[-45,1,20],'セレウキアの劇場跡','The ruined theatre of Seleucia','広場の北。客席の段は崩れ、日干し煉瓦の芯がのぞく。左手には、かつて客席へ上がった階段の跡。崩れ方と残った高さは推定。','North of the square the tiers have crumbled, exposing the mudbrick core. On the left, a few steps once led up to the seats. The pattern of collapse and surviving heights are conjectural.'],
  veh:['veh',[-3.65,1.47,-20.45],[-5.83,.39,-17.51],'ウェフ・アルダシールの井戸端','At the well in Veh-Ardashir','3世紀後半、南西街区。井戸とパン焼き炉の間にはまだ家が建て込んでいない。初期層で井戸・排水施設・炉が見つかった。配置や形、壺は推定。','Southwest quarter, later third century. Excavators found wells, drains and ovens in the open ground of the earliest phase. The arrangement, forms and jars are interpretative.'],
  karanis:['karanis',[4.9,2.55,4.7],[1.7,1.8,-4.4],'カラニスの街路','Streets of Karanis','天井に近い小窓から、光と風が入る。木枠と格子は出土例に基づく。各戸の高さと並びは推定。','Light and air entered through high windows. Excavated examples inform the frames and bars. House heights and positions are estimates.'],
@@ -78,7 +82,10 @@ function start(){
  labels();viewer?.focus(site,at,low);draw();
 }
 function move(dx,dy,s=1){
- yaw+=dx;pitch=Math.max(key==='palms'?-.11:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+
+ yaw+=dx;
+ if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
+ pitch=Math.max(key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

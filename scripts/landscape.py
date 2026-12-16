@@ -96,6 +96,22 @@ SELEUCIA = (
 )
 
 
+HATRA = (
+    """  mhArchWall(i, mc, y, l(-15), 82.1, H, 30, main, st, U.ashlar, st2);
+  mhArchWall(i, nc, y, l(-11), 30.5, H2, 22, north, st, U.ashlar, st2);
+  for (const [off, span, sp] of main) {                                                                // the back walls of the halls
+    const deep = span > 10 ? 28.5 : 11;
+    i.box(mc + l(off), y, l(-deep), l(span) + .05, l(1.5), l(sp + span / 2), shade, U.ashlar);
+    if (span > 10) Fh(i, mc + l(off), y + .01, l(-deep + .76), l(2.6), l(5.2), dark);
+    mhArchRim(i, mc + l(off), y, l(.12), span, sp, lite, span > 10 ? .62 : .4);
+    if (span < 10) { mhArchPatch(i, mc + l(off), y, l(.03), 3.4, H * .46, H * .56, dark); mhArchRim(i, mc + l(off), y, l(.1), 3.4, H * .56, lite, .32); }
+  }
+  for (const [off, span, sp] of north) { i.box(nc + l(off), y, l(-20), l(span) + .05, l(1.5), l(sp + span / 2), shade, U.ashlar); mhArchRim(i, nc + l(off), y, l(.12), span, sp, lite, .5); }""",
+    """  mhHatraVaults(i, mc, y, 82.1, H, 30, main, st, st2, lite, shade, dark);
+  mhHatraVaults(i, nc, y, 30.5, H2, 22, north, st, st2, lite, shade, dark);"""
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -110,7 +126,7 @@ def adapt_landscape(body, restore=False):
     changes = CHANGES
     if not restore or VEH_YARD[0].encode() not in body:
         changes += (VEH_YARD,)
-    for change in SELEUCIA:
+    for change in (*SELEUCIA, HATRA):
         if not restore or change[0].encode() not in body:
             changes += (change,)
     for old, new in changes:
