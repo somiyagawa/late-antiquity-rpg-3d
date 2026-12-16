@@ -59,6 +59,18 @@ CHANGES = (
 )
 
 
+# The earliest hosted layer predates this edit. Accept its exact original
+# yard during reverse builds, but still reject partly changed sources.
+VEH_YARD = ("""  const mud = Ee('#a08866'), mud2 = Ee('#8e7757'), ruin = Ee('#b49e7c');
+  for (let k = 0; k < 9; k++) { const j = Jt(k, 3); // inside the wall: open ground with wells, ovens and a few houses
+    const hx = -4 + k * 2.6, hz = -16 - j * 10;
+    if (k % 3 === 0) i.box(hx, t, hz, l(10), l(10), l(3.5 + j * 2), k % 2 ? mud : mud2, U.brick, mud);
+    else { i.cylinder(hx, t, hz, l(1.1), l(1.1), l(.7), 10, mud2, 0, U.brick); i.cylinder(hx + l(3), t, hz + l(2), l(.9), l(.5), l(1.3), 8, Ee('#8a5a3c'), 0, U.brick); }
+  }""",
+            """  const ruin = Ee('#b49e7c');
+  mhVehYards(i,t);""")
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -70,7 +82,10 @@ def adapt_landscape(body, restore=False):
         body = body[:a] + body[b:]
     elif START in body or END in body or body.count(ANCHOR) != 1:
         raise ValueError('Unexpected landscape anchor')
-    for old, new in CHANGES:
+    changes = CHANGES
+    if not restore or VEH_YARD[0].encode() not in body:
+        changes += (VEH_YARD,)
+    for old, new in changes:
         before, after = (new, old) if restore else (old, new)
         if body.count(before.encode()) != 1:
             raise ValueError(f'Ambiguous field edit: {before[:60]!r}')

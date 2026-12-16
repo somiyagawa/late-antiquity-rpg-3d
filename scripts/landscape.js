@@ -328,7 +328,10 @@ function mhLandscapeView(canvas) {
     if(site!==id) {
       const data=new Nc();
       if(id==='karanis') mhKaranisSite(data,0);
-      else {
+      else if(id==='veh'){
+        mhVehArdashirSite(data,0);
+        data.box(0,-.825,0,480,440,.8,Ee('#ac9571'),U.rubble);
+      } else {
         mhTigrisLandingSite(data,0);
         // The playable ground is in another batch. Supply the missing land
         // behind the quay only for this isolated inspection view.
@@ -347,4 +350,97 @@ function mhLandscapeView(canvas) {
     r.shadowMap.needsUpdate=true;
   }
   return {focus,draw};
+}
+
+// SW quarter, Veh-Ardashir. See docs/landscape-3c.md for phasing.
+// Only the assemblage is attested. Layout, profiles and colours are interpretative.
+function mhVehYards(m,t) {
+  const R=mhRng(26011), tau=2*Math.PI, y=t+.061;
+  const tint=(c,f)=>c.map(x=>x*f);
+  const ground=Ee('#b49a74'), soil=Ee('#856e51'), brick=Ee('#af7855'), dark=Ee('#281d17');
+  // Low earthen apron, within the existing levelled footprint.
+  m.frustum(2,t-.065,-19.6,31.4,13.6,29.4,12.4,.126,soil,U.rubble,ground,U.rubble);
+  const point=(x,z,r,h,a)=>[x+l(r)*Math.cos(a),y+l(h),z+l(r)*Math.sin(a)];
+  function patch(x,z,rx,rz,h,c){
+    const mid=[x,y+l(h),z], ring=[];
+    for(let j=0;j<17;j++){
+      const a=tau*j/17, s=.84+.27*R();
+      ring.push([x+l(rx*s)*Math.cos(a),mid[1],z+l(rz*s)*Math.sin(a)]);
+    }
+    for(let j=0;j<17;j++)m.tri(mid,ring[j],ring[(j+1)%17],c,[x,t-1,z],U.rubble);
+  }
+  // Revolve a profile around the vertical axis, continuing inside the lip.
+  function clayBody(x,z,profile,c,n=22,scale=1){
+    const radii=Array.from({length:n},()=>.98+.04*R());
+    let last;
+    for(const [r,h,light] of profile){
+      const row=radii.map((w,k)=>point(x,z,scale*r*w,h*scale,tau*k/n));
+      if(last)for(let k=0;k<n;k++){
+        const j=(k+1)%n;
+        m.quad(last[k],row[k],row[j],last[j],tint(c,light*(.94+.12*R())),null,U.rubble);
+      }
+      last=row;
+    }
+  }
+  function well(x,z){
+    patch(x,z,1.73,1.56,.009,Ee('#9d835f'));
+    patch(x,z,1.3,1.14,.017,Ee('#76644d'));
+    const count=16, h=.16;
+    for(let course=0;course<4;course++)for(let j=0;j<count;j++){
+      const a=tau*(j+.5*(course%2))/count, b=a+tau/count-.009;
+      const lo=h*course,hi=lo+h-(course===3?.035*R():.004);
+      const w=.94+.037*R(), inner=.62+.019*R();
+      const shade=Ee(['#ab825b','#a47951','#bc9366','#ad8764'][Math.floor(4*R())],.8+.08*course);
+      const quadAt=height=>[point(x,z,w,height,a),point(x,z,w,height,b),point(x,z,inner,height,b),point(x,z,inner,height,a)];
+      const low=quadAt(lo), high=quadAt(hi),ref=point(x,z,.79,(hi+lo)/2,(a+b)/2);
+      for(let k=0;k<4;k++){
+        const next=(k+1)%4;
+        m.quad(low[k],low[next],high[next],high[k],tint(shade,k===2?.38:k?.78:1),ref,U.rubble);
+      }
+      m.quad(...high,tint(shade,1.15),ref,U.rubble);
+    }
+    m.cylinder(x,y+l(.018),z,l(.67),l(.67),l(.01),32,dark,0,U.dark,dark);
+    clayBody(x,z,[[.65,.59,1],[.65,.46,.35],[.65,.03,.12],[0,.03,.07]],soil,32);
+  }
+  function oven(x,z,s){
+    patch(x,z,1.24*s,1.02*s,.01,Ee('#917455'));
+    patch(x+l(.66*s),z-l(.23*s),.87*s,.5*s,.025,Ee('#746758'));
+    clayBody(x,z,[[.76,0,1],[.73,.16,.71],[.65,.64,.95],[.49,1.02,1],[.418,1.09,.84],
+      [.423,1.13,.64],[.325,1.13,.46],[.316,1.05,.28],[.42,.83,.14],[.51,.2,.055],[0,.2,.09]],Ee('#af6944'),24,s);
+    for(let j=0;j<15;j++){
+      const [u,v,w]=point(x,z,(.75+.45*R())*s,.025,5.7+R());
+      m.cylinder(u,v,w,l(.018+R()*.052),l(.013),l(.018+.05*R()),5,j%3?dark:Ee('#b2a08b'),j,U.rubble);
+    }
+  }
+  function vessel(x,z,s,red){
+    clayBody(x,z,[[.127,0,1],[.126,.06,.74],[.24,.24,.9],[.267,.4,1],[.226,.53,1.08],
+      [.109,.635,1],[.095,.716,.88],[.121,.726,.87],[.121,.754,1],[.079,.756,1.2],
+      [.077,.71,.35],[.081,.60,.11],[0,.60,.07]],red?brick:Ee('#cd9b68'),18,s);
+  }
+  function drain(x,z,dir){
+    let last;
+    for(let j=0;j<=21;j++){
+      const mid=x+dir*l(.19*Math.sin(j*.31)+j*.053),v=z-l(.76+j*.38);
+      const u=.143+.043*R(), h=.154-.003*j+.034*R();
+      const row=[[-.62,0],[-.34,h],[-u,h*.91],[-u*.83,.026],[u*.83,.026],[u,h*.92],[.32,h],[.6,0]]
+        .map(([a,b])=>[mid+l(a),y+l(b),v]);
+      if(last)for(let k=0;k<7;k++){
+        const c=k===3?Ee('#574a3a'):(k===2||k===4)?soil:(k===1||k===5)?brick:ground;
+        m.quad(last[k],row[k],row[k+1],last[k+1],tint(c,.85+.19*R()),[mid,y-2,v],U.rubble);
+      }
+      last=row;
+    }
+    patch(last[3][0],last[3][2],.57,.56,.008,soil);
+  }
+  for(const [x,z,d] of [[-5.2,-17.6,-1],[4.35,-15.85,1],[12.4,-19.1,1]]){
+    well(x,z);drain(x,z,d);
+    vessel(x+.65,z-.32,1.23,false);vessel(x+.84,z-.11,.91,true);
+    oven(x-1.87,z+.63,.95+R()*.13);
+    if(d<0)oven(x-2.89,z+.86,.77);
+    for(let j=0;j<38;j++){
+      const a=tau*R(),[u,v,w]=point(x,z,1.26+R()*2.63,.01,a);
+      const size=l(.028+.077*R());
+      m.cylinder(u,v,w,size,size*.62,size*.36,5,j%4?soil:brick,a,U.rubble);
+    }
+  }
 }

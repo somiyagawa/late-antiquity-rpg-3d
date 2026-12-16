@@ -39,3 +39,17 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 ### ナツメヤシの葉と描画負荷
 
 同日、公開画面で近景の小葉の粗さを確認し、[FAO 第1章の3.1.3「Leaves」と図14](https://www.fao.org/4/Y4360E/y4360e05.htm)に基づいて修正した。葉柄の基部を空け、近景3本の緑葉は1葉あたり左右各60枚の小葉を斜めに配置した。先端の二叉は別に描く。地形内の残りの木は距離に応じて小葉をまとめている。樹冠の葉数や栽培管理の状態は近似である。河岸全体で43,976三角形、頂点属性の合計は約5.03 MiB。これは端末の描画速度を示す数値ではない。
+
+## 2026年12月16日　ウェフ・アルダシール南西街区の井戸端　w_seleucia
+
+[井戸端の模型を見る](https://late-antiquity-rpg-3d.vercel.app/landscape.html#veh) ／ [GitHub Pages で同じ地点を見る](https://somiyagawa.github.io/late-antiquity-rpg-3d/landscape.html#veh)
+
+**年代**　西暦3世紀後半の初期居住相を、物語の範囲と重なる250〜270年代を想定して描いた。創建年とこの区画の居住開始は区別する。個々の施設の使用年やアッダーが立ち寄った年は不明。240年代の実景まで遡らせる根拠はない。見学画面は年代を併記し、本編の訪問年を固定する処理は加えていない。
+
+**遺構から分かること**　トリノ隊の調査区では、初期の空地で井戸、排水施設、炉が確認された。そこで、南西街区の従来の模型にあった箱形の家3棟と均一な円柱の列を外し、井戸の周囲を見通せるようにした。後続段階の住宅や商店が密集した平面をこの時期に一括して写さない。この判断を都城全域には広げない。
+
+**模型で補ったこと**　井戸3か所、パン焼き炉4基、浅い開渠の位置関係、井桁の積み方、上に口のある炉、井戸まわりの湿った土、壺、炭と灰は復元案。炉の用途は Simpson の解釈に従った。発掘された排水施設をこの形で井戸に接続していたかは未確認。背後の城壁は既存の概略模型で、高さや門の形は実測復元ではない。隣のセレウキアの遺構との距離もゲーム用に圧縮している。
+
+- Centro Ricerche Archeologiche e Scavi di Torino, [Veh-Ardashir](https://www.centroscavitorino.it/en/siti-di-scavo/veh-ardashir-2/), 南西調査区の時期区分と Area 1・2 を説明する段落。居住開始の幅、初期の空地と施設、後続する日干し煉瓦建物の順序に用いた。
+- A. Cellerino & V. Messina, [“Terracotta Animal Figurines from Veh Ardashir (Coche)”](https://www.shamivalley.com/pdf/TERRACOTTA_ANIMAL_FIGURINES_FROM_VEH_ARD.pdf), in A. Peruzzetto, F. Dorna Metzger & L. Dirven (eds.), *Animals, Gods and Men from East to West*, Oxford, 2013, pp. 123–134, 特に冒頭 p. 123。初期の低密度な利用と、3世紀末以降に建物が増加する過程との区別。
+- St John Simpson, [“Sasanian Cities: Archaeological Perspectives on the Urban Economy and Built Environment of an Empire”](https://doi.org/10.3366/edinburgh/9781474401012.003.0002), *Sasanian Persia: Between Rome and the Steppes of Eurasia*, Edinburgh University Press, 2017, pp. 21–50, 特に pp. 38–39、図2.14。パン焼き炉という解釈と南部街区の平面。図は複数時期を含む参照資料として扱った。

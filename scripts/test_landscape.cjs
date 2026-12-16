@@ -21,10 +21,10 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,Nc,Jp,jp};';
+const extract = 'window.test={mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
-const {mhKaranisSite,mhTigrisLandingSite,Nc,Jp,jp} = window.test;
-for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite})){
+const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,Nc,Jp,jp} = window.test;
+for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite})){
   const a=new Nc(), b=new Nc();
   build(a,0);build(b,0);
   for (const k of ['p','n','c','k']) {
@@ -32,8 +32,13 @@ for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhT
     assert.ok(a[k].every(Number.isFinite));
     assert.deepEqual(a[k],b[k]);
   }
-  assert.ok(a.k.includes(12));
-  assert.ok(a.k.includes(id==='karanis'?11:10));
+  if(id==='w_seleucia'){
+    assert.ok(a.k.includes(8) && a.k.includes(3));
+    assert.ok(a.p.some((n,i)=>i%3===0 && n>-5.8 && n<-5 && a.p[i+1]>.35 && a.p[i+2]<-17));
+  } else {
+    assert.ok(a.k.includes(12));
+    assert.ok(a.k.includes(id==='karanis'?11:10));
+  }
   assert.ok(a.k.length/3<50000);
   const g=a.geometry();
   assert.ok(Number.isFinite(g.boundingSphere.radius));
@@ -62,10 +67,10 @@ const ctor='const r=new Ac({canvas,antialias:true,alpha:true}), scene=new Gn();'
 assert.equal(engine.split(ctor).length,2);
 vm.runInNewContext(engine.replace(ctor,ctor.replace('new Ac(','new Probe(')),context);
 const view=context.window.Mihr3D.createLandscape({clientWidth:900,clientHeight:600});
-for(const site of ['karanis','tigris','karanis']){
+for(const site of ['karanis','tigris','veh','karanis']){
   for(const low of [false,true]) {
     view.focus(site,[1,2,3],low);view.draw(.3,.2,8,0);
   }
 }
-assert.equal(frames,6);
+assert.equal(frames,8);
 console.log('Mesh, material injection, manifest and camera checks passed.');
