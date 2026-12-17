@@ -36,9 +36,9 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
    border-bottom:1px solid #728078;scrollbar-color:#c6b585 #26342f}
  #westAngles button{padding:.42rem .15rem;line-height:1.3;min-height:39px}
 }
-body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"])[aria-pressed="true"]) aside{padding:5px 2vw 7px;display:flex;align-items:baseline;gap:1rem;background:linear-gradient(#101c20b8,transparent)}
-body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"])[aria-pressed="true"]) h1{font-size:1rem;margin:0;text-shadow:0 1px 3px #15140e}
-@media(max-width:720px){body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"])[aria-pressed="true"]) #era{display:none}}
+body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"])[aria-pressed="true"]) aside{padding:5px 2vw 7px;display:flex;align-items:baseline;gap:1rem;background:linear-gradient(#101c20b8,transparent)}
+body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"])[aria-pressed="true"]) h1{font-size:1rem;margin:0;text-shadow:0 1px 3px #15140e}
+@media(max-width:720px){body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"])[aria-pressed="true"]) #era{display:none}}
 </style>
 <main>
 <header>
@@ -221,6 +221,9 @@ body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habua
 <button data-key="habustandards">旗標の行列</button>
 <button data-key="habustandardsqueen">王妃の名枠</button>
 <button data-key="habuancestors">祖王の小像</button>
+<button data-key="habubirds">四羽の放鳥</button>
+<button data-key="habubirdscut">王の穂刈り</button>
+<button data-key="habubirdsflight">飛び立つ鳥</button>
 <button data-key="ramesseum">ラメセウム</button>
 </nav>
 <nav id="luxorAngles" hidden>
@@ -250,7 +253,7 @@ body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habua
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=df6ab72e8bf5"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=b96c0457cf16"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -292,6 +295,9 @@ const presets={
  habustandards:['habu',[9.40,4.02,-32.29],[10.81,4.03,-30.22],"メディネト・ハブ　北東隅を回る行列","Medinet Habu · Around the corner","白牛の先で、身を包んだ歌い手の長が手を上げる。鳥を載せた旗標を追って北壁から右へ。行列は東壁の下段に続く。","Ahead of the White Bull, the cloaked overseer of singers raises a hand. Follow the bird standards around the corner to the lower row on the east wall."],
  habustandardsqueen:['habu',[9.54,4.57,-30.94],[10.81,4.57,-30.94],"メディネト・ハブ　王妃の名枠","Medinet Habu · An empty cartouche","巻物を読む首席読誦祭司の背後に王妃が立つ。二人の間の名枠には初めから名が刻まれなかった。右の銘文の空白は版画での省略。","The queen stands behind the chief lector priest. Her cartouche between them was never filled. The blank columns to the right are omissions in the engraving."],
  habuancestors:['habu',[10.54,4.10,-31.23],[9.65,4.09,-28.94],"メディネト・ハブ　東壁の祖王像","Medinet Habu · The royal ancestors","東壁では、歴代の王の小像を肩に載せた祭司が上下二列に並ぶ。原壁に刻まれた王名は、この版画では省略されている。","Two rows of priests carry statuettes of past kings on their shoulders. The engraving omits the names carved above the figures on the east wall."],
+ habubirds:['habu',[7.73,4.09,-31.25],[7.34,4.08,-28.94],"メディネト・ハブ　四羽の放鳥","Medinet Habu · Four birds released","四方に王の即位を告げる鳥。壁では穂刈りの左に並ぶが、祭文では鳥を放つのは祭りの終わりに近い。","Birds announce the king’s accession to the four quarters. On the wall they appear to the left of the harvest. The ritual text places their release near the end of the feast."],
+ habubirdscut:['habu',[5.26,4.05,-31.15],[5.74,4.05,-28.94],"メディネト・ハブ　王の穂刈り","Medinet Habu · The king cuts the sheaf","従者が下から支える二粒系コムギの束に、王が鎌を当てる。二組の王名は向きが逆になる。王名・鎌・冠は図版205に基づく略写。","An attendant steadies the emmer from below as the king brings his sickle to the stems. The two pairs of royal names face opposite ways. Names, sickle and crown are sketches after plate 205."],
+ habubirdsflight:['habu',[7.89,3.94,-29.82],[7.91,3.94,-28.94],"メディネト・ハブ　飛び立つ鳥","Medinet Habu · Taking flight","祭文にいう雁を、ここの石工は鳩の姿に刻んだとマーネインは読む。四羽の輪郭は図版205をもとに描き直した。","Murnane reads the four birds as doves, though the ritual text calls them geese. Their outlines here are redrawn after plate 205."],
  habucourt:['habu',[-.85,2.85,-6.64],[1.5,2.65,-17],"メディネト・ハブ　第一中庭","Medinet Habu · First court","北にラメセス3世像を伴う角柱七本、南に開花形柱頭の円柱八本。ローマ期に高くなった地面から西を見る。","Look west over the raised Roman ground. Seven piers with statues of Ramesses III line the north side, eight open-flower columns the south."],
  ramesseum:['ramesseum',[6.28,3.21,-48.94],[8.51,3.7,-37.54],"ラメセウム　カデシュ戦図","Ramesseum · Battle of Kadesh","第二中庭から第二塔門北翼の西面を望む。左に戦車を駆るラメセス2世と縦書きの銘文。ブレステッド掲載の線図による。","West face of the north wing of the second pylon, seen from the second court. Ramesses II drives his chariot at left beneath columns of hieroglyphs. After Breasted."],
  coptos:['coptos',[160,85,190],[0,3,0],"コプトスの複合神域と河岸","Coptos: precincts and riverfront","ミン・イシス主神殿、オシリス神殿、南のゲブ神殿を別々の囲域として置き、西へ移ったナイル河岸と東方砂漠道を同じ景観に結ぶ。3世紀の河道、失われた高さ、家並みは推定。","Separate enclosures distinguish the main Min-Isis temple, middle Osiris temple and southern Geb temple, linking the westward Nile bank to the Eastern Desert road. The third-century channel, lost elevations and houses are interpretive."],
@@ -522,7 +528,7 @@ function labels(){
  $('#westAngles').hidden=!west;
  $('#plate').hidden=!west||court||['habupiers','habuking','habusecond','habuterrace'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
- if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
+ if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habubirds')?'habubirds':key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
@@ -539,7 +545,8 @@ function labels(){
    habumin:['ミン祭の行列','Min procession'],habumindetail:['王の輿','Royal litter'],
    habuoffer:['奉献図','Offering'],habuoffernames:['二つの王名','Two names'],habubull:['神像と白牛','Min and bull'],
    habubullcloth:['神像の担ぎ手','Bearers'],habubullking:['王と白牛','King and bull'],habustandards:['旗標の行列','Standards'],
-   habustandardsqueen:['王妃の名枠','Cartouche'],habuancestors:['祖王の小像','Ancestors'],ramesseum:['ラメセウム','Ramesseum']};
+   habustandardsqueen:['王妃の名枠','Cartouche'],habuancestors:['祖王の小像','Ancestors'],habubirds:['四羽の放鳥','Four birds'],
+   habubirdscut:['王の穂刈り','The sheaf'],habubirdsflight:['飛び立つ鳥','Taking flight'],ramesseum:['ラメセウム','Ramesseum']};
  for(const b of views){
    const k=b.dataset.key, title=presets[k][en?4:3];
    b.textContent=short[k]?.[en?1:0]||title;
@@ -604,6 +611,17 @@ function move(dx,dy,s=1){
    draw();return;
  }
  if(!$('#westAngles').hidden&&!key.endsWith('court')){
+   if(key.startsWith('habubirds')){
+     // Orbit inside the gaps between the east piers. After crossing
+     // their front edge, the eye is free to move along the wall.
+     if(yaw<0)yaw+=Math.PI*2;
+     const p=presets[key],center=Math.atan2(p[1][0]-p[2][0],p[1][2]-p[2][2]);
+     const axis=center<0?center+Math.PI*2:center;
+     yaw=Math.max(axis-.085,Math.min(axis+.085,yaw));
+     pitch=Math.max(-.29,Math.min(.29,pitch+dy));
+     distance=Math.max(standard*.28,Math.min(standard*1.08,distance*s));
+     draw();return;
+   }
    if(key==='habuancestors'||key.startsWith('habustandards')){
      // Confine the eye to the narrow space between the east piers
      // and the two reliefs, even when looking along the register.
