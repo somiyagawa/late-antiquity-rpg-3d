@@ -20,7 +20,7 @@ button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;bord
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
 :focus-visible{outline:3px solid #e1984a;outline-offset:3px}
 section{position:relative;flex:1;min-height:52vh;background:linear-gradient(#729db7,#d1d8ce 38%,#e4ddc8 56%,#c79c66)}
-section.sunset{background:linear-gradient(#738b9e,#edcda7 40%,#e4ddc8 55%,#b3824d)}
+section.cutaway{background:#29231d}section.sunset{background:linear-gradient(#738b9e,#edcda7 40%,#e4ddc8 55%,#b3824d)}
 canvas{position:absolute;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
 canvas:active{cursor:grabbing}h1{font:500 clamp(1.3rem,3.1vw,2.25rem)/1.35 Georgia,"Yu Mincho",serif;margin:.3rem 0}
 aside{position:absolute;top:0;left:0;padding:24px 4vw 54px;width:100%;pointer-events:none;background:linear-gradient(#101c208c,transparent)}
@@ -33,7 +33,6 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 @media(max-width:640px){
  #westAngles:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
  #westAngles button{padding:.42rem .15rem;line-height:1.3;min-height:39px}
- #westAngles button:last-child{grid-column:span 2}
 }
 </style>
 <main>
@@ -179,6 +178,11 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="edfucourt">32柱の中庭</button>
 </nav>
 <nav id="westAngles" hidden>
+<button data-key="tt52court">ナクト墓前庭</button>
+<button data-key="tt52">農耕図</button>
+<button data-key="tt52north">供物行列</button>
+<button data-key="tt52ceiling">天井</button>
+<button data-key="tt69court">メンナ墓前庭</button>
 <button data-key="tt69">メンナ墓</button>
 <button data-key="qv66">ネフェルタリ墓</button>
 <button data-key="kv2">ラメセス4世墓</button>
@@ -214,11 +218,16 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=33385dce38c2"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=e06652aa9673"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ tt52court:['tt52court',[-.37,1.43,3.33],[0,1.20,0],"ナクト墓 TT52　岩を切り込んだ前庭","Nakht · Rock-cut court, TT52","低い入口の左に、砂岩の戸口枠の一部が残る。前庭の左右の長さは実測図に従った。3世紀の砂の堆積や入口の状態は推定。","A sandstone jamb fragment stands at left. The unequal sides follow the plan. Sand depth and the condition of the opening in the third century are conjectural."],
+ tt52:['tt52',[.33,.77,1.36],[.738,.672,0],"ナクト墓 TT52　種まきから収穫へ","Nakht · From sowing to harvest","横広間から入口を振り返る。右の東壁南半では、蛇行する土の帯に沿って牛が犂を引く。上段では穀物を風にさらしている。3世紀に入れたかは不明。","Looking back at the entrance, the south half of the east wall is on your right. Oxen draw ploughs along a winding strip of soil. Above, workers winnow grain. Third-century access is uncertain."],
+ tt52north:['tt52',[-.23,.77,1.13],[-.643,.722,0],"ナクト墓 TT52　供物を運ぶ人々","Nakht · Offerings for the dead","入口の左、東壁北半。三段に並んだ人々が供物を運ぶ。右には供物に水を注ぐナクトと妻タウイ。デイヴィスの模写に残る欠損は補っていない。","North half of the east wall, left of the opening. Three rows of bearers approach Nakht and his wife Tawy. The gaps in Davies’s copy are left unfilled."],
+ tt52ceiling:['tt52',[-.65,.11,.93],[-.66,1.09,.39],"ナクト墓 TT52　横広間の北側天井","Nakht · North ceiling","黄帯で区切った二つの区画。赤と青の折線の間で下地の色が変わる。梁を表す帯には文字がない。模写を確認できる北側だけを表示した。","The ground colour changes between the two zigzag panels. The yellow bands imitate beams and bear no writing. The facsimile covers only the north bay."],
+ tt69court:['tt69court',[1.23,5.58,8.5],[0,2.34,2.89],"メンナ墓 TT69　低い囲いと煉瓦の段","Menna · Sunken court, TT69","日干し煉瓦の段を下りた先に、岩を削った前庭がある。入口右の古い開口はすでに埋められていた。段数や壁の残存高は推定。","Mud-brick steps descend to a court cut into limestone. An earlier opening to the right had already been filled. The step count and surviving wall heights are estimates."],
  tt69:['tt69',[-.19,.76,.99],[0,.71,0],"貴族墓地　メンナ墓 TT69","Menna · TT69","長廊北壁。左では投げ棒を振り、右では魚を突くメンナ。顔の欠損もデイヴィスの模写に残る。3世紀の入室可否は不明。","North wall of the long hall. Menna hunts birds at left and spears fish at right. Davies recorded the damaged faces. Third-century access is uncertain."],
  qv66:['qv66',[.104,.84,.71],[0,.83,0],"王妃の谷　ネフェルタリ墓 QV66","Nefertari · QV66","前室南壁の西側。王妃がセネト盤に手を伸ばす。その上に王妃の名を囲むカルトゥーシュ。デイヴィスの模写による。3世紀の入室可否は不明。","West part of the south wall of the antechamber. The queen’s cartouche appears above her senet board. After Davies. Third-century access is uncertain."],
  kv2:['kv2',[.16,1.15,3.05],[0,1.15,0],"王家の谷　ラメセス4世墓 KV2","Ramesses IV · KV2","第一通廊の左壁。有翼日輪の下で、王が隼頭のラー・ホルアクティに向き合う。中央に王名のカルトゥーシュが二つ。レプシウスの図版 III 222 g による。","Left wall of the first corridor. Ramesses IV faces falcon-headed Ra-Horakhty beneath the winged sun. Two royal cartouches stand between them. After Lepsius III, 222 g."],
@@ -440,16 +449,20 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- const west=['tt69','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
+ const court=key==='tt52court'||key==='tt69court';
+ const west=court||['tt52','tt69','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
  $('#westLink').textContent=en?'Theban wall art':'テーベ西岸の壁画';
+ $('section').classList.toggle('cutaway',p[0]==='tt52');
  $('#westAngles').hidden=!west;
- $('#plate').hidden=!west;
+ $('#plate').hidden=!west||court;
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
- if(west)$('#plate').href='./assets/thebes/'+p[0]+'.webp';
+ if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:p[0])+'.webp';
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
- const short={tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
+ const short={tt52court:['ナクト前庭','Nakht court'],tt52:['農耕図 TT52','Farming TT52'],
+   tt52north:['供物行列','Bearers'],tt52ceiling:['北側天井','Ceiling'],tt69court:['メンナ前庭','Menna court'],
+   tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
    kv2:['王墓 KV2','KV2'],kv6:['王墓 KV6','KV6'],habu:['メディネト・ハブ','Medinet Habu'],
    habucourt:['第一中庭','First court'],ramesseum:['ラメセウム','Ramesseum']};
  for(const b of views){
@@ -460,7 +473,7 @@ function labels(){
  }
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
- if(west)$('#era').textContent=['tt69','qv66','kv2','kv6'].includes(key)?
+ if(west)$('#era').textContent=['tt52','tt69','qv66','kv2','kv6'].includes(p[0])?
    (en?'THEBES  /  TOMB WALL STUDY':'テーベ西岸　／　墓室の壁面資料'):
    (en?'THEBES  /  THIRD-CENTURY RECONSTRUCTION':'テーベ西岸　／　3世紀の推定復元');
  $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';
@@ -487,7 +500,14 @@ function start(){
 function move(dx,dy,s=1){
 
  changed();yaw+=dx;
- if(!$('#westAngles').hidden&&key!=='habucourt'){
+ if(presets[key][0]==='tt52'){
+   yaw=Math.max(-.71,Math.min(.71,yaw));
+   pitch=key==='tt52ceiling'?Math.max(-1.55,Math.min(-.54,pitch+dy)):
+     Math.max(-.35,Math.min(.25,pitch+dy));
+   distance=Math.max(standard*.29,Math.min(standard*1.11,distance*s));
+   draw();return;
+ }
+ if(!$('#westAngles').hidden&&!key.endsWith('court')){
    const back=key==='ramesseum'?-Math.PI:0;
    yaw=back+Math.max(-1.1,Math.min(1.1,yaw-back));
    pitch=Math.max(-.32,Math.min(.52,pitch+dy));

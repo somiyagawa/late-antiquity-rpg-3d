@@ -557,7 +557,10 @@ function mhLandscapeView(canvas,software=false) {
       luxorFocus=portrait;
       const data=new Nc();
       data.luxorFocus=portrait;
-      if(Object.hasOwn(MH_THEBES,id))mhWestStudy(data,id);
+      if(id==='tt52court'||id==='tt69court'){
+        mhQurnaCourt(data,0,id==='tt69court');
+        data.box(0,-.42,0,105,105,.41,Ee('#c5a77e'),U.rubble);
+      }else if(Object.hasOwn(MH_THEBES,id))mhWestStudy(data,id);
       else if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
       else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
@@ -628,6 +631,8 @@ function mhLandscapeView(canvas,software=false) {
     sun.position.copy(target).addScaledVector(dir,offshore?148:51);
     sun.color.setHex(lowSun?0xffc387:0xffe1b5);
     sun.intensity=lowSun?3.25:3.55;sky.intensity=lowSun?.98:1.28;
+    // Diffuse study light on the cutaway, including the underside of the ceiling.
+    if(id==='tt52'){sun.intensity=lowSun?.65:1;sky.intensity=lowSun?2.15:2.7;}
     if(r)r.shadowMap.needsUpdate=true;
   }
   return {focus,draw,inspect:()=>cpu?cpu.inspect():mhFrameVisible(r.getContext())};
@@ -2732,9 +2737,14 @@ function mhWestJournal(zone,ground){
   const note=document.getElementById?.('zoneHistoricalHint');
   if(!note)return;
   const link=document.createElement('a'), details=note.closest('details');
+  const nakht=zone.id==='v13_thebes_west'?document.createElement('a'):null;
   function label(){
     const en=(typeof I18N!=='undefined'&&I18N.lang?I18N.lang():document.documentElement.lang)==='en';
     link.href='./landscape.html'+(en?'?lang=en':'')+'#'+view;
+    if(nakht){
+      nakht.href='./landscape.html'+(en?'?lang=en':'')+'#tt52';
+      nakht.textContent=en?'Nakht · Farming scenes and ceiling, TT52 ↗':'ナクト墓 TT52 の農耕図と天井を見る ↗';
+    }
     link.textContent=en?'Theban west bank · wall paintings and reliefs ↗':'テーベ西岸の壁画と浮彫を見る ↗';
   }
   link.target='_blank';link.rel='noopener';
@@ -2742,10 +2752,15 @@ function mhWestJournal(zone,ground){
   label();
   details?.addEventListener('toggle',label);
   note.after(link);
+  if(nakht){
+    nakht.target='_blank';nakht.rel='noopener';
+    nakht.style.cssText=link.style.cssText+';display:block';
+    link.after(nakht);
+  }
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    link.remove();
+    link.remove();nakht?.remove();
     dispose();
   };
 }
@@ -2983,6 +2998,234 @@ function mhLuxorCrossed(S,Y,u,P,opt){
   }
 }
 
+// Sheikh Abd el-Qurna. Local +z looks out of the cut, y=0 is the court
+// floor. Construct in metres, then place the same batches on the west bank.
+// Davies (1917) fig. 5 and Hartwig (2013) figs. 1.1–1.7. The talus and
+// variable bedding are an interpretation, not a survey of the Roman slope.
+function mhQurnaField(add){
+  for(const menna of [false,true]){
+    const x=-l(menna?375:310), z=5-l(menna?205:148);
+    const en=typeof I18N!=='undefined'&&I18N.lang?.()==='en';
+    const name=menna?(en?'Tomb of Menna · TT69':'メンナ墓 TT69'):
+      (en?'Tomb of Nakht · TT52':'ナクト墓 TT52');
+    add({name,x,z,view:true,r:l(menna?12:8),foot:[l(18),l(18)],footY:0,
+      build:(m,y)=>mhXf(m,x,z,menna?-2*Math.PI/3:-Math.PI/4,
+        b=>mhQurnaCourt(b,y,menna))});
+  }
+}
+
+function mhQurnaCourt(m,base,menna){
+  const rise=menna?3.8:.85, H=menna?3.36:3.02, door=menna?.52:.355;
+  const lintel=menna?2.07:1.78, width=menna?5.26:1.89;
+  const left=menna?10.15:4.12, right=menna?10.15:2.41;
+  const rock=Ee('#c6a477'), marl=Ee('#b7946d'), dust=Ee('#d5b786'), pale=Ee('#e2c99f');
+  const brick=Ee('#96816a'), shade=Ee('#3b2c20'), dark=Ee('#190f0b');
+  const pos=([x,y,z])=>[l(x),base+l(y+rise),l(z)];
+  const tint=(c,f)=>c.map(v=>v*f);
+  const quad=(a,b,c,d,col,inside,mat=U.bedrock)=>
+    m.quad(pos(a),pos(b),pos(c),pos(d),col,pos(inside),mat);
+  function block(x,y,z,w,h,d,col,mat=U.bedrock){
+    m.box(l(x),base+l(y+rise),l(z),l(w),l(d),l(h),col,mat);
+  }
+  // Uneven, undercut ledges behind the court. Keep the doorway a real
+  // recess and let the lateral cuts die out at different distances.
+  const lip=x=>H+.11*Math.sin(2.7*x)+.056*Math.cos(6*x)-(menna?.9*Math.max(0,x/width)**2:0);
+  const seam=[0,.14,.2,.31,.44,.49,.66,.7,.78,.9,1];
+  function scarp(edge,inside,count,floor=0){
+    const grid=[];
+    for(let j=0;j<=count;j++){
+      const [x,h,z]=edge(j/count);
+      grid.push(seam.map((a,k)=>{
+        const f=j&&j<count&&a<1 ? 1:0;
+        const y=h*(a+f*a*(1-a)*(.05*Math.sin(7*a+x+z)+.037*(Jt(j,k)-.5)));
+        const off=f*(.018+.058*Jt(j+11,k+3)+.029*(k%3===1));
+        return [x-inside[0]*off,y+floor,z-inside[2]*off];
+      }));
+    }
+    for(let j=1;j<grid.length;j++)for(let k=1;k<seam.length;k++){
+      const a=grid[j-1],b=grid[j], p=a[k];
+      const tone=(.86+.23*Jt(j+2,k+9))*(k===1?.78:k%3===2?.9:1);
+      quad(a[k-1],b[k-1],b[k],a[k],tint(k%3?rock:dust,tone),
+        [p[0]+inside[0],p[1],p[2]+inside[2]]);
+    }
+    return grid.map(row=>row[row.length-1]);
+  }
+  const level=menna?.86:0, edge=left+1.4;
+  // Connect a single weathered slope to all three lips of the excavation.
+  // Reuse boundary vertices, including the abrupt termination of the right cut.
+  const back=[], wings=[];
+  function join(row,next){
+    for(let j=1;j<row.length;j++){
+      const a=row[j-1],b=row[j], sag=.91+.07*Math.sin(a[0]*1.2+a[2])+.07*Jt(j,17);
+      quad(a,b,next[j],next[j-1],tint(dust,sag),[a[0],a[1]-8,a[2]],U.rubble);
+    }
+  }
+  for(const s of [-1,1]){
+    const end=s<0?left:right, X=s*width, fin=menna?level:s<0?.18:.76;
+    const face=scarp(f=>{
+      const x=s*(door+f*(width-door));return [x,lip(x),0];
+    },[0,0,-1],menna?18:11);
+    const rim=scarp(f=>[X,lip(X)*(1-f)+fin*f,end*f],[s,0,0],menna?21:18);
+    const corner=[X,level,edge];
+    quad(rim.at(-1),[X,0,end],[X,0,edge],corner,marl,[X+s,0,end]);
+    rim.push(corner);
+    let row=rim;
+    const shoulder=[corner];
+    for(const d of [.16,.41,.78,1.25,1.9,2.9,4.4,6.4,9,12,16]){
+      const u=Math.min(1,d/2), drop=Math.max(0,(d-5)/11)**1.6;
+      const next=rim.map(([x,y,z],i)=>{
+        const top=y+u*(.27+.26*Math.sin(d*.75+z*.63)+.34*(Jt(i+13,d*100)-.45));
+        return [x+s*d,top*(1-drop)-(rise+1.4)*drop,z];
+      });
+      join(row,next);row=next;shoulder.push(next.at(-1));face.push(next[0]);
+    }
+    wings.push(shoulder);
+    back.push(face);
+  }
+  const lint=scarp(f=>{const x=(2*f-1)*door;return [x,lip(x)-lintel,0]},[0,0,-1],4,lintel);
+  const crest=[...back[0].reverse(),...lint.slice(1,-1),...back[1]];
+  let row=crest;
+  for(const d of [.35,.76,1.25,2,3,4.15,5.4,7,9.2,12,15,19,24]){
+    const fall=Math.max(0,(d-11)/13)**1.3;
+    const next=crest.map(([x,y],i)=>{
+      const f=Math.min(1,d*.4), cut=Math.max(0,(Math.abs(x)-width-5)/11);
+      const h=y+(1-cut)*(.32*d+f*(.71*Math.cos(x*.55+d*.42)+.5*Jt(i,d*100)));
+      return [x,h*(1-fall)-(rise+1.4)*fall,-d];
+    });
+    join(row,next);row=next;
+  }
+  const throat=menna?1.56:1.2;
+  for(const s of [-1,1]){
+    const x=s*door;
+    quad([x,0,0],[x,0,-throat],[x,lintel,-throat],[x,lintel,0],shade,[2*x,0,0]);
+  }
+  block(0,0,-throat,door*2,lintel,.04,dark,U.dark);
+  m.under(0,base+l(rise+lintel),-l(throat/2),l(door*2),l(throat),shade,U.bedrock);
+  block(0,-.19,(left-throat)/2,width*2,.19,left+throat,dust,U.rubble);
+  // No modern retaining wall or stone ramp. The outer lips rise above
+  // Menna's sunken floor, then fall away toward the river plain.
+  block(0,-rise-1,left/2,width*2,rise+.89,left,rock,U.rubble);
+  if(menna){
+    for(const s of [-1,1]){
+      block(s*(width+.66)/2,0,left-2,width-.66,level,4,dust,U.rubble);
+      for(let j=0;j<2;j++)for(let k=0;k<5;k++){
+        block(s*(.82+k*.32),level+j*.098,left-.18,.314,.096,.28,brick);
+      }
+    }
+    // Only the tread and riser are exposed. Vary the joints a little
+    // across each row without leaving gaps down to the underlying floor.
+    for(let j=0;j<12;j++){
+      const z=left-4+j/3, y=level*(j+1)/12;
+      const joint=k=>(k-2)*.33+(k>0&&k<4?.028*(Jt(k,j)-.5):0);
+      for(let k=0;k<4;k++){
+        const a=joint(k), b=joint(k+1), c=tint(brick,.86+.21*Jt(k,j+5));
+        quad([a,y,z],[b,y,z],[b,y,z+1/3],[a,y,z+1/3],c,[a,0,z]);
+        quad([a,y,z],[b,y,z],[b,y-level/12,z],[a,y-level/12,z],tint(c,.72),[a,y,z+.1]);
+        quad([a,y+.001,z],[b,y+.001,z],[b,y+.001,z+.023],[a,y+.001,z+.023],
+          tint(c,.71),[a,0,z]);
+      }
+    }
+    // A remnant of grey mud brick and the plastered infill of the first
+    // entrance. There is only one open passage.
+    for(let j=0;j<10;j++)for(let i=0;i<5-Math.floor(j/4);i++){
+      block(-width+.18+i*.32+(j%2)*.12,j*.098,.19,.315,.095,.14,tint(brick,.9+.18*Jt(i,j)));
+    }
+    block(2.22,0,.106,1.04,1.96,.065,marl,17);
+    // Frayed border between chipped marl and remaining plaster.
+    function border(j){
+      const x=.54+j*.082;
+      const y=.94+.26*Math.sin(2*x)+.17*Math.cos(6*x)+.31*(Jt(j,31)-.5);
+      const top=2.27+.08*Math.cos(3*x)+.07*Math.sin(7*x)+.12*(Jt(j,7)-.5);
+      return [[x,y,.146],[x,top,.146]];
+    }
+    for(let j=0;j<56;j++){
+      const [a,b]=border(j),[c,d]=border(j+1);
+      quad(a,c,d,b,pale,[a[0],1,0],17);
+    }
+    for(let i=0;i<65;i++){
+      const x=1.73+.97*Jt(i,6), y=1.94*Jt(i,10), a=.014+.034*Jt(i,20);
+      m.tri(pos([x-a,y,.141]),pos([x+a,y,.141]),pos([x,y+a,.141]),pale,null,U.bedrock);
+    }
+    block(0,lintel,.061,1.51,.26,.18,pale,17);
+  }else{
+    // Davies found only a lower left sandstone jamb fragment.
+    block(-door-.13,0,.1,.26,.81,.23,Ee('#b68a54'));
+    block(-door-.15,.81,.097,.22,.065,.216,Ee('#c19d67'));
+  }
+  block(0,-rise-1,left+.7,width*2,rise+1+level,1.4,dust,U.rubble);
+  const toe=[...wings[0].reverse(),...Array.from({length:15},(_,i)=>[((i+1)/8-1)*width,level,edge]),...wings[1]];
+  row=toe;
+  for(const f of [.12,.25,.45,.7,1]){
+    const next=toe.map(([x,y,z],i)=>[x,y*(1-f)-f*(rise+1)+f*(1-f)*.7*Jt(i,41),z+f*(menna?11:7)]);
+    join(row,next);row=next;
+  }
+  // Angular spalls collect against the edges, leaving a bare approach.
+  for(let i=0;i<(menna?244:196);i++){
+    const s=i%2?1:-1, z=.05+(s<0?left:right)*(menna?.59:.94)*Jt(i,41);
+    const x=s*(width-.075-(width*.69)*Jt(i,55)**3), a=.02+.165*Jt(i,65)**3;
+    const ring=[[x-a,-.006,z-a*.43],[x+a*.7,-.006,z-a],[x+a,-.006,z+a*.48],[x-a*.68,-.006,z+a]];
+    const peak=pos([x+a*.22,a*(.24+Jt(i,25)*.6),z-a*.14]);
+    for(let k=0;k<4;k++)m.tri(pos(ring[k]),peak,pos(ring[(k+1)%4]),i%3?rock:pale,null,U.bedrock);
+  }
+  return {height:l(H+rise)};
+}
+
+// Section through the transverse hall, seen from the inner chamber looking
+// out. The conventional north is on the viewer's left. The cut removes
+// the opposite wall so that a whole register can be studied at once.
+function mhNakhtHall(m){
+  const p=(...v)=>v.map(l);
+  const finish=Ee('#d8c4a4'), stone=Ee('#ab8864'), dusk=Ee('#8a6a4e');
+  const north=-2.11, south=2.52, half=.34, high=2.02;
+  const box=(x,y,z,w,h,d,tone,mat=17)=>m.box(l(x),l(y),l(z),l(w),l(d),l(h),tone,mat);
+  function plate(key,lo,hi,top,height){
+    mhRelief(m,'thebes',[p(lo,top-height,.003),p(hi,top-height,.003),
+      p(hi,top,.003),p(lo,top,.003)],{key});
+  }
+  // Different widths and painted heights on either side of the doorway.
+  for(const [a,b] of [[north,-half],[half,south]]){
+    box((a+b)/2,0,-.12,b-a,high,.24,finish);
+    box((a+b)/2,0,.004,b-a,.055,.012,dusk);
+  }
+  plate('tt52',.355,2.505,2,1.59);
+  plate('tt52north',-2.08,-.373,2,1.20);
+  // The skew is in plan. The rock passage leads toward the exterior,
+  // with no new through-route or modern barrier.
+  for(const side of [-half,half]){
+    const a=side-.19;
+    m.quad(p(side,0,-.24),p(a,0,-1.2),p(a,1.77,-1.2),p(side,1.77,-.24),
+      stone,p(side*2,0,-.5),17);
+  }
+  box(0,1.77,-.12,2*half,high-1.77,.24,finish);
+  m.under(0,l(1.77),-l(.12),l(.68),l(.24),stone,17);
+  m.quad(p(-half,1.77,-.24),p(half,1.77,-.24),p(.15,1.77,-1.2),
+    p(-.53,1.77,-1.2),dusk,p(0,2,-.7),17);
+  box(.2,-.12,.12,5.1,.12,3.6,Ee('#bfa37d'),U.rubble);
+  // Unillustrated returns show the depth of the hall. The original side
+  // walls carried paintings too. Never repeat the east wall on them.
+  for(const x of [north,south]){
+    const z=x<0?1.42:1.635;
+    m.quad(p(x,0,0),p(x,0,z),p(x,high,z),p(x,high,0),stone,p(2*x,1,0),17);
+  }
+  box(-.19,-.12,-2.4,3.1,3,.08,Ee('#e8dabe'),17);
+  box(-.19,-.09,-1.93,2,.095,1.28,Ee('#d6b480'),U.rubble);
+  for(let i=0;i<46;i++){
+    const x=Jt(i,3)-.84,z=-1.94+.57*Jt(i,22),a=.024+.07*Jt(i,8);
+    m.frustum(l(x),0,l(z),l(a),l(a*.77),l(a*.32),l(a*.18),l(a*.48),stone,U.rubble,finish);
+  }
+  box(-.19,0,-1.05,1,.045,.24,stone,U.bedrock);
+  // Only the north bay is documented by this copy. The D field abuts
+  // the entrance wall. The reverse x order gives the ceiling a downward normal.
+  m.under(l(-1.225),l(high),l(.71),l(1.77),l(1.42),finish,17);
+  mhRelief(m,'thebes',[p(-.374,2.016,1.38),p(-2.084,2.016,1.38),
+    p(-2.084,2.016,.018),p(-.374,2.016,.018)],{key:'tt52ceiling'});
+  const roof=x=>p(x,high-.08*Math.sin(1.18*(x+half)),1.42+.075*(x+half));
+  for(let j=0;j<8;j++){
+    const x=-half+(south+half)*j/8, next=-half+(south+half)*(j+1)/8;
+    m.quad(p(x,high,0),p(next,high,0),roof(next),roof(x),finish,p(0,2.5,1),17);
+  }
+}
+
 // Theban west bank. Study plates have their own source windows, read left
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
@@ -2991,6 +3234,9 @@ const MH_THEBES={
   kv2:{ink:true},
   kv6:{ink:true},
   qv66:{crop:[.016,.029,.963,.944]},
+  tt52:{crop:[.050,.046,.911,.906]},
+  tt52north:{crop:[.018,.038,.962,.941]},
+  tt52ceiling:{crop:[.033,.037,.938,.913]},
   tt69:{crop:[.027,.036,.953,.934]}
 };
 function mhWestURL(id){return './assets/thebes/'+id+'.webp';}
@@ -3053,6 +3299,7 @@ function mhWestTemple(m,t,id){
 }
 
 function mhWestStudy(m,id){
+  if(id==='tt52')return mhNakhtHall(m);
   if(id==='habu'||id==='ramesseum'){
     m.templeOverview=true;
     mhWestTemple(m,0,id);

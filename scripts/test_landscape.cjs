@@ -872,6 +872,7 @@ const canvas={clientWidth:600,clientHeight:320,getContext(type){
 }};
 const soft=context.window.Mihr3D.createLandscape(canvas,true);
 for(const [k,[site,eye,at]] of Object.entries(views)){
+  if(global.gc)global.gc();
   soft.focus(site,at,false);
   const [x,y,z]=eye.map((n,i)=>n-at[i]),d=Math.hypot(x,y,z);
   const draw=t=>soft.draw(Math.atan2(x,z),Math.asin(y/d),d,t);
@@ -885,6 +886,42 @@ for(const [k,[site,eye,at]] of Object.entries(views)){
   }
 }
 console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK');
+
+// Two distinct forecourts on the actual west bank. No new collision
+// primitive, duplicate main landmark or image download while walking.
+{
+  const west=Oc({id:'v13_thebes_west',parentCity:'thebes'});
+  const courts=west.items.filter(o=>/TT(52|69)$/.test(o.name));
+  assert.equal(courts.length,2);
+  const [nakht,menna]=courts;
+  assert.ok(menna.x<nakht.x&&menna.z<nakht.z);
+  assert.ok(!Oc({id:'thebes'}).items.some(o=>/TT(52|69)$/.test(o.name)));
+  for(const item of courts){
+    assert.ok(!item.main&&item.view);
+    const b=new Nc(),result=item.build(b,1.4);
+    assert.equal(result.prim,null);
+    assert.ok(!b.mhReliefs?.length);
+    assert.ok(b.p.every(Number.isFinite)&&b.n.every(Number.isFinite)&&b.c.every(Number.isFinite));
+    assert.ok(b.k.length/3>1000&&b.k.length/3<7500,item.name+' triangle budget');
+    console.log('Thebes',item.name,b.k.length/3,'triangles');
+  }
+  const hall=new Nc();
+  window.test.mhWestStudy(hall,'tt52');
+  const plates=hall.mhReliefs;
+  assert.deepEqual(Array.from(plates,p=>p.opt.key),['tt52','tt52north','tt52ceiling']);
+  for(const {opt,corners} of plates){
+    assert.ok(html.includes('data-key="'+opt.key+'"'));
+    assert.equal(readFileSync(join(root,'public/assets/thebes',opt.key+'.webp')).toString('ascii',8,12),'WEBP');
+    const [a,r,,t]=corners;
+    if(opt.key==='tt52ceiling'){
+      assert.ok(corners.every(v=>v[0]<0&&v[1]===a[1]));
+      assert.ok(r[0]<a[0]&&t[2]<a[2]&&a[1]>plates[1].corners[2][1]);
+    }else{
+      assert.ok(corners.every(v=>opt.key==='tt52'?v[0]>0:v[0]<0));
+      assert.ok(r[0]>a[0]&&t[1]>a[1]);
+    }
+  }
+}
 
 // Check the west bank as built and rotated into the real map. A mirrored
 // plate would invert the direction of the inscriptions on the rear face.
@@ -920,6 +957,8 @@ for(const backend of ['webgl','cpu']){
   let now=1,serial=0,reads=0,visible=true;
   const raf=new Map(),nodes={},listeners={};
   const node=k=>nodes[k]??={dataset:{},setAttribute(){},addEventListener:(k,v)=>{listeners[k]=v}};
+  const classes=new Set();
+  node('section').classList={toggle(name,on){if(on)classes.add(name);else classes.delete(name);return on}};
   node('canvas').getContext=()=>backend==='webgl'?{}:null;
   const ctx={
     requestAnimationFrame:f=>{raf.set(++serial,f);return serial},cancelAnimationFrame:id=>raf.delete(id),
@@ -938,6 +977,11 @@ for(const backend of ['webgl','cpu']){
   // The performance meter also refreshes on every visibility change.
   // A caption belongs to a site and language, never to a meter refresh.
   node('#temples').querySelector=()=>ctx.location.hash==='#esna'?{}:null;
+  ctx.location.hash='#tt52north';listeners.hashchange();
+  assert.ok(classes.has('cutaway'));
+  assert.equal(node('#plate').href,'./assets/thebes/tt52north.webp');
+  ctx.location.hash='#tt69court';listeners.hashchange();
+  assert.ok(!classes.has('cutaway')&&node('#plate').hidden);
   ctx.location.hash='#esna';listeners.hashchange();
   const checkCaption=phrase=>assert.equal(node('#note').textContent.split(phrase).length,2);
   checkCaption('地形と彫刻を簡略化した建築模型');

@@ -161,6 +161,8 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    ('if(!i.indoor)mhRealSiteDetails(e,c);let RB=[]',
+     'if(!i.indoor){mhRealSiteDetails(e,c);if(e==="v13_thebes_west")mhQurnaField(c)}let RB=[]'),
     ('        } else if (kind == 3) { // rubble, sand and debris',
      """        } else if (kind == 17) { // Theban cut rock with a plaster skin
           float grain = mh_noise(uv * 44.) - .5;

@@ -6,7 +6,8 @@
 
 | 場所 | 本編の地図・動線 | 見学用の視点 |
 | --- | --- | --- |
-| 貴族墓地 | 西岸 `v13_thebes_west` の「探索の手がかり」から長廊の壁面資料へ。新たな墓室への進入は設定していない | [TT69 漁猟図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69) |
+| ナクト墓 TT52 | 西岸 `v13_thebes_west` の岩窟前庭。「探索の手がかり」から横広間の資料へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52court) ／ [農耕図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52) ／ [供物行列](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52north) ／ [北側天井](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52ceiling) |
+| メンナ墓 TT69 | 同地図の北西寄りの前庭。「探索の手がかり」から長廊の資料へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69court) ／ [TT69 漁猟図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69) |
 | 王妃の谷 | 同じ資料画面で「王妃 QV66」を選択。専用の歩行地図なし | [QV66 セネト遊戯図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#qv66) |
 | 王家の谷 | 西岸の北口 (3,0) から `kings_valley` へ。谷の (3,3) と (14,7) の入口から既存の墓内へ進む | [KV2 第一通廊](https://late-antiquity-rpg-3d.vercel.app/landscape.html#kv2) ／ [KV6 埋葬室](https://late-antiquity-rpg-3d.vercel.app/landscape.html#kv6) |
 | メディネト・ハブ | `v13_thebes_west` の葬祭殿。小神殿の室内 `temple_medinet_habu` とは別。西岸の遠景用建築に同じ壁面を取り付けた | [第一中庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habucourt) ／ [第二塔門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habu) |
@@ -15,6 +16,21 @@
 壁面資料の「図版を拡大」は画面に使った画像を別タブに開く。部屋の寸法を示さない資料では、周辺の壁を途中で切っている。墓室の採光は観察用の演出。太陽光が実際に埋葬室まで届いたという意味はない。
 
 ## 遺構・記録図・復元判断
+
+### シェイク・アブド・エル＝クルナ TT52　ナクト墓の前庭と横広間
+
+- **形状と方位（確度高）** N. de Garis Davies, [*The Tomb of Nakht at Thebes*](https://doi.org/10.11588/diglit.4858), New York, 1917, [p. 37 図5](https://doi.org/10.11588/diglit.4858#0064)、[p. 39](https://doi.org/10.11588/diglit.4858#0066)、[pp. 43–44](https://doi.org/10.11588/diglit.4858#0070)。[D. Laboury, « Une relecture de la tombe de Nakht »](https://hdl.handle.net/2268/151911), in R. Tefnin (éd.), *La peinture égyptienne ancienne*, MonAeg 7, Bruxelles, 1997, pp. 49–81, 特に pp. 50–51 図1。頁岩の緩斜面に切った南東向きの前庭を幅約3.8 m、入口に向かって左の奥行約4.1 m、右約2.4 mとした。低い戸口（約0.71 × 1.78 m）、左側の砂岩の枠の下部、斜めに通る約1.2 mの通路を表す。壁名の「東」は墓の軸に合わせた慣用方位。中から入口を見て南半が右、北半が左となる。
+- **絵と画面の対応（確度高）** 同書[図版配置](https://doi.org/10.11588/diglit.4858#0110)、[図版XII](https://doi.org/10.11588/diglit.4858#0134)、[XVIII](https://doi.org/10.11588/diglit.4858#0146)–[XXI](https://doi.org/10.11588/diglit.4858#0152)、[p. 60](https://doi.org/10.11588/diglit.4858#0087)で供物行列と、農耕図下段の蛇行する土の帯を照合。[pp. 44–45 注2・図10](https://doi.org/10.11588/diglit.4858#0071)に従い、北側天井では入口壁寄りをD、奥をAとする。梁を表す黄色の帯は無銘。残る文字・欠損は模写の通りで、ヒエログリフを補刻しない。
+- **図版** The Metropolitan Museum of Art, Rogers Fund, 1915。第18王朝の原画を紙にテンペラで原寸模写した3点（いずれも Public Domain）。東壁南半 [15.5.19b](https://www.metmuseum.org/art/collection/search/548438)（N. de G. Davies・Lancelot Crane、1908–10年、[画像](https://images.metmuseum.org/CRDImages/eg/original/DP-44690-001.jpg)）、北半 [15.5.19a](https://www.metmuseum.org/art/collection/search/557735)（Davies、1909–10年、[画像](https://images.metmuseum.org/CRDImages/eg/original/LC-15_5_19a_EGDP029182.jpg)）、北側天井 [15.5.19g](https://www.metmuseum.org/art/collection/search/557736)（Davies、1908–10年、[画像](https://images.metmuseum.org/CRDImages/eg/original/LC-15_5_19g_EGDP029183.jpg)）。外枠を表示範囲から除外。所蔵館の額装寸法を壁の実測値とせず、約5 × 1.5 mの横広間に合わせ、南半約2.15 m、北半約1.71 mの幅で配置した。向かいの壁を切った資料用断面。側壁や天井の未描画部分の無装飾を意味しない。
+
+### TT69　メンナ墓の前庭
+
+- **遺構（確度高）** R. Mond, “Report on Work Done in the Gebel esh-Sheikh Abd-el-Kurneh at Thebes,” [*ASAE* 5 (1904), p. 102 §5](https://archive.org/download/annalesduservice05egypuoft/page/102.jpg)、同 “Report of Work in the Necropolis of Thebes,” [*ASAE* 6 (1905), p. 88 図23](https://archive.org/download/annalesduservice06egypuoft/page/88.jpg)。日干し煉瓦の階段と囲壁をもつ低い前庭。M. Hartwig (ed.), [*The Tomb Chapel of Menna (TT 69)*](https://www.perlego.com/book/1809115/the-tomb-chapel-of-menna-tt-69-the-art-culture-and-science-of-painting-in-an-egyptian-tomb-pdf), AUC Press, 2013, ch. 1, figs. 1.1, 1.3, 1.4, 1.6, 1.7a–b。TT52より北西の高所に置き、入口右手に石灰岩片と泥で塞いだ旧開口と剝落した塗りを表現。現代の石のスロープやコンクリートの枠、[H. Carter, *ASAE* 6 (1905), p. 121 §VIII](https://archive.org/download/annalesduservice06egypuoft/page/121.jpg)の補強・鉄扉は含めない。
+- **寸法・残存（推定）** Mond 図23と P. Vandenabeele et al., [*Spectrochimica Acta A* 73 (2009), pp. 546–552](https://doi.org/10.1016/j.saa.2008.07.028), [p. 547 図1](https://orbi.uliege.be/bitstream/2268/1372/1/menna#page=2)から前庭は約10 m四方。階段は図上の幅約1.32 m、延長約4 mに合わせ、12段で約0.86 m下る設定。灰色の日干し煉瓦の長さ約32 cmを囲壁の目安にした。段数、各段の割付、残存する壁や漆喰の輪郭は推定。
+
+### 3世紀の扱いと本編の範囲
+
+両墓の造営はアッダーの時代に先立つ。3世紀の入口の可視性、当時の砂面・崩落・色の残り方や入室の可否は未確認。斜面の層理、岩屑、両墓の高低差と地図内の距離は作画上の推定。TT52でも[Davies, p. 36 注1–2](https://doi.org/10.11588/diglit.4858#0063)にある近代の扉や柵は置かない。本編では西岸の既存の遠景に二つの岩窟前庭を加え、従来の主目標・通行判定・保存項目を維持する。横広間の模写は「探索の手がかり」から開く見学時だけ読み込む。現代の記録図の色調から3世紀の顔料の鮮やかさは復元できない。
 
 ### 王妃の谷 QV66　ネフェルタリ墓の前室C
 
@@ -63,4 +79,4 @@
 
 - 葬祭殿の第一塔門と外郭の既存寸法を維持。従来の屋根付き空間の手前をメディネト・ハブで28 m、ラメセウムで22 m切り分け、第二中庭とした。この奥行、側壁の高さ、王像の冠や姿形、第二塔門内の図の幅（約10 mと約20 m）は暫定値。ハブ第一中庭の土面は1.25 mかさ上げした。列柱廊に隠れない範囲に線図を収めた。トリノの写真は照合のみに用いた。
 - 地図上の二つの王墓は既存の岩壁メッシュを利用。床、柱、出入口、地形、通行判定、発見記録を変更しない。壁面の右方向を外向き法線から決め、石面の左右と版の左右を合わせる。KV2とKV6の両図とも本編で保存される新しいフラグはない。
-- 次の貴族墓候補は同じシェイク・アブド・エル＝クルナのナクト墓 TT52。公刊模写と壁の対応、ローマ期の利用状況を別に調べる。TT69とQV66の全室・経路、両王墓の他の壁と天井、両葬祭殿の奥の諸室、同時期の周囲の建物、現地の人物・会話演出は未改修。エジプトの他地域は[従来の進捗](landscape-3c.md)を維持する。
+- 次の貴族墓候補はレクミラ墓 TT100。工房場面の各段と壁面位置を照合する。TT52の西壁の宴会場面と側壁、奥室、TT69とQV66の全室・経路、両王墓の他の壁と天井、両葬祭殿の奥の諸室、同時期の周囲の建物、現地の人物・会話演出は未改修。エジプトの他地域は[従来の進捗](landscape-3c.md)を維持する。
