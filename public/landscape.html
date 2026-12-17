@@ -202,6 +202,8 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="kv6">ラメセス9世墓</button>
 <button data-key="habu">メディネト・ハブ</button>
 <button data-key="habucourt">第一中庭</button>
+<button data-key="habupiers">北の列柱</button>
+<button data-key="habuking">王の冠と杖</button>
 <button data-key="ramesseum">ラメセウム</button>
 </nav>
 <nav id="luxorAngles" hidden>
@@ -231,7 +233,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=37db6f974f0a"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=d1b0c981c71d"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -257,7 +259,9 @@ const presets={
  kv2:['kv2',[.16,1.15,3.05],[0,1.15,0],"王家の谷　ラメセス4世墓 KV2","Ramesses IV · KV2","第一通廊の左壁。有翼日輪の下で、王が隼頭のラー・ホルアクティに向き合う。中央に王名のカルトゥーシュが二つ。レプシウスの図版 III 222 g による。","Left wall of the first corridor. Ramesses IV faces falcon-headed Ra-Horakhty beneath the winged sun. Two royal cartouches stand between them. After Lepsius III, 222 g."],
  kv6:['kv6',[-.44,1.28,3.24],[0,1.19,0],"王家の谷　ラメセス9世墓 KV6","Ramesses IX · KV6","埋葬室の奥壁。翼を広げた日輪の下に二艘の舟が向かい合う。ギルマンの図版93で失われている右下は補わなかった。","Two boats face each other beneath the winged sun on the rear wall of the burial chamber. The loss at lower right follows Guilmant, plate XCIII."],
  habu:['habu',[-3.97,3.07,-17.77],[-5.16,3.65,-24.55],"メディネト・ハブ　捕虜の行列","Medinet Habu · Procession of captives","ラメセス3世葬祭殿。第二塔門南翼の東面に、アメンとムト、王、その後ろに三段の捕虜。レプシウスの線図を石面に重ねた。","East face of the south tower of the second pylon. Ramesses III stands before Amun and Mut with three rows of captives behind him. After Lepsius."],
- habucourt:['habu',[-.85,2.85,-6.64],[1.5,2.65,-17],"メディネト・ハブ　第一中庭","Medinet Habu · First court","北にオシリス形の王像を伴う角柱七本、南に開花形柱頭の円柱八本。ローマ期に高くなった地面から西を見る。","Look west over the raised Roman ground. Seven piers with royal figures in Osirian form line the north side, eight open-flower columns the south."],
+ habupiers:['habu',[.4,2.15,-9.3],[7.6,2.78,-15.14],"メディネト・ハブ　北の列柱","Medinet Habu · North portico","宮殿に向かって並ぶ七体のラメセス3世像。王の両脚の脇に小さな王子と王女が立つ。3世紀にどこまで残っていたかはわからない。","Seven statues of Ramesses III face the palace. A small prince and princess flank each king. Their condition in the third century is uncertain."],
+ habuking:['habu',[5.14,3.21,-15.78],[7.46,3.84,-15.136],"メディネト・ハブ　王の冠と杖","Medinet Habu · The king’s regalia","王は角と羽のついたアテフ冠を戴き、胸の前で腕を交差させ、鉤杖と殻竿を握る。冠の細部と顔立ちは推定復元。","The king wears a horned, plumed atef crown and holds the crook and flail in his crossed arms. The features and details of the crown are conjectural."],
+ habucourt:['habu',[-.85,2.85,-6.64],[1.5,2.65,-17],"メディネト・ハブ　第一中庭","Medinet Habu · First court","北にラメセス3世像を伴う角柱七本、南に開花形柱頭の円柱八本。ローマ期に高くなった地面から西を見る。","Look west over the raised Roman ground. Seven piers with statues of Ramesses III line the north side, eight open-flower columns the south."],
  ramesseum:['ramesseum',[6.28,3.21,-48.94],[8.51,3.7,-37.54],"ラメセウム　カデシュ戦図","Ramesseum · Battle of Kadesh","第二中庭から第二塔門北翼の西面を望む。左に戦車を駆るラメセス2世と縦書きの銘文。ブレステッド掲載の線図による。","West face of the north wing of the second pylon, seen from the second court. Ramesses II drives his chariot at left beneath columns of hieroglyphs. After Breasted."],
  coptos:['coptos',[160,85,190],[0,3,0],"コプトスの複合神域と河岸","Coptos: precincts and riverfront","ミン・イシス主神殿、オシリス神殿、南のゲブ神殿を別々の囲域として置き、西へ移ったナイル河岸と東方砂漠道を同じ景観に結ぶ。3世紀の河道、失われた高さ、家並みは推定。","Separate enclosures distinguish the main Min-Isis temple, middle Osiris temple and southern Geb temple, linking the westward Nile bank to the Eastern Desert road. The third-century channel, lost elevations and houses are interpretive."],
  coptosgate:['coptos',[116,16,-21],[52,4,-55],"ネロ9年のイシス東門","East gate of Isis, year 9 of Nero","西暦63年、イシス大女神に奉献された化石質石灰岩の門。アントニヌスの名を刻む側柱が、2世紀半ばにも東門が使われたことを示す。上部高と彩色は復元。","A fossiliferous-limestone gate dedicated to Isis the Great Goddess in 63 CE. A jamb naming Antoninus shows that the east gate remained in use in the mid-second century. Upper work and colour are reconstructed."],
@@ -485,7 +489,7 @@ function labels(){
  const passage=p[0]==='tt100cast'||p[0]==='tt100end';
  $('section').classList.toggle('cutaway',p[0]==='tt52'||p[0]==='tt52banquet'||passage);
  $('#westAngles').hidden=!west;
- $('#plate').hidden=!west||court||(passage&&key!=='tt100cast');
+ $('#plate').hidden=!west||court||['habupiers','habuking'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
  if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:p[0])+'.webp';
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
@@ -498,7 +502,8 @@ function labels(){
    tt100court:['レクミラ前庭','Rekhmire court'],tt100water:['水汲み','Drawing water'],tt100:['煉瓦作り TT100','Bricks TT100'],
    tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
    kv2:['王墓 KV2','KV2'],kv6:['王墓 KV6','KV6'],habu:['メディネト・ハブ','Medinet Habu'],
-   habucourt:['第一中庭','First court'],ramesseum:['ラメセウム','Ramesseum']};
+   habucourt:['第一中庭','First court'],habupiers:['北の列柱','North portico'],
+   habuking:['王の冠と杖','Royal regalia'],ramesseum:['ラメセウム','Ramesseum']};
  for(const b of views){
    const k=b.dataset.key, title=presets[k][en?4:3];
    b.textContent=short[k]?.[en?1:0]||title;
@@ -563,7 +568,7 @@ function move(dx,dy,s=1){
    draw();return;
  }
  if(!$('#westAngles').hidden&&!key.endsWith('court')){
-   const back=key==='ramesseum'?-Math.PI:0;
+   const back=key==='ramesseum'?-Math.PI:['habupiers','habuking'].includes(key)?-Math.PI/2:0;
    yaw=back+Math.max(-1.1,Math.min(1.1,yaw-back));
    pitch=Math.max(-.32,Math.min(.52,pitch+dy));
    distance=Math.max(standard*.32,Math.min(standard*(key==='ramesseum'?1.03:1.32),distance*s));

@@ -3366,6 +3366,78 @@ const MH_THEBES={
 };
 function mhWestURL(id){return './assets/thebes/'+id+'.webp';}
 
+// First court, north portico. Murnane, United with Eternity, p. 21;
+// OIP 66 pl. 32 A. Local +z faces the palace. Only the study needs
+// a fine sampling of the facial relief on the central pier.
+function mhHabuKing(m,t,z,P,close){
+  const u=l(7.43)/23.56, Y=h=>t+l(1.46)+h*u;
+  const S=mhSculptor(m,([a,b,c])=>[l(13.95)-c,b,z+a],U.ashlar);
+  const {body,light,dark}=P;
+  const reduced={loft(axis,keys,c,o={}){
+    if(close&&o.angles)return S.loft(axis,keys,c,o);
+    // Retain the sharp brow transition even at field scale.
+    const ts=o.ts?.filter((_,j,a)=>j%(o.angles?3:4)===0||j===a.length-1||(!o.angles&&j===17));
+    S.loft(axis,keys,c,{...o,rough:0,ts,angles:o.angles?.filter((_,j)=>j%3===0),
+      rows:Math.min(close?14:7,keys.length),sides:axis==='y'?(close?18:10):6});
+  }};
+  mhLuxorCrossed(reduced,Y,u,P,{rough:0,wear:.2,beard:true,crown:'atef',
+    faceRelief:(x,y,k)=>{
+      const [d,shade]=mhFaceRelief(x,y,k);
+      return [d,Math.max(.49,1-1.65*(1-shade))];
+    }});
+
+  function part(rows,c=body,sides=6,q=.86){
+    S.loft('y',rows.map(([y,x,d,w,r])=>[Y(y),x*u,d*u,w*u,r*u]),c,
+      {ts:rows.map(r=>Y(r[0])),sides,q,cap0:true,cap1:true});
+  }
+  // Rings normal to the profile in the frontal plane. Keep the hook
+  // continuous as it turns back down towards the shoulder.
+  function shaft(path,r,c){
+    const grid=path.map(([x,y,d],j)=>{
+      const a=path[Math.max(0,j-1)],b=path[Math.min(path.length-1,j+1)];
+      const angle=Math.atan2(b[1]-a[1],b[0]-a[0]);
+      return Array.from({length:6},(_,i)=>{
+        const v=r*Math.cos(i*Math.PI/3);
+        return [(x-v*Math.sin(angle))*u,Y(y+v*Math.cos(angle)),(d+r*Math.sin(i*Math.PI/3))*u];
+      });
+    });
+    const [x,y,d]=path[1];
+    S.skin(grid,c,{inside:[x*u,Y(y),d*u],cap0:true,cap1:true});
+  }
+  // Plumes and lateral horns, without conjectural hieroglyphs.
+  part([[19,0,-.18,1.02,1],[19.56,0,-.22,1.04,1],[21.5,0,-.32,.7,.8],
+    [22.45,0,-.36,.41,.55],[22.98,0,-.36,.52,.54],[23.43,0,-.36,.25,.3]],body,12);
+  for(const s of [-1,1]){
+    part([[19.49,.98*s,-.21,.23,.23],[20.5,1.14*s,-.27,.35,.35],
+      [21.9,1.23*s,-.34,.39,.29],[22.63,1.15*s,-.38,.33,.24],
+      [23.03,.88*s,-.4,.19,.14],[23.07,.63*s,-.4,.05,.07]],light,8);
+    shaft([[.22*s,19.36,.78],[.94*s,19.46,.62],[1.46*s,19.8,.37],
+      [1.93*s,19.75,.25],[2.25*s,19.97,.16],[2.39*s,20.26,.09]],.135,dark);
+    // Small, unnamed figures flanking the legs on the same plinth.
+    const x=2.82*s;
+    for(const k of [-1,1]){
+      const a=x+k*.205;
+      part([[0,a,.12,.2,.52],[.26,a,-.08,.19,.34],[.6,a,-.19,.13,.2],
+        [1.43,a,-.2,.2,.22],[2.28,a,-.22,.18,.22]],body);
+      shaft([[x+k*.44,3.85,-.22],[x+k*.58,3.63,-.17],
+        [x+k*.57,2.96,-.14],[x+k*.46,2.32,.04]],.134,body);
+    }
+    part([[s<0?1.96:.42,x,-.2,.5,.36],[2.57,x,-.23,.48,.36],
+      [3.02,x,-.26,.35,.29],[3.67,x,-.26,.53,.39],
+      [3.87,x,-.27,.48,.3],[4.1,x,-.25,.2,.2]],body,8);
+    part([[3.97,x,-.04,.17,.2],[4.25,x,-.1,.33,.41],
+      [4.64,x,-.15,.36,.39],[4.92,x,-.19,.17,.21]],light,8);
+    part([[s<0?4.33:3.81,x,-.42,.41,.29],[4.6,x,-.34,.44,.39],
+      [4.88,x,-.21,.35,.34],[5.03,x,-.21,.16,.19]],dark,8);
+  }
+  shaft([[.96,13.94,1.61],[1.4,14.69,1.25],[1.91,15.8,.94],
+    [2.14,16.29,.72],[2.41,16.45,.59],[2.67,16.39,.5],
+    [2.79,16.16,.46],[2.74,15.83,.49]],.145,dark);
+  shaft([[-.92,13.92,1.62],[-1.42,14.69,1.24],[-2.28,16.51,.58]],.14,dark);
+  for(let i=0;i<3;i++)shaft([[-2.27,16.45,.58],[-2.5-.21*i,15.93,.57],
+    [-2.58-.24*i,15.07,.69],[-2.61-.25*i,14.47,.81]],.095,light);
+}
+
 // Use the actual battered plane, including the inset at the *bottom*
 // of the picture. A constant horizontal scale keeps the copies undistorted.
 function mhWestTemple(m,t,id){
@@ -3400,19 +3472,14 @@ function mhWestTemple(m,t,id){
       ra(m,-l(15.7),t,z,l(court.colR),H,stone,cap,'open');
       m.cylinder(-l(15.7),t+l(1.28),z,l(1.18),l(1.18),.055,14,ochre,0,U.ashlar);
     }
+    const palette={body:stone,light:cap,dark:Ee('#a38964')};
     for(let i=0;i<7;i++){
       const z=mid+L*(.5-(i+.5)/7);
       m.box(l(15.7),t,z,l(2.45),l(2.45),H,stone,U.ashlar,cap);
       m.box(l(14.65),t,z,l(4.6),l(2.54),l(1.46),ochre,U.ashlar,cap);
-      // Axial support and forward projection follow the north portico.
-      // The wrapped bodies and crowns are schematic at this distance.
-      const u=l(7.43)/23.56;
-      const S=mhSculptor(m,([a,b,c])=>[l(13.95)-c,b,z+a],U.ashlar);
-      const loft=S.loft;
-      S.loft=(axis,keys,c,o={})=>loft(axis,keys,c,{...o,rough:0,ts:undefined,angles:undefined,
-        rows:Math.min(7,keys.length),sides:axis==='y'?10:6});
-      mhLuxorCrossed(S,h=>t+l(1.46)+h*u,u,{body:stone,light:cap,dark:ochre},
-        {rough:0,wear:.13,beard:true,crown:'double'});
+      // Stone backing between the projecting sculpture and its pier.
+      m.box(l(14.38),t+l(1.46),z,l(.56),l(2.22),H-l(1.46),ochre,U.ashlar);
+      mhHabuKing(m,t,z,palette,m.templeOverview&&i===3);
     }
     for(const s of [-1,1]){
       m.box(l(s*15.7),t+H,mid,l(2.58),L,l(1.18),ochre,U.ashlar,cap);

@@ -11,7 +11,7 @@
 | メンナ墓 TT69 | 同地図の北西寄りの前庭。「探索の手がかり」から長廊の資料へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69court) ／ [TT69 漁猟図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69) |
 | 王妃の谷 | 同じ資料画面で「王妃 QV66」を選択。専用の歩行地図なし | [QV66 セネト遊戯図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#qv66) |
 | 王家の谷 | 西岸の北口 (3,0) から `kings_valley` へ。谷の (3,3) と (14,7) の入口から既存の墓内へ進む | [KV2 第一通廊](https://late-antiquity-rpg-3d.vercel.app/landscape.html#kv2) ／ [KV6 埋葬室](https://late-antiquity-rpg-3d.vercel.app/landscape.html#kv6) |
-| メディネト・ハブ | `v13_thebes_west` の葬祭殿。小神殿の室内 `temple_medinet_habu` とは別。西岸の遠景用建築に同じ壁面を取り付けた | [第一中庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habucourt) ／ [第二塔門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habu) |
+| メディネト・ハブ | `v13_thebes_west` の葬祭殿。小神殿の室内 `temple_medinet_habu` とは別。西岸の遠景用建築に北柱廊の王像群と第二塔門の壁面を造形 | [北の列柱](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habupiers) ／ [王の冠と杖](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habuking) ／ [第一中庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habucourt) ／ [第二塔門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habu) |
 | ラメセウム | `v13_thebes_west` の遠景用建築。両葬祭殿とも見学視点は本編の歩行範囲外まで寄れる | [第二塔門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#ramesseum) |
 
 壁面資料の「図版を拡大」は画面に使った画像を別タブに開く。部屋の寸法を示さない資料では、周辺の壁を途中で切っている。墓室の採光は観察用の演出。太陽光が実際に埋葬室まで届いたという意味はない。
@@ -88,8 +88,15 @@
 
 - **配置と図像（確度高）**　第一中庭から第二塔門に向かって左、南塔の東面に、ラメセス3世がアメンとムトに「海の民」の捕虜を差し出す場面がある。神々は左、王は右寄り、捕虜はその後ろに三段。門口を挟んで右の北塔東面には治世第8年碑文がある。The Epigraphic Survey, *Medinet Habu I*, OIP 8 (Chicago, 1930), [figs. 1–2](https://isac-assets.s3.amazonaws.com/isac-publications/oip8_0.pdf#page=30), [pls. 44, 46](https://isac-assets.s3.amazonaws.com/isac-publications/oip8_0.pdf#page=117)。S. Ben-Dor Evian, *Egypt and Philistia in the Early Iron Age*, Tel Aviv University 博士論文 (2014), [§1.2, p. 25, 項目3](https://www.academia.edu/45643223/Part_1_Text_and_Image_at_Medinet_Habu)。
 - **使用図版**　K. R. Lepsius, *Denkmäler aus Aegypten und Aethiopien*, Abt. III, Bl. 211, [NYPL 38386（パブリックドメイン）](https://commons.wikimedia.org/wiki/File:Neues_Reich._Dynastie_XX._Med%C3%AEnet_H%C3%A2bu._Grosser_Tempel._Zweiter_Pylon_%28NYPL_b14291191-38386%29.jpg)。この線描は足元で終わる。下部の横書き二行と王の脚、捕虜の細部は [Museo Egizio, Torino, Archivio Fotografico, C01188（CC0、写真20）](https://archiviofotografico.museoegizio.it/en/archive/theban-region/medinet-habu/funerary-temple-of-ramesses-iii/#C01188) と OIP 8, pl. 44 で照合できる。写真の範囲は壁面右下に限られ、線描も欠損や字形のすべてを写し取ってはいない。
-- **列柱（確度高）**　北側はオシリス形の王像を伴う角柱7本、南の宮殿側は開花形柱頭の円柱8本。OIP 8, fig. 1 と The Epigraphic Survey, *Medinet Habu II*, OIP 9 (Chicago, 1932), [figs. 2, 4 および pls. 57–60](https://isac-assets.s3.amazonaws.com/isac-publications/oip9.pdf#page=12) を照合。
+- **列柱（確度高）**　北側は交差した腕の王像を伴う角柱7本、南の宮殿側は開花形柱頭の円柱8本。OIP 8, fig. 1 と The Epigraphic Survey, *Medinet Habu II*, OIP 9 (Chicago, 1932), [figs. 2, 4 および pls. 57–60](https://isac-assets.s3.amazonaws.com/isac-publications/oip9.pdf#page=12) を照合。
 - **3世紀の見え方（推定）**　U. Hölscher, *The Excavation of Medinet Habu V: Post-Ramessid Remains*, OIP 66 (Chicago, 1954), [pp. 36–37](https://isac-assets.s3.amazonaws.com/isac-publications/oip66.pdf#page=54), [pp. 40–41, fig. 45](https://isac-assets.s3.amazonaws.com/isac-publications/oip66.pdf#page=58), [pp. 51–55](https://isac-assets.s3.amazonaws.com/isac-publications/oip66.pdf#page=69)。導水路Bから、ローマ期の第一中庭の地表は創建時の舗床より少なくとも1.25 m高かったと推定される。アッダー来訪時の正確な地表高、下段の露出、顔料の残り方、損傷の程度は不明。第二中庭の聖堂とそれに伴う王像の削り取りは後代に属する。
+
+#### 北柱廊の王像群（2026-12-18）
+
+- **遺構と図像**　W. J. Murnane, *United with Eternity: A Concise Guide to the Monuments of Medinet Habu* (Chicago and Cairo, 1980), [p. 21, “The First Court”](https://isac-assets.s3.amazonaws.com/isac-publications/united.pdf#page=27)。王は宮殿に向き、短い腰衣から脚を出し、胸前に鉤杖と殻竿を持つ。角と羽を伴うアテフ冠、両脇の王子と王女も同頁に拠る。台座銘と服装から生きた王の姿を重視する解釈に従い、慣称「オシリス柱」からミイラの姿を想定しなかった。子どもたちの名は特定しない。
+- **写真による照合**　Hölscher, OIP 66, [pl. 32 A, Sébah 写真770](https://isac-assets.s3.amazonaws.com/isac-publications/oip66.pdf#page=130)。角柱への取り付き、台座、脚の脇の小像と王の高低差を参照。19世紀後半の写真に写る上部の住居跡や王像ごとの欠損をそのまま3世紀に遡らせていない。
+- **復元の限界**　七体とも主要部分が残ると仮定した一案。既存の柱高9 mに合わせた像高約7.4 m、顔貌、羽・角の輪郭、杖の左右と傾き、小像の左右・衣装・腕の位置、砂岩の濃淡は推定。冠の即位名の図案、腰の短剣、台座銘、彩色は未復元。王名を模した架空の文字は加えていない。
+- **適用範囲**　本編 `v13_thebes_west` の遠景と見学用の両方で七体と脇の十四体を共通生成。見学時だけ中央の顔の分割を増やした。第一中庭への新しい歩行経路は設けず、アメン小神殿の室内、人物、会話、進行・保存判定を維持。次は第二塔門北翼東面の第8年碑文の字列・欠失と掲載可能な拓本・線図を照合する。
 
 ### ラメセウム　第2塔門のカデシュ戦図
 
@@ -101,4 +108,4 @@
 
 - 葬祭殿の第一塔門と外郭の既存寸法を維持。従来の屋根付き空間の手前をメディネト・ハブで28 m、ラメセウムで22 m切り分け、第二中庭とした。この奥行、側壁の高さ、王像の冠や姿形、第二塔門内の図の幅（約10 mと約20 m）は暫定値。ハブ第一中庭の土面は1.25 mかさ上げした。列柱廊に隠れない範囲に線図を収めた。トリノの写真は照合のみに用いた。
 - 地図上の二つの王墓は既存の岩壁メッシュを利用。床、柱、出入口、地形、通行判定、発見記録を変更しない。壁面の右方向を外向き法線から決め、石面の左右と版の左右を合わせる。KV2とKV6の両図とも本編で保存される新しいフラグはない。
-- TT100では工房図各段の測位、奥壁の碑文、横広間の装飾が残る。次はTT52西壁北半の沼沢図と葡萄の収穫を照合。TT52側壁、奥室内部、TT69とQV66の全室・経路、両王墓の他の壁と天井、両葬祭殿の奥の諸室、同時期の周囲の建物、現地の人物・会話演出は未改修。エジプトの他地域は[従来の進捗](landscape-3c.md)を維持する。
+- TT100では工房図各段の測位、奥壁の碑文、横広間の装飾が残る。TT52西壁北半の沼沢図と葡萄の収穫も要照合。TT52側壁、奥室内部、TT69とQV66の全室・経路、両王墓の他の壁と天井、両葬祭殿の奥の諸室、同時期の周囲の建物、現地の人物・会話演出は未改修。エジプトの他地域は[従来の進捗](landscape-3c.md)を維持する。

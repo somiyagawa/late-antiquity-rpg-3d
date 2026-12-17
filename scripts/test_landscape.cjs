@@ -978,6 +978,27 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
   if(id==='habu'||id==='ramesseum'){
     const placed=new Nc();
     mhXf(placed,-23,7,-Math.PI/2,m=>mhWestTemple(m,1.4,id));
+    if(id==='habu'){
+      for(const view of ['habupiers','habuking']){
+        assert.ok(html.includes('data-key="'+view+'"')&&html.includes(view+":['habu',"));
+      }
+      // Check both small figures at all seven stations. Sample below
+      // the elbows, above the plinth and in front of the backing stone.
+      for(const mesh of [b,placed]){
+        const hits=new Set();
+        for(let j=0;j<mesh.p.length;j+=3){
+          const [a,h,c]=mesh.p.slice(j,j+3);
+          const x=(mesh===b?a:7-c)*1.85, y=(mesh===b?h:h-1.4)*1.85;
+          const z=(mesh===b?c:a+23)*1.85;
+          if(x<13.80||x>14.08||y<2.6||y>3.07)continue;
+          const i=Math.floor((-z-11)*7/34), offset=z+11+(i+.5)*34/7;
+          if(i>=0&&i<7&&Math.abs(Math.abs(offset)-.89)<.14)hits.add(2*i+(offset>0?1:0));
+        }
+        assert.equal(hits.size,14);
+      }
+      assert.ok(placed.k.length/3<50000&&placed.k.length<b.k.length);
+      console.log('Habu field',placed.k.length/3,'triangles');
+    }
     const q=placed.mhReliefs.find(r=>r.kind==='thebes');
     q.corners.forEach(([x,y,z],i)=>{
       const [u,v,w]=p.corners[i];
