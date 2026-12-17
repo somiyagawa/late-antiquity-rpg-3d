@@ -14,7 +14,7 @@ else
 fi
 for host in "${hosts[@]}"; do
   current=false
-  for attempt in 1 2 3 4 5; do
+  for attempt in {1..12}; do
     if curl -fsS --compressed --max-time 12 "$host/landscape.html?release=$version" -o "$tmp/html" &&
        grep -Fq "mihr3d-engine.js?v=$version" "$tmp/html" &&
        curl -fsS --compressed --max-time 20 "$host/assets/modules/mihr3d-engine.js?v=$version" -o "$tmp/js" &&
@@ -25,7 +25,9 @@ for host in "${hosts[@]}"; do
     sleep 5
   done
   if [[ $current != true ]]; then
-    echo "::error::$host does not yet serve engine $version"
+    actual=$(sha256sum "$tmp/js" 2>/dev/null | cut -d\' \' -f1 || true)
+    bytes=$(wc -c <"$tmp/js" 2>/dev/null || true)
+    echo "::error::$host does not yet serve engine $version (received ${actual:-none}, ${bytes:-0} bytes)"
     failed=1
     continue
   fi
