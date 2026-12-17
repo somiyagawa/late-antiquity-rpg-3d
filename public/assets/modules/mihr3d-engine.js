@@ -13255,6 +13255,8 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habustandards:{}, // Last group on the north wall (OIP 51 pl. 203 A)
+  habuancestors:{}, // Continuing on the inner face of pylon II (203 B)
   habubull:{}, // Ant. II, pl. 11, middle strip after the offering
   habuoffer:{}, // Ant. II, pl. 11, start of second strip
   habumin:{}, // Description de l’Égypte, Ant. II, pl. 11, first strip
@@ -13316,8 +13318,12 @@ function mhHabuProcession(ctx){
   ctx.save();
   ctx.scale(ctx.canvas.width/1556,ctx.canvas.height/610);
   ctx.fillStyle='#8e8e8e';
+  // The upper row breaks earlier. Stop before the queen, shown
+  // in full in 203 A. Only the unlettered ruled field is resampled.
+  const k=ctx.canvas.width/1556;
+  ctx.drawImage(ctx.canvas,1210*k,0,235*k,309*k,1210,0,346,309);
   // Mask the modern index numbers, not signs from the wall.
-  for(const [x,y] of [[171,17],[171,221],[565,28],[943,143],[1235,433],[1499,314],[1502,1]])
+  for(const [x,y] of [[171,17],[171,221],[565,28],[943,143],[1235,433],[1493,331]])
     ctx.fillRect(x,y,18,12);
   const names=new Path2D(
     // Birth name. Paired reeds of the ms group, seated Re and twin s.
@@ -13421,7 +13427,7 @@ function mhHabuKing(m,t,z,P,close){
 // Medinet Habu II court. Local d runs west from the back of the pylon,
 // x north. OIP 8 fig. 1, OIP 54 pp. 8–9, pls. 17 B, 20 A–B.
 // Restore the middle north column predating the later church.
-function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap){
+function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   const near=m.templeOverview, z=d=>-l(rear+d);
   const block=(x,y,d,w,h,len,color=stone)=>
     m.box(l(x),t+l(y),z(d),l(w),l(len),l(h),color,U.ashlar,cap);
@@ -13430,7 +13436,9 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap){
   for(const s of [-1,1]){
     const door=s>0?32.5:14.5, opening=s>0?1.18:1.65, h=s>0?2.92:3.1;
     const a=door-opening/2,b=door+opening/2,base=s>0?1.2:0;
-    block(s*21,0,a/2,2,11.2,a,shade);
+    // Meet the receding inner face of the pylon above pavement level.
+    const overlap=11.2*slope;
+    block(s*21,0,(a-overlap)/2,2,11.2,a+overlap,shade);
     block(s*21,0,(b+depth)/2,2,11.2,depth-b,shade);
     block(s*21,h+base,door,2,11.2-h-base,opening,shade);
     if(base)block(s*21,0,door,2,base,opening);
@@ -13439,20 +13447,28 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap){
     block(s*18.1,roof,16,3.8,1.6,22);
     block(s*16.25,roof,16,2.24,1.25,22,shade);
   }
-  // Min cycle begins at the west end, above the offering entrance.
+  // Anchor the Min cycle to the NE return (OIP 51 pls. 196, 203).
+  // Allow for the batter at mid-register. Retain the three measured spans.
   // Read eastwards (+z) from inside. OIP 51 pls. 196–199.
   const wall=(d,y)=>[l(20),t+l(y),z(d)];
-  const westEnd=34.2,eastEnd=20.35,lo=5.88,hi=9.2;
+  const lo=5.88,hi=9.2;
+  const incenseEnd=4.58-slope*(lo+hi)/2;
+  const shrineEnd=incenseEnd+7.48,eastEnd=shrineEnd+3.8,westEnd=eastEnd+13.85;
   mhRelief(m,'thebes',[wall(westEnd,lo),wall(eastEnd,lo),
     wall(eastEnd,hi),wall(westEnd,hi)],{key:'habumin'});
   // OIP 51 pl. 200 abuts pl. 197. The king turns back towards the god.
-  const shrineEnd=eastEnd-3.8;
   mhRelief(m,'thebes',[wall(eastEnd,lo),wall(shrineEnd,lo),
     wall(shrineEnd,hi),wall(eastEnd,hi)],{key:'habuoffer'});
   // From the screen bearers through the censing priest (OIP 51 pl. 201).
-  const incenseEnd=shrineEnd-7.48;
   mhRelief(m,'thebes',[wall(shrineEnd,lo),wall(incenseEnd,lo),
     wall(incenseEnd,hi),wall(shrineEnd,hi)],{key:'habubull'});
+  // North panel ends at the last bird standard. Read south (-x) on
+  // the east wall. Both surfaces share the exact battered corner.
+  const east=(x,y)=>[l(x),t+l(y),z(-slope*y)];
+  mhRelief(m,'thebes',[wall(incenseEnd,lo),east(20,lo),
+    east(20,hi),wall(incenseEnd,hi)],{key:'habustandards'});
+  mhRelief(m,'thebes',[east(20,lo),east(15.45,lo),
+    east(15.45,hi),east(20,hi)],{key:'habuancestors'});
   block(0,8.3,depth-.7,6.5,2.9,1.36);
   block(0,0,(shelf+depth)/2,40,1.2,depth-shelf,shade);
   block(0,.98,shelf-.085,40,.22,.17,cap);
@@ -13555,7 +13571,7 @@ function mhWestTemple(m,t,id){
     const q=(s,y)=>[l(11.2+s*w/2),t+l(y),l(z0-y*slope)];
     mhRelief(m,'thebes',[q(-1,bottom),q(1,bottom),q(1,top),q(-1,top)],{key:'habuyear8'});
   }
-  if(habu)mhHabuSecondCourt(m,t,rear,gap,stone,ochre,cap);
+  if(habu)mhHabuSecondCourt(m,t,rear,gap,stone,ochre,cap,slope);
   else for(const s of [-1,1]){
     m.box(l(s*(pylon2.w/2-1)),t,-l(rear+gap/2),l(2),l(gap),l(9.6),ochre,U.ashlar,cap);
   }
@@ -13701,8 +13717,27 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     if(id==='habuoffer')mhHabuNames(ctx);
     const procession=id==='habubull';
     if(procession)mhHabuProcession(ctx);
+    // Suppress the engraver's modern figure numbers, leaving the
+    // queen's empty cartouche and the omitted text columns untouched.
+    if(id==='habustandards'||id==='habuancestors'){
+      const north=id==='habustandards';
+      ctx.save();
+      ctx.scale(canvas.width/(north?1112:939),canvas.height/610);
+      ctx.fillStyle='#8e8e8e';
+      const labels=north?[[63,13],[141,343],[269,341],[345,341],[434,340],
+        [518,338],[603,338],[691,331],[858,316],[1039,317]]:
+        [[268,63],[38,362],[96,377],[211,363],[279,366],[333,377],[412,377],
+        [491,376],[726,346]];
+      for(const [x,y] of labels)ctx.fillRect(x-8,y-6,17,12);
+      // The lower row begins after the censer and ends before the
+      // next priest. Fit each row independently to the same return.
+      const w=north?1112:939, scale=canvas.width/w;
+      ctx.drawImage(canvas,(north?103:0)*scale,314*canvas.height/610,
+        (north?1009:888)*scale,296*canvas.height/610,0,314,w,296);
+      ctx.restore();
+    }
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), data=pixels.data;
-    if(procession||id==='habumin'||id==='habuoffer'){
+    if(procession||id==='habumin'||id==='habuoffer'||id==='habustandards'||id==='habuancestors'){
       // The engraved plate uses both dark and light cuts. Let the
       // masonry show through the neutral field and taper the crop.
       const W=pixels.width,H=pixels.height;

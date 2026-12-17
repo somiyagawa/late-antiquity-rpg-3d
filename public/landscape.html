@@ -36,9 +36,9 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
    border-bottom:1px solid #728078;scrollbar-color:#c6b585 #26342f}
  #westAngles button{padding:.42rem .15rem;line-height:1.3;min-height:39px}
 }
-body:has([data-key^="habubull"][aria-pressed="true"]) aside{padding:5px 2vw 7px;display:flex;align-items:baseline;gap:1rem;background:linear-gradient(#101c20b8,transparent)}
-body:has([data-key^="habubull"][aria-pressed="true"]) h1{font-size:1rem;margin:0;text-shadow:0 1px 3px #15140e}
-@media(max-width:720px){body:has([data-key^="habubull"][aria-pressed="true"]) #era{display:none}}
+body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"])[aria-pressed="true"]) aside{padding:5px 2vw 7px;display:flex;align-items:baseline;gap:1rem;background:linear-gradient(#101c20b8,transparent)}
+body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"])[aria-pressed="true"]) h1{font-size:1rem;margin:0;text-shadow:0 1px 3px #15140e}
+@media(max-width:720px){body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"])[aria-pressed="true"]) #era{display:none}}
 </style>
 <main>
 <header>
@@ -218,6 +218,9 @@ body:has([data-key^="habubull"][aria-pressed="true"]) h1{font-size:1rem;margin:0
 <button data-key="habubull">神像と白牛</button>
 <button data-key="habubullcloth">神像の担ぎ手</button>
 <button data-key="habubullking">王と白牛</button>
+<button data-key="habustandards">旗標の行列</button>
+<button data-key="habustandardsqueen">王妃の名枠</button>
+<button data-key="habuancestors">祖王の小像</button>
 <button data-key="ramesseum">ラメセウム</button>
 </nav>
 <nav id="luxorAngles" hidden>
@@ -247,7 +250,7 @@ body:has([data-key^="habubull"][aria-pressed="true"]) h1{font-size:1rem;margin:0
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=34ef2d894d18"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=df6ab72e8bf5"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -279,13 +282,16 @@ const presets={
  habuyear8base:['habu',[2.7,2.05,-21.1],[5.89,1.85,-24.41],"メディネト・ハブ　碑文の王名","Medinet Habu · Royal names below the inscription","縦列の下に刻まれた横書き2行。王の名を囲むカルトゥーシュや隼の字形が残る。石面の色と文字の濃淡は推定。図版の拡大で全字列を参照できる。","Two horizontal lines below the vertical columns preserve royal cartouches and falcon signs. Stone colour and contrast are conjectural. Open the plate to inspect the complete text."],
  habusecond:['habu',[-.9,2.13,-32.6],[1.7,2.32,-44.65],"メディネト・ハブ　第二中庭","Medinet Habu · Second court","南北に蕾形柱頭の円柱各五本、東西に王像を伴う角柱各八本。後世に撤去された北列中央の一本も立つ。王像の上半身と冠は推定。","Five papyrus-bud columns on each side, including the north column removed centuries later. Eight Osiride piers face the court at each end. Upper bodies and crowns are conjectural."],
  habuterrace:['habu',[5.9,1.58,-38.2],[1.7,2.08,-44.7],"メディネト・ハブ　西の壇","Medinet Habu · West terrace","浅い段を上ると、高さ1.20 mの壇に至る。王像の間に石の仕切りがあり、奥にはもう一列の円柱が並ぶ。中央の二つの巨像は台座のみを示す。","Shallow steps climb to the 1.20 m terrace. Stone screens stand between the royal piers, with a second row of columns behind. Only the bases of the two seated colossi are shown."],
- habumin:['habu',[9.65,3.51,-41.35],[10.81,4.04,-43.44],"メディネト・ハブ　ミン祭の行列","Medinet Habu · Festival of Min","第二中庭の北壁上段。西の宮殿を出た王の行列が右へ進む。『エジプト誌』の版画では銘文の多くが省略されている。","High on the north wall of the second court, the royal procession moves right from the palace at the west end of the scene. The engraving omits much of the text."],
- habumindetail:['habu',[9.29,4.03,-44.01],[10.81,4.11,-44.01],"メディネト・ハブ　王の輿","Medinet Habu · Royal litter","青冠を戴くラメセス3世。翼を広げた女神が背を守る。獅子形の輿を王子らが担ぐ。王名は版画の略写。","Ramesses III wears the blue crown. A goddess spreads her wings behind him as princes help bear the lion throne. The engraved copy simplifies the royal names."],
- habuoffer:['habu',[8.47,3.97,-38.79],[10.81,4.07,-39.16],"メディネト・ハブ　ミン祭の奉献図","Medinet Habu · Offering at the festival of Min","出御の行列のすぐ右。王は左を向き、供物台を挟んでアメン・ラー・カムテフに香を捧げる。神像の足元には担ぎ棒が見える。","Just beyond the procession the king turns left. He extends a censer over the offerings toward Amun-Re-Kamutef. Look for the carrying poles under the statue."],
- habuoffernames:['habu',[10.22,4.51,-38.79],[10.81,4.51,-38.79],"メディネト・ハブ　二つの王名","Medinet Habu · Two royal names","左が即位名、右が誕生名。旧版画の空枠に図版200から字形を略写した。欠損部は線を途切れさせた。拡大図版は補記前の版画。","Throne name at left, birth name at right. Signs follow plate 200 schematically, with gaps at damaged areas. Enlarge the engraving to see the empty frames."],
- habubull:['habu',[8.56,4.13,-36.70],[10.81,4.10,-36.18],"メディネト・ハブ　神像と白牛","Medinet Habu · Min and the White Bull","奉献図から右へ。ついたてとレタスを運ぶ人々、ミン神像、赤冠の王、白牛が続く。右端の祭司は一行に向き直って香を焚く。","Follow the wall to the right of the offering. Bearers carry a screen and lettuces behind Min. The king in the red crown walks ahead of the god, behind the White Bull. A priest faces them with a censer."],
- habubullcloth:['habu',[9.39,3.52,-36.52],[10.81,3.52,-36.52],"メディネト・ハブ　担ぎ手の足","Medinet Habu · Under the cloth","鋲を打った布の下に、担ぎ手の足が並ぶ。図版202に残る赤を薄く重ねた。アッダーの時代にどれほど色が残っていたかは分からない。","Look under the studded cloth for the feet of the bearers. Traces of red follow plate 202. How much survived in Addā’s day is unknown."],
- habubullking:['habu',[8.48,4.14,-34.46],[10.81,4.12,-35.01],"メディネト・ハブ　王と白牛","Medinet Habu · King and bull","杖を手に白牛の後を歩む王。頭上の左枠が誕生名、右枠が即位名。図版201から略写した。拡大図版では両枠とも空白。","The king follows the bull, staff in hand. His birth name is on the left, his throne name on the right. The signs are sketched after plate 201. The enlarged engraving omits both names."],
+ habumin:['habu',[9.65,3.51,-38.67],[10.81,4.04,-40.76],"メディネト・ハブ　ミン祭の行列","Medinet Habu · Festival of Min","第二中庭の北壁上段。西の宮殿を出た王の行列が右へ進む。『エジプト誌』の版画では銘文の多くが省略されている。","High on the north wall of the second court, the royal procession moves right from the palace at the west end of the scene. The engraving omits much of the text."],
+ habumindetail:['habu',[9.29,4.03,-41.33],[10.81,4.11,-41.33],"メディネト・ハブ　王の輿","Medinet Habu · Royal litter","青冠を戴くラメセス3世。翼を広げた女神が背を守る。獅子形の輿を王子らが担ぐ。王名は版画の略写。","Ramesses III wears the blue crown. A goddess spreads her wings behind him as princes help bear the lion throne. The engraved copy simplifies the royal names."],
+ habuoffer:['habu',[8.47,3.97,-36.59],[10.81,4.07,-36.48],"メディネト・ハブ　ミン祭の奉献図","Medinet Habu · Offering at the festival of Min","出御の行列のすぐ右。王は左を向き、供物台を挟んでアメン・ラー・カムテフに香を捧げる。神像の足元には担ぎ棒が見える。","Just beyond the procession the king turns left. He extends a censer over the offerings toward Amun-Re-Kamutef. Look for the carrying poles under the statue."],
+ habuoffernames:['habu',[10.22,4.51,-36.11],[10.81,4.51,-36.11],"メディネト・ハブ　二つの王名","Medinet Habu · Two royal names","左が即位名、右が誕生名。旧版画の空枠に図版200から字形を略写した。欠損部は線を途切れさせた。拡大図版は補記前の版画。","Throne name at left, birth name at right. Signs follow plate 200 schematically, with gaps at damaged areas. Enlarge the engraving to see the empty frames."],
+ habubull:['habu',[9.43,4.13,-34.79],[10.81,4.10,-33.5],"メディネト・ハブ　神像と白牛","Medinet Habu · Min and the White Bull","奉献図から右へ。ついたてとレタスを運ぶ人々、ミン神像、赤冠の王、白牛が続く。右端の祭司は一行に向き直って香を焚く。","Follow the wall to the right of the offering. Bearers carry a screen and lettuces behind Min. The king in the red crown walks ahead of the god, behind the White Bull. A priest faces them with a censer."],
+ habubullcloth:['habu',[9.39,3.52,-33.84],[10.81,3.52,-33.84],"メディネト・ハブ　担ぎ手の足","Medinet Habu · Under the cloth","鋲を打った布の下に、担ぎ手の足が並ぶ。図版202に残る赤を薄く重ねた。アッダーの時代にどれほど色が残っていたかは分からない。","Look under the studded cloth for the feet of the bearers. Traces of red follow plate 202. How much survived in Addā’s day is unknown."],
+ habubullking:['habu',[8.48,4.14,-32.15],[10.81,4.12,-32.33],"メディネト・ハブ　王と白牛","Medinet Habu · King and bull","杖を手に白牛の後を歩む王。頭上の左枠が誕生名、右枠が即位名。図版201から略写した。拡大図版では両枠とも空白。","The king follows the bull, staff in hand. His birth name is on the left, his throne name on the right. The signs are sketched after plate 201. The enlarged engraving omits both names."],
+ habustandards:['habu',[9.40,4.02,-32.29],[10.81,4.03,-30.22],"メディネト・ハブ　北東隅を回る行列","Medinet Habu · Around the corner","白牛の先で、身を包んだ歌い手の長が手を上げる。鳥を載せた旗標を追って北壁から右へ。行列は東壁の下段に続く。","Ahead of the White Bull, the cloaked overseer of singers raises a hand. Follow the bird standards around the corner to the lower row on the east wall."],
+ habustandardsqueen:['habu',[9.54,4.57,-30.94],[10.81,4.57,-30.94],"メディネト・ハブ　王妃の名枠","Medinet Habu · An empty cartouche","巻物を読む首席読誦祭司の背後に王妃が立つ。二人の間の名枠には初めから名が刻まれなかった。右の銘文の空白は版画での省略。","The queen stands behind the chief lector priest. Her cartouche between them was never filled. The blank columns to the right are omissions in the engraving."],
+ habuancestors:['habu',[10.54,4.10,-31.23],[9.65,4.09,-28.94],"メディネト・ハブ　東壁の祖王像","Medinet Habu · The royal ancestors","東壁では、歴代の王の小像を肩に載せた祭司が上下二列に並ぶ。原壁に刻まれた王名は、この版画では省略されている。","Two rows of priests carry statuettes of past kings on their shoulders. The engraving omits the names carved above the figures on the east wall."],
  habucourt:['habu',[-.85,2.85,-6.64],[1.5,2.65,-17],"メディネト・ハブ　第一中庭","Medinet Habu · First court","北にラメセス3世像を伴う角柱七本、南に開花形柱頭の円柱八本。ローマ期に高くなった地面から西を見る。","Look west over the raised Roman ground. Seven piers with statues of Ramesses III line the north side, eight open-flower columns the south."],
  ramesseum:['ramesseum',[6.28,3.21,-48.94],[8.51,3.7,-37.54],"ラメセウム　カデシュ戦図","Ramesseum · Battle of Kadesh","第二中庭から第二塔門北翼の西面を望む。左に戦車を駆るラメセス2世と縦書きの銘文。ブレステッド掲載の線図による。","West face of the north wing of the second pylon, seen from the second court. Ramesses II drives his chariot at left beneath columns of hieroglyphs. After Breasted."],
  coptos:['coptos',[160,85,190],[0,3,0],"コプトスの複合神域と河岸","Coptos: precincts and riverfront","ミン・イシス主神殿、オシリス神殿、南のゲブ神殿を別々の囲域として置き、西へ移ったナイル河岸と東方砂漠道を同じ景観に結ぶ。3世紀の河道、失われた高さ、家並みは推定。","Separate enclosures distinguish the main Min-Isis temple, middle Osiris temple and southern Geb temple, linking the westward Nile bank to the Eastern Desert road. The third-century channel, lost elevations and houses are interpretive."],
@@ -516,7 +522,7 @@ function labels(){
  $('#westAngles').hidden=!west;
  $('#plate').hidden=!west||court||['habupiers','habuking','habusecond','habuterrace'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
- if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
+ if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
@@ -532,7 +538,8 @@ function labels(){
    habuyear8base:['下段の王名','Royal names'],habusecond:['第二中庭','Second court'],habuterrace:['西の壇','West terrace'],
    habumin:['ミン祭の行列','Min procession'],habumindetail:['王の輿','Royal litter'],
    habuoffer:['奉献図','Offering'],habuoffernames:['二つの王名','Two names'],habubull:['神像と白牛','Min and bull'],
-   habubullcloth:['神像の担ぎ手','Bearers'],habubullking:['王と白牛','King and bull'],ramesseum:['ラメセウム','Ramesseum']};
+   habubullcloth:['神像の担ぎ手','Bearers'],habubullking:['王と白牛','King and bull'],habustandards:['旗標の行列','Standards'],
+   habustandardsqueen:['王妃の名枠','Cartouche'],habuancestors:['祖王の小像','Ancestors'],ramesseum:['ラメセウム','Ramesseum']};
  for(const b of views){
    const k=b.dataset.key, title=presets[k][en?4:3];
    b.textContent=short[k]?.[en?1:0]||title;
@@ -597,7 +604,19 @@ function move(dx,dy,s=1){
    draw();return;
  }
  if(!$('#westAngles').hidden&&!key.endsWith('court')){
-   if(key==='habuoffer'||key==='habubull'||key==='habubullking'){
+   if(key==='habuancestors'||key.startsWith('habustandards')){
+     // Confine the eye to the narrow space between the east piers
+     // and the two reliefs, even when looking along the register.
+     const east=key==='habuancestors';
+     if(east&&yaw<0)yaw+=Math.PI*2;
+     yaw=east?Math.max(2.55,Math.min(2.92,yaw)):Math.max(-2.81,Math.min(-1.03,yaw));
+     pitch=Math.max(-.31,Math.min(.31,pitch+dy));
+     const limit=east?Math.min(1.32/Math.sin(yaw),2.62):
+       Math.min(1.49/-Math.sin(yaw),1.24/Math.max(.01,Math.cos(yaw)));
+     distance=Math.max(standard*.29,Math.min(standard*1.14,limit,distance*s));
+     draw();return;
+   }
+   if(key==='habuoffer'||key==='habubullking'){
      // Look through the gap between the two central papyrus columns.
      yaw=key==='habuoffer'?Math.max(-1.58,Math.min(-1.27,yaw)):Math.max(-1.92,Math.min(-1.22,yaw));
      pitch=Math.max(-.30,Math.min(.30,pitch+dy));
