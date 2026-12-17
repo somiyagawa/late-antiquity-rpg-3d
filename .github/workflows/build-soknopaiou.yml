@@ -28,6 +28,11 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Restore the verified monument registry from transport-safe parts
+        run: |
+          cat .release-parts/monument-sites.js.part-* > public/assets/modules/monument-sites.js
+          test "$(sha256sum public/assets/modules/monument-sites.js | cut -d' ' -f1)" = \
+            'a31511c85d707830169aca563f468172237c573e6ea1e9dcb20cb17c57149c67'
       - name: Rebuild hosted engine from the verified parent layer
         run: |
           python3 - <<'PY'
@@ -86,8 +91,8 @@ jobs:
         run: |
           git config user.name 'Codex'
           git config user.email 'codex@openai.com'
-          git add build-manifest.json public/index.html public/landscape.html \
-            public/assets/modules/mihr3d-engine.js public/assets/modules/monument-sites.js
+          rm -rf .release-parts .github/workflows/build-soknopaiou.yml
+          git add -A
           git diff --cached --quiet && exit 0
           git commit -m 'Build Soknopaiou Nesos public engine'
           git push origin HEAD:main
