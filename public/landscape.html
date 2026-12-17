@@ -182,6 +182,9 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="tt52">農耕図</button>
 <button data-key="tt52north">供物行列</button>
 <button data-key="tt52ceiling">天井</button>
+<button data-key="tt100court">レクミラ墓前庭</button>
+<button data-key="tt100water">水汲み</button>
+<button data-key="tt100">煉瓦作り</button>
 <button data-key="tt69court">メンナ墓前庭</button>
 <button data-key="tt69">メンナ墓</button>
 <button data-key="qv66">ネフェルタリ墓</button>
@@ -218,7 +221,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=e06652aa9673"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=51c8c860ea9e"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -227,6 +230,9 @@ const presets={
  tt52:['tt52',[.33,.77,1.36],[.738,.672,0],"ナクト墓 TT52　種まきから収穫へ","Nakht · From sowing to harvest","横広間から入口を振り返る。右の東壁南半では、蛇行する土の帯に沿って牛が犂を引く。上段では穀物を風にさらしている。3世紀に入れたかは不明。","Looking back at the entrance, the south half of the east wall is on your right. Oxen draw ploughs along a winding strip of soil. Above, workers winnow grain. Third-century access is uncertain."],
  tt52north:['tt52',[-.23,.77,1.13],[-.643,.722,0],"ナクト墓 TT52　供物を運ぶ人々","Nakht · Offerings for the dead","入口の左、東壁北半。三段に並んだ人々が供物を運ぶ。右には供物に水を注ぐナクトと妻タウイ。デイヴィスの模写に残る欠損は補っていない。","North half of the east wall, left of the opening. Three rows of bearers approach Nakht and his wife Tawy. The gaps in Davies’s copy are left unfilled."],
  tt52ceiling:['tt52',[-.65,.11,.93],[-.66,1.09,.39],"ナクト墓 TT52　横広間の北側天井","Nakht · North ceiling","黄帯で区切った二つの区画。赤と青の折線の間で下地の色が変わる。梁を表す帯には文字がない。模写を確認できる北側だけを表示した。","The ground colour changes between the two zigzag panels. The yellow bands imitate beams and bear no writing. The facsimile covers only the north bay."],
+ tt100court:['tt100court',[2.4,5.12,10.9],[0,1.95,1.6],"レクミラ墓 TT100　谷へ開く前庭","Rekhmire · Forecourt, TT100","幅約19メートル。中央の入口から谷の方へ、左右の岩壁の間が広がる。前庭の端と3世紀の堆積量はわからない。","The rock faces splay toward the valley from a court about 19 m wide. Its outer limit and the depth of debris in the third century are unknown."],
+ tt100water:['tt100water',[.018,.735,.405],[0,.726,0],"レクミラ墓 TT100　池の水を汲む","Rekhmire · Drawing water, TT100","長廊南壁の工房図。池は上から、岸の木々は横から描かれる。波形の水面に二人が身をかがめる。ニーナ・デイヴィスの原寸模写。","Workshop scenes, south wall of the passage. The pool is seen from above, its trees in profile. Two men bend over the zigzag ripples. Facsimile by Nina de Garis Davies."],
+ tt100:['tt100',[-.035,.716,.405],[0,.703,0],"レクミラ墓 TT100　日干し煉瓦を作る","Rekhmire · Making mud bricks, TT100","長廊南壁の下部。泥を頭に載せて運び、右上で型を使って煉瓦を作る。ニーナ・デイヴィスの原寸模写。3世紀の入室可否は不明。","Lower south wall of the passage. Mud is carried on the head and shaped in a mould at upper right. Facsimile by Nina de Garis Davies. Third-century access is uncertain."],
  tt69court:['tt69court',[1.23,5.58,8.5],[0,2.34,2.89],"メンナ墓 TT69　低い囲いと煉瓦の段","Menna · Sunken court, TT69","日干し煉瓦の段を下りた先に、岩を削った前庭がある。入口右の古い開口はすでに埋められていた。段数や壁の残存高は推定。","Mud-brick steps descend to a court cut into limestone. An earlier opening to the right had already been filled. The step count and surviving wall heights are estimates."],
  tt69:['tt69',[-.19,.76,.99],[0,.71,0],"貴族墓地　メンナ墓 TT69","Menna · TT69","長廊北壁。左では投げ棒を振り、右では魚を突くメンナ。顔の欠損もデイヴィスの模写に残る。3世紀の入室可否は不明。","North wall of the long hall. Menna hunts birds at left and spears fish at right. Davies recorded the damaged faces. Third-century access is uncertain."],
  qv66:['qv66',[.104,.84,.71],[0,.83,0],"王妃の谷　ネフェルタリ墓 QV66","Nefertari · QV66","前室南壁の西側。王妃がセネト盤に手を伸ばす。その上に王妃の名を囲むカルトゥーシュ。デイヴィスの模写による。3世紀の入室可否は不明。","West part of the south wall of the antechamber. The queen’s cartouche appears above her senet board. After Davies. Third-century access is uncertain."],
@@ -449,8 +455,8 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- const court=key==='tt52court'||key==='tt69court';
- const west=court||['tt52','tt69','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
+ const court=key==='tt52court'||key==='tt69court'||key==='tt100court';
+ const west=court||['tt52','tt69','tt100','tt100water','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
  $('#westLink').textContent=en?'Theban wall art':'テーベ西岸の壁画';
  $('section').classList.toggle('cutaway',p[0]==='tt52');
  $('#westAngles').hidden=!west;
@@ -462,6 +468,7 @@ function labels(){
  document.documentElement.lang=en?'en':'ja';
  const short={tt52court:['ナクト前庭','Nakht court'],tt52:['農耕図 TT52','Farming TT52'],
    tt52north:['供物行列','Bearers'],tt52ceiling:['北側天井','Ceiling'],tt69court:['メンナ前庭','Menna court'],
+   tt100court:['レクミラ前庭','Rekhmire court'],tt100water:['水汲み','Drawing water'],tt100:['煉瓦作り TT100','Bricks TT100'],
    tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
    kv2:['王墓 KV2','KV2'],kv6:['王墓 KV6','KV6'],habu:['メディネト・ハブ','Medinet Habu'],
    habucourt:['第一中庭','First court'],ramesseum:['ラメセウム','Ramesseum']};
@@ -473,7 +480,7 @@ function labels(){
  }
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
- if(west)$('#era').textContent=['tt52','tt69','qv66','kv2','kv6'].includes(p[0])?
+ if(west)$('#era').textContent=['tt52','tt69','tt100','tt100water','qv66','kv2','kv6'].includes(p[0])?
    (en?'THEBES  /  TOMB WALL STUDY':'テーベ西岸　／　墓室の壁面資料'):
    (en?'THEBES  /  THIRD-CENTURY RECONSTRUCTION':'テーベ西岸　／　3世紀の推定復元');
  $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';

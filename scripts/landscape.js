@@ -557,8 +557,8 @@ function mhLandscapeView(canvas,software=false) {
       luxorFocus=portrait;
       const data=new Nc();
       data.luxorFocus=portrait;
-      if(id==='tt52court'||id==='tt69court'){
-        mhQurnaCourt(data,0,id==='tt69court');
+      if(id==='tt52court'||id==='tt69court'||id==='tt100court'){
+        mhQurnaCourt(data,0,id);
         data.box(0,-.42,0,105,105,.41,Ee('#c5a77e'),U.rubble);
       }else if(Object.hasOwn(MH_THEBES,id))mhWestStudy(data,id);
       else if(id==='karanis') mhKaranisSite(data,0);
@@ -2738,10 +2738,13 @@ function mhWestJournal(zone,ground){
   if(!note)return;
   const link=document.createElement('a'), details=note.closest('details');
   const nakht=zone.id==='v13_thebes_west'?document.createElement('a'):null;
+  const rekh=nakht?document.createElement('a'):null;
   function label(){
     const en=(typeof I18N!=='undefined'&&I18N.lang?I18N.lang():document.documentElement.lang)==='en';
     link.href='./landscape.html'+(en?'?lang=en':'')+'#'+view;
     if(nakht){
+      rekh.href='./landscape.html'+(en?'?lang=en':'')+'#tt100';
+      rekh.textContent=en?'Rekhmire · Making bricks, TT100 ↗':'レクミラ墓 TT100 の煉瓦作りを見る ↗';
       nakht.href='./landscape.html'+(en?'?lang=en':'')+'#tt52';
       nakht.textContent=en?'Nakht · Farming scenes and ceiling, TT52 ↗':'ナクト墓 TT52 の農耕図と天井を見る ↗';
     }
@@ -2753,14 +2756,16 @@ function mhWestJournal(zone,ground){
   details?.addEventListener('toggle',label);
   note.after(link);
   if(nakht){
-    nakht.target='_blank';nakht.rel='noopener';
-    nakht.style.cssText=link.style.cssText+';display:block';
-    link.after(nakht);
+    for(const a of [nakht,rekh]){
+      a.target='_blank';a.rel='noopener';
+      a.style.cssText=link.style.cssText+';display:block';
+    }
+    link.after(nakht,rekh);
   }
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    link.remove();nakht?.remove();
+    link.remove();nakht?.remove();rekh?.remove();
     dispose();
   };
 }
@@ -3003,21 +3008,28 @@ function mhLuxorCrossed(S,Y,u,P,opt){
 // Davies (1917) fig. 5 and Hartwig (2013) figs. 1.1–1.7. The talus and
 // variable bedding are an interpretation, not a survey of the Roman slope.
 function mhQurnaField(add){
+  const en=typeof I18N!=='undefined'&&I18N.lang?.()==='en';
+  const rx=-l(305),rz=5-l(60);
+  add({name:en?'Tomb of Rekhmire · TT100':'レクミラ墓 TT100',x:rx,z:rz,
+    view:true,r:l(16),foot:[l(26),l(25)],footY:0,
+    build:(m,y)=>mhXf(m,rx,rz,-.13,b=>mhQurnaCourt(b,y,'tt100court'))});
   for(const menna of [false,true]){
     const x=-l(menna?375:310), z=5-l(menna?205:148);
-    const en=typeof I18N!=='undefined'&&I18N.lang?.()==='en';
     const name=menna?(en?'Tomb of Menna · TT69':'メンナ墓 TT69'):
       (en?'Tomb of Nakht · TT52':'ナクト墓 TT52');
     add({name,x,z,view:true,r:l(menna?12:8),foot:[l(18),l(18)],footY:0,
       build:(m,y)=>mhXf(m,x,z,menna?-2*Math.PI/3:-Math.PI/4,
-        b=>mhQurnaCourt(b,y,menna))});
+        b=>mhQurnaCourt(b,y,menna?'tt69court':'tt52court'))});
   }
 }
 
-function mhQurnaCourt(m,base,menna){
-  const rise=menna?3.8:.85, H=menna?3.36:3.02, door=menna?.52:.355;
-  const lintel=menna?2.07:1.78, width=menna?5.26:1.89;
-  const left=menna?10.15:4.12, right=menna?10.15:2.41;
+function mhQurnaCourt(m,base,id){
+  // Dimensions in metres. TT100: Davies II, pl. VI. The side cuts diverge
+  // towards the valley. Eleven metres is the cleared length, not a boundary.
+  const menna=id==='tt69court', rekh=id==='tt100court';
+  const [rise,H,door,lintel,width,left,right]=rekh?[1.4,4.65,.64,2.34,9.5,11,11]:
+    menna?[3.8,3.36,.52,2.07,5.26,10.15,10.15]:[.85,3.02,.355,1.78,1.89,4.12,2.41];
+  const spread=(s,z)=>rekh?(s<0?.34:.24)*z:0;
   const rock=Ee('#c6a477'), marl=Ee('#b7946d'), dust=Ee('#d5b786'), pale=Ee('#e2c99f');
   const brick=Ee('#96816a'), shade=Ee('#3b2c20'), dark=Ee('#190f0b');
   const pos=([x,y,z])=>[l(x),base+l(y+rise),l(z)];
@@ -3064,10 +3076,11 @@ function mhQurnaCourt(m,base,menna){
     const end=s<0?left:right, X=s*width, fin=menna?level:s<0?.18:.76;
     const face=scarp(f=>{
       const x=s*(door+f*(width-door));return [x,lip(x),0];
-    },[0,0,-1],menna?18:11);
-    const rim=scarp(f=>[X,lip(X)*(1-f)+fin*f,end*f],[s,0,0],menna?21:18);
-    const corner=[X,level,edge];
-    quad(rim.at(-1),[X,0,end],[X,0,edge],corner,marl,[X+s,0,end]);
+    },[0,0,-1],rekh?23:menna?18:11);
+    const outer=X+s*spread(s,end);
+    const rim=scarp(f=>[X+s*spread(s,end*f),lip(X)*(1-f)+fin*f,end*f],[s,0,0],menna?21:18);
+    const corner=[outer,level,edge];
+    quad(rim.at(-1),[outer,0,end],[outer,0,edge],corner,marl,[outer+s,0,end]);
     rim.push(corner);
     let row=rim;
     const shoulder=[corner];
@@ -3094,7 +3107,7 @@ function mhQurnaCourt(m,base,menna){
     });
     join(row,next);row=next;
   }
-  const throat=menna?1.56:1.2;
+  const throat=rekh?1.94:menna?1.56:1.2;
   for(const s of [-1,1]){
     const x=s*door;
     quad([x,0,0],[x,0,-throat],[x,lintel,-throat],[x,lintel,0],shade,[2*x,0,0]);
@@ -3105,7 +3118,29 @@ function mhQurnaCourt(m,base,menna){
   // No modern retaining wall or stone ramp. The outer lips rise above
   // Menna's sunken floor, then fall away toward the river plain.
   block(0,-rise-1,left/2,width*2,rise+.89,left,rock,U.rubble);
-  if(menna){
+  if(rekh){
+    // Continue the tread under both flaring cuts. Shallow, irregular
+    // fans of rock flour stop short of the passage and conceal the seams.
+    for(const s of [-1,1]){
+      const x=s*width, outer=x+s*spread(s,left);
+      m.tri(pos([x,0,0]),pos([x,0,left]),pos([outer,0,left]),dust,pos([x,-1,0]),U.rubble);
+      quad([x,0,left],[outer,0,left],[outer,0,edge],[x,0,edge],dust,[x,-1,left],U.rubble);
+      for(const lateral of [false,true]){
+        let last;
+        for(let j=0;j<=32;j++){
+          const f=j/32, z=lateral?left*f:0, a=lateral?width+spread(s,z):1.1+f*(width-1.1);
+          const k=lateral?3+f*6:f*3;
+          const h=(lateral?1-f:f)*(.29+.13*Math.sin(4*k)+.09*Jt(j,s+3));
+          const toe=h*3.1+.06, dx=lateral?s*toe:0, dz=lateral?0:toe;
+          const line=[[s*a,h,z],[s*a-dx*.36,h*.52,z+dz*.36],[s*a-dx,-.006,z+dz]];
+          if(last)for(let i=0;i<2;i++){
+            quad(last[i],line[i],line[i+1],last[i+1],tint(i?dust:marl,.91+.09*Jt(j,i)),[s*a,-2,z],U.rubble);
+          }
+          last=line;
+        }
+      }
+    }
+  }else if(menna){
     for(const s of [-1,1]){
       block(s*(width+.66)/2,0,left-2,width-.66,level,4,dust,U.rubble);
       for(let j=0;j<2;j++)for(let k=0;k<5;k++){
@@ -3153,7 +3188,7 @@ function mhQurnaCourt(m,base,menna){
     block(-door-.15,.81,.097,.22,.065,.216,Ee('#c19d67'));
   }
   block(0,-rise-1,left+.7,width*2,rise+1+level,1.4,dust,U.rubble);
-  const toe=[...wings[0].reverse(),...Array.from({length:15},(_,i)=>[((i+1)/8-1)*width,level,edge]),...wings[1]];
+  const toe=[...wings[0].reverse(),...Array.from({length:15},(_,i)=>[((i+1)/8-1)*(width+spread(i<7?-1:1,left)),level,edge]),...wings[1]];
   row=toe;
   for(const f of [.12,.25,.45,.7,1]){
     const next=toe.map(([x,y,z],i)=>[x,y*(1-f)-f*(rise+1)+f*(1-f)*.7*Jt(i,41),z+f*(menna?11:7)]);
@@ -3162,7 +3197,7 @@ function mhQurnaCourt(m,base,menna){
   // Angular spalls collect against the edges, leaving a bare approach.
   for(let i=0;i<(menna?244:196);i++){
     const s=i%2?1:-1, z=.05+(s<0?left:right)*(menna?.59:.94)*Jt(i,41);
-    const x=s*(width-.075-(width*.69)*Jt(i,55)**3), a=.02+.165*Jt(i,65)**3;
+    const x=s*(width+spread(s,z)-.075-(width*.69)*Jt(i,55)**3), a=.02+.165*Jt(i,65)**3;
     const ring=[[x-a,-.006,z-a*.43],[x+a*.7,-.006,z-a],[x+a,-.006,z+a*.48],[x-a*.68,-.006,z+a]];
     const peak=pos([x+a*.22,a*(.24+Jt(i,25)*.6),z-a*.14]);
     for(let k=0;k<4;k++)m.tri(pos(ring[k]),peak,pos(ring[(k+1)%4]),i%3?rock:pale,null,U.bedrock);
@@ -3237,6 +3272,9 @@ const MH_THEBES={
   tt52:{crop:[.050,.046,.911,.906]},
   tt52north:{crop:[.018,.038,.962,.941]},
   tt52ceiling:{crop:[.033,.037,.938,.913]},
+  // Nina de Garis Davies, Met 30.4.77 and 30.4.89. Exclude mount and inventory number.
+  tt100:{crop:[.034,.047,.928,.903]},
+  tt100water:{crop:[.046,.066,.911,.856]},
   tt69:{crop:[.027,.036,.953,.934]}
 };
 function mhWestURL(id){return './assets/thebes/'+id+'.webp';}
@@ -3309,8 +3347,10 @@ function mhWestStudy(m,id){
   // Isolate just the recorded surface. Outer edges mark the limit of the
   // study, not ancient room corners. KV6 retains the field's cutaway scale.
   const royal=id==='kv6'||id==='kv2', menna=id==='tt69';
-  const w=id==='kv6'?3.82:id==='kv2'?1.28:l(menna?1.89:.92);
-  const h=id==='kv6'?w*1120/2030:id==='kv2'?1.98:l(menna?1.01:.86);
+  // Independent full-scale study windows, with no invented intervening paint.
+  const rekh=id==='tt100'||id==='tt100water';
+  const w=id==='kv6'?3.82:id==='kv2'?1.28:l(id==='tt100'?.685:id==='tt100water'?.455:menna?1.89:.92);
+  const h=id==='kv6'?w*1120/2030:id==='kv2'?1.98:l(rekh?(id==='tt100'?.48:.485):menna?1.01:.86);
   const bottom=royal?.135:l(menna?.81:1.06), top=bottom+h;
   const pad=royal?.38:l(.82), extent=w+2*pad, H=top+pad;
   const face=Ee(royal?'#dcc5a2':menna?'#dac6a1':'#ddc199'), rock=Ee('#af8f69');

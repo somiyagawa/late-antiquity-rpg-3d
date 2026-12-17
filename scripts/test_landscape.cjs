@@ -887,15 +887,16 @@ for(const [k,[site,eye,at]] of Object.entries(views)){
 }
 console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK');
 
-// Two distinct forecourts on the actual west bank. No new collision
+// Three distinct forecourts on the actual west bank. No new collision
 // primitive, duplicate main landmark or image download while walking.
 {
   const west=Oc({id:'v13_thebes_west',parentCity:'thebes'});
-  const courts=west.items.filter(o=>/TT(52|69)$/.test(o.name));
-  assert.equal(courts.length,2);
-  const [nakht,menna]=courts;
+  const courts=west.items.filter(o=>/TT(52|69|100)$/.test(o.name));
+  assert.equal(courts.length,3);
+  const [rekh,nakht,menna]=courts;
+  assert.ok(rekh.name.endsWith('TT100')&&rekh.z>nakht.z);
   assert.ok(menna.x<nakht.x&&menna.z<nakht.z);
-  assert.ok(!Oc({id:'thebes'}).items.some(o=>/TT(52|69)$/.test(o.name)));
+  assert.ok(!Oc({id:'thebes'}).items.some(o=>/TT(52|69|100)$/.test(o.name)));
   for(const item of courts){
     assert.ok(!item.main&&item.view);
     const b=new Nc(),result=item.build(b,1.4);
@@ -925,7 +926,7 @@ console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK')
 
 // Check the west bank as built and rotated into the real map. A mirrored
 // plate would invert the direction of the inscriptions on the rear face.
-for(const id of ['tt69','qv66','kv2','kv6','habu','ramesseum']){
+for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseum']){
   const b=new Nc();
   const {mhWestStudy,mhWestTemple}=window.test;
   mhWestStudy(b,id);
@@ -936,6 +937,10 @@ for(const id of ['tt69','qv66','kv2','kv6','habu','ramesseum']){
   assert.ok(b.k.length/3<85000,id+' triangle budget');
   const [a,r,,t]=p.corners, dir=id==='ramesseum'?-1:1;
   assert.ok((r[0]-a[0])*dir>0&&t[1]>a[1]);
+  if(id.startsWith('tt100')){
+    const [width,height]=id==='tt100'?[.685,.48]:[.455,.485];
+    assert.ok(Math.abs((r[0]-a[0])*1.85-width)<1e-5&&Math.abs((t[1]-a[1])*1.85-height)<1e-5);
+  }
   assert.ok(html.includes('data-key="'+id+'"'));
   assert.equal(readFileSync(join(root,'public/assets/thebes',id+'.webp')).toString('ascii',8,12),'WEBP');
   if(id==='habu'||id==='ramesseum'){
@@ -980,6 +985,10 @@ for(const backend of ['webgl','cpu']){
   ctx.location.hash='#tt52north';listeners.hashchange();
   assert.ok(classes.has('cutaway'));
   assert.equal(node('#plate').href,'./assets/thebes/tt52north.webp');
+  ctx.location.hash='#tt100water';listeners.hashchange();
+  assert.equal(node('#plate').href,'./assets/thebes/tt100water.webp');
+  ctx.location.hash='#tt100court';listeners.hashchange();
+  assert.ok(node('#plate').hidden&&!node('#westAngles').hidden);
   ctx.location.hash='#tt69court';listeners.hashchange();
   assert.ok(!classes.has('cutaway')&&node('#plate').hidden);
   ctx.location.hash='#esna';listeners.hashchange();
