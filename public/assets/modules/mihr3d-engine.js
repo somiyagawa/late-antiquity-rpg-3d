@@ -12279,6 +12279,7 @@ const MH_TEMPLE_VIEWS={
         court: {L: 22, W: 50, cols: 0, wallH: 0.1}, hall: {W: 16, D: 12, H: 8, nx: 4, nz: 2, colH: 6.5, colR: .6, screen: true, screenH: 3.5}, inner: [{W: 16, D: 22, H: 7}],
         kiosks: [{dz: 2.9, w: 4.8, h: 4.0}, {dz: 8.1, w: 5.2, h: 4.6}]},
   crocodilopolis:{name: 'クロコディロポリスのソベク神域', custom:'crocodilopolis', inspection:true, dims:{W:300,L:320,H:12}, stone: '#d2bc95', stone2: '#bda37c', zf: 3.5, footY: .02, mud:'#9f805e'},
+  soknopaiou:{name: 'ディメ／ソクノパイウ・ネソス', custom:'soknopaiou', inspection:true, dims:{W:350,L:660,H:15}, stone:'#d1ba8f', stone2:'#bda276', zf:3.5, footY:.02, mud:'#a18968'},
   antinoe:{name: 'ラメセス2世の神殿（アンティノオポリス）', stone: '#d7c6a4', stone2: '#c1ad87', zf: 3.5, antinoeTerrace:true,
         pylon: {w: 40, h: 14, t: 8, gate: 6}, court: {L: 30, W: 30, cols: 6, colH: 8, colR: .8, kind: 'bud'},
         hall: {W: 28, D: 16, H: 11, nx: 4, nz: 2, colH: 9, colR: .9}, inner: [{W: 22, D: 20, H: 9}]},
@@ -14225,6 +14226,205 @@ function mhCrocodilopolisPrecinct(m,x=0,y=0,z=0,s={}){
   return {height:l(12),prim:null};
 }
 
+// Dime / Soknopaiou Nesos as Adda could have encountered it in the 240s-
+// 270s: no longer the densely inhabited first- and second-century town, but
+// not the excavated ruin of today. Documentary continuity breaks around 230
+// CE and the settlement was abandoned by the middle of the third century.
+// The 660 x 350 m mound, c. 400 m dromos raised c. 3 m, 88 x 125 m Roman
+// temenos, and the three axial sanctuaries follow the Salento survey and ARCE
+// conservation report. ST20 is the published 19.40 x 25 m yellow-limestone
+// temple. The exact dromos width, roof survival, street facades, southern
+// track and pace of abandonment are restrained reconstructions. Late Roman
+// reoccupation, Byzantine stone robbing, modern pits, roads and guard house
+// are absent. This remains non-colliding so the established route grid and
+// saved positions are unchanged.
+function mhSoknopaiouNesos(m,x=0,y=0,z=0,s={}){
+  const lime=Ee(s.stone||'#d1ba8f'), yellow=Ee(s.stone2||'#bda276');
+  const grey=Ee('#918d82'), mud=Ee(s.mud||'#a18968'), mud2=Ee('#8b7154');
+  const sand=Ee('#c7aa7c'), drift=Ee('#d5bb8d'), plaster=Ee('#d1c09e');
+  const dark=Ee('#2a231c'), sherd=Ee('#9c5c43'), sherd2=Ee('#b87752');
+  const X=v=>x+l(v),Y=v=>y+l(v),Z=v=>z+l(v),rel=a=>a.map(([u,v])=>[l(u),l(v)]);
+  const box=(cx,yy,cz,w,d,h,col=mud,mat=U.mudbrick,top=null)=>
+    m.box(X(cx),Y(yy),Z(cz),l(w),l(d),l(h),col,mat,top);
+  const shell=(cx,cz,w,d,h,roof=false)=>{
+    const t=.68,door=1.25;
+    box(cx-w/2+t/2,0,cz,t,d,h,mud,U.mudbrick,mud2);
+    box(cx+w/2-t/2,0,cz,t,d,h,mud,U.mudbrick,mud2);
+    box(cx,0,cz-d/2+t/2,w,t,h,mud,U.mudbrick,mud2);
+    box(cx-(w+door)/4,0,cz+d/2-t/2,(w-door)/2,t,h,mud,U.mudbrick,mud2);
+    box(cx+(w+door)/4,0,cz+d/2-t/2,(w-door)/2,t,h,mud,U.mudbrick,mud2);
+    box(cx,0,cz+d/2+.02,door,.15,1.9,dark,U.dark);
+    if(roof)box(cx,h,cz,w+.18,d+.18,.24,plaster,U.mudbrick,mud2);
+  };
+
+  // Flat northern-Fayum desert and the oval tell. The small irregularities
+  // are visual summaries of contour data, not a photogrammetric terrain mesh.
+  m.quad([X(-230),Y(-.42),Z(-385)],[X(230),Y(-.42),Z(-385)],
+         [X(230),Y(-.42),Z(385)],[X(-230),Y(-.42),Z(385)],
+         sand,[x,Y(-6),z],U.rubble);
+  const outer=[],inner=[];
+  for(let k=0;k<24;k++){
+    const a=Math.PI*2*k/24,noise=1+((k*17)%7-3)*.012;
+    outer.push([Math.sin(a)*175*noise,Math.cos(a)*330*noise]);
+    inner.push([Math.sin(a)*166,Math.cos(a)*315]);
+  }
+  // The horizontal extent follows the survey, but the tell relief is
+  // deliberately compressed so streets and low walls remain readable in the
+  // inspection camera. It is not a claim for the ancient surface elevation.
+  m.ring(x,Y(-.36),z,rel(outer),rel(inner),l(.42),sand,
+    {mat:U.rubble,capCol:drift,capMat:U.rubble,center:[x,Y(-.10),z]});
+
+  // The raised processional street runs north-south. Four fill segments leave
+  // two documented cross-town passages legible below the continuous paving.
+  const ds=-139,dn=261,dw=10.5,base=3.0,gaps=[[-14,-8],[111,117]];
+  const segments=[[ds,-14],[-8,111],[117,dn]];
+  for(const [a,b] of segments)box(0,.02,(a+b)/2,dw,b-a,base,sand,U.rubble,grey);
+  box(0,base,(dn+ds)/2,dw,dn-ds,.17,grey,U.paving,lime);
+  for(const [a,b] of segments)for(const sx of [-1,1])
+    box(sx*(dw/2-.28),.02,(a+b)/2,.56,b-a,base,mud2,U.ashlar,grey);
+  for(const [a,b] of gaps){
+    const cz=(a+b)/2,d=b-a;
+    box(0,base,cz,dw+1.2,d+.8,.30,grey,U.ashlar,lime);
+    for(const sx of [-1,1])
+      m.quad([X(sx*(dw/2+.02)),Y(.04),Z(a)],[X(sx*(dw/2+.02)),Y(.04),Z(b)],
+             [X(sx*(dw/2+.02)),Y(2.45),Z(b)],[X(sx*(dw/2+.02)),Y(2.45),Z(a)],
+             dark,[X(sx*9),Y(1),Z(cz)],U.dark);
+  }
+  // Side stairs connect ordinary streets to the elevated dromos.
+  for(const [cz,side] of [[32,-1],[153,1],[-72,1]]){
+    for(let k=0;k<8;k++)box(side*(dw/2+1.2+k*.72),.03+k*.37,cz,1.45,4.0,.39,k%2?grey:yellow,U.ashlar);
+  }
+
+  // Monumental southern access. Only a few ancient treads survive today;
+  // the complete third-century flight and the track beyond are reconstructed.
+  for(let k=0;k<13;k++)box(0,.03+k*.23,dn+8.2-k*.64,dw+4.8-k*.26,.68,.24,k%3?grey:yellow,U.ashlar);
+  for(let k=0;k<22;k++){
+    const zz=276+k*4.4,xx=(k%3-1)*.42;
+    box(xx,-.30,zz,6.4,3.8,.05,k%2?sand:drift,U.rubble);
+  }
+
+  // Kiosk/platform halfway along the dromos: the broader platform, a step
+  // and five surviving column drums are documented; the lost canopy is not.
+  box(0,base+.18,57,16.5,15,.52,yellow,U.ashlar,lime);
+  box(0,base+.70,64.2,12.5,1.0,.26,grey,U.ashlar);
+  for(const [cx,cz] of [[-4.2,54],[-2.1,54],[0,54],[2.1,54],[4.2,54]])
+    m.cylinder(X(cx),Y(base+.72),Z(cz),l(.62),l(.54),l(.76),10,lime,cx,U.ashlar);
+
+  // Roman-period domestic blocks flank orthogonal streets. Adda's phase is
+  // shown with empty doorways, roof loss and windblown sand after permanent
+  // settlement evidence ceased around 230, without asserting a single event.
+  const blocks=[
+    [-83,190,43,31],[-35,190,35,30],[42,190,37,31],[88,190,42,32],
+    [-86,143,39,30],[-37,143,34,31],[41,143,36,30],[88,143,40,31],
+    [-86,91,42,34],[-36,91,34,34],[39,91,34,34],[86,91,39,34],
+    [-87,27,41,35],[-37,27,34,35],[39,27,34,35],[87,27,41,35],
+    [-83,-42,43,34],[-35,-42,34,34],[39,-42,34,34],[86,-42,42,34]
+  ];
+  for(let q=0;q<blocks.length;q++){
+    const [cx,cz,w,d]=blocks[q],h=3.8+(q%4)*.65;
+    shell(cx,cz,w,d,h,q%5===0);
+    // Interior party walls and cellars make the dense town readable.
+    box(cx,0,cz,w*.74,.62,h*.72,mud2,U.mudbrick,mud);
+    box(cx-w*.18,.02,cz-d*.16,.68,d*.55,h*.58,mud,U.mudbrick,mud2);
+    if(q%3===1)box(cx+w*.22,h*.58,cz,3.2,4.6,1.05,mud2,U.mudbrick);
+    // Sand tongues entering abandoned rooms.
+    if(q%2===0)m.frustum(X(cx+w*.18),Y(.02),Z(cz+d*.18),l(5.3),l(3.4),l(3.5),l(2.0),l(.65),drift,U.rubble,sand,U.rubble);
+  }
+  // Pottery scatter: daily use traces, not modern spoil heaps.
+  for(let q=0;q<82;q++){
+    const xx=-155+((q*47)%311),zz=-105+((q*83)%330);
+    if(Math.abs(xx)<10)continue;
+    m.frustum(X(xx),Y(.42),Z(zz),l(.20),l(.15),l(.08),l(.06),l(.055),
+      q%3?sherd:sherd2,U.rubble);
+  }
+
+  // Roman temenos, 88 x 125 m. Its high whitish mud-brick sectors preserve
+  // the documented separate-construction technique and the central south gate.
+  const tz=-205,tw=88,td=125,front=tz+td/2,rear=tz-td/2,wall=5.4;
+  const wallSeg=(cx,cz,w,d,h)=>{
+    box(cx,0,cz,w,d,h,mud,U.mudbrick,plaster);
+    for(let yy=2.1;yy<h;yy+=2.1)box(cx,yy,cz,w+.05,d+.05,.07,mud2,U.mudbrick);
+  };
+  for(const side of [-1,1]){
+    wallSeg(side*tw/2,tz+36,wall,47,13.6-(side<0?.8:0));
+    wallSeg(side*tw/2,tz-29,wall,57,14.8-(side>0?.7:0));
+  }
+  wallSeg(-29,rear,30,wall,14.2);wallSeg(27,rear,34,wall,13.8);
+  wallSeg(-28,front,32,wall,14.5);wallSeg(29,front,30,wall,13.9);
+  // Reused Ptolemaic stone in the Roman-period gate, not a complete pylon.
+  for(const sx of [-1,1])box(sx*6.4,0,front+1.1,7.4,8.4,8.7,yellow,U.ashlar,lime);
+  box(0,6.6,front+1.1,5.4,8.4,2.1,yellow,U.ashlar,lime);
+  box(0,.02,front+5.3,5.2,.15,6.4,dark,U.dark);
+
+  // ST18, the older Ptolemaic temple, retained as the monumental approach to
+  // ST20. Painted plaster is shown only as worn patches, never as invented
+  // texts. Room divisions follow the axial sequence, not exact elevations.
+  const room=(cz,w,d,h,col=lime)=>{
+    box(-w/2,0,cz,1.35,d,h,col,U.ashlar,yellow);
+    box(w/2,0,cz,1.35,d,h,col,U.ashlar,yellow);
+    box(0,0,cz-d/2,w,1.35,h,col,U.ashlar,yellow);
+    box(-5.2,0,cz+d/2,w*.32,1.35,h,col,U.ashlar,yellow);
+    box(5.2,0,cz+d/2,w*.32,1.35,h,col,U.ashlar,yellow);
+    box(0,h,cz,w+.15,d+.15,.36,yellow,U.ashlar,col);
+  };
+  room(-164,18,31,10.3,lime);
+  for(const yy of [1.45,2.05])m.quad([X(-8.2),Y(yy),Z(-148.42)],[X(8.2),Y(yy),Z(-148.42)],
+    [X(8.2),Y(yy+.13),Z(-148.42)],[X(-8.2),Y(yy+.13),Z(-148.42)],
+    yy<1.8?Ee('#9b5b45'):Ee('#506d73'),[x,Y(2),Z(-140)],U.plaster);
+  // Paved link court and two mud-brick auxiliary buildings.
+  box(0,.02,-186,29,14,.18,grey,U.paving,lime);
+  shell(-16,-186,8,11,4.2,false);shell(16,-186,8,11,4.2,false);
+
+  // ST20, 19.40 x 25 m, in yellow limestone. It has a south and west door,
+  // two staircases, a central wesekhet, offering room, vestibule and naos.
+  const sw=19.4,sd=25,sc=-208;
+  room(sc,sw,sd,11.2,yellow);
+  for(const cz of [sc+7.5,sc+1.5,sc-5])box(-5.2,0,cz,10.4,1.1,9.2,yellow,U.ashlar,lime);
+  // West side entrance.
+  m.quad([X(-sw/2-.02),Y(.04),Z(sc+4.2)],[X(-sw/2-.02),Y(.04),Z(sc+1.2)],
+         [X(-sw/2-.02),Y(3.2),Z(sc+1.2)],[X(-sw/2-.02),Y(3.2),Z(sc+4.2)],
+         dark,[X(-18),Y(1.5),Z(sc+3)],U.dark);
+  // Twin stair masses indicate access to a second level without exposing a
+  // modern excavation cut.
+  for(const sx of [-1,1])for(let k=0;k<8;k++)
+    box(sx*6.9,.08+k*.42,sc+8.4-k*.62,2.2,1.0,.43,k%2?lime:yellow,U.ashlar);
+  box(0,.05,sc-8.0,4.7,5.2,1.05,grey,U.ashlar,lime);
+
+  // First-century contra-temple ST203 on the same axis. Its public prayer
+  // hall has two columns and a central limestone/basalt chapel.
+  const cc=-245;
+  box(0,.02,cc,20,19,.26,yellow,U.ashlar,lime);
+  for(const sx of [-1,1])for(const sz of [-1,1])
+    box(sx*9.3,0,cc+sz*8.8,1.35,19,7.2,yellow,U.ashlar,lime);
+  for(const sx of [-1,1])
+    m.cylinder(X(sx*4.0),Y(.28),Z(cc+4.7),l(.72),l(.58),l(5.8),12,lime,sx,U.ashlar);
+  box(0,.28,cc-3.6,6.2,6.8,3.8,grey,U.ashlar,yellow);
+  box(0,4.08,cc-3.6,6.6,7.2,.38,yellow,U.ashlar,lime);
+
+  // Priests' houses and the ritual meeting/banquet building inside the
+  // enclosure. Fifteen plastered niches are attested; bed and painting
+  // positions are omitted because the distant model cannot verify them.
+  for(const [cx,cz,w,d,h] of [[-31,-181,16,22,5.6],[-31,-216,16,25,6.2],[-31,-247,16,22,5.2]])
+    shell(cx,cz,w,d,h,cz!==-216);
+  const bx=30,bz=-214,bw=18,bd=42;
+  shell(bx,bz,bw,bd,8.0,false);
+  for(let q=0;q<15;q++){
+    const row=Math.floor(q/5),off=(q%5-2)*6.7;
+    const yy=1.1+row*2.05;
+    m.quad([X(bx-bw/2-.02),Y(yy),Z(bz+off-1.05)],[X(bx-bw/2-.02),Y(yy),Z(bz+off+1.05)],
+           [X(bx-bw/2-.02),Y(yy+1.35),Z(bz+off+1.05)],[X(bx-bw/2-.02),Y(yy+1.35),Z(bz+off-1.05)],
+           plaster,[X(bx-15),Y(yy),Z(bz+off)],U.plaster);
+  }
+
+  // Desert-track markers convey the site's caravan role without claiming an
+  // excavated paved caravan road or reconstructing Lake Qarun's exact shore.
+  for(let q=0;q<14;q++){
+    const xx=-205+q*29,zz=344+(q%3)*5;
+    box(xx,-.30,zz,8.5,3.6,.045,q%2?drift:sand,U.rubble);
+  }
+  return {height:l(15),prim:null};
+}
+
 // Coptos in the third century CE. This is a multi-precinct townscape rather
 // than the former single generic temple. Excavation establishes the main
 // Min/Isis temple, the middle Osiris and southern Geb precincts, a Ptolemy IV
@@ -15428,7 +15628,7 @@ function mhPhilaeTemple(i, e, t, n, s) {
   const H = H1 + HC;
   return {height: l(H), prim: {cx: X(.3), cz: Z(-T / 2), ax: l(19.7), az: l(T / 2), y0: t, h: l(H), tx: l(18.2), tz: l(T / 2 - B)}};
 }
-const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct,tebtunis:mhTebtunisPrecinct,crocodilopolis:mhCrocodilopolisPrecinct};
+const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct,tebtunis:mhTebtunisPrecinct,crocodilopolis:mhCrocodilopolisPrecinct,soknopaiou:mhSoknopaiouNesos};
 
 // Plate panels: an engraving prepared as a transparent texture (dark lines on clear ground), laid on the stone.
 const mhPlateTextures = new Map();
