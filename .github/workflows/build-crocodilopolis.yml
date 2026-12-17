@@ -25,6 +25,9 @@ jobs:
           fetch-depth: 0
       - name: Rebuild the reversible landscape layer
         run: |
+          git show 32e8705a4a14dbfacd954d5fcf183f40dc57a8ea:public/assets/modules/monument-sites.js > /tmp/monument-sites.js
+          python3 scripts/patch_crocodilopolis_monument.py /tmp/monument-sites.js
+          mv /tmp/monument-sites.js public/assets/modules/monument-sites.js
           python3 - <<'PY'
           from pathlib import Path
           from scripts.landscape import adapt_landscape
@@ -41,14 +44,18 @@ jobs:
           bytes=$(jq -r '.modules["mihr3d-engine.js"].hosted_bytes' build-manifest.json)
           test "$(sha256sum public/assets/modules/mihr3d-engine.js | cut -d' ' -f1)" = "$expected"
           test "$(wc -c < public/assets/modules/mihr3d-engine.js)" = "$bytes"
+          monument_expected=$(jq -r '.modules["monument-sites.js"].hosted_sha256' build-manifest.json)
+          monument_bytes=$(jq -r '.modules["monument-sites.js"].hosted_bytes' build-manifest.json)
+          test "$(sha256sum public/assets/modules/monument-sites.js | cut -d' ' -f1)" = "$monument_expected"
+          test "$(wc -c < public/assets/modules/monument-sites.js)" = "$monument_bytes"
           node --check public/assets/modules/mihr3d-engine.js
           node --check public/assets/modules/monument-sites.js
           node --expose-gc scripts/test_landscape.cjs
       - name: Commit generated engine with a normal push
         run: |
-          rm .github/workflows/build-crocodilopolis.yml
+          rm .github/workflows/build-crocodilopolis.yml scripts/patch_crocodilopolis_monument.py
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add public/assets/modules/mihr3d-engine.js .github/workflows/build-crocodilopolis.yml
+          git add public/assets/modules/mihr3d-engine.js public/assets/modules/monument-sites.js .github/workflows/build-crocodilopolis.yml scripts/patch_crocodilopolis_monument.py
           git commit -m "Build Crocodilopolis public engine"
           git push origin HEAD:main
