@@ -521,7 +521,7 @@ function mhLandscapeView(canvas,software=false) {
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias=-.00018; sun.shadow.normalBias=.011;
   scene.add(sun,sun.target,sky);
-  let mesh, site, lastW, lastH, pedestrians;
+  let mesh, site, lastW, lastH, pedestrians, luxorFocus;
   const target=new O();
   function draw(yaw,elevation,distance,time) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -547,8 +547,13 @@ function mhLandscapeView(canvas,software=false) {
     return true;
   }
   function focus(id,xyz,lowSun) {
-    if(site!==id) {
+    // Only the king being inspected needs the fine facial grid. Reuse
+    // that mesh when toggling the sun or changing the viewing angle.
+    const portrait=id==='luxor' && xyz[0]!==0 ? xyz[0] : null;
+    if(site!==id || portrait!==luxorFocus) {
+      luxorFocus=portrait;
       const data=new Nc();
+      data.luxorFocus=portrait;
       if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
       else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
@@ -601,7 +606,8 @@ function mhLandscapeView(canvas,software=false) {
     scene.fog.near=id==='sphinx'?60:offshore?88:22;
     scene.fog.far=id==='sphinx'?492:offshore?343:196;
     const span=id==='giza'?96:id==='coptos'?170:id==='tebtunis'?125:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
-    Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
+    const extent=portrait!==null?10:span;
+    Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
     const dir=uniforms.uSunDir.value;
@@ -2760,12 +2766,156 @@ const MH_TEMPLE_VIEWS={
         inner: [{W: 20, D: 12, H: 8}, {W: 16, D: 14, H: 7}]},
 };
 
+// The first pylon seen from the north. East is the viewer's left.
+// Chicago House, 2017–19 field seasons, pp. 11–12. See landscape-3c.md.
+function mhLuxorChannels(east){
+  // In the coordinate system of the existing relief panel. Mirror the
+  // two slots on the other wing, leaving the outer statues clear.
+  return (east?[.434,.78]:[.22,.566]).map(c=>[c-.029,c+.029]);
+}
+function mhLuxorTower(m,x,y,z,w,d,tw,td,h,stone,cap,east){
+  const inside=[x,y+h*.5,z], depth=l(.54);
+  const pt=(u,v,inset=0,side=1)=>[x+(u-.5)*(w+(tw-w)*v),y+v*h,z+side*(d+(td-d)*v)*.5-inset];
+  const face=(a,b,c,d,tint=stone,back=inside)=>m.quad(a,b,c,d,tint,back,U.ashlar);
+  const rear=(u,v)=>pt(u,v,0,-1);
+  face(rear(0,0),rear(1,0),rear(1,1),rear(0,1));
+  for(const u of [0,1])face(rear(u,0),pt(u,0),pt(u,1),rear(u,1));
+  face(rear(0,1),rear(1,1),pt(1,1),pt(0,1),cap);
+  // Stop at the same height as the openings in the painted panel.
+  const top=.02+.92*.9, recess=stone.map(c=>c*.55);
+  const panel=(a,b)=>face(pt(a,0),pt(b,0),pt(b,top),pt(a,top));
+  let last=0;
+  for(const pair of mhLuxorChannels(east)){
+    const [a,b]=pair.map(u=>.03+.94*u);
+    panel(last,a);
+    face(pt(a,0,depth),pt(b,0,depth),pt(b,top,depth),pt(a,top,depth),recess);
+    for(const u of [a,b])face(pt(u,0),pt(u,0,depth),pt(u,top,depth),pt(u,top),stone,pt(u+(u===a?-.04:.04),.5,depth/2));
+    face(pt(a,top),pt(b,top),pt(b,top,depth),pt(a,top,depth),cap,pt(a,1));
+    last=b;
+  }
+  panel(last,1);
+  face(pt(0,top),pt(1,top),pt(1,1),pt(0,1));
+}
+
+function mhLuxorKing(mesh,x,floor,z,v) {
+  const east=v.dx===-25, west=v.dx===25, red=east||west;
+  const cx=x+l(v.dx), cz=z+l(v.dz), height=l(east?12:v.h);
+  const base=v.standing?.05:.06, u=(1-base)/(v.standing?23.56:19.56);
+  const Y=h=>base+h*u, project=([a,b,c])=>[cx+a*height,floor+b*height,cz+c*height];
+  const P=red?{body:Ee('#ac7560'),light:Ee('#c08b73'),dark:Ee('#865849')}:
+    {body:Ee('#6b6967'),light:Ee('#888581'),dark:Ee('#4f4e4c')};
+  const shape=templeStoneCarver(mesh,true,project,16), S=mhSculptor(mesh,project,16);
+  const distant=mesh.templeOverview && (mesh.luxorFocus==null || Math.abs(mesh.luxorFocus-cx)>1);
+  const loft=S.loft;
+  S.loft=(axis,keys,color,o={})=>{
+    // Sparse rings at a distance. Keep the brow transition on the nemes
+    // and retain the fine eyelid and mouth samples on the near portrait.
+    if(distant)return loft(axis,keys,color,{...o,rough:0,
+      rows:Math.max(1,Math.round((o.rows||16)/4)),
+      sides:o.angles?20:o.ts?12:Math.max(6,Math.round((o.sides||24)/4)),
+      ts:o.ts?.filter((_,j,a)=>j%(o.angles?3:5)===0||j===a.length-1||(!o.angles&&(j===16||j===17))),angles:undefined});
+    return loft(axis,keys,color,{...o,sides:Math.ceil((o.sides||24)*.88)});
+  };
+  const opt={rough:.016*u*height,wear:.1,beard:true,crown:west?'ptahHedjet':'double',
+    faceRelief:red?mhFaceRelief:mhLuxorFace};
+  // A narrow ledge at the load-bearing surface catches raking light.
+  const w=(v.standing?7.2:7.36)*u, d=(east?6.8:v.standing?9:9.4)*u;
+  const mid=(east?0:v.standing?.4:.9)*u;
+  shape.brick(0,0,mid,w,base*.84,d,P.dark);
+  shape.brick(0,base*.84,mid,w-.2*u,base*.16,d-.2*u,P.body);
+  if(v.standing){
+    shape.brick(0,base,-2*u,3.4*u,17.2*u,1.6*u,P.dark);
+    shape.brick(0,base,-.8*u,.9*u,7.2*u,2.4*u,P.dark);
+    if(east)mhLuxorCrossed(S,Y,u,P,opt);
+    else mhStandingKing(S,Y,u,P,opt);
+    return;
+  }
+  shape.brick(0,base,-.78*u,6.7*u,5.35*u,4.45*u,P.dark);
+  shape.brick(0,Y(5.35),-2.75*u,6.7*u,2.6*u,.5*u,P.dark);
+  mhSeatedKing(S,S,Y,u,P,{...opt,shape,rightFist:true});
+  // Retain the small figure and the existing throne panels. Join the
+  // lower hem to the plinth instead of leaving a gap under the figure.
+  mhSmallQueen(S,-2.95*u,2.3*u,Y,u,P,opt);
+  S.loft('y',[[base,-2.95*u,2.41*u,.42*u,.54*u],[Y(.24),-2.95*u,2.33*u,.4*u,.42*u],
+    [Y(.45),-2.95*u,2.3*u,.42*u,.36*u]],P.body,{rows:3,sides:12});
+  const a=u*height;
+  for(const s of [-1,1])mhReliefFace(mesh,'sematawy',cz-.78*a,floor+Y(.3)*height,
+    cx+s*3.36*a,cx+s*3.36*a,4.2*a,4.2*a,4.95*a,{seed:41+s,wear:.4,site:'ルクソール神殿'},
+    s,'x',[.03,.03,.97,.97]);
+}
+
+// Compare Cincotti, Connor & Sourouzian 2022, fig. 11 left. A fuller
+// upper lid and cheek, convex bridge and the dimples at the mouth.
+function mhLuxorFace(x,y,k){
+  const a=Math.abs(x), b=mhBell, [d,t]=mhFaceRelief(x,y,k);
+  const arc=Math.max(0,1-((a-.47)/.31)**2), eyeY=1.3+.08*(a-.47);
+  const lid=arc*b(y,eyeY+.133*arc,.052);
+  const outline=Math.sqrt(arc)*(b(y,eyeY+.083*arc,.028)+.72*b(y,eyeY-.082*arc,.031));
+  const eye=arc*b(y,eyeY,.088);
+  const corner=b(a,.353,.066)*b(y,.596,.041);
+  const bridge=b(x,0,.126)*b(y,1.144,.202), cheek=b(a,.53,.26)*b(y,.86,.25);
+  const fold=b(a,.242+.39*(.86-y),.042)*b(y,.72,.15);
+  const relief=.041*lid+.037*eye-.025*outline+.058*bridge+.044*cheek-.04*corner-.016*fold;
+  return [d+k*relief,t-k*(.27*outline+.14*corner+.04*fold)];
+}
+
+function mhLuxorFist(S,Y,u,P,rough){
+  // King's right hand on the thigh. The left hand retains the flat fingers.
+  const section=(z,x,y,w,h)=>[z*u,x*u,Y(y),w*u,h*u];
+  S.loft('z',[section(.69,-1.94,6.85,.41,.31),section(1.16,-1.79,6.88,.5,.52),
+    section(1.88,-1.62,6.85,.61,.57),section(2.11,-1.58,6.82,.53,.5),
+    section(2.19,-1.57,6.8,.42,.37)],P.body,{rows:14,sides:24,q:.72,cap1:true,rough,
+    relief:(a,t,th)=>{const cut=mhBell(t/u,2.14,.14)*Math.max(0,Math.sin(th))*
+      (.5+.5*Math.cos((a/u+1.57)*Math.PI*7));
+      return {t:-.046*u*cut,tone:1-.22*cut};}});
+  S.loft('z',[section(1.12,-1.42,7.14,.19,.2),section(1.62,-1.18,7.21,.21,.17),
+    section(1.99,-1.12,7.07,.14,.14)],P.body,{rows:7,sides:10,cap1:true});
+}
+
+// The re-cut eastern monolith has a close-fitting kilt, parallel shins
+// and hands laid across the breast. No forward stride or projecting rolls.
+function mhLuxorCrossed(S,Y,u,P,opt){
+  const zs=-.3*u, rough=opt.rough;
+  function part(rows,color,settings){
+    S.loft('y',rows.map(([y,x,z,w,d])=>[Y(y),x*u,z*u,w*u,d*u]),color,{rough,...settings});
+  }
+  for(const s of [-1,1]){
+    const x=.92*s;
+    mhColossusFoot(S,x*u,s,0,Y(.02),u,P.body,{rough});
+    mhColossusLeg(S,x*u,0,Y,u,P.body,{rough});
+    part([[.5,x,-.83,.43,.62],[3,x,-.95,.6,.6],[6.7,x,-.91,.74,.64]],P.dark,
+      {sides:8,rows:3,q:.48});
+  }
+  part([[5.98,0,-.06,1.92,1.12],[7.4,0,-.14,2.01,1.21],[9.5,0,-.26,2.1,1.35],
+    [10.9,0,-.3,1.73,1.2],[11.35,0,-.3,1.65,1.16]],P.body,
+    {rows:18,sides:30,cap0:true,q:.77,relief:(x,t,th)=>{
+      const seam=mhBell(x,0,.1*u)*Math.max(0,Math.cos(th));
+      return {f:-.044*u*seam,tone:1-.11*seam};}});
+  part([[11,0,-.3,1.77,1.23],[11.31,0,-.3,1.7,1.18]],P.dark,{rows:1,sides:28,q:.77});
+  const chest=mhColossusTrunk(S,Y(11.3),zs,u,P,{rough});
+  mhColossusHead(S,Y(16.45),zs,u,P,opt,chest);
+  for(const s of [-1,1]){
+    // The proper right forearm passes in front at the crossing.
+    const side=(keys,settings)=>part(keys.map(([y,x,...r])=>[y,x*s,...r]),P.body,settings);
+    side([[12.05,2.37,.84,.24,.28],[12.43,2.38,.75,.5,.56],
+      [14.1,2.45,.14,.53,.66],[15.43,2.34,-.22,.64,.72],[16,2.06,-.27,.48,.54],
+      [16.18,1.87,-.3,.21,.32]],{rows:17,sides:16,cap0:true});
+    side([[12.03,2.32,.91,.23,.22],[12.38,2.04,1.06,.78,.48],[12.98,1.15,1.36,.86,.51],
+      [13.65,.04,1.62-s*.32,.76,.43],[14.13,-.81,1.55,.58,.34],
+      [14.65,-1.26,1.28,.4,.24],[14.91,-1.46,1.15,.22,.17]],{rows:19,sides:18,cap1:true});
+    for(let j=0;j<4;j++){
+      const x=-.86-.18*j, y=14.6-.09*j;
+      side([[y-.37,x,1.56,.145,.12],[y,x-.23,1.46,.14,.135],
+        [y+.49-.048*j,x-.57,1.12,.086,.092]],{rows:5,sides:8,cap1:true});
+    }
+  }
+}
+
 function mhTempleStudy(data,id) {
   const model=MH_TEMPLE_VIEWS[id];
-  // Use the map overview's simpler capitals and statuary here. Esna's
-  // hand-built floral meshes live in the full game, outside this module.
+  // Keep the overview capitals. Luxor reduces its own sculpture grids.
   data.templeOverview=true;
-  Jy(data,0,0,0,{...model,luxorKings:false});
+  Jy(data,0,0,0,model);
   data.box(0,-.68,0,620,620,.655,Ee('#c4a77c'),U.rubble);
 }
 

@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#coptosAngles,#tebtunisAngles,#crocodilopolisAngles,#soknopaiouAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#coptosAngles,#tebtunisAngles,#crocodilopolisAngles,#soknopaiouAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#luxorAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -169,6 +169,12 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="edfugate">扉口と塔門橋</button>
 <button data-key="edfucourt">32柱の中庭</button>
 </nav>
+<nav id="luxorAngles" hidden>
+<button data-key="luxoreast">東端の交腕像</button>
+<button data-key="luxorface">東翼の王の顔</button>
+<button data-key="luxorseated">門脇の坐像</button>
+<button data-key="luxorwest">西端の白冠像</button>
+</nav>
 <nav id="saqqaraAngles" hidden>
 <button data-key="southcourt">南庭の標石</button>
 <button data-key="eastgate">東南の入口</button>
@@ -190,7 +196,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=0b515be34c43"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=6f45bf009d57"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -235,7 +241,11 @@ const presets={
  denderalake:['dendera',[-51,10,-27],[-33,-1,-40],"本殿西側の聖池","Sacred lake west of the main temple","公刊平面に記録された沈床式の聖池。段状の石積みは構造を示す限定復元で、3世紀の水位と水の有無は確定しない。","The sunken sacred lake follows the published plan. Stepped masonry is a restrained structural reconstruction; its third-century water level and use are uncertain."],
  denderaisis:['dendera',[45,10,-57],[23,3,-75],"本殿後方のイシス神殿","Isis temple behind the main temple","アウグストゥス期の造営を3世紀の神域に置く。独立神殿であることと位置は記録されるが、失われた屋根高・柱頭・彩色は近似。","The Augustan building remains in the third-century precinct. Its independence and position are documented; lost roof height, capitals and colour are approximate."],
  karnak:['karnak',[23,7,43],[0,7,-4],"カルナク","Karnak","アメン神殿の第一塔門。左右で高さが異なり、造営の途中で止まった様子が見える。","The unequal wings of the unfinished first pylon frame the approach to Amun’s precinct."],
- luxor:['luxor',[-15,5,28],[0,6,-2],"ルクソール","Luxor","塔門の前に立つオベリスク。二本がそろっていた時代の神殿正面。","The temple approach with both obelisks still standing before the pylon."],
+ luxor:['luxor',[0,3,30],[0,6,0],"ルクソール","Luxor","第一塔門の前に並ぶラムセス2世の六巨像。3世紀には、まだ二本のオベリスクがそろっていた。","Six colossi of Ramesses II before the first pylon. Both obelisks still stood here in the third century."],
+ luxoreast:['luxor',[-10.65,2,9.55],[-13.51,3.22,1.8],"東端の交腕像","East end · crossed arms","両足をそろえ、胸で腕を交差する赤色花崗岩の王。断片と小さな台座に基づく復元案で、原位置には異説がある。","The red granite king stands with feet together and arms crossed. This reconstruction follows the fragments and small base. The placement is debated."],
+ luxorface:['luxor',[-7.39,4.44,3.46],[-8.11,4.61,1.87],"東翼の王の顔","East wing · portrait","花崗閃緑岩に彫り出された厚い上まぶたと口角のくぼみ。東翼立像の頭部を参考にした造形。","Heavy upper lids and dimples at the corners of the mouth, modelled after a granodiorite head from the eastern tower."],
+ luxorseated:['luxor',[-.94,2.78,11.25],[-3.51,3.72,1.93],"門脇の坐像","Seated king","ネメス頭巾の上に二重冠を戴く東の坐像。王は右手を握り、左の掌を腿に伏せている。","The seated king east of the gate wears the double crown over the nemes. His right hand is clenched, the left palm flat on his thigh."],
+ luxorwest:['luxor',[10.15,1.88,9.05],[13.51,2.99,1.77],"西端の白冠像","West end · white crown","左脚を踏み出す赤色花崗岩の王。上エジプトの白冠を戴く。古い王像をラムセス2世の像に転用したと考えられる。","The red granite king strides forward in the white crown of Upper Egypt. An earlier statue was probably reused for Ramesses II."],
  abydos:['abydos',[12,6,18],[0,3,-8],"アビュドス","Abydos","セティ1世神殿。前庭から白っぽい石の柱列を望む。","The pale stone colonnade of Seti I seen from the forecourt."],
  abydosprecinct:['abydos',[410,125,185],[120,3,-55],"低砂漠の二つの王家神殿","Two royal temples on the low desert","耕地と低砂漠の境にセティ1世神殿と、約300メートル北西のラムセス2世神殿を同じ尺度で置く。低い砂漠棚、畑割り、3世紀の囲壁残存高は推定。","Seti I's temple and Ramesses II's precinct about 300 metres to its north-west share one scale at the cultivation edge. The desert shelf, field plots and third-century wall survival are interpretive."],
  abydosseti:['abydos',[116,46,65],[0,5,-75],"セティ1世神殿とオシレイオン","Seti I's temple and the Osireion","L字平面、七聖所、南翼、植栽されたオシレイオンの塚は公刊平面に基づく。周囲の日干し煉瓦囲壁は発掘平面を採るが、3世紀の残存高は不明なので低く断続的にした。","The L-plan, seven chapels, south wing and planted Osireion mound follow published plans. The excavated mud-brick temenos is kept low and broken because its third-century height is unknown."],
@@ -405,7 +415,7 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
@@ -442,7 +452,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['coptosgate','coptosmammisi','coptostemenoi','coptosriver','crocodilopolisentry','crocodilopolissanctuary','crocodilopolispool','crocodilopoliscanal','soknopaioudromos','soknopaioutemenos','soknopaioutemples','soknopaioutown','abydosprecinct','abydosseti','abydosramesses','abydosstores','nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep','gebeleinprecinct','gebeleinrockshelf','gebeleinfoot','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['coptosgate','coptosmammisi','coptostemenoi','coptosriver','crocodilopolisentry','crocodilopolissanctuary','crocodilopolispool','crocodilopoliscanal','soknopaioudromos','soknopaioutemenos','soknopaioutemples','soknopaioutown','abydosprecinct','abydosseti','abydosramesses','abydosstores','nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep','gebeleinprecinct','gebeleinrockshelf','gebeleinfoot','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor','luxoreast','luxorseated','luxorwest','luxorface'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

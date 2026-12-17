@@ -746,3 +746,22 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 ### 年代上の除外と次回対象
 
 発掘時にすでに失われていた上部を近代遺構のまま3世紀へ投影する一方、根拠のない完形彩色神殿にも戻さない。キリスト教建物、後代の教会、現代のコム・アウシーム、発掘土・足場・観光標識を除外した。北神殿の祭神をゼウス＝アンモン、セラピス、ヘリオスのいずれかに確定せず、南神殿B1にミイラを常設せず、Room Xを神託 priest の隠し部屋と断定しない。次回以降はカラニス自体を反復せず、エジプト全神殿を対象に、壁面ごとの原位置・図版・3世紀までの成立を確認できる実在浮彫・壁画・碑文を順に追加する。公刊図版がない面、原位置不明の断片、3世紀より後の銘文は汎用模様や疑似ヒエログリフで埋めない。
+
+## 2026-12-17　ルクソール神殿第一塔門前のラムセス2世像
+
+本編の `thebes` → `luxor_temple` → `luxor_colonnade` のうち、テーベから見える塔門と神殿前面の六体を対象にした。`monument-sites.js` の当該神殿だけが持つ `luxorKings` を入口にする。北から正面を見て左が東。アッダーの旅の240〜270年代に限定し、後代の軍営・皇帝礼拝室、近代のオベリスク移送、再建工事の足場を表さない。
+
+### 現物・調査記録と復元判断
+
+- [Chicago House Bulletin 29, The 2017–18 & 2018–19 Field Seasons](https://doi.org/10.83354/m5jp-x960)（2019年9月）、[pp. 11–12、台座・断片と2019年6月30日の正面・東端側面写真](https://isac-assets.s3.amazonaws.com/isac-publications/chb_29-2019.pdf#page=11)。門脇の坐像二体と、各翼の立像二体ずつ。東端は報告高12 mの赤色花崗岩。立像の多くの解体を中世とする記録から、3世紀には六体が立っていた可能性が高い。現代の接合線や補填材を古代の亀裂としない。東端像の足並みと胸前の両腕、坐像の右拳と左の伏せた掌、両翼に各二か所の旗竿溝は写真を参照。
+- [University of Memphis, Institute of Egyptian Art & Archaeology, “Luxor Temple”, Pylon, Obelisk and Statues / Colossal Seated Statue](https://www.memphis.edu/egypt/resources/colortour/luxor4.php)。東坐像の高さ約14 m、頭巾・二重冠・額のコブラ、東オベリスクと西の一基の移送を確認。現状で失われた蛇の頭が3世紀にあったかは不明。
+- [Nevine El-Aref, “Newly restored Ramses II colossus placed in correct location at Luxor Temple”, Ahram Online, 25 April 2019](https://english.ahram.org.eg/NewsContent/9/40/330632/Antiquities/Ancient-Egypt/Newly-restored-Ramses-II-colossus-placed-in-correc.aspx/1000)、W. Raymond Johnson の説明後半。計画図と実際の据付を区別し、中央四体を灰色の花崗閃緑岩、両端を旧像転用の赤色花崗岩とした。西端は白冠・左脚前進。東端は断片と小さい原位置台座に基づく交腕・両足をそろえた復元案を採用。交腕像の位置には反論がある。転用前の王名、とくに東端のホルエムヘブ説は断定しない。
+- Silvana Cincotti, Simon Connor & Hourig Sourouzian, [“Amun, Mut and… Ramesses II? (Turin Cat. 767)”](https://doi.org/10.29353/rime.2022.4451), *Rivista del Museo Egizio* 6 (2022), fig. 11 左と fig. 14 直後。東翼立像の花崗閃緑岩製頭部（頭高110 cm）と、王像群の厚い上瞼・鼻梁・頬・口角の特徴を照合した。中央四体の顔に反映した彫りは比較復元であり、三次元計測データの複製ではない。
+
+### 推定と残作業
+
+東端以外の立像11 m、西坐像14 m、各像の中心位置は既存の縮約に従う。小像と玉座側面の既存表現を保持。背柱、腰衣の襞、指、旗竿溝の寸法、石の粒度・色調・摩耗は造形上の推定。旗竿と旗の常設、鮮明な全面彩色、損傷時期の判らない欠損、未照合の銘文を追加しない。旗竿溝を像の間に置き、主門の幅8 mを空ける。衝突用の形状・会話・進行・保存形式に変更なし。
+
+見学は `#luxor` 全景、`#luxoreast` 交腕像、`#luxorface` 東翼立像頭部、`#luxorseated` 東坐像、`#luxorwest` 西端白冠像。本編の六体は合計130,420三角形。見学全景は建物込み19,388、近景は最大40,072。処理時間と端末の速度は別途実測が必要。
+
+ルクソールの第一庭の巨像と小像、坐像の肩・背柱・台座の実銘、旗竿溝とカデシュ図の細部は未照合。次は第一庭の転用像とラムセス2世製作像の差を公刊図版から調べる。既存の列柱廊・壁面記録を保持し、神殿内部の彫像、参道の人々と会話は別に検証する。エジプト各地でも像ごとの原位置・石種・時期を照合する。

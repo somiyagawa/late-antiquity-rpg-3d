@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -369,6 +369,7 @@ const shader = {uniforms:{},vertexShader:'#include <common>',fragmentShader:'#in
 const mat=Jp(jp());
 mat.onBeforeCompile(shader);
 assert.ok(shader.fragmentShader.includes('kind == 11') && shader.fragmentShader.includes('kind == 12'));
+assert.ok(shader.fragmentShader.includes('kind == 16'));
 mat.dispose();
 let frames=0;
 class Probe {
@@ -405,6 +406,50 @@ console.log('Mesh, material injection, manifest and camera checks passed.');
 }
 if(global.gc)global.gc();
 
+
+// Check the six first-pylon figures independently of the camera and the
+// decimated gallery. Coordinates below are in each king's sculptural grid.
+{
+  const {mhLuxorKing,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const kings=MH_TEMPLE_VIEWS.luxor.colossi;
+  assert.deepEqual(Array.from(kings,v=>v.dx),[-25,-15,-6.5,6.5,15,25]);
+  let tris=0;
+  for(const v of kings){
+    const m=new Nc(), east=v.dx===-25, h=east?12:v.h, base=v.standing?.05:.06;
+    const u=(1-base)*h/(v.standing?23.56:19.56);
+    mhLuxorKing(m,0,0,0,v);
+    tris+=m.k.length/3;
+    assert.ok(m.k.every(k=>k===16));
+    assert.ok(m.n.every(Number.isFinite)&&m.c.every(Number.isFinite));
+    assert.equal(m.c[0]>m.c[1]*1.3,Math.abs(v.dx)===25,'granite ends');
+    const toes=[-Infinity,-Infinity];
+    let crown=0,crossing=0,fist=0,top=0;
+    for(let j=0;j<m.p.length;j+=3){
+      const x=(m.p[j]*1.85-v.dx)/u, y=(m.p[j+1]*1.85-base*h)/u, z=(m.p[j+2]*1.85-v.dz)/u;
+      assert.ok(Math.abs(m.p[j]*1.85)>4 && Number.isFinite(y+z),'8 m passage clear');
+      top=Math.max(top,m.p[j+1]*1.85);
+      if(y>.04&&y<.45&&Math.abs(x)>.16)toes[+(x>0)]=Math.max(toes[+(x>0)],z);
+      if(y>20.3&&y<20.8)crown=Math.max(crown,Math.abs(x));
+      if(y>13.2&&y<14&&Math.abs(x)<.38&&z>1.85)crossing++;
+      if(x<-.9&&y>7.19&&y<7.5&&z>1.25)fist++;
+    }
+    assert.ok(Math.abs(top-h)<.05);
+    assert.equal(toes[1]-toes[0]>1.8,v.standing&&!east,'advanced left foot');
+    assert.equal(crossing>0,east,'crossed forearms');
+    if(v.standing)assert.equal(crown>1.14,v.dx!==25,'double vs white crown');
+    else assert.ok(fist>0,'closed right hand');
+  }
+  assert.ok(tris<143296);
+  for(const x of [null,-13.51,-8.11,-3.51,13.51]){
+    const m=new Nc();m.luxorFocus=x;mhTempleStudy(m,'luxor');
+    assert.ok(m.k.length/3<(x===null?21000:42000));
+    assert.ok(m.k.filter(k=>k===16).length/3>(x===null?10000:26000));
+    const panels=m.mhReliefs.filter(p=>p.kind==='kadesh');
+    assert.equal(panels.length,2);
+    for(const panel of panels)assert.equal(panel.opt.grooves.length,2);
+  }
+  console.log('Luxor six kings, hands, crowns, strides, gate clearance and gallery budgets OK ·',tris,'triangles');
+}
 
 // Inspect the production monument builders, including their unmodified
 // collision proxies. These are separate from the isolated gallery floors.

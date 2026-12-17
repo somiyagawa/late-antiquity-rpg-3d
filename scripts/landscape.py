@@ -161,6 +161,28 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    ('i.frustum(B,t,A,L,b,V,Y,W,r,U.ashlar,a)',
+     's.luxorKings?mhLuxorTower(i,B,t,A,L,b,V,Y,W,r,a,R===0):i.frustum(B,t,A,L,b,V,Y,W,r,U.ashlar,a)'),
+    ('...(v.flags?{grooves:[[.215,.285],[.715,.785]],groovesTop:.97}:{})',
+     '...(s.luxorKings?{grooves:mhLuxorChannels(R===0),groovesTop:.9}:v.flags?{grooves:[[.215,.285],[.715,.785]],groovesTop:.97}:{})'),
+    ('!I&&v.flags)for(let z of[-.25,.25])M.push',
+     '!I&&v.flags&&!s.luxorKings)for(let z of[-.25,.25])M.push'),
+    ('if(s.luxorKings){carveLuxorColossus(i,e+l(v.dx),t,n+l(v.dz),l(v.h),v.standing);continue;}',
+     'if(s.luxorKings){mhLuxorKing(i,e,t,n,v);continue;}'),
+    ('    mhColossusHand(low,s*1.66*u,s,zs+1.9*u,Y(6.52),u,P.body,R);',
+     '    if(o.rightFist && s<0) mhLuxorFist(low,Y,u,P,rough);\n'
+     '    else mhColossusHand(low,s*1.66*u,s,zs+1.9*u,Y(6.52),u,P.body,R);'),
+    ('const [d,tone]=mhFaceRelief(a/hu,(t-cy)/hu,k)',
+     'const [d,tone]=(o.faceRelief||mhFaceRelief)(a/hu,(t-cy)/hu,k)'),
+    ('        } else if (kind == 2) { // granite',
+     """        } else if (kind == 16) { // Luxor monoliths, no masonry joints
+          vec3 weight = Nw * Nw;
+          float grain = dot(weight, vec3(mh_noise(P.yz * 84.), mh_noise(P.zx * 84.), mh_noise(P.xy * 84.))) - .5;
+          float detail = 1. - smoothstep(.009, .038, length(fwidth(P)));
+          float veins = mh_noise(P.xy * 2.8 + P.z * vec2(1.8, -2.3)) - .5;
+          diffuseColor.rgb *= 1. + .16 * veins + .49 * grain * detail;
+          mhH = .18 * grain * detail + .06 * veins; mhR = .57 + .15 * veins; mhB = .003;
+        } else if (kind == 2) { // granite"""),
     ('const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};',
      'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct,tebtunis:mhTebtunisPrecinct,crocodilopolis:mhCrocodilopolisPrecinct,soknopaiou:mhSoknopaiouNesos};'),
     ('mhCoptosTemple(d,u,-l(190),5.5-l(70))',
