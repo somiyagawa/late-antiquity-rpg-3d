@@ -31,22 +31,52 @@ for host in "${hosts[@]}"; do
     failed=1
     continue
   fi
-  # Reuse only the HTTP cache within this host's run. Each scene still
-  # gets a new browser profile and a separate WebGL context.
-  cache=$(mktemp -d "$tmp/http.XXXXXX")
-  for view in pharos porters pamoun syene sphinx dream giza saqqara southcourt eastgate colonnade memphis babylon nileboat mooring quaysteps coptos coptosgate coptosmammisi coptostemenoi coptosriver tebtunis tebtunisdromos tebtunisdeipneteria tebtunishouses tebtunissanctuary tebtuniscemetery crocodilopolis crocodilopolisentry crocodilopolissanctuary crocodilopolispool crocodilopoliscanal soknopaiou soknopaioudromos soknopaioutemenos soknopaioutemples soknopaioutown karanissouth karanisniche karanisnorth karanisaltar dendera denderaprecinct denderagate denderamammisi denderalake denderaisis abydos abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu edfugate edfucourt luxor luxoreast luxorface luxorseated luxorwest tt52court tt52 tt52north tt52ceiling tt69court tt69 qv66 kv2 kv6 habu habucourt ramesseum komombo komombocourt komomboterrace gebelein gebeleinprecinct gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine elephantineterrace elephantinenilometer satet satetpronaos satetnilometer nesmeti nesmetipronaos monumentalstair nilusrelief; do
-    url="$host/landscape.html?release=$version&check=frame#$view"
-    if timeout 40s google-chrome --headless --use-gl=angle --use-angle=swiftshader \
-      --user-data-dir="$(mktemp -d "$tmp/profile.XXXXXX")" --disk-cache-dir="$cache" --window-size=1024,768 \
-      --dump-dom "$url" >"$tmp/dom" 2>"$tmp/browser.log" &&
-      grep -Fq '<output data-status="webgl-ok">' "$tmp/dom" &&
-      # Short labels carry a title. Match the pressed state on the same button.
-      grep -Eq "<button data-key=\"$view\"[^>]* aria-pressed=\"true\"" "$tmp/dom"; then
-      echo "WebGL 2 pixels OK · $version · $url"
-    else
-      echo "::error::No verified WebGL 2 frame for $url"
-      failed=1
-    fi
+  # Two independent lanes overlap network waits within the six-minute job.
+  # Browser profiles stay fresh. Only the HTTP cache is reused per lane.
+  views=(
+    pharos porters pamoun syene sphinx dream giza saqqara
+    southcourt eastgate colonnade memphis babylon nileboat mooring quaysteps
+    coptos coptosgate coptosmammisi coptostemenoi coptosriver tebtunis tebtunisdromos tebtunisdeipneteria
+    tebtunishouses tebtunissanctuary tebtuniscemetery crocodilopolis crocodilopolisentry crocodilopolissanctuary crocodilopolispool crocodilopoliscanal
+    soknopaiou soknopaioudromos soknopaioutemenos soknopaioutemples soknopaioutown karanissouth karanisniche karanisnorth
+    karanisaltar dendera denderaprecinct denderagate denderamammisi denderalake denderaisis abydos
+    abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu
+    edfugate edfucourt luxor luxoreast luxorface luxorseated luxorwest tt52court
+    tt52 tt52north tt52ceiling tt69court tt69 qv66 kv2 kv6
+    habu habucourt ramesseum komombo komombocourt komomboterrace gebelein gebeleinprecinct
+    gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor
+    philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine
+    elephantineterrace elephantinenilometer satet satetpronaos satetnilometer nesmeti nesmetipronaos monumentalstair
+    nilusrelief
+  )
+  draw_views() {
+    local lane=$1 work="$tmp/$1" i view url result=0
+    mkdir -p "$work/http"
+    for ((i=lane; i<${#views[@]}; i+=2)); do
+      view=${views[i]}
+      url="$host/landscape.html?release=$version&check=frame#$view"
+      if timeout 40s google-chrome --headless --use-gl=angle --use-angle=swiftshader \
+        --user-data-dir="$(mktemp -d "$work/profile.XXXXXX")" --disk-cache-dir="$work/http" --window-size=1024,768 \
+        --dump-dom "$url" >"$work/dom" 2>"$work/browser.log" &&
+        grep -Fq '<output data-status="webgl-ok">' "$work/dom" &&
+        # Short labels carry a title. Match the pressed state on the same button.
+        grep -Eq "<button data-key=\"$view\"[^>]* aria-pressed=\"true\"" "$work/dom"; then
+        echo "WebGL 2 pixels OK · $version · $url"
+      else
+        echo "::error::No verified WebGL 2 frame for $url"
+        result=1
+      fi
+    done
+    return "$result"
+  }
+  workers=()
+  for lane in 0 1; do
+    draw_views "$lane" &
+    workers+=("$!")
   done
+  for worker in "${workers[@]}"; do
+    wait "$worker" || failed=1
+  done
+  rm -rf "$tmp/0" "$tmp/1"
 done
 exit "$failed"
