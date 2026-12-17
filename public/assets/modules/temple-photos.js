@@ -370,5 +370,6 @@ window.TEMPLE_PHOTOS = (() => {
     document.getElementById('releaseCredits').append(details);
   }
   addCredits();
-  return {addGuide, showDiscovery, showSiteContext};
+  const wallPlate = (zone, key) => byRecord.get(zone + '_plate_' + key)?.image;
+  return {addGuide, showDiscovery, showSiteContext, wallPlate};
 })();

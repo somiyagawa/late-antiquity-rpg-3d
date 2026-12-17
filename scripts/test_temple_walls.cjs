@@ -1,0 +1,93 @@
+// node --max-old-space-size=256 scripts/test_temple_walls.cjs
+// Exercise the shipped hall builder, meshes, record IDs, UVs and disposal.
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {createHash} = require('node:crypto');
+const vm = require('node:vm');
+const read = p => readFileSync(p,'utf8');
+const moduleText = name => read('public/assets/modules/'+name+'.js');
+const tag = 'window.Mihr3D={';
+const window = {};
+const ctx = {window,console,performance,URL,atob,btoa,TextEncoder,TextDecoder,AbortController};
+const testExports = 'window.qa={S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS};';
+vm.runInNewContext(moduleText('mihr3d-engine').replace(tag,testExports+tag),ctx);
+const {S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS} = window.qa;
+const sites = moduleText('monument-sites');
+const naos = JSON.parse(sites.match(/const DATA = (\{"naos":.*\});/)[1]).naos;
+const karnak = JSON.parse(sites.match(/const DATA = (\{"luxor":.*\});/)[1]).karnakA;
+assert.ok(sites.includes('grid: DATA.naos.slice(), trueScale: true, nileScreens: true,'));
+const photoSource = moduleText('temple-photos');
+vm.runInNewContext(photoSource.replace('  addCredits();',''),ctx);
+const {wallPlate} = window.TEMPLE_PHOTOS;
+assert.equal(wallPlate('dendera_hall','K_north_a'),undefined);
+assert.equal(wallPlate('karnak_hypostyle','E_back'),undefined);
+const index = read('public/index.html');
+for(const name of ['temple-photos','mihr3d-engine','monument-sites','i18n-en']){
+  const digest = createHash('sha256').update(moduleText(name)).digest('hex');
+  assert.equal(JSON.parse(read('build-manifest.json')).modules[name+'.js'].hosted_sha256,digest);
+  assert.ok(index.includes(name+'.js?v='+digest.slice(0,12)));
+}
+const shared = {arch3d:'hall', archStyle:'egypt', indoor:true, interiorKind:'temple', trueScale:true};
+const dendera = {...shared, id:'dendera_hall', grid:naos, wallH:3.4, columnH:4.2,
+  colR:.48, colRByRow:{33:.6,36:.6,39:.6,42:.6}, nileScreens:true};
+const north = {...shared, id:'karnak_hypostyle', grid:karnak.rows, wallH:4.6, columnH:4.4, mergeWalls:true};
+
+function check(zone, expected) {
+  const original = JSON.stringify(zone);
+  const packed = S0(zone);
+  const geometry = d0(packed,Array.from({length:packed.length/30},(_,i) => i*30));
+  const panels = MH_RECORDED_WALLS[zone.id];
+  const {uv,hits} = mhWallCoordinates(geometry,panels);
+  assert.deepEqual([...hits],expected);
+  const used = new Set();
+  const {position,normal} = geometry.attributes;
+  panels.forEach(([key,x,z,nx,nz,bottom,width,height,[a,b,w,h]],i) => {
+    const src = wallPlate(zone.id,key);
+    const sha = src.match(/illustrations\/([0-9a-f]{64})\.webp$/)[1];
+    assert.equal(createHash('sha256').update(readFileSync('public/'+src)).digest('hex'),sha);
+    for(let s=a;s<a+w;s++) for(let t=b;t<b+h;t++){
+      assert.ok(s>=0 && s<8 && t>=0 && t<(zone===north?4:8));
+      assert.ok(!used.has(s+','+t),'overlapping atlas cells');
+      used.add(s+','+t);
+    }
+    let left=Infinity,right=-Infinity,low=Infinity,high=-Infinity;
+    for(let j=0;j<position.count;j++) if (uv[3*j+2]===i+1) {
+      // Project the UVs back into world space. This catches mirrored glyphs,
+      // clipped registers, displaced screens and wrong-facing walls.
+      const u = uv[3*j], v = uv[3*j+1];
+      assert.ok(Math.abs(normal.getX(j)-nx)+Math.abs(normal.getZ(j)-nz)<.001);
+      assert.ok(Math.abs(position.getX(j)-(x+(u-.5)*width*nz))<.001);
+      assert.ok(Math.abs(position.getZ(j)-(z-(u-.5)*width*nx))<.001);
+      assert.ok(Math.abs(position.getY(j)-(bottom+v*height))<.001);
+      left=Math.min(u,left);right=Math.max(u,right);low=Math.min(v,low);high=Math.max(v,high);
+    }
+    assert.ok(left<=0 && right>=1 && low<=0 && high>=1, key+' must fit on the stone');
+  });
+  const mesh = new Gt(geometry,$p(jp()));
+  mesh.name='architecture';
+  const group = new Gn();
+  group.add(mesh);
+  let cleaned=0;
+  const ground = {group, dispose:()=>{ cleaned++;geometry.dispose(); }};
+  const base = mesh.material;
+  ctx.document={createElement:()=>({getContext:()=>({fillRect(){}})})};
+  ctx.location={protocol:'https:'};
+  ctx.createImageBitmap=()=>assert.fail('must not decode after leaving a room');
+  let signal;
+  ctx.fetch=(_src, init)=>new Promise((_,reject)=>{
+    signal=init.signal;
+    signal.addEventListener('abort',()=>reject(Error('left the hall')));
+  });
+  mhTempleInside({...zone,trueScale:false},ground);
+  assert.equal(signal,undefined);
+  mhTempleInside(zone,ground);
+  assert.equal(signal.aborted,false);
+  assert.equal(mesh.material,base);
+  ground.dispose();
+  assert.equal(signal.aborted,true);
+  assert.equal(cleaned,1);
+  assert.equal(JSON.stringify(zone),original);
+  console.log(zone.id, panels.length,'panels,',hits.reduce((a,b)=>a+b),'wall triangles OK');
+}
+check(dendera,[2,2,2,2,8,4,6,6,8,8,6,6,4,4,12,12]);
+check(north,[2,2]);

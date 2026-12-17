@@ -2308,6 +2308,210 @@ function mhTempleFinish(m,start,base,name) {
   }
 }
 
+// No generic tiling across temples or opposing walls. Each source below is a
+// specific face in the temple-photos.js records. See docs/temple-walls.md.
+function mhDenderaScreens(mesh, zone) {
+  // On the surveyed plan the | runs stop at the columns. Do not extend them
+  // across the visitors' route (x = 10..12) or the side doors.
+  const row = zone.grid[42] || '', stone = St('#d3b78d'), rim = St('#c6ad86');
+  for (const match of row.matchAll(/\|+/g)) {
+    const width = match[0].length, mid = match.index + (width - 1) / 2;
+    mesh.box(mid, 0, 42, width, 1.91, .44, stone, we.ashlar);
+    mesh.box(mid, 1.91, 42, width, .11, .54, rim, we.ashlar);
+  }
+}
+
+// Centre x,z, outward normal x,z, bottom, available width/height, atlas box
+// in 256 px cells, then optional source crops (left, top, width, height).
+// The horizontal tangent (nz,0,-nx) always points to the viewer's right.
+// Crops on one line are laid out left to right as seen from inside the room.
+const MH_RECORDED_WALLS = {
+  dendera_hall: [
+    ['A_screen_r1', 14.5,41.78, 0,-1, .16,1.73,1.64, [0,0,2,2]],
+    ['A_screen_r2', 17,41.78, 0,-1, .16,.83,1.64, [2,0,2,2]],
+    ['A_screen_r3', 19.5,41.78, 0,-1, .16,1.80,1.64, [4,0,2,2]],
+    ['A_screen_l1', 7.5,41.78, 0,-1, .16,1.73,1.64, [6,0,2,2]],
+    ['A_north_return', 20.5,40.4, -1,0, .23,2.58,2.30, [0,2,2,2]],
+    ['B_right', 14.5,27.5, -1,0, .43,1.94,1.52, [2,2,2,2], [[0,26,1300,808]]],
+    ['C_entr_r', 13,21.5, 0,-1, .49,2.76,2.52, [4,2,2,2], [[0,21,1174,1024]]],
+    ['E_back', 11,7.5, 0,1, .13,2.29,2.87, [6,2,2,2], [[25,1,1249,1671]]],
+    // Omit Mariette I, pls 25–28 (reversed jamb inscriptions) and printer's labels.
+    ['B_entr_r', 13.5,29.5, 0,-1, .29,3.93,2.62, [0,4,4,1], [[0,23,1005,634]]],
+    ['B_entr_l', 8.5,29.5, 0,-1, .29,3.93,2.62, [4,4,4,1], [[0,42,1300,802]]],
+    ['C_back_r', 13,18.5, 0,1, .72,2.94,1.58, [0,5,4,1], [[0,15,1300,584]]],
+    ['C_back_l', 9,18.5, 0,1, .72,2.94,1.58, [4,5,4,1], [[0,28,1300,627]]],
+    ['D_back', 9.5,14.5, 0,1, .09,1.93,1.06, [0,6,2,1], [[0,0,1300,733]]],
+    ['D_back', 12.5,14.5, 0,1, .09,1.93,1.06, [2,6,2,1], [[0,842,1300,734]]],
+    // Right wall viewed from the axis: the back is on the left. Left wall:
+    // the entrance is on the left. Each half of pl. 42 occurs exactly once.
+    ['E_right', 12.5,10.5, -1,0, .44,5.94,1.57, [4,6,4,1],
+      [[0,1588,1300,672], [325,785,650,763], [0,29,1300,706]]],
+    ['E_left', 9.5,10.5, 1,0, .44,5.94,1.57, [0,7,4,1],
+      [[325,27,650,768], [0,866,1300,735], [0,1665,1300,674]]]
+  ],
+  // Plan north is -x. The open doorway at z=23..24 separates the two
+  // stretches of exterior masonry. Vertical register heights are illustrative.
+  karnak_hypostyle: [
+    ['K_north_a', 2.5,18, -1,0, .18,6.27,3.95, [0,0,4,4]],
+    ['K_north_b', 2.5,29, -1,0, .18,4.50,3.95, [4,0,4,4],
+      [[0,866,1300,523], [0,1505,1300,587]], true]
+  ]
+};
+
+// Select actual wall triangles, never a floating quad. The world shader
+// still discards occluding fragments and lights the very same stone.
+function mhWallCoordinates(geometry, panels) {
+  const {position: p, normal: n, kind: k} = geometry.attributes;
+  const uv = new Float32Array(3 * p.count), hits = panels.map(() => 0);
+  for (let i = 0; i < p.count; i += 3) {
+    if (k.getX(i) !== we.ashlar || Math.abs(n.getY(i)) > .001) continue;
+    const nx = n.getX(i), nz = n.getZ(i);
+    if (Math.max(Math.abs(nx), Math.abs(nz)) < .99999) continue;
+    const bottom = Math.min(p.getY(i), p.getY(i+1), p.getY(i+2));
+    const top = Math.max(p.getY(i), p.getY(i+1), p.getY(i+2));
+    if (top - bottom < .5) continue;
+    for (let a = 0; a < panels.length; a++) {
+      const [,x,z,dx,dz,y,w,h] = panels[a];
+      if (Math.abs(nx-dx) + Math.abs(nz-dz) > .001 || bottom > y || top < y+h ||
+          Math.abs((p.getX(i)-x)*dx + (p.getZ(i)-z)*dz) > .002) continue;
+      const along = j => (p.getX(j)-x)*dz - (p.getZ(j)-z)*dx;
+      const lo = Math.min(along(i),along(i+1),along(i+2));
+      const hi = Math.max(along(i),along(i+1),along(i+2));
+      if (lo >= w/2 || hi <= -w/2) continue;
+      for (let j = i; j < i+3; j++) {
+        uv[j*3] = .5 + along(j)/w;
+        uv[j*3+1] = (p.getY(j)-y)/h;
+        uv[j*3+2] = a+1;
+      }
+      hits[a]++;
+      break;
+    }
+  }
+  return {uv,hits};
+}
+
+// Remove the printed paper, keeping the line work and the engraved modelling.
+// One linear mask with mipmaps per visited hall, irrespective of panel count.
+function mhWallAtlas(zoneId, panels) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  // Preserve more vertical detail in dense text bands on larger devices.
+  // Otherwise the atlas fits within the 2048² mobile texture budget.
+  const band = window.navigator?.deviceMemory >= 4 ? 384 : 256;
+  canvas.height = zoneId === 'dendera_hall' ? 1024+4*band : 1024;
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.imageSmoothingQuality = 'high';
+  const rects = new Float32Array(4*panels.length);
+  function draw(img,i) {
+    const [,,,,,,w,h,[x,y,cw,ch],crops,stack] = panels[i];
+    const parts = crops || [[0,0,img.width,img.height]];
+    const ratio = stack ? 1 / parts.reduce((n,r) => n+r[3]/r[2],0)
+                        : parts.reduce((n,r) => n+r[2]/r[3],0);
+    // Uniform physical scale. Atlas texel density may differ in x and y.
+    const dy0 = y < 4 ? y*256 : 1024+(y-4)*band;
+    const cellH = ch*(y < 4 ? 256 : band);
+    const width = (cw*256-12)*Math.min(1, h*ratio/w);
+    const height = (cellH-12)*Math.min(1, w/(h*ratio));
+    let left = (x+cw/2)*256-width/2, top = dy0+(cellH-height)/2;
+    for (const crop of parts) {
+      const dx = stack ? width : width*crop[2]/crop[3]/ratio;
+      const dy = stack ? height*crop[3]/crop[2]*ratio : height;
+      ctx.drawImage(img,...crop,left,top,dx,dy);
+      if (stack) top += dy; else left += dx;
+    }
+    rects.set([(256*x+6)/canvas.width, 1-(dy0+cellH-6)/canvas.height,
+               (cw*256-12)/canvas.width, (cellH-12)/canvas.height],i*4);
+  }
+  return {canvas,rects,draw};
+}
+
+function mhMountRecordedWalls(zone, ground) {
+  const panels = zone.trueScale && MH_RECORDED_WALLS[zone.id];
+  if (!panels || !window.TEMPLE_PHOTOS?.wallPlate || typeof document === 'undefined') return;
+  const mesh = ground.group.getObjectByName('architecture');
+  if (!mesh || mesh.geometry.index) return;
+  const {uv,hits} = mhWallCoordinates(mesh.geometry,panels);
+  if (!hits.some(Boolean)) return;
+  const controller = new AbortController();
+  const dispose = ground.dispose, base = mesh.material;
+  let material, texture;
+  ground.dispose = () => {
+    controller.abort();
+    texture?.dispose();
+    material?.dispose();
+    dispose();
+  };
+
+  // Decode only one large plate at a time. The cutaway keeps its original
+  // material if no image survives or the player has already changed rooms.
+  async function mount() {
+    const {canvas,rects,draw} = mhWallAtlas(zone.id,panels);
+    const keys = new Set(panels.filter((_,i) => hits[i]).map(p => p[0]));
+    let loaded = 0;
+    for (const key of keys) {
+      const url = window.TEMPLE_PHOTOS.wallPlate(zone.id,key);
+      if (!url) continue;
+      let image;
+      try {
+        if (typeof createImageBitmap === 'function' && location.protocol !== 'file:') {
+          const response = await fetch(url,{signal:controller.signal});
+          if (!response.ok) continue;
+          image = await createImageBitmap(await response.blob());
+        } else {
+          image = new Image();
+          image.src = url;
+          await image.decode();
+        }
+        if (controller.signal.aborted) return;
+        panels.forEach(([name],i) => { if (key === name && hits[i]) draw(image,i); });
+        loaded++;
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.warn('Unavailable temple record', key, error);
+      } finally {
+        image?.close?.();
+      }
+    }
+    if (controller.signal.aborted || !loaded) return;
+    texture = new fi(canvas);
+    texture.anisotropy = 4;
+    texture.needsUpdate = true;
+    mesh.geometry.setAttribute('wallPlate',new zt(uv,3));
+    material = base.clone();
+    material.name = 'recorded-temple-reliefs';
+    material.onBeforeCompile = shader => {
+      base.onBeforeCompile(shader);
+      shader.uniforms.mhWallInk = {value:texture};
+      shader.uniforms.mhWallRects = {value:rects};
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>
+        attribute vec3 wallPlate;
+        varying vec3 vPlate;`).replace('#include <begin_vertex>', `#include <begin_vertex>
+        vPlate = wallPlate;`);
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+        uniform highp sampler2D mhWallInk;
+        uniform vec4 mhWallRects[${panels.length}];
+        varying vec3 vPlate;`).replace('#include <roughnessmap_fragment>', `
+        vec2 plateDx = dFdx(vPlate.xy), plateDy = dFdy(vPlate.xy);
+        if (vPlate.z > .5) {
+          vec4 rect = mhWallRects[int(vPlate.z+.5)-1];
+          vec2 edge = min(vPlate.xy,1.-vPlate.xy);
+          float cover = smoothstep(0.,.005,min(edge.x,edge.y));
+          vec2 st = rect.xy + clamp(vPlate.xy,0.,1.) * rect.zw;
+          float paper = textureGrad(mhWallInk, st, plateDx*rect.zw, plateDy*rect.zw).g;
+          float line = cover * clamp(${zone.id==='dendera_hall' ? '(.748-paper)*6.1' : '(.616-paper)*3.1'},0.,1.);
+          diffuseColor.rgb *= mix(vec3(1.),vec3(.16,.10,.07),line);
+          mhHeight -= .38*line;
+        }
+        #include <roughnessmap_fragment>`);
+    };
+    material.customProgramCacheKey = () => base.customProgramCacheKey()+'-wall-plates-'+zone.id;
+    mesh.material = material;
+  }
+  mount().catch(error => console.warn('Could not mount recorded wall reliefs', error));
+}
+
 function mhTempleInside(zone,ground){
   if(!zone.indoor||zone.interiorKind!=='temple')return;
   if(zone.archStyle!=='egypt'&&!zone.templeExpansion&&
@@ -2328,6 +2532,7 @@ function mhTempleInside(zone,ground){
     c[i+2]*=shade-.031*foot;
   }
   a.color.needsUpdate=true;
+  mhMountRecordedWalls(zone,ground);
 }
 
 // Inspection only. The temple definitions are exact copies of the fifteen

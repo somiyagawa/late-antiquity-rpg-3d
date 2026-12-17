@@ -7,6 +7,8 @@ ANCHOR = b'function mhKaranisSite(i, t) {'
 START = b'/* landscape-3c:begin */\n'
 END = b'/* landscape-3c:end */\n'
 CHANGES = (
+    ("for(let p of i.archExtras||[])",
+     "if(i.id==='dendera_hall'&&i.trueScale)mhDenderaScreens(e,i);for(let p of i.archExtras||[])"),
     ('window.Mihr3D={appendPetraFacade,', 'window.Mihr3D={createLandscape:mhLandscapeView,appendPetraFacade,'),
     ("""    i.box(gx + dx, t, gz + dz, w, d, l(3.2), mud2, U.brick, mud);
     const n = Math.round(Math.max(w, d) / l(2.6));
