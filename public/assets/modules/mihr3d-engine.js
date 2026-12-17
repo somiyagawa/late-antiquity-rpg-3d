@@ -13637,10 +13637,55 @@ function mhPhilaeIsland(m,x,y,z,s){
   m.box(X(gx),Y(.12),Z(gz+5.1),l(3.3),l(4.2),l(7.8),sandstone,U.ashlar);
   m.box(X(gx),Y(7.42),Z(gz),l(3.3),l(14.4),l(1.25),edge,U.ashlar);
   for(let j=0;j<6;j++)m.box(X(gx-4.2-j*.86),Y(-.02+j*.1),Z(gz),l(.92),l(10-j*.55),l(.13),j%2?edge:sandstone,U.ashlar);
-  // Biga's rocky east shore is shown only as the destination silhouette, not
-  // as a complete reconstruction of the Abaton sanctuary.
+  // Biga's rocky east shore and the restricted Abaton precinct. Kockelmann
+  // documents a mooring chapel directly opposite Hadrian's Gate, while the
+  // Abaton Decree regulates access and the recurring milk libation. Diodorus
+  // 1.22.3-6 describes an Osiris tomb with 360 milk-libation vessels. Neither
+  // source preserves a measured tomb plan, so the landing dimensions,
+  // boundary and low grave mound below are explicitly restrained estimates;
+  // no conjectural completed temple is erected over the grave.
   const biga=[[-226,-112],[-188,-125],[-155,-91],[-150,-26],[-176,16],[-220,-2],[-236,-58]];
   m.ring(X(-194),Y(-.66),Z(-56),rel(biga.map(([bx,bz])=>[bx+194,bz+56])),rel(biga.map(([bx,bz])=>[(bx+194)*.93,(bz+56)*.93])),l(.72),granite,{mat:U.bedrock,capCol:earth,center:[X(-194),Y(-.3),Z(-56)]});
+  // East-facing landing: twelve shallow granite treads rise from the river to
+  // a small, roofless two-pier mooring chapel. The orientation is documented;
+  // tread count and lost upper work are reconstructed for legible circulation.
+  const blx=-158,blz=-52;
+  for(let j=0;j<12;j++)m.box(X(blx-j*.52),Y(-.03+j*.075),Z(blz),l(.62),l(8.8-j*.16),l(.14),j%2?granite:Ee('#8e8177'),U.ashlar);
+  m.box(X(-166.5),Y(.13),Z(blz),l(8.4),l(9.4),l(.38),edge,U.ashlar);
+  m.box(X(-170.2),Y(.18),Z(blz-4.25),l(1.0),l(.72),l(4.3),sandstone,U.ashlar);
+  m.box(X(-170.2),Y(.18),Z(blz+4.25),l(1.0),l(.72),l(4.3),sandstone,U.ashlar);
+  for(const zz of [blz-2.55,blz+2.55])column(-165.1,zz,4.15,.48,'open');
+  m.box(X(-170.2),Y(4.26),Z(blz),l(1.0),l(9.2),l(.62),edge,U.ashlar);
+
+  // A low boundary makes the decree's restricted sphere visible without
+  // claiming an excavated wall circuit. The east gap aligns only priests and
+  // the divine bark with the mooring chapel; it is not a public processional
+  // route. Two uninscribed stela forms mark that threshold.
+  const abx=-207,abz=-56,abw=39,abd=43;
+  m.box(X(abx),Y(.08),Z(abz-abd/2),l(abw),l(.58),l(1.05),granite,U.ashlar);
+  m.box(X(abx),Y(.08),Z(abz+abd/2),l(abw),l(.58),l(1.05),granite,U.ashlar);
+  m.box(X(abx-abw/2),Y(.08),Z(abz),l(.58),l(abd),l(1.05),granite,U.ashlar);
+  for(const zz of [abz-abd/2,abz-3.4])m.box(X(abx+abw/2),Y(.08),Z(zz),l(.58),l(abd/2-3.4),l(1.05),granite,U.ashlar);
+  for(const zz of [abz-2.0,abz+2.0])m.box(X(abx+abw/2-.7),Y(.1),Z(zz),l(.65),l(1.25),l(2.05),sandstone,U.ashlar);
+
+  // The Osiris burial is shown as a low earth-and-stone mound inside a kerb.
+  // Its superstructure and exact position are unknown. All 360 small vessels
+  // named by Diodorus are retained as three interpretive concentric ranks of
+  // 120 rather than silently reducing the ancient number for performance.
+  m.frustum(X(abx),Y(.15),Z(abz),l(13.2),l(8.9),l(10.8),l(6.8),l(1.65),Ee('#9a7c58'),U.rubble,Ee('#b59a72'),U.earth);
+  m.box(X(abx),Y(.11),Z(abz-5.1),l(15.2),l(.58),l(.72),edge,U.ashlar);
+  m.box(X(abx),Y(.11),Z(abz+5.1),l(15.2),l(.58),l(.72),edge,U.ashlar);
+  m.box(X(abx-7.3),Y(.11),Z(abz),l(.58),l(10.8),l(.72),edge,U.ashlar);
+  m.box(X(abx+7.3),Y(.11),Z(abz),l(.58),l(10.8),l(.72),edge,U.ashlar);
+  const bowl=Ee('#b8895a');
+  for(let j=0;j<360;j++){
+    const ring=Math.floor(j/120),a=(j%120)/120*Math.PI*2;
+    const rr=9.1+ring*1.28,ex=1.20,ez=.78;
+    m.box(X(abx+Math.cos(a)*rr*ex),Y(.13),Z(abz+Math.sin(a)*rr*ez),l(.19),l(.19),l(.16),bowl,U.clay);
+  }
+  // Stone offering table and two large milk jars at the eastern ritual side.
+  m.box(X(abx+3.8),Y(.19),Z(abz),l(2.3),l(1.15),l(.72),sandstone,U.ashlar);
+  for(const zz of [abz-.75,abz+.75])m.frustum(X(abx+6.0),Y(.13),Z(zz),l(.62),l(.62),l(.42),l(.42),l(1.05),Ee('#a66f45'),U.clay,Ee('#c18b58'),U.clay);
   // Processional bark midway between the two islands, with low hull, shrine
   // canopy and steering oar; no sail is added to this short ritual crossing.
   const bx=-111,bz=-52;
