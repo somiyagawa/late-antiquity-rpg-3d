@@ -581,3 +581,33 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 ### エジプト優先の次回対象
 
 デンデラは本殿内部に加えて外部複合体を個別化したが、周壁南西門と都市・河岸の関係は未改修である。次回は主要経路をさらに北へ進み、アビュドス外部神域、コプトスの町区・河岸、または未改修のファイユーム訪問地を現行IDと進行順で照合し、共通模型のままの場所を一つ個別化する。
+
+## 2026-12-17　アビュドス低砂漠の二王家神殿とラムセス2世神殿囲域
+
+本編 `abydos_seti` と見学の [低砂漠全景](../public/landscape.html#abydosprecinct)、[セティ1世神殿・オシレイオン](../public/landscape.html#abydosseti)、[ラムセス2世神殿祭礼中庭](../public/landscape.html#abydosramesses)、[神殿倉庫](../public/landscape.html#abydosstores) を一つの共通模型へ統合した。既存のセティ1世神殿、七聖所、南翼、オシレイオン地下場面、NPC、試問、保存形式と衝突範囲は変えず、その外側に低砂漠・耕地境界、断続的な囲壁、約300 m北西のラムセス2世神殿を同じ尺度で置いた。
+
+### 一次資料・公刊平面・専門研究
+
+- Amice M. Calverley, Myrtle F. Broome and Alan H. Gardiner, [*The Temple of King Sethos I at Abydos*, vol. I, pl. 1A](https://doi.org/10.83354/jrdg-ya18) (1933) および [vol. III, introduction](https://doi.org/10.83354/tcbj-z560) (1938)。L字形のセティ1世神殿、七聖所、南翼、七聖所背後に延びる約57×13 mのオシリス複合部を既存模型と再照合した。今回の外景追加はこの平面を改変しない。
+- Bertha Porter and Rosalind L. B. Moss, [*Topographical Bibliography of Ancient Egyptian Hieroglyphic Texts, Reliefs, and Paintings*, VI, pp. 1–46 and key-plan](https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf#page=50)。セティ1世神殿、オシレイオン、ラムセス1世神殿、約300 m北西のラムセス2世神殿の相対位置と各平面を照合した。模型では北西をセティ神殿軸に直交する正X方向として統一した。
+- American Research Center in Egypt, [“Excavating and conserving the temple of Ramesses II in Abydos”](https://arce.org/project/9369-2/)。ラムセス2世神殿囲域が約100×90 m、日干し煉瓦周壁が厚さ3.25 m、東側第一塔門の基礎が58×8 mで全体を日干し煉瓦で造ったことを実装値にした。現代保存事業が積み増した1.5〜2 mの壁高は3世紀へ遡及していない。
+- Mohamed Abdelrahiem, [“The Festival Court of the Temple of Ramesses II at Abydos (Part I),” *Studien zur Altägyptischen Kultur* 39 (2010), pp. 1–30, esp. pp. 1–2](https://api.pageplace.de/preview/DT0400.9783875489392_A34611039/preview-9783875489392_A34611039.pdf#page=10)。祭礼中庭の実測32.70×24.20 m、東向きの赤色花崗岩門、南・東・北三辺の長方形柱とオシリス像、西の三つの浅い階段、石灰岩舗装を採用した。
+- Ahmed Amin Selim, [“The Inscriptions of the Second Pylon of Ramesses II at Abydos,” *Journal of the General Union of Arab Archaeologists* 6/2 (2021), pp. 1–23](https://doi.org/10.21608/jguaa2.2021.74045.1057)。神殿がセティ1世神殿の約300 m北西にあり、石造塔門が幅39 m・厚さ5.5 mで、外面に四本の旗竿溝を備えた当初の外塔門だったことを模型の第二塔門に反映した。失われた高さは同論文の実測値ではない。
+- エジプト観光・考古省, [“New discovery of foundation deposits and the storerooms of Ramesses II’s temple in Abydos”](https://egymonuments.gov.eg/en/news/new-discovery-of-foundation-deposits-and-the-storerooms-of-ramesses-ii-s-temple-in-abydos/)。神殿宮殿に接する十室の大型日干し煉瓦倉庫がヴォールト屋根をもち、穀物・供物・祭具を保管したこと、プトレマイオス期の犠牲牛頭骨が壁龕に置かれ、王の記憶と聖性が長く維持されたことを確認した。
+- Jennifer M. Webb, [“Demarcations of Space, and Potentials of the Peripheral,” PhD thesis, University of Oxford (2022), pp. 105–107](https://ora.ox.ac.uk/objects/uuid:3ab87209-0d99-45fd-a2fc-a0c4cbeca1d7)。セティ1世神殿が耕地と低砂漠の境にあり、南西―北東軸、段状に上がる床、第二列柱室内の二段床と七本の斜路をもつことを地形・軸方向の根拠とした。
+
+### 記録・復元・創作の区別
+
+**記録に直接基づく部分**は、セティ1世神殿のL字形・七聖所・南翼・オシレイオン、低砂漠と耕地の境という立地、ラムセス2世神殿が約300 m北西にあること、100×90 mの囲域、3.25 m厚の周壁、58×8 mの日干し煉瓦第一塔門、39×5.5 mの石造塔門、32.7×24.2 mの祭礼中庭、三辺のオシリス柱、西側三階段、二つの八柱室、十室のヴォールト倉庫である。
+
+**妥当な再構成**は、離れた二神殿を同一縮尺で収める地形範囲、セティ神殿囲壁の断続位置、ラムセス神殿内の室列、オシリス柱の簡略形、倉庫を二列にまとめた配置、失われた塔門・列柱室・聖所の低い高さである。セティ神殿の囲壁は公刊平面に基づくが、3世紀の破損状態は直接記録されない。
+
+**創作・不確実な表現**は、3世紀の畑割り、砂漠棚の微地形、作物色、壁の補修差、石灰岩表面の摩耗、ラムセス神殿に残る赤・青・緑の抽象彩色帯、倉庫ヴォールトの個別残存度、光・空・見学カメラである。彩色帯は浮彫や碑文の複製ではない。プトレマイオス期の奉納は神域の長い記憶を示すが、240〜270年代の各室の機能継続を直接証明しないため、祭司・供物運搬・祭礼群衆を新たに置いていない。
+
+### 時代錯誤と過剰復元を避ける処理
+
+現代保存事業が積み直した囲壁、現代の日除け・観光路・標識、後代のコプト修道院・聖堂、近現代村落を加えていない。アッダーより後の4世紀にアンミアヌスが記すベス神託は既存の学習記録に限り、3世紀模型へ専用神殿を架空復元しない。発掘されたプトレマイオス期犠牲牛を3世紀の生きた供犠場面へ転用せず、ラムセス2世神殿を創建直後の完形にも現代の低い遺構にも固定しない。
+
+### エジプト優先の次回対象
+
+アビュドスは二王家神殿・オシレイオン・低砂漠境界まで個別化したが、約1 km北西のオシリス＝ケンティアメンティウ大囲域、ウンム・アル＝カアブへの祭礼道、河岸との接続は未改修である。次回は主要経路を北へ進み、現行 `coptos_crossroads` のコプトス河岸・ミン／イシス神域と東方砂漠路の結節、またはアビュドス祭礼道を、3世紀に存在し得る範囲だけ個別化する。

@@ -2065,19 +2065,23 @@ const MONUMENT_SITES = (() => {
       arce: {title: '米国エジプト研究センター（ARCE）「Temple of Seti I, Abydos」', url: 'https://arce.org/temple-seti-i-abydos/'},
       isac4: {title: 'シカゴ大学 ISAC『The Temple of King Sethos I at Abydos』第4巻（第二列柱室）', url: 'https://isac.uchicago.edu/publications/temple-king-sethos-i-abydos-volume-iv-second-hypostyle-hall'},
       isac1: {title: 'シカゴ大学 ISAC『The Temple of King Sethos I at Abydos』第1巻（彩色図版）', url: 'https://isac.uchicago.edu/publications/temple-king-sethos-i-abydos-volume-i-chapels-osiris-isis-and-horus'},
-      cenotaph: {title: 'Frankfort, de Buck & Gunn『The Cenotaph of Seti I at Abydos』（1933、Internet Archive）', url: 'https://archive.org/details/MEEF39.1'}
+      cenotaph: {title: 'Frankfort, de Buck & Gunn『The Cenotaph of Seti I at Abydos』（1933、Internet Archive）', url: 'https://archive.org/details/MEEF39.1'},
+      pm6: {title: 'Porter & Moss『Topographical Bibliography』VI、アビュドス神殿平面', url: 'https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf#page=50'},
+      ramesses: {title: 'ARCE「Excavating and conserving the temple of Ramesses II in Abydos」', url: 'https://arce.org/project/9369-2/'},
+      ramessesStores: {title: 'エジプト観光・考古省「New discovery of foundation deposits and the storerooms of Ramesses II’s temple」', url: 'https://egymonuments.gov.eg/en/news/new-discovery-of-foundation-deposits-and-the-storerooms-of-ramesses-ii-s-temple-in-abydos/'}
     };
-    const ABY_SCOPE = '神殿の平面（L字形、七つの扉、列柱の数、二つの列柱室の奥行き）とオシレイオンの寸法は示した史料に基づきます。失われた第一塔門と第一中庭はこの場面に入れていません。第二中庭の壁、柱廊の柱の数と高さ、壁の高さ、南の翼の大きさ、裏手の塚の大きさは推定です。3世紀中葉の祭儀の様子は確定できず、人物・会話・試問は学習用の創作です。';
+    const ABY_SCOPE = 'セティ1世神殿のL字形、七つの扉、列柱数、オシレイオン、ラムセス2世神殿の約300 m北西という位置、100×90 mの囲域、3.25 m厚の周壁、二つの実測塔門と祭礼中庭は史料に基づきます。失われた第一塔門と第一中庭は入れていません。セティ神殿囲壁の3世紀残存高、ラムセス神殿の失われた上部、倉庫の模型内配置、低砂漠と耕地境界は推定です。3世紀中葉の祭儀は確定できず、人物・会話・試問は学習用の創作です。';
     const aby = templeDungeon({id: 'abydos_seti', parent: 'road_nile_thebes', city: 'thebes', title: 'アビュドスのセティ1世神殿', sub: '七つの扉の神殿と、裏手のオシレイオン', scope: ABY_SCOPE,
       anchor: {key: 'abydos', x: 4, y: 3, title: 'アビュドスへの道', desc: 'アビュドスはナイル西岸、砂漠の縁にあるオシリスの聖地である。ストラボン『地理書』17.1.42は、ここに堅固な石で造られた驚くべき建物「メムノニオン」があり、その下に深い泉があると記す。', src: ABY.strabo, period: '前1世紀末の記述'},
-      hint: '第二中庭に立っています。斜路の上の柱廊の奥に、七つの扉が並ぶ正面。右手（北西）の塚の入口から、オシレイオンへ下りられます。南の出口から街道へ戻れます。',
+      hint: '第二中庭に立っています。斜路の上の柱廊の奥に七つの扉が並びます。右手（北西）の塚からオシレイオンへ下りられ、さらに約300 m北西にはラムセス2世神殿の囲域があります。南の出口から街道へ戻れます。',
       court: {fill: 'R', set: [[2, 6, 'T'], [13, 6, 'T'], [2, 9, 'G'], [13, 9, 'G']]},
-      model: {seti: true, name: 'アビュドスのセティ1世神殿', stone: '#ddd0b3', stone2: '#c9b996', capital: '#e4d8bd', zf: 3.5,
+      model: {custom:'abydos', inspection:true, dims:{W:500,L:365,H:18}, name: 'アビュドスのセティ1世神殿', stone: '#ddd0b3', stone2: '#c9b996', capital: '#e4d8bd', zf: 3.5,
         court: {L: 10, W: 56}, hall: {W: 56, D: 33.5, H: 12}, inner: [{W: 56, D: 20, H: 10}, {W: 56, D: 16, H: 9}]},
       records: [
         ['memnonium', 2, 5, 'ストラボンの「メムノニオン」', 'ストラボン『地理書』17.1.42は、アビュドスに堅固な石で造られた驚くべき王の建物「メムノニオン」があると述べる。今日セティ1世の神殿と呼ばれる建物で、石灰岩を主に、一部に砂岩を用いる。北東の入口から塔門（いまは失われた）、第一中庭、柱の並ぶ高台、第二中庭、斜路を経て、柱廊の前に出る。', ABY.strabo, '前13世紀の創建・前1世紀末の記述'],
         ['doors', 12, 5, '七つの扉と七つの礼拝室', '柱廊の奥の正面には七つの扉があり、それぞれ奥の七つの礼拝室（神格化されたセティ1世、プタハ、ラー・ホルアクティ、アメン・ラー、オシリス、イシス、ホルス）へ通じていた。ラメセス2世は中央の一つを残して扉をふさいだ。第一列柱室には砂岩のパピルス柱が12対24本、第二列柱室には12本ずつ3列36本が並ぶ。', ABY.arce, '前13世紀'],
         ['kinglist', 3, 8, '王名表の回廊と彩色浮彫', '神殿はL字形で、南の翼にはソカルとネフェルトゥムの礼拝室、聖舟の間、歴代の王の名を刻んだ「祖先の回廊」がある。セティ1世の時代の浮彫はきわめて精緻な浮き彫りで、ラメセス2世の時代のものは沈み彫り。浮彫の彩色の美しさから、シカゴ大学の報告書はカラー図版で刊行された。', ABY.isac1, '前13世紀'],
+        ['ramesses_precinct', 7, 8, '北西のラムセス2世神殿', 'セティ1世神殿から約300 m北西に、ラムセス2世の独立した神殿がある。約100×90 mの囲域を3.25 m厚の日干し煉瓦壁が囲み、東の第一塔門も58×8 mの日干し煉瓦造りだった。内側には幅39 m・厚さ5.5 mの石造塔門、32.7×24.2 mの祭礼中庭、二つの八柱室が続く。神殿宮殿に接する大倉庫はヴォールト屋根を備え、供物や穀物を収めた。', ABY.ramesses, '前13世紀、プトレマイオス期にも祭祀記憶'],
         ['oracle', 12, 8, 'ベスの神託所', 'アンミアヌス・マルケリヌス『歴史』19.12.3–4は、アビュドスにベスと呼ばれる神の神託所があり、人々が問いを書いた紙を聖所に残していったと記す。その紙が皇帝のもとへ送られ、裁判が開かれた。アッダーの時代より後、4世紀の出来事である。', ABY.ammian, '4世紀の記述（アッダーの時代より後）']],
       talk: [['pilgrim', 'オシリスの祭りに来た巡礼 タイス', 'oasis_healer', [10, 7], 'オシリスさまはこの地に眠っておられる。だからみんな、一度はアビュドスに来たいと願うのよ。',
         [['神殿のこと', '扉が七つあって、それぞれ違う神さまの部屋に通じているの。今は真ん中の扉しか開いていないけれど。'], ['裏の塚のこと', '神殿の裏に、木の植わった塚がある。下には大きな石の広間があって、深いところに水が湧くと聞いたわ。'], bye('よい旅を。オシリスさまのご加護を。')]]],

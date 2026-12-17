@@ -12253,7 +12253,7 @@ const MH_TEMPLE_VIEWS={
         court: {L: 57, W: 51, cols: 10, rows: 2, colH: 11, colR: .9, kind: 'bud', back: true},
         colonnade: {L: 52, n: 7, colH: 16, colR: 1.7, gap: 10},
         inner: [{W: 52, D: 45, H: 13}, {W: 36, D: 30, H: 10}]},
-  abydos:{seti: true, name: 'アビュドスのセティ1世神殿', stone: '#ddd0b3', stone2: '#c9b996', capital: '#e4d8bd', zf: 3.5,
+  abydos:{custom:'abydos', inspection:true, dims:{W:500,L:365,H:18}, name: 'アビュドスのセティ1世神殿', stone: '#ddd0b3', stone2: '#c9b996', capital: '#e4d8bd', zf: 3.5,
         court: {L: 10, W: 56}, hall: {W: 56, D: 33.5, H: 12}, inner: [{W: 56, D: 20, H: 10}, {W: 56, D: 16, H: 9}]},
   athribis:{name: 'アトリビスのレピト神殿', stone: '#d9cba8', stone2: '#c5b48f', capital: '#e0d2b0', zf: 3.5,
         hall: {W: 36, D: 16, H: 15, nx: 6, nz: 2, colH: 13, colR: 1, kind: 'hathor', screen: true, screenH: 6}, inner: [{W: 45, D: 59, H: 12}]},
@@ -13939,6 +13939,137 @@ function mhElephantineNesmeti(m,x=0,y=0,z=0){
   return {height:l(5.9),prim:{cx:X(3),cz:Z(0),ax:l(17),az:l(6),y0:Y(-4.2),h:l(10.2),tx:0,tz:0}};
 }
 
+// Abydos at the edge of the low desert in the third century CE. The existing
+// Seti I builder retains its L-shaped temple and planted Osireion mound. This
+// wrapper adds the outer temenos, the cultivation/desert transition and the
+// separate Ramesses II precinct c. 300 m to the north-west. Its 100 × 90 m
+// enclosure, 3.25 m walls, 8 × 58 m mud-brick first pylon, 39 × 5.5 m stone
+// pylon and 32.7 × 24.2 m festival court are published measurements. Lost
+// third-century elevations, the ten magazines' exact placement and the state
+// of the Seti temenos are deliberately low, restrained reconstructions.
+function mhAbydosPrecinct(m,x,y,z,s={}){
+  const lime=Ee(s.stone||'#ddd0b3'), lime2=Ee(s.stone2||'#c9b996');
+  const cap=Ee(s.capital||'#e4d8bd'), mud=Ee('#89684c');
+  const mud2=Ee('#a17c59'), desert=Ee('#b89c73'), silt=Ee('#766c4f');
+  const field=Ee('#7b7b46'), dark=Ee('#29231d'), red=Ee('#914d3f');
+  const blue=Ee('#526d75'), green=Ee('#67734a');
+  const X=v=>x+l(v), Y=v=>y+l(v), Z=v=>z+l(v);
+  const box=(cx,yy,cz,w,d,h,col=lime,mat=U.ashlar,top=null)=>
+    m.box(X(cx),Y(yy),Z(cz),l(w),l(d),l(h),col,mat,top);
+  const core=mhSetiTemple(m,x,y,z,{...s,custom:null,seti:true,inspection:false});
+
+  // Low desert and cultivation. The exact third-century field boundary and
+  // crop pattern are unknown; only the documented topographic transition is
+  // asserted. The model does not move the playable temple floor.
+  m.quad([X(-95),Y(-.28),Z(95)],[X(405),Y(-.28),Z(95)],
+         [X(405),Y(-.28),Z(-210)],[X(-95),Y(-.28),Z(-210)],
+         desert,[X(150),Y(-5),Z(-50)],U.rubble);
+  m.quad([X(-95),Y(-.24),Z(155)],[X(405),Y(-.24),Z(155)],
+         [X(405),Y(-.24),Z(96)],[X(-95),Y(-.24),Z(96)],
+         silt,[X(150),Y(-5),Z(125)],U.rubble);
+  for(let k=0;k<20;k++){
+    const xx=-82+k*24.5;
+    box(xx,-.18,126+(k%2)*11,20.5,8.2,.08,k%3?field:green,U.rubble);
+  }
+  // The western desert shelf rises behind the two memorial temples. Its
+  // individual ridges are visual reconstruction, kept below the monuments.
+  for(const [cx,cz,w,d,h] of [[-56,-196,72,35,5.2],[56,-202,105,31,4.1],[185,-199,116,37,5.7],[326,-196,88,34,4.6]])
+    m.frustum(X(cx),Y(-.22),Z(cz),l(w),l(d),l(w*.78),l(d*.66),l(h),desert,U.bedrock,mud2,U.rubble);
+
+  // Seti I's temenos wall, known from the excavation plan. Its surviving
+  // third-century height is not known, so broken low runs replace a complete
+  // high enclosure and do not alter the established collision primitive.
+  const sw=68,sf=38,sb=-188;
+  for(const [cx,cz,w,d,h] of [[-sw,(sf+sb)/2,3.0,sf-sb,3.2],[sw,(sf+sb)/2,3.0,sf-sb,3.8],
+    [-37,sf,56,3.0,2.7],[43,sf,45,3.0,3.4],[-34,sb,59,3.0,2.4],[39,sb,52,3.0,2.9]])
+    box(cx,0,cz,w,d,h,mud,U.mudbrick,mud2);
+  for(const yy of [1.1,2.2])for(const cx of [-sw,sw])
+    box(cx,yy,(sf+sb)/2,3.05,sf-sb,.045,mud2,U.mudbrick);
+
+  // Ramesses II's separate memorial temple, c. 300 m north-west (+x here).
+  const rx=300,front=42,rear=-58,side=45,thick=3.25;
+  box(rx-side,0,(front+rear)/2,thick,front-rear,4.5,mud,U.mudbrick,mud2);
+  box(rx+side,0,(front+rear)/2,thick,front-rear,4.2,mud,U.mudbrick,mud2);
+  box(rx,0,rear,90,thick,4.0,mud,U.mudbrick,mud2);
+  box(rx-31.5,0,front,27,thick,3.7,mud,U.mudbrick,mud2);
+  box(rx+31.5,0,front,27,thick,3.7,mud,U.mudbrick,mud2);
+
+  // Unprecedented mud-brick first pylon: show its 8 × 58 m mass at a worn
+  // low height rather than projecting the modern restoration or a full tower.
+  box(rx,0,front-3.9,58,8,2.8,mud,U.mudbrick,mud2);
+  box(rx,0,front-3.9,6.2,8,2.85,cap,U.ashlar,lime2);
+  m.quad([X(rx-2.5),Y(.03),Z(front+.12)],[X(rx+2.5),Y(.03),Z(front+.12)],
+         [X(rx+2.5),Y(2.4),Z(front+.12)],[X(rx-2.5),Y(2.4),Z(front+.12)],dark,[X(rx),Y(1),Z(front+3)],U.dark);
+  // Mud-brick paving of the added outer court.
+  box(rx,.01,26,50,20,.12,mud2,U.mudbrick);
+
+  // The original outer pylon (now conventionally the second pylon), 39 m
+  // wide and 5.5 m thick, with its red-granite gate. Lost height is estimated.
+  const pz=13.4,pw=39,pd=5.5,gw=5.2,ph=8.4;
+  for(const sx of [-1,1]){
+    const ww=(pw-gw)/2,cx=rx+sx*(gw/2+ww/2);
+    box(cx,0,pz,ww,pd,ph,lime,U.ashlar,lime2);
+  }
+  box(rx,0,pz,gw+1.3,pd,ph*.82,red,U.granite,lime2);
+  m.quad([X(rx-gw/2),Y(.02),Z(pz+pd/2+.02)],[X(rx+gw/2),Y(.02),Z(pz+pd/2+.02)],
+         [X(rx+gw/2),Y(5.9),Z(pz+pd/2+.02)],[X(rx-gw/2),Y(5.9),Z(pz+pd/2+.02)],dark,[X(rx),Y(2),Z(pz+6)],U.dark);
+
+  // Festival court: the measured 32.7 × 24.2 m rectangle, three shallow
+  // stairs to its west portico and restrained Osiride pillars on three sides.
+  const cw=32.7,cd=24.2,cz=-1.45;
+  box(rx,.02,cz,cw,cd,.16,lime2,U.paving);
+  for(const sx of [-1,1])box(rx+sx*cw/2,0,cz,1.05,cd,5.8,lime,U.ashlar,lime2);
+  const osiride=(cx,cz0)=>{
+    box(cx,.16,cz0,1.15,1.15,4.5,lime,U.ashlar,lime2);
+    box(cx,.95,cz0+.16,.56,.42,2.15,red,U.ashlar);
+    m.cylinder(X(cx),Y(3.0),Z(cz0+.18),l(.34),l(.30),l(.55),10,red,0,U.ashlar);
+  };
+  for(const sx of [-1,1])for(let j=0;j<5;j++)osiride(rx+sx*(cw/2-1.25),cz+8.5-j*4.25);
+  for(let j=0;j<6;j++)osiride(rx-13+j*5.2,cz-cd/2+1.3);
+  for(const dx of [-11,0,11])for(let k=0;k<4;k++)
+    box(rx+dx,.05+k*.12,cz-cd/2-1.2-k*.7,7.4,.68,.13,k%2?lime:lime2,U.ashlar);
+
+  // Portico, two octostyle halls and the compact sanctuary range. Exact
+  // lost roofs are omitted; wall and column heights are conservative.
+  const column=(cx,cz0,h=5.8)=>{
+    m.cylinder(X(cx),Y(.18),Z(cz0),l(.55),l(.46),l(h),12,lime,0,U.ashlar);
+    box(cx,.18+h,cz0,1.28,1.28,.38,cap,U.ashlar,lime2);
+  };
+  for(let j=0;j<6;j++)column(rx-13+j*5.2,-15.5,5.9);
+  for(const hz of [-25,-37])for(const dx of [-10.2,-3.4,3.4,10.2])column(rx+dx,hz,5.5);
+  for(const sx of [-1,1])box(rx+sx*18.0,0,-34,1.15,38,7.1,lime,U.ashlar,lime2);
+  box(rx,6.05,-27,36,25,.55,lime2,U.ashlar);
+  box(rx,0,-52,36,12,6.8,lime,U.ashlar,lime2);
+  for(const dx of [-12,-6,0,6,12])box(rx+dx,0,-52,1.0,12,6.9,lime2,U.ashlar);
+  // Bright surviving bands show that Ramesside painted relief remained part
+  // of the building's visual language; these are not copied inscriptions.
+  for(const [col,yy] of [[red,1.15],[blue,1.55],[green,1.95]])
+    m.quad([X(rx-15.8),Y(yy),Z(cz+cd/2-.54)],[X(rx+15.8),Y(yy),Z(cz+cd/2-.54)],
+           [X(rx+15.8),Y(yy+.18),Z(cz+cd/2-.54)],[X(rx-15.8),Y(yy+.18),Z(cz+cd/2-.54)],col,[X(rx),Y(1.5),Z(cz+20)],U.plaster);
+
+  // Ten large mud-brick magazines attached to the temple-palace sector.
+  // Their vaulted construction and storage use are excavated; this two-row
+  // placement and the preserved degree of each vault are approximate.
+  const vault=(cx,cz0,w=7,d=5)=>{
+    box(cx,0,cz0,w,d,2.65,mud,U.mudbrick,mud2);
+    const r=w/2;
+    for(let k=0;k<8;k++){
+      const a=-r+k*w/8,b=-r+(k+1)*w/8;
+      const ya=2.65+Math.sqrt(Math.max(0,r*r-a*a))*.42;
+      const yb=2.65+Math.sqrt(Math.max(0,r*r-b*b))*.42;
+      m.quad([X(cx+a),Y(ya),Z(cz0-d/2)],[X(cx+b),Y(yb),Z(cz0-d/2)],
+             [X(cx+b),Y(yb),Z(cz0+d/2)],[X(cx+a),Y(ya),Z(cz0+d/2)],
+             mud2,[X(cx),Y(1),Z(cz0)],U.mudbrick);
+    }
+  };
+  for(let row=0;row<2;row++)for(let j=0;j<5;j++)
+    vault(rx-31+row*8.1,-45+j*6.2);
+
+  // Keep the original collision and entrance primitive so all established
+  // movement, exits and saved positions remain byte-for-byte compatible.
+  return core;
+}
+
 // Dendera in the third century CE. The 280 × 280 m mud-brick temenos,
 // Domitianic/Trajanic north gate, Tiberian pronaos, Roman mammisi, earlier
 // Nectanebo mammisi, sacred lake and rear Isis temple are archaeological.
@@ -13973,23 +14104,27 @@ function mhDenderaPrecinct(m,x,y,z,s={}){
   box(0,0,rear,280,thick,wallH,mud,U.mudbrick,mudTop);
   box(-(280+gateW)/4,0,front,(280-gateW)/2,thick,wallH,mud,U.mudbrick,mudTop);
   box((280+gateW)/4,0,front,(280-gateW)/2,thick,wallH,mud,U.mudbrick,mudTop);
+  // Subtle horizontal lifts make the massive mud-brick construction legible.
   for(const yy of [2.7,5.4,8.1,10.8]){
     box(-side+.5,yy,(front+rear)/2,thick+.08,280,.08,mudTop,U.mudbrick);
     box(side-.5,yy,(front+rear)/2,thick+.08,280,.08,mudTop,U.mudbrick);
   }
 
-  // Monumental north gate (Domitian/Trajan).
+  // Monumental north gate (Domitian/Trajan): two stone jambs, lintel and
+  // cavetto. Reliefs are not copied because this is a distant site model.
   for(const sx of [-1,1])box(sx*6.35,0,front,5.3,9,13.8,stone,U.ashlar,edge);
   box(0,10.9,front,18,9,3.0,stone,U.ashlar,edge);
   box(0,13.9,front,19.2,9.4,1.05,edge,U.ashlar,pale);
   box(0,.02,front,7.4,9,.05,dark,U.dark);
   for(let k=0;k<15;k++)box(0,.02,96-k*1.08,8.0,1.02,.08,k%3?pale:edge,U.paving);
 
-  // Standing Hathor temple, approximately 42.5 × 84.8 m.
+  // The standing Hathor temple retains the existing detailed pronaos and
+  // inner range. Its surveyed total is approximately 42.5 × 84.8 m.
   const core=Jy0(m,x,y,z,{...s,custom:null,inspection:false});
 
-  // Roman mammisi: ramp, two courts, two antechambers, sanctuary and the
-  // documented open colonnade. Overall dimensions are plan-scaled.
+  // Roman mammisi beside the north approach. The documented sequence is
+  // ramp, outer and inner court, two antechambers and sanctuary, surrounded
+  // by an open colonnade on the sides and rear. Overall size is plan-scaled.
   const mx=62,mz=31,mw=24,md=49;
   box(mx,0,mz,mw,md,.62,pale,U.ashlar);
   for(let k=0;k<8;k++)box(mx,.03+k*.13,mz+md/2+6-k*.75,6.2,.78,.14,k%2?stone:pale,U.ashlar);
@@ -14003,14 +14138,15 @@ function mhDenderaPrecinct(m,x,y,z,s={}){
   for(let j=0;j<5;j++)
     column(mx-10+j*5,.62,mz-md/2-2.2);
 
-  // Nectanebo I's earlier mammisi: low, cut masonry only.
+  // Nectanebo I's earlier mammisi was cut by the Roman rebuild. Low masonry
+  // marks its distinct footprint without inventing a complete superstructure.
   const nx=49,nz=-22;
   box(nx,0,nz,18,29,.45,edge,U.rubble);
   for(const [cx,cz,w,d] of [[nx-8.2,nz,1.2,28],[nx+8.2,nz,1.2,28],[nx,nz-13.4,17,1.2],[nx,nz+13.4,17,1.2],[nx,nz-2.5,16,1]])
     box(cx,.45,cz,w,d,1.35,stone,U.ashlar,edge);
 
-  // Sacred lake west of the temple. The third-century water line is
-  // interpretive; the sunken stepped plan is archaeological.
+  // Sacred lake west of the main temple. Four descending ledges surround a
+  // shallow basin; the third-century water line is explicitly interpretive.
   const lx=-61,lz=-74,lw=31,ld=28;
   box(lx,-2.9,lz,lw+4,ld+4,.5,edge,U.ashlar);
   for(let k=0;k<4;k++){
@@ -14027,7 +14163,8 @@ function mhDenderaPrecinct(m,x,y,z,s={}){
          [X(lx-lw/2+4.7),Y(-2.72),Z(lz+ld/2-4.7)],
          water,[X(lx),Y(-5),Z(lz)],U.sea);
 
-  // Independent Augustan Isis temple behind the Hathor temple.
+  // Independent Isis temple behind the Hathor temple. Its Augustan fabric is
+  // present in Adda's period; lost heights and column details are approximate.
   const ix=43,iz=-139,iw=19,id=31;
   box(ix,0,iz,iw,id,.55,pale,U.ashlar);
   box(ix,0,iz-8.5,iw-2,13,7.5,stone,U.ashlar,edge);
@@ -14888,7 +15025,7 @@ function mhPhilaeTemple(i, e, t, n, s) {
   const H = H1 + HC;
   return {height: l(H), prim: {cx: X(.3), cz: Z(-T / 2), ax: l(19.7), az: l(T / 2), y0: t, h: l(H), tx: l(18.2), tz: l(T / 2 - B)}};
 }
-const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge};
+const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct};
 
 // Plate panels: an engraving prepared as a transparent texture (dark lines on clear ground), laid on the stone.
 const mhPlateTextures = new Map();

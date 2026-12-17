@@ -22,7 +22,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -534,6 +534,32 @@ if(global.gc)global.gc();
   for(const id of ['gebeleinprecinct','gebeleinrockshelf','gebeleinfoot'])
     assert.ok(html.includes(`data-key="${id}"`),id);
   console.log(`Gebelein ridge, precinct, rock shelf and foot remains OK · ${site.k.length/3} triangles`);
+}
+
+// Abydos keeps Seti I's established temple/collision primitive while adding
+// the measured Ramesses II precinct and the low-desert setting around it.
+{
+  const {mhAbydosPrecinct,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.abydos;
+  assert.equal(model.custom,'abydos');
+  assert.deepEqual([model.dims.W,model.dims.L,model.dims.H],[500,365,18]);
+  const site=new Nc(),result=mhAbydosPrecinct(site,0,0,0,model);
+  assert.ok(site.k.length/3>4500&&site.k.length/3<300000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.ok(result?.prim&&result.prim.ax<50,'existing Seti collision primitive remains focused on the playable court');
+  assert.ok(new Set(site.k).size>=6,'limestone, granite, brick, plaster, bedrock and paving remain distinct');
+  const gallery=new Nc();mhTempleStudy(gallery,'abydos');
+  assert.ok(gallery.k.length/3>4500&&gallery.k.length/3<300000,gallery.k.length/3);
+  assert.match(engine,/const rx=300,front=42,rear=-58,side=45,thick=3\.25/);
+  assert.match(engine,/const pz=13\.4,pw=39,pd=5\.5,gw=5\.2,ph=8\.4/);
+  assert.match(engine,/const cw=32\.7,cd=24\.2,cz=-1\.45/);
+  assert.match(engine,/for\(let row=0;row<2;row\+\+\)for\(let j=0;j<5;j\+\+\)/);
+  assert.match(monuments,/100×90 mの囲域/);
+  assert.match(monuments,/神殿宮殿に接する大倉庫/);
+  assert.doesNotMatch(engine.slice(engine.indexOf('function mhAbydosPrecinct'),engine.indexOf('// Dendera in the third century CE')),/basilica|church|monastery/i);
+  for(const id of ['abydosprecinct','abydosseti','abydosramesses','abydosstores'])
+    assert.ok(html.includes(`data-key="${id}"`),id);
+  console.log(`Abydos low desert, Seti temenos and Ramesses II precinct OK · ${site.k.length/3} triangles`);
 }
 
 // Dendera's playable exterior and inspection view share one precinct model.
