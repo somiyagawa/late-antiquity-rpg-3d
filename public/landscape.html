@@ -97,6 +97,10 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="philaeapproach">南船着場からの祭礼参道</button>
 <button data-key="philaekiosk">東岸のトラヤヌスのキオスク</button>
 <button data-key="philaeisland">第一急湍の旧フィラエ島</button>
+<button data-key="philaenorth">北東のアウグストゥス神殿</button>
+<button data-key="philaehathor">ハトホル神殿の十二柱前庭</button>
+<button data-key="philaeharendotes">ハレンドテス神殿の四柱正面</button>
+<button data-key="philaebiga">ハドリアヌス門からビガ島へ</button>
 </nav>
 <nav id="komomboAngles" hidden>
 <button data-key="komombocourt">16柱の前庭と二重軸</button>
@@ -131,7 +135,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=05d56342db68"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=594d79c33521"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -182,6 +186,10 @@ const presets={
  philaeapproach:['philae',[2,5,96],[0,4,4],"南船着場からの祭礼参道","Processional approach from the south landing","西側77メートル・32柱、東側42メートル・16柱。東柱廊の途切れた梁は古代にも未完だったことを示す。","The west colonnade is 77 metres long with 32 columns; the east is 42 metres with 16. Interrupted eastern beams mark its ancient unfinished state."],
  philaekiosk:['philae',[72,8,-2],[48,5,-22],"東岸のトラヤヌスのキオスク","Trajan's kiosk on the east bank","約15×20メートル、周囲14柱。完成していなかったため、仮想の完成屋根は加えない。建物自体はアウグストゥス時代に遡る可能性がある。","About 15 by 20 metres with fourteen perimeter columns. No conjectural completed roof is added; the building may begin under Augustus."],
  philaeisland:['philae',[105,57,138],[0,0,-65],"第一急湍の旧フィラエ島","Old Philae in the First Cataract","南北385メートル・東西176メートルの旧島を原寸比で示す。個々の露岩と3世紀の水位は推定。","The old island is shown at its documented 385 by 176 metre scale. Individual rocks and the third-century water level are interpretive."],
+ philaenorth:['philae',[86,24,-153],[31,3,-191],"北東のアウグストゥス神殿","Temple of Augustus in the north-east","9.7×16.7メートル、高さ約1.25メートルのローマ式基壇。中央階段、四柱前室、7.8×10.1メートルの内陣、コリント式柱とドリス式梁を史料値で区別した。","A 9.7 by 16.7 metre Roman podium about 1.25 metres high supports a central stair, tetrastyle pronaos and 7.8 by 10.1 metre naos, combining Corinthian columns with a Doric entablature."],
+ philaehathor:['philae',[88,12,-42],[48,3,-67],"ハトホル神殿の十二柱前庭","Twelve-column forecourt of the Hathor temple","南北各六柱とスクリーン壁はアウグストゥス期。奥の三室はプトレマイオス期の建築段階を示す。失われた上部、外形、彩色は限定的な復元。","Six columns and screen walls on each long side belong to the Augustan forecourt; three rooms behind preserve the Ptolemaic sequence. Lost upper work, outline and colour are restrained reconstructions."],
+ philaeharendotes:['philae',[-18,9,-76],[-51,3,-103],"ハレンドテス神殿の四柱正面","Four-column facade of the Harendotes temple","クラウディウス・ネロ期の部材が示す正面四柱とスクリーン壁を再構成。3世紀より後の教会への石材転用はまだ起きていない。","Four facade columns and screen walls follow Claudian-Neronian blocks. The later dismantling for church masonry has not yet occurred in the third-century scene."],
+ philaebiga:['philae',[-33,15,-17],[-112,1,-52],"ハドリアヌス門からビガ島へ","From Hadrian's Gate to Biga","西岸の門から聖舟がアバトンへ渡る。行列の方向と祭祀は記録に基づき、舟体、桟橋、ビガ島東岸の輪郭と水位は復元。","A sacred bark leaves the western gate for the Abaton. The processional direction and rite are documented; the boat, landing, Biga's eastern shore and water level are reconstructed."],
  syene:['syene',[-3.14,1.16,5.24],[1.29,.55,2.24],'シエネの渡し','The crossing at Syene','エレファンティネ島から東岸へ。水ぎわに薄い泥がたまり、赤みを帯びた花崗岩の裾に黒ずんだ帯が残る。岩の位置と水位は推定。','Looking towards the east bank from the Elephantine crossing. Fine silt settles between blocks of pink granite, dark at the waterline. The shoreline and water level are conjectural.'],
  pamoun:['pamoun',[-.65,1.48,6.56],[0,1.08,3.7],'出航を待つパムーン','Pamoun before sailing','「帰ってきて神殿の屋根が見えると、やっと生きた心地がする。」　船乗りパムーンとアッダー。カイサレイオンでの会話を、大港の岸壁に移して再現。','“When I come back and see the temple roof, I can finally breathe again.” Pamoun the sailor speaks to Addā. Their conversation at the Caesareum is restaged here on the quay.'],
  porters:['porters',[2.4,1.36,6.08],[-.84,1,3.75],'大港の荷担ぎ','Porters on the quay','「道をあけてくれ！」　袋の口を握り、肩に重みをかけて、二人が岸壁を行く。姿勢はオスティアの図像から推定。','“Make way!” Two porters pass along the quay, each gripping the neck of a sack over one shoulder. Their posture draws on images from Ostia.'],
@@ -337,7 +345,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

@@ -443,3 +443,31 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 ### エジプト優先の次回対象
 
 エレファンティネでは北東港―オシリス＝ネスメティ神殿―サテト神殿―雄羊墓地―クヌム神殿―東岸段丘という主要南北経路を個別化した。次は旧フィラエ北半のアウグストゥス神殿、ハレンドテス神殿、ハトホル神殿とビガ島への舟路を分離し、旧島全域の未改修神域を減らす。
+
+## 2026-12-17　旧フィラエ北半、三神殿とビガ島への聖舟
+
+本編 `philae_isis` の共通模型と見学の [北東のアウグストゥス神殿](../public/landscape.html#philaenorth)、[ハトホル神殿](../public/landscape.html#philaehathor)、[ハレンドテス神殿](../public/landscape.html#philaeharendotes)、[ハドリアヌス門―ビガ島航路](../public/landscape.html#philaebiga) を追加した。前回の南船着場・東西列柱廊・イシス大神殿・東岸キオスクと同じ旧島地形を使い、現代のアギルキア島上の再配置には合わせない。
+
+### 根拠と年代
+
+- Stefan Pfeiffer, [“The Imperial Cult in Egypt,” in Christina Riggs (ed.), *The Oxford Handbook of Roman Egypt* (2012), pp.88–89](https://archiv.ub.uni-heidelberg.de/propylaeumdok/3693/1/Pfeiffer_The_imperial_cult_2012.pdf#page=6)。アウグストゥス神殿のギリシア語奉献銘を前13／12年、基壇を9.7×16.7 m・高約1.25 m、内陣床を7.8×10.1 mとする。中央階段、四柱式前室、溝のないコリント式柱とアッティカ式礎盤、ドリス式トリグリフを個別造形した。
+- Holger Kockelmann, [“Philae,” *UCLA Encyclopedia of Egyptology* (2012), pp.2–7, fig.1](https://escholarship.org/content/qt1456t8bn/qt1456t8bn.pdf#page=4)。旧島での三神殿・ハドリアヌス門・ビガ島の位置関係、ハレンドテス神殿のクラウディウス期装飾、後代教会への部材転用、ハトホル神殿のプトレマイオス6世・8世・アウグストゥス期装飾を確認した。
+- Emanuele M. Ciampini, Federico Contardi and Gloria Rosati, [“Hathor Temple Project: The Epigraphic Survey at Philae,” in *Proceedings of the Tenth International Congress of Egyptologists* (2015), pp.1294–1303](https://iris.unive.it/retrieve/e4239ddc-1482-7180-e053-3705fe0a3322/%282015%29%20X%20ICE%20Rhodes.pdf#page=19)。プトレマイオス6世期の二室・二柱前室、プトレマイオス8世期とみられる東室増築、アウグストゥス期の南北各六柱・スクリーン壁の前庭という建築段階を採用した。音楽を奏でる祭司・猿・ベスと「遠方の女神の帰還」という装飾主題は同論文 pp.1297–1301 に基づく。
+- Metropolitan Museum of Art, [Cornice Block with Relief Depicting the Purification of the Pharaoh, 11.154.1](https://www.metmuseum.org/art/collection/search/547283)。ハレンドテス神殿の四本の正面柱と側壁を結ぶスクリーン壁に属したクラウディウス・ネロ期部材である。模型ではこの構成を採用したが、失われた全高と奥行は復元値である。
+- Solange Ashby, [*Calling Out to Isis: the Enduring Nubian Presence at Philae* (2016), pp.16–17](https://escholarship.org/content/qt4k66v9q6/qt4k66v9q6_noSplash_6b672e1a72370a3d756e503ff7966e0c.pdf#page=17)。ハドリアヌス門壁面のアバトン規定、イシス神像が聖舟でビガ島へ渡り、オシリス墓所で乳を注ぐ定期祭祀、3世紀ヌビア人参詣者との関係を確認した。
+
+### 実装と復元の確度
+
+**記録に直接基づく部分**は、アウグストゥス神殿の基壇・内陣寸法、中央階段、四柱前室、混合したローマ建築オーダーである。ハトホル神殿では二室・二柱前室・増築室・南北各六柱の前庭とスクリーン壁、ハレンドテス神殿では正面四柱とスクリーン壁、ハドリアヌス門ではビガ島に向く行列起点という構成を採用した。
+
+**妥当な再構成**は、ハトホル神殿全体を約34×16 m、ハレンドテス神殿を約15×11 mに要約した平面、壁高、梁、欠損、柱間、石材の摩耗である。ハトホル神殿は古代以来の破壊、1902年の再組立、アギルキア移築を経ており、刊行研究も正確な聖所外形を未確定とするため、失われた部分を完成建築として断定しない。ハレンドテス神殿も現存する舗床・最下段と散在部材からの限定的復元である。
+
+**創作**は、聖舟の船体・祠・舵、フィラエ西岸の桟橋段、ビガ島東岸の輪郭、3世紀の河面と彩色である。ビガ島は航路の行先を示す低い岩島にとどめ、アバトン神域全体を未調査の完成模型にはしない。ハトホル神殿の色帯も装飾範囲を知らせる抽象表現で、現存浮彫の複製ではない。
+
+### 時代錯誤を避ける処理
+
+島北端のディオクレティアヌス門はアッダーの240〜270年代より後なので加えない。西・東のキリスト教会、聖ステファノス教会への転用、ハレンドテス神殿石材の教会転用、6世紀の神殿閉鎖、近代のコファーダム、旧アスワン・ダム後の水位、アギルキア島への移築・再組立も造形しない。現在のハトホル神殿で見える近代補完を、そのまま3世紀の原状として複製しない。
+
+### エジプト優先の次回対象
+
+旧フィラエ島では南参道、中央のイシス神殿、東岸、北東・西岸の主要祭祀建築を個別化した。次は同じ第一急湍経路で、フィラエ南西のアレンスヌフィス神殿・マンドゥリス礼拝堂・イムホテプ神殿を公刊平面に分離する。その後、ビガ島アバトンは一次資料で確定できる囲域と河岸だけを段階的に追加する。

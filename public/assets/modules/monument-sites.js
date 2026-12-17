@@ -10426,7 +10426,11 @@ const MONUMENT_SITES = (() => {
       philTLA: {title: 'Thesaurus Linguae Aegyptiae, „Philae 416“（G. Vittmann）', url: 'https://thesaurus-linguae-aegyptiae.de/text/BTV62DSJP5FDPPVRSIJK3TWW5E'},
       philBumbaugh: {title: 'S. Bumbaugh, Meroitic pilgrims at Philae（ISAC 博士論文計画, 2009）', url: 'https://isac.uchicago.edu/sites/oi.uchicago.edu/files/uploads/shared/docs/bumbaugh_2009_diss_proposal.pdf'},
       philEsmet: {title: 'Wikipedia, Graffito of Esmet-Akhom（Philae 436）', url: 'https://en.wikipedia.org/wiki/Graffito_of_Esmet-Akhom'},
-      philPM: {title: 'B. Porter and R. L. B. Moss, Topographical Bibliography VI (1939), Philae', url: 'https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf'}
+      philPM: {title: 'B. Porter and R. L. B. Moss, Topographical Bibliography VI (1939), Philae', url: 'https://www.griffith.ox.ac.uk/topbib/pdf/pm6.pdf'},
+      philAugustus: {title: 'S. Pfeiffer, “The Imperial Cult in Egypt,” Oxford Handbook of Roman Egypt（2012）, pp. 88–89', url: 'https://archiv.ub.uni-heidelberg.de/propylaeumdok/3693/1/Pfeiffer_The_imperial_cult_2012.pdf#page=6'},
+      philHathor: {title: 'E. M. Ciampini, F. Contardi and G. Rosati, “Hathor Temple Project: The Epigraphic Survey at Philae” (2015), pp. 1294–1303', url: 'https://iris.unive.it/retrieve/e4239ddc-1482-7180-e053-3705fe0a3322/%282015%29%20X%20ICE%20Rhodes.pdf#page=19'},
+      philHarendotes: {title: 'Metropolitan Museum of Art, Cornice Block from the Temple of Harendotes, 11.154.1', url: 'https://www.metmuseum.org/art/collection/search/547283'},
+      philAshby: {title: 'S. Ashby, Calling Out to Isis: the Enduring Nubian Presence at Philae (2016), pp. 16–17', url: 'https://escholarship.org/content/qt4k66v9q6/qt4k66v9q6_noSplash_6b672e1a72370a3d756e503ff7966e0c.pdf#page=17'}
     });
     const P_SCOPE = '島は副探索地域です。島の大きさ（南北約385 m・東西約176 m）は1896年の平面図に基づきますが、建物・道・家の配置は相対関係を縮約した模式図です。アッダーがフィラエを訪れたことを示す史料はなく、人物・会話は創作です。';
     const z = makeRegionZone('philae', 'フィラエ島', '第一急湍のイシスの島', rowsOk([
@@ -10436,17 +10440,19 @@ const MONUMENT_SITES = (() => {
       mapNote: '副探索地域。第一急湍のイシスの島。島の建物の配置は縮約した模式図です。',
       historyDesc: 'フィラエは第一急湍のただ中、今のアスワンの南約7 kmにある島で、近くのビガ島のアバトンとともに、上エジプトとヌビアで最も重要なイシスとオシリスの祭祀の中心だった。3世紀にはメロエ王国の使節団がたびたび訪れた。' + P_SCOPE,
       title: SRC.philUEE.title, url: SRC.philUEE.url, note: 'イシスとオシリスの島、メロエの使節。', sourceTitle: SRC.philUEE.title, sourceUrl: SRC.philUEE.url,
-      sources: [{...SRC.philUEE, note: '島の位置と大きさ、祭祀の中心'}, {...SRC.philUEEpdf, note: 'ローマ時代の建物とメロエの使節団'}, {...SRC.philStrabo, note: '急湍の道と島への渡し'}]},
+      sources: [{...SRC.philUEE, note: '島の位置と大きさ、祭祀の中心'}, {...SRC.philUEEpdf, note: 'ローマ時代の建物とメロエの使節団'}, {...SRC.philAugustus, note: '北東のローマ式基壇神殿の実測寸法'}, {...SRC.philHathor, note: 'ハトホル神殿の建築段階と柱列'}, {...SRC.philStrabo, note: '急湍の道と島への渡し'}]},
       z, {mode: 'town', wall: '#ddcba6', roof: '#cfb790', earth: '#c9b18b', stone: '#ddcdaa', accent: '#4f7a78', material: 3, terrain: 'limestone'});
     Object.assign(z, {battleBg: 'egypt', badgeType: '第一急湍の副探索', archaeologyCaption: '副探索 · 島の神殿群の相対関係を縮約した模式図',
-      hint: '島の中央にイシス神殿。南の端からは列柱の並ぶ長い前庭へ入れます。北の桟橋から急湍の脇の道へ戻れます。' + P_SCOPE});
+      hint: '島の中央にイシス神殿。東にハトホル神殿、北東にアウグストゥス神殿、西岸にハレンドテス神殿とビガ島へ向くハドリアヌス門があります。南の端からは列柱の並ぶ長い前庭へ入れます。北の桟橋から急湍の脇の道へ戻れます。' + P_SCOPE});
     z.detailProps = [{kind: 'basket', x: 5.4, y: 7.4, scale: .6}, {kind: 'amphora', x: 11.4, y: 4.4, scale: .6}];
     report.zones.push('philae');
     rec(z, 'island', 4, 4, 'イシスとオシリスの島', 'フィラエは第一急湍のただ中、今のアスワンの南約7 kmにある島で、1896年の平面図では南北約385 m・東西約176 mだった。近くのビガ島のアバトンとともに、上エジプトとヌビアで最も重要なイシスとオシリスの祭祀の中心だった。', SRC.philUEE, 'プトレマイオス・ローマ時代');
     rec(z, 'strabo', 5, 3, 'エチオピア人とエジプト人の町', 'ストラボン『地理書』17.1.49によれば、フィラエは急湍の少し上手にあり、エチオピア人（ヌビアの人々）とエジプト人がともに住む町で、エレファンティネと同じほどの大きさで、エジプトの神殿があった。人々は「鷹」と呼ぶ鳥を敬い、それはエチオピアから連れて来られたという。', SRC.philStrabo, '前1世紀末の記述');
     rec(z, 'trajan', 11, 6, 'トラヤヌスのキオスク', '島の東岸に立つ、未完成の柱の建物。南の仕切り壁にトラヤヌス帝の二つの奉献場面が刻まれ、行列の休み所だったとみられる。建物そのものはアウグストゥス時代にさかのぼる可能性がある。', SRC.philUEEpdf, '1〜2世紀', 'temple');
-    rec(z, 'augustus', 9, 3, 'アウグストゥスの神殿', '島の北にはアウグストゥス帝の神殿があった。エジプト長官ルブリウス・バルバルスが建てたもので、東方で最も早いローマ様式の建物の一つとされる。', SRC.philUEEpdf, '前1世紀末', 'temple');
-    rec(z, 'hadrian', 4, 7, 'ハドリアヌスの門', 'フィラエで最も新しい、浮彫で飾られた祭祀の建物（装飾は未完）。イシスの聖舟は、ここからビガ島のアバトンにあるオシリスの墓へ渡る行列の出発点だった。', SRC.philUEEpdf, '2世紀', 'temple');
+    rec(z, 'augustus', 9, 3, 'アウグストゥスの神殿', '島の北東に、前13／12年のギリシア語奉献銘をもつローマ式基壇神殿があった。基壇は9.7×16.7 m、高さ約1.25 m、内陣床は7.8×10.1 m。正面中央の階段が四柱前室へ上り、溝のないコリント式柱、アッティカ式礎盤、ドリス式トリグリフを併用した。', SRC.philAugustus, '前13／12年', 'temple');
+    rec(z, 'harendotes', 3, 6, 'ハレンドテス神殿', 'イシス神殿西側には、父オシリスを守護し復讐するホルス＝ハレンドテスの神殿があった。クラウディウス・ネロ期の四本の正面柱とスクリーン壁を、現存部材と1896年平面に基づいて復元した。後代の教会建設による解体は3世紀より後である。', SRC.philHarendotes, '1世紀', 'temple');
+    rec(z, 'hathor', 12, 7, 'ハトホル神殿「呼びかけの家」', 'プトレマイオス6世期の二室・二柱前室に一室が加わり、アウグストゥス期には南北各六柱とスクリーン壁の砂岩前庭が造られた。音楽を奏でる祭司・猿・ベスの装飾は、南から帰還する遠方の女神を迎える祭礼を表す。失われた聖所上部と正確な外形は推定しない。', SRC.philHathor, '前2世紀〜アウグストゥス期', 'temple');
+    rec(z, 'hadrian', 4, 7, 'ハドリアヌスの門とビガ島への聖舟', 'フィラエで最も新しい、浮彫で飾られた祭祀の通路（装飾は未完）。ビガ島に向くこの門から、イシスの神像を載せた聖舟がオシリスの墓所アバトンへ定期的に渡り、乳の供物を捧げた。模型の舟体・桟橋・3世紀の水位は復元である。', SRC.philAshby, '2〜3世紀', 'temple');
     rec(z, 'agilkia', 10, 8, '沈んだ島と移された神殿', '〔後の歴史〕フィラエ島は今、旧アスワン・ダムとアスワン・ハイ・ダムの間の湖に沈んでいる。神殿群は約4万個の部材に分けられ、約500 m離れたアギルキア島へ1977年から1979年にかけて移された。', SRC.philWiki, '20世紀');
     talker(z, 'pilgrim', '南から来た巡礼の男 ワイエキエ', 'sasanian_scholar', [10, 6], '女神の祭りに間に合った。南の国から、川をさかのぼって来たんだ。', [
       ['どこから来たの？', '急湍のさらに南、川沿いの国からだ。この島には、わたしたちの言葉で祈りを書き残す者もいる。'],

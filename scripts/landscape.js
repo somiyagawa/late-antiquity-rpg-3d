@@ -3515,8 +3515,11 @@ function mhKomOmboTemple(m,x,y,z,s){
 // interpretive.  The processional court is documented much more closely:
 // Kockelmann 2012 gives 77 m / 32 columns for the west colonnade and
 // 42 m / 16 columns for the unfinished east colonnade.  Trajan's kiosk is the
-// documented c. 15 x 20 m, 14-column, unfinished pavilion.  No churches,
-// Diocletianic arch, modern dam waterline or Agilkia landscaping are shown.
+// documented c. 15 x 20 m, 14-column, unfinished pavilion.  The northern
+// additions distinguish the measured Augustan podium temple, the Hathor
+// temple's Ptolemaic rooms and Augustan twelve-column vestibule, and the
+// Claudian-Neronian Harendotes shrine.  No churches, Diocletianic arch,
+// modern dam waterline or Agilkia landscaping are shown.
 function mhPhilaeIsland(m,x,y,z,s){
   const sandstone=Ee(s.stone||'#dccaa4'), edge=Ee(s.stone2||'#c6b089');
   const cap=Ee(s.capital||'#e2d2ad'), granite=Ee('#796b62');
@@ -3535,7 +3538,7 @@ function mhPhilaeIsland(m,x,y,z,s){
   // end is retained so the island reads as a place rather than a display plinth.
   // Two centimetres above the inspection ground keeps the river visible in
   // both the WebGL world and the deterministic CPU fallback.
-  m.quad([X(-135),Y(.02),Z(150)],[X(135),Y(.02),Z(150)],[X(135),Y(.02),Z(-310)],[X(-135),Y(.02),Z(-310)],wet,[x,Y(-8),Z(-60)],U.sea);
+  m.quad([X(-245),Y(.02),Z(150)],[X(135),Y(.02),Z(150)],[X(135),Y(.02),Z(-310)],[X(-245),Y(.02),Z(-310)],wet,[x,Y(-8),Z(-60)],U.sea);
   const shore=[[-31,112],[34,108],[65,70],[82,-12],[86,-92],[70,-190],[45,-268],[-34,-274],[-66,-220],[-82,-120],[-78,-25],[-62,65]];
   const upper=shore.map(([a,b])=>[a*.91,b<0?b*.985:b*.93]);
   m.ring(x,Y(-.82),z,rel(shore),rel(upper),l(.94),earth,{mat:U.rubble,capCol:Ee('#b89b73'),center:[x,Y(-.35),z]});
@@ -3595,6 +3598,82 @@ function mhPhilaeIsland(m,x,y,z,s){
     m.box(X(kx-kw/2),Y(.16),Z(zz),l(1.0),l(4.4),l(3.7),sandstone,U.ashlar);
     m.box(X(kx+kw/2),Y(.16),Z(zz),l(1.0),l(4.4),l(3.7),sandstone,U.ashlar);
   }
+
+  // Temple of Hathor east of the Isis sanctuary.  The exact lost outline is
+  // not recoverable.  What is shown follows the documented sequence: two
+  // Ptolemaic rooms and a two-column vestibule, a later eastern room, and an
+  // Augustan forecourt with six columns on both long sides and screen walls.
+  const hx=46,hz=-67;
+  m.box(X(hx),Y(.11),Z(hz),l(34),l(16),l(.42),edge,U.ashlar);
+  for(const side of [-1,1])for(let j=0;j<6;j++){
+    const xx=31+j*4.2,zz=hz+side*6.2;
+    column(xx,zz,6.2,.57,j%2?'open':'papyrus');
+    if(j<5)m.box(X(xx+2.1),Y(.17),Z(zz),l(3.25),l(.55),l(2.7),sandstone,U.ashlar);
+  }
+  // Three successive rooms; wall heights are interpretive because the
+  // sanctuary had already suffered heavy losses before modern recording.
+  for(const [xx,ww] of [[57.5,5],[63,5],[68.5,5]]){
+    m.box(X(xx),Y(.12),Z(hz-5.7),l(ww),l(.75),l(5.4),sandstone,U.ashlar);
+    m.box(X(xx),Y(.12),Z(hz+5.7),l(ww),l(.75),l(5.4),sandstone,U.ashlar);
+  }
+  m.box(X(71),Y(.12),Z(hz),l(.85),l(12.1),l(5.4),sandstone,U.ashlar);
+  for(const zz of [hz-2.7,hz+2.7])column(54.3,zz,5.7,.62,'open');
+  // Restrained red/blue bands indicate the documented Augustan offering and
+  // music programme without copying an unpublished block arrangement.
+  for(let j=0;j<5;j++)for(const side of [-1,1])m.quad(
+    [X(32+j*4.2),Y(.7),Z(hz+side*5.91)],[X(34+j*4.2),Y(.7),Z(hz+side*5.91)],
+    [X(34+j*4.2),Y(2.15),Z(hz+side*5.91)],[X(32+j*4.2),Y(2.15),Z(hz+side*5.91)],
+    j%2?Ee('#8d4d3b'):Ee('#4e6f80'),[X(45),Y(2),Z(hz)],U.plaster);
+
+  // Harendotes (Horus the Avenger), west of the Isis temple.  Metropolitan
+  // Museum blocks document four facade columns joined to the side walls by
+  // screens; Claudius and Nero decorated it.  Length, roof and wall height are
+  // therefore explicit reconstruction rather than measured survivals.
+  const arx=-52,arz=-103;
+  m.box(X(arx),Y(.11),Z(arz),l(15),l(11),l(.48),edge,U.ashlar);
+  for(const zz of [arz-4.2,arz-1.4,arz+1.4,arz+4.2])column(arx+5.6,zz,5.9,.54,'open');
+  m.box(X(arx-1.2),Y(.14),Z(arz-5),l(9.2),l(.72),l(5.8),sandstone,U.ashlar);
+  m.box(X(arx-1.2),Y(.14),Z(arz+5),l(9.2),l(.72),l(5.8),sandstone,U.ashlar);
+  m.box(X(arx-5.9),Y(.14),Z(arz),l(.72),l(10.7),l(5.8),sandstone,U.ashlar);
+  for(const zz of [arz-2.8,arz,arz+2.8])m.box(X(arx+4.9),Y(.16),Z(zz),l(.6),l(2.05),l(2.35),sandstone,U.ashlar);
+  beam([arx+4.9,arz-5],[arx+4.9,arz+5],1.0,.72,5.85,edge);
+
+  // Augustus' temple in the north-east: Pfeiffer gives a 9.7 x 16.7 m,
+  // 1.25 m-high podium, 7.8 x 10.1 m naos, central stair and tetrastyle
+  // pronaos in antis.  Unfluted Corinthian columns on Attic bases stand below
+  // a Doric triglyph architrave, preserving its deliberately hybrid order.
+  const ax=32,az=-194,aw=9.7,ad=16.7;
+  m.box(X(ax),Y(.1),Z(az),l(aw),l(ad),l(1.25),granite,U.ashlar);
+  for(let j=0;j<5;j++)m.box(X(ax),Y(.02+j*.22),Z(az+ad/2+1.5-j*.55),l(aw*.52+j*.22),l(1.15),l(.24),j%2?edge:sandstone,U.ashlar);
+  m.box(X(ax),Y(1.34),Z(az-2.0),l(7.8),l(10.1),l(.25),edge,U.ashlar);
+  m.box(X(ax-aw*.42),Y(1.34),Z(az-2.0),l(.68),l(10.1),l(5.8),sandstone,U.ashlar);
+  m.box(X(ax+aw*.42),Y(1.34),Z(az-2.0),l(.68),l(10.1),l(5.8),sandstone,U.ashlar);
+  m.box(X(ax),Y(1.34),Z(az-7.05),l(aw*.85),l(.72),l(5.8),sandstone,U.ashlar);
+  for(let j=0;j<4;j++)column(ax-aw*.36+j*aw*.24,az+5.7,5.25,.48,'open');
+  beam([ax-aw*.45,az+5.7],[ax+aw*.45,az+5.7],.92,.72,6.58,edge);
+  for(let j=0;j<7;j++)m.box(X(ax-aw*.39+j*aw*.13),Y(6.64),Z(az+6.18),l(.43),l(.26),l(.6),j%2?dark:edge,U.ashlar);
+  m.box(X(ax),Y(.08),Z(az+12.2),l(3.5),l(3.1),l(.34),granite,U.ashlar);
+
+  // Hadrian's Gate faces Biga and acted as the departure point for the bark
+  // visiting the Abaton.  The western landing and boat make the route legible;
+  // their precise third-century timber, paint and water level are unknown.
+  const gx=-68,gz=-52;
+  m.box(X(gx),Y(.12),Z(gz-5.1),l(3.3),l(4.2),l(7.8),sandstone,U.ashlar);
+  m.box(X(gx),Y(.12),Z(gz+5.1),l(3.3),l(4.2),l(7.8),sandstone,U.ashlar);
+  m.box(X(gx),Y(7.42),Z(gz),l(3.3),l(14.4),l(1.25),edge,U.ashlar);
+  for(let j=0;j<6;j++)m.box(X(gx-4.2-j*.86),Y(-.02+j*.1),Z(gz),l(.92),l(10-j*.55),l(.13),j%2?edge:sandstone,U.ashlar);
+  // Biga's rocky east shore is shown only as the destination silhouette, not
+  // as a complete reconstruction of the Abaton sanctuary.
+  const biga=[[-226,-112],[-188,-125],[-155,-91],[-150,-26],[-176,16],[-220,-2],[-236,-58]];
+  m.ring(X(-194),Y(-.66),Z(-56),rel(biga.map(([bx,bz])=>[bx+194,bz+56])),rel(biga.map(([bx,bz])=>[(bx+194)*.93,(bz+56)*.93])),l(.72),granite,{mat:U.bedrock,capCol:earth,center:[X(-194),Y(-.3),Z(-56)]});
+  // Processional bark midway between the two islands, with low hull, shrine
+  // canopy and steering oar; no sail is added to this short ritual crossing.
+  const bx=-111,bz=-52;
+  m.frustum(X(bx),Y(.02),Z(bz),l(12),l(3.3),l(8.6),l(2.2),l(1.1),Ee('#6c472b'),U.wood,Ee('#4d321f'),U.wood);
+  for(const px of [bx-2.7,bx+2.7])for(const pz of [bz-1.0,bz+1.0])m.box(X(px),Y(.85),Z(pz),l(.24),l(.24),l(2.65),Ee('#755032'),U.wood);
+  m.box(X(bx),Y(3.18),Z(bz),l(6.8),l(2.75),l(.28),Ee('#a98955'),U.wood);
+  m.box(X(bx),Y(.83),Z(bz),l(2.5),l(1.65),l(1.75),Ee('#8e693c'),U.wood);
+  beam([bx-5.2,bz-2.3],[bx+5.2,bz-2.3],.18,.16,.42,Ee('#684529'));
 }
 
 // The Ptolemaic-Roman temple of Khnum at Elephantine as it could still be

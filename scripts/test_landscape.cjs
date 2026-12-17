@@ -494,7 +494,14 @@ if(global.gc)global.gc();
   assert.ok(temple.k.length>island.k.length,'surveyed Isis temple must remain inside the island setting');
   assert.match(engine,/for\(let k=0;k<32;k\+\+\).*for\(let k=0;k<16;k\+\+\)/s);
   assert.match(engine,/for\(let j=0;j<5;j\+\+\).*for\(let j=1;j<3;j\+\+\)/s);
-  console.log('Old Philae island, 32/16-column approach and 14-column kiosk OK');
+  assert.match(engine,/const hx=46,hz=-67/);
+  assert.match(engine,/for\(const side of \[-1,1\]\)for\(let j=0;j<6;j\+\+\)/);
+  assert.match(engine,/const arx=-52,arz=-103/);
+  assert.match(engine,/const ax=32,az=-194,aw=9\.7,ad=16\.7/);
+  assert.match(engine,/const gx=-68,gz=-52/);
+  for(const id of ['philaenorth','philaehathor','philaeharendotes','philaebiga'])
+    assert.ok(html.includes(`data-key="${id}"`),id);
+  console.log('Old Philae island, colonnades, north temples and Biga route OK');
 }
 
 // Elephantine uses one 120 × 35 m Khnum-sanctuary model in the playable site
