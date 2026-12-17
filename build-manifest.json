@@ -89,7 +89,7 @@
     },
     "monument-sites.js": {
       "standalone_sha256": "bc99274ed1c6d073ac7b4a147c19686b14bdaa7c96295121f1b1f42defa5ddd9",
-      "hosted_sha256": "767ebcc46a466e2f74cdf70da829515c159ef1225b5db391ef98228357c36101",
+      "hosted_sha256": "2322844781f813d788341a579176365df94e0e14b11622e7dd970899a317dfa5",
       "hosted_bytes": 1759836
     },
     "city-quarters.js": {
@@ -276,5 +276,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "efa0992f46d4780a22aec055807fe8bd2c6e2365f6f46180be28535be39f40b8"
+  "index_sha256": "95e5fb05931ce56815c35b3a639f7a68885f80a300260f4634364c4d52cb526f"
 }

@@ -2420,7 +2420,7 @@ const MONUMENT_SITES = (() => {
     // ---- Thebes to Aswan: Gebelein, Esna, Edfu, Kom Ombo
     templeDungeon({id: 'gebelein_hathor', parent: 'road_thebes_aswan', city: 'elephantine', title: 'ゲベレインのハトホルの丘', sub: '東山頂の女神の神域（パテュリス）', scope: '南の岩山は実際に約1.5 km続きますが、模型は神域と麓の焦点部分を圧縮したものです。丘上神域、北南の日干し煉瓦壁、石灰岩基礎、葦マット、花崗岩の扉軸石、東斜面の岩棚と岩窟礼拝堂の関係は調査報告に基づきます。3世紀の上部構造と水際、個々の岩層、人物・会話・試問は推定または創作です。前88年に終焉したプトレマイオス朝の守備隊都市を3世紀に復活させていません。',
       anchor: {key: 'gebelein', x: 5, y: 2, title: 'ゲベレイン（アフロディトポリス）', desc: 'ストラボン『地理書』17.1.47は、テーベの南に、ヘルモンティス、クロコディロポリスに続いて「アフロディテの町」アフロディトポリスを挙げ、その先にラトポリスを置く。', src: SRC.st47, period: '前1世紀末の記述'},
-      hint: '麓の日干し煉瓦遗構から段道を上り、低く残るハトホル神域へ。東斜面に岩窟礼拝堂とナイルが見えます。',
+      hint: '麓の日干し煉瓦遺構から段道を上り、低く残るハトホル神域へ。東斜面に岩窟礼拝堂とナイルが見えます。',
       court: {fill: 'R', set: [[3, 6, 'R'], [12, 7, 'R'], [2, 9, 'G'], [13, 9, 'G']]},
       model: {name:'ゲベレインの東山・ハトホル神域',custom:'gebelein',inspection:true,dims:{W:277,L:365,H:29},reliefs:false,stone:'#c9b089',stone2:'#b39670',zf:3.5},
       records: [
