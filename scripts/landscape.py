@@ -160,7 +160,7 @@ SAQQARA_EDITS = (
 
 TEMPLE_EDITS = (
     ('const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};',
-     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum};'),
+     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,gebelein:mhGebeleinRidge};'),
     ('return i.id==="elephantine_khnum"?[t(2.2-e(76),2.2+e(4)+.3,4.5-e(23),4.5+e(23),e(17))]:',
      'return i.id==="elephantine_khnum"?[t(2.2-e(120),2.2+e(5),4.5-e(18),4.5+e(18),e(18))]:'),
 

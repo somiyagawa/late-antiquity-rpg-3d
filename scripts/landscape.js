@@ -2359,8 +2359,7 @@ const MH_TEMPLE_VIEWS={
   herakleopolis:{name: 'ヘラクレオポリスのヘリシェフ神殿', stone: '#d6c8a6', stone2: '#c2b28e', capital: '#ddcfab', zf: 3.5,
         pylon: {w: 35, h: 13, t: 9, gate: 6}, colossi: [{dx: -6, dz: 3.2, h: 7}, {dx: 6, dz: 3.2, h: 7}],
         court: {L: 18, W: 31, cols: 4, colH: 7, colR: .7, kind: 'bud'}, hall: {W: 33, D: 22, H: 11, nx: 6, nz: 4, colH: 9.5, colR: .8, kind: 'bud'}, inner: [{W: 24, D: 19, H: 9}]},
-  gebelein:{name: 'ゲベレインのハトホル神殿（丘の上）', reliefs: false, stone: '#c9b089', stone2: '#b39670', zf: 3.5, hill: {r: 40, h: 22, twin: {dx: -95, dz: -10, r: 34, h: 26}},
-        enclosure:{W:27,L:31,H:3.2,t:1.3,gate:5.4}, hall: {W:12,D:9,H:5,nx:2,nz:1,colH:4,colR:.50}, inner:[{W:11,D:10,H:4.5}]},
+  gebelein:{name:'ゲベレインの東山・ハトホル神域',custom:'gebelein',inspection:true,dims:{W:277,L:365,H:29},reliefs:false,stone:'#c9b089',stone2:'#b39670',zf:3.5},
   esna:{name: 'エスナのクヌム神殿', esnaFloral:true, stone: '#c7a27e', stone2: '#b08a68', capital: '#d2b38c', zf: 3.5,
         hall: {W: 37, D: 20, H: 15, nx: 6, nz: 4, colH: 11.3, colR: .86, kind: 'open', screen: true, screenH: 6.8}, inner: [{W: 28, D: 30, H: 11}]},
   edfu:{name: 'エドフのホルス神殿', reliefs: false, stone: '#d3ba8f', stone2: '#bea277', capital: '#dcc59c', zf: 3.5,
@@ -4037,4 +4036,117 @@ function mhElephantineNesmeti(m,x=0,y=0,z=0){
 
   m.quad([X(end-.3),Y(low-.05),Z(-2.7)],[X(38),Y(low-.05),Z(-2.7)],[X(38),Y(low-.05),Z(2.7)],[X(end-.3),Y(low-.05),Z(2.7)],water,[X(33),Y(-8),Z(0)],U.sea);
   return {height:l(5.9),prim:{cx:X(3),cz:Z(0),ax:l(17),az:l(6),y0:Y(-4.2),h:l(10.2),tx:0,tz:0}};
+}
+
+// Gebelein / Per-Hathor in the Roman period. This is a focused model of the
+// northern part of Rock IIa on the Eastern Mountain, not a miniature of the
+// full c. 1.5 km southern hill. The irregular ridge, wall losses, street
+// remains and exact third-century heights are interpretive. Archaeological
+// anchors are the summit temple area, massive north/south mud-brick walls,
+// limestone foundations, reed matting every four courses, granite portal
+// blocks, the eastern inscription shelf and Hathor's rock-cut chapel.
+function mhGebeleinRidge(m,x,y,z,s={}){
+  const bed=Ee('#a88b68'), bed2=Ee('#bea17a'), limestone=Ee('#d2bb92');
+  const mud=Ee('#8f684b'), mud2=Ee('#a47b58'), reed=Ee('#66583c');
+  const granite=Ee('#786b64'), dark=Ee('#28221d'), water=Ee('#3f7478');
+  const X=v=>x+l(v), Y=v=>y+l(v), Z=v=>z+l(v);
+  const rel=a=>a.map(([a,b])=>[l(a),l(b)]);
+
+  // Nile-side alluvium and an eastern water strip establish the site's
+  // documented relationship to the river. The precise ancient bank is lost.
+  m.quad([X(-175),Y(-.22),Z(175)],[X(102),Y(-.22),Z(175)],
+         [X(102),Y(-.22),Z(-190)],[X(-175),Y(-.22),Z(-190)],
+         Ee('#9a805e'),[x,Y(-3),z],U.rubble);
+  m.quad([X(102),Y(-.18),Z(175)],[X(175),Y(-.18),Z(175)],
+         [X(175),Y(-.18),Z(-190)],[X(102),Y(-.18),Z(-190)],
+         water,[X(90),Y(-4),z],U.sea);
+
+  // Eastern Mountain: overlapping, non-conical limestone masses reproduce a
+  // long ridge cut by shelves and hollows. The local segment is compressed.
+  const eastLower=[[-48,88],[28,92],[50,62],[55,8],[48,-55],[38,-132],[-20,-145],[-52,-110],[-61,-35],[-58,40]];
+  const eastTop=[[-27,63],[14,66],[28,42],[31,-8],[23,-69],[14,-111],[-12,-116],[-30,-83],[-37,-25],[-35,30]];
+  m.ring(X(-2),Y(-.1),Z(-13),rel(eastLower),rel(eastTop),l(23.5),bed,{mat:U.bedrock,capCol:bed2,capMat:U.bedrock,center:[X(-2),Y(10),Z(-15)]});
+  // Rock strata are abstracted as low ledges, not geological measurements.
+  for(const [dx,dz,w,d,h] of [[-34,47,24,56,4.2],[34,18,18,62,3.7],[-28,-74,22,48,3.2],[26,-96,17,45,2.8]])
+    m.frustum(X(dx),Y(4+h*.25),Z(dz),l(w),l(d),l(w*.72),l(d*.84),l(h),bed2,U.bedrock,bed,U.bedrock);
+
+  // The second prominent mass is deliberately diagonal and irregular rather
+  // than the former pair of isolated conical display mounds.
+  const westLower=[[-48,66],[21,75],[48,37],[45,-45],[10,-79],[-46,-65],[-62,-12]];
+  const westTop=[[-27,43],[9,47],[26,24],[24,-27],[5,-48],[-28,-41],[-38,-8]];
+  m.ring(X(-103),Y(-.12),Z(82),rel(westLower),rel(westTop),l(27),bed,{mat:U.bedrock,capCol:Ee('#b69a73'),capMat:U.bedrock,center:[X(-102),Y(12),Z(80)]});
+  for(const [dx,dz,w,d,h] of [[-130,115,25,44,4],[-78,80,18,50,3.4],[-121,34,22,38,3]])
+    m.frustum(X(dx),Y(3),Z(dz),l(w),l(d),l(w*.68),l(d*.78),l(h),bed2,U.bedrock,bed,U.bedrock);
+
+  // A stepped causeway climbs from the settlement side toward the summit.
+  // Its route is documented; tread count and widths are reconstructed.
+  for(let k=0;k<18;k++){
+    const f=k/17,zz=46-73*f,yy=2.1+20.9*f,xx=-26+21*f;
+    m.box(X(xx),Y(yy),Z(zz),l(7.2-f*.8),l(4.55),l(.28),k%3?limestone:bed2,U.ashlar);
+  }
+
+  // Summit precinct. Only low remains are shown because the sacred precinct
+  // is poorly published and the third-century superstructure is unknown.
+  const py=23.35, px=2, pz=-53;
+  m.box(X(px),Y(py-.18),Z(pz),l(35),l(47),l(.55),bed2,U.rubble);
+  // Limestone-chunk foundations beneath the north and south walls.
+  for(const zz of [pz-22.4,pz+22.4]){
+    for(let k=0;k<13;k++)m.frustum(X(px-15.5+k*2.6),Y(py-.05),Z(zz),l(2.45),l(2.3),l(2.05),l(1.95),l(.72),
+      k%2?limestone:bed2,U.rubble,limestone,U.rubble);
+  }
+  // Massive but discontinuous mud-brick wall segments. Reed matting is shown
+  // after every four brick courses as reported, without reconstructing stamps.
+  const wall=(cx,cz,w,d,h)=>{
+    m.box(X(cx),Y(py+.5),Z(cz),l(w),l(d),l(h),mud,U.mudbrick,mud2);
+    for(let yy=1.55;yy<h;yy+=1.45)m.box(X(cx),Y(py+.5+yy),Z(cz),l(w+.08),l(d+.08),l(.055),reed,U.dark);
+  };
+  wall(px-9.3,pz-22.4,14.2,2.1,4.4); wall(px+12.0,pz-22.4,7.5,2.1,3.1);
+  wall(px-11.6,pz+22.4,9.6,2.15,3.5); wall(px+8.2,pz+22.4,14.0,2.15,4.8);
+  wall(px-16.3,pz-6.5,2.15,18.2,3.8); wall(px+16.3,pz+4.5,2.15,12.8,3.2);
+
+  // Granite blocks probably used as door sockets, and a restrained open cult
+  // focus assembled among older temple fragments. This does not assert a
+  // complete Roman-period temple plan.
+  for(const sx of [-1,1]){
+    m.box(X(px+sx*3.8),Y(py+.52),Z(pz+12.4),l(3.2),l(3.0),l(.82),granite,U.granite);
+    m.cylinder(X(px+sx*3.8),Y(py+1.34),Z(pz+12.4),l(.54),l(.54),l(.18),12,dark,0,U.dark);
+  }
+  m.box(X(px),Y(py+.52),Z(pz-5.5),l(11.5),l(14.5),l(.65),limestone,U.ashlar);
+  for(const [cx,cz,w,d,h] of [[-4,-11,3.8,1.2,1.8],[5,-9,2.5,1.5,1.15],[-1,-1,3.4,2.2,.75]])
+    m.box(X(px+cx),Y(py+1.15),Z(pz+cz),l(w),l(d),l(h),cx<0?limestone:bed2,U.ashlar);
+  m.box(X(px),Y(py+1.18),Z(pz-2),l(3.4),l(2.1),l(1.15),granite,U.granite);
+  m.box(X(px),Y(py+2.33),Z(pz-2),l(4.1),l(2.7),l(.19),limestone,U.ashlar);
+  // Small votive stones make cult continuity visible without inventing texts.
+  for(let k=0;k<11;k++){
+    const xx=px-8.4+(k%6)*3.2,zz=pz+2.5+Math.floor(k/6)*3.4;
+    m.box(X(xx),Y(py+1.15),Z(zz),l(.95),l(.45),l(1.35+(k%3)*.18),k%2?limestone:bed2,U.ashlar);
+  }
+
+  // Eastern rock shelf and rock-cut Hathor chapel below the summit. The five
+  // panel groups and their exact inscriptions are not copied; shallow marks
+  // merely distinguish the documented epigraphic zone.
+  m.frustum(X(36),Y(8.2),Z(-18),l(21),l(44),l(14),l(38),l(4.1),bed2,U.bedrock,bed,U.bedrock);
+  const ex=X(42.9), ez=Z(8), ey=Y(9.1);
+  m.quad([ex,ey,ez-l(4.2)],[ex,ey,ez+l(4.2)],[ex,ey+l(5.1),ez+l(4.2)],[ex,ey+l(5.1),ez-l(4.2)],dark,[X(30),ey+l(2),ez],U.dark);
+  for(let j=0;j<5;j++){
+    const zz=Z(-29+j*8.2), yy=Y(13.0+(j%2)*1.1), xx=X(42.4);
+    for(let k=0;k<3;k++)m.quad([xx,yy+l(k*.42),zz-l(1.5)],[xx,yy+l(k*.42),zz+l(1.2)],
+      [xx,yy+l(k*.42+.08),zz+l(1.2)],[xx,yy+l(k*.42+.08),zz-l(1.5)],Ee('#7f4d3d'),[X(30),yy,zz],U.plaster);
+  }
+
+  // Pathyris at the western foot/slope: low mud-brick concentrations and
+  // potsherd-coloured traces, not an inhabited Ptolemaic garrison. The known
+  // town ended violently in 88 BCE; later occupation is unstudied.
+  const houses=[[-50,28,13,10],[-34,38,11,8],[-53,8,14,9],[-35,16,10,7],[-48,-12,12,8],[-30,-5,8,7]];
+  for(let j=0;j<houses.length;j++){
+    const [hx,hz,w,d]=houses[j],hh=.45+(j%3)*.22;
+    m.box(X(hx),Y(.05),Z(hz),l(w),l(.78),l(hh),j%2?mud:mud2,U.mudbrick);
+    m.box(X(hx-w/2),Y(.05),Z(hz),l(.78),l(d),l(hh+.18),mud,U.mudbrick);
+    if(j%2===0)m.box(X(hx+w/2),Y(.05),Z(hz+d*.18),l(.78),l(d*.64),l(hh),mud2,U.mudbrick);
+  }
+  for(let k=0;k<34;k++){
+    const q=Jt(k,73),xx=-65+q*43,zz=-19+Jt(k,79)*75;
+    m.frustum(X(xx),Y(.035),Z(zz),l(.18),l(.18),l(.09),l(.09),l(.06),k%2?Ee('#965d44'):Ee('#b77554'),U.rubble);
+  }
+  return {height:l(29),prim:{cx:X(-4),cz:Z(-30),ax:l(63),az:l(146),y0:y,h:l(27),tx:l(45),tz:l(130)}};
 }

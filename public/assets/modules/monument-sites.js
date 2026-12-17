@@ -1534,7 +1534,8 @@ const MONUMENT_SITES = (() => {
     edfuMem: {title: 'University of Memphis, Egypt Color Tour: Edfu', url: 'https://www.memphis.edu/egypt/resources/colortour/edfu.php'},
     komWiki: {title: 'Wikipedia, Temple of Kom Ombo', url: 'https://en.wikipedia.org/wiki/Temple_of_Kom_Ombo'},
     antSurvey:{title:'フィレンツェ大学・ラメセス2世神殿の建築実測',url:'https://www.egittologia.unifi.it/index.php?func=viewpage&module=CMpro&newlang=eng&pageid=36'},
-    gebSurvey:{title:'ゲベレイン調査隊・東丘にある神殿域の発掘',url:'https://doi.org/10.5604/01.3001.0013.2002'},
+    gebSurvey:{title:'W. Ejsmond, D. F. Wieczorek & A. Wieczorek, “Gebelein Archaeological Project 2018”, PAM 27/1, pp. 235–244',url:'https://doi.org/10.5604/01.3001.0013.2002'},
+    geb2019:{title:'W. Ejsmond et al., “Gebelein Archaeological Project 2019: Pathyris and the cemeteries”, PAM 28/2, pp. 215–237',url:'https://doi.org/10.31338/uw.2083-537X.pam28.2.13'},
     esnaColor:{title:'テュービンゲン大学・エスナ神殿の装飾と彩色の調査',url:'https://uni-tuebingen.de/en/faculties/faculty-of-humanities/departments/ancient-studies-and-art-history/institute-for-ancient-near-eastern-studies/research/egyptology/research-projects/the-temple-of-esna/'},
     komGEM: {title:'エジプト観光・考古省、コム・オンボ神殿',url:'https://egymonuments.gov.eg/monuments/kom-ombo-temple'},
     komSD: {title: 'Sacred Destinations, Kom Ombo Temple', url: 'https://www.sacred-destinations.com/egypt/kom-ombo'},
@@ -2417,16 +2418,16 @@ const MONUMENT_SITES = (() => {
     if (ctZ) rec(ctZ, 'walls', 13, 8, 'クテシフォンの城壁', 'アンミアヌス・マルケリヌス『歴史』24.6.13は、363年にユリアヌス帝がクテシフォンの城壁の周りに迫ったことを、24.7.1はこの町が「その位置だけで攻め落とせない」ことを記す。東の地図の外に見える城壁の線、高さ、塔の間隔は推定である。', TG.amm24, '4世紀の記述（城壁の形は推定）', 'temple');
 
     // ---- Thebes to Aswan: Gebelein, Esna, Edfu, Kom Ombo
-    templeDungeon({id: 'gebelein_hathor', parent: 'road_thebes_aswan', city: 'elephantine', title: 'ゲベレインのハトホルの丘', sub: '二つの岩山の上の女神の神殿（パテュリス）', scope: '丘の高さ、神殿の大きさと平面はすべて推定です。神殿は早くから建て替えられてきたことが知られていますが、3世紀の姿を示す平面は残っていません。軍の陣営が前88年に破壊されたのち、この地は大きな町としては住まわれなかったため、3世紀の場面には小さな聖域と番人だけを置いています。番人・会話・試問は学習用の創作です。',
+    templeDungeon({id: 'gebelein_hathor', parent: 'road_thebes_aswan', city: 'elephantine', title: 'ゲベレインのハトホルの丘', sub: '東山頂の女神の神域（パテュリス）', scope: '南の岩山は実際に約1.5 km続きますが、模型は神域と麓の焦点部分を圧縮したものです。丘上神域、北南の日干し煉瓦壁、石灰岩基礎、葦マット、花崗岩の扉軸石、東斜面の岩棚と岩窟礼拝堂の関係は調査報告に基づきます。3世紀の上部構造と水際、個々の岩層、人物・会話・試問は推定または創作です。前88年に終焉したプトレマイオス朝の守備隊都市を3世紀に復活させていません。',
       anchor: {key: 'gebelein', x: 5, y: 2, title: 'ゲベレイン（アフロディトポリス）', desc: 'ストラボン『地理書』17.1.47は、テーベの南に、ヘルモンティス、クロコディロポリスに続いて「アフロディテの町」アフロディトポリスを挙げ、その先にラトポリスを置く。', src: SRC.st47, period: '前1世紀末の記述'},
-      hint: '岩山の上にハトホルの神殿。登り口から神殿へ上れます。南の出口から街道へ戻れます。',
+      hint: '麓の日干し煉瓦遗構から段道を上り、低く残るハトホル神域へ。東斜面に岩窟礼拝堂とナイルが見えます。',
       court: {fill: 'R', set: [[3, 6, 'R'], [12, 7, 'R'], [2, 9, 'G'], [13, 9, 'G']]},
-      model: {name: 'ゲベレインのハトホル神殿（丘の上）', reliefs: false, stone: '#c9b089', stone2: '#b39670', zf: 3.5, hill: {r: 40, h: 22, twin: {dx: -95, dz: -10, r: 34, h: 26}},
-        enclosure:{W:27,L:31,H:3.2,t:1.3,gate:5.4}, hall: {W:12,D:9,H:5,nx:2,nz:1,colH:4,colR:.50}, inner:[{W:11,D:10,H:4.5}]},
+      model: {name:'ゲベレインの東山・ハトホル神域',custom:'gebelein',inspection:true,dims:{W:277,L:365,H:29},reliefs:false,stone:'#c9b089',stone2:'#b39670',zf:3.5},
       records: [
         ['rocks', 3, 5, '二つの岩', 'アラビア語の名「ゲベレイン」は「二つの山」を意味し、古代エジプト語の名 jnrtj「二つの岩」を映しているらしい。UCLAエジプト学百科事典によれば、南の丘（東の丘とも呼ばれる）の上には、少なくとも第2王朝から神殿が建っていた。東丘の調査では日干し煉瓦の壁体や岩棚の碑文が確認されている。ゲームでは囲壁と小規模な祠を置き、失われた建物の上部は推定として示す。', SRC.gebSurvey, '初期王朝時代以来'],
+        ['precinct', 7, 5, '丘上神域の残存部', '2018年調査では北南の大きな日干し煉瓦壁、石灰岩片の基礎、煉瓦四段ごとの葦マット、花崗岩ブロックが確認された。壁が神殿囲壁か要塞かは確定していないため、模型は低い断片のみを示す。', SRC.gebSurvey, '建築年代と3世紀の残存高は不明'],
         ['votive', 12, 5, 'ハトホルへの奉納', '神殿の石材のほかに残るのは、主に女神ハトホルに捧げられた奉納の銘文で、中王国時代からプトレマイオス朝・ローマ時代にまでおよぶ。', SRC.gebUEE, '中王国時代〜ローマ時代'],
-        ['garrison', 4, 8, 'パテュリスの陣営', 'ゲベレインはギリシア語でパテュリス、またアフロディトポリスと呼ばれた。前186年のテーベの反乱ののち、プトレマイオス6世の時代にここに軍の陣営が置かれたが、前88年に反乱軍に破壊され、その後この地が大きな町として住まわれることはなかった。兵士と神殿にかかわる数百のデモティック・ギリシア語の文書が見つかり、傭兵ホロスの文書や、ドリュトンとアポロニアの家族の文書がふくまれる。', SRC.gebWiki, '前2世紀〜前88年']],
+        ['garrison', 4, 8, 'パテュリスの終焉', 'パテュリスは前2世紀から前88年まで州都で、プトレマイオス朝に忠誠な守備隊都市だった。文書は前88年秋に急に途絶え、反乱で町が生き残らなかったと考えられる。後代の履歴は未研究のため、3世紀に守備隊市街を再現していない。', SRC.geb2019, '前2世紀〜前88年；後代は不明']],
       talk: [['shepherd', '丘のふもとの羊飼い ハトレス', 'pattig', [11, 8], '丘の上の女神さまは、川を上り下りする舟を見守っておられる。', [['丘の上には何が？', '古い神殿だ。昔の王たちの石が、何度も積み直されてきた。今は参る人も少ない。'], ['兵隊の町だったの？', 'ずっと昔、ギリシア人の王の兵の陣営があった。焼き払われてからは、町は戻らなかったそうだ。'], bye('登り道は急だ。息を整えていけ。')]]],
       inner: {id: 'gebelein_shrine', title: 'ゲベレイン — 丘の上の聖域', sub: '奉納の石が並ぶ小さな神殿', columnH: 3.2, badge: 'ハトホル神殿の内部',
         doorTitle: '丘への登り口', doorLabel: '丘の上の神殿へ登る', hint: '奥にハトホルの祠。南の出口から丘のふもとへ下りられます。',

@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -108,6 +108,11 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="philaemandulis">東柱廊背後のマンドゥリス礼拝堂</button>
 <button data-key="philaeimhotep">プトレマイオス5世のイムホテプ神殿</button>
 </nav>
+<nav id="gebeleinAngles" hidden>
+<button data-key="gebeleinprecinct">東山頂のハトホル神域</button>
+<button data-key="gebeleinrockshelf">東斜面の岩棚と岩窟礼拝堂</button>
+<button data-key="gebeleinfoot">パテュリスの麓遗構</button>
+</nav>
 <nav id="komomboAngles" hidden>
 <button data-key="komombocourt">16柱の前庭と二重軸</button>
 <button data-key="komomboterrace">二つの流路に挟まれた高台</button>
@@ -141,7 +146,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=9c27d1a1a817"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=b22e0881fc88"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -174,7 +179,10 @@ const presets={
  abydos:['abydos',[12,6,18],[0,3,-8],"アビュドス","Abydos","セティ1世神殿。前庭から白っぽい石の柱列を望む。","The pale stone colonnade of Seti I seen from the forecourt."],
  athribis:['athribis',[-10,4,16],[0,3.6,-3],"アトリビス","Athribis","上エジプトのレピト神殿。低い壁の上に前室の柱が並ぶ。","The columns of the temple of Repit in Upper Egypt rise above low screen walls."],
  herakleopolis:['herakleopolis',[7,3,16],[0,3,-2],"ヘラクレオポリス","Herakleopolis","ヘリシェフ神殿。巨像の間から中庭へ続く軸線は推定。","A reconstructed axis between the colossi into the court of Heryshef."],
- gebelein:['gebelein',[21,18,27],[0,9,-17],"ゲベレイン","Gebelein","岩丘の上のハトホル神域。丘の輪郭と囲壁は推定。","Hathor’s sanctuary stands above the plain. The hill profile and enclosure are conjectural."],
+ gebelein:['gebelein',[118,52,160],[-15,10,-20],"ゲベレインの二つの岩山","The two rock masses of Gebelein","南北に伸びる岩山と東のナイル。全長1.5キロメートルの南丘は焦点部分だけを圧縮表示し、個々の岩層と3世紀の水際は推定。","Rock masses extend north-south beside the Nile. Only a compressed focal segment of the 1.5-kilometre southern hill is shown; individual strata and the third-century bank are interpretive."],
+ gebeleinprecinct:['gebelein',[52,35,-18],[2,24,-53],"東山頂のハトホル神域","Hathor's precinct on the Eastern Mountain","北南の大きな日干し煉瓦壁、石灰岩基礎、四段ごとの葦マット、花崗岩の扉軸石は発掘報告に基づく。3世紀の上部は不明のため低い残存部のみとした。","The massive north and south mud-brick walls, limestone foundations, reed mats every four courses and granite door sockets follow the field report. Unknown third-century upper work is omitted."],
+ gebeleinrockshelf:['gebelein',[72,24,12],[39,12,-12],"東斜面の岩棚と岩窟礼拝堂","Eastern rock shelf and rock-cut chapel","ハトホルの岩窟礼拝堂の上に銘文の岩棚を配置。赤い線は銘文地帯の所在を示す抽象表現で、実物の写しではない。","The inscription shelf lies above Hathor's rock-cut chapel. Red marks only identify the epigraphic zone; they do not reproduce individual ancient texts."],
+ gebeleinfoot:['gebelein',[-78,14,63],[-42,2,15],"パテュリスの麓遗構","Remains of Pathyris at the foot","東山西斜面の住居区を、日干し煉瓦と土器片の集積で示す。町は前88年に終焉したとみられ、3世紀の大規模居住を復元していない。","Mud-brick and potsherd concentrations mark the western slope habitation area. The town probably ended in 88 BCE, so no large third-century settlement is reconstructed."],
  esna:['esna',[31,17,31],[7.5,4.4,-3.5],"エスナのクヌム神殿","Temple of Khnum at Esna","幅37メートル、奥行20メートル、高さ15メートルの列柱室。正面6本の柱とスクリーン壁の比率を考証値に合わせた。","The pronaos is 37 metres wide, 20 metres deep and 15 metres high. Its six-column facade and screen walls follow the documented proportions."],
  esnafacade:['esna',[20,8,18],[7.5,5.8,1.0],"六柱のファサード","Six-column facade","六本の柱の間をスクリーン壁がつなぐ。柱頭の花形と色の組合せは、現存する多様性を圧縮した復元。","Screen walls link the six facade columns. The varied floral forms and colours are a condensed reconstruction."],
  esnacolumns:['esna',[7.5,2.0,9.7],[7.5,2.25,4.4],"柱頭とスクリーン壁","Capitals and screen walls","正面の六本はスクリーン壁で結ばれる。奥には6本ずつ3列の独立柱があり、内部では六本の梁が天井を七区画に分ける。彩色は解釈的復元。","Screen walls link the six facade columns. Behind them stand three rows of six freestanding columns, with six architraves dividing the ceiling into seven zones. The colour is interpretive."],
@@ -320,7 +328,7 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['nesmeti','elephantine','satet','philae','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
@@ -357,7 +365,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep','gebeleinprecinct','gebeleinrockshelf','gebeleinfoot','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

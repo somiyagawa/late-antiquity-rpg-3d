@@ -22,7 +22,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -512,6 +512,28 @@ if(global.gc)global.gc();
   for(const id of ['philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep'])
     assert.ok(html.includes(`data-key="${id}"`),id);
   console.log(`Old Philae island, colonnades, southern chapels, north temples and Biga Abaton OK · ${island.k.length/3} triangles`);
+}
+
+// Gebelein is a clipped section of the Eastern Mountain, not two generic
+// cones or a conjectural complete temple. Archaeological anchors remain
+// separately legible in the shared playable/gallery builder.
+{
+  const {mhGebeleinRidge,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.gebelein;
+  assert.equal(model.custom,'gebelein');
+  assert.deepEqual([model.dims.W,model.dims.L,model.dims.H],[277,365,29]);
+  const site=new Nc();mhGebeleinRidge(site,0,0,0,model);
+  assert.ok(site.k.length/3>1500&&site.k.length/3<30000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.ok(new Set(site.k).size>=5,'ridge, brick, stone, water and dark surfaces remain distinct');
+  const gallery=new Nc();mhTempleStudy(gallery,'gebelein');
+  assert.ok(Math.abs(gallery.k.length-site.k.length)<100);
+  assert.match(engine,/for\(let yy=1\.55;yy<h;yy\+=1\.45\)/);
+  assert.match(monuments,/PAM 27\/1, pp\. 235–244/);
+  assert.match(monuments,/PAM 28\/2, pp\. 215–237/);
+  for(const id of ['gebeleinprecinct','gebeleinrockshelf','gebeleinfoot'])
+    assert.ok(html.includes(`data-key="${id}"`),id);
+  console.log(`Gebelein ridge, precinct, rock shelf and foot remains OK · ${site.k.length/3} triangles`);
 }
 
 // Elephantine uses one 120 × 35 m Khnum-sanctuary model in the playable site
