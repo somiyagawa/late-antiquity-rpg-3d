@@ -7,7 +7,7 @@
 | 場所 | 本編の地図・動線 | 見学用の視点 |
 | --- | --- | --- |
 | ナクト墓 TT52 | 西岸 `v13_thebes_west` の岩窟前庭。「探索の手がかり」から横広間の資料へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52court) ／ [農耕図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52) ／ [供物行列](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52north) ／ [北側天井](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52ceiling) |
-| レクミラ墓 TT100 | 同地図の丘の南寄り。岩を削った前庭と中央の墓口。「探索の手がかり」から長廊の工房図へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100court) ／ [池の水汲み](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100water) ／ [煉瓦作り](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100) |
+| レクミラ墓 TT100 | 同地図の丘の南寄り。墓口から横広間と奥の開口まで。「探索の手がかり」から長廊の断面へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100court) ／ [墓口](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100mouth) ／ [長廊断面](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100section) ／ [扉の鋳造](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100cast) ／ [偽扉](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100end) ／ [池の水汲み](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100water) ／ [煉瓦作り](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100) |
 | メンナ墓 TT69 | 同地図の北西寄りの前庭。「探索の手がかり」から長廊の資料へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69court) ／ [TT69 漁猟図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69) |
 | 王妃の谷 | 同じ資料画面で「王妃 QV66」を選択。専用の歩行地図なし | [QV66 セネト遊戯図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#qv66) |
 | 王家の谷 | 西岸の北口 (3,0) から `kings_valley` へ。谷の (3,3) と (14,7) の入口から既存の墓内へ進む | [KV2 第一通廊](https://late-antiquity-rpg-3d.vercel.app/landscape.html#kv2) ／ [KV6 埋葬室](https://late-antiquity-rpg-3d.vercel.app/landscape.html#kv6) |
@@ -35,6 +35,13 @@
 - **推定**　TT52より南側に配置。左右で異なる開き方は図4を概算し、手前11 mで片側約3.7 m、他方約2.6 m広げた。入口の幅1.28 m、高さ2.34 m、正面の岩盤高4.65 m、岩粉の堆積と入口の影は作画値。正確な座標・方位を測地復元していない。奥の横広間と天井の高くなる長廊は歩行可能にしていない。
 - **位置と工程**　Virginia L. Emery, [“Mud-Brick”](https://escholarship.org/uc/item/7v84d6rh), *UCLA Encyclopedia of Egyptology* (2011), pp. 5–6, “Art and Artifacts” と同所引用の Davies (1943), I, pp. 54–55, II, pls. LVIII–LIX。長廊の慣例上の南壁、東半下方にある建設作業のうち水汲み、泥運び、型での成形を示す。図録の方位と実方位は異なる。図中の池や作業場を墓前の実景としては置かない。
 - **画像**　Nina de Garis Davies による第18王朝（館の年代は前1479–1425年頃）の絵の原寸模写。紙にテンペラ、The Metropolitan Museum of Art, Rogers Fund, 1930、いずれも Public Domain。[30.4.89, *Brickmakers Getting Water from a Pool*](https://www.metmuseum.org/art/collection/search/544648)（高48.5 × 幅45.5 cm、[原画像](https://images.metmuseum.org/CRDImages/eg/original/DP-20494-001.jpg)）と [30.4.77, *Brickmakers*](https://www.metmuseum.org/art/collection/search/544649)（高48 × 幅68.5 cm、[原画像](https://images.metmuseum.org/CRDImages/eg/original/DT10882.jpg)）。長辺1600 px以内のWebPを配信。縁と整理番号を表示範囲から外し、模写寸法を目安に別々の壁面として観察する。二図の継ぎ目や欠損の内容は補っていない。
+
+#### TT100　長廊の高さ、鋳造図と奥壁
+
+- **本編と断面**　[Sevilla Lara 2026, pp. 294–296, 図4](https://revistas.usal.es/uno/index.php/1989-9289/article/download/31603/29782/123141#page=21)（Davies 1943, II, pl. VI 掲載）。本編では前庭正面の暗い面を外し、横広間（21.59 × 2.33 m、高さ3.30 m）を挟んで長廊へ続く軸線を造形。開口の幅・高さと奥の暗がりまでの距離は推定。歩行範囲、主目標、衝突判定、保存項目は従来どおり。画像は見学時のみ取得する。
+- **寸法の扱い**　長廊は長さ26.89 m、幅2.04 m。床を水平とし天井高を3.00 mから8.08 mへ直線補間すると約10.7°になる。論文の記載角12°と同時に満たせないため、両端の高さを優先した。長廊断面では手前の壁を外し、奥壁視点では両壁を表示。地山の厚み、漆喰の剝落、陰影は観察用の仮定。無地部分にも壁画があり、実際の残存分布を示さない。竪坑と推定にとどまる埋葬施設は描かない。
+- **図像**　Nina de Garis Davies, [*Casting Metal, Tomb of Rekhmire*, 33.8.5](https://www.metmuseum.org/art/collection/search/544646), The Metropolitan Museum of Art, Rogers Fund, 1933。第18王朝の原画（館の年代は前1479–1396年頃）を1927年に紙にテンペラで原寸模写。高59 × 幅90.5 cm。[Public Domain画像](https://images.metmuseum.org/CRDImages/eg/original/33.8.5_EGDP017259.jpg)を長辺1600 pxのWebPに縮小し、表示時に周縁を除外。館の[図録 p.24](https://www.metmuseum.org/-/media/files/about-the-met/curatorial-departments/egyptian/facsimiles/2013_rekhmire_web.pdf#page=29)はアメン神殿の金属扉の鋳造と同定。Stephen Quirke (2023), [“Centres of goldworking in ancient Egypt: Egyptological questions and sources”, *Ancient Egyptian Gold*, ch. 2, fig. 2.16a](https://discovery.ucl.ac.uk/id/eprint/10173510/1/Ancient_Egyptian_Gold_b_Chapter2.pdf#page=64) と対照。湯口の列と扉二枚を示し、金属の組成は特定しない。南壁の工房図中の正確な位置を測定できていないため、横広間側から4.8 m、下端高1.54 mは仮置き。3世紀に工房が稼働している描写は加えていない。
+- **奥壁**　上記図4・p.295と[現地写真](https://www.flickr.com/photos/24729615%40N00/49919524312)に基づき、岩盤の偽扉、小型の偽扉、壁龕を下から順に配置。[ルーヴル美術館 N 225 / C 74](https://collections.louvre.fr/ark:/53355/cl010022655) の材質（桃色花崗岩）と寸法（高146 × 幅81 cm）を小型偽扉に採用。上下の間隔、下段の大きさ、枠の段差、壁龕の奥行は仮定。これは旧配置の検討図であり、3世紀に石碑がそこに残っていたかは未確認。像、石碑の供物文や緑の彩色は補っていない。
 
 ### 3世紀の扱いと本編の範囲
 
@@ -87,4 +94,4 @@
 
 - 葬祭殿の第一塔門と外郭の既存寸法を維持。従来の屋根付き空間の手前をメディネト・ハブで28 m、ラメセウムで22 m切り分け、第二中庭とした。この奥行、側壁の高さ、王像の冠や姿形、第二塔門内の図の幅（約10 mと約20 m）は暫定値。ハブ第一中庭の土面は1.25 mかさ上げした。列柱廊に隠れない範囲に線図を収めた。トリノの写真は照合のみに用いた。
 - 地図上の二つの王墓は既存の岩壁メッシュを利用。床、柱、出入口、地形、通行判定、発見記録を変更しない。壁面の右方向を外向き法線から決め、石面の左右と版の左右を合わせる。KV2とKV6の両図とも本編で保存される新しいフラグはない。
-- 次はレクミラ墓 TT100 の鋳造図と長廊断面の照合。TT52の西壁の宴会場面と側壁、奥室、TT69とQV66の全室・経路、両王墓の他の壁と天井、両葬祭殿の奥の諸室、同時期の周囲の建物、現地の人物・会話演出は未改修。エジプトの他地域は[従来の進捗](landscape-3c.md)を維持する。
+- TT100では工房図各段の測位、奥壁の碑文、横広間の装飾が残る。次はTT52西壁の宴会図と楽人の位置を照合。TT52の西壁の宴会場面と側壁、奥室、TT69とQV66の全室・経路、両王墓の他の壁と天井、両葬祭殿の奥の諸室、同時期の周囲の建物、現地の人物・会話演出は未改修。エジプトの他地域は[従来の進捗](landscape-3c.md)を維持する。

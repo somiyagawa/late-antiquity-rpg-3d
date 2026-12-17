@@ -906,6 +906,22 @@ console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK')
     assert.ok(b.k.length/3>1000&&b.k.length/3<7500,item.name+' triangle budget');
     console.log('Thebes',item.name,b.k.length/3,'triangles');
   }
+  // Check the section in metres, including the two ceiling endpoints,
+  // wall facing, image size and the closed axial view without a second image.
+  for(const id of ['tt100cast','tt100end']){
+    const b=new Nc();
+    window.test.mhWestStudy(b,id);
+    const vertex=(x,y,z)=>b.p.some((v,i)=>i%3===0&&Math.hypot(v*1.85-x,b.p[i+1]*1.85-y,b.p[i+2]*1.85-z)<1e-5);
+    for(const z of [0,2.04])assert.ok(vertex(0,3,z)&&vertex(26.89,8.08,z));
+    assert.ok(b.p.every(Number.isFinite)&&b.n.every(Number.isFinite)&&b.k.length/3<1500);
+    if(id==='tt100cast'){
+      assert.equal(b.mhReliefs.length,1);
+      const {corners:[a,r,,u],opt}=b.mhReliefs[0];
+      assert.equal(opt.key,id);
+      assert.ok(Math.abs((r[0]-a[0])*1.85-.905)<1e-5&&Math.abs((u[1]-a[1])*1.85-.59)<1e-5);
+      assert.equal(readFileSync(join(root,'public/assets/thebes',id+'.webp')).toString('ascii',8,12),'WEBP');
+    }else assert.ok(!b.mhReliefs?.length);
+  }
   const hall=new Nc();
   window.test.mhWestStudy(hall,'tt52');
   const plates=hall.mhReliefs;
@@ -985,6 +1001,13 @@ for(const backend of ['webgl','cpu']){
   ctx.location.hash='#tt52north';listeners.hashchange();
   assert.ok(classes.has('cutaway'));
   assert.equal(node('#plate').href,'./assets/thebes/tt52north.webp');
+  for(const k of ['tt100mouth','tt100section','tt100end','tt100cast']){
+    ctx.location.hash='#'+k;listeners.hashchange();
+    assert.equal(node('#plate').hidden,k!=='tt100cast');
+    assert.equal(classes.has('cutaway'),k!=='tt100mouth');
+    assert.ok(!node('#westAngles').hidden);
+  }
+  assert.equal(node('#plate').href,'./assets/thebes/tt100cast.webp');
   ctx.location.hash='#tt100water';listeners.hashchange();
   assert.equal(node('#plate').href,'./assets/thebes/tt100water.webp');
   ctx.location.hash='#tt100court';listeners.hashchange();

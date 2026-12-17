@@ -560,7 +560,7 @@ function mhLandscapeView(canvas,software=false) {
       if(id==='tt52court'||id==='tt69court'||id==='tt100court'){
         mhQurnaCourt(data,0,id);
         data.box(0,-.42,0,105,105,.41,Ee('#c5a77e'),U.rubble);
-      }else if(Object.hasOwn(MH_THEBES,id))mhWestStudy(data,id);
+      }else if(id==='tt100end'||Object.hasOwn(MH_THEBES,id))mhWestStudy(data,id);
       else if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
       else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
@@ -618,7 +618,7 @@ function mhLandscapeView(canvas,software=false) {
     scene.fog.near=id==='sphinx'?60:offshore?88:22;
     scene.fog.far=id==='sphinx'?492:offshore?343:196;
     const span=id==='giza'?96:id==='coptos'?170:id==='tebtunis'?125:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
-    const extent=Object.hasOwn(MH_THEBES,id)?(id==='habu'||id==='ramesseum'?22:4):portrait!==null?10:span;
+    const extent=id==='tt100cast'?10:Object.hasOwn(MH_THEBES,id)?(id==='habu'||id==='ramesseum'?22:4):portrait!==null?10:span;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -632,7 +632,7 @@ function mhLandscapeView(canvas,software=false) {
     sun.color.setHex(lowSun?0xffc387:0xffe1b5);
     sun.intensity=lowSun?3.25:3.55;sky.intensity=lowSun?.98:1.28;
     // Diffuse study light on the cutaway, including the underside of the ceiling.
-    if(id==='tt52'){sun.intensity=lowSun?.65:1;sky.intensity=lowSun?2.15:2.7;}
+    if(id==='tt52'||id==='tt100cast'||id==='tt100end'){sun.intensity=lowSun?.65:1;sky.intensity=lowSun?2.15:2.7;}
     if(r)r.shadowMap.needsUpdate=true;
   }
   return {focus,draw,inspect:()=>cpu?cpu.inspect():mhFrameVisible(r.getContext())};
@@ -2743,8 +2743,8 @@ function mhWestJournal(zone,ground){
     const en=(typeof I18N!=='undefined'&&I18N.lang?I18N.lang():document.documentElement.lang)==='en';
     link.href='./landscape.html'+(en?'?lang=en':'')+'#'+view;
     if(nakht){
-      rekh.href='./landscape.html'+(en?'?lang=en':'')+'#tt100';
-      rekh.textContent=en?'Rekhmire · Making bricks, TT100 ↗':'レクミラ墓 TT100 の煉瓦作りを見る ↗';
+      rekh.href='./landscape.html'+(en?'?lang=en':'')+'#tt100section';
+      rekh.textContent=en?'Rekhmire · Passage and workshops, TT100 ↗':'レクミラ墓 TT100 の長廊と工房図を見る ↗';
       nakht.href='./landscape.html'+(en?'?lang=en':'')+'#tt52';
       nakht.textContent=en?'Nakht · Farming scenes and ceiling, TT52 ↗':'ナクト墓 TT52 の農耕図と天井を見る ↗';
     }
@@ -3112,7 +3112,30 @@ function mhQurnaCourt(m,base,id){
     const x=s*door;
     quad([x,0,0],[x,0,-throat],[x,lintel,-throat],[x,lintel,0],shade,[2*x,0,0]);
   }
-  block(0,0,-throat,door*2,lintel,.04,dark,U.dark);
+  if(rekh){
+    // The mouth opens into a cross hall. Only model the start of the
+    // axial passage here, without textures or a new playable exit.
+    const span=21.59, depth=2.33, high=3.3, rear=throat+depth;
+    const half=.54, soffit=2.4, middle=-throat-depth/2;
+    block(0,-.16,middle,span,.16,depth,Ee('#886c50'),U.rubble);
+    m.under(0,base+l(rise+high),l(middle),l(span),l(depth),shade,U.bedrock);
+    for(const s of [-1,1]){
+      const edge=s*span/2;
+      quad([edge,0,-throat],[edge,0,-rear],[edge,high,-rear],[edge,high,-throat],shade,[2*edge,1,0]);
+      block(s*(span/2+half)/2,0,-rear-.05,span/2-half,high,.1,Ee('#705139'),17);
+      block(s*(span/2+door)/2,0,-throat+.04,span/2-door,high,.08,shade);
+      block(s*(half+.06),0,-rear-1.3,.12,soffit,2.6,shade);
+    }
+    block(0,soffit,-rear-.05,half*2,high-soffit,.1,shade);
+    block(0,-.16,-rear-1.3,half*2,.16,2.6,shade);
+    m.under(0,base+l(rise+soffit),-l(rear+1.3),l(half*2),l(2.6),shade,U.bedrock);
+    block(0,0,-rear-2.6,half*2,soffit,.04,dark,U.dark);
+    // Feather the light from the existing court floor into the recessed entry.
+    for(let i=0;i<14;i++){
+      const f=i/14, z=-throat*f;
+      block(0,.002,z-throat/28,door*2,.002,throat/14,tint(dust,1-.63*f),U.rubble);
+    }
+  }else block(0,0,-throat,door*2,lintel,.04,dark,U.dark);
   m.under(0,base+l(rise+lintel),-l(throat/2),l(door*2),l(throat),shade,U.bedrock);
   block(0,-.19,(left-throat)/2,width*2,.19,left+throat,dust,U.rubble);
   // No modern retaining wall or stone ramp. The outer lips rise above
@@ -3273,6 +3296,7 @@ const MH_THEBES={
   tt52north:{crop:[.018,.038,.962,.941]},
   tt52ceiling:{crop:[.033,.037,.938,.913]},
   // Nina de Garis Davies, Met 30.4.77 and 30.4.89. Exclude mount and inventory number.
+  tt100cast:{crop:[.012,.027,.971,.946]}, // Met 33.8.5
   tt100:{crop:[.034,.047,.928,.903]},
   tt100water:{crop:[.046,.066,.911,.856]},
   tt69:{crop:[.027,.036,.953,.934]}
@@ -3336,7 +3360,65 @@ function mhWestTemple(m,t,id){
   return result;
 }
 
+// Longitudinal section, conventional south wall. Metres along the level
+// floor from the transverse hall. The opposite wall is cut away.
+function mhRekhmirePassage(m,enclosed){
+  const L=26.89, D=2.04, H=8.08;
+  const p=(...v)=>v.map(l), ceiling=x=>3+(H-3)*x/L;
+  const stone=Ee('#b99b73'), face=Ee('#e3cda7'), shade=Ee('#856647'), cut=Ee('#795d42');
+  const tint=(col,f)=>col.map(c=>c*f);
+  const block=(x,y,z,w,h,d,color,mat=17)=>m.box(l(x),l(y),l(z),l(w),l(d),l(h),color,mat);
+  const quad=(a,b,c,d,col,inside,mat=17)=>m.quad(p(...a),p(...b),p(...c),p(...d),col,p(...inside),mat);
+  block(L/2,-.25,D/2,L,.25,D,stone,U.bedrock);
+  // A continuous sloping soffit, with the section edge exposed to the viewer.
+  quad([0,3,0],[L,H,0],[L,H,D],[0,3,D],stone,[0,4,0],U.bedrock);
+  quad([0,3,D],[L,H,D],[L,H+.28,D],[0,3.28,D],cut,[0,3,0],U.bedrock);
+  quad([0,3.28,0],[L,H+.28,0],[L,H+.28,D],[0,3.28,D],shade,[0,2,0],U.bedrock);
+  // Graded return light, ragged margins where the plaster meets the rock.
+  function strip(i){
+    const x=L*i/112,h=ceiling(x);
+    return [0,.09+.18*Jt(i,3)+.075*Math.cos(x*2),h-.12-.18*Jt(i,4),h].map(y=>[x,y,0]);
+  }
+  let prev=strip(0);
+  for(let i=1;i<=112;i++){
+    const cur=strip(i), f=1-.24*i/112;
+    for(let k=0;k<3;k++){
+      const col=k===1?tint(face,f):tint(stone,f*(.76+.21*Jt(i,k)));
+      quad(prev[k],cur[k],cur[k+1],prev[k+1],col,[0,0,-1],k===1?17:U.bedrock);
+    }
+    prev=cur;
+  }
+  // Casting scene. Approximate station and elevation only. No guessed text.
+  const a=4.8,b=a+.905,y=1.54,t=y+.59;
+  if(enclosed){
+    // In the axial view both walls frame the terminal stela.
+    quad([0,0,D],[L,0,D],[L,H,D],[0,3,D],tint(face,.82),[0,1,D+1]);
+  }else mhRelief(m,'thebes',[p(a,y,.002),p(b,y,.002),p(b,t,.002),p(a,t,.002)],{key:'tt100cast'});
+  // End wall, two false doors and a real recess. No invented statue.
+  const mid=D/2, niche=1.04, sill=5.13, top=7.37;
+  block(L+.32,0,mid,.64,sill,D,stone);
+  block(L+.32,top,mid,.64,H-top,D,stone);
+  for(const s of [-1,1])block(L+.32,sill,mid+s*(D+niche)/4,.64,top-sill,(D-niche)/2,stone);
+  block(L+.66,sill,mid,.04,top-sill,niche,Ee('#493428'),U.dark);
+  m.under(l(L+.32),l(top),l(mid),l(.64),l(niche),shade,U.bedrock);
+  function door(base,w,h,col){
+    // Stepped jambs and transverse lintels contained within the stated size.
+    const unit=w/15;
+    block(L-.02,base,mid,.04,h,w,tint(col,.62));
+    for(let i=0;i<3;i++){
+      const span=w-4*i*unit, x=L-.055-.018*i;
+      for(const s of [-1,1])block(x,base,mid+s*(span-1.65*unit)/2,.045,h-(i+1)*2*unit,1.65*unit,col);
+      block(x,base+h-(i+1)*2*unit,mid,.05,1.84*unit,span,tint(col,1.07));
+    }
+    block(L-.09,base+h*.54,mid,.06,h*.19,w*.44,tint(col,.91));
+    block(L-.11,base+h*.515,mid,.06,.024*h,w*.61,col);
+  }
+  door(.1,1.75,2.88,Ee('#d7b27d'));
+  door(3.18,.81,1.46,Ee('#ae6e56'));
+}
+
 function mhWestStudy(m,id){
+  if(id==='tt100cast'||id==='tt100end')return mhRekhmirePassage(m,id==='tt100end');
   if(id==='tt52')return mhNakhtHall(m);
   if(id==='habu'||id==='ramesseum'){
     m.templeOverview=true;

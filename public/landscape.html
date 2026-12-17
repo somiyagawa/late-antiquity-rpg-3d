@@ -183,6 +183,10 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="tt52north">供物行列</button>
 <button data-key="tt52ceiling">天井</button>
 <button data-key="tt100court">レクミラ墓前庭</button>
+<button data-key="tt100mouth">墓口</button>
+<button data-key="tt100section">長廊断面</button>
+<button data-key="tt100cast">扉の鋳造</button>
+<button data-key="tt100end">奥壁の偽扉</button>
 <button data-key="tt100water">水汲み</button>
 <button data-key="tt100">煉瓦作り</button>
 <button data-key="tt69court">メンナ墓前庭</button>
@@ -221,7 +225,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=51c8c860ea9e"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=718788d92111"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -231,6 +235,10 @@ const presets={
  tt52north:['tt52',[-.23,.77,1.13],[-.643,.722,0],"ナクト墓 TT52　供物を運ぶ人々","Nakht · Offerings for the dead","入口の左、東壁北半。三段に並んだ人々が供物を運ぶ。右には供物に水を注ぐナクトと妻タウイ。デイヴィスの模写に残る欠損は補っていない。","North half of the east wall, left of the opening. Three rows of bearers approach Nakht and his wife Tawy. The gaps in Davies’s copy are left unfilled."],
  tt52ceiling:['tt52',[-.65,.11,.93],[-.66,1.09,.39],"ナクト墓 TT52　横広間の北側天井","Nakht · North ceiling","黄帯で区切った二つの区画。赤と青の折線の間で下地の色が変わる。梁を表す帯には文字がない。模写を確認できる北側だけを表示した。","The ground colour changes between the two zigzag panels. The yellow bands imitate beams and bear no writing. The facsimile covers only the north bay."],
  tt100court:['tt100court',[2.4,5.12,10.9],[0,1.95,1.6],"レクミラ墓 TT100　谷へ開く前庭","Rekhmire · Forecourt, TT100","幅約19メートル。中央の入口から谷の方へ、左右の岩壁の間が広がる。前庭の端と3世紀の堆積量はわからない。","The rock faces splay toward the valley from a court about 19 m wide. Its outer limit and the depth of debris in the third century are unknown."],
+ tt100mouth:['tt100court',[.275,1.63,1.86],[0,1.37,-.59],"レクミラ墓 TT100　横広間を望む","Rekhmire · Looking into the hall","岩の切れ目の奥に、左右に延びる横広間がある。その奥の開口が長廊に続く。3世紀に入口がどこまで露出していたかは不明。","Beyond the rock cutting the hall extends to either side. The opening across the hall leads to the long passage. The extent of burial in the third century is unknown."],
+ tt100section:['tt100cast',[4.9,3.05,9.7],[7.25,2.05,.45],"レクミラ墓 TT100　長廊の断面","Rekhmire · Passage section, TT100","左が横広間側。長さ約27メートルの廊下で、天井高は手前の3メートルから奥の8.08メートルへと増す。手前の壁を外し、工房図の一部だけを示した。","From the hall at left, the ceiling rises from 3 to 8.08 m over nearly 27 m. The near wall is cut away. Only one workshop detail is shown."],
+ tt100cast:['tt100cast',[2.805,1.026,.516],[2.84,1.003,0],"レクミラ墓 TT100　アメン神殿の扉を鋳る","Rekhmire · Casting a temple door, TT100","二人が棒でるつぼを支え、並んだ湯口へ金属を注ぐ。右上に扉が二枚。ニーナ・デイヴィスの原寸模写。長廊内での掲示位置は推定。","Two men support a crucible on rods and pour metal into a row of sprues. Two door leaves appear above. Facsimile by Nina de Garis Davies. Placement is approximate."],
+ tt100end:['tt100end',[8.8,1.78,.55],[14.53,2.18,.55],"レクミラ墓 TT100　偽扉の上の壁龕","Rekhmire · Niche above the false doors","長廊はここで終わる。岩に刻んだ偽扉と、小さな桃色花崗岩の偽扉を上下に復元した。3世紀の残存状況は不明。","The passage ends here. A small pink granite false door is shown above a larger one cut in the rock. Their third-century condition is unknown."],
  tt100water:['tt100water',[.018,.735,.405],[0,.726,0],"レクミラ墓 TT100　池の水を汲む","Rekhmire · Drawing water, TT100","長廊南壁の工房図。池は上から、岸の木々は横から描かれる。波形の水面に二人が身をかがめる。ニーナ・デイヴィスの原寸模写。","Workshop scenes, south wall of the passage. The pool is seen from above, its trees in profile. Two men bend over the zigzag ripples. Facsimile by Nina de Garis Davies."],
  tt100:['tt100',[-.035,.716,.405],[0,.703,0],"レクミラ墓 TT100　日干し煉瓦を作る","Rekhmire · Making mud bricks, TT100","長廊南壁の下部。泥を頭に載せて運び、右上で型を使って煉瓦を作る。ニーナ・デイヴィスの原寸模写。3世紀の入室可否は不明。","Lower south wall of the passage. Mud is carried on the head and shaped in a mould at upper right. Facsimile by Nina de Garis Davies. Third-century access is uncertain."],
  tt69court:['tt69court',[1.23,5.58,8.5],[0,2.34,2.89],"メンナ墓 TT69　低い囲いと煉瓦の段","Menna · Sunken court, TT69","日干し煉瓦の段を下りた先に、岩を削った前庭がある。入口右の古い開口はすでに埋められていた。段数や壁の残存高は推定。","Mud-brick steps descend to a court cut into limestone. An earlier opening to the right had already been filled. The step count and surviving wall heights are estimates."],
@@ -435,7 +443,13 @@ document.addEventListener('visibilitychange',()=>{
  else syncMotion();
 });
 canvas.addEventListener('webglcontextlost',()=>{failure='lost';clearCheck();syncMotion();report()});
-function draw(){if(viewer&&!failure)return viewer.draw(yaw,pitch,distance,hasMotion()?elapsed:performance.now()/1000)}
+function draw(){
+ if(!viewer||failure)return;
+ // Fit the entire long section even on a narrow handset.
+ const aspect=canvas.clientWidth/canvas.clientHeight;
+ const fit=key==='tt100section'&&aspect>0?Math.max(1,(aspect<1?1.39:2.04)/aspect):1;
+ return viewer.draw(yaw,pitch,distance*fit,hasMotion()?elapsed:performance.now()/1000);
+}
 function animate(now){
  frame=0;
  if(!viewer||failure||sample||!hasMotion()||paused||document.hidden)return;
@@ -455,12 +469,13 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- const court=key==='tt52court'||key==='tt69court'||key==='tt100court';
- const west=court||['tt52','tt69','tt100','tt100water','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
+ const court=key==='tt52court'||key==='tt69court'||p[0]==='tt100court';
+ const west=court||['tt52','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
  $('#westLink').textContent=en?'Theban wall art':'テーベ西岸の壁画';
- $('section').classList.toggle('cutaway',p[0]==='tt52');
+ const passage=p[0]==='tt100cast'||p[0]==='tt100end';
+ $('section').classList.toggle('cutaway',p[0]==='tt52'||passage);
  $('#westAngles').hidden=!west;
- $('#plate').hidden=!west||court;
+ $('#plate').hidden=!west||court||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
  if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:p[0])+'.webp';
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
@@ -468,6 +483,7 @@ function labels(){
  document.documentElement.lang=en?'en':'ja';
  const short={tt52court:['ナクト前庭','Nakht court'],tt52:['農耕図 TT52','Farming TT52'],
    tt52north:['供物行列','Bearers'],tt52ceiling:['北側天井','Ceiling'],tt69court:['メンナ前庭','Menna court'],
+   tt100mouth:['墓口','Entrance'],tt100section:['長廊断面','Passage'],tt100cast:['扉の鋳造','Casting'],tt100end:['奥壁の偽扉','False doors'],
    tt100court:['レクミラ前庭','Rekhmire court'],tt100water:['水汲み','Drawing water'],tt100:['煉瓦作り TT100','Bricks TT100'],
    tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
    kv2:['王墓 KV2','KV2'],kv6:['王墓 KV6','KV6'],habu:['メディネト・ハブ','Medinet Habu'],
@@ -480,7 +496,7 @@ function labels(){
  }
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
- if(west)$('#era').textContent=['tt52','tt69','tt100','tt100water','qv66','kv2','kv6'].includes(p[0])?
+ if(west)$('#era').textContent=['tt52','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6'].includes(p[0])?
    (en?'THEBES  /  TOMB WALL STUDY':'テーベ西岸　／　墓室の壁面資料'):
    (en?'THEBES  /  THIRD-CENTURY RECONSTRUCTION':'テーベ西岸　／　3世紀の推定復元');
  $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';
@@ -507,6 +523,18 @@ function start(){
 function move(dx,dy,s=1){
 
  changed();yaw+=dx;
+ if(key==='tt100mouth'){
+   yaw=Math.max(-.48,Math.min(.48,yaw));
+   pitch=Math.max(-.15,Math.min(.32,pitch+dy));
+   distance=Math.max(standard*.42,Math.min(standard*1.7,distance*s));
+   draw();return;
+ }
+ if(key==='tt100end'){
+   yaw=Math.max(-1.64,Math.min(-1.50,yaw));
+   pitch=Math.max(-.32,Math.min(.28,pitch+dy));
+   distance=Math.max(standard*.26,Math.min(standard*1.24,distance*s));
+   draw();return;
+ }
  if(presets[key][0]==='tt52'){
    yaw=Math.max(-.71,Math.min(.71,yaw));
    pitch=key==='tt52ceiling'?Math.max(-1.55,Math.min(-.54,pitch+dy)):

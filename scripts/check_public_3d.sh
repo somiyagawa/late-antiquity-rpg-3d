@@ -42,7 +42,7 @@ for host in "${hosts[@]}"; do
     karanisaltar dendera denderaprecinct denderagate denderamammisi denderalake denderaisis abydos
     abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu
     edfugate edfucourt luxor luxoreast luxorface luxorseated luxorwest tt52court
-    tt52 tt52north tt52ceiling tt100court tt100water tt100 tt69court tt69 qv66 kv2 kv6
+    tt52 tt52north tt52ceiling tt100court tt100mouth tt100section tt100cast tt100end tt100water tt100 tt69court tt69 qv66 kv2 kv6
     habu habucourt ramesseum komombo komombocourt komomboterrace gebelein gebeleinprecinct
     gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor
     philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine
