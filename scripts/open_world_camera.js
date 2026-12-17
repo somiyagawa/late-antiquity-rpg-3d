@@ -1,0 +1,35 @@
+// Third-person camera: fixed at character height, independent of the diorama's
+// site-specific sightseeing offsets. Shorten toward the player at obstructions.
+function mhWalkCamera(dt, pos, width, height) {
+  const scale=It?.fieldFigureScale||1, factor=height>width?1.15:1;
+  const pitch=yt(C.pitchT,.04,.63), yaw=C.yaw;
+  const desired=scale*yt(C.walkDist||3.6,1.9,5.8)*factor;
+  const headY=pos.y+scale*.78, targetX=pos.x, targetZ=pos.z;
+  const dx=-Math.sin(yaw)*Math.cos(pitch)*desired, dz=Math.cos(yaw)*Math.cos(pitch)*desired;
+  const dy=Math.sin(pitch)*desired+scale*.42;
+  const grid=It?.grid, blocked=(x,y,z)=>{
+    if(Ie.length&&Gc(Ie,x,y,z))return true;
+    const ch=grid?.[Math.round(z)]?.[Math.round(x)];
+    if(ch&&'FRW#BCTHML'.includes(ch)&&y<H(x,z)+scale*1.35)return true;
+    return qe?.heightAt&&y<qe.heightAt(x,z)+scale*.16;
+  };
+  let safe=1;
+  for(let j=1;j<=24;j++){const f=j/24;if(blocked(targetX+dx*f,headY+dy*f,targetZ+dz*f)){safe=Math.max(.06,(j-1)/24-.035);break}}
+  C.walkBoom=Math.min(safe,(C.walkBoom??1)+(safe-(C.walkBoom??1))*(1-Math.exp(-dt*7)));
+  const d=C.walkBoom;
+  o.position.set(targetX+dx*d,headY+dy*d,targetZ+dz*d);
+  C.focus.copy(pos); C.look.set(targetX+Math.sin(yaw)*scale*.65,headY-scale*.22,targetZ-Math.cos(yaw)*scale*.65);
+  C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
+  const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}
+  o.lookAt(C.look);
+}
+
+// Only hide a companion while they stand between the player and the lens.
+function mhWalkOccludes(follower,player) {
+  if(te.active||me.e>=.01||It?.isSeaVoyage)return false;
+  const x=o.position.x-player.x,z=o.position.z-player.z,length=Math.hypot(x,z);
+  if(length<.01)return false;
+  const a=follower.x-player.x,b=follower.z-player.z;
+  const along=(a*x+b*z)/length,side=Math.abs(a*z-b*x)/length;
+  return along>0 && along<length && side<.36*(It?.fieldFigureScale||1);
+}
