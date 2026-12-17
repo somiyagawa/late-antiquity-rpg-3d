@@ -101,6 +101,9 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="philaehathor">ハトホル神殿の十二柱前庭</button>
 <button data-key="philaeharendotes">ハレンドテス神殿の四柱正面</button>
 <button data-key="philaebiga">ハドリアヌス門からビガ島へ</button>
+<button data-key="philaearensnuphis">南西のアレンスヌフィス神殿</button>
+<button data-key="philaemandulis">東柱廊背後のマンドゥリス礼拝堂</button>
+<button data-key="philaeimhotep">プトレマイオス5世のイムホテプ神殿</button>
 </nav>
 <nav id="komomboAngles" hidden>
 <button data-key="komombocourt">16柱の前庭と二重軸</button>
@@ -135,7 +138,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=594d79c33521"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=258f65a874aa"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -190,6 +193,9 @@ const presets={
  philaehathor:['philae',[88,12,-42],[48,3,-67],"ハトホル神殿の十二柱前庭","Twelve-column forecourt of the Hathor temple","南北各六柱とスクリーン壁はアウグストゥス期。奥の三室はプトレマイオス期の建築段階を示す。失われた上部、外形、彩色は限定的な復元。","Six columns and screen walls on each long side belong to the Augustan forecourt; three rooms behind preserve the Ptolemaic sequence. Lost upper work, outline and colour are restrained reconstructions."],
  philaeharendotes:['philae',[-18,9,-76],[-51,3,-103],"ハレンドテス神殿の四柱正面","Four-column facade of the Harendotes temple","クラウディウス・ネロ期の部材が示す正面四柱とスクリーン壁を再構成。3世紀より後の教会への石材転用はまだ起きていない。","Four facade columns and screen walls follow Claudian-Neronian blocks. The later dismantling for church masonry has not yet occurred in the third-century scene."],
  philaebiga:['philae',[-33,15,-17],[-112,1,-52],"ハドリアヌス門からビガ島へ","From Hadrian's Gate to Biga","西岸の門から聖舟がアバトンへ渡る。行列の方向と祭祀は記録に基づき、舟体、桟橋、ビガ島東岸の輪郭と水位は復元。","A sacred bark leaves the western gate for the Abaton. The processional direction and rite are documented; the boat, landing, Biga's eastern shore and water level are reconstructed."],
+ philaearensnuphis:['philae',[-20,10,88],[-49,2.6,58],"南西のアレンスヌフィス神殿","Temple of Arensnuphis in the south-west","ヌビア神の神殿を、軸上の四室、南の広い前部、泥煉瓦囲壁として分離した。プトレマイオス8世期の後室増築と広げられた通路を見分けられる。壁高・上部・色帯は復元。","The Nubian god's sanctuary is separated into four axial rooms, a broad southern forepart and a mud-brick enclosure. The Ptolemy VIII rear addition and widened passage remain legible; heights, upper work and colour bands are reconstructed."],
+ philaemandulis:['philae',[63,7,29],[39,2,24.5],"東柱廊背後のマンドゥリス礼拝堂","Chapel of Mandulis behind the east colonnade","第一東柱廊の六つの扉の一つから入るヌビア神の小堂。位置と祭祀は記録に基づき、二室平面・壁高・太陽円盤は限定的復元。","A small Nubian chapel reached through one of the six doors of the first east colonnade. Location and cult are documented; the two-room plan, height and solar disk are restrained reconstructions."],
+ philaeimhotep:['philae',[64,8,60],[39.8,2,48.7],"プトレマイオス5世のイムホテプ神殿","Ptolemy V's temple of Imhotep","第一東柱廊北端背後の小神殿。王の奉献と位置は記録、二室外形は1896年実測平面を縮約した。供物台と失われた上部は復元。","The small sanctuary stands behind the north end of the first east colonnade. Its royal dedication and position are documented; the two-room outline condenses the 1896 survey, while the altar and lost upper work are reconstructed."],
  syene:['syene',[-3.14,1.16,5.24],[1.29,.55,2.24],'シエネの渡し','The crossing at Syene','エレファンティネ島から東岸へ。水ぎわに薄い泥がたまり、赤みを帯びた花崗岩の裾に黒ずんだ帯が残る。岩の位置と水位は推定。','Looking towards the east bank from the Elephantine crossing. Fine silt settles between blocks of pink granite, dark at the waterline. The shoreline and water level are conjectural.'],
  pamoun:['pamoun',[-.65,1.48,6.56],[0,1.08,3.7],'出航を待つパムーン','Pamoun before sailing','「帰ってきて神殿の屋根が見えると、やっと生きた心地がする。」　船乗りパムーンとアッダー。カイサレイオンでの会話を、大港の岸壁に移して再現。','“When I come back and see the temple roof, I can finally breathe again.” Pamoun the sailor speaks to Addā. Their conversation at the Caesareum is restaged here on the quay.'],
  porters:['porters',[2.4,1.36,6.08],[-.84,1,3.75],'大港の荷担ぎ','Porters on the quay','「道をあけてくれ！」　袋の口を握り、肩に重みをかけて、二人が岸壁を行く。姿勢はオスティアの図像から推定。','“Make way!” Two porters pass along the quay, each gripping the neck of a sack over one shoulder. Their posture draws on images from Ostia.'],
@@ -345,7 +351,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaearensnuphis','philaemandulis','philaeimhotep','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

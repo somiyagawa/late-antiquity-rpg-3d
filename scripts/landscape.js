@@ -3573,6 +3573,80 @@ function mhPhilaeIsland(m,x,y,z,s){
   }
   beam([29,1],[34,43],1.25,5.9,.08,sandstone);
 
+  // Three small sanctuaries stood behind and beside the processional court.
+  // Their relationship to the colonnade follows Lyons' island survey and the
+  // AEGARON plan reproduced by Kockelmann.  Heights and most lost upper work
+  // remain interpretive, so the model keeps their roof-lines incomplete.
+
+  // Arensnuphis: a Nubian sanctuary already present under Ptolemy IV, then
+  // enlarged by Arqamani II and several Ptolemies.  The axial four-room form
+  // and broader southern forepart follow the 1:125 AEGARON reconstruction;
+  // Ptolemy VIII's added rear room and enlarged passage are kept legible.
+  // Tiberian texts on the enclosure distinguish Arensnuphis in the south from
+  // Osiris in the north, represented here by restrained red and blue bands.
+  const rx=-49,rz=58,rw=12.2,rd=29.5;
+  m.box(X(rx),Y(.10),Z(rz),l(rw+3.2),l(rd+2.8),l(.38),edge,U.ashlar);
+  // Low protective temenos wall; its mud-brick texture is documented in the
+  // plan, while the exact third-century height and erosion are reconstructed.
+  for(const side of [-1,1])m.box(X(rx+side*(rw/2+1.25)),Y(.12),Z(rz),l(.62),l(rd+2.2),l(2.35),Ee('#9e6748'),U.mudbrick);
+  m.box(X(rx),Y(.12),Z(rz-rd/2-1.1),l(rw+3.1),l(.62),l(2.35),Ee('#9e6748'),U.mudbrick);
+  // Southern, wider forepart with two columns and low screen walls.
+  for(const zz of [rz+rd/2-3.1,rz+rd/2-8.1])for(const xx of [rx-3.5,rx+3.5])column(xx,zz,5.5,.53,zz>rz+10?'open':'papyrus');
+  for(const zz of [rz+rd/2-3.1,rz+rd/2-8.1]){
+    m.box(X(rx-5.2),Y(.15),Z(zz),l(.7),l(6.4),l(5.2),sandstone,U.ashlar);
+    m.box(X(rx+5.2),Y(.15),Z(zz),l(.7),l(6.4),l(5.2),sandstone,U.ashlar);
+  }
+  // Four successive rooms; the northernmost is the later Ptolemy VIII addition.
+  for(const zz of [rz+4.6,rz-2.0,rz-8.3])m.box(X(rx),Y(.14),Z(zz),l(rw),l(.72),l(5.15),sandstone,U.ashlar);
+  m.box(X(rx),Y(.14),Z(rz-rd/2+.45),l(rw),l(.75),l(5.15),sandstone,U.ashlar);
+  for(const side of [-1,1])m.box(X(rx+side*(rw/2-.35)),Y(.14),Z(rz-2.1),l(.72),l(24.1),l(5.15),sandstone,U.ashlar);
+  // Door openings are inset as dark lintelled slots, including the widened
+  // passage to the added rear chamber.
+  for(const [zz,w] of [[rz+4.6,2.1],[rz-2.0,2.35],[rz-8.3,3.25]]){
+    m.box(X(rx),Y(.15),Z(zz+.03),l(w),l(.8),l(3.5),dark,U.dark);
+    m.box(X(rx),Y(3.72),Z(zz+.03),l(w+1.0),l(.9),l(.55),edge,U.ashlar);
+  }
+  for(let j=0;j<4;j++){
+    const zz=rz-12+j*7.2;
+    m.quad([X(rx-rw/2+.01),Y(.75),Z(zz-1.8)],[X(rx-rw/2+.01),Y(.75),Z(zz+1.8)],[X(rx-rw/2+.01),Y(2.15),Z(zz+1.8)],[X(rx-rw/2+.01),Y(2.15),Z(zz-1.8)],j<2?Ee('#4e7182'):Ee('#934d3b'),[X(rx),Y(2),Z(rz)],U.plaster);
+  }
+
+  // Mandulis chapel, one of the sanctuaries reached through the six doors in
+  // the unfinished east colonnade.  Its attested mid-second-century BCE cult
+  // is represented by a modest two-room chapel rather than a monumental gate.
+  const mx=39.2,mz=24.5,mw=9.0,md=10.8;
+  m.box(X(mx),Y(.11),Z(mz),l(mw+1.2),l(md+1.1),l(.36),edge,U.ashlar);
+  for(const side of [-1,1])m.box(X(mx+side*mw/2),Y(.13),Z(mz),l(.68),l(md),l(4.25),sandstone,U.ashlar);
+  m.box(X(mx),Y(.13),Z(mz-md/2),l(mw),l(.7),l(4.25),sandstone,U.ashlar);
+  m.box(X(mx),Y(.13),Z(mz+1.0),l(mw),l(.68),l(4.25),sandstone,U.ashlar);
+  // West-facing doorway opens directly from the common colonnade vestibule.
+  m.box(X(mx-mw/2-.03),Y(.14),Z(mz+3.4),l(.75),l(2.35),l(3.15),dark,U.dark);
+  m.box(X(mx-mw/2-.02),Y(3.32),Z(mz+3.4),l(.82),l(3.1),l(.48),edge,U.ashlar);
+  // Solar disk emblem is schematic, not a facsimile of a surviving relief.
+  {
+    const c=[X(mx-mw/2-.41),Y(2.35),Z(mz-.8)], ring=Nh(l(.62),12).map(([u,v])=>[c[0]-.012,c[1]+u,c[2]+v]);
+    for(let j=0;j<12;j++)m.tri(c,ring[j],ring[(j+1)%12],Ee('#b99136'),[X(mx),Y(2.2),Z(mz)],U.plaster);
+  }
+
+  // Imhotep's small royal foundation of Ptolemy V and Cleopatra I at the
+  // north end of the first east colonnade.  The compact two-room plan follows
+  // Lyons' published survey; a wider outer doorway and narrower inner door
+  // make the cult axis visible.  The royal birth association is documentary,
+  // but the offering-table furniture is reconstructed.
+  const ix=39.8,iz=48.7,iw=9.6,id=13.4;
+  m.box(X(ix),Y(.11),Z(iz),l(iw+1.0),l(id+1.0),l(.42),edge,U.ashlar);
+  for(const side of [-1,1])m.box(X(ix+side*iw/2),Y(.14),Z(iz),l(.72),l(id),l(4.9),sandstone,U.ashlar);
+  m.box(X(ix),Y(.14),Z(iz-id/2),l(iw),l(.72),l(4.9),sandstone,U.ashlar);
+  m.box(X(ix),Y(.14),Z(iz+.9),l(iw),l(.72),l(4.9),sandstone,U.ashlar);
+  m.box(X(ix-iw/2-.02),Y(.15),Z(iz+4.35),l(.76),l(2.75),l(3.45),dark,U.dark);
+  m.box(X(ix-iw/2-.01),Y(3.62),Z(iz+4.35),l(.85),l(3.55),l(.52),edge,U.ashlar);
+  m.box(X(ix),Y(.16),Z(iz+.92),l(2.1),l(.82),l(3.15),dark,U.dark);
+  m.box(X(ix),Y(3.34),Z(iz+.91),l(3.05),l(.9),l(.48),edge,U.ashlar);
+  // Low altar in the inner room; no later Christian door cuts or painted
+  // saints are included in the third-century state.
+  m.box(X(ix+1.6),Y(.18),Z(iz-3.3),l(2.25),l(1.35),l(.92),granite,U.ashlar);
+  m.box(X(ix+1.6),Y(1.1),Z(iz-3.3),l(2.65),l(1.65),l(.18),edge,U.ashlar);
+
   // Southern landing stair and low quay: a functional reconstruction at the
   // documented processional approach; exact 3rd-century water level is unknown.
   for(let k=0;k<7;k++)m.box(X(-3),Y(-.03+k*.13),Z(93-k*1.25),l(20-k*.65),l(1.35),l(.16),k%2?edge:sandstone,U.ashlar);

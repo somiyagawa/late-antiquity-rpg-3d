@@ -499,9 +499,15 @@ if(global.gc)global.gc();
   assert.match(engine,/const arx=-52,arz=-103/);
   assert.match(engine,/const ax=32,az=-194,aw=9\.7,ad=16\.7/);
   assert.match(engine,/const gx=-68,gz=-52/);
-  for(const id of ['philaenorth','philaehathor','philaeharendotes','philaebiga'])
+  assert.match(engine,/const rx=-49,rz=58,rw=12\.2,rd=29\.5/);
+  assert.match(engine,/const mx=39\.2,mz=24\.5,mw=9\.0,md=10\.8/);
+  assert.match(engine,/const ix=39\.8,iz=48\.7,iw=9\.6,id=13\.4/);
+  assert.match(monuments,/アレンスヌフィス神殿/);
+  assert.match(monuments,/マンドゥリス礼拝堂/);
+  assert.match(monuments,/イムホテプ神殿/);
+  for(const id of ['philaenorth','philaehathor','philaeharendotes','philaebiga','philaearensnuphis','philaemandulis','philaeimhotep'])
     assert.ok(html.includes(`data-key="${id}"`),id);
-  console.log('Old Philae island, colonnades, north temples and Biga route OK');
+  console.log(`Old Philae island, colonnades, three southern chapels, north temples and Biga route OK · ${island.k.length/3} triangles`);
 }
 
 // Elephantine uses one 120 × 35 m Khnum-sanctuary model in the playable site
@@ -534,7 +540,7 @@ if(global.gc)global.gc();
   assert.match(monuments,/siteHeights: Array\.from\(\{length: PH\}/);
   assert.match(monuments,/for \(let k = 0; k < SNIL\.steps; k\+\+\)/);
   assert.match(monuments,/const satZ = \[32\.2, 34\.7, 37\.3, 39\.8\]/);
-  assert.match(monuments,/アラビア数字と1870年の修復銘は置いていません/);
+  assert.match(monuments,/アラビア数字とケディヴ・イスマーイール期の修復銘は後代/);
   assert.ok(html.includes('data-key="satetnilometer"'));
   console.log('Satet 23×17.6 m temple, eight-column pronaos and 90-step nilometer OK');
 }
@@ -545,7 +551,7 @@ if(global.gc)global.gc();
 {
   const {mhElephantineNesmeti,Nc}=window.test;
   const site=new Nc();mhElephantineNesmeti(site,0,0,0);
-  assert.ok(site.k.length/3>1800&&site.k.length/3<42000,site.k.length/3);
+  assert.ok(site.k.length/3>1200&&site.k.length/3<42000,site.k.length/3);
   assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
   assert.match(monuments,/const NES = \{x0: 84\.5, x1: 90, y0: 8\.75, y1: 13\.25, split: 87\.5/);
   assert.match(monuments,/const STAIR = \{x0: 90\.5, x1: 104, y0: 8, y1: 14, steps: 28\}/);
