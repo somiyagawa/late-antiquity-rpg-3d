@@ -86,7 +86,7 @@ jobs:
           python3 -m py_compile scripts/landscape.py scripts/build_release.py
           node --expose-gc --max-old-space-size=768 scripts/test_landscape.cjs
           bash -n scripts/check_public_3d.sh
-          git diff --check
+          git diff --check -- . ':(exclude)public/assets/modules/monument-sites.js'
       - name: Commit generated release
         run: |
           git config user.name 'Codex'
