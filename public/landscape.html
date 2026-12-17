@@ -208,6 +208,8 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="habuyear8base">下段の王名</button>
 <button data-key="habusecond">第二中庭</button>
 <button data-key="habuterrace">西の壇</button>
+<button data-key="habumin">ミン祭の行列</button>
+<button data-key="habumindetail">王の輿</button>
 <button data-key="ramesseum">ラメセウム</button>
 </nav>
 <nav id="luxorAngles" hidden>
@@ -237,7 +239,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=5409ae391dfd"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=613be3b2711d"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -269,6 +271,8 @@ const presets={
  habuyear8base:['habu',[2.7,2.05,-21.1],[5.89,1.85,-24.41],"メディネト・ハブ　碑文の王名","Medinet Habu · Royal names below the inscription","縦列の下に刻まれた横書き2行。王の名を囲むカルトゥーシュや隼の字形が残る。石面の色と文字の濃淡は推定。図版の拡大で全字列を参照できる。","Two horizontal lines below the vertical columns preserve royal cartouches and falcon signs. Stone colour and contrast are conjectural. Open the plate to inspect the complete text."],
  habusecond:['habu',[-.9,2.13,-32.6],[1.7,2.32,-44.65],"メディネト・ハブ　第二中庭","Medinet Habu · Second court","南北に蕾形柱頭の円柱各五本、東西に王像を伴う角柱各八本。後世に撤去された北列中央の一本も立つ。王像の上半身と冠は推定。","Five papyrus-bud columns on each side, including the north column removed centuries later. Eight Osiride piers face the court at each end. Upper bodies and crowns are conjectural."],
  habuterrace:['habu',[5.9,1.58,-38.2],[1.7,2.08,-44.7],"メディネト・ハブ　西の壇","Medinet Habu · West terrace","浅い段を上ると、高さ1.20 mの壇に至る。王像の間に石の仕切りがあり、奥にはもう一列の円柱が並ぶ。中央の二つの巨像は台座のみを示す。","Shallow steps climb to the 1.20 m terrace. Stone screens stand between the royal piers, with a second row of columns behind. Only the bases of the two seated colossi are shown."],
+ habumin:['habu',[9.65,3.51,-41.35],[10.81,4.04,-43.44],"メディネト・ハブ　ミン祭の行列","Medinet Habu · Festival of Min","第二中庭の北壁上段。西の宮殿を出た王の行列が右へ進む。『エジプト誌』の版画では銘文の多くが省略されている。","High on the north wall of the second court, the royal procession moves right from the palace at the west end of the scene. The engraving omits much of the text."],
+ habumindetail:['habu',[9.29,4.03,-44.01],[10.81,4.11,-44.01],"メディネト・ハブ　王の輿","Medinet Habu · Royal litter","青冠を戴くラメセス3世。翼を広げた女神が背を守る。獅子形の輿を王子らが担ぐ。王名は版画の略写。","Ramesses III wears the blue crown. A goddess spreads her wings behind him as princes help bear the lion throne. The engraved copy simplifies the royal names."],
  habucourt:['habu',[-.85,2.85,-6.64],[1.5,2.65,-17],"メディネト・ハブ　第一中庭","Medinet Habu · First court","北にラメセス3世像を伴う角柱七本、南に開花形柱頭の円柱八本。ローマ期に高くなった地面から西を見る。","Look west over the raised Roman ground. Seven piers with statues of Ramesses III line the north side, eight open-flower columns the south."],
  ramesseum:['ramesseum',[6.28,3.21,-48.94],[8.51,3.7,-37.54],"ラメセウム　カデシュ戦図","Ramesseum · Battle of Kadesh","第二中庭から第二塔門北翼の西面を望む。左に戦車を駆るラメセス2世と縦書きの銘文。ブレステッド掲載の線図による。","West face of the north wing of the second pylon, seen from the second court. Ramesses II drives his chariot at left beneath columns of hieroglyphs. After Breasted."],
  coptos:['coptos',[160,85,190],[0,3,0],"コプトスの複合神域と河岸","Coptos: precincts and riverfront","ミン・イシス主神殿、オシリス神殿、南のゲブ神殿を別々の囲域として置き、西へ移ったナイル河岸と東方砂漠道を同じ景観に結ぶ。3世紀の河道、失われた高さ、家並みは推定。","Separate enclosures distinguish the main Min-Isis temple, middle Osiris temple and southern Geb temple, linking the westward Nile bank to the Eastern Desert road. The third-century channel, lost elevations and houses are interpretive."],
@@ -499,7 +503,7 @@ function labels(){
  $('#westAngles').hidden=!west;
  $('#plate').hidden=!west||court||['habupiers','habuking','habusecond','habuterrace'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
- if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
+ if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
@@ -512,7 +516,8 @@ function labels(){
    kv2:['王墓 KV2','KV2'],kv6:['王墓 KV6','KV6'],habu:['メディネト・ハブ','Medinet Habu'],
    habucourt:['第一中庭','First court'],habupiers:['北の列柱','North portico'],
    habuking:['王の冠と杖','Royal regalia'],habuyear8:['第8年碑文','Year 8 text'],
-   habuyear8base:['下段の王名','Royal names'],habusecond:['第二中庭','Second court'],habuterrace:['西の壇','West terrace'],ramesseum:['ラメセウム','Ramesseum']};
+   habuyear8base:['下段の王名','Royal names'],habusecond:['第二中庭','Second court'],habuterrace:['西の壇','West terrace'],
+   habumin:['ミン祭の行列','Min procession'],habumindetail:['王の輿','Royal litter'],ramesseum:['ラメセウム','Ramesseum']};
  for(const b of views){
    const k=b.dataset.key, title=presets[k][en?4:3];
    b.textContent=short[k]?.[en?1:0]||title;
@@ -577,6 +582,14 @@ function move(dx,dy,s=1){
    draw();return;
  }
  if(!$('#westAngles').hidden&&!key.endsWith('court')){
+   if(key.startsWith('habumin')){
+     // Stay in the passage between the north wall and the west pier.
+     yaw=Math.max(-2.68,Math.min(-.38,yaw));
+     pitch=Math.max(-.32,Math.min(.32,pitch+dy));
+     const limit=Math.min(standard*1.18,1.52/-Math.sin(yaw));
+     distance=Math.max(standard*.32,Math.min(limit,distance*s));
+     draw();return;
+   }
    const back=key.startsWith('habuyear8')?-.68:key==='ramesseum'?-Math.PI:['habupiers','habuking'].includes(key)?-Math.PI/2:0;
    yaw=back+Math.max(-1.1,Math.min(1.1,yaw-back));
    pitch=Math.max(-.32,Math.min(.52,pitch+dy));

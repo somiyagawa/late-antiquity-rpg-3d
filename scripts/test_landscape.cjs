@@ -963,7 +963,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
   const {mhWestStudy,mhWestTemple}=window.test;
   mhWestStudy(b,id);
   const p=b.mhReliefs.find(r=>r.kind==='thebes');
-  assert.equal(b.mhReliefs.length,id==='habu'?2:1);
+  assert.equal(b.mhReliefs.length,id==='habu'?3:1);
   assert.equal(p.opt.key,id);
   assert.ok(b.p.every(Number.isFinite)&&b.n.every(Number.isFinite)&&b.c.every(Number.isFinite));
   assert.ok(b.k.length/3<85000,id+' triangle budget');
@@ -981,7 +981,19 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
     if(id==='habu'){
       const text=b.mhReliefs.find(r=>r.opt.key==='habuyear8');
       const moved=placed.mhReliefs.find(r=>r.opt.key==='habuyear8');
-      assert.ok(text&&moved&&placed.mhReliefs.length===2);
+      assert.ok(text&&moved&&placed.mhReliefs.length===3);
+      const min=b.mhReliefs.find(r=>r.opt.key==='habumin');
+      const field=placed.mhReliefs.find(r=>r.opt.key==='habumin');
+      assert.ok(min&&field&&Math.abs(min.w*1.85-13.85)<1e-5);
+      const [west,east,,upper]=min.corners;
+      assert.ok(west[2]<east[2]&&upper[1]>west[1]);
+      min.corners.forEach(([x,y,z],i)=>{
+        const d=-z*1.85-54;
+        assert.ok(Math.abs(x*1.85-20)<1e-5&&d>20&&d<34.4&&y*1.85>4.12&&y*1.85<9.6);
+        const [a,b,c]=field.corners[i];
+        assert.ok(Math.hypot(a+23-z,b-1.4-y,c-7+x)<1e-5);
+      });
+      assert.equal(readFileSync(join(root,'public/assets/thebes/habumin.webp')).toString('ascii',8,12),'WEBP');
       assert.ok(Math.abs(text.w*1.85-12.63)<1e-5);
       assert.ok(Math.abs(text.h/text.w-2125/2855)<1e-5);
       assert.ok(text.corners.every(([x,y,z])=>x*1.85>3.5&&x*1.85<21&&Math.abs(z*1.85+45+y*1.85*.13*9/19)<1e-5));
@@ -991,7 +1003,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
         assert.ok(Math.hypot(x+23-w,y-1.4-v,z-7+u)<1e-5);
       });
       assert.equal(readFileSync(join(root,'public/assets/thebes/habuyear8.webp')).toString('ascii',8,12),'WEBP');
-      for(const view of ['habupiers','habuking','habuyear8','habuyear8base','habusecond','habuterrace']){
+      for(const view of ['habupiers','habuking','habuyear8','habuyear8base','habusecond','habuterrace','habumin','habumindetail']){
         assert.ok(html.includes('data-key="'+view+'"')&&html.includes(view+":['habu',"));
       }
       // Check both small figures at all seven stations. Sample below
@@ -1090,6 +1102,11 @@ for(const backend of ['webgl','cpu']){
   for(const view of ['habusecond','habuterrace']){
     ctx.location.hash='#'+view;listeners.hashchange();
     assert.ok(!node('#westAngles').hidden&&node('#plate').hidden);
+  }
+  for(const view of ['habumin','habumindetail']){
+    ctx.location.hash='#'+view;listeners.hashchange();
+    assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
+    assert.equal(node('#plate').href,'./assets/thebes/habumin.webp');
   }
   for(const view of ['habuyear8','habuyear8base']){
     ctx.location.hash='#'+view;listeners.hashchange();

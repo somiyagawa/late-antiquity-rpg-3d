@@ -13252,6 +13252,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habumin:{}, // Description de l’Égypte, Ant. II, pl. 11, first strip
   habuyear8:{ink:true}, // OIP 8, plate 46, cropped to the ancient frame
   ramesseum:{ink:true},
   kv2:{ink:true},
@@ -13364,6 +13365,12 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap){
     block(s*18.1,roof,16,3.8,1.6,22);
     block(s*16.25,roof,16,2.24,1.25,22,shade);
   }
+  // Min cycle begins at the west end, above the offering entrance.
+  // Read eastwards (+z) from inside. OIP 51 pls. 196–199.
+  const wall=(d,y)=>[l(20),t+l(y),z(d)];
+  const westEnd=34.2,eastEnd=20.35,lo=5.88,hi=9.2;
+  mhRelief(m,'thebes',[wall(westEnd,lo),wall(eastEnd,lo),
+    wall(eastEnd,hi),wall(westEnd,hi)],{key:'habumin'});
   block(0,8.3,depth-.7,6.5,2.9,1.36);
   block(0,0,(shelf+depth)/2,40,1.2,depth-shelf,shade);
   block(0,.98,shelf-.085,40,.22,.17,cap);
@@ -13610,7 +13617,19 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     if(!ctx)return;
     ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), data=pixels.data;
-    if(ink){
+    if(id==='habumin'){
+      // The engraved plate uses both dark and light cuts. Let the
+      // masonry show through the neutral field and taper the crop.
+      const W=pixels.width,H=pixels.height;
+      for(let row=0;row<H;row++)for(let col=0;col<W;col++){
+        const i=(row*W+col)*4, relief=data[i]-142;
+        const edge=Math.min(1,Math.min(col,row,W-1-col,H-1-row)/8);
+        const lit=relief>0;
+        data[i]=lit?255:63; data[i+1]=lit?228:40; data[i+2]=lit?174:23;
+        data[i+3]=edge*Math.min(230,Math.abs(relief)*1.95);
+      }
+      ctx.putImageData(pixels,0,0);
+    }else if(ink){
       const pale=id==='habu';
       for(let i=0;i<data.length;i+=4){
         const stroke=Math.min(1,Math.max(0,pale?(212-data[i+1])/50:(235-data[i+1])/196));
