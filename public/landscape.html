@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#coptosAngles,#tebtunisAngles,#crocodilopolisAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#coptosAngles,#tebtunisAngles,#crocodilopolisAngles,#soknopaiouAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -51,6 +51,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="komombo">コム・オンボ</button>
 <button data-key="tebtunis">テブトゥニス</button>
 <button data-key="crocodilopolis">クロコディロポリス</button>
+<button data-key="soknopaiou">ディメ</button>
 <button data-key="antinoe">アンティノオポリス</button>
 <button data-key="berenike">ベレニケ</button>
 <button data-key="nesmeti">オシリス＝ネスメティ神殿</button>
@@ -99,6 +100,12 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="crocodilopolissanctuary">略奪された聖所基礎</button>
 <button data-key="crocodilopolispool">古い聖池</button>
 <button data-key="crocodilopoliscanal">バハル・ユースフ側の町縁</button>
+</nav>
+<nav id="soknopaiouAngles" hidden>
+<button data-key="soknopaioudromos">高架参道と二つの横断路</button>
+<button data-key="soknopaioutemenos">88×125メートルの神域</button>
+<button data-key="soknopaioutemples">軸上の三神殿</button>
+<button data-key="soknopaioutown">砂に侵食される町家</button>
 </nav>
 <nav id="denderaAngles" hidden>
 <button data-key="denderaprecinct">280メートル四方の神域</button>
@@ -179,7 +186,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=615963212f6d"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=e661a46a73d4"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -251,6 +258,11 @@ const presets={
  crocodilopolissanctuary:['crocodilopolis',[-54,14,-47],[-5,2,-84],"略奪された聖所基礎","Robbed sanctuary foundations","石灰岩基礎と花崗岩片で、度重なる再建と略奪を示す。中王国神殿の正確な位置、室列、3世紀の残存高は不明。","Limestone footings and granite fragments convey repeated rebuilding and spoliation. The exact Middle Kingdom temple location, room sequence and third-century survival are unknown."],
  crocodilopolispool:['crocodilopolis',[89,9,-23],[44,.3,-48],"ストラボンが記す古い聖池","Old sacred pool described by Strabo","聖なるワニを一頭飼った池は前1世紀末の目撃記録に基づく。3世紀の祭儀継続、池の位置・形・水位は確認できないため、生きたワニは置かない。","The pool with one sacred crocodile follows a late-first-century-BCE eyewitness account. Its third-century cult, position, form and water level are unconfirmed, so no living crocodile is shown."],
  crocodilopoliscanal:['crocodilopolis',[-125,34,176],[0,0,102],"バハル・ユースフ側の町縁","Town edge toward the Bahr Yussef","都市がバハル・ユースフ本流とその分流開始部にあったことは地誌に基づく。模型の水際、畑割、ヤシの位置は3世紀の実測復元ではない。","The city stood on the Bahr Yussef at the start of its delta. The modelled bank, field plots and palms are not a measured reconstruction of the third century."],
+ soknopaiou:['soknopaiou',[350,126,430],[0,4,-20],"ディメ／ソクノパイウ・ネソス","Dime / Soknopaiou Nesos","町丘660×350メートル、高架参道、北端神域を一望する。定住証拠は230年頃に途切れるため、240〜270年代を繁栄する町として描かない。","A broad view of the 660-by-350-metre mound, raised dromos and northern sanctuary. Settlement evidence breaks around 230 CE, so the 240s–270s are not shown as a thriving town."],
+ soknopaioudromos:['soknopaiou',[112,40,355],[0,3,105],"約400メートルの高架参道","The c. 400-metre raised dromos","平行する石壁の間に砂を詰めた高さ約3メートルの参道。二つの横断路、脇階段、南端階段、中ほどの基壇を判読できる。参道幅と失われた段は推定。","A roughly three-metre-high dromos packed with sand between parallel stone walls. Two cross-passages, side stairs, southern stair and mid-way platform remain legible; width and lost steps are inferred."],
+ soknopaioutemenos:['soknopaiou',[118,52,-112],[0,5,-205],"88×125メートルの神域","The 88-by-125-metre temenos","最大約15メートル残る日干し煉瓦壁と南門、祭司住居、会食・集会建物を示す。壁上端と3世紀の残存高は限定的復元。","Mud-brick walls surviving in places to about fifteen metres enclose the south gate, priests' houses and meeting/banquet building. Wall tops and third-century survival are restrained reconstructions."],
+ soknopaioutemples:['soknopaiou',[45,22,-137],[0,5,-207],"ST18・ST20・ST203の軸線","Axis of ST18, ST20 and ST203","旧神殿、19.40×25メートルの黄色石灰岩製新神殿、二柱広間をもつ反対側礼拝所を同軸に配置。完全彩色や失われた上部は加えない。","The old temple, 19.40-by-25-metre yellow-limestone new temple and contra-temple with a two-column hall share one axis. No complete paint scheme or lost upper storey is invented."],
+ soknopaioutown:['soknopaiou',[-174,52,196],[-25,2,65],"砂に侵食されるローマ期の町家","Roman-period houses invaded by sand","直交街路と密集住宅は調査平面を要約し、空の戸口・屋根落ち・砂舌で定住終末期を示す。戸数、立面、砂の量は推定。","Orthogonal streets and dense housing summarize the survey plan; empty doors, roof loss and sand tongues mark the end of permanent settlement. House count, facades and sand volume are inferred."],
  antinoe:['antinoe',[10,5,18],[0,3,-3],"アンティノオポリス","Antinoopolis","ローマの都市に先立つラメセス2世の神殿。残存する高さは推定。","A temple of Ramesses II predating the Roman city. Its surviving height is conjectural."],
  berenike:['berenike',[8,5,11],[0,1.8,-6],"ベレニケ","Berenike","紅海のイシス神殿。低い前庭の壁の向こうに小さな柱廊が見える。","A small portico beyond the low forecourt walls of the Red Sea temple of Isis."],
  philae:['philae',[28,11,24],[0,4,-18],"旧フィラエ島のイシス神殿","Temple of Isis on Old Philae","第一塔門の南に、祭礼のための台形広場と東西の柱廊が開く。現代のアギルキア島ではなく、旧島の配置。","A trapezoidal festival court and two colonnades open south of the first pylon. This is the old-island arrangement, not modern Agilkia."],
@@ -385,14 +397,14 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['coptos','tebtunis','crocodilopolis','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
  $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';
  if(key==='veh'||key==='seleucia')$('#era').textContent=en?'ADDĀ  /  LATER THIRD CENTURY CE':'光の使徒アッダー　／　3世紀後半';
- $('#templeLabel').textContent=en?'19 temples':'神殿19か所';
+ $('#templeLabel').textContent=en?'20 temples':'神殿20か所';
  $('#otherLabel').textContent=en?'Towns and watersides':'街と水辺';
  if($('#temples').querySelector?.('[aria-pressed="true"]'))$('#note').textContent+=en?' Architectural study with simplified carving and terrain.':' 地形と彫刻を簡略化した建築模型。';
  $('#game').textContent=en?'Play the game':'本編へ';$('#light').textContent=en?'Evening light':'夕方の光';$('#reset').textContent=en?'Reset view':'視点を戻す';
@@ -422,7 +434,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['coptosgate','coptosmammisi','coptostemenoi','coptosriver','crocodilopolisentry','crocodilopolissanctuary','crocodilopolispool','crocodilopoliscanal','abydosprecinct','abydosseti','abydosramesses','abydosstores','nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep','gebeleinprecinct','gebeleinrockshelf','gebeleinfoot','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['coptosgate','coptosmammisi','coptostemenoi','coptosriver','crocodilopolisentry','crocodilopolissanctuary','crocodilopolispool','crocodilopoliscanal','soknopaioudromos','soknopaioutemenos','soknopaioutemples','soknopaioutown','abydosprecinct','abydosseti','abydosramesses','abydosstores','nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep','gebeleinprecinct','gebeleinrockshelf','gebeleinfoot','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

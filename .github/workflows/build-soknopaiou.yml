@@ -1,0 +1,93 @@
+name: Build Soknopaiou public engine
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-soknopaiou.yml'
+      - 'scripts/landscape.js'
+      - 'scripts/landscape.py'
+      - 'scripts/test_landscape.cjs'
+      - 'public/assets/modules/monument-sites.js'
+      - 'public/landscape.html'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Rebuild hosted engine from the verified parent layer
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, re
+          from scripts.landscape import adapt_landscape
+
+          root = Path('.')
+          engine = root / 'public/assets/modules/mihr3d-engine.js'
+          old_engine = engine.read_bytes()
+          new_engine = adapt_landscape(adapt_landscape(old_engine, True), False)
+          engine.write_bytes(new_engine)
+          digest = lambda data: hashlib.sha256(data).hexdigest()
+
+          manifest_path = root / 'build-manifest.json'
+          manifest = json.loads(manifest_path.read_text())
+          old_versions = {name: manifest['modules'][name]['hosted_sha256'] for name in
+                          ('mihr3d-engine.js', 'monument-sites.js')}
+          data = {
+              'mihr3d-engine.js': new_engine,
+              'monument-sites.js': (root / 'public/assets/modules/monument-sites.js').read_bytes(),
+          }
+          for name, body in data.items():
+              manifest['modules'][name]['hosted_sha256'] = digest(body)
+              manifest['modules'][name]['hosted_bytes'] = len(body)
+
+          index_path = root / 'public/index.html'
+          index = index_path.read_text()
+          for name in data:
+              version = manifest['modules'][name]['hosted_sha256'][:12]
+              index = re.sub(rf'{re.escape(name)}\?v=[a-f0-9]{{12}}', f'{name}?v={version}', index)
+          index_path.write_text(index)
+
+          landscape_path = root / 'public/landscape.html'
+          landscape = landscape_path.read_text()
+          version = manifest['modules']['mihr3d-engine.js']['hosted_sha256'][:12]
+          landscape = re.sub(r'mihr3d-engine\.js\?v=[a-f0-9]{12}',
+                             f'mihr3d-engine.js?v={version}', landscape)
+          landscape_path.write_text(landscape)
+
+          manifest['index_sha256'] = digest(index_path.read_bytes())
+          manifest_path.write_text(json.dumps(manifest, indent=2) + '\n')
+          print('engine', manifest['modules']['mihr3d-engine.js']['hosted_sha256'])
+          print('monuments', manifest['modules']['monument-sites.js']['hosted_sha256'])
+          print('index', manifest['index_sha256'])
+          PY
+      - name: Validate source, release hashes and landscape regression suite
+        run: |
+          node --check scripts/landscape.js
+          node --check public/assets/modules/monument-sites.js
+          python3 -m py_compile scripts/landscape.py scripts/build_release.py
+          node --expose-gc --max-old-space-size=768 scripts/test_landscape.cjs
+          bash -n scripts/check_public_3d.sh
+          git diff --check
+      - name: Commit generated release
+        run: |
+          git config user.name 'Codex'
+          git config user.email 'codex@openai.com'
+          git add build-manifest.json public/index.html public/landscape.html \
+            public/assets/modules/mihr3d-engine.js public/assets/modules/monument-sites.js
+          git diff --cached --quiet && exit 0
+          git commit -m 'Build Soknopaiou Nesos public engine'
+          git push origin HEAD:main

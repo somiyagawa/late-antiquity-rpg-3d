@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -411,7 +411,7 @@ if(global.gc)global.gc();
     assert.ok(p.p.every(Number.isFinite)&&p.c.every(Number.isFinite));
   }
   const sites=read('public/assets/modules/monument-sites.js');
-  assert.equal(Object.keys(MH_TEMPLE_VIEWS).length,17);
+  assert.equal(Object.keys(MH_TEMPLE_VIEWS).length,18);
   for(const [id,model] of Object.entries(MH_TEMPLE_VIEWS)){
     const start=engine.indexOf('  '+id+':{',engine.indexOf('const MH_TEMPLE_VIEWS={'))+id.length+3;
     let end=start+1,level=1;
@@ -619,6 +619,34 @@ if(global.gc)global.gc();
   for(const id of ['crocodilopolis','crocodilopolisentry','crocodilopolissanctuary','crocodilopolispool','crocodilopoliscanal'])
     assert.ok(html.includes(`data-key="${id}"`),id);
   console.log(`Crocodilopolis robbed temenos, encroaching houses, pool and canal edge OK · ${site.k.length/3} triangles`);
+}
+
+// Soknopaiou Nesos is shown at the end of permanent settlement rather than
+// as a prosperous second-century town. The playable branch and inspection
+// views share the raised dromos, Roman temenos and three axial temples.
+{
+  const {mhSoknopaiouNesos,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.soknopaiou;
+  assert.equal(model.custom,'soknopaiou');
+  assert.deepEqual([model.dims.W,model.dims.L,model.dims.H],[350,660,15]);
+  const site=new Nc(),result=mhSoknopaiouNesos(site,0,0,0,model);
+  assert.equal(result?.prim,null,'Soknopaiou backdrop must preserve the route-grid collision');
+  assert.ok(site.k.length/3>3000&&site.k.length/3<50000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.ok(new Set(site.k).size>=4,'rubble, mud brick, ashlar/paving and dark openings remain distinct');
+  const gallery=new Nc();mhTempleStudy(gallery,'soknopaiou');
+  assert.ok(Math.abs(gallery.k.length-site.k.length)<100);
+  assert.match(engine,/const ds=-139,dn=261,dw=10\.5,base=3\.0/);
+  assert.match(engine,/const tz=-205,tw=88,td=125/);
+  assert.match(engine,/const sw=19\.4,sd=25,sc=-208/);
+  assert.match(engine,/for\(let q=0;q<15;q\+\+\)/);
+  assert.match(engine,/soknopaiou:mhSoknopaiouNesos/);
+  assert.doesNotMatch(engine.slice(engine.indexOf('function mhSoknopaiouNesos'),engine.indexOf('// Coptos in')),/mhChurch|mhBasilica|mhMonastery|mhGuardhouse/);
+  assert.match(monuments,/定住を示す証拠は230年頃に途切れ/);
+  assert.match(monuments,/dime_soknopaiou_sanctuary/);
+  for(const id of ['soknopaiou','soknopaioudromos','soknopaioutemenos','soknopaioutemples','soknopaioutown'])
+    assert.ok(html.includes(`data-key="${id}"`),id);
+  console.log(`Soknopaiou Nesos dromos, declining town, temenos and axial temples OK · ${site.k.length/3} triangles`);
 }
 
 // Abydos keeps Seti I's established temple/collision primitive while adding

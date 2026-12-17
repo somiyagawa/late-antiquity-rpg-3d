@@ -160,7 +160,7 @@ SAQQARA_EDITS = (
 
 TEMPLE_EDITS = (
     ('const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};',
-     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct,tebtunis:mhTebtunisPrecinct,crocodilopolis:mhCrocodilopolisPrecinct};'),
+     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct,tebtunis:mhTebtunisPrecinct,crocodilopolis:mhCrocodilopolisPrecinct,soknopaiou:mhSoknopaiouNesos};'),
     ('mhCoptosTemple(d,u,-l(190),5.5-l(70))',
      'mhCoptosPrecinct(d,-l(190),u,5.5-l(70),MH_TEMPLE_VIEWS.coptos)'),
     ('コプトスのミンとイシスの神殿（大きさは推定、距離は縮約）',
@@ -376,6 +376,7 @@ def adapt_landscape(body, restore=False):
         # Accept the immediately preceding hosted registry so a modular
         # release can be advanced without reconstructing the 500 MB archive.
         for registry in (
+            b'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct,tebtunis:mhTebtunisPrecinct,crocodilopolis:mhCrocodilopolisPrecinct,soknopaiou:mhSoknopaiouNesos};',
             b'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct,tebtunis:mhTebtunisPrecinct,crocodilopolis:mhCrocodilopolisPrecinct};',
             b'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct,tebtunis:mhTebtunisPrecinct};',
             b'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct};',
