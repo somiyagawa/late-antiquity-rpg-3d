@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#coptosAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -37,7 +37,8 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="saqqara">サッカラの階段ピラミッド</button>
 <button data-key="memphis">メンフィスのプタハ神殿</button>
 <button data-key="babylon">バビロンの河港</button>
-<details id="temples"><summary id="templeLabel">神殿17か所</summary><nav>
+<details id="temples"><summary id="templeLabel">神殿19か所</summary><nav>
+<button data-key="coptos">コプトス</button>
 <button data-key="dendera">デンデラ</button>
 <button data-key="karnak">カルナク</button>
 <button data-key="luxor">ルクソール</button>
@@ -80,6 +81,12 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 </nav></details></nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
+<nav id="coptosAngles" hidden>
+<button data-key="coptosgate">ネロ9年のイシス東門</button>
+<button data-key="coptosmammisi">プトレマイオス4世の誕生殿</button>
+<button data-key="coptostemenoi">三つの神殿区画</button>
+<button data-key="coptosriver">西へ移る河岸と積替地</button>
+</nav>
 <nav id="denderaAngles" hidden>
 <button data-key="denderaprecinct">280メートル四方の神域</button>
 <button data-key="denderagate">ドミティアヌス・トラヤヌス期の北門</button>
@@ -159,11 +166,16 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=ecc163e35950"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=ed6eb000c038"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ coptos:['coptos',[160,85,190],[0,3,0],"コプトスの複合神域と河岸","Coptos: precincts and riverfront","ミン・イシス主神殿、オシリス神殿、南のゲブ神殿を別々の囲域として置き、西へ移ったナイル河岸と東方砂漠道を同じ景観に結ぶ。3世紀の河道、失われた高さ、家並みは推定。","Separate enclosures distinguish the main Min-Isis temple, middle Osiris temple and southern Geb temple, linking the westward Nile bank to the Eastern Desert road. The third-century channel, lost elevations and houses are interpretive."],
+ coptosgate:['coptos',[116,16,-21],[52,4,-55],"ネロ9年のイシス東門","East gate of Isis, year 9 of Nero","西暦63年、イシス大女神に奉献された化石質石灰岩の門。アントニヌスの名を刻む側柱が、2世紀半ばにも東門が使われたことを示す。上部高と彩色は復元。","A fossiliferous-limestone gate dedicated to Isis the Great Goddess in 63 CE. A jamb naming Antoninus shows that the east gate remained in use in the mid-second century. Upper work and colour are reconstructed."],
+ coptosmammisi:['coptos',[-113,17,-148],[-53,2,-108],"プトレマイオス4世の誕生殿","Mammisi of Ptolemy IV","主神殿北西の砂岩舗床と誕生殿。建物は4世紀末から5世紀初めまで破壊されなかったため、3世紀には存在した。柱間、壁高、屋根は限定的復元。","The sandstone pavement and birth house north-west of the main temple survived until the late fourth or early fifth century and therefore stood in the third. Spacing, wall height and roof are restrained reconstructions."],
+ coptostemenoi:['coptos',[95,28,150],[-4,3,54],"ミン、オシリス、ゲブの三神殿区画","Three precincts of Min, Osiris and Geb","北の主神殿、中間のオシリス神殿、南のゲブ神殿を、記録された別々の囲域として表示する。副神殿の失われた内部平面と高さは推定。","The northern main temple, middle Osiris temple and southern Geb temple are shown in their documented separate enclosures. Lost internal plans and elevations of the lesser temples are conjectural."],
+ coptosriver:['coptos',[-220,24,102],[-75,2,12],"西へ移る河岸と積替地","Westward riverbank and trans-shipment ground","町がナイルの移動を追って西へ広がったことと、ナイル輸送を東方砂漠道へ積み替える機能を可視化する。河岸線、倉、畑割り、荷物は推定復元。","The town's westward movement with the Nile and its transfer of cargo to Eastern Desert roads are made visible. Bank line, stores, plots and cargo are reconstructed."],
  satet:['satet',[38,15,43],[-2,2,0],"サテト神殿と東岸の水位計","Temple of Satet and east-bank nilometer","約23×17.6メートルの神殿家、東正面の二列各4柱、約6メートル前方の独立小堂から、祭祀テラスと水位計が東へ続く。3世紀の彩色・水位・標高は推定。","A c. 23 by 17.6 metre temple house, two eastern rows of four columns and a kiosk about six metres in front lead east to the cult terrace and nilometer. Colour, water level and elevations are interpretive."],
  satetpronaos:['satet',[16,6,20],[-6,3,0],"八柱の前室と独立小堂","Eight-column pronaos and kiosk","四柱の東ファサードと中央四柱列、四方を開く小堂は公刊平面に基づく。柱頭の形、間隔の細部、彩色は復元。","The four-column east facade, central row of four and all-sided kiosk follow the published plan. Capitals, exact spacing and colour are reconstructed."],
  satetnilometer:['satet',[48,5,13],[35,-1,0],"サテト水位計の90段","Ninety steps of the Satet nilometer","東へ折れて川へ下る90段、花崗岩の屋根板、灯火龕、尺度を造形。アラビア数字と1870年の修復銘は3世紀にはないため除外した。","Ninety treads turn east to the river beneath granite slabs, with lamp niches and scales. Arabic numerals and the 1870 restoration text are excluded as later additions."],
@@ -350,14 +362,14 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['coptos','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
  $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';
  if(key==='veh'||key==='seleucia')$('#era').textContent=en?'ADDĀ  /  LATER THIRD CENTURY CE':'光の使徒アッダー　／　3世紀後半';
- $('#templeLabel').textContent=en?'15 temples':'神殿17か所';
+ $('#templeLabel').textContent=en?'19 temples':'神殿19か所';
  $('#otherLabel').textContent=en?'Towns and watersides':'街と水辺';
  if($('#temples').querySelector?.('[aria-pressed="true"]'))$('#note').textContent+=en?' Architectural study with simplified carving and terrain.':' 地形と彫刻を簡略化した建築模型。';
  $('#game').textContent=en?'Play the game':'本編へ';$('#light').textContent=en?'Evening light':'夕方の光';$('#reset').textContent=en?'Reset view':'視点を戻す';
@@ -387,7 +399,7 @@ function move(dx,dy,s=1){
  }
  if(key==='mooring')yaw=Math.max(-2.39,Math.min(-1.15,yaw));
  if(key==='masks')yaw=Math.max(-2.65,Math.min(-.42,yaw));
- pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['abydosprecinct','abydosseti','abydosramesses','abydosstores','nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep','gebeleinprecinct','gebeleinrockshelf','gebeleinfoot','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
+ pitch=Math.max(key==='pharos'?-.18:key==='masks'?-.85:key==='hatra'?-.35:key==='palms'?-.11:['coptosgate','coptosmammisi','coptostemenoi','coptosriver','abydosprecinct','abydosseti','abydosramesses','abydosstores','nesmetipronaos','monumentalstair','nilusrelief','satetpronaos','satetnilometer','elephantineterrace','elephantinenilometer','philaeapproach','philaekiosk','philaeisland','philaenorth','philaehathor','philaeharendotes','philaebiga','philaebigalanding','philaeabaton','philaelibations','philaearensnuphis','philaemandulis','philaeimhotep','gebeleinprecinct','gebeleinrockshelf','gebeleinfoot','komombocourt','komomboterrace','esnafacade','esnacolumns','edfugate','edfucourt','colonnade','southcourt','eastgate','nileboat','mooring','quaysteps','dream','memphis','edfu','dendera','esna','luxor'].includes(key)?-.37:.04,Math.min(1.32,pitch+dy));distance=Math.max(standard*.5,Math.min(standard*1.6,distance*s));draw()
 }
 for(const b of views)b.onclick=()=>{$('#temples').open=$('#others').open=false;if(location.hash==='#'+b.dataset.key)start();else location.hash=b.dataset.key};
 $('#lang').onclick=()=>{en=!en;labels()};$('#reset').onclick=start;

@@ -160,7 +160,11 @@ SAQQARA_EDITS = (
 
 TEMPLE_EDITS = (
     ('const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};',
-     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct};'),
+     'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct,coptos:mhCoptosPrecinct};'),
+    ('mhCoptosTemple(d,u,-l(190),5.5-l(70))',
+     'mhCoptosPrecinct(d,-l(190),u,5.5-l(70),MH_TEMPLE_VIEWS.coptos)'),
+    ('コプトスのミンとイシスの神殿（大きさは推定、距離は縮約）',
+     'コプトスのミン・イシス複合神域（河岸距離と失われた高さは推定）'),
     ('return i.id==="elephantine_khnum"?[t(2.2-e(76),2.2+e(4)+.3,4.5-e(23),4.5+e(23),e(17))]:',
      'return i.id==="elephantine_khnum"?[t(2.2-e(120),2.2+e(5),4.5-e(18),4.5+e(18),e(18))]:'),
 
@@ -367,6 +371,11 @@ def adapt_landscape(body, restore=False):
     elif START in body or END in body or body.count(ANCHOR) != 1:
         raise ValueError('Unexpected landscape anchor')
     if restore:
+        # Accept the immediately preceding hosted registry so a modular
+        # release can be advanced without reconstructing the 500 MB archive.
+        body = body.replace(
+            b'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge,abydos:mhAbydosPrecinct};',
+            b'const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple};')
         body = body.replace("function mhRealSiteDetails(zoneId, addMon) {\n  if (zoneId === 'giza_sphinx') {\n    // Match the compact terrace mesh in drawSphinxTerrace, not the plateau's scale.\n    addMon({x:9.76, z:4.13, ground:true, build:m=>mhDreamStela(m,9.76,0,4.13,.14)});\n    return;\n  }\n  const stone =".encode(), 'function mhRealSiteDetails(zoneId, addMon) {\n  const stone ='.encode())
         body = body.replace(b'templeStoneCarver,portFront:mhPortFront});if(i.id==="alexandria_polis")',
                             b'templeStoneCarver});if(i.id==="alexandria_polis")')

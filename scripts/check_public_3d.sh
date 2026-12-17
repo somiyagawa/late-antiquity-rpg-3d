@@ -7,7 +7,12 @@ version=${expected:0:12}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 failed=0
-for host in https://late-antiquity-rpg-3d.vercel.app https://somiyagawa.github.io/late-antiquity-rpg-3d; do
+if (($#)); then
+  hosts=("$@")
+else
+  hosts=(https://late-antiquity-rpg-3d.vercel.app https://somiyagawa.github.io/late-antiquity-rpg-3d)
+fi
+for host in "${hosts[@]}"; do
   current=false
   for attempt in 1 2 3 4 5; do
     if curl -fsS --compressed --max-time 12 "$host/landscape.html?release=$version" -o "$tmp/html" &&
@@ -24,7 +29,7 @@ for host in https://late-antiquity-rpg-3d.vercel.app https://somiyagawa.github.i
     failed=1
     continue
   fi
-  for view in pharos porters pamoun syene sphinx dream giza saqqara southcourt eastgate colonnade memphis babylon nileboat mooring quaysteps dendera denderaprecinct denderagate denderamammisi denderalake denderaisis abydos abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu edfugate edfucourt komombo komombocourt komomboterrace gebelein gebeleinprecinct gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor philaeharendotes philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine elephantineterrace elephantinenilometer satet satetpronaos satetnilometer nesmeti nesmetipronaos monumentalstair nilusrelief; do
+  for view in pharos porters pamoun syene sphinx dream giza saqqara southcourt eastgate colonnade memphis babylon nileboat mooring quaysteps coptos coptosgate coptosmammisi coptostemenoi coptosriver dendera denderaprecinct denderagate denderamammisi denderalake denderaisis abydos abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu edfugate edfucourt komombo komombocourt komomboterrace gebelein gebeleinprecinct gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor philaeharendotes philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine elephantineterrace elephantinenilometer satet satetpronaos satetnilometer nesmeti nesmetipronaos monumentalstair nilusrelief; do
     url="$host/landscape.html?release=$version&check=frame#$view"
     if timeout 40s google-chrome --headless --use-gl=angle --use-angle=swiftshader \
       --user-data-dir="$(mktemp -d "$tmp/profile.XXXXXX")" --window-size=1024,768 \

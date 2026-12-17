@@ -438,7 +438,7 @@ function mhLandscapeView(canvas,software=false) {
     const offshore=id==='pharos'||id==='emporium'||id==='giza'||id==='saqqara'||temple;
     scene.fog.near=id==='sphinx'?60:offshore?88:22;
     scene.fog.far=id==='sphinx'?492:offshore?343:196;
-    const span=id==='giza'?96:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='giza'?96:id==='coptos'?170:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -2335,6 +2335,7 @@ function mhTempleInside(zone,ground){
 // small page can run without initialising the game world or a save file.
 
 const MH_TEMPLE_VIEWS={
+  coptos:{name:'コプトスのミン・イシス神域',custom:'coptos',inspection:true,dims:{L:290,W:330,H:13},stone:'#d1b991',stone2:'#bfa47c',capital:'#d9c39a',zf:3.5},
   elephantine:{name:'エレファンティネのクヌム神殿',custom:'elephantine',inspection:true,dims:{L:120,W:35,H:15},stone:'#d2b88d',stone2:'#b99b72',capital:'#d9c39a',zf:3.5},
   dendera:{name: 'デンデラのハトホル神殿', custom:'dendera', inspection:true, dims:{W:280,L:280,H:18}, reliefs: false, stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
         hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'dendera-hathor', screen: true, screenH: 7.5, roofKiosk: {dx:-10, dz:65, w:9, h:5, baseH:13, hathorPerimeter:true}},
@@ -4036,6 +4037,123 @@ function mhElephantineNesmeti(m,x=0,y=0,z=0){
 
   m.quad([X(end-.3),Y(low-.05),Z(-2.7)],[X(38),Y(low-.05),Z(-2.7)],[X(38),Y(low-.05),Z(2.7)],[X(end-.3),Y(low-.05),Z(2.7)],water,[X(33),Y(-8),Z(0)],U.sea);
   return {height:l(5.9),prim:{cx:X(3),cz:Z(0),ax:l(17),az:l(6),y0:Y(-4.2),h:l(10.2),tx:0,tz:0}};
+}
+
+// Coptos in the third century CE. This is a multi-precinct townscape rather
+// than the former single generic temple. Excavation establishes the main
+// Min/Isis temple, the middle Osiris and southern Geb precincts, a Ptolemy IV
+// mammisi north-west of the main temple, a Neronian east gate still used under
+// Antoninus, and Roman colonnades laid over the levelled Hellenistic enclosure.
+// The Nile had shifted west and the town followed it. Exact river line, lost
+// elevations, roof survival, colours and domestic blocks are restrained
+// reconstructions. No later baptistery, church or modern Qift is included.
+// In the game this remains a distant, non-colliding backdrop.
+function mhCoptosPrecinct(m,x,y,z,s={}){
+  const lime=Ee(s.stone||'#d1b991'), fossil=Ee('#bfa47c');
+  const sand=Ee('#c9ae82'), mud=Ee('#947153'), mud2=Ee('#aa8461');
+  const dark=Ee('#2b241d'), red=Ee('#8d5144');
+  const green=Ee('#68744d'), water=Ee('#42777b'), silt=Ee('#8c795b');
+  const X=v=>x+l(v),Y=v=>y+l(v),Z=v=>z+l(v);
+  const box=(cx,yy,cz,w,d,h,col=lime,mat=U.ashlar,top=null)=>
+    m.box(X(cx),Y(yy),Z(cz),l(w),l(d),l(h),col,mat,top);
+  const wall=(cx,cz,w,d,h=4.2)=>box(cx,0,cz,w,d,h,mud,U.mudbrick,mud2);
+
+  // Western channel, floodplain and the westward-growing town. The river
+  // line is broad because its third-century position is not fixed by the
+  // excavated temple plans.
+  m.quad([X(-185),Y(-.25),Z(-145)],[X(-137),Y(-.25),Z(-145)],
+         [X(-137),Y(-.25),Z(145)],[X(-185),Y(-.25),Z(145)],
+         water,[X(-150),Y(-5),z],U.sea);
+  m.quad([X(-137),Y(-.22),Z(-145)],[X(-82),Y(-.22),Z(-145)],
+         [X(-82),Y(-.22),Z(145)],[X(-137),Y(-.22),Z(145)],
+         silt,[X(-105),Y(-4),z],U.rubble);
+  for(let k=0;k<16;k++){
+    const zz=-132+k*17.2,xx=-122+(k%3)*9;
+    box(xx,-.12,zz,15.5,12.8,.12,k%4?green:sand,U.rubble);
+  }
+  // Low landing and storage yards. Their exact placement is inferred from
+  // Coptos's trans-shipment role between Nile and Eastern Desert roads.
+  for(let k=0;k<7;k++)box(-134,.02,-92+k*29,12,4,.32,fossil,U.rubble);
+  for(const [cx,cz,w,d,h] of [[-104,-98,18,24,3.4],[-106,-66,21,21,4.1],[-101,-35,16,18,3.0],[-108,8,23,26,4.5],[-102,48,18,24,3.6],[-105,84,22,20,3.2]]){
+    wall(cx,cz,w,d,h);box(cx,0,cz+d*.2,w*.62,1.1,h*.68,dark,U.dark);
+  }
+  // Jars and tied cargo make the trade route legible without adding an NPC.
+  for(let k=0;k<20;k++){
+    const zz=-104+(k%10)*22,xx=-121+Math.floor(k/10)*8;
+    m.cylinder(X(xx),Y(.02),Z(zz),l(.62),l(.38),l(1.05+(k%3)*.14),10,k%2?red:fossil,k,U.rubble);
+  }
+
+  // Huge late-pharaonic outer enclosure containing the three temple areas.
+  // Broken low runs avoid claiming an intact wall height in the third century.
+  for(const [cx,cz,w,d,h] of [[-45,-126,55,3.5,4.2],[32,-126,73,3.5,5.1],[79,-90,3.5,70,4.6],[79,8,3.5,75,3.8],[79,105,3.5,42,4.7],[-2,126,162,3.5,4.0],[-82,92,3.5,68,3.5],[-82,0,3.5,77,4.4],[-82,-96,3.5,56,3.7]])
+    wall(cx,cz,w,d,h);
+
+  // Main Min and Isis temenos in the north. The Hellenistic brick wall
+  // survives as a low foundation; Roman colonnades occupy its north and east
+  // sides. The open west/rear ground follows Petrie's excavation notes.
+  const mz=-55,front=72,rear=-67,north=-99,south=-12;
+  wall((front+rear)/2,north,front-rear,3.2,1.2);
+  wall((front+rear)/2,south,front-rear,3.2,1.0);
+  wall(rear,(north+south)/2,3.2,south-north,1.15);
+  wall(front,(north+south)/2,3.2,south-north,1.3);
+  // Neronian east gateway dedicated to Isis and still used under Antoninus:
+  // fossiliferous limestone jambs with deliberately low lost upper work.
+  for(const zz of [mz-6.2,mz+6.2])box(81,0,zz,9.5,8.5,10.2,fossil,U.ashlar,lime);
+  box(81,10.2,mz,9.5,21,1.15,lime,U.ashlar);
+  m.quad([X(76.2),Y(.04),Z(mz-4.6)],[X(76.2),Y(.04),Z(mz+4.6)],
+         [X(76.2),Y(7.4),Z(mz+4.6)],[X(76.2),Y(7.4),Z(mz-4.6)],dark,[X(72),Y(3),Z(mz)],U.dark);
+  // North and east Roman colonnades. Column count and spacing are a plan-
+  // scale reconstruction; their existence and placement are archaeological.
+  for(let k=0;k<13;k++)m.cylinder(X(-55+k*9.4),Y(.08),Z(north+5.2),l(.62),l(.48),l(5.8),10,k%3?lime:fossil,k,U.ashlar);
+  for(let k=0;k<8;k++)m.cylinder(X(front-5.0),Y(.08),Z(-91+k*10.2),l(.62),l(.48),l(5.8),10,k%2?lime:fossil,k,U.ashlar);
+  box(1,5.88,north+5.2,119,2.0,.65,lime,U.ashlar);
+  box(front-5.0,5.88,-55,2.0,77,.65,lime,U.ashlar);
+
+  // Three successive pylon lines in front of the older temple. Their plan is
+  // documented; heights are intentionally differentiated estimates.
+  const pylon=(px,w,d,h,gate)=>{
+    for(const zz of [mz-(gate/2+(w-gate)/4),mz+(gate/2+(w-gate)/4)])
+      m.frustum(X(px),Y(.05),Z(zz),l(d),l((w-gate)/2),l(d*.78),l((w-gate)/2-1.0),l(h),fossil,U.ashlar,lime,U.rubble);
+    box(px,0,mz,2.2,gate,Math.min(h*.72,7.2),dark,U.dark);
+  };
+  pylon(51,43,7.5,12.5,6.5);pylon(30,36,6.5,10.8,5.8);pylon(10,30,5.5,9.1,5.0);
+  box(-18,.02,mz,48,31,.18,fossil,U.paving);
+  for(const zz of [mz-12.2,mz+12.2])for(let k=0;k<5;k++)
+    m.cylinder(X(-6-k*8),Y(.18),Z(zz),l(.72),l(.55),l(6.7),10,k%2?lime:fossil,k,U.ashlar);
+  // Thutmosid/Ptolemaic-Roman temple house: sandstone rear and red-granite
+  // portal elements. The roof is lowered to signal uncertain survival.
+  for(const zz of [mz-15,mz+15])box(-43,0,zz,45,2.2,7.7,lime,U.ashlar,fossil);
+  box(-65,0,mz,2.4,32,7.7,lime,U.ashlar,fossil);
+  box(-42,0,mz-10.5,2.4,9,6.8,lime,U.ashlar);
+  box(-42,0,mz+10.5,2.4,9,6.8,lime,U.ashlar);
+  for(const zz of [mz-4,mz+4])box(-41,0,zz,3.2,3.2,6.3,red,U.granite,lime);
+  box(-53,.12,mz,10,8,1.1,red,U.granite);
+
+  // Ptolemy IV's mammisi at the north-west corner. Its sandstone pavement
+  // survived until late antiquity; the modest lost superstructure is inferred.
+  const bx=-55,bz=-109;
+  box(bx,.02,bz,26,17,.22,fossil,U.paving);
+  for(const zz of [bz-7,bz+7])for(let k=0;k<5;k++)
+    m.cylinder(X(bx-9+k*4.5),Y(.24),Z(zz),l(.48),l(.36),l(4.6),10,k%2?lime:fossil,k,U.ashlar);
+  box(bx-11.3,0,bz,2.0,17,5.2,lime,U.ashlar);
+  box(bx+11.3,0,bz,2.0,17,4.2,lime,U.ashlar);
+
+  // Middle Osiris and southern Geb sanctuaries: separate temenoi prevent the
+  // former generic “one temple” reading. Elevations and internal subdivisions
+  // are low-confidence, plan-scale reconstructions.
+  const minor=(cz,w,d,cols,col)=>{
+    const cx=-5;
+    wall(cx-w/2,cz,3,d,3.1);wall(cx+w/2,cz,3,d,3.6);
+    wall(cx,cz-d/2,w,3,3.0);wall(cx,cz+d/2,w,3,3.2);
+    box(cx,0,cz-5,w*.5,d*.48,5.5,col,U.ashlar,lime);
+    for(let k=0;k<cols;k++)m.cylinder(X(cx-w*.22+k*(w*.44/Math.max(1,cols-1))),Y(.05),Z(cz+d*.18),l(.48),l(.36),l(4.4),10,col,k,U.ashlar);
+  };
+  minor(31,58,48,4,fossil);minor(91,64,44,4,lime);
+
+  // East-bound desert road leaves the Neronian gateway.
+  box(119,-.08,mz,76,9,.10,sand,U.rubble);
+  for(let k=0;k<10;k++)box(92+k*7.2,-.01,mz+(k%2?2.2:-2.1),4.2,1.3,.08,fossil,U.rubble);
+  return {height:l(13),prim:null};
 }
 
 // Abydos at the edge of the low desert in the third century CE. The existing

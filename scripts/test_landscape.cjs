@@ -12,6 +12,7 @@ const manifest = JSON.parse(read('build-manifest.json'));
 const name = 'mihr3d-engine.js';
 const engine = read('public/assets/modules/'+name);
 const monuments = read('public/assets/modules/monument-sites.js');
+const evidence = read('docs/landscape-3c.md');
 const html = read('public/landscape.html');
 assert.equal(hash(engine),manifest.modules[name].hosted_sha256);
 assert.equal(hash(read('public/index.html')),manifest.index_sha256);
@@ -22,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -410,7 +411,7 @@ if(global.gc)global.gc();
     assert.ok(p.p.every(Number.isFinite)&&p.c.every(Number.isFinite));
   }
   const sites=read('public/assets/modules/monument-sites.js');
-  assert.equal(Object.keys(MH_TEMPLE_VIEWS).length,16);
+  assert.equal(Object.keys(MH_TEMPLE_VIEWS).length,17);
   for(const [id,model] of Object.entries(MH_TEMPLE_VIEWS)){
     const start=engine.indexOf('  '+id+':{',engine.indexOf('const MH_TEMPLE_VIEWS={'))+id.length+3;
     let end=start+1,level=1;
@@ -418,7 +419,7 @@ if(global.gc)global.gc();
       const char=engine[end++];
       level+=(char==='{')-(char==='}');
     }
-    assert.ok(model.name&&(id==='elephantine'||sites.includes('model: '+engine.slice(start,end)+',')),id);
+    assert.ok(model.name&&(['elephantine','coptos'].includes(id)||sites.includes('model: '+engine.slice(start,end)+',')),id);
     const mesh=new Nc();
     mhTempleStudy(mesh,id);
     assert.ok(mesh.k.includes(13)||mesh.k.includes(14),id);
@@ -433,7 +434,7 @@ if(global.gc)global.gc();
   assert.ok(attrs.color.array.every(x=>x===1));
   mhTempleInside(zone,ground);
   assert.ok(attrs.color.array[0]<1&&attrs.color.array.slice(3).every(x=>x===1));
-  console.log('Giza footprint, Sphinx dimensions, 16 temple models and indoor stone checks passed.');
+  console.log('Giza footprint, Sphinx dimensions, 17 temple models and indoor stone checks passed.');
 }
 
 // Esna's hall keeps the documented 24-column count while its custom mesh
@@ -534,6 +535,33 @@ if(global.gc)global.gc();
   for(const id of ['gebeleinprecinct','gebeleinrockshelf','gebeleinfoot'])
     assert.ok(html.includes(`data-key="${id}"`),id);
   console.log(`Gebelein ridge, precinct, rock shelf and foot remains OK · ${site.k.length/3} triangles`);
+}
+
+// Coptos replaces the generic single temple with a non-colliding, shared
+// multi-precinct model for the game backdrop and inspection page.
+{
+  const {mhCoptosPrecinct,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.coptos;
+  assert.equal(model.custom,'coptos');
+  assert.deepEqual([model.dims.W,model.dims.L,model.dims.H],[330,290,13]);
+  const site=new Nc(),result=mhCoptosPrecinct(site,0,0,0,model);
+  assert.equal(result?.prim,null,'distant Coptos backdrop must not change collision');
+  assert.ok(site.k.length/3>2500&&site.k.length/3<50000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.ok(new Set(site.k).size>=5,'water, brick, stone, paving and dark openings remain distinct');
+  const gallery=new Nc();mhTempleStudy(gallery,'coptos');
+  assert.ok(Math.abs(gallery.k.length-site.k.length)<100);
+  assert.match(engine,/const mz=-55,front=72,rear=-67,north=-99,south=-12/);
+  assert.match(engine,/pylon\(51,43,7\.5,12\.5,6\.5\);pylon\(30,36,6\.5,10\.8,5\.8\);pylon\(10,30,5\.5,9\.1,5\.0\)/);
+  assert.match(engine,/const bx=-55,bz=-109/);
+  assert.match(engine,/minor\(31,58,48,4,fossil\);minor\(91,64,44,4,lime\)/);
+  assert.match(engine,/mhCoptosPrecinct\(d,-l\(190\),u,5\.5-l\(70\),MH_TEMPLE_VIEWS\.coptos\)/);
+  assert.match(evidence,/Nero.*year 9|Néron.*an 9|ネロ9年/i);
+  assert.match(evidence,/Ptolemy IV|プトレマイオス4世/i);
+  assert.doesNotMatch(engine.slice(engine.indexOf('function mhCoptosPrecinct'),engine.indexOf('// Abydos at')),/baptistery|church|basilica/i);
+  for(const id of ['coptos','coptosgate','coptosmammisi','coptostemenoi','coptosriver'])
+    assert.ok(html.includes(`data-key="${id}"`),id);
+  console.log(`Coptos riverfront, Roman gate, mammisi and three precincts OK · ${site.k.length/3} triangles`);
 }
 
 // Abydos keeps Seti I's established temple/collision primitive while adding
