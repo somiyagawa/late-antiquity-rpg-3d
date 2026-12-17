@@ -37,7 +37,8 @@ for host in "${hosts[@]}"; do
       --user-data-dir="$(mktemp -d "$tmp/profile.XXXXXX")" --window-size=1024,768 \
       --dump-dom "$url" >"$tmp/dom" 2>"$tmp/browser.log" &&
       grep -Fq '<output data-status="webgl-ok">' "$tmp/dom" &&
-      grep -Eq "data-key=\"$view\" aria-pressed=\"true\"" "$tmp/dom"; then
+      # Short labels carry a title. Match the pressed state on the same button.
+      grep -Eq "<button data-key=\"$view\"[^>]* aria-pressed=\"true\"" "$tmp/dom"; then
       echo "WebGL 2 pixels OK · $version · $url"
     else
       echo "::error::No verified WebGL 2 frame for $url"
