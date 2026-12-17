@@ -963,7 +963,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
   const {mhWestStudy,mhWestTemple}=window.test;
   mhWestStudy(b,id);
   const p=b.mhReliefs.find(r=>r.kind==='thebes');
-  assert.equal(b.mhReliefs.length,id==='habu'?8:1);
+  assert.equal(b.mhReliefs.length,id==='habu'?9:1);
   assert.equal(p.opt.key,id);
   assert.ok(b.p.every(Number.isFinite)&&b.n.every(Number.isFinite)&&b.c.every(Number.isFinite));
   assert.ok(b.k.length/3<85000,id+' triangle budget');
@@ -981,7 +981,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
     if(id==='habu'){
       const text=b.mhReliefs.find(r=>r.opt.key==='habuyear8');
       const moved=placed.mhReliefs.find(r=>r.opt.key==='habuyear8');
-      assert.ok(text&&moved&&placed.mhReliefs.length===8);
+      assert.ok(text&&moved&&placed.mhReliefs.length===9);
       const min=b.mhReliefs.find(r=>r.opt.key==='habumin');
       const field=placed.mhReliefs.find(r=>r.opt.key==='habumin');
       assert.ok(min&&field&&Math.abs(min.w*1.85-13.85)<1e-5);
@@ -1023,14 +1023,21 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
       assert.deepEqual(north.corners[1],eastWall.corners[0]);
       assert.deepEqual(north.corners[2],eastWall.corners[3]);
       assert.ok(north.corners[1][2]>north.corners[0][2]&&eastWall.corners[1][0]<eastWall.corners[0][0]);
-      assert.ok(Math.abs(eastWall.w*1.85-4.55)<1e-5);
+      assert.ok(Math.abs(eastWall.w*1.85-4.30)<1e-5);
       const [a0,a1,a2]=north.corners;
       assert.ok(Math.abs(((a1[2]+a2[2])/2-a0[2])*1.85-4.58)<1e-5);
       const birds=b.mhReliefs.find(r=>r.opt.key==='habubirds');
       assert.deepEqual(eastWall.corners[1],birds.corners[0]);
       assert.deepEqual(eastWall.corners[2],birds.corners[3]);
-      assert.ok(Math.abs(birds.corners[1][0]*1.85-9.10)<1e-5);
-      for(const panel of [north,eastWall,birds]){
+      assert.ok(Math.abs(birds.corners[1][0]*1.85-10.20)<1e-5);
+      const libation=b.mhReliefs.find(r=>r.opt.key==='habulibation');
+      assert.deepEqual(birds.corners[1],libation.corners[0]);
+      assert.deepEqual(birds.corners[2],libation.corners[3]);
+      for(const [x,y] of libation.corners.slice(1,3)){
+        assert.ok(Math.abs(x*1.85-4.20)<1e-5);
+        assert.ok(x*1.85>3.5+1.25*y*1.85/19);
+      }
+      for(const panel of [north,eastWall,birds,libation]){
         const key=panel.opt.key;
         const fieldPanel=placed.mhReliefs.find(r=>r.opt.key===key);
         panel.corners.forEach(([x,y,z],i)=>{
@@ -1051,7 +1058,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
         assert.ok(Math.hypot(x+23-w,y-1.4-v,z-7+u)<1e-5);
       });
       assert.equal(readFileSync(join(root,'public/assets/thebes/habuyear8.webp')).toString('ascii',8,12),'WEBP');
-      for(const view of ['habupiers','habuking','habuyear8','habuyear8base','habusecond','habuterrace','habumin','habumindetail','habuoffer','habuoffernames','habubull','habubullcloth','habubullking','habubirds','habubirdscut','habubirdsflight','habustandards','habustandardsqueen','habuancestors']){
+      for(const view of ['habupiers','habuking','habuyear8','habuyear8base','habusecond','habuterrace','habumin','habumindetail','habuoffer','habuoffernames','habubull','habubullcloth','habubullking','habulibation','habulibationkings','habulibationshrine','habubirds','habubirdscut','habubirdsflight','habustandards','habustandardsqueen','habuancestors']){
         assert.ok(html.includes('data-key="'+view+'"')&&html.includes(view+":['habu',"));
       }
       // Check both small figures at all seven stations. Sample below
@@ -1170,6 +1177,11 @@ for(const backend of ['webgl','cpu']){
     ctx.location.hash='#'+view;listeners.hashchange();
     assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
     assert.equal(node('#plate').href,'./assets/thebes/habubirds.webp');
+  }
+  for(const view of ['habulibation','habulibationkings','habulibationshrine']){
+    ctx.location.hash='#'+view;listeners.hashchange();
+    assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
+    assert.equal(node('#plate').href,'./assets/thebes/habulibation.webp');
   }
   for(const view of ['habumin','habumindetail']){
     ctx.location.hash='#'+view;listeners.hashchange();

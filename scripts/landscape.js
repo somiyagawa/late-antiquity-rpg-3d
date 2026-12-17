@@ -3354,6 +3354,7 @@ function mhNakhtHall(m){
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
   habustandards:{}, // Last group on the north wall (OIP 51 pl. 203 A)
+  habulibation:{}, // East wall, OIP 51 pl. 207
   habubirds:{}, // East wall, OIP 51 pl. 205 A–B
   habuancestors:{}, // Continuing on the inner face of pylon II (203 B)
   habubull:{}, // Ant. II, pl. 11, middle strip after the offering
@@ -3566,13 +3567,13 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   const east=(x,y)=>[l(x),t+l(y),z(-slope*y)];
   mhRelief(m,'thebes',[wall(incenseEnd,lo),east(20,lo),
     east(20,hi),wall(incenseEnd,hi)],{key:'habustandards'});
-  mhRelief(m,'thebes',[east(20,lo),east(15.45,lo),
-    east(15.45,hi),east(20,hi)],{key:'habuancestors'});
-  // Follow the wall order, not the festival chronology. Allow for
-  // the same vertical scaling as the preceding group (pl. 203 B).
-  const harvestEnd=15.45-6.35;
-  mhRelief(m,'thebes',[east(15.45,lo),east(harvestEnd,lo),
-    east(harvestEnd,hi),east(15.45,hi)],{key:'habubirds'});
+  // OIP 51 pls. 203 B, 205 and 207. Share the joints and keep the
+  // shrine clear of the gate even at the top of the tapered tower.
+  const strip=(key,a,b)=>mhRelief(m,'thebes',
+    [east(a,lo),east(b,lo),east(b,hi),east(a,hi)],{key});
+  strip('habuancestors',20,15.7);
+  strip('habubirds',15.7,10.2);
+  strip('habulibation',10.2,4.2);
   block(0,8.3,depth-.7,6.5,2.9,1.36);
   block(0,0,(shelf+depth)/2,40,1.2,depth-shelf,shade);
   block(0,.98,shelf-.085,40,.22,.17,cap);
@@ -3841,7 +3842,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       ctx.restore();
     }
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), data=pixels.data;
-    if(procession||id==='habubirds'||id==='habumin'||id==='habuoffer'||id==='habustandards'||id==='habuancestors'){
+    if(procession||id==='habulibation'||id==='habubirds'||id==='habumin'||id==='habuoffer'||id==='habustandards'||id==='habuancestors'){
       // The engraved plate uses both dark and light cuts. Let the
       // masonry show through the neutral field and taper the crop.
       const W=pixels.width,H=pixels.height;
