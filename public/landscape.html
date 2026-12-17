@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#denderaAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -80,6 +80,13 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 </nav></details></nav>
 <nav><a href="./" id="game">本編へ</a><button id="lang" lang="en">English</button></nav>
 </header>
+<nav id="denderaAngles" hidden>
+<button data-key="denderaprecinct">280メートル四方の神域</button>
+<button data-key="denderagate">ドミティアヌス・トラヤヌス期の北門</button>
+<button data-key="denderamammisi">ローマ期の誕生殿</button>
+<button data-key="denderalake">本殿西側の聖池</button>
+<button data-key="denderaisis">本殿後方のイシス神殿</button>
+</nav>
 <nav id="nesmetiAngles" hidden>
 <button data-key="nesmetipronaos">二柱の前室と基壇</button>
 <button data-key="monumentalstair">12〜24キュビトの記念階段</button>
@@ -146,7 +153,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=b22e0881fc88"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=db5c9db57b1e"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -173,7 +180,12 @@ const presets={
  nileboat:['babylon',[-1.5,1.88,9.6],[1.35,0.67,7.1],"荷舟と穀袋","A Nile cargo boat","帆桁にくくった帆、舵櫂、口を結んだ穀袋。ナイルの運送記録と船の模型を手がかりにした想像復元。","A sail gathered on the yard, a steering oar and tied sacks. The cargo and rig are inferred from river transport records and boat models."],
  mooring:['babylon',[1.28,0.57,5.87],[2.078,0.382,6.14],"獅子頭の係船石","Lion-headed mooring stone","岸壁の端で獅子が川に顔を向ける。エジプトのバビロンで発見された係船石をもとに、位置と向きを推定した。","A lion looks out over the river. A mooring stone was recovered here at Babylon of Egypt. Its position and orientation are conjectural."],
  quaysteps:['babylon',[0.78,0.62,10.57],[2.27,0.28,9.26],"水際の石段","River steps","石段が弧を描いて岸の角を回る。増水のあとを想定した濡れ色の境は、時期によって上下したはずだ。","Steps curve around the quay. The dark band suggests a falling water level. The exact season is unknown."],
- dendera:['dendera',[9,3.9,17],[0,4.7,-3],"デンデラ","Dendera","ハトホル神殿の前室。柱の間の壁は、柱頭の下で途切れる。","Low screens leave the capitals visible across the front of the pronaos of Hathor."],
+ dendera:['dendera',[9,3.9,17],[0,4.7,-3],"デンデラ","Dendera","ハトホル神殿の前室。柱の間の壁は、柱頭の下で途切れる。背後には280メートル四方の神域が広がる。","Low screens leave the capitals visible across the front of Hathor's pronaos. The 280-metre-square precinct extends behind it."],
+ denderaprecinct:['dendera',[120,70,130],[0,2,-60],"280メートル四方のデンデラ神域","Dendera's 280-metre-square precinct","高さ12メートルを超えた泥煉瓦周壁、北門、本殿、二つの誕生殿、聖池、イシス神殿を公刊平面に沿って配置。3世紀の壁の補修状態と失われた高さは推定。","Published plans establish the mud-brick temenos over twelve metres high, north gate, main temple, two birth houses, sacred lake and Isis temple. Third-century repairs and lost elevations are interpretive."],
+ denderagate:['dendera',[0,11,61],[0,6,43],"ドミティアヌス・トラヤヌス期の北門","North gate of Domitian and Trajan","北周壁を切る石造門は西暦81〜117年の造営で、アッダーの時代にはすでに立っていた。浮彫を複写せず、門構えと周壁の尺度を示す。","The stone gate cutting the north wall was built in 81–117 CE and already stood in Addā's time. The model shows its relation to the enclosure without copying reliefs."],
+ denderamammisi:['dendera',[55,11,51],[34,3,17],"ローマ期誕生殿の斜路と列柱","Ramp and colonnade of the Roman mammisi","アウグストゥスに始まりティベリウス期の周壁に組み込まれた誕生殿。斜路、二つの前庭、前室二室、聖所、側面と後方の開放列柱は記録に基づき、全体寸法は平面図からの近似。","Begun under Augustus and incorporated into the Tiberian enclosure, the birth house has a ramp, two courts, two antechambers, sanctuary and open side/rear colonnade. Overall dimensions are plan-scaled."],
+ denderalake:['dendera',[-51,10,-27],[-33,-1,-40],"本殿西側の聖池","Sacred lake west of the main temple","公刊平面に記録された沈床式の聖池。段状の石積みは構造を示す限定復元で、3世紀の水位と水の有無は確定しない。","The sunken sacred lake follows the published plan. Stepped masonry is a restrained structural reconstruction; its third-century water level and use are uncertain."],
+ denderaisis:['dendera',[45,10,-57],[23,3,-75],"本殿後方のイシス神殿","Isis temple behind the main temple","アウグストゥス期の造営を3世紀の神域に置く。独立神殿であることと位置は記録されるが、失われた屋根高・柱頭・彩色は近似。","The Augustan building remains in the third-century precinct. Its independence and position are documented; lost roof height, capitals and colour are approximate."],
  karnak:['karnak',[23,7,43],[0,7,-4],"カルナク","Karnak","アメン神殿の第一塔門。左右で高さが異なり、造営の途中で止まった様子が見える。","The unequal wings of the unfinished first pylon frame the approach to Amun’s precinct."],
  luxor:['luxor',[-15,5,28],[0,6,-2],"ルクソール","Luxor","塔門の前に立つオベリスク。二本がそろっていた時代の神殿正面。","The temple approach with both obelisks still standing before the pylon."],
  abydos:['abydos',[12,6,18],[0,3,-8],"アビュドス","Abydos","セティ1世神殿。前庭から白っぽい石の柱列を望む。","The pale stone colonnade of Seti I seen from the forecourt."],
@@ -328,7 +340,7 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['dendera','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];

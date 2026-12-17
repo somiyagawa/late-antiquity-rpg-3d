@@ -22,7 +22,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -534,6 +534,33 @@ if(global.gc)global.gc();
   for(const id of ['gebeleinprecinct','gebeleinrockshelf','gebeleinfoot'])
     assert.ok(html.includes(`data-key="${id}"`),id);
   console.log(`Gebelein ridge, precinct, rock shelf and foot remains OK · ${site.k.length/3} triangles`);
+}
+
+// Dendera's playable exterior and inspection view share one precinct model.
+// The church and Byzantine well/fountain must remain absent in the 3rd c.
+{
+  const {mhDenderaPrecinct,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.dendera;
+  assert.equal(model.custom,'dendera');
+  assert.deepEqual([model.dims.W,model.dims.L,model.dims.H],[280,280,18]);
+  const site=new Nc();mhDenderaPrecinct(site,0,0,0,model);
+  // The existing Hathor-pronaos mesh is deliberately rich; the added
+  // precinct itself is a low-poly shell and keeps the combined model bounded.
+  assert.ok(site.k.length/3>200000&&site.k.length/3<240000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.ok(new Set(site.k).size>=5,'mud-brick, ashlar, rubble, dark and water surfaces remain distinct');
+  assert.match(engine.slice(engine.indexOf('function mhDenderaPrecinct'),engine.indexOf('// Gebelein / Per-Hathor')),/U\.mudbrick[\s\S]*U\.sea/);
+  const gallery=new Nc();mhTempleStudy(gallery,'dendera');
+  assert.ok(gallery.k.length/3>3500&&gallery.k.length/3<10000,gallery.k.length/3);
+  assert.ok(site.k.length>gallery.k.length,'playable temple retains high-detail Hathor capitals');
+  assert.match(engine,/const front=80,rear=-200,side=140,thick=10,wallH=12\.5,gateW=18/);
+  assert.match(engine,/const mx=62,mz=31,mw=24,md=49/);
+  assert.match(engine,/const lx=-61,lz=-74,lw=31,ld=28/);
+  assert.match(engine,/const ix=43,iz=-139,iw=19,id=31/);
+  assert.doesNotMatch(engine.slice(engine.indexOf('function mhDenderaPrecinct'),engine.indexOf('// Gebelein / Per-Hathor')),/basilica|fountain|church/i);
+  for(const id of ['denderaprecinct','denderagate','denderamammisi','denderalake','denderaisis'])
+    assert.ok(html.includes(`data-key="${id}"`),id);
+  console.log(`Dendera enclosure, gate, mammisia, lake and Isis temple OK · ${site.k.length/3} triangles`);
 }
 
 // Elephantine uses one 120 × 35 m Khnum-sanctuary model in the playable site

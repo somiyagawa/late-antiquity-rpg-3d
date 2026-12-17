@@ -552,3 +552,32 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 ### エジプト優先の次回対象
 
 上エジプト主要経路で共通模型だったゲベレインを個別化した。次回は同じ地図ID監査で残る未改修地を北へ追い、神殿だけでなく河岸・町区・自然地形の共通部品を個別化する。ゲベレインも神域内部の3世紀層が未研究であるため、完了というより「確実な外景関係の個別化済み」と記録する。
+
+## 2026-12-17　デンデラの周壁・北門・誕生殿・聖池・イシス神殿
+
+本編 `dendera_temple` の外景と見学の [神域全景](../public/landscape.html#denderaprecinct)、[北門](../public/landscape.html#denderagate)、[ローマ期誕生殿](../public/landscape.html#denderamammisi)、[聖池](../public/landscape.html#denderalake)、[イシス神殿](../public/landscape.html#denderaisis) を一つの共通模型にした。従来の本殿単体を、約280 m四方の泥煉瓦囲壁内に複数の建物が共存するローマ期神域へ拡張した。本殿内部の既存三層、NPC、試問、保存データ、歩行グリッド、衝突は変更していない。
+
+### 一次資料・公刊平面・専門調査
+
+- Auguste Mariette, [*Dendérah: Description générale du grand temple de cette ville*, vol. I, pl. I and pp. 1–8](https://www.ancientegyptfoundation.org/downloads/denderah/auguste_mariette-bey_denderah_Vol1-sml.pdf#page=9)（1870）。測量平面と寸法表から、本殿を約42.49 m幅、全長約84.80 mとして既存模型との尺度を照合した。19世紀の記録なので、当時の欠損状態を3世紀へそのまま遡及しない。
+- Bertha Porter and Rosalind L. B. Moss, [*Topographical Bibliography of Ancient Egyptian Hieroglyphic Texts, Reliefs, and Paintings*, VI, plan facing pp. 40–59](https://www-griffith.ames.ox.ac.uk/topbib/pdf/pm6.pdf#page=58)。本殿、聖池、イシス神殿、ネクタネボ期誕生殿、ローマ期誕生殿、北のプロピュロンの相対位置を確認した。
+- PAThs ERC, Sapienza Università di Roma, [“Dendera”](https://paths-erc.eu/sacri-lapides-aegypti/dendera/)。神域を囲む泥煉瓦壁が約280 × 280 m、高さ12 m超、主入口が北で、南西にも入口があったことを採用した。ハトホル本殿の軸、前54年7月16日の定礎、アウグストゥス期のイシス神殿、ローマ期誕生殿の斜路・外庭・内庭・二前室・聖所・側面後方の開放列柱、ティベリウス期の前室43 × 26 m・24柱を年代照合に用いた。
+- Gregory Marouard, [“Dendara,” *Oriental Institute Annual Report 2015–2016*, pp. 8–21, esp. pp. 12–16](https://oi.uchicago.edu/sites/default/files/uploads/shared/docs/ar/11-20/15-16/ar2016_Dendara.pdf#page=12)。ローマ期誕生殿の基礎が旧後期王朝時代の周壁を切り、周壁を北へ再建し、ティベリウス9年（西暦23年ごろ）に完成した層序を反映した。同報告が扱う5〜7世紀の井戸・噴水はアッダーの時代より後なので除外した。
+- Institut français d’archéologie orientale, [*Temples de Dendara: porte d’Hathor*](https://www.ifao.egnet.net/publications/catalogue/Temples-Dendara/)。北門の造営をドミティアヌス・トラヤヌス期（81〜117年）と確認した。したがって240〜270年代の景観に置ける。
+- エジプト観光・考古省, [“Temple of Dendera”](https://egymonuments.gov.eg/monuments/temple-of-dendera)。本殿がプトレマイオス朝期の建築で、正面に六本の巨大なハトホル柱をもつことを現行の公式概要と照合した。
+
+### 記録・復元・創作の区別
+
+**記録に直接基づく部分**は、280 m四方・高さ12 m超の周壁、北門、本殿の尺度、ローマ期誕生殿の建築順序と開放列柱、切られた旧周壁、ネクタネボ1世期誕生殿、聖池、療養施設、本殿後方の独立イシス神殿という配置である。
+
+**妥当な再構成**は、現存・公刊平面の比例をゲーム座標へ要約して、ローマ期誕生殿を約24 × 49 m、旧誕生殿を約18 × 29 m、聖池を約31 × 28 m、イシス神殿を約19 × 31 mとしたこと。これらは今回参照した本文に一括された実測値ではなく、平面の尺度からの模型用近似である。神域の北を画面上の正Z方向にそろえ、本殿の既存入口軸を維持した。
+
+**創作・不確実な表現**は、3世紀の周壁の補修状態、煉瓦積みの筋、門の失われた上部、誕生殿の壁高・柱頭、旧誕生殿の残存高、療養施設の個々の部屋、聖池の水位、石材の色・摩耗・光、見学カメラである。浮彫や碑文を架空に複写せず、遠景では無文の面とした。
+
+### 年代上の除外
+
+5〜7世紀の井戸・噴水、神域北西部のコプト教会、後代の住居化、近代の発掘土・観光路・照明・修復材を入れていない。ティベリウス期の周壁、ドミティアヌス・トラヤヌス期の北門、アウグストゥスに始まるローマ期誕生殿とイシス神殿は、いずれも3世紀以前に成立したものとして採用した。デンデラの黄道帯は本殿内部の既存記録にのみ残し、1821年の搬出後の欠損を3世紀へ遡及しない。
+
+### エジプト優先の次回対象
+
+デンデラは本殿内部に加えて外部複合体を個別化したが、周壁南西門と都市・河岸の関係は未改修である。次回は主要経路をさらに北へ進み、アビュドス外部神域、コプトスの町区・河岸、または未改修のファイユーム訪問地を現行IDと進行順で照合し、共通模型のままの場所を一つ個別化する。

@@ -12237,7 +12237,7 @@ function mhTempleInside(zone,ground){
 
 const MH_TEMPLE_VIEWS={
   elephantine:{name:'エレファンティネのクヌム神殿',custom:'elephantine',inspection:true,dims:{L:120,W:35,H:15},stone:'#d2b88d',stone2:'#b99b72',capital:'#d9c39a',zf:3.5},
-  dendera:{name: 'デンデラのハトホル神殿', reliefs: false, stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
+  dendera:{name: 'デンデラのハトホル神殿', custom:'dendera', inspection:true, dims:{W:280,L:280,H:18}, reliefs: false, stone: '#d2bb92', stone2: '#bfa47b', capital: '#dcc69f', zf: 3.5,
         hall: {W: 41, D: 25, H: 18, nx: 6, nz: 4, colH: 15, colR: 1.15, kind: 'dendera-hathor', screen: true, screenH: 7.5, roofKiosk: {dx:-10, dz:65, w:9, h:5, baseH:13, hathorPerimeter:true}},
         inner: [{W: 34, D: 20, H: 15}, {W: 34, D: 46, H: 13}]},
   karnak:{name: 'カルナクのアメン大神殿', stone: '#cdb38a', stone2: '#b9996f', capital: '#d6bf96', zf: 3.5, footY: -.04,
@@ -13939,6 +13939,111 @@ function mhElephantineNesmeti(m,x=0,y=0,z=0){
   return {height:l(5.9),prim:{cx:X(3),cz:Z(0),ax:l(17),az:l(6),y0:Y(-4.2),h:l(10.2),tx:0,tz:0}};
 }
 
+// Dendera in the third century CE. The 280 × 280 m mud-brick temenos,
+// Domitianic/Trajanic north gate, Tiberian pronaos, Roman mammisi, earlier
+// Nectanebo mammisi, sacred lake and rear Isis temple are archaeological.
+// Exact wall repairs, lake water level and the secondary buildings' lost
+// elevations are restrained reconstructions from the published plans.
+// The fifth- to seventh-century well/fountain and Christian basilica are
+// deliberately absent from Adda's landscape.
+function mhDenderaPrecinct(m,x,y,z,s={}){
+  const stone=Ee(s.stone||'#d2bb92'), edge=Ee(s.stone2||'#bfa47b');
+  const capital=Ee(s.capital||'#dcc69f'), mud=Ee('#8b674b');
+  const mudTop=Ee('#a27b59'), earth=Ee('#9b805e'), pale=Ee('#d8c59f');
+  const dark=Ee('#2b231d'), water=Ee('#47767a');
+  const X=v=>x+l(v), Y=v=>y+l(v), Z=v=>z+l(v);
+  const box=(cx,yy,cz,w,d,h,col=stone,mat=U.ashlar,top=null)=>
+    m.box(X(cx),Y(yy),Z(cz),l(w),l(d),l(h),col,mat,top);
+  const column=(cx,yy,cz,h=5.6)=>{
+    m.cylinder(X(cx),Y(yy),Z(cz),l(.55),l(.45),l(h),12,stone,0,U.ashlar);
+    box(cx,yy+h,cz,1.25,1.25,.42,capital,U.ashlar,edge);
+  };
+
+  // Alluvial ground west of the Nile. The enclosure is kept at its measured
+  // 280 m square; only the surrounding floodplain is clipped for the viewer.
+  m.quad([X(-160),Y(-.25),Z(100)],[X(160),Y(-.25),Z(100)],
+         [X(160),Y(-.25),Z(-220)],[X(-160),Y(-.25),Z(-220)],
+         earth,[x,Y(-4),z],U.rubble);
+
+  // Tiberius' enclosure was completed c. 23 CE after the Roman mammisi cut
+  // the earlier wall. North is positive z; the main gate interrupts it.
+  const front=80,rear=-200,side=140,thick=10,wallH=12.5,gateW=18;
+  box(-side+.5,0,(front+rear)/2,thick,280,wallH,mud,U.mudbrick,mudTop);
+  box(side-.5,0,(front+rear)/2,thick,280,wallH,mud,U.mudbrick,mudTop);
+  box(0,0,rear,280,thick,wallH,mud,U.mudbrick,mudTop);
+  box(-(280+gateW)/4,0,front,(280-gateW)/2,thick,wallH,mud,U.mudbrick,mudTop);
+  box((280+gateW)/4,0,front,(280-gateW)/2,thick,wallH,mud,U.mudbrick,mudTop);
+  for(const yy of [2.7,5.4,8.1,10.8]){
+    box(-side+.5,yy,(front+rear)/2,thick+.08,280,.08,mudTop,U.mudbrick);
+    box(side-.5,yy,(front+rear)/2,thick+.08,280,.08,mudTop,U.mudbrick);
+  }
+
+  // Monumental north gate (Domitian/Trajan).
+  for(const sx of [-1,1])box(sx*6.35,0,front,5.3,9,13.8,stone,U.ashlar,edge);
+  box(0,10.9,front,18,9,3.0,stone,U.ashlar,edge);
+  box(0,13.9,front,19.2,9.4,1.05,edge,U.ashlar,pale);
+  box(0,.02,front,7.4,9,.05,dark,U.dark);
+  for(let k=0;k<15;k++)box(0,.02,96-k*1.08,8.0,1.02,.08,k%3?pale:edge,U.paving);
+
+  // Standing Hathor temple, approximately 42.5 × 84.8 m.
+  const core=Jy0(m,x,y,z,{...s,custom:null,inspection:false});
+
+  // Roman mammisi: ramp, two courts, two antechambers, sanctuary and the
+  // documented open colonnade. Overall dimensions are plan-scaled.
+  const mx=62,mz=31,mw=24,md=49;
+  box(mx,0,mz,mw,md,.62,pale,U.ashlar);
+  for(let k=0;k<8;k++)box(mx,.03+k*.13,mz+md/2+6-k*.75,6.2,.78,.14,k%2?stone:pale,U.ashlar);
+  for(const zz of [mz+16,mz+7,mz-3,mz-14]){
+    box(mx-mw*.36,.62,zz,1.1,8,6.3,stone,U.ashlar,edge);
+    box(mx+mw*.36,.62,zz,1.1,8,6.3,stone,U.ashlar,edge);
+  }
+  box(mx,.62,mz-md/2+3.5,mw*.72,7,7.1,stone,U.ashlar,edge);
+  for(const side of [-1,1])for(let j=0;j<7;j++)
+    column(mx+side*(mw/2+2.1),.62,mz+18-j*6.2);
+  for(let j=0;j<5;j++)
+    column(mx-10+j*5,.62,mz-md/2-2.2);
+
+  // Nectanebo I's earlier mammisi: low, cut masonry only.
+  const nx=49,nz=-22;
+  box(nx,0,nz,18,29,.45,edge,U.rubble);
+  for(const [cx,cz,w,d] of [[nx-8.2,nz,1.2,28],[nx+8.2,nz,1.2,28],[nx,nz-13.4,17,1.2],[nx,nz+13.4,17,1.2],[nx,nz-2.5,16,1]])
+    box(cx,.45,cz,w,d,1.35,stone,U.ashlar,edge);
+
+  // Sacred lake west of the temple. The third-century water line is
+  // interpretive; the sunken stepped plan is archaeological.
+  const lx=-61,lz=-74,lw=31,ld=28;
+  box(lx,-2.9,lz,lw+4,ld+4,.5,edge,U.ashlar);
+  for(let k=0;k<4;k++){
+    const inset=k*1.15;
+    box(lx,-.35-k*.62,lz,lw-inset*2,ld-inset*2,.18,stone,U.ashlar);
+    box(lx,-.35-k*.62,lz+ld/2-inset,lw-inset*2,1.0,1.0,stone,U.ashlar);
+    box(lx,-.35-k*.62,lz-ld/2+inset,lw-inset*2,1.0,1.0,stone,U.ashlar);
+    box(lx-lw/2+inset,-.35-k*.62,lz,1.0,ld-inset*2,1.0,stone,U.ashlar);
+    box(lx+lw/2-inset,-.35-k*.62,lz,1.0,ld-inset*2,1.0,stone,U.ashlar);
+  }
+  m.quad([X(lx-lw/2+4.7),Y(-2.72),Z(lz-ld/2+4.7)],
+         [X(lx+lw/2-4.7),Y(-2.72),Z(lz-ld/2+4.7)],
+         [X(lx+lw/2-4.7),Y(-2.72),Z(lz+ld/2-4.7)],
+         [X(lx-lw/2+4.7),Y(-2.72),Z(lz+ld/2-4.7)],
+         water,[X(lx),Y(-5),Z(lz)],U.sea);
+
+  // Independent Augustan Isis temple behind the Hathor temple.
+  const ix=43,iz=-139,iw=19,id=31;
+  box(ix,0,iz,iw,id,.55,pale,U.ashlar);
+  box(ix,0,iz-8.5,iw-2,13,7.5,stone,U.ashlar,edge);
+  box(ix,0,iz-15.1,iw-2,1.3,8.6,edge,U.ashlar,pale);
+  for(const sx of [-5,0,5])column(ix+sx,.55,iz+11.3,6.5);
+  box(ix,6.8,iz+7.8,18.2,8,.65,edge,U.ashlar);
+  box(ix,0,iz+15.2,7.0,1.0,4.8,stone,U.ashlar,edge);
+
+  // Low sanatorium rooms west of the axis; only foundations are asserted.
+  for(let j=0;j<5;j++){
+    box(-91+j*7.1,0,-22,6.3,11,.32,edge,U.rubble);
+    box(-91+j*7.1,.32,-27.2,6.3,1.0,1.25,mud,U.mudbrick,mudTop);
+  }
+  return {height:Math.max(core?.height||0,l(15)),prim:{cx:x,cz:Z(-60),ax:l(145),az:l(145),y0:y,h:l(15),tx:0,tz:0}};
+}
+
 // Gebelein / Per-Hathor in the Roman period. This is a focused model of the
 // northern part of Rock IIa on the Eastern Mountain, not a miniature of the
 // full c. 1.5 km southern hill. The irregular ridge, wall losses, street
@@ -14783,7 +14888,7 @@ function mhPhilaeTemple(i, e, t, n, s) {
   const H = H1 + HC;
   return {height: l(H), prim: {cx: X(.3), cz: Z(-T / 2), ax: l(19.7), az: l(T / 2), y0: t, h: l(H), tx: l(18.2), tz: l(T / 2 - B)}};
 }
-const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,gebelein:mhGebeleinRidge};
+const MH_CUSTOM_TEMPLES = {philae: mhPhilaeTemple,komombo:mhKomOmboTemple,elephantine:mhElephantineKhnum,dendera:mhDenderaPrecinct,gebelein:mhGebeleinRidge};
 
 // Plate panels: an engraving prepared as a transparent texture (dark lines on clear ground), laid on the stone.
 const mhPlateTextures = new Map();
