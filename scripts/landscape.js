@@ -3353,6 +3353,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habubull:{}, // Ant. II, pl. 11, middle strip after the offering
   habuoffer:{}, // Ant. II, pl. 11, start of second strip
   habumin:{}, // Description de l’Égypte, Ant. II, pl. 11, first strip
   habuyear8:{ink:true}, // OIP 8, plate 46, cropped to the ancient frame
@@ -3404,6 +3405,38 @@ function mhHabuNames(ctx){
   ctx.globalAlpha=.70;ctx.lineWidth=3.8;ctx.strokeStyle='#fff';ctx.stroke(signs);
   ctx.translate(-.7,-.95);
   ctx.globalAlpha=.84;ctx.lineWidth=2.8;ctx.strokeStyle='#393939';ctx.stroke(signs);
+  ctx.restore();
+}
+
+// Min's procession, OIP 51 pl. 201. The king faces east here, so the
+// nomen comes first at left. Coordinates refer to the unlettered engraving.
+function mhHabuProcession(ctx){
+  ctx.save();
+  ctx.scale(ctx.canvas.width/1556,ctx.canvas.height/610);
+  ctx.fillStyle='#8e8e8e';
+  // Mask the modern index numbers, not signs from the wall.
+  for(const [x,y] of [[171,17],[171,221],[565,28],[943,143],[1235,433],[1499,314],[1502,1]])
+    ctx.fillRect(x,y,18,12);
+  const names=new Path2D(
+    // Birth name. Paired reeds of the ms group, seated Re and twin s.
+    'M1015 129V107Q1021 86 1026 107V129M1021 129V92M1016 94L1021 99L1026 94 '+
+    'M1030 101a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 '+
+    'M1036 109Q1030 107 1030 114H1033V129H1044V120L1041 121L1037 126V114H1039Z '+
+    'M1042 121L1045 114Q1049 108 1045 108Q1042 109 1045 114M1041 115L1047 117 '+
+    'M1014 135H1028l2 -2 2 3 2 -1H1046M1014 141H1028l2 -2 2 3 2 -1H1046 '+
+    'M1019 178L1021 156H1026L1028 178ZM1023 156V148M1036 178V154C1034 145 1047 145 1042 156 '+
+    // Throne name. Leave interruptions at the upper left and lower right.
+    'M1096 80a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 '+
+    'M1112 128V95L1108 92L1110 79L1113 84L1116 77L1117 88L1124 93H1116V128Z '+
+    'M1086 99L1085 126H1100V116L1094 122L1091 96L1094 94L1091 89M1086 86L1087 78 '+
+    'M1098 116L1102 106Q1106 98 1102 98Q1098 99 1102 106M1098 106L1105 108 '+
+    'M1084 134H1122V136H1118V142H1122V144H1084V142H1088V136H1084Z '+
+    'M1084 151V161H1106V156H1084M1089 156V150M1094 156V150M1099 156V150M1105 156V150 '+
+    'M1113 177L1115 151L1117 152L1120 174M1086 180l3 -3 3 3 3 -3 3 3 3 -3 3 3');
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke(names);
+  ctx.translate(-1,-1.5);
+  ctx.lineWidth=2.7;ctx.strokeStyle='#110d09';ctx.stroke(names);
   ctx.restore();
 }
 
@@ -3514,6 +3547,10 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap){
   const shrineEnd=eastEnd-3.8;
   mhRelief(m,'thebes',[wall(eastEnd,lo),wall(shrineEnd,lo),
     wall(shrineEnd,hi),wall(eastEnd,hi)],{key:'habuoffer'});
+  // From the screen bearers through the censing priest (OIP 51 pl. 201).
+  const incenseEnd=shrineEnd-7.48;
+  mhRelief(m,'thebes',[wall(shrineEnd,lo),wall(incenseEnd,lo),
+    wall(incenseEnd,hi),wall(shrineEnd,hi)],{key:'habubull'});
   block(0,8.3,depth-.7,6.5,2.9,1.36);
   block(0,0,(shelf+depth)/2,40,1.2,depth-shelf,shade);
   block(0,.98,shelf-.085,40,.22,.17,cap);
@@ -3760,8 +3797,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     if(!ctx)return;
     ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
     if(id==='habuoffer')mhHabuNames(ctx);
+    const procession=id==='habubull';
+    if(procession)mhHabuProcession(ctx);
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), data=pixels.data;
-    if(id==='habumin'||id==='habuoffer'){
+    if(procession||id==='habumin'||id==='habuoffer'){
       // The engraved plate uses both dark and light cuts. Let the
       // masonry show through the neutral field and taper the crop.
       const W=pixels.width,H=pixels.height;
@@ -3771,6 +3810,16 @@ function mhWestImage(panel,ground,redraw,cpu=false){
         const lit=relief>0;
         data[i]=lit?255:63; data[i+1]=lit?228:40; data[i+2]=lit?174:23;
         data[i+3]=edge*Math.min(230,Math.abs(relief)*1.95);
+        // Red studded cloth (pl. 202). Uneven survival is conjectural.
+        if(procession&&row>H*.615&&row<H*.934&&col>W*.253&&col<W*.554){
+          const u=col/W,v=row/H;
+          const pigment=55+22*Math.sin(87*u+Math.sin(45*v))+14*Math.cos(38*v-56*u);
+          const a=data[i+3], extra=pigment*(1-a/255);
+          data[i]=(data[i]*a+163*extra)/(a+extra);
+          data[i+1]=(data[i+1]*a+46*extra)/(a+extra);
+          data[i+2]=(data[i+2]*a+22*extra)/(a+extra);
+          data[i+3]=a+extra;
+        }
       }
       ctx.putImageData(pixels,0,0);
     }else if(ink){
