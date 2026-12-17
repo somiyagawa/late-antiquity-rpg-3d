@@ -31,7 +31,9 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 #check{color:#f1dba3;border-color:#af9f78}#check:hover{color:#1f2820}output:empty{display:none}
 @media(max-width:640px){header,footer{gap:9px;padding-block:10px}button,a{font-size:.78rem}button{padding:.52rem .57rem}aside{padding-top:12px}section{min-height:47svh}}
 @media(max-width:640px){
- #westAngles:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #westAngles:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+   max-height:7.4rem;overflow-y:auto;padding-block:.24rem .6rem;
+   border-bottom:1px solid #728078;scrollbar-color:#c6b585 #26342f}
  #westAngles button{padding:.42rem .15rem;line-height:1.3;min-height:39px}
 }
 </style>
@@ -179,6 +181,10 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 </nav>
 <nav id="westAngles" hidden>
 <button data-key="tt52court">ナクト墓前庭</button>
+<button data-key="tt52mouth">ナクト墓口</button>
+<button data-key="tt52banquet">宴会図</button>
+<button data-key="tt52trio">三人の奏者</button>
+<button data-key="tt52harp">竪琴奏者</button>
 <button data-key="tt52">農耕図</button>
 <button data-key="tt52north">供物行列</button>
 <button data-key="tt52ceiling">天井</button>
@@ -225,12 +231,16 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=718788d92111"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=37db6f974f0a"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
  tt52court:['tt52court',[-.37,1.43,3.33],[0,1.20,0],"ナクト墓 TT52　岩を切り込んだ前庭","Nakht · Rock-cut court, TT52","低い入口の左に、砂岩の戸口枠の一部が残る。前庭の左右の長さは実測図に従った。3世紀の砂の堆積や入口の状態は推定。","A sandstone jamb fragment stands at left. The unequal sides follow the plan. Sand depth and the condition of the opening in the third century are conjectural."],
+ tt52mouth:['tt52court',[.128,1.22,.84],[-.246,1.03,-1.455],"ナクト墓 TT52　低い戸口の先","Nakht · Through the low entrance","左の砂岩の枠をかすめて、通路が斜めに延びる。奥室の入口の左に宴会図がある。3世紀にどこまで見えたかは分からない。","The passage runs obliquely past the surviving left jamb. The banquet lies left of the inner doorway. How much was visible in the third century is unknown."],
+ tt52banquet:['tt52banquet',[-.69,.694,.94],[-.80,.64,-.038],"ナクト墓 TT52　西壁南半の宴会","Nakht · The banquet on the west wall","入口から見て左。花束を差し出す人の後ろに、三人の奏者が重なる。第18王朝の絵を写したメトロポリタン美術館の模写。欠損はそのままにした。","Left of the inner doorway, three musicians overlap behind the bearer of a bouquet. This Met facsimile of the Dynasty 18 painting preserves the gaps."],
+ tt52trio:['tt52banquet',[-.956,.552,.319],[-.946,.513,-.043],"ナクト墓 TT52　三人の奏者","Nakht · Three musicians","中央のリュート奏者に注目。足は右の竪琴に向かい、上体は左の笛の方へ振り返っている。","The lute player in the middle steps towards the harp on the right but turns back towards the flute on the left."],
+ tt52harp:['tt52banquet',[-.967,.835,.241],[-.984,.798,-.045],"ナクト墓 TT52　竪琴を弾く人","Nakht · The seated harpist","上段では、客の前に座った男が竪琴を弾く。目は一本の線で、口は歌うように開いている。","Above the trio, a man sits playing the harp before the guests. A single stroke marks his eye. His mouth opens as if in song."],
  tt52:['tt52',[.33,.77,1.36],[.738,.672,0],"ナクト墓 TT52　種まきから収穫へ","Nakht · From sowing to harvest","横広間から入口を振り返る。右の東壁南半では、蛇行する土の帯に沿って牛が犂を引く。上段では穀物を風にさらしている。3世紀に入れたかは不明。","Looking back at the entrance, the south half of the east wall is on your right. Oxen draw ploughs along a winding strip of soil. Above, workers winnow grain. Third-century access is uncertain."],
  tt52north:['tt52',[-.23,.77,1.13],[-.643,.722,0],"ナクト墓 TT52　供物を運ぶ人々","Nakht · Offerings for the dead","入口の左、東壁北半。三段に並んだ人々が供物を運ぶ。右には供物に水を注ぐナクトと妻タウイ。デイヴィスの模写に残る欠損は補っていない。","North half of the east wall, left of the opening. Three rows of bearers approach Nakht and his wife Tawy. The gaps in Davies’s copy are left unfilled."],
  tt52ceiling:['tt52',[-.65,.11,.93],[-.66,1.09,.39],"ナクト墓 TT52　横広間の北側天井","Nakht · North ceiling","黄帯で区切った二つの区画。赤と青の折線の間で下地の色が変わる。梁を表す帯には文字がない。模写を確認できる北側だけを表示した。","The ground colour changes between the two zigzag panels. The yellow bands imitate beams and bear no writing. The facsimile covers only the north bay."],
@@ -469,11 +479,11 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- const court=key==='tt52court'||key==='tt69court'||p[0]==='tt100court';
- const west=court||['tt52','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
+ const court=p[0]==='tt52court'||key==='tt69court'||p[0]==='tt100court';
+ const west=court||['tt52','tt52banquet','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
  $('#westLink').textContent=en?'Theban wall art':'テーベ西岸の壁画';
  const passage=p[0]==='tt100cast'||p[0]==='tt100end';
- $('section').classList.toggle('cutaway',p[0]==='tt52'||passage);
+ $('section').classList.toggle('cutaway',p[0]==='tt52'||p[0]==='tt52banquet'||passage);
  $('#westAngles').hidden=!west;
  $('#plate').hidden=!west||court||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
@@ -482,6 +492,7 @@ function labels(){
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  const short={tt52court:['ナクト前庭','Nakht court'],tt52:['農耕図 TT52','Farming TT52'],
+   tt52mouth:['ナクト墓口','Nakht entrance'],tt52banquet:['宴会図','Banquet'],tt52trio:['三人の奏者','Trio'],tt52harp:['竪琴奏者','Harpist'],
    tt52north:['供物行列','Bearers'],tt52ceiling:['北側天井','Ceiling'],tt69court:['メンナ前庭','Menna court'],
    tt100mouth:['墓口','Entrance'],tt100section:['長廊断面','Passage'],tt100cast:['扉の鋳造','Casting'],tt100end:['奥壁の偽扉','False doors'],
    tt100court:['レクミラ前庭','Rekhmire court'],tt100water:['水汲み','Drawing water'],tt100:['煉瓦作り TT100','Bricks TT100'],
@@ -494,9 +505,18 @@ function labels(){
    if(short[k])b.title=title;
    b.setAttribute('aria-pressed',String(k===key));
  }
+ const list=$('#westAngles');
+ if(west&&list.scrollHeight>list.clientHeight){
+   const active=list.querySelector('[aria-pressed="true"]');
+   if(active){
+     const top=active.getBoundingClientRect().top-list.getBoundingClientRect().top;
+     if(top<0||top+active.offsetHeight>list.clientHeight)
+       list.scrollTop+=top+(active.offsetHeight-list.clientHeight)/2;
+   }
+ }
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
- if(west)$('#era').textContent=['tt52','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6'].includes(p[0])?
+ if(west)$('#era').textContent=['tt52','tt52banquet','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6'].includes(p[0])?
    (en?'THEBES  /  TOMB WALL STUDY':'テーベ西岸　／　墓室の壁面資料'):
    (en?'THEBES  /  THIRD-CENTURY RECONSTRUCTION':'テーベ西岸　／　3世紀の推定復元');
  $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';
@@ -523,7 +543,7 @@ function start(){
 function move(dx,dy,s=1){
 
  changed();yaw+=dx;
- if(key==='tt100mouth'){
+ if(key==='tt100mouth'||key==='tt52mouth'){
    yaw=Math.max(-.48,Math.min(.48,yaw));
    pitch=Math.max(-.15,Math.min(.32,pitch+dy));
    distance=Math.max(standard*.42,Math.min(standard*1.7,distance*s));
@@ -535,7 +555,7 @@ function move(dx,dy,s=1){
    distance=Math.max(standard*.26,Math.min(standard*1.24,distance*s));
    draw();return;
  }
- if(presets[key][0]==='tt52'){
+ if(['tt52','tt52banquet'].includes(presets[key][0])){
    yaw=Math.max(-.71,Math.min(.71,yaw));
    pitch=key==='tt52ceiling'?Math.max(-1.55,Math.min(-.54,pitch+dy)):
      Math.max(-.35,Math.min(.25,pitch+dy));

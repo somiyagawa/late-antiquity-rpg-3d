@@ -6,7 +6,7 @@
 
 | 場所 | 本編の地図・動線 | 見学用の視点 |
 | --- | --- | --- |
-| ナクト墓 TT52 | 西岸 `v13_thebes_west` の岩窟前庭。「探索の手がかり」から横広間の資料へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52court) ／ [農耕図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52) ／ [供物行列](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52north) ／ [北側天井](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52ceiling) |
+| ナクト墓 TT52 | 西岸 `v13_thebes_west` の岩窟前庭、斜めの通路と横広間、奥室の入口。「探索の手がかり」から西壁へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52court) ／ [墓口](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52mouth) ／ [宴会図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52banquet) ／ [三人の奏者](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52trio) ／ [竪琴奏者](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52harp) ／ [農耕図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52) ／ [供物行列](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52north) ／ [北側天井](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt52ceiling) |
 | レクミラ墓 TT100 | 同地図の丘の南寄り。墓口から横広間と奥の開口まで。「探索の手がかり」から長廊の断面へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100court) ／ [墓口](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100mouth) ／ [長廊断面](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100section) ／ [扉の鋳造](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100cast) ／ [偽扉](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100end) ／ [池の水汲み](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100water) ／ [煉瓦作り](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt100) |
 | メンナ墓 TT69 | 同地図の北西寄りの前庭。「探索の手がかり」から長廊の資料へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69court) ／ [TT69 漁猟図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69) |
 | 王妃の谷 | 同じ資料画面で「王妃 QV66」を選択。専用の歩行地図なし | [QV66 セネト遊戯図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#qv66) |
@@ -23,6 +23,13 @@
 - **形状と方位（確度高）** N. de Garis Davies, [*The Tomb of Nakht at Thebes*](https://doi.org/10.11588/diglit.4858), New York, 1917, [p. 37 図5](https://doi.org/10.11588/diglit.4858#0064)、[p. 39](https://doi.org/10.11588/diglit.4858#0066)、[pp. 43–44](https://doi.org/10.11588/diglit.4858#0070)。[D. Laboury, « Une relecture de la tombe de Nakht »](https://hdl.handle.net/2268/151911), in R. Tefnin (éd.), *La peinture égyptienne ancienne*, MonAeg 7, Bruxelles, 1997, pp. 49–81, 特に pp. 50–51 図1。頁岩の緩斜面に切った南東向きの前庭を幅約3.8 m、入口に向かって左の奥行約4.1 m、右約2.4 mとした。低い戸口（約0.71 × 1.78 m）、左側の砂岩の枠の下部、斜めに通る約1.2 mの通路を表す。壁名の「東」は墓の軸に合わせた慣用方位。中から入口を見て南半が右、北半が左となる。
 - **絵と画面の対応（確度高）** 同書[図版配置](https://doi.org/10.11588/diglit.4858#0110)、[図版XII](https://doi.org/10.11588/diglit.4858#0134)、[XVIII](https://doi.org/10.11588/diglit.4858#0146)–[XXI](https://doi.org/10.11588/diglit.4858#0152)、[p. 60](https://doi.org/10.11588/diglit.4858#0087)で供物行列と、農耕図下段の蛇行する土の帯を照合。[pp. 44–45 注2・図10](https://doi.org/10.11588/diglit.4858#0071)に従い、北側天井では入口壁寄りをD、奥をAとする。梁を表す黄色の帯は無銘。残る文字・欠損は模写の通りで、ヒエログリフを補刻しない。
 - **図版** The Metropolitan Museum of Art, Rogers Fund, 1915。第18王朝の原画を紙にテンペラで原寸模写した3点（いずれも Public Domain）。東壁南半 [15.5.19b](https://www.metmuseum.org/art/collection/search/548438)（N. de G. Davies・Lancelot Crane、1908–10年、[画像](https://images.metmuseum.org/CRDImages/eg/original/DP-44690-001.jpg)）、北半 [15.5.19a](https://www.metmuseum.org/art/collection/search/557735)（Davies、1909–10年、[画像](https://images.metmuseum.org/CRDImages/eg/original/LC-15_5_19a_EGDP029182.jpg)）、北側天井 [15.5.19g](https://www.metmuseum.org/art/collection/search/557736)（Davies、1908–10年、[画像](https://images.metmuseum.org/CRDImages/eg/original/LC-15_5_19g_EGDP029183.jpg)）。外枠を表示範囲から除外。所蔵館の額装寸法を壁の実測値とせず、約5 × 1.5 mの横広間に合わせ、南半約2.15 m、北半約1.71 mの幅で配置した。向かいの壁を切った資料用断面。側壁や天井の未描画部分の無装飾を意味しない。
+
+#### TT52　入口から見た西壁南半と葬送の宴
+
+- **記録にあるもの**　前掲 Davies (1917), [図5](https://doi.org/10.11588/diglit.4858#0064)、[p. 43](https://doi.org/10.11588/diglit.4858#0070)、図版 XV。横広間は斜交し、奥室へは漆喰で仕上げた粗い開口が続く。入口から奥を見ると壁画は左側。前掲 [Laboury (1997)](https://hdl.handle.net/2268/151911), pp. 50–51 図1、64–67 図7の北西壁に対応。下段中央のリュート奏者の脚は竪琴側、上体は笛側を向く。上段の男性の目の線と開いた口を、同論文は盲目の歌い手の表現と解する。
+- **画像**　N. de Garis Davies, L. Crane, H. R. Hopgood, [*Banquet Scene with Musicians, Tomb of Nakht*](https://www.metmuseum.org/art/collection/search/548576), The Metropolitan Museum of Art, Rogers Fund, 1915, 15.5.19d, j–k, TT52 chapel, west wall, south side, PM (3)。第18王朝（館の推定は前1410〜1370年頃）の原画から1908〜1914年に紙にテンペラで原寸模写。[Public Domain 画像](https://images.metmuseum.org/CRDImages/eg/original/LC-15_5_19j-k_EGDP028769.jpg)を縮小。見学では額縁と余白を除いた同じ一面を三つの距離・角度から表示する。残る銘文や欠損の補筆はしていない。
+- **復元上の選択**　平面図から概算し、横広間の奥行を南約1.63 m、北約1.42 m、入口通路の軸のずれを約19 cmとした。西壁の表示幅約1.81 m、高さ1.30 m、下端は床上54 cm。額装寸法は壁の実測値と区別する。奥の開口高1.73 m、凹凸、明暗、開口の奥68 cmで視線を止める処理は作画上の仮定。西暦3世紀の通行や絵の残存状態は未確定。本編では下部の色帯だけを低い明度で示し、墓内への進入・新規イベントは設けない。西壁北半と側壁に装飾がなかったという意味ではない。
+- **本編での位置**　`thebes` の西岸への渡しから `v13_thebes_west` へ。戻りは既存の東端 (15,5)。`city-quarters.js`、`map-geography.js`、`scripts/landscape.py` の地図接続・描画条件を照合。西岸の人々、会話、王家の谷への経路と保存状態は変更しない。
 
 ### TT69　メンナ墓の前庭
 
@@ -94,4 +101,4 @@
 
 - 葬祭殿の第一塔門と外郭の既存寸法を維持。従来の屋根付き空間の手前をメディネト・ハブで28 m、ラメセウムで22 m切り分け、第二中庭とした。この奥行、側壁の高さ、王像の冠や姿形、第二塔門内の図の幅（約10 mと約20 m）は暫定値。ハブ第一中庭の土面は1.25 mかさ上げした。列柱廊に隠れない範囲に線図を収めた。トリノの写真は照合のみに用いた。
 - 地図上の二つの王墓は既存の岩壁メッシュを利用。床、柱、出入口、地形、通行判定、発見記録を変更しない。壁面の右方向を外向き法線から決め、石面の左右と版の左右を合わせる。KV2とKV6の両図とも本編で保存される新しいフラグはない。
-- TT100では工房図各段の測位、奥壁の碑文、横広間の装飾が残る。次はTT52西壁の宴会図と楽人の位置を照合。TT52の西壁の宴会場面と側壁、奥室、TT69とQV66の全室・経路、両王墓の他の壁と天井、両葬祭殿の奥の諸室、同時期の周囲の建物、現地の人物・会話演出は未改修。エジプトの他地域は[従来の進捗](landscape-3c.md)を維持する。
+- TT100では工房図各段の測位、奥壁の碑文、横広間の装飾が残る。次はTT52西壁北半の沼沢図と葡萄の収穫を照合。TT52側壁、奥室内部、TT69とQV66の全室・経路、両王墓の他の壁と天井、両葬祭殿の奥の諸室、同時期の周囲の建物、現地の人物・会話演出は未改修。エジプトの他地域は[従来の進捗](landscape-3c.md)を維持する。

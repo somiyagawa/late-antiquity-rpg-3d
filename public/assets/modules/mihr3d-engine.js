@@ -10534,7 +10534,7 @@ function mhLandscapeView(canvas,software=false) {
     sun.color.setHex(lowSun?0xffc387:0xffe1b5);
     sun.intensity=lowSun?3.25:3.55;sky.intensity=lowSun?.98:1.28;
     // Diffuse study light on the cutaway, including the underside of the ceiling.
-    if(id==='tt52'||id==='tt100cast'||id==='tt100end'){sun.intensity=lowSun?.65:1;sky.intensity=lowSun?2.15:2.7;}
+    if(id==='tt52'||id==='tt52banquet'||id==='tt100cast'||id==='tt100end'){sun.intensity=lowSun?.65:1;sky.intensity=lowSun?2.15:2.7;}
     if(r)r.shadowMap.needsUpdate=true;
   }
   return {focus,draw,inspect:()=>cpu?cpu.inspect():mhFrameVisible(r.getContext())};
@@ -12647,8 +12647,8 @@ function mhWestJournal(zone,ground){
     if(nakht){
       rekh.href='./landscape.html'+(en?'?lang=en':'')+'#tt100section';
       rekh.textContent=en?'Rekhmire · Passage and workshops, TT100 ↗':'レクミラ墓 TT100 の長廊と工房図を見る ↗';
-      nakht.href='./landscape.html'+(en?'?lang=en':'')+'#tt52';
-      nakht.textContent=en?'Nakht · Farming scenes and ceiling, TT52 ↗':'ナクト墓 TT52 の農耕図と天井を見る ↗';
+      nakht.href='./landscape.html'+(en?'?lang=en':'')+'#tt52banquet';
+      nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
     link.textContent=en?'Theban west bank · wall paintings and reliefs ↗':'テーベ西岸の壁画と浮彫を見る ↗';
   }
@@ -13011,8 +13011,8 @@ function mhQurnaCourt(m,base,id){
   }
   const throat=rekh?1.94:menna?1.56:1.2;
   for(const s of [-1,1]){
-    const x=s*door;
-    quad([x,0,0],[x,0,-throat],[x,lintel,-throat],[x,lintel,0],shade,[2*x,0,0]);
+    const x=s*door, backX=menna||rekh?x:x-.19;
+    quad([x,0,0],[backX,0,-throat],[backX,lintel,-throat],[x,lintel,0],shade,[2*x,0,0]);
   }
   if(rekh){
     // The mouth opens into a cross hall. Only model the start of the
@@ -13037,8 +13037,20 @@ function mhQurnaCourt(m,base,id){
       const f=i/14, z=-throat*f;
       block(0,.002,z-throat/28,door*2,.002,throat/14,tint(dust,1-.63*f),U.rubble);
     }
-  }else block(0,0,-throat,door*2,lintel,.04,dark,U.dark);
-  m.under(0,base+l(rise+lintel),-l(throat/2),l(door*2),l(throat),shade,U.bedrock);
+  }else if(menna)block(0,0,-throat,door*2,lintel,.04,dark,U.dark);
+  if(menna||rekh){
+    m.under(0,base+l(rise+lintel),-l(throat/2),l(door*2),l(throat),shade,U.bedrock);
+  }else{
+    mhNakhtWest(m,base+l(rise),false);
+    const side=(s,f,y)=>[s*door-.19*f,y,-throat*f];
+    quad(side(-1,0,lintel),side(1,0,lintel),side(1,1,lintel),side(-1,1,lintel),shade,[0,2,0]);
+    quad(side(-1,1,lintel),side(1,1,lintel),side(1,1,2.02),side(-1,1,2.02),shade,[0,2,0]);
+    for(let i=0;i<16;i++){
+      const a=i/16,b=(i+1)/16;
+      quad(side(-1,a,.003),side(1,a,.003),side(1,b,.003),side(-1,b,.003),
+        tint(dust,.24+.76*(1-a)**2),[0,-1,0],U.rubble);
+    }
+  }
   block(0,-.19,(left-throat)/2,width*2,.19,left+throat,dust,U.rubble);
   // No modern retaining wall or stone ramp. The outer lips rise above
   // Menna's sunken floor, then fall away toward the river plain.
@@ -13130,6 +13142,56 @@ function mhQurnaCourt(m,base,id){
   return {height:l(H+rise)};
 }
 
+// TT52, looking in from the court. The south end is on the left.
+// Use the same rear plane and opening in the field and in the cutaway.
+// x is measured from the inner end of the slanting entrance passage.
+function mhNakhtWest(m,base=0,section=true){
+  const south=-2.52, north=2.11, high=2.02;
+  const rear=x=>.046*x; // room depth 1.635 m south, 1.42 m north
+  const p=(x,y,z)=>[l(x-(section?0:.19)),base+l(y),l(z-(section?0:2.718))];
+  const face=(a,b,c,d,color,inside,mat=17)=>m.quad(p(...a),p(...b),p(...c),p(...d),color,p(...inside),mat);
+  const finish=Ee(section?'#d5c09d':'#886849'), floor=Ee(section?'#b49a74':'#654c36');
+  const stone=Ee(section?'#a98260':'#503624'), deep=Ee('#251910');
+  const wall=(x,y,d=0)=>[x,y,rear(x)+d];
+  // Plastered rock edges, no freestanding door frame. The visible inner
+  // splay is a shaded stop, not an entry to a newly accessible room.
+  const head=1.73;
+  const edge=(s,i)=>s*(.36+.018*Math.sin(i*1.4+s)+.012*Jt(i+3,s+5))-.085;
+  for(const s of [-1,1]){
+    const end=s<0?south:north, front=1.518;
+    face(wall(end,0),wall(end,high),[end,high,front],[end,0,front],stone,[end+s,1,1]);
+    face([0,0,front],[end,0,front],wall(end,0),wall(0,0),floor,[0,-1,0],U.rubble);
+    if(!section){
+      face([0,high,front],[end,high,front],wall(end,high),wall(0,high),deep,[0,3,0]);
+      face([s*.355,0,front],[end,0,front],[end,high,front],[s*.355,high,front],stone,[0,1,2]);
+    }
+    const at=(i,d=0)=>wall(edge(s,i),head*i/12,d);
+    for(let i=0;i<12;i++){
+      const y=i*head/12, t=(i+1)*head/12;
+      face(wall(end,y),at(i),at(i+1),wall(end,t),finish,[0,1,-1]);
+      face(at(i),at(i+1),at(i+1,-.68),at(i,-.68),stone,[s,1,-.35]);
+    }
+    face(wall(end,head),at(12),wall(edge(s,12),high),wall(end,high),finish,[0,1,-1]);
+    if(s===1){
+      const other=edge(-1,12);
+      face(wall(other,head),at(12),wall(edge(s,12),high),wall(other,high),finish,[0,1,-1]);
+      face(wall(other,head),at(12),at(12,-.68),wall(other,head,-.68),deep,[0,2,0]);
+    }
+  }
+  face(wall(-.56,0),wall(.4,0),wall(.4,0,-.68),wall(-.56,0,-.68),stone,[0,-1,0]);
+  face(wall(-.56,0,-.68),wall(.4,0,-.68),wall(.4,head,-.68),wall(-.56,head,-.68),deep,[0,1,-2],U.dark);
+  if(section){
+    const corner=(x,y)=>p(...wall(x,y,.004));
+    mhRelief(m,'thebes',[corner(-2.44,.54),corner(-.63,.54),
+      corner(-.63,1.84),corner(-2.44,1.84)],{key:'tt52banquet'});
+  }else{
+    // Only the lower colour bands are legible in the dark from the court.
+    for(const [y,h,tone] of [[.54,.025,'#46322b'],[.622,.048,'#733c28'],[.68,.016,'#3b302b']]){
+      face(wall(-2.44,y,.004),wall(-.63,y,.004),wall(-.63,y+h,.004),wall(-2.44,y+h,.004),Ee(tone),[0,1,-1]);
+    }
+  }
+}
+
 // Section through the transverse hall, seen from the inner chamber looking
 // out. The conventional north is on the viewer's left. The cut removes
 // the opposite wall so that a whole register can be studied at once.
@@ -13194,6 +13256,7 @@ const MH_THEBES={
   kv2:{ink:true},
   kv6:{ink:true},
   qv66:{crop:[.016,.029,.963,.944]},
+  tt52banquet:{crop:[.012,.032,.909,.798]}, // Met 15.5.19d, j–k
   tt52:{crop:[.050,.046,.911,.906]},
   tt52north:{crop:[.018,.038,.962,.941]},
   tt52ceiling:{crop:[.033,.037,.938,.913]},
@@ -13321,6 +13384,7 @@ function mhRekhmirePassage(m,enclosed){
 
 function mhWestStudy(m,id){
   if(id==='tt100cast'||id==='tt100end')return mhRekhmirePassage(m,id==='tt100end');
+  if(id==='tt52banquet')return mhNakhtWest(m);
   if(id==='tt52')return mhNakhtHall(m);
   if(id==='habu'||id==='ramesseum'){
     m.templeOverview=true;

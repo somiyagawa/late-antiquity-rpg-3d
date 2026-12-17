@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -922,6 +922,22 @@ console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK')
       assert.equal(readFileSync(join(root,'public/assets/thebes',id+'.webp')).toString('ascii',8,12),'WEBP');
     }else assert.ok(!b.mhReliefs?.length);
   }
+  const mouth=new Nc();
+  window.test.mhQurnaCourt(mouth,0,'tt52court');
+  const hasPoint=(x,y,z)=>mouth.p.some((v,i)=>i%3===0&&
+    Math.hypot(v*1.85-x,mouth.p[i+1]*1.85-y-.85,mouth.p[i+2]*1.85-z)<1e-5);
+  assert.ok(hasPoint(-.545,1.78,-1.2)&&hasPoint(.165,1.78,-1.2));
+  assert.ok(hasPoint(-2.71,0,-2.718-.046*2.52)&&hasPoint(1.92,0,-2.718+.046*2.11));
+  assert.ok(!hasPoint(.355,0,-1.22)&&!hasPoint(-.355,0,-1.18));
+  const westWall=new Nc();
+  window.test.mhWestStudy(westWall,'tt52banquet');
+  assert.equal(westWall.mhReliefs.length,1);
+  const [{corners:[a,b,c,d],opt}]=westWall.mhReliefs;
+  assert.equal(opt.key,'tt52banquet');
+  assert.ok(a[0]<b[0]&&b[0]<0&&a[2]<b[2]&&c[1]===d[1]&&d[1]>a[1]);
+  assert.ok(Math.abs((b[0]-a[0])*1.85-1.81)<1e-5&&Math.abs((d[1]-a[1])*1.85-1.30)<1e-5);
+  assert.ok(westWall.p.every(Number.isFinite)&&westWall.n.every(Number.isFinite));
+  assert.equal(readFileSync(join(root,'public/assets/thebes/tt52banquet.webp')).toString('ascii',8,12),'WEBP');
   const hall=new Nc();
   window.test.mhWestStudy(hall,'tt52');
   const plates=hall.mhReliefs;
@@ -998,6 +1014,13 @@ for(const backend of ['webgl','cpu']){
   // The performance meter also refreshes on every visibility change.
   // A caption belongs to a site and language, never to a meter refresh.
   node('#temples').querySelector=()=>ctx.location.hash==='#esna'?{}:null;
+  for(const k of ['tt52mouth','tt52banquet','tt52trio','tt52harp']){
+    ctx.location.hash='#'+k;listeners.hashchange();
+    assert.ok(html.includes('data-key="'+k+'"')&&!node('#westAngles').hidden);
+    assert.equal(classes.has('cutaway'),k!=='tt52mouth');
+    assert.equal(node('#plate').hidden,k==='tt52mouth');
+    if(k!=='tt52mouth')assert.equal(node('#plate').href,'./assets/thebes/tt52banquet.webp');
+  }
   ctx.location.hash='#tt52north';listeners.hashchange();
   assert.ok(classes.has('cutaway'));
   assert.equal(node('#plate').href,'./assets/thebes/tt52north.webp');
