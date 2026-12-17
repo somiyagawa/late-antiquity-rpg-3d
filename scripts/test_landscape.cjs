@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -591,6 +591,34 @@ if(global.gc)global.gc();
   for(const id of ['tebtunis','tebtunisdromos','tebtunisdeipneteria','tebtunishouses','tebtunissanctuary','tebtuniscemetery'])
     assert.ok(html.includes(`data-key="${id}"`),id);
   console.log(`Tebtunis dromos, dining halls, town, sanctuary and sealed cemetery OK · ${site.k.length/3} triangles`);
+}
+
+// Crocodilopolis no longer asserts a complete, known Sobek-temple plan. The
+// production court and inspection page share a robbed temenos with entrance
+// encroachment, an empty sacred pool and the Bahr Yussef town edge.
+{
+  const {mhCrocodilopolisPrecinct,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.crocodilopolis;
+  assert.equal(model.custom,'crocodilopolis');
+  assert.deepEqual([model.dims.W,model.dims.L,model.dims.H],[300,320,12]);
+  const site=new Nc(),result=mhCrocodilopolisPrecinct(site,0,0,0,model);
+  assert.equal(result?.prim,null,'Crocodilopolis mesh must preserve the court grid collision');
+  assert.ok(site.k.length/3>1500&&site.k.length/3<50000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.ok(new Set(site.k).size>=5,'canal, earth, mud brick, stone and granite remain distinct');
+  const gallery=new Nc();mhTempleStudy(gallery,'crocodilopolis');
+  assert.ok(Math.abs(gallery.k.length-site.k.length)<100);
+  assert.match(engine,/const px=44,pz=-48,pw=31,pd=24/);
+  assert.match(engine,/const houses=\[\[-35,78,18,19,4\.8\]/);
+  assert.match(engine,/for\(const \[cx,cz,w,d,h\] of \[\[-29,-55,2\.1,90,2\.0\]/);
+  assert.match(engine,/crocodilopolis:mhCrocodilopolisPrecinct/);
+  assert.doesNotMatch(engine.slice(engine.indexOf('function mhCrocodilopolisPrecinct'),engine.indexOf('// Coptos in')),/church|basilica|baptistery/i);
+  assert.match(evidence,/3〜4世紀.{0,40}民家|third-fourth centuries/i);
+  assert.match(evidence,/700 m|700メートル/);
+  assert.match(monuments,/今ここに同じ祭儀が続くとは、軽々しくは言えない/);
+  for(const id of ['crocodilopolis','crocodilopolisentry','crocodilopolissanctuary','crocodilopolispool','crocodilopoliscanal'])
+    assert.ok(html.includes(`data-key="${id}"`),id);
+  console.log(`Crocodilopolis robbed temenos, encroaching houses, pool and canal edge OK · ${site.k.length/3} triangles`);
 }
 
 // Abydos keeps Seti I's established temple/collision primitive while adding

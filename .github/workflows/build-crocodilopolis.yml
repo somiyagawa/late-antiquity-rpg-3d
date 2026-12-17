@@ -1,0 +1,54 @@
+name: Build Crocodilopolis public engine
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/landscape.js
+      - scripts/landscape.py
+      - scripts/test_landscape.cjs
+      - public/assets/modules/monument-sites.js
+      - public/landscape.html
+      - build-manifest.json
+      - .github/workflows/build-crocodilopolis.yml
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Rebuild the reversible landscape layer
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from scripts.landscape import adapt_landscape
+          path = Path('public/assets/modules/mihr3d-engine.js')
+          old = path.read_bytes()
+          base = adapt_landscape(old, restore=True)
+          new = adapt_landscape(base, restore=False)
+          assert adapt_landscape(new, restore=True) == base
+          path.write_bytes(new)
+          PY
+      - name: Verify exact release and CPU landscape suite
+        run: |
+          expected=$(jq -r '.modules["mihr3d-engine.js"].hosted_sha256' build-manifest.json)
+          bytes=$(jq -r '.modules["mihr3d-engine.js"].hosted_bytes' build-manifest.json)
+          test "$(sha256sum public/assets/modules/mihr3d-engine.js | cut -d' ' -f1)" = "$expected"
+          test "$(wc -c < public/assets/modules/mihr3d-engine.js)" = "$bytes"
+          node --check public/assets/modules/mihr3d-engine.js
+          node --check public/assets/modules/monument-sites.js
+          node --expose-gc scripts/test_landscape.cjs
+      - name: Commit generated engine with a normal push
+        run: |
+          rm .github/workflows/build-crocodilopolis.yml
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add public/assets/modules/mihr3d-engine.js .github/workflows/build-crocodilopolis.yml
+          git commit -m "Build Crocodilopolis public engine"
+          git push origin HEAD:main

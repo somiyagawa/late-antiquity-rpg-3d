@@ -2377,8 +2377,7 @@ const MH_TEMPLE_VIEWS={
         enclosure: {W: 60, L: 80, H: 9, front: 0, gate: 14, t: 4}, gateway: {w: 14, h: 10, t: 5},
         court: {L: 22, W: 50, cols: 0, wallH: 0.1}, hall: {W: 16, D: 12, H: 8, nx: 4, nz: 2, colH: 6.5, colR: .6, screen: true, screenH: 3.5}, inner: [{W: 16, D: 22, H: 7}],
         kiosks: [{dz: 2.9, w: 4.8, h: 4.0}, {dz: 8.1, w: 5.2, h: 4.6}]},
-  crocodilopolis:{name: 'クロコディロポリスのソベク神殿', stone: '#d2bc95', stone2: '#bda37c', zf: 3.5, footY: .02,
-        pylon: {w: 40, h: 14, t: 8, gate: 6}, hall: {W: 26, D: 16, H: 11, nx: 4, nz: 2, colH: 9, colR: .9, screen: true, screenH: 4.5}, inner: [{W: 22, D: 30, H: 9}]},
+  crocodilopolis:{name: 'クロコディロポリスのソベク神域', custom:'crocodilopolis', inspection:true, dims:{W:300,L:320,H:12}, stone: '#d2bc95', stone2: '#bda37c', zf: 3.5, footY: .02, mud:'#9f805e'},
   antinoe:{name: 'ラメセス2世の神殿（アンティノオポリス）', stone: '#d7c6a4', stone2: '#c1ad87', zf: 3.5, antinoeTerrace:true,
         pylon: {w: 40, h: 14, t: 8, gate: 6}, court: {L: 30, W: 30, cols: 6, colH: 8, colR: .8, kind: 'bud'},
         hall: {W: 28, D: 16, H: 11, nx: 4, nz: 2, colH: 9, colR: .9}, inner: [{W: 22, D: 20, H: 9}]},
@@ -4195,6 +4194,134 @@ function mhTebtunisPrecinct(m,x=7.5,y=0,z=3.2,s={}){
     m.frustum(X(cx),Y(-.16),Z(zz),l(7.1),l(4.0),l(5.4),l(2.7),l(.62+(q+row)%3*.12),sand,U.rubble,mud2,U.rubble);
   }
   return {height:l(14),prim:null};
+}
+
+// Krokodilopolis/Arsinoe in Adda's later-third-century window. The exact
+// location and plan of the Middle Kingdom Sobek temple are not securely
+// known. A large, repeatedly rebuilt temenos and scattered Ptolemaic and
+// earlier monuments are documented, while private houses began to obstruct
+// its entrance in the third-fourth centuries. Accordingly this is a robbed,
+// inhabited sacred precinct, not a complete textbook pylon temple. Strabo's
+// sacred-crocodile lake is retained as a walled basin, but no living crocodile
+// is shown: his eyewitness account is late first century BCE and does not
+// prove that the same animal cult remained active in the 240s-270s. The Bahr
+// Yussef water edge, plots, building heights and the temenos outline are
+// interpretive. Ramesside granite fragments are kept near the precinct; the
+// fourteen Amenemhat III columns found c. 700 m south are deliberately not
+// moved here. Fifth-sixth-century clearance and modern excavation are absent.
+// The shared mesh returns no collision primitive, preserving every grid path.
+function mhCrocodilopolisPrecinct(m,x=0,y=0,z=0,s={}){
+  const lime=Ee(s.stone||'#d2bc95'), lime2=Ee(s.stone2||'#bda37c');
+  const mud=Ee(s.mud||'#9f805e'), mud2=Ee('#896b4c'), plaster=Ee('#b99b73');
+  const sand=Ee('#c7aa7b'), silt=Ee('#7d6a4e'), field=Ee('#747747');
+  const green=Ee('#667149'), water=Ee('#45777c'), dark=Ee('#2b241d');
+  const granite=Ee('#9b655d'), granite2=Ee('#744c48'), wood=Ee('#67472f');
+  const X=v=>x+l(v),Y=v=>y+l(v),Z=v=>z+l(v);
+  const box=(cx,yy,cz,w,d,h,col=mud,mat=U.mudbrick,top=null)=>
+    m.box(X(cx),Y(yy),Z(cz),l(w),l(d),l(h),col,mat,top);
+  const shell=(cx,cz,w,d,h,roof=false)=>{
+    const t=.72,door=1.35;
+    box(cx-w/2+t/2,0,cz,t,d,h,mud,U.mudbrick,mud2);
+    box(cx+w/2-t/2,0,cz,t,d,h,mud,U.mudbrick,mud2);
+    box(cx,0,cz-d/2+t/2,w,t,h,mud,U.mudbrick,mud2);
+    box(cx-(w+door)/4,0,cz+d/2-t/2,(w-door)/2,t,h,mud,U.mudbrick,mud2);
+    box(cx+(w+door)/4,0,cz+d/2-t/2,(w-door)/2,t,h,mud,U.mudbrick,mud2);
+    box(cx,0,cz+d/2+.02,door,.18,2.0,dark,U.dark);
+    if(roof)box(cx,h,cz,w+.2,d+.2,.25,plaster,U.mudbrick,mud2);
+  };
+
+  // Low Fayum ground and the southern water margin. Its precise third-century
+  // distance from the sanctuary is unknown, so it remains outside the axis.
+  m.quad([X(-150),Y(-.30),Z(-160)],[X(150),Y(-.30),Z(-160)],
+         [X(150),Y(-.30),Z(160)],[X(-150),Y(-.30),Z(160)],sand,[x,Y(-5),z],U.rubble);
+  m.quad([X(-150),Y(-.22),Z(124)],[X(150),Y(-.22),Z(124)],
+         [X(150),Y(-.22),Z(160)],[X(-150),Y(-.22),Z(160)],water,[x,Y(-5),Z(140)],U.sea);
+  for(let q=0;q<12;q++){
+    const xx=-137+(q%6)*28,zz=99+Math.floor(q/6)*12;
+    box(xx,-.18,zz,24,9,.07,q%3?field:green,U.rubble);
+  }
+  for(let q=0;q<10;q++)mhDateStand(m,X(-132+q*28),Y(-.11),Z(115-(q%2)*7),915+q,6+(q%3),false);
+
+  // Large but deliberately incomplete temenos. Segmenting the wall displays
+  // long-term robbing instead of inventing an intact enclosure and gate.
+  for(const side of [-1,1]){
+    for(const [cz,d,h] of [[-101,50,4.7],[-26,64,3.8],[40,38,4.3]])
+      box(side*76,0,cz,3.2,d,h,mud,U.mudbrick,mud2);
+  }
+  for(const [cx,w,h] of [[-49,52,4.0],[48,50,3.5]])box(cx,0,64,w,3.2,h,mud,U.mudbrick,mud2);
+  for(const [cx,w,h] of [[-49,52,4.6],[49,50,4.1]])box(cx,0,-126,w,3.2,h,mud,U.mudbrick,mud2);
+  for(const [cx,cz] of [[-75,-65],[75,-3],[-36,64],[31,-126]])
+    box(cx,.05,cz,5.8,7.4,.65,mud2,U.rubble);
+
+  // Entrance of mixed limestone and reused granite. Only the low remains are
+  // certain enough to show; a complete pylon and its elevation are withheld.
+  for(const side of [-1,1]){
+    box(side*11.5,.02,59,16,9,1.15,lime2,U.ashlar,lime);
+    box(side*11.5,1.17,59,12.4,7.1,2.2,lime,U.ashlar,lime2);
+    box(side*7.0,.04,52.5,2.4,3.1,.76,granite,U.granite,granite2);
+  }
+  box(0,-.03,57,7.0,18,.14,lime2,U.paving,lime);
+
+  // Private dwellings narrow the old entrance. Their exact 240s-270s state
+  // is reconstructed between the documented third-fourth-century termini.
+  const houses=[[-35,78,18,19,4.8],[-14,79,17,22,5.5],[18,77,19,19,4.6],
+    [39,80,20,24,6.1],[-32,45,20,18,4.3],[29,43,23,20,5.2],
+    [-54,20,17,21,5.8],[55,17,18,22,5.0],[-59,-45,20,24,5.6],[58,-54,22,21,4.8]];
+  for(let q=0;q<houses.length;q++){
+    const [cx,cz,w,d,h]=houses[q];shell(cx,cz,w,d,h,q%3!==0);
+    if(q%2===0)box(cx+w*.14,h+.27,cz,2.8,3.6,1.0,mud2,U.mudbrick);
+    if(q<6)for(let j=0;j<3;j++)box(cx-w*.30+j*w*.30,.05,cz-d/2-.25,.8,.7,.24,lime2,U.rubble);
+  }
+  // The remaining lane is still traversable in the later third century.
+  box(0,-.03,80,5.2,42,.15,silt,U.paving,lime2);
+
+  // Robbed sanctuary foundations: courts and an inner temple are legible at
+  // ground level, without asserting the lost Ramesside/Ptolemaic elevation.
+  box(-5,-.01,-55,48,90,.18,lime2,U.paving,lime);
+  for(const [cx,cz,w,d,h] of [[-29,-55,2.1,90,2.0],[19,-55,2.1,90,1.7],[-5,-99,46,2.2,2.4],[-5,-11,46,2.2,1.5]])
+    box(cx,0,cz,w,d,h,lime2,U.ashlar,lime);
+  // Two successive rooms and a small stone base, all kept roofless.
+  for(const [cx,cz,w,d,h] of [[-5,-67,22,18,2.7],[-5,-91,18,22,3.2]]){
+    box(cx-w/2,0,cz,1.8,d,h,lime,U.ashlar,lime2);
+    box(cx+w/2,0,cz,1.8,d,h,lime,U.ashlar,lime2);
+    box(cx,0,cz-d/2,w,1.8,h,lime,U.ashlar,lime2);
+    box(cx-5.8,0,cz+d/2,w*.38,1.8,h,lime,U.ashlar,lime2);
+    box(cx+5.8,0,cz+d/2,w*.38,1.8,h,lime,U.ashlar,lime2);
+  }
+  box(-5,.05,-95,5.2,6.0,1.05,granite,U.granite,granite2);
+  for(const [cx,cz] of [[-19,-23],[9,-30],[-16,-44],[7,-48]])
+    m.cylinder(X(cx),Y(.05),Z(cz),l(.72),l(.56),l(.62),10,lime2,cx,U.ashlar);
+
+  // Strabo's lake is a source-attested feature, but this late Roman water
+  // level and the basin's location within the uncertain temenos are not.
+  const px=44,pz=-48,pw=31,pd=24;
+  box(px,-.20,pz,pw,pd,.16,water,U.sea);
+  for(const [cx,cz,w,d] of [[px-pw/2,pz,1.4,pd+2],[px+pw/2,pz,1.4,pd+2],[px,pz-pd/2,pw,1.4],[px,pz+pd/2,pw,1.4]])
+    box(cx,-.04,cz,w,d,.75,lime2,U.ashlar,lime);
+  for(const sx of [-1,1])for(let q=0;q<4;q++)
+    box(px+sx*(pw/2+1.1),.02,pz-9+q*6,1.2,2.5,.28,lime,U.ashlar);
+
+  // Nearby Ramesside fragments and continuous spoliation. These are not the
+  // Amenemhat III columns recorded far to the south of the Sobek temenos.
+  for(const [cx,cz,a,h] of [[-48,-89,1.1,4.2],[-42,-97,.85,3.0],[31,-108,1.0,3.5]]){
+    m.cylinder(X(cx),Y(.03),Z(cz),l(a),l(a*.88),l(h),12,granite,cx,U.granite);
+    box(cx+a*.45,.02,cz+1.2,2.4,1.8,.55,granite2,U.granite);
+  }
+
+  // Dense but low town blocks beyond the sanctuary. The spacing conveys a
+  // provincial capital without claiming its unknown Roman street plan.
+  const blocks=[[-119,-91,30,34],[-115,-40,34,28],[-114,7,30,31],[112,-96,35,30],
+    [116,-48,30,31],[114,0,34,32],[-115,58,28,24],[113,55,31,25]];
+  for(let q=0;q<blocks.length;q++){
+    const [cx,cz,w,d]=blocks[q];shell(cx,cz,w,d,4.2+(q%3)*.75,q%2===0);
+    if(q%2)box(cx,4.95,cz,w*.62,d*.54,.22,plaster,U.mudbrick,mud);
+  }
+  // A few timber lintels and pottery traces keep the inhabited phase visible.
+  for(const [cx,cz] of [[-23,88],[9,88],[43,92],[-55,31],[51,31]]){
+    box(cx,2.1,cz,3.1,.34,.28,wood,U.dark);
+    for(let q=0;q<3;q++)m.cylinder(X(cx-1+q),Y(.04),Z(cz-1.3),l(.28),l(.18),l(.55),8,Ee(q%2?'#b36d47':'#9d5a3d'));
+  }
+  return {height:l(12),prim:null};
 }
 
 // Coptos in the third century CE. This is a multi-precinct townscape rather
