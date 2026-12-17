@@ -9,7 +9,7 @@ const moduleText = name => read('public/assets/modules/'+name+'.js');
 const tag = 'window.Mihr3D={';
 const window = {};
 const ctx = {window,console,performance,URL,atob,btoa,TextEncoder,TextDecoder,AbortController};
-const testExports = 'window.qa={S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS};';
+const testExports = 'window.qa={we,mhWestURL,S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS};';
 vm.runInNewContext(moduleText('mihr3d-engine').replace(tag,testExports+tag),ctx);
 const {S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS} = window.qa;
 const sites = moduleText('monument-sites');
@@ -37,13 +37,16 @@ function check(zone, expected) {
   const packed = S0(zone);
   const geometry = d0(packed,Array.from({length:packed.length/30},(_,i) => i*30));
   const panels = MH_RECORDED_WALLS[zone.id];
-  const {uv,hits} = mhWallCoordinates(geometry,panels);
+  const tomb=zone.interiorKind==='tomb';
+  const {uv,hits} = mhWallCoordinates(geometry,panels,tomb?window.qa.we.rock:window.qa.we.ashlar);
   assert.deepEqual([...hits],expected);
   const used = new Set();
   const {position,normal} = geometry.attributes;
   panels.forEach(([key,x,z,nx,nz,bottom,width,height,[a,b,w,h]],i) => {
-    const src = wallPlate(zone.id,key);
-    const sha = src.match(/illustrations\/([0-9a-f]{64})\.webp$/)[1];
+    const src = tomb?window.qa.mhWestURL(key):wallPlate(zone.id,key);
+    const sha = tomb?{kv2:'1ee5403422e3fec9713845a9c0620b12d3ed51ebbd9ac54a431a2755a9f636b3',
+      kv6:'95b658c067bbed934eca4962c2516585c5ec8ec63a9da8dcb281774225812d78'}[key]:
+      src.match(/illustrations\/([0-9a-f]{64})\.webp$/)[1];
     assert.equal(createHash('sha256').update(readFileSync('public/'+src)).digest('hex'),sha);
     for(let s=a;s<a+w;s++) for(let t=b;t<b+h;t++){
       assert.ok(s>=0 && s<8 && t>=0 && t<(zone===north?4:8));
@@ -91,3 +94,8 @@ function check(zone, expected) {
 }
 check(dendera,[2,2,2,2,8,4,6,6,8,8,6,6,4,4,12,12]);
 check(north,[2,2]);
+const tombData=JSON.parse(sites.match(/const DATA = (\{"naos":.*\});/)[1]);
+for(const [id,data,hits] of [['kv2_rameses_iv',tombData.kv2,4],['kv6_rameses_ix',tombData.kv6,8]]){
+  check({...shared,id,interiorKind:'tomb',archStyle:'tomb',siteFloor:true,isDistrictRoom:true,
+    parentZone:'kings_valley',grid:data.rows,siteHeights:data.heights,wallH:2.4,columnH:1.9},[hits]);
+}

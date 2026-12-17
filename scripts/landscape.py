@@ -161,6 +161,21 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    ('        } else if (kind == 3) { // rubble, sand and debris',
+     """        } else if (kind == 17) { // Theban cut rock with a plaster skin
+          float grain = mh_noise(uv * 44.) - .5;
+          float stain = mh_fbm(uv * 2.4 + vec2(wnoise,0.)) - .5;
+          float pits = smoothstep(.71,.88,mh_noise(uv * 17.) + stain * .25);
+          diffuseColor.rgb *= 1. + .22 * stain + .105 * grain - .09 * pits;
+          mhH = .08 * grain + .13 * stain - .22 * pits; mhR = .94; mhB = .004;
+        } else if (kind == 3) { // rubble, sand and debris"""),
+    ('q=>Jy(q,0,u,0,MH_WEST_TEMPLES.habu)', 'q=>mhWestTemple(q,u,"habu")'),
+    ('q=>Jy(q,0,u,0,MH_WEST_TEMPLES.ramesseum)', 'q=>mhWestTemple(q,u,"ramesseum")'),
+    ('if(s.colonnade){let v=s.colonnade,p=l(v.L),x=l(v.colH)',
+     'if(s.westCourt)g-=l(s.westCourt);if(s.colonnade){let v=s.colonnade,p=l(v.L),x=l(v.colH)'),
+    ("    if (r.kind === 'plate') { mhMountPlate(r, ground, made); continue; }",
+     "    if (r.kind === 'thebes') { mhWestImage(r,ground); continue; }\n"
+     "    if (r.kind === 'plate') { mhMountPlate(r, ground, made); continue; }"),
     ('i.frustum(B,t,A,L,b,V,Y,W,r,U.ashlar,a)',
      's.luxorKings?mhLuxorTower(i,B,t,A,L,b,V,Y,W,r,a,R===0):i.frustum(B,t,A,L,b,V,Y,W,r,U.ashlar,a)'),
     ('...(v.flags?{grooves:[[.215,.285],[.715,.785]],groovesTop:.97}:{})',

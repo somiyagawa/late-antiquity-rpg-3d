@@ -521,7 +521,11 @@ function mhLandscapeView(canvas,software=false) {
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias=-.00018; sun.shadow.normalBias=.011;
   scene.add(sun,sun.target,sky);
-  let mesh, site, lastW, lastH, pedestrians, luxorFocus;
+  let mesh, site, lastW, lastH, pedestrians, luxorFocus, plates;
+  function render(){
+    if(cpu)cpu.render(scene,cam,sun);
+    else r.render(scene,cam);
+  }
   const target=new O();
   function draw(yaw,elevation,distance,time) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -542,8 +546,7 @@ function mhLandscapeView(canvas,software=false) {
     cam.position.setFromSphericalCoords(distance,Math.PI/2-elevation,yaw).add(target);
     if(pedestrians){pedestrians.update(time);if(r)r.shadowMap.needsUpdate=true;}
     cam.lookAt(target);uniforms.uTime.value=time;
-    if(cpu)cpu.render(scene,cam,sun);
-    else r.render(scene,cam);
+    render();
     return true;
   }
   function focus(id,xyz,lowSun) {
@@ -554,7 +557,8 @@ function mhLandscapeView(canvas,software=false) {
       luxorFocus=portrait;
       const data=new Nc();
       data.luxorFocus=portrait;
-      if(id==='karanis') mhKaranisSite(data,0);
+      if(Object.hasOwn(MH_THEBES,id))mhWestStudy(data,id);
+      else if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
       else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
       else if(id==='sphinx')mhGizaSphinxView(data);
@@ -593,6 +597,11 @@ function mhLandscapeView(canvas,software=false) {
       if(mesh){scene.remove(mesh);mesh.geometry.dispose();}
       mesh=new Gt(data.geometry(),mat);
       mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+      plates?.dispose();
+      plates={group:mesh,dispose(){}};
+      for(const p of data.mhReliefs||[]){
+        if(p.kind==='thebes')mhWestImage(p,plates,render,software);
+      }
       if(pedestrians){scene.remove(pedestrians.group);pedestrians.dispose();pedestrians=null;}
       if(id==='alexwalk'||id==='porters'||id==='pamoun'){
         pedestrians=id==='pamoun'?mhPamounStudy():mhAlexStreetStudy(id==='porters');
@@ -606,13 +615,14 @@ function mhLandscapeView(canvas,software=false) {
     scene.fog.near=id==='sphinx'?60:offshore?88:22;
     scene.fog.far=id==='sphinx'?492:offshore?343:196;
     const span=id==='giza'?96:id==='coptos'?170:id==='tebtunis'?125:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
-    const extent=portrait!==null?10:span;
+    const extent=Object.hasOwn(MH_THEBES,id)?(id==='habu'||id==='ramesseum'?22:4):portrait!==null?10:span;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
     const dir=uniforms.uSunDir.value;
     // East-facing halls: morning sun can reach the reliefs, evening sun is behind the roof.
     if(id==='babylon')dir.set(-4,lowSun?1.8:5,lowSun?-4:3).normalize();
+    else if(id==='ramesseum')dir.set(lowSun?4:-2,lowSun?2:6,-5).normalize();
     else if(id==='hatra')dir.set(-2.6,lowSun?2:4,lowSun?-5:6).normalize();
     else dir.set(lowSun?-4:4,lowSun?2:6,id==='emporium'?-5:5).normalize();
     sun.position.copy(target).addScaledVector(dir,offshore?148:51);
@@ -2399,6 +2409,32 @@ function mhSoftwareView(canvas){
     scene.traverseVisible(mesh=>{
       if(!mesh.isMesh)return;
       const geo=mesh.geometry,attr=geo.attributes,idx=geo.index?.array;
+      const picture=mesh.userData.studyPixels;
+      if(picture){
+        // Intersect view rays with this rectangle in camera space. The
+        // parent wall is already rasterised, so intervening columns occlude
+        // the picture. Clipping at the eye still works at extreme zoom.
+        const matrix=mesh.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse,mesh.matrixWorld);
+        const at=i=>new O().fromBufferAttribute(attr.position,i).applyMatrix4(matrix);
+        const a=at(0),right=at(1).sub(a),up=at(5).sub(a);
+        const n=new O().crossVectors(right,up).normalize(),d=n.dot(a);
+        if(d>=0)return;
+        right.multiplyScalar(1/right.lengthSq());up.multiplyScalar(1/up.lengthSq());
+        const x0=right.dot(a),y0=up.dot(a);
+        const lightLevel=.66+.34*Math.max(0,normal.fromBufferAttribute(attr.normal,0).dot(light));
+        for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+          const p=y*w+x,rx=(x-(w-1)/2)/fx,ry=((h-1)/2-y)/fy;
+          const q=(rx*n.x+ry*n.y-n.z)/d;
+          if(q<=0||q*1.0001<depth[p]||q>1/near)continue;
+          const u=(rx*right.x+ry*right.y-right.z)/q-x0;
+          const v=(rx*up.x+ry*up.y-up.z)/q-y0;
+          if(u<0||u>=1||v<0||v>=1)continue;
+          const offset=4*(Math.floor(u*picture.width)+(picture.height-1-Math.floor(v*picture.height))*picture.width);
+          const alpha=picture.data[offset+3]/255;
+          for(let j=0;j<3;j++)image.data[p*4+j]=image.data[p*4+j]*(1-alpha)+picture.data[offset+j]*alpha*lightLevel;
+        }
+        return;
+      }
       const pos=attr.position.array,col=attr.color.array,norm=attr.normal.array;
       const m=mesh.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse,mesh.matrixWorld).elements;
       const count=idx?idx.length:attr.position.count;
@@ -2456,7 +2492,7 @@ function mhSoftwareView(canvas){
 // Work in the source buffers at construction time, before batching.
 function mhTempleFinish(m,start,base,name) {
   if(!name || name.includes('バルカル'))return;
-  const sandstone=/デンデラ|カルナク|ルクソール|エスナ|エドフ|コム・オンボ|フィラエ/.test(name);
+  const sandstone=/デンデラ|カルナク|ルクソール|エスナ|エドフ|コム・オンボ|フィラエ|メディネト・ハブ|ラメセウム/.test(name);
   const kind=sandstone?13:14;
   for(let i=start;i<m.p.length;i+=9){
     if(m.k[i/3]!==U.ashlar)continue;
@@ -2494,6 +2530,12 @@ function mhDenderaScreens(mesh, zone) {
 // The horizontal tangent (nz,0,-nx) always points to the viewer's right.
 // Crops on one line are laid out left to right as seen from inside the room.
 const MH_RECORDED_WALLS = {
+  kv2_rameses_iv: [
+    ['kv2',8.7,4.5,0,1,-.23,1.28,1.98,[0,0,4,4]]
+  ],
+  kv6_rameses_ix: [
+    ['kv6',44.5,5.5,-1,0,-1.86,3.82,2.06,[0,0,8,4]]
+  ],
   dendera_hall: [
     ['A_screen_r1', 14.5,41.78, 0,-1, .16,1.73,1.64, [0,0,2,2]],
     ['A_screen_r2', 17,41.78, 0,-1, .16,.83,1.64, [2,0,2,2]],
@@ -2528,11 +2570,11 @@ const MH_RECORDED_WALLS = {
 
 // Select actual wall triangles, never a floating quad. The world shader
 // still discards occluding fragments and lights the very same stone.
-function mhWallCoordinates(geometry, panels) {
+function mhWallCoordinates(geometry, panels, surface=we.ashlar) {
   const {position: p, normal: n, kind: k} = geometry.attributes;
   const uv = new Float32Array(3 * p.count), hits = panels.map(() => 0);
   for (let i = 0; i < p.count; i += 3) {
-    if (k.getX(i) !== we.ashlar || Math.abs(n.getY(i)) > .001) continue;
+    if (k.getX(i) !== surface || Math.abs(n.getY(i)) > .001) continue;
     const nx = n.getX(i), nz = n.getZ(i);
     if (Math.max(Math.abs(nx), Math.abs(nz)) < .99999) continue;
     const bottom = Math.min(p.getY(i), p.getY(i+1), p.getY(i+2));
@@ -2562,7 +2604,7 @@ function mhWallCoordinates(geometry, panels) {
 // One linear mask with mipmaps per visited hall, irrespective of panel count.
 function mhWallAtlas(zoneId, panels) {
   const canvas = document.createElement('canvas');
-  canvas.width = 2048;
+  canvas.width = zoneId==='kv2_rameses_iv'?1024:2048;
   // Preserve more vertical detail in dense text bands on larger devices.
   // Otherwise the atlas fits within the 2048² mobile texture budget.
   const band = window.navigator?.deviceMemory >= 4 ? 384 : 256;
@@ -2597,10 +2639,11 @@ function mhWallAtlas(zoneId, panels) {
 
 function mhMountRecordedWalls(zone, ground) {
   const panels = zone.trueScale && MH_RECORDED_WALLS[zone.id];
-  if (!panels || !window.TEMPLE_PHOTOS?.wallPlate || typeof document === 'undefined') return;
+  const tomb=zone.interiorKind==='tomb';
+  if (!panels || (!tomb&&!window.TEMPLE_PHOTOS?.wallPlate) || typeof document === 'undefined') return;
   const mesh = ground.group.getObjectByName('architecture');
   if (!mesh || mesh.geometry.index) return;
-  const {uv,hits} = mhWallCoordinates(mesh.geometry,panels);
+  const {uv,hits} = mhWallCoordinates(mesh.geometry,panels,tomb?we.rock:we.ashlar);
   if (!hits.some(Boolean)) return;
   const controller = new AbortController();
   const dispose = ground.dispose, base = mesh.material;
@@ -2619,7 +2662,7 @@ function mhMountRecordedWalls(zone, ground) {
     const keys = new Set(panels.filter((_,i) => hits[i]).map(p => p[0]));
     let loaded = 0;
     for (const key of keys) {
-      const url = window.TEMPLE_PHOTOS.wallPlate(zone.id,key);
+      const url = tomb?mhWestURL(key):window.TEMPLE_PHOTOS.wallPlate(zone.id,key);
       if (!url) continue;
       let image;
       try {
@@ -2668,7 +2711,7 @@ function mhMountRecordedWalls(zone, ground) {
           float cover = smoothstep(0.,.005,min(edge.x,edge.y));
           vec2 st = rect.xy + clamp(vPlate.xy,0.,1.) * rect.zw;
           float paper = textureGrad(mhWallInk, st, plateDx*rect.zw, plateDy*rect.zw).g;
-          float line = cover * clamp(${zone.id==='dendera_hall' ? '(.748-paper)*6.1' : '(.616-paper)*3.1'},0.,1.);
+          float line = cover * clamp(${tomb ? '(.997-paper)*2.1' : zone.id==='dendera_hall' ? '(.748-paper)*6.1' : '(.616-paper)*3.1'},0.,1.);
           diffuseColor.rgb *= mix(vec3(1.),vec3(.16,.10,.07),line);
           mhHeight -= .38*line;
         }
@@ -2680,7 +2723,36 @@ function mhMountRecordedWalls(zone, ground) {
   mount().catch(error => console.warn('Could not mount recorded wall reliefs', error));
 }
 
+// A reference link from the existing camp journal. It never spawns a door,
+// enters a new zone or changes the session's historical discoveries.
+function mhWestJournal(zone,ground){
+  const view={v13_thebes_west:'tt69',kings_valley:'kv2',kv2_rameses_iv:'kv2',
+    kv6_rameses_ix:'kv6',temple_medinet_habu:'habu'}[zone.id];
+  if(!view||typeof document==='undefined')return;
+  const note=document.getElementById?.('zoneHistoricalHint');
+  if(!note)return;
+  const link=document.createElement('a'), details=note.closest('details');
+  function label(){
+    const en=(typeof I18N!=='undefined'&&I18N.lang?I18N.lang():document.documentElement.lang)==='en';
+    link.href='./landscape.html'+(en?'?lang=en':'')+'#'+view;
+    link.textContent=en?'Theban west bank · wall paintings and reliefs ↗':'テーベ西岸の壁画と浮彫を見る ↗';
+  }
+  link.target='_blank';link.rel='noopener';
+  link.style.cssText='display:inline-block;padding:.55em 0;color:inherit;text-decoration:underline';
+  label();
+  details?.addEventListener('toggle',label);
+  note.after(link);
+  const dispose=ground.dispose;
+  ground.dispose=()=>{
+    details?.removeEventListener('toggle',label);
+    link.remove();
+    dispose();
+  };
+}
+
 function mhTempleInside(zone,ground){
+  mhWestJournal(zone,ground);
+  if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
   if(zone.archStyle!=='egypt'&&!zone.templeExpansion&&
     !['temple_kellis','temple_elephantine','temple_narmouthis','alexandria_serapeum_cella'].includes(zone.id))return;
@@ -2909,6 +2981,162 @@ function mhLuxorCrossed(S,Y,u,P,opt){
         [y+.49-.048*j,x-.57,1.12,.086,.092]],{rows:5,sides:8,cap1:true});
     }
   }
+}
+
+// Theban west bank. Study plates have their own source windows, read left
+// to right as seen by the visitor. Never reflect the hieroglyphs.
+const MH_THEBES={
+  habu:{crop:[.133,.16,.731,.603],ink:true},
+  ramesseum:{ink:true},
+  kv2:{ink:true},
+  kv6:{ink:true},
+  qv66:{crop:[.016,.029,.963,.944]},
+  tt69:{crop:[.027,.036,.953,.934]}
+};
+function mhWestURL(id){return './assets/thebes/'+id+'.webp';}
+
+// Use the actual battered plane, including the inset at the *bottom*
+// of the picture. A constant horizontal scale keeps the copies undistorted.
+function mhWestTemple(m,t,id){
+  const model=MH_WEST_TEMPLES[id], habu=id==='habu';
+  const {court,pylon,pylon2,hall}=model;
+  const rear=pylon.t+court.L+pylon2.t, gap=habu?28:22;
+  // Recover an open second court from the old continuous roofed mass.
+  // Neither the rear extent nor the existing footprint moves.
+  const first=m.mhReliefs?.length||0;
+  const result=Jy(m,0,t,0,{...model,court:{...court,cols:0},westCourt:gap,
+    hall:{...hall,D:hall.D-gap,nz:habu?3:2,nave:habu?null:{...hall.nave,n:2}}});
+  // Jy still queues generic cornice paint with reliefs:false. Keep just
+  // the documented picture for this temple, without touching earlier sites.
+  if(m.mhReliefs)m.mhReliefs.length=first;
+  const edge=m.p.length, stone=Ee(model.stone), cap=Ee(model.capital), ochre=Ee(model.stone2);
+  const dir=habu?1:-1, x=habu?-9.55:(pylon2.w+pylon2.gate)/4;
+  const slope=.13*pylon2.t/pylon2.h, z0=habu?-rear+pylon2.t:-rear;
+  const width=habu?10.05:19.6, ratio=habu?1.50:1280/544;
+  const low=habu?3.25:2.35, high=low+width/ratio/Math.hypot(1,slope);
+  const point=(side,y)=>[l(x+dir*side*width/2),t+l(y),l(z0-dir*y*slope)];
+  mhRelief(m,'thebes',[point(-1,low),point(1,low),point(1,high),point(-1,high)],{key:id});
+  for(const s of [-1,1]){
+    m.box(l(s*(pylon2.w/2-1)),t,-l(rear+gap/2),l(2),l(gap),l(9.6),ochre,U.ashlar,cap);
+  }
+  m.box(0,t-.06,-l(rear+gap/2),l(pylon2.w),l(gap),.065,Ee('#baa07d'),U.rubble);
+  if(habu){
+    const mid=-l(pylon.t+court.L/2), L=l(court.L), H=l(court.colH);
+    // Roman accumulation, suggested by the conduit in the first court.
+    m.box(0,t,mid,l(court.W),L,l(1.25),Ee('#c5a97f'),U.rubble);
+    for(let i=0;i<8;i++){
+      const z=mid+L*(.5-(i+.5)/8);
+      ra(m,-l(15.7),t,z,l(court.colR),H,stone,cap,'open');
+      m.cylinder(-l(15.7),t+l(1.28),z,l(1.18),l(1.18),.055,14,ochre,0,U.ashlar);
+    }
+    for(let i=0;i<7;i++){
+      const z=mid+L*(.5-(i+.5)/7);
+      m.box(l(15.7),t,z,l(2.45),l(2.45),H,stone,U.ashlar,cap);
+      m.box(l(14.65),t,z,l(4.6),l(2.54),l(1.46),ochre,U.ashlar,cap);
+      // Axial support and forward projection follow the north portico.
+      // The wrapped bodies and crowns are schematic at this distance.
+      const u=l(7.43)/23.56;
+      const S=mhSculptor(m,([a,b,c])=>[l(13.95)-c,b,z+a],U.ashlar);
+      const loft=S.loft;
+      S.loft=(axis,keys,c,o={})=>loft(axis,keys,c,{...o,rough:0,ts:undefined,angles:undefined,
+        rows:Math.min(7,keys.length),sides:axis==='y'?10:6});
+      mhLuxorCrossed(S,h=>t+l(1.46)+h*u,u,{body:stone,light:cap,dark:ochre},
+        {rough:0,wear:.13,beard:true,crown:'double'});
+    }
+    for(const s of [-1,1]){
+      m.box(l(s*15.7),t+H,mid,l(2.58),L,l(1.18),ochre,U.ashlar,cap);
+      m.box(l(s*18),t+H+l(1.18),mid,l(7.25),L,l(.63),stone,U.ashlar,cap);
+    }
+  }
+  mhTempleFinish(m,edge,t,model.name);
+  return result;
+}
+
+function mhWestStudy(m,id){
+  if(id==='habu'||id==='ramesseum'){
+    m.templeOverview=true;
+    mhWestTemple(m,0,id);
+    m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
+    return;
+  }
+  // Isolate just the recorded surface. Outer edges mark the limit of the
+  // study, not ancient room corners. KV6 retains the field's cutaway scale.
+  const royal=id==='kv6'||id==='kv2', menna=id==='tt69';
+  const w=id==='kv6'?3.82:id==='kv2'?1.28:l(menna?1.89:.92);
+  const h=id==='kv6'?w*1120/2030:id==='kv2'?1.98:l(menna?1.01:.86);
+  const bottom=royal?.135:l(menna?.81:1.06), top=bottom+h;
+  const pad=royal?.38:l(.82), extent=w+2*pad, H=top+pad;
+  const face=Ee(royal?'#dcc5a2':menna?'#dac6a1':'#ddc199'), rock=Ee('#af8f69');
+  m.box(0,-.04,-.25,extent+.1,.42,H+.1,rock,U.bedrock);
+  m.box(0,0,-.04,extent,.08,H,face,17);
+  m.box(0,-.085,.45,extent+.24,1.75,.085,Ee('#b29876'),U.rubble);
+  mhRelief(m,'thebes',[[-w/2,bottom,0],[w/2,bottom,0],[w/2,top,0],[-w/2,top,0]],{key:id});
+}
+
+// One lazy, disposable mesh per documented face. Line copies become a
+// transparent sandstone incision mask. Preserve the colour of painted plaster.
+function mhWestImage(panel,ground,redraw,cpu=false){
+  if(typeof Image==='undefined'||typeof document==='undefined')return;
+  const id=panel.opt.key, {crop=[0,0,1,1],ink}=MH_THEBES[id];
+  const image=new Image(), dispose=ground.dispose;
+  let plane, active=true;
+  ground.dispose=()=>{
+    active=false;
+    image.onload=image.onerror=null;
+    if(plane){
+      ground.group.remove(plane);
+      plane.geometry.dispose();
+      plane.material.map?.dispose();
+      plane.material.dispose();
+    }
+    dispose();
+  };
+  image.decoding='async';
+  image.onload=()=>{
+    if(!active)return;
+    const [x,y,w,h]=crop, W=w*image.width,H=h*image.height;
+    const f=Math.min(1,(cpu?960:redraw?2048:1536)/Math.max(W,H));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(W*f);canvas.height=Math.round(H*f);
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    if(!ctx)return;
+    ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), data=pixels.data;
+    if(ink){
+      const pale=id==='habu';
+      for(let i=0;i<data.length;i+=4){
+        const stroke=Math.min(1,Math.max(0,pale?(212-data[i+1])/50:(235-data[i+1])/196));
+        data[i]=72; data[i+1]=46; data[i+2]=25; data[i+3]=224*stroke;
+      }
+      ctx.putImageData(pixels,0,0);
+    }else{
+      // Transition from the surviving paint into the undecorated study
+      // surface, keeping the accession marks and paper margins outside.
+      const W=pixels.width,H=pixels.height;
+      for(let row=0;row<H;row++)for(let col=0;col<W;col++){
+        const dist=Math.min(col,row,W-col-1,H-row-1);
+        if(dist<12)data[(row*W+col)*4+3]=255*dist/12;
+      }
+      ctx.putImageData(pixels,0,0);
+    }
+    const [a,b,c,d]=panel.corners, geometry=new Vt();
+    geometry.setAttribute('position',new pt([...a,...b,...c,...a,...c,...d],3));
+    geometry.setAttribute('uv',new pt([0,0,1,0,1,1,0,0,1,1,0,1],2));
+    geometry.computeVertexNormals();
+    const map=cpu?null:new fi(canvas);
+    if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
+    const material=new on({map,roughness:1,transparent:true,depthWrite:false,
+      polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+    plane=new Gt(geometry,material);
+    if(cpu)plane.userData.studyPixels=pixels;
+    plane.name='thebes-'+id;
+    plane.receiveShadow=true;
+    plane.renderOrder=1;
+    ground.group.add(plane);
+    redraw?.();
+  };
+  image.onerror=()=>console.warn('Unavailable Theban wall record',id);
+  image.src=mhWestURL(id);
 }
 
 function mhTempleStudy(data,id) {

@@ -11,6 +11,9 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
+#westAngles{padding:0 4vw .72rem}
+#westAngles button{padding-inline:.62rem;flex-grow:1}
+#plate{color:#ffdf96;margin-inline-start:.7em;white-space:nowrap}
 #coptosAngles,#tebtunisAngles,#crocodilopolisAngles,#soknopaiouAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#luxorAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
@@ -27,6 +30,11 @@ output{position:absolute;bottom:4%;left:4%;max-width:92%;background:#10201dea;co
 output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 #check{color:#f1dba3;border-color:#af9f78}#check:hover{color:#1f2820}output:empty{display:none}
 @media(max-width:640px){header,footer{gap:9px;padding-block:10px}button,a{font-size:.78rem}button{padding:.52rem .57rem}aside{padding-top:12px}section{min-height:47svh}}
+@media(max-width:640px){
+ #westAngles:not([hidden]){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ #westAngles button{padding:.42rem .15rem;line-height:1.3;min-height:39px}
+ #westAngles button:last-child{grid-column:span 2}
+}
 </style>
 <main>
 <header>
@@ -37,6 +45,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="saqqara">サッカラの階段ピラミッド</button>
 <button data-key="memphis">メンフィスのプタハ神殿</button>
 <button data-key="babylon">バビロンの河港</button>
+<a id="westLink" href="#tt69">テーベ西岸の壁画</a>
 <details id="temples"><summary id="templeLabel">神殿21か所</summary><nav>
 <button data-key="karanissouth">カラニス南神殿</button>
 <button data-key="karanisniche">南神殿の深い壁龕</button>
@@ -169,6 +178,15 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="edfugate">扉口と塔門橋</button>
 <button data-key="edfucourt">32柱の中庭</button>
 </nav>
+<nav id="westAngles" hidden>
+<button data-key="tt69">メンナ墓</button>
+<button data-key="qv66">ネフェルタリ墓</button>
+<button data-key="kv2">ラメセス4世墓</button>
+<button data-key="kv6">ラメセス9世墓</button>
+<button data-key="habu">メディネト・ハブ</button>
+<button data-key="habucourt">第一中庭</button>
+<button data-key="ramesseum">ラメセウム</button>
+</nav>
 <nav id="luxorAngles" hidden>
 <button data-key="luxoreast">東端の交腕像</button>
 <button data-key="luxorface">東翼の王の顔</button>
@@ -191,16 +209,23 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <output></output>
 </section>
 <footer>
-<div><p id="note"></p><p><span id="help"></span>　<a href="https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/landscape-3c.md" id="evidence">復元根拠</a></p></div>
+<div><p id="note"></p><p><span id="help"></span>　<a href="https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/landscape-3c.md" id="evidence">復元根拠</a><a id="plate" target="_blank" rel="noopener" hidden></a></p></div>
 <nav><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button>
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=6f45bf009d57"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=33385dce38c2"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
 const presets={
+ tt69:['tt69',[-.19,.76,.99],[0,.71,0],"貴族墓地　メンナ墓 TT69","Menna · TT69","長廊北壁。左では投げ棒を振り、右では魚を突くメンナ。顔の欠損もデイヴィスの模写に残る。3世紀の入室可否は不明。","North wall of the long hall. Menna hunts birds at left and spears fish at right. Davies recorded the damaged faces. Third-century access is uncertain."],
+ qv66:['qv66',[.104,.84,.71],[0,.83,0],"王妃の谷　ネフェルタリ墓 QV66","Nefertari · QV66","前室南壁の西側。王妃がセネト盤に手を伸ばす。その上に王妃の名を囲むカルトゥーシュ。デイヴィスの模写による。3世紀の入室可否は不明。","West part of the south wall of the antechamber. The queen’s cartouche appears above her senet board. After Davies. Third-century access is uncertain."],
+ kv2:['kv2',[.16,1.15,3.05],[0,1.15,0],"王家の谷　ラメセス4世墓 KV2","Ramesses IV · KV2","第一通廊の左壁。有翼日輪の下で、王が隼頭のラー・ホルアクティに向き合う。中央に王名のカルトゥーシュが二つ。レプシウスの図版 III 222 g による。","Left wall of the first corridor. Ramesses IV faces falcon-headed Ra-Horakhty beneath the winged sun. Two royal cartouches stand between them. After Lepsius III, 222 g."],
+ kv6:['kv6',[-.44,1.28,3.24],[0,1.19,0],"王家の谷　ラメセス9世墓 KV6","Ramesses IX · KV6","埋葬室の奥壁。翼を広げた日輪の下に二艘の舟が向かい合う。ギルマンの図版93で失われている右下は補わなかった。","Two boats face each other beneath the winged sun on the rear wall of the burial chamber. The loss at lower right follows Guilmant, plate XCIII."],
+ habu:['habu',[-3.97,3.07,-17.77],[-5.16,3.65,-24.55],"メディネト・ハブ　捕虜の行列","Medinet Habu · Procession of captives","ラメセス3世葬祭殿。第二塔門南翼の東面に、アメンとムト、王、その後ろに三段の捕虜。レプシウスの線図を石面に重ねた。","East face of the south tower of the second pylon. Ramesses III stands before Amun and Mut with three rows of captives behind him. After Lepsius."],
+ habucourt:['habu',[-.85,2.85,-6.64],[1.5,2.65,-17],"メディネト・ハブ　第一中庭","Medinet Habu · First court","北にオシリス形の王像を伴う角柱七本、南に開花形柱頭の円柱八本。ローマ期に高くなった地面から西を見る。","Look west over the raised Roman ground. Seven piers with royal figures in Osirian form line the north side, eight open-flower columns the south."],
+ ramesseum:['ramesseum',[6.28,3.21,-48.94],[8.51,3.7,-37.54],"ラメセウム　カデシュ戦図","Ramesseum · Battle of Kadesh","第二中庭から第二塔門北翼の西面を望む。左に戦車を駆るラメセス2世と縦書きの銘文。ブレステッド掲載の線図による。","West face of the north wing of the second pylon, seen from the second court. Ramesses II drives his chariot at left beneath columns of hieroglyphs. After Breasted."],
  coptos:['coptos',[160,85,190],[0,3,0],"コプトスの複合神域と河岸","Coptos: precincts and riverfront","ミン・イシス主神殿、オシリス神殿、南のゲブ神殿を別々の囲域として置き、西へ移ったナイル河岸と東方砂漠道を同じ景観に結ぶ。3世紀の河道、失われた高さ、家並みは推定。","Separate enclosures distinguish the main Min-Isis temple, middle Osiris temple and southern Geb temple, linking the westward Nile bank to the Eastern Desert road. The third-century channel, lost elevations and houses are interpretive."],
  coptosgate:['coptos',[116,16,-21],[52,4,-55],"ネロ9年のイシス東門","East gate of Isis, year 9 of Nero","西暦63年、イシス大女神に奉献された化石質石灰岩の門。アントニヌスの名を刻む側柱が、2世紀半ばにも東門が使われたことを示す。上部高と彩色は復元。","A fossiliferous-limestone gate dedicated to Isis the Great Goddess in 63 CE. A jamb naming Antoninus shows that the east gate remained in use in the mid-second century. Upper work and colour are reconstructed."],
  coptosmammisi:['coptos',[-113,17,-148],[-53,2,-108],"プトレマイオス4世の誕生殿","Mammisi of Ptolemy IV","主神殿北西の砂岩舗床と誕生殿。建物は4世紀末から5世紀初めまで破壊されなかったため、3世紀には存在した。柱間、壁高、屋根は限定的復元。","The sandstone pavement and birth house north-west of the main temple survived until the late fourth or early fifth century and therefore stood in the third. Spacing, wall height and roof are restrained reconstructions."],
@@ -319,7 +344,7 @@ const presets={
  tigris:['tigris',[12.83,2.15,12.78],[21.8,.7,2],'ティグリスの船着場','Tigris landing','浅い岸にアシが茂り、川面には丸舟が浮かぶ。地域の文献をもとにした復元案で、桟橋の形や位置は創作。','Reeds fringe the shoals and round boats lie alongside. This interpretation draws on regional sources. The pier and its location are conjectural.'],
  palms:['tigris',[15.7,2.05,3.1],[10.1,2.82,-6.4],'岸のヤシ林','Riverside palms','水際から少し上がったところにナツメヤシが立つ。葉は植物学の記載に基づく。樹木の位置と本数は推定。','Date palms grow above the waterline. Botanical descriptions inform the fronds. The number and placement of trees are estimates.']
 };
-let viewer, key, yaw, pitch, distance, standard, drag, low=false, en=false;
+let viewer, key, yaw, pitch, distance, standard, drag, low=false, en=new URLSearchParams(location.search).get('lang')==='en';
 let paused=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, elapsed=0, tick=0, frame=0;
 function hasMotion(){return key==='alexwalk'||key==='porters'||key==='pamoun'}
 const query=new URLSearchParams(location.search), check=query.get('check');
@@ -415,11 +440,29 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
+ const west=['tt69','qv66','kv2','kv6','habu','ramesseum'].includes(p[0]);
+ $('#westLink').textContent=en?'Theban wall art':'テーベ西岸の壁画';
+ $('#westAngles').hidden=!west;
+ $('#plate').hidden=!west;
+ $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
+ if(west)$('#plate').href='./assets/thebes/'+p[0]+'.webp';
+ $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
- for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
+ const short={tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
+   kv2:['王墓 KV2','KV2'],kv6:['王墓 KV6','KV6'],habu:['メディネト・ハブ','Medinet Habu'],
+   habucourt:['第一中庭','First court'],ramesseum:['ラメセウム','Ramesseum']};
+ for(const b of views){
+   const k=b.dataset.key, title=presets[k][en?4:3];
+   b.textContent=short[k]?.[en?1:0]||title;
+   if(short[k])b.title=title;
+   b.setAttribute('aria-pressed',String(k===key));
+ }
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
+ if(west)$('#era').textContent=['tt69','qv66','kv2','kv6'].includes(key)?
+   (en?'THEBES  /  TOMB WALL STUDY':'テーベ西岸　／　墓室の壁面資料'):
+   (en?'THEBES  /  THIRD-CENTURY RECONSTRUCTION':'テーベ西岸　／　3世紀の推定復元');
  $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';
  if(key==='veh'||key==='seleucia')$('#era').textContent=en?'ADDĀ  /  LATER THIRD CENTURY CE':'光の使徒アッダー　／　3世紀後半';
  $('#templeLabel').textContent=en?'21 temples':'神殿21か所';
@@ -444,6 +487,13 @@ function start(){
 function move(dx,dy,s=1){
 
  changed();yaw+=dx;
+ if(!$('#westAngles').hidden&&key!=='habucourt'){
+   const back=key==='ramesseum'?-Math.PI:0;
+   yaw=back+Math.max(-1.1,Math.min(1.1,yaw-back));
+   pitch=Math.max(-.32,Math.min(.52,pitch+dy));
+   distance=Math.max(standard*.32,Math.min(standard*(key==='ramesseum'?1.03:1.32),distance*s));
+   draw();return;
+ }
  if(key==='colonnade'){
    yaw=Math.max(1.49,Math.min(1.65,yaw));
    pitch=Math.max(-.15,Math.min(.28,pitch+dy));

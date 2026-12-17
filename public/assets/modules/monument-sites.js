@@ -2721,7 +2721,7 @@ const MONUMENT_SITES = (() => {
         west.districtDoors = west.districtDoors || [];
         west.districtDoors.push({x: 3, y: 0, target: valley.id, title: '王家の谷', label: '王家の谷へ進む', edgeSide: 'up', edgeGate: true});
         record(valley, 'valley', 7, 4, '王家の谷', 'テーベ西岸の岩山の谷に、新王国時代の王たちが墓を掘った。古代から開いていた墓には、ギリシア・ローマ時代の旅人が多くの落書きを残している。', S.kv2d, '前16〜前11世紀の王墓');
-        const tscope = '各部の長さと幅は Theban Mapping Project の計測値で、1マス1.85 mに丸めています（幅は最大±1 m）。小部屋の通廊の中での位置と、床の高さは推定です。壁画は記録の図版を使わず、無地にしています。';
+        const tscope = '各部の長さと幅は Theban Mapping Project の計測値で、1マス1.85 mに丸めています（幅は最大±1 m）。小部屋の通廊の中での位置と、床の高さは推定です。壁画はラメセス4世墓の第一通廊左壁にレプシウスの図版（III 222 g）、ラメセス9世墓の埋葬室奥壁にギルマンの図版（XCIII）を用いました。大きさと位置は推定です。';
         const tomb = (id, title, data, door) => {
           const z = {id, parentZone: valley.id, parentCity: 'thebes', cityNodeId: 'thebes', indoor: true, isDistrictRoom: true, interiorKind: 'tomb', siteFloor: true, trueScale: true,
             title, shortTitle: title, sub: '各部の寸法から起こした実寸の墓', badgeType: '王家の谷の墓', theme: 'egypt_delta', grid: data.rows.slice(), siteHeights: data.heights,

@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -885,6 +885,34 @@ for(const [k,[site,eye,at]] of Object.entries(views)){
   }
 }
 console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK');
+
+// Check the west bank as built and rotated into the real map. A mirrored
+// plate would invert the direction of the inscriptions on the rear face.
+for(const id of ['tt69','qv66','kv2','kv6','habu','ramesseum']){
+  const b=new Nc();
+  const {mhWestStudy,mhWestTemple}=window.test;
+  mhWestStudy(b,id);
+  const p=b.mhReliefs.find(r=>r.kind==='thebes');
+  assert.equal(b.mhReliefs.length,1);
+  assert.equal(p.opt.key,id);
+  assert.ok(b.p.every(Number.isFinite)&&b.n.every(Number.isFinite)&&b.c.every(Number.isFinite));
+  assert.ok(b.k.length/3<85000,id+' triangle budget');
+  const [a,r,,t]=p.corners, dir=id==='ramesseum'?-1:1;
+  assert.ok((r[0]-a[0])*dir>0&&t[1]>a[1]);
+  assert.ok(html.includes('data-key="'+id+'"'));
+  assert.equal(readFileSync(join(root,'public/assets/thebes',id+'.webp')).toString('ascii',8,12),'WEBP');
+  if(id==='habu'||id==='ramesseum'){
+    const placed=new Nc();
+    mhXf(placed,-23,7,-Math.PI/2,m=>mhWestTemple(m,1.4,id));
+    const q=placed.mhReliefs.find(r=>r.kind==='thebes');
+    q.corners.forEach(([x,y,z],i)=>{
+      const [u,v,w]=p.corners[i];
+      assert.ok(Math.hypot(x+23-w,y-1.4-v,z-7+u)<1e-5);
+    });
+    assert.ok(engine.includes('q=>mhWestTemple(q,u,"'+id+'")'));
+  }
+  console.log('Thebes',id,b.k.length/3,'triangles, plate orientation OK');
+}
 
 // Feed a controlled foreground clock to the actual diagnostic UI. No test
 // result here is a device speed measurement.

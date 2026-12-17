@@ -44,12 +44,18 @@ CHANGES = {
          "const wallPlate = (zone, key) => byRecord.get(zone + '_plate_' + key)?.image;\n  return {addGuide, showDiscovery, showSiteContext, wallPlate};"),
     ],
     'i18n-en.js': [
+        ('壁画は記録の図版を使わず、無地にしています。',
+         '壁画はラメセス4世墓の第一通廊左壁にレプシウスの図版（III 222 g）、ラメセス9世墓の埋葬室奥壁にギルマンの図版（XCIII）を用いました。大きさと位置は推定です。'),
+        ('The wall paintings are left plain rather than drawn without a published record.',
+         'The left wall of the first corridor of Ramesses IV follows Lepsius (III, 222 g), and the rear wall of the burial chamber of Ramesses IX follows Guilmant (XCIII). Scale and placement are approximate.'),
         ('部屋の形と配置は、シャシナの平面図（Porter & Moss VI所収）を、外幅35.20 m（『エジプト誌』古代篇第4巻第8図）に合わせて1マス1.85 mで写したものです。1マスより細い壁や部屋は1マスにしたため、位置には±1 m ほどの誤差があります。高さは見やすさのために低くしてあります。神官・会話・試問は学習用の創作です。":"The shape and arrangement of the rooms are copied, at 1.85 m to a tile, from Chassinat\'s plan (in Porter & Moss VI), scaled to the outer width of 35.20 m (Description de l\'Égypte, Antiquités IV, pl. 8). Walls and rooms narrower than a tile are given one tile, so positions may be off by about ±1 m. The heights are lowered so that the rooms can be seen. The priests, conversations and questions are invented for learning.',
          '部屋の形と配置は、シャシナの平面図（Porter & Moss VI所収）を、外幅35.20 m（『エジプト誌』古代篇第4巻第8図）に合わせて1マス1.85 mで写したものです。1マスより細い壁や部屋は1マスにしたため、位置には±1 m ほどの誤差があります。高さは見やすさのために低くしてあります。壁面の一部にはマリエット『デンデラ』図版第1巻（1870年）の線画を使い、図の大きさと高さを壁に合わせました。神官・会話・試問は学習用の創作です。":"The shape and arrangement of the rooms are copied, at 1.85 m to a tile, from Chassinat\'s plan (in Porter & Moss VI), scaled to the outer width of 35.20 m (Description de l\'Égypte, Antiquités IV, pl. 8). Walls and rooms narrower than a tile are given one tile, so positions may be off by about ±1 m. The rooms are shown with lowered walls. Selected reliefs follow the drawings in Mariette’s Dendérah, Planches I (1870), resized and positioned vertically to fit these walls. The priests, conversations and questions are invented for learning.'),
         ('壁と柱の位置は、『エジプト誌』古代篇第3巻図版21の平面図（フランスの調査団、1798〜1801年）を1マス1.85 mで写したもので、1マスより細い壁は1マスにしています。タハルカのキオスクの柱の数と間隔は Digital Karnak に従いました。図版に描かれていない部分は描いていません。高さは見やすさのために実際の約0.55倍にし、記録のない高さは推定です。壁の浮彫は記録の図版をまだ使っていないため無地にしています。神官・会話・試問は学習用の創作です。":"The places of the walls and columns are copied, at 1.85 m to a tile, from the plan in the Description de l\'Égypte, Antiquités III, pl. 21 (the French survey of 1798–1801); walls narrower than a tile are given one tile. The number and spacing of the columns of the kiosk of Taharqa follow Digital Karnak. Parts the plate does not draw are not drawn. The heights are lowered to about 0.55 of the real ones so that the rooms can be seen, and heights without a record are estimates. The walls are left plain, as the recorded drawings of their reliefs are not used yet. The priests, conversations and questions are invented for learning.',
          '壁と柱の位置は、『エジプト誌』古代篇第3巻図版21の平面図（フランスの調査団、1798〜1801年）を1マス1.85 mで写したもので、1マスより細い壁は1マスにしています。タハルカのキオスクの柱の数と間隔は Digital Karnak に従いました。図版に描かれていない部分は描いていません。高さは見やすさのために実際の約0.55倍にし、記録のない高さは推定です。大列柱室の北外壁の戦闘場面は『エジプト誌』古代篇第3巻図版38・40に基づきます。壁面内での位置と大きさは推定です。神官・会話・試問は学習用の創作です。":"The places of the walls and columns are copied, at 1.85 m to a tile, from the plan in the Description de l\'Égypte, Antiquités III, pl. 21 (the French survey of 1798–1801); walls narrower than a tile are given one tile. The number and spacing of the columns of the kiosk of Taharqa follow Digital Karnak. Parts the plate does not draw are not drawn. The heights are lowered to about 0.55 of the real ones so that the rooms can be seen, and heights without a record are estimates. The battle scenes on the north exterior of the Great Hypostyle Hall follow the Description de l’Égypte, Antiquités III, pls. 38 and 40. Their size and positions within this wall are estimates. The priests, conversations and questions are invented for learning.'),
     ],
     'monument-sites.js': [
+        ('壁画は記録の図版を使わず、無地にしています。',
+         '壁画はラメセス4世墓の第一通廊左壁にレプシウスの図版（III 222 g）、ラメセス9世墓の埋葬室奥壁にギルマンの図版（XCIII）を用いました。大きさと位置は推定です。'),
         ('grid: DATA.naos.slice(), trueScale: true,',
          'grid: DATA.naos.slice(), trueScale: true, nileScreens: true,'),
         ('The walls are drawn cut low in this view, so the drawings are not laid on them. Walls he did not draw have none.',
@@ -85,6 +91,13 @@ CHANGES = {
         ('は完全オフラインで再生できます。', 'を再生できます。'),
     ],
 }
+
+# These site-specific edits were already live at 126664d but were absent
+# from the reverse path. Recover the exact archived module (bc99274e…)
+# before adding the two new tomb plates. Keep the same unique-match check
+# as for every hosted edit, including restoration of prior releases.
+CHANGES['monument-sites.js'].extend(json.loads(
+    Path(__file__).with_name('monument_edits.json').read_text(encoding='utf-8')))
 
 def digest(content):
     return hashlib.sha256(content).hexdigest()
