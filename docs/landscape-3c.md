@@ -639,3 +639,28 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 ### 公開検査と次回対象
 
 公開WebGL 2検査は、VercelとGitHub Pagesを一つの6分ジョブで直列検査して時間切れになっていたため、同一の全視点リストをサイト別の二ジョブへ分割した。これはSwiftShaderによる描画成立検査であり、CPU軽量表示や実機GPU速度の測定ではない。次回はエジプト優先を維持し、コプトスの次の未改修主要経路であるアビュドス祭礼道、またはファイユーム・ナイル流域の未改修IDを監査する。コプトス人物群や会話は、街・神域・河岸の公開描画を確認してから扱う。
+
+## 2026-12-17　テブテュニスの210 m参道、町区と閉じたワニ奉納墓域
+
+確認済みの本編ID `road_fayum_south` に付属する `tebtunis_town` の遠景を、従来の短い参道・箱形住宅・完形門・近代発掘後の開いたワニ墓から、見学の [参道・町区・神域全景](../public/landscape.html#tebtunis)、[舗装参道](../public/landscape.html#tebtunisdromos)、[会食施設](../public/landscape.html#tebtunisdeipneteria)、[町家](../public/landscape.html#tebtunishouses)、[神域と誕生殿](../public/landscape.html#tebtunissanctuary)、[閉じた墓域](../public/landscape.html#tebtuniscemetery) と共通する固有模型へ置換した。`tebtunis_temple` 内部、NPC、試問、街道の出口、移動グリッド、衝突、保存データは変更していない。遠景は引き続き `prim:null` である。
+
+### 発掘報告・公刊研究
+
+- Institut français d’archéologie orientale, [“Tebtynis: une ville gréco-romaine au sud du Fayoum,” site dossier, pp. 2–3](https://www.ifao.egnet.net/uploads/docs/sites/IFAO-tebtynis_2015.pdf#page=2)。参道西側の三棟に加えて二棟のデイプネテリア、大きなギリシア式ペリスタイル住宅、ローマ期住宅、前2世紀末の大テサウロス、二つの石造キオスクを平面関係に採用した。同資料が示す、初期の参道全幅33 m（中央路約6 m、両側路各約13 m）から、1世紀末に側壁をもつ約6 mの舗装路へ縮小した段階を、アッダーの時代に適用した。東の住宅区の確認された展開が2世紀末までであることにも注意し、全戸を240〜270年代に現役とはしていない。
+- Claudio Gallazzi and Gisèle Hadji-Minaglou, [“Tebtynis,” *Travaux de l’Institut français d’archéologie orientale en 2003–2004*, BIFAO 104 (2004), pp. 666–667](https://www.ifao.egnet.net/bifao/104/23#page=82)。A4500 が1世紀中葉の9.60×12 mの建物で、各正面に四本の付柱、舗装路より高い床、石段、室内に三基の台をもつことを造形値にした。植樹穴と灌水用アンフォラは前代の段階を示すため、3世紀の同じ位置に一律復元していない。
+- Claudio Gallazzi, [“Tebtynis (Umm-el-Breigat – Fayūm),” *RISE* 2 (2005), pp. 182–183](https://www.accademiafiorentina.it/rise/78_due_num_02.pdf#page=15)。A3500の三方に幅約1 m・高さ60–70 cmの腰掛けがあり、A4500を含む会食施設は梁・葦・粘土の恒久屋根を架けられない規模で、祭礼時の会食と行列見物に使われたという解釈を反映した。模型では五棟を開放式とし、布の日除けも確実でないため常設しない。
+- Vincent Rondot, [*Tebtynis II: Le temple de Soknebtynis et son dromos*, FIFAO 50 (Cairo: IFAO, 2004), ISBN 978-2-7247-0362-7](https://www.ifao.egnet.net/publications/catalogue/?coll=FIFAO&nb=10&nv=0&page=6&total=120)。神域がプトレマイオス1世治世に造営され、アウグストゥス期に整備され、参道が聖なるワニのミイラの行列を受け入れたこと、ファラオ的伝統が少なくとも2世紀まで続いたことを神殿・参道の基本時期に用いた。これは240〜270年代の祭儀継続を直接証明しない。
+- Margherita Maiuro, [*Village Life in Roman Egypt: Tebtunis in the First Century AD* (Oxford University Press, 2020), pp. 19–22](https://api.pageplace.de/preview/DT0400.9780192572165_A39149154/preview-9780192572165_A39149154.pdf#page=31)。神殿複合体が北向き、村が北・東、墓域が南にあり、参道が約210 mで北の村口に獅子像一対の台座があったという全体配置を採用した。人物生活の叙述は1世紀の研究なので、3世紀へ無条件には移していない。
+- Claudio Gallazzi, [“Umm-el-Breigât (Tebtynis) 2023: i mammisi di Soknebtynis e l’incubatoio dei coccodrilli,” *Rendiconti* 158.3 (2025/2026)](https://doi.org/10.3280/rndoa2025oa22297)。後期の誕生殿が紀元前100年頃に建て替えられ、3世紀まで使用されたことを、神域東側に小さな誕生殿を残す年代根拠とした。ワニ奉納囲域の使用は前3世紀末から2世紀末までとされるため、3世紀中葉には開いた祭祀場ではなく、閉じた墓域として限定的に表現した。
+
+### 記録・妥当な再構成・創作の区別
+
+**記録に直接基づく部分**は、北向きの神殿、北・東の町区、南の墓域、約210 mの参道、北端の獅子像台座、約6 mの後期舗装路と側壁、二石造キオスク、五棟の会食施設、A4500の尺度・付柱・石段、三方の腰掛け、ペリスタイル住宅、テサウロス、町家、3世紀まで使われた後期誕生殿、2世紀末までのワニ奉納囲域である。
+
+**妥当な再構成**は、発掘平面を250×350 mの一体模型に要約し、3世紀に残り得た参道・建築を補修差のある低い壁として示したこと、住居の一部だけに出土例を参照した木窓を設けたこと、神殿を創建時の完形でも現代の基礎だけでもない摩耗した段階にしたこと、奉納墓を低い封土として閉じたことである。240〜270年代の各住宅・会食施設・テサウロスの用途継続、屋根の残存、神殿の日常祭儀は未確認である。
+
+**推定・創作**は、灌漑水路、畑割り、作物色、ナツメヤシの本数、各家の高さと屋根、路面補修、神殿・誕生殿の失われた上部、墓丘の個数と並び、石材・土壁の色と摩耗、光、見学カメラである。読める架空碑文、人物、会話は追加していない。
+
+### 年代上の除外と次回対象
+
+近代発掘で開かれた穴、露出したワニのミイラ、ミイラを包んでいた廃棄パピルス、発掘土、調査通路を3世紀の街路景観から除いた。IFAO資料の4〜5世紀住宅・大パン工房、7世紀の防砂城壁、後代の教会・イスラーム期建物、現代村落も置いていない。反対に、近代に上部が失われたことだけを理由に3世紀の神殿を基礎だけにはしない。次回はエジプト優先のまま、ファイユーム南路のナルムティス固有町区・水路とテブテュニスからの接続、またはクロコディロポリスの3〜4世紀入口閉塞を年代別に監査する。

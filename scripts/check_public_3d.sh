@@ -25,13 +25,13 @@ for host in "${hosts[@]}"; do
     sleep 5
   done
   if [[ $current != true ]]; then
-    actual=$(sha256sum "$tmp/js" 2>/dev/null | cut -d\' \' -f1 || true)
+    actual=$(sha256sum "$tmp/js" 2>/dev/null | cut -d' ' -f1 || true)
     bytes=$(wc -c <"$tmp/js" 2>/dev/null || true)
     echo "::error::$host does not yet serve engine $version (received ${actual:-none}, ${bytes:-0} bytes)"
     failed=1
     continue
   fi
-  for view in pharos porters pamoun syene sphinx dream giza saqqara southcourt eastgate colonnade memphis babylon nileboat mooring quaysteps coptos coptosgate coptosmammisi coptostemenoi coptosriver dendera denderaprecinct denderagate denderamammisi denderalake denderaisis abydos abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu edfugate edfucourt komombo komombocourt komomboterrace gebelein gebeleinprecinct gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor philaeharendotes philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine elephantineterrace elephantinenilometer satet satetpronaos satetnilometer nesmeti nesmetipronaos monumentalstair nilusrelief; do
+  for view in pharos porters pamoun syene sphinx dream giza saqqara southcourt eastgate colonnade memphis babylon nileboat mooring quaysteps coptos coptosgate coptosmammisi coptostemenoi coptosriver tebtunis tebtunisdromos tebtunisdeipneteria tebtunishouses tebtunissanctuary tebtuniscemetery dendera denderaprecinct denderagate denderamammisi denderalake denderaisis abydos abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu edfugate edfucourt komombo komombocourt komomboterrace gebelein gebeleinprecinct gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor philaeharendotes philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine elephantineterrace elephantinenilometer satet satetpronaos satetnilometer nesmeti nesmetipronaos monumentalstair nilusrelief; do
     url="$host/landscape.html?release=$version&check=frame#$view"
     if timeout 40s google-chrome --headless --use-gl=angle --use-angle=swiftshader \
       --user-data-dir="$(mktemp -d "$tmp/profile.XXXXXX")" --window-size=1024,768 \

@@ -438,7 +438,7 @@ function mhLandscapeView(canvas,software=false) {
     const offshore=id==='pharos'||id==='emporium'||id==='giza'||id==='saqqara'||temple;
     scene.fog.near=id==='sphinx'?60:offshore?88:22;
     scene.fog.far=id==='sphinx'?492:offshore?343:196;
-    const span=id==='giza'?96:id==='coptos'?170:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='giza'?96:id==='coptos'?170:id==='tebtunis'?125:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
     target.set(...xyz);sun.target.position.copy(target);
@@ -2373,7 +2373,7 @@ const MH_TEMPLE_VIEWS={
         pylon: {w: 50, h: 18, t: 8, gate: 5}, court: {L: 30, W: 40, cols: 4, colH: 8, colR: .9, kind: 'open'},
         hall: {W: 36, D: 14, H: 13, nx: 6, nz: 2, colH: 11, colR: 1, kind: 'open', screen: true, screenH: 5.5},
         inner: [{W: 32, D: 12, H: 11}, {W: 30, D: 26, H: 9}]},
-  tebtunis:{name: 'テブトゥニスのソクネブトゥニス神殿', stone: '#d6c3a0', stone2: '#c0aa84', zf: 3.5, mud: '#a58b66',
+  tebtunis:{name: 'テブトゥニスのソクネブトゥニス神殿', custom:'tebtunis', inspection:true, dims:{W:250,L:350,H:14}, stone: '#d6c3a0', stone2: '#c0aa84', zf: 3.5, mud: '#a58b66',
         enclosure: {W: 60, L: 80, H: 9, front: 0, gate: 14, t: 4}, gateway: {w: 14, h: 10, t: 5},
         court: {L: 22, W: 50, cols: 0, wallH: 0.1}, hall: {W: 16, D: 12, H: 8, nx: 4, nz: 2, colH: 6.5, colR: .6, screen: true, screenH: 3.5}, inner: [{W: 16, D: 22, H: 7}],
         kiosks: [{dz: 2.9, w: 4.8, h: 4.0}, {dz: 8.1, w: 5.2, h: 4.6}]},
@@ -4037,6 +4037,164 @@ function mhElephantineNesmeti(m,x=0,y=0,z=0){
 
   m.quad([X(end-.3),Y(low-.05),Z(-2.7)],[X(38),Y(low-.05),Z(-2.7)],[X(38),Y(low-.05),Z(2.7)],[X(end-.3),Y(low-.05),Z(2.7)],water,[X(33),Y(-8),Z(0)],U.sea);
   return {height:l(5.9),prim:{cx:X(3),cz:Z(0),ax:l(17),az:l(6),y0:Y(-4.2),h:l(10.2),tx:0,tz:0}};
+}
+
+// Tebtunis in the later third century. The 210 m dromos runs north from the
+// Soknebtynis sanctuary. By the end of the first century CE its earlier 33 m
+// breadth had been reduced to a paved central lane a little over 6 m wide,
+// bounded by walls. Five deipneteria, a Greek-style peristyle house, Roman
+// houses, a thesauros, two stone kiosks and lion bases follow the excavated
+// plan. Their exact use and roof survival in Adda's 240–270s window remain
+// uncertain, so several buildings are shown patched or partly roofless.
+// The crocodile burials south of the temple are sealed: open trenches,
+// excavated mummies and discarded papyri belong to modern archaeology, not
+// to the third-century streetscape. The later mammisi is cautiously retained
+// because excavation dates its use into the third century. Canal, crops,
+// water level, roofs, colours and individual palms are interpretive. This
+// remains a non-colliding backdrop and does not alter the playable route.
+function mhTebtunisPrecinct(m,x=7.5,y=0,z=3.2,s={}){
+  const lime=Ee(s.stone||'#d6c3a0'), lime2=Ee(s.stone2||'#c0aa84');
+  const mud=Ee(s.mud||'#a58b66'), mud2=Ee('#927451'), plaster=Ee('#bda17a');
+  const pave=Ee('#c8b28a'), sand=Ee('#c4a77c'), silt=Ee('#786c50');
+  const field=Ee('#7c7a43'), green=Ee('#69764a'), water=Ee('#46777a');
+  const wood=Ee('#67472d'), dark=Ee('#2b221b'), ochre=Ee('#a86c47');
+  const X=v=>x+l(v),Y=v=>y+l(v),Z=v=>z+l(v);
+  const box=(cx,yy,cz,w,d,h,col=mud,mat=U.mudbrick,top=null)=>
+    m.box(X(cx),Y(yy),Z(cz),l(w),l(d),l(h),col,mat,top);
+  const shell=(cx,cz,w,d,h,roof=true)=>{
+    const t=.62;
+    box(cx-w/2+t/2,0,cz,t,d,h,mud,U.mudbrick,mud2);
+    box(cx+w/2-t/2,0,cz,t,d,h,mud,U.mudbrick,mud2);
+    box(cx,0,cz-d/2+t/2,w,t,h,mud,U.mudbrick,mud2);
+    box(cx-w*.22,0,cz+d/2-t/2,w*.56,t,h,mud,U.mudbrick,mud2);
+    box(cx+w*.39,0,cz+d/2-t/2,w*.18,t,h,mud,U.mudbrick,mud2);
+    if(roof)box(cx,h,cz,w+.18,d+.18,.28,plaster,U.mudbrick,mud);
+    box(cx+w*.11,.02,cz+d/2+.02,w*.18,.16,2.15,dark,U.dark);
+  };
+
+  // Southern Fayum: a low cultivated fringe beside an irrigation canal.
+  // The excavated plan fixes neither this channel nor the 3rd-c. field plots.
+  m.quad([X(-125),Y(-.28),Z(130)],[X(125),Y(-.28),Z(130)],
+         [X(125),Y(-.28),Z(-255)],[X(-125),Y(-.28),Z(-255)],
+         sand,[x,Y(-5),z],U.rubble);
+  m.quad([X(88),Y(-.21),Z(135)],[X(121),Y(-.21),Z(135)],
+         [X(121),Y(-.21),Z(-245)],[X(88),Y(-.21),Z(-245)],
+         water,[X(103),Y(-5),z],U.sea);
+  for(let k=0;k<18;k++){
+    const zz=119-k*18.8,xx=60+(k%3)*8.1;
+    box(xx,-.17,zz,18.5,14.3,.08,k%4?field:green,U.rubble);
+  }
+  for(let k=0;k<9;k++)mhDateStand(m,X(82+(k%2)*4),Y(-.1),Z(112-k*41),721+k,7+(k%3),false);
+
+  // The excavated 210 m axis: six-metre paved lane and late side walls.
+  const north=105,south=-105,lane=6.2,length=north-south;
+  box(0,-.04,(north+south)/2,lane,length,.16,pave,U.paving,lime2);
+  for(const sx of [-1,1]){
+    box(sx*(lane/2+.42),0,0,.78,length,1.55,mud,U.mudbrick,mud2);
+    for(let zz=north-5;zz>south;zz-=13.5)
+      box(sx*(lane/2+.84),1.05,zz,.16,7.8,.08,plaster,U.rubble);
+  }
+  // Northern entrance: documented bases are kept; unverified complete lions
+  // are not invented for this late phase.
+  for(const sx of [-1,1]){
+    box(sx*5.7,.02,99.5,3.4,5.2,1.05,lime2,U.ashlar,lime);
+    box(sx*5.7,1.07,99.2,2.25,3.4,.48,lime,U.rubble);
+  }
+
+  // Five cult dining rooms west of the dromos. A4500 is modelled at its
+  // published 9.60 x 12 m and raised above the paving; the other footprints
+  // are plan-scale summaries rather than claimed measurements.
+  const halls=[
+    [72,9.6,12,3.2],[43,8.4,9.5,3.0],[12,9.2,10.4,3.1],
+    [-22,8.7,9.8,2.9],[-55,9.4,11.2,3.0]
+  ];
+  for(let j=0;j<halls.length;j++){
+    const [zz,w,d,h]=halls[j],cx=-(lane/2+2.0+w/2);
+    box(cx,.01,zz,w+1.2,d+1.5,.44,pave,U.ashlar,lime2);
+    shell(cx,zz,w,d,h,false);
+    for(let q=0;q<4;q++)m.cylinder(X(cx-w/2+.95+q*(w-1.9)/3),Y(.45),Z(zz+d/2+.14),l(.27),l(.24),l(h-.35),8,j===0?lime2:plaster,q,U.ashlar);
+    for(let q=0;q<3;q++)box(cx-w*.27+q*w*.27,.46,zz-d*.23,.7,.7,.48,lime2,U.rubble);
+    box(cx-w/2+.55,.45,zz,1.0,d-1.2,.66,plaster,U.rubble);
+    box(cx+w/2-.55,.45,zz,1.0,d-1.2,.66,plaster,U.rubble);
+    box(cx,.45,zz-d/2+.55,w-1.2,1.0,.66,plaster,U.rubble);
+    for(let q=0;q<3;q++)box(cx+w/2+.35,.08+q*.14,zz+d*.18,1.2,2.8,.14,pave,U.ashlar);
+  }
+
+  // A large residence with a Greek-style peristyle court west of the lane.
+  // The open centre makes the excavated type legible without claiming the
+  // exact room-by-room third-century use.
+  const px=-39,pz=21,pw=28,pd=30;
+  shell(px,pz,pw,pd,5.0,false);
+  for(const sx of [-1,1])for(let q=0;q<4;q++)
+    m.cylinder(X(px+sx*7.4),Y(.08),Z(pz-7.5+q*5),l(.34),l(.29),l(3.4),8,plaster,q,U.ashlar);
+  for(const sz of [-1,1])for(let q=0;q<3;q++)
+    m.cylinder(X(px-5+q*5),Y(.08),Z(pz+sz*7.4),l(.34),l(.29),l(3.4),8,plaster,q,U.ashlar);
+  box(px,.02,pz,13,14,.12,silt,U.rubble);
+
+  // The large Ptolemaic thesauros and adjacent Roman houses. Their older
+  // construction dates do not guarantee unchanged use in the 240s–270s.
+  const gx=-51,gz=-31;
+  shell(gx,gz,27,31,5.1,true);
+  for(let q=0;q<4;q++)box(gx-9+q*6,5.32,gz,4.3,25,.18,mud2,U.mudbrick);
+  const houses=[
+    [13,76,11,13,6.4],[29,73,13,15,7.4],[13,48,11,13,5.7],[30,45,14,16,8.1],
+    [14,17,12,15,7.0],[31,13,14,18,6.0],[13,-18,11,14,5.4],[30,-21,14,17,7.1],
+    [15,-55,13,16,6.2],[32,-58,14,16,5.4]
+  ];
+  for(let j=0;j<houses.length;j++){
+    const [cx,cz,w,d,h]=houses[j];shell(cx,cz,w,d,h,j%3!==1);
+    // Only selected windows receive wood: evidence survives from a house,
+    // not from every facade and not necessarily in this exact phase.
+    if(j%2===0)for(const yy of [2.35,4.45])
+      box(cx-w/2-.015,yy,cz-.7,.16,1.8,.92,wood,U.dark);
+    if(j%3===0)box(cx+w*.1,h+.29,cz,2.4,3.2,1.0,mud2,U.mudbrick);
+  }
+
+  // Two stone kiosks on the processional lane, measured archaeologically.
+  // Their lost elevations are kept deliberately modest.
+  const kiosk=zz=>{
+    for(const sx of [-1,1])for(const sz of [-1,1])
+      m.cylinder(X(sx*2.15),Y(.18),Z(zz+sz*1.85),l(.42),l(.35),l(3.9),10,lime,sx+sz,U.ashlar);
+    box(0,4.08,zz,5.6,5.0,.55,lime2,U.ashlar,lime);
+    box(0,.02,zz,6.4,5.8,.18,pave,U.paving);
+  };
+  kiosk(57);kiosk(-46);
+
+  // Sanctuary at the south end. The temple was Ptolemaic and embellished
+  // under Augustus. Its exact condition in the later third century is not
+  // documented, so the enclosure and roof are worn rather than pristine.
+  const tz=-151,tw=68,td=76;
+  for(const [cx,cz,w,d,h] of [[-tw/2,tz,3.2,td,5.0],[tw/2,tz,3.2,td,4.4],[-19,tz-td/2,30,3.2,4.1],[20,tz-td/2,28,3.2,3.6],[-20,tz+td/2,28,3.2,3.9],[21,tz+td/2,26,3.2,4.5]])
+    box(cx,0,cz,w,d,h,mud,U.mudbrick,mud2);
+  // Northern gateway and a restrained Egyptian temple house.
+  for(const sx of [-1,1])box(sx*7.2,.02,tz+td/2,9.2,6.2,8.2,lime,U.ashlar,lime2);
+  box(0,.02,tz+td/2+3.15,4.6,.20,5.6,dark,U.dark);
+  box(0,.02,tz-6,24,31,.18,pave,U.paving);
+  for(const sx of [-1,1])for(let q=0;q<3;q++)
+    m.cylinder(X(sx*7),Y(.20),Z(tz+5-q*7),l(.54),l(.45),l(5.7),10,q%2?lime2:lime,q,U.ashlar);
+  shell(0,tz-19,17,21,6.4,true);
+  box(0,.12,tz-24,5.4,6.8,1.2,lime2,U.ashlar);
+
+  // The later mammisi remained in use into the third century. Its exact
+  // late-phase upper work is unknown, so only a compact patched sanctuary is
+  // supplied beside the main temenos.
+  const mx=48,mz=-147;
+  box(mx,.01,mz,18,26,.20,pave,U.ashlar,lime2);
+  shell(mx,mz,14,21,5.1,true);
+  for(const zz of [mz-7,mz+7])for(const sx of [-1,1])
+    m.cylinder(X(mx+sx*4.8),Y(.22),Z(zz),l(.38),l(.32),l(4.5),9,lime,sx,U.ashlar);
+
+  // Closed crocodile-offering cemetery south of the temple. The enclosure
+  // is documented; individual mound spacing is only a visual reconstruction.
+  // No exposed mummy, papyrus roll or modern excavation trench appears.
+  const cz=-225,cw=77,cd=42;
+  for(const [cx,zz,w,d] of [[-cw/2,cz,2.1,cd],[cw/2,cz,2.1,cd],[0,cz-cd/2,cw,2.1],[0,cz+cd/2,cw,2.1]])
+    box(cx,-.02,zz,w,d,1.35,mud2,U.mudbrick,mud);
+  for(let row=0;row<3;row++)for(let q=0;q<6;q++){
+    const cx=-28+q*11.2,zz=cz-11+row*11;
+    m.frustum(X(cx),Y(-.16),Z(zz),l(7.1),l(4.0),l(5.4),l(2.7),l(.62+(q+row)%3*.12),sand,U.rubble,mud2,U.rubble);
+  }
+  return {height:l(14),prim:null};
 }
 
 // Coptos in the third century CE. This is a multi-precinct townscape rather

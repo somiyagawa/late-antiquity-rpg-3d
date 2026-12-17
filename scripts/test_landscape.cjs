@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -419,7 +419,7 @@ if(global.gc)global.gc();
       const char=engine[end++];
       level+=(char==='{')-(char==='}');
     }
-    assert.ok(model.name&&(['elephantine','coptos'].includes(id)||sites.includes('model: '+engine.slice(start,end)+',')),id);
+    assert.ok(model.name&&(['elephantine','coptos','tebtunis'].includes(id)||sites.includes('model: '+engine.slice(start,end)+',')),id);
     const mesh=new Nc();
     mhTempleStudy(mesh,id);
     assert.ok(mesh.k.includes(13)||mesh.k.includes(14),id);
@@ -562,6 +562,35 @@ if(global.gc)global.gc();
   for(const id of ['coptos','coptosgate','coptosmammisi','coptostemenoi','coptosriver'])
     assert.ok(html.includes(`data-key="${id}"`),id);
   console.log(`Coptos riverfront, Roman gate, mammisi and three precincts OK · ${site.k.length/3} triangles`);
+}
+
+// Tebtunis uses the excavated north-south town plan rather than the former
+// generic gate and an anachronistically opened crocodile tomb. The shared
+// model remains a non-colliding backdrop on road_fayum_south.
+{
+  const {mhTebtunisPrecinct,mhTempleStudy,MH_TEMPLE_VIEWS,Nc}=window.test;
+  const model=MH_TEMPLE_VIEWS.tebtunis;
+  assert.equal(model.custom,'tebtunis');
+  assert.deepEqual([model.dims.W,model.dims.L,model.dims.H],[250,350,14]);
+  const site=new Nc(),result=mhTebtunisPrecinct(site,0,0,0,model);
+  assert.equal(result?.prim,null,'Tebtunis backdrop must not change collision');
+  assert.ok(site.k.length/3>3500&&site.k.length/3<50000,site.k.length/3);
+  assert.ok(site.p.every(Number.isFinite)&&site.n.every(Number.isFinite));
+  assert.ok(new Set(site.k).size>=5,'water, earth, masonry, paving and dark openings retain distinct surface classes');
+  const gallery=new Nc();mhTempleStudy(gallery,'tebtunis');
+  assert.ok(Math.abs(gallery.k.length-site.k.length)<100);
+  assert.match(engine,/const north=105,south=-105,lane=6\.2,length=north-south/);
+  assert.match(engine,/\[72,9\.6,12,3\.2\]/);
+  assert.match(engine,/const px=-39,pz=21,pw=28,pd=30/);
+  assert.match(engine,/const mx=48,mz=-147/);
+  assert.match(engine,/const cz=-225,cw=77,cd=42/);
+  assert.match(engine,/mhTebtunisPrecinct\(d,7\.5,u,3\.2,MH_TEMPLE_VIEWS\.tebtunis\)/);
+  assert.doesNotMatch(engine,/build:\(d,u\)=>mhTebtunisSite\(d,u\)/);
+  assert.match(evidence,/210 m|210メートル/);
+  assert.match(evidence,/9\.60.{0,10}12 m|9\.60×12 m/);
+  for(const id of ['tebtunis','tebtunisdromos','tebtunisdeipneteria','tebtunishouses','tebtunissanctuary','tebtuniscemetery'])
+    assert.ok(html.includes(`data-key="${id}"`),id);
+  console.log(`Tebtunis dromos, dining halls, town, sanctuary and sealed cemetery OK · ${site.k.length/3} triangles`);
 }
 
 // Abydos keeps Seti I's established temple/collision primitive while adding

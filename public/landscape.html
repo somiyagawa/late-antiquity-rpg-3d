@@ -11,7 +11,7 @@ header,footer{padding:14px 4vw;display:flex;gap:12px;align-items:center;justify-
 summary{cursor:pointer;color:#ffedbf;font-size:.9rem}details[open]{flex-basis:100%}details nav{padding-top:.5rem}
 nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
-#coptosAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
+#coptosAngles,#tebtunisAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
 button:hover,button[aria-pressed=true]{background:#f1dba3;border-color:#f1dba3;color:#1f2820}
@@ -86,6 +86,13 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="coptosmammisi">プトレマイオス4世の誕生殿</button>
 <button data-key="coptostemenoi">三つの神殿区画</button>
 <button data-key="coptosriver">西へ移る河岸と積替地</button>
+</nav>
+<nav id="tebtunisAngles" hidden>
+<button data-key="tebtunisdromos">210メートルの舗装参道</button>
+<button data-key="tebtunisdeipneteria">五棟の会食施設</button>
+<button data-key="tebtunishouses">町家とペリスタイル住宅</button>
+<button data-key="tebtunissanctuary">ソクネブトゥニス神域と誕生殿</button>
+<button data-key="tebtuniscemetery">閉じたワニ奉納墓域</button>
 </nav>
 <nav id="denderaAngles" hidden>
 <button data-key="denderaprecinct">280メートル四方の神域</button>
@@ -166,7 +173,7 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=ed6eb000c038"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=09d9bf3cc599"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -176,6 +183,12 @@ const presets={
  coptosmammisi:['coptos',[-113,17,-148],[-53,2,-108],"プトレマイオス4世の誕生殿","Mammisi of Ptolemy IV","主神殿北西の砂岩舗床と誕生殿。建物は4世紀末から5世紀初めまで破壊されなかったため、3世紀には存在した。柱間、壁高、屋根は限定的復元。","The sandstone pavement and birth house north-west of the main temple survived until the late fourth or early fifth century and therefore stood in the third. Spacing, wall height and roof are restrained reconstructions."],
  coptostemenoi:['coptos',[95,28,150],[-4,3,54],"ミン、オシリス、ゲブの三神殿区画","Three precincts of Min, Osiris and Geb","北の主神殿、中間のオシリス神殿、南のゲブ神殿を、記録された別々の囲域として表示する。副神殿の失われた内部平面と高さは推定。","The northern main temple, middle Osiris temple and southern Geb temple are shown in their documented separate enclosures. Lost internal plans and elevations of the lesser temples are conjectural."],
  coptosriver:['coptos',[-220,24,102],[-75,2,12],"西へ移る河岸と積替地","Westward riverbank and trans-shipment ground","町がナイルの移動を追って西へ広がったことと、ナイル輸送を東方砂漠道へ積み替える機能を可視化する。河岸線、倉、畑割り、荷物は推定復元。","The town's westward movement with the Nile and its transfer of cargo to Eastern Desert roads are made visible. Bank line, stores, plots and cargo are reconstructed."],
+ tebtunis:['tebtunis',[108,65,135],[0,2,-55],"テブテュニスの参道・町区・神域","Tebtunis: dromos, town and sanctuary","北の町口から210メートルの参道を経て南のソクネブトゥニス神域へ至る。3世紀の残存高・建物利用・水路・畑は限定復元。","A 210-metre processional way links the northern town entrance to the sanctuary of Soknebtynis in the south. Third-century survival, building use, canal and plots are restrained reconstructions."],
+ tebtunisdromos:['tebtunis',[35,12,71],[0,1,0],"約6メートル幅へ縮小した舗装参道","Paved dromos reduced to about six metres","1世紀末以後、初期の全幅33メートルではなく、中央の舗装路だけが側壁に囲まれた。北端には獅子像の台座のみを置き、失われた像は補わない。","After the late first century, walls bounded only the paved central lane rather than the earlier 33-metre breadth. Only the attested lion bases stand at the north end; lost statues are not invented."],
+ tebtunisdeipneteria:['tebtunis',[-44,8,46],[-12,2,25],"参道西側の五棟の会食施設","Five dining halls west of the dromos","五棟のデイプネテリアを別棟で表す。A4500は9.60×12メートル、四本の付柱、石段、三方の腰掛けを反映し、恒久屋根は付けない。3世紀の使用状態は不明。","Five separate deipneteria line the road. A4500 follows its measured 9.60 by 12 metres, four engaged facade columns, stone steps and benches on three sides; no permanent roof is added. Its third-century use is unknown."],
+ tebtunishouses:['tebtunis',[58,13,48],[15,3,13],"町家、木窓とペリスタイル住宅","Town houses, wooden windows and peristyle residence","参道東のローマ期町家と、西のギリシア式中庭住宅を区別した。木窓は出土例を限られた外壁だけに用い、全戸の3世紀相とはみなさない。","Roman houses east of the road are distinguished from the Greek-style peristyle residence west of it. Excavated wooden windows appear only selectively and are not asserted for every house in the third century."],
+ tebtunissanctuary:['tebtunis',[58,18,-48],[0,3,-82],"ソクネブトゥニス神域と後期誕生殿","Sanctuary of Soknebtynis and later mammisi","神殿はプトレマイオス1世期に建てられ、アウグストゥス期に整備された。東側の後期誕生殿は3世紀まで使用された発掘結果に基づくが、上部・彩色・240〜270年代の祭儀は不明。","The temple was founded under Ptolemy I and embellished under Augustus. The later mammisi remained in use into the third century, but its upper work, colour and rites in the 240s–270s are unknown."],
+ tebtuniscemetery:['tebtunis',[50,12,-104],[0,0,-122],"閉じたワニ奉納墓域","Closed crocodile-offering cemetery","神殿南の墓域を低い囲壁と封土で示す。発掘溝、露出したミイラ、巻物は近代発掘後の見え方なので置かない。墳丘の個数と並びは視認用の推定。","Low walls and sealed mounds mark the burial ground south of the temple. Modern excavation trenches, exposed mummies and papyrus rolls are omitted. Mound number and spacing are interpretive."],
  satet:['satet',[38,15,43],[-2,2,0],"サテト神殿と東岸の水位計","Temple of Satet and east-bank nilometer","約23×17.6メートルの神殿家、東正面の二列各4柱、約6メートル前方の独立小堂から、祭祀テラスと水位計が東へ続く。3世紀の彩色・水位・標高は推定。","A c. 23 by 17.6 metre temple house, two eastern rows of four columns and a kiosk about six metres in front lead east to the cult terrace and nilometer. Colour, water level and elevations are interpretive."],
  satetpronaos:['satet',[16,6,20],[-6,3,0],"八柱の前室と独立小堂","Eight-column pronaos and kiosk","四柱の東ファサードと中央四柱列、四方を開く小堂は公刊平面に基づく。柱頭の形、間隔の細部、彩色は復元。","The four-column east facade, central row of four and all-sided kiosk follow the published plan. Capitals, exact spacing and colour are reconstructed."],
  satetnilometer:['satet',[48,5,13],[35,-1,0],"サテト水位計の90段","Ninety steps of the Satet nilometer","東へ折れて川へ下る90段、花崗岩の屋根板、灯火龕、尺度を造形。アラビア数字と1870年の修復銘は3世紀にはないため除外した。","Ninety treads turn east to the river beneath granite slabs, with lamp niches and scales. Arabic numerals and the 1870 restoration text are excluded as later additions."],
@@ -362,7 +375,7 @@ function labels(){
  $('#motion').hidden=!hasMotion();
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
- for(const group of ['coptos','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
+ for(const group of ['coptos','tebtunis','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
  for(const b of views){b.textContent=presets[b.dataset.key][en?4:3];b.setAttribute('aria-pressed',String(b.dataset.key===key))}
  $('h1').textContent=p[en?4:3]; $('#note').textContent=p[en?6:5];
