@@ -11,7 +11,7 @@
 | メンナ墓 TT69 | 同地図の北西寄りの前庭。「探索の手がかり」から長廊の資料へ | [前庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69court) ／ [TT69 漁猟図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#tt69) |
 | 王妃の谷 | 同じ資料画面で「王妃 QV66」を選択。専用の歩行地図なし | [QV66 セネト遊戯図](https://late-antiquity-rpg-3d.vercel.app/landscape.html#qv66) |
 | 王家の谷 | 西岸の北口 (3,0) から `kings_valley` へ。谷の (3,3) と (14,7) の入口から既存の墓内へ進む | [KV2 第一通廊](https://late-antiquity-rpg-3d.vercel.app/landscape.html#kv2) ／ [KV6 埋葬室](https://late-antiquity-rpg-3d.vercel.app/landscape.html#kv6) |
-| メディネト・ハブ | `v13_thebes_west` の葬祭殿。小神殿の室内 `temple_medinet_habu` とは別。西岸の遠景用建築に北柱廊の王像群と第二塔門の壁面を造形 | [北の列柱](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habupiers) ／ [王の冠と杖](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habuking) ／ [第一中庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habucourt) ／ [第二塔門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habu) |
+| メディネト・ハブ | `v13_thebes_west` の葬祭殿。小神殿の室内 `temple_medinet_habu` とは別。西岸の遠景用建築に北柱廊の王像群と第二塔門の壁面を造形 | [北の列柱](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habupiers) ／ [王の冠と杖](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habuking) ／ [第8年碑文](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habuyear8) ／ [下段の王名](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habuyear8base) ／ [第一中庭](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habucourt) ／ [第二塔門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habu) |
 | ラメセウム | `v13_thebes_west` の遠景用建築。両葬祭殿とも見学視点は本編の歩行範囲外まで寄れる | [第二塔門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#ramesseum) |
 
 壁面資料の「図版を拡大」は画面に使った画像を別タブに開く。部屋の寸法を示さない資料では、周辺の壁を途中で切っている。墓室の採光は観察用の演出。太陽光が実際に埋葬室まで届いたという意味はない。
@@ -96,7 +96,14 @@
 - **遺構と図像**　W. J. Murnane, *United with Eternity: A Concise Guide to the Monuments of Medinet Habu* (Chicago and Cairo, 1980), [p. 21, “The First Court”](https://isac-assets.s3.amazonaws.com/isac-publications/united.pdf#page=27)。王は宮殿に向き、短い腰衣から脚を出し、胸前に鉤杖と殻竿を持つ。角と羽を伴うアテフ冠、両脇の王子と王女も同頁に拠る。台座銘と服装から生きた王の姿を重視する解釈に従い、慣称「オシリス柱」からミイラの姿を想定しなかった。子どもたちの名は特定しない。
 - **写真による照合**　Hölscher, OIP 66, [pl. 32 A, Sébah 写真770](https://isac-assets.s3.amazonaws.com/isac-publications/oip66.pdf#page=130)。角柱への取り付き、台座、脚の脇の小像と王の高低差を参照。19世紀後半の写真に写る上部の住居跡や王像ごとの欠損をそのまま3世紀に遡らせていない。
 - **復元の限界**　七体とも主要部分が残ると仮定した一案。既存の柱高9 mに合わせた像高約7.4 m、顔貌、羽・角の輪郭、杖の左右と傾き、小像の左右・衣装・腕の位置、砂岩の濃淡は推定。冠の即位名の図案、腰の短剣、台座銘、彩色は未復元。王名を模した架空の文字は加えていない。
-- **適用範囲**　本編 `v13_thebes_west` の遠景と見学用の両方で七体と脇の十四体を共通生成。見学時だけ中央の顔の分割を増やした。第一中庭への新しい歩行経路は設けず、アメン小神殿の室内、人物、会話、進行・保存判定を維持。次は第二塔門北翼東面の第8年碑文の字列・欠失と掲載可能な拓本・線図を照合する。
+- **適用範囲**　本編 `v13_thebes_west` の遠景と見学用の両方で七体と脇の十四体を共通生成。見学時だけ中央の顔の分割を増やした。第一中庭への新しい歩行経路は設けず、アメン小神殿の室内、人物、会話、進行・保存判定を維持。続く第8年碑文は下記の改修で追加した。
+
+#### 第二塔門北翼東面の第8年碑文（2026-12-18）
+
+- **位置・資料（確度高）**　第一中庭から西へ向かう第二塔門の右（北）翼。The Epigraphic Survey, *Medinet Habu I: Earlier Historical Records of Ramses III*, OIP 8 (Chicago, 1930), [pl. 45 B 写真](https://isac-assets.s3.amazonaws.com/isac-publications/oip8_0.pdf#page=119)、[pl. 46 J. Anthony Chubb 線図](https://isac-assets.s3.amazonaws.com/isac-publications/oip8_0.pdf#page=122)、[出版書誌 DOI](https://doi.org/10.83354/5q79-7b63)。縦書き38列、下部の横書き2行、柱状の罫線、右上から中央にかけての大きな欠損、左の摩耗が実見できる。W. J. Murnane, *United with Eternity* (1980), [p. 21](https://isac-assets.s3.amazonaws.com/isac-publications/united.pdf#page=27) も北塔前面への位置づけを明示している。
+- **文献学的照合**　W. F. Edgerton & J. A. Wilson, *Historical Records of Ramses III: The Texts in Medinet Habu Volumes I and II Translated with Explanatory Notes*, SAOC 12 (Chicago, 1936), [p. 49, pl. 46](https://isac-assets.s3.amazonaws.com/isac-publications/saoc12.pdf#page=65)、[DOI](https://doi.org/10.83354/xxm6-nj19)。ラメセス3世の治世第8年の碑文で、冒頭は日付と王の称揚、後半は王の語り。碑文は王権の自己表象でもあり、3世紀の事件記録として扱わない。
+- **画像と縮尺**　[公開図版のPD-Art記録](https://commons.wikimedia.org/wiki/File:Medinet_Habu-plate_46.png) を照合。より解像度の高い1930年刊のパブリックドメイン線図を OIP 8 PDF p.122 から3600 px幅で描画し、紙の余白、近代の列番号、印刷注記とスケールを除いた 2855 × 2125 px の可逆WebPを使用。スケール1 m ≈ 226 pxから幅約12.63 m × 石面沿い高さ約9.40 m。近代の失われた字の補作、鏡像化、文字の反復はしない。写真は照合のみ。描画は線図の暗部を石面の色に重ねる方式で、実物の彫り込みの深さを測定したものではない。
+- **3世紀の復元（推定）**　第二塔門の石面の既存形状に沿って横位置中心11.2 m（軸線の北）、創建舗床から下端2.7 mに設定。縦列の拡大率は図版スケールによるが、この位置・地面からの高さ・砂岩の濃淡・日陰は暫定復元。3世紀にどれだけ破損が進んでいたかは未確定なので、線図で記録される字列だけを採用。南翼の従来の図と左右を取り違えず、両側の別資料を本編西岸遠景と見学画面で共通生成した。保存、衝突判定や進行、新しい通路は変更しない。次は第二中庭の列柱と王像の配置、祭礼浮彫、古代の保存状況を照合する。
 
 ### ラメセウム　第2塔門のカデシュ戦図
 

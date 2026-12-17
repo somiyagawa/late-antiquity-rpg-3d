@@ -13252,6 +13252,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habuyear8:{ink:true}, // OIP 8, plate 46, cropped to the ancient frame
   ramesseum:{ink:true},
   kv2:{ink:true},
   kv6:{ink:true},
@@ -13361,6 +13362,15 @@ function mhWestTemple(m,t,id){
   const low=habu?3.25:2.35, high=low+width/ratio/Math.hypot(1,slope);
   const point=(side,y)=>[l(x+dir*side*width/2),t+l(y),l(z0-dir*y*slope)];
   mhRelief(m,'thebes',[point(-1,low),point(1,low),point(1,high),point(-1,high)],{key:id});
+  if(habu){
+    // OIP 8 pl. 46: scale 1 m under the facsimile. North tower
+    // east face; 38 vertical columns and two lower horizontal lines.
+    // Place the cropped plate at its measured aspect on the existing
+    // battered face, without spanning the central doorway.
+    const w=12.63, bottom=2.7, top=bottom+w*2125/2855/Math.hypot(1,slope);
+    const q=(s,y)=>[l(11.2+s*w/2),t+l(y),l(z0-y*slope)];
+    mhRelief(m,'thebes',[q(-1,bottom),q(1,bottom),q(1,top),q(-1,top)],{key:'habuyear8'});
+  }
   for(const s of [-1,1]){
     m.box(l(s*(pylon2.w/2-1)),t,-l(rear+gap/2),l(2),l(gap),l(9.6),ochre,U.ashlar,cap);
   }
@@ -13497,7 +13507,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
   image.onload=()=>{
     if(!active)return;
     const [x,y,w,h]=crop, W=w*image.width,H=h*image.height;
-    const f=Math.min(1,(cpu?960:redraw?2048:1536)/Math.max(W,H));
+    const f=Math.min(1,(cpu?960:redraw?(id==='habuyear8'?2855:2048):1536)/Math.max(W,H));
     const canvas=document.createElement('canvas');
     canvas.width=Math.round(W*f);canvas.height=Math.round(H*f);
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -13508,7 +13518,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       const pale=id==='habu';
       for(let i=0;i<data.length;i+=4){
         const stroke=Math.min(1,Math.max(0,pale?(212-data[i+1])/50:(235-data[i+1])/196));
-        data[i]=72; data[i+1]=46; data[i+2]=25; data[i+3]=224*stroke;
+        data[i]=72; data[i+1]=46; data[i+2]=25; data[i+3]=(id==='habuyear8'?186:224)*stroke;
       }
       ctx.putImageData(pixels,0,0);
     }else{
