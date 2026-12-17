@@ -1,3 +1,165 @@
+// The two stone temples at Karanis. The South Temple keeps the three axial
+// rooms, side corridors, crocodile-bier recess and high altar recorded by
+// Peterson; the North Temple keeps Boak's 33.31 x 10.61 m south-facing axis,
+// two pylons, courts, lateral chapels, stairs and altar chapel. Roofs are opened
+// only where the inspection camera needs to read the excavated plan.
+function mhKaranisTemples(m, t) {
+  const yellow=Ee('#c9b78f'), yellow2=Ee('#bba77d'), gray=Ee('#8e887c'), gray2=Ee('#756f66');
+  const mud=Ee('#9d805c'), dark=Ee('#211b17'), wood=Ee('#5f4128'), sand=Ee('#c9ae82');
+  const floor=Ee('#aaa08d'), soot=Ee('#352a24');
+  // Normalized reading of the one-line dedication published by B. D. Meritt
+  // in Boak 1933, p. 13. The 3 x 5 cells are incised into this altar only;
+  // they are not a reusable pseudo-inscription. Rounded sigma/epsilon and the
+  // open omega of the original are simplified; see the documentation.
+  const greek3x5={
+    'Σ':['111','100','111','001','111'],'Α':['010','101','111','101','101'],
+    'Ρ':['110','101','110','100','100'],'Π':['111','101','101','101','101'],
+    'Ι':['111','010','010','010','111'],'Ω':['010','101','101','101','111'],
+    'Ν':['101','111','111','111','101'],'Ο':['010','101','101','101','010'],
+    'Υ':['101','101','010','010','010'],'Ε':['111','100','110','100','111'],
+    'Θ':['010','101','111','101','010'],'Η':['101','101','111','101','101'],
+    'Κ':['101','110','100','110','101'],'Γ':['111','100','100','100','100']
+  };
+  const sarapionText='ΣΑΡΑΠΙΩΝ ΠΑΠΟΥ ΑΝΕΘΗΚΕΝ ΕΠ ΑΓΑΘΩΙ';
+  const inciseGreek=(cx,base,cz,r)=>{
+    const step=Math.PI*2/sarapionText.length, cellY=l(.018), ink=Ee('#4c4740');
+    for(let n=0;n<sarapionText.length;n++){
+      const rows=greek3x5[sarapionText[n]]; if(!rows)continue;
+      for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(rows[row][col]==='1'){
+        const a=-Math.PI/2+n*step+(col-1)*step*.19, da=step*.075;
+        const y=base+(4-row)*cellY, y2=y+cellY*.72;
+        m.quad([cx+Math.cos(a-da)*r,y,cz+Math.sin(a-da)*r],
+          [cx+Math.cos(a+da)*r,y,cz+Math.sin(a+da)*r],
+          [cx+Math.cos(a+da)*r,y2,cz+Math.sin(a+da)*r],
+          [cx+Math.cos(a-da)*r,y2,cz+Math.sin(a-da)*r],ink,[cx,base,cz],U.dark);
+      }
+    }
+  };
+  const lowWall=(x,z,w,d,h=l(3.7),c=yellow)=>m.box(x,t,z,w,d,h,c,U.ashlar,c);
+  const wallXDoor=(x,z,w,h,door=2,c=yellow)=>{
+    const side=(w-l(door))/2;
+    if(side>0){m.box(x,t,z-(w+ l(door))/4,l(1.0),side,h,c,U.ashlar);m.box(x,t,z+(w+l(door))/4,l(1.0),side,h,c,U.ashlar);}
+    m.box(x,t+h-l(.55),z,l(1.08),l(door),l(.55),c,U.ashlar);
+  };
+  const wallZDoor=(x,z,w,h,door=2,c=yellow)=>{
+    const side=(w-l(door))/2;
+    if(side>0){m.box(x-(w+l(door))/4,t,z,side,l(1.0),h,c,U.ashlar);m.box(x+(w+l(door))/4,t,z,side,l(1.0),h,c,U.ashlar);}
+    m.box(x,t+h-l(.55),z,l(door),l(1.08),l(.55),c,U.ashlar);
+  };
+
+  // South Temple of Pnepheros and Petesouchos: east entrance, axial A-B-C.
+  const southStart=m.p.length;
+  const sx=24,sz=-32, sh=l(5.2), east=sx+l(10), west=sx-l(10), zn=sz-l(6.5), zs=sz+l(6.5);
+  m.box(sx,t-l(.18),sz,l(21),l(14),l(.18),floor,U.ashlar);
+  lowWall(sx,zn,l(21),l(1.15),sh); lowWall(sx,zs,l(21),l(1.15),sh);
+  lowWall(west,sz,l(1.15),l(14),sh); wallXDoor(east,sz,l(14),sh,2.25);
+  // Broad axial doorways divide the three inner rooms; the side corridors stay
+  // legible through lower cross walls and their high sloping-sill windows.
+  for(const x of [sx+l(3.8),sx-l(2.2)])wallXDoor(x,sz,l(7.4),l(4.3),2.2,gray);
+  for(const z of [sz-l(3.7),sz+l(3.7)]){
+    lowWall(sx,z,l(20),l(.8),l(3.3),gray);
+    for(const x of [sx+l(6.4),sx+.8,sx-l(5.6)]){
+      // Door cuts are shown by dark stone thresholds rather than floating labels.
+      m.box(x,t+.005,z,l(1.25),l(1.05),l(.12),dark,U.dark);
+    }
+  }
+  // Original stone floor patches and the eastern paved approach / later raised court.
+  for(const [x,w] of [[sx+l(6.8),5.1],[sx+.8,5.2],[sx-l(6.1),5.9]])
+    m.box(x,t+.002,sz,l(w),l(6.2),l(.10),gray,U.ashlar);
+  m.box(east+l(5.8),t-l(.10),sz,l(11.6),l(3.1),l(.16),gray,U.ashlar);
+  for(let k=0;k<5;k++)m.box(east+l(11.8+k*.45),t+k*l(.18)-l(.1),sz,l(.48),l(3.2),l(.18),gray,U.ashlar);
+
+  // B1: 0.75 x 0.50 x c.3 m recess under the north stair. The opening and
+  // timber slide are certain; a crocodile bier is the excavator's interpretation.
+  const bx=sx+.8,bz=sz-l(3.7);
+  m.box(bx-l(.34),t+l(.03),bz-l(1.52),l(.16),l(3.0),l(.75),gray,U.ashlar);
+  m.box(bx+l(.34),t+l(.03),bz-l(1.52),l(.16),l(3.0),l(.75),gray,U.ashlar);
+  m.box(bx,t+l(.78),bz-l(1.52),l(.84),l(3.0),l(.18),gray,U.ashlar);
+  m.box(bx,t+l(.05),bz-l(3.03),l(.50),l(.10),l(.68),dark,U.dark);
+  for(const dx of [-.13,.13])m.box(bx+l(dx),t+l(.13),bz-l(1.48),l(.07),l(2.82),l(.07),wood,12);
+  for(const dx of [-.13,.13])m.quad([bx+l(dx-.07),t+l(.08),bz-l(3.04)],[bx+l(dx+.07),t+l(.08),bz-l(3.04)],
+    [bx+l(dx+.07),t+l(.39),bz-l(3.04)],[bx+l(dx-.07),t+l(.39),bz-l(3.04)],dark,[bx,t,bz],U.dark);
+  // Stone stair over the recess, continuing to the roof level.
+  for(let k=0;k<9;k++)m.box(bx+l(1.05+k*.30),t+k*l(.36),bz-l(1.35),l(.32),l(2.7),l(.36),gray,U.ashlar);
+
+  // Room C altar: 3 m square, c.1.50 m high, with its low south access.
+  const ax=sx-l(6.5),az=sz;
+  m.box(ax,t,az,l(3),l(3),l(1.5),gray,U.ashlar);
+  m.box(ax,t+l(1.50),az,l(3.18),l(3.18),l(.18),gray2,U.ashlar);
+  m.quad([ax-l(.47),t,az+l(1.51)],[ax+l(.47),t,az+l(1.51)],[ax+l(.47),t+l(.70),az+l(1.51)],[ax-l(.47),t+l(.70),az+l(1.51)],dark,[ax,t,az],U.dark);
+  // Off-centre western niche and the door from southern room X.
+  m.quad([west+.01,t+l(.55),sz-l(.05)],[west+.01,t+l(.55),sz+l(1.15)],[west+.01,t+l(2.0),sz+l(1.15)],[west+.01,t+l(2.0),sz-l(.05)],dark,[sx,t,sz],U.dark);
+  m.quad([sx-l(5.3),t,zs-l(.56)-.01],[sx-l(3.7),t,zs-l(.56)-.01],[sx-l(3.7),t+l(2.0),zs-l(.56)-.01],[sx-l(5.3),t+l(2.0),zs-l(.56)-.01],dark,[sx,t,sz],U.dark);
+  // High corridor windows, vaulted side-room roofs and restrained surviving roof slabs.
+  for(const x of [sx+l(5.5),sx-.2])m.quad([x-l(.65),t+l(3.6),zn+.01],[x+l(.65),t+l(3.6),zn+.01],[x+l(.65),t+l(4.25),zn+.01],[x-l(.65),t+l(4.25),zn+.01],dark,[x,t,sz],U.dark);
+  for(const z of [zn+l(1.55),zs-l(1.55)])for(const x of [sx+l(6.5),sx+.7,sx-l(5.8)])
+    m.box(x,t+l(3.35),z,l(4.3),l(2.3),l(.24),yellow2,U.ashlar);
+  mhTempleFinish(m,southStart,t,'カラニス南神殿');
+
+  // North Temple, compressed only in its 180 m relation to the South Temple;
+  // the building itself follows Boak's published 33.31 x 10.61 m dimensions.
+  const northStart=m.p.length;
+  const nx=-10,nz=-40,nw=l(10.61),south=nz+l(16.65),north=nz-l(16.65);
+  m.box(nx,t-l(.16),nz,nw,l(33.31),l(.16),gray,U.ashlar);
+  // Outer and inner pylons with paved courts and a displaced fire altar.
+  for(const [z,h] of [[south-l(1.4),7.2],[south-l(9.0),6.6]]){
+    for(const s of [-1,1])m.frustum(nx+s*l(3.6),t,z,l(3.6),l(3.0),l(3.05),l(2.5),l(h),gray,U.ashlar,gray2,U.ashlar);
+    m.box(nx,t+.004,z,l(2.0),l(2.5),l(.12),gray2,U.ashlar);
+  }
+  m.box(nx,t+.004,south-l(5.2),l(8.5),l(5.2),l(.10),gray,U.ashlar);
+  const firez=south-l(5.2);
+  m.box(nx+l(2.5),t,firez,l(.68),l(.66),l(.11),gray2,U.ashlar);
+  m.frustum(nx+l(2.5),t+l(.11),firez,l(.55),l(.55),l(.44),l(.44),l(.72),gray,U.ashlar);
+  m.box(nx+l(2.5),t+l(.83),firez,l(.56),l(.56),l(.10),soot,U.dark);
+  // This second altar was found displaced in fallen masonry east of the
+  // precinct. Its original court position cannot be recovered; placing it
+  // beside the outer court is therefore an explicitly limited reconstruction.
+  const sarx=nx+l(3.25), sarz=south-l(7.05), sarr=l(.29);
+  m.box(sarx,t,sarz,l(.64),l(.64),l(.13),gray2,U.ashlar);
+  m.box(sarx,t+l(.13),sarz,l(.58),l(.58),l(.07),gray,U.ashlar);
+  m.cylinder(sarx,t+l(.20),sarz,sarr,sarr*.96,l(.67),18,gray,0,U.ashlar,gray2);
+  m.cylinder(sarx,t+l(.28),sarz,sarr*1.02,sarr*1.02,l(.045),18,gray2,0,U.ashlar);
+  m.cylinder(sarx,t+l(.73),sarz,sarr*1.02,sarr*1.02,l(.05),18,gray2,0,U.ashlar);
+  // The excavated altar was defaced after abandonment. The missing wedge is
+  // schematic, while the full published reading remains inspectable.
+  m.box(sarx+l(.18),t+l(.67),sarz-l(.18),l(.22),l(.18),l(.20),dark,U.dark);
+  inciseGreek(sarx,t+l(.40),sarz,sarr+l(.006));
+
+  // Temple proper: outer court with three niche chapels, east side entrance
+  // and stair, uneven inner hall, west hidden chamber and altar chapel.
+  const facade=nz+l(4.7), rear=north+.2, nh=l(5.1);
+  lowWall(nx-nw/2,nz-l(5.8),l(1.0),l(21.0),nh,gray);
+  lowWall(nx+nw/2,nz-l(5.8),l(1.0),l(21.0),nh,gray);
+  wallZDoor(nx,facade,nw,nh,2.0,gray); lowWall(nx,rear,nw,l(1.0),nh,gray);
+  m.box(nx,t+.002,nz-l(5.4),nw-l(1.4),l(19.8),l(.10),gray2,U.ashlar);
+  // Side chapels and their cult niches.
+  for(const s of [-1,1])for(const z of [nz+l(1.3),nz-l(2.5)]){
+    lowWall(nx+s*l(3.15),z,l(2.5),l(.62),l(3.25),gray);
+    const wallx=nx+s*(nw/2-.01);
+    m.quad([wallx,t+l(.65),z-l(.45)],[wallx,t+l(.65),z+l(.45)],[wallx,t+l(1.8),z+l(.45)],[wallx,t+l(1.8),z-l(.45)],dark,[nx,t,z],U.dark);
+  }
+  // East doorway and the first ascent to the surviving upper floor.
+  m.quad([nx+nw/2+.01,t,nz-l(.7)],[nx+nw/2+.01,t,nz+l(1.0)],[nx+nw/2+.01,t+l(2.3),nz+l(1.0)],[nx+nw/2+.01,t+l(2.3),nz-l(.7)],dark,[nx,t,nz],U.dark);
+  for(let k=0;k<8;k++)m.box(nx+l(3.2),t+k*l(.34),nz-l(1.4+k*.42),l(2.0),l(.44),l(.34),gray,U.ashlar);
+  wallZDoor(nx,nz-l(5.1),nw-l(1.8),l(3.8),1.85,gray);
+  // Six western steps reach a landing; the slit beside them is the hidden room.
+  for(let k=0;k<6;k++)m.box(nx-l(2.8),t+k*l(.34),nz-l(7.2+k*.38),l(2.2),l(.40),l(.34),gray,U.ashlar);
+  m.quad([nx-nw/2+.01,t+l(.28),nz-l(8.7)],[nx-nw/2+.01,t+l(.28),nz-l(7.65)],[nx-nw/2+.01,t+l(1.55),nz-l(7.65)],[nx-nw/2+.01,t+l(1.55),nz-l(8.7)],dark,[nx,t,nz],U.dark);
+  // Great altar with the chamber inside it, rear niche and side rooms roofed by the upper floor.
+  const naz=nz-l(13.3);
+  m.box(nx,t,naz,l(5.7),l(4.6),l(2.25),gray,U.ashlar);
+  m.box(nx,t+l(2.25),naz,l(6.1),l(5.0),l(.34),gray2,U.ashlar);
+  m.quad([nx-l(2.86),t+l(.35),naz-l(.6)],[nx-l(2.86),t+l(.35),naz+l(.7)],[nx-l(2.86),t+l(1.4),naz+l(.7)],[nx-l(2.86),t+l(1.4),naz-l(.6)],dark,[nx,t,naz],U.dark);
+  m.quad([nx-l(1.25),t+l(2.5),rear+.01],[nx+l(1.25),t+l(2.5),rear+.01],[nx+l(1.25),t+l(4.1),rear+.01],[nx-l(1.25),t+l(4.1),rear+.01],dark,[nx,t,naz],U.dark);
+  for(const s of [-1,1])m.box(nx+s*l(4.0),t+l(3.5),naz+l(.3),l(1.65),l(5.4),l(.28),gray,U.ashlar);
+  // Engaged corner columns and the only preserved temenos-wall fragment,
+  // 2.75 m behind the temple and 0.95 m thick.
+  for(const x of [nx-nw/2,nx+nw/2])for(const z of [facade,rear])m.cylinder(x,t,z,l(.20),l(.18),l(3.8),8,gray2,0,U.ashlar);
+  m.box(nx,t,rear-l(2.75),l(8.5),l(.95),l(2.6),mud,U.brick,mud);
+  for(let k=0;k<7;k++)m.box(nx-l(4.2)+k*l(1.35),t-l(.04),south+l(1.0+Jt(k,2)*1.4),l(1.0),l(.8),l(.45),sand,U.rubble);
+  mhTempleFinish(m,northStart,t,'カラニス北神殿');
+}
+
 // Third-century field details. These builders share the existing monument batch,
 // world scale and shadow pass. All dimensions inside a facade are in metres.
 // For evidence, assumptions and exclusions see docs/landscape-3c.md.

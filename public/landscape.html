@@ -37,7 +37,11 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
 <button data-key="saqqara">サッカラの階段ピラミッド</button>
 <button data-key="memphis">メンフィスのプタハ神殿</button>
 <button data-key="babylon">バビロンの河港</button>
-<details id="temples"><summary id="templeLabel">神殿19か所</summary><nav>
+<details id="temples"><summary id="templeLabel">神殿21か所</summary><nav>
+<button data-key="karanissouth">カラニス南神殿</button>
+<button data-key="karanisniche">南神殿の深い壁龕</button>
+<button data-key="karanisnorth">カラニス北神殿</button>
+<button data-key="karanisaltar">北神殿のサラピオン祭壇銘</button>
 <button data-key="coptos">コプトス</button>
 <button data-key="dendera">デンデラ</button>
 <button data-key="karnak">カルナク</button>
@@ -298,6 +302,10 @@ const presets={
  veh:['veh',[-3.65,1.47,-20.45],[-5.83,.39,-17.51],'ウェフ・アルダシールの井戸端','At the well in Veh-Ardashir','3世紀後半、南西街区。井戸とパン焼き炉の間にはまだ家が建て込んでいない。初期層で井戸・排水施設・炉が見つかった。配置や形、壺は推定。','Southwest quarter, later third century. Excavators found wells, drains and ovens in the open ground of the earliest phase. The arrangement, forms and jars are interpretative.'],
  karanis:['karanis',[4.9,2.55,4.7],[1.7,1.8,-4.4],'カラニスの街路','Streets of Karanis','天井に近い小窓から、光と風が入る。木枠と格子は出土例に基づく。各戸の高さと並びは推定。','Light and air entered through high windows. Excavated examples inform the frames and bars. House heights and positions are estimates.'],
  granary:['karanis',[7.5,2.36,-1.5],[7.5,1.05,-8.75],'穀倉の中庭','Granary court','中庭の三方を貯蔵室が囲む。ヴォールトと通気窓はカラニスの発掘例を参照。室数と外観は推定。','Vaulted stores flank three sides of the court. Vaults and vents follow excavated examples. The number of chambers and exterior are estimates.'],
+ karanissouth:['karanis',[34.2,3.35,-24.2],[23.7,.72,-32],'カラニス南神殿','The South Temple at Karanis','東入口から三つの内室が軸上に続き、両側に廊下と小室がある。石床、階段、第三室の高壇は発掘平面と寸法に基づく。屋根の残り方と3世紀中葉の損耗は限定的復元。','Three axial rooms lead west from the east entrance, with corridors and chambers on either side. Excavated plans and dimensions inform the stone floors, stairs and high altar in the third room. Roof survival and mid-third-century wear are restrained reconstructions.'],
+ karanisniche:['karanis',[27.4,1.55,-34.9],[24.15,.43,-32.85],'南神殿第二室の深い壁龕','Deep recess in the South Temple','北壁の壁龕は幅約50 cm、高さ約75 cm、奥行約3 mで、階段下へ延びる。木摺りと奥の小壁龕も記録される。鰐ミイラの輿を収めたという用途は発掘者の解釈。','The north-wall recess is about 50 cm wide, 75 cm high and 3 m deep beneath the stair. Timber slides and two small rear recesses were recorded. Its use for a crocodile mummy bier is the excavator’s interpretation.'],
+ karanisnorth:['karanis',[-1.3,3.9,-24.3],[-10,.8,-41.5],'カラニス北神殿','The North Temple at Karanis','南向きの二重塔門から舗装中庭、左右祭室、階段、壁内隠室を経て奥の壇へ進む。建物は全長33.31 m・幅10.61 mの実測比。南神殿との180 mの間隔だけは本編範囲内に圧縮した。','Two south-facing pylons lead through paved courts, lateral chapels, stairs and a concealed wall chamber to the rear altar. The building keeps the surveyed 33.31 × 10.61 m proportions; only its 180 m separation from the South Temple is compressed in the playable area.'],
+ karanisaltar:['karanis',[-5.8,1.04,-29.4],[-6.75,.49,-30.4],'サラピオンの奉献祭壇銘','Sarapion’s inscribed altar','北神殿東側の落下石材中で発見された円筒祭壇。公刊読解「ΣΑΡΑΠΙΩΝ ΠΑΠΟΥ ΑΝΕΘΗΚΕΝ ΕΠ’ ΑΓΑΘΩΙ」（サラピオン、パポスの子、善意をもって奉献した）を円周に刻む。字形は簡略化し、原位置は不明。','A cylindrical altar found among fallen masonry east of the North Temple. Its published reading—ΣΑΡΑΠΙΩΝ ΠΑΠΟΥ ΑΝΕΘΗΚΕΝ ΕΠ’ ΑΓΑΘΩΙ (“Sarapion, son of Papos, dedicated [this] with good will”)—runs around the drum. Letter shapes are simplified and its original position is unknown.'],
  tigris:['tigris',[12.83,2.15,12.78],[21.8,.7,2],'ティグリスの船着場','Tigris landing','浅い岸にアシが茂り、川面には丸舟が浮かぶ。地域の文献をもとにした復元案で、桟橋の形や位置は創作。','Reeds fringe the shoals and round boats lie alongside. This interpretation draws on regional sources. The pier and its location are conjectural.'],
  palms:['tigris',[15.7,2.05,3.1],[10.1,2.82,-6.4],'岸のヤシ林','Riverside palms','水際から少し上がったところにナツメヤシが立つ。葉は植物学の記載に基づく。樹木の位置と本数は推定。','Date palms grow above the waterline. Botanical descriptions inform the fronds. The number and placement of trees are estimates.']
 };
@@ -404,7 +412,7 @@ function labels(){
  $('#era').textContent=en?'ADDĀ  /  MID-THIRD CENTURY CE':'光の使徒アッダー　／　3世紀中葉';
  $('#help').textContent=en?'Drag or use arrow keys to look around. This model viewer never saves progress.':'ドラッグ・矢印キーで見回す。模型の見学中は本編のセーブは変わりません。';
  if(key==='veh'||key==='seleucia')$('#era').textContent=en?'ADDĀ  /  LATER THIRD CENTURY CE':'光の使徒アッダー　／　3世紀後半';
- $('#templeLabel').textContent=en?'20 temples':'神殿20か所';
+ $('#templeLabel').textContent=en?'21 temples':'神殿21か所';
  $('#otherLabel').textContent=en?'Towns and watersides':'街と水辺';
  if($('#temples').querySelector?.('[aria-pressed="true"]'))$('#note').textContent+=en?' Architectural study with simplified carving and terrain.':' 地形と彫刻を簡略化した建築模型。';
  $('#game').textContent=en?'Play the game':'本編へ';$('#light').textContent=en?'Evening light':'夕方の光';$('#reset').textContent=en?'Reset view':'視点を戻す';

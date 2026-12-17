@@ -23,9 +23,9 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
-const {mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
+const {mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
   const a=new Nc(), b=new Nc();
   build(a,0);build(b,0);
@@ -88,6 +88,29 @@ for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhT
   g.dispose();
   console.log(id,a.k.length/3,'triangles');
   if(global.gc)global.gc();
+}
+// Karanis uses one builder in the playable site and inspection views. Check
+// the measured South-Temple recess/altar and the North-Temple dimensions,
+// while retaining cutaway materials and a mobile-safe triangle budget.
+{
+  const m=new Nc(),u=1/1.85;
+  mhKaranisTemples(m,0);
+  assert.ok(m.k.includes(12)&&m.k.includes(14)&&m.k.includes(3));
+  assert.ok(m.k.length/3>1000&&m.k.length/3<3000);
+  let southAltar=0,northFloor=0;
+  for(let j=0;j<m.p.length;j+=3){
+    const x=m.p[j],y=m.p[j+1],z=m.p[j+2],kind=m.k[j/3];
+    if(Math.abs(x-(24-6.5*u))<1.7*u&&Math.abs(z+32)<1.7*u&&y>1.47*u&&y<1.7*u)southAltar++;
+    if(x>-10-5.31*u&&x<-10+5.31*u&&z>-40-16.66*u&&z<-40+16.66*u&&y<.01)northFloor++;
+  }
+  const nicheTimber=m.k.filter(kind=>kind===12).length;
+  assert.ok(southAltar>6&&northFloor>6&&nicheTimber>6);
+  assert.match(engine,/mhKaranisTemples\(i, t\)/);
+  assert.match(engine,/ΣΑΡΑΠΙΩΝ ΠΑΠΟΥ ΑΝΕΘΗΚΕΝ ΕΠ ΑΓΑΘΩΙ/);
+  for(const key of ['karanissouth','karanisniche','karanisnorth','karanisaltar']){
+    assert.ok(html.includes('data-key="'+key+'"'));
+    assert.ok(html.includes(key+':['+"'karanis'"));
+  }
 }
 // The ruins must stay west of the walking board, clear of the curtain,
 // with the surviving high core north of the low open orchestra.

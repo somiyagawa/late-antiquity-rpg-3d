@@ -265,6 +265,20 @@ TEMPLE_EDITS = (
      '  const templeStart = i.p.length;\n  const sx = 24, sz = -32;                                                            // South Temple, facade east'),
     ("  for (const s of [-1, 1]) i.frustum(nx + s * l(4.5), t, nz + l(10), l(6), l(3), l(5), l(2.4), l(7), Ee('#cbbd9c'), U.ashlar);",
      "  for (const s of [-1, 1]) i.frustum(nx + s * l(4.5), t, nz + l(10), l(6), l(3), l(5), l(2.4), l(7), Ee('#cbbd9c'), U.ashlar);\n  mhTempleFinish(i, templeStart, t, 'カラニスの南北神殿');"),
+    ("""  const templeStart = i.p.length;
+  const sx = 24, sz = -32;                                                            // South Temple, facade east
+  i.box(sx - l(6), t, sz, l(20), l(14), l(6), lime, U.ashlar);
+  i.frustum(sx + l(6), t, sz, l(3), l(16), l(2.4), l(14), l(8), lime, U.ashlar);
+  Fh2(i, sx + l(7.5), t, sz, l(2.4), l(4.5), dark);
+  for (let k = 0; k < 4; k++) for (const s of [-1, 1]) i.cylinder(sx + l(10 + k * 3.5), t, sz + s * l(5), l(.45), l(.4), l(5), 10, lime, 0, U.ashlar);
+/*mh-karanis-walk*/
+  i.box(sx + l(20), t - .3 + l(1) - .01, sz, l(16), l(3), l(.06), Ee('#d2c3a0'), U.ashlar); // the paved walk to the court (Gazda 2004, 34), on the mound
+/*mh-karanis-walk-end*/  const nx = -10, nz = -40;                                                           // North Temple with pylon, neglected
+  i.box(nx, t, nz, l(12), l(18), l(5.5), Ee('#cbbd9c'), U.ashlar);
+  for (const s of [-1, 1]) i.frustum(nx + s * l(4.5), t, nz + l(10), l(6), l(3), l(5), l(2.4), l(7), Ee('#cbbd9c'), U.ashlar);
+  mhTempleFinish(i, templeStart, t, 'カラニスの南北神殿');
+  for (let k = 0; k < 5; k++) i.box(nx - l(4) + k * l(2), t, nz + l(13 + Jt(k, 2) * 2), l(1.4), l(1), l(.6), Ee('#d2b98e'), U.rubble); // drifting sand""",
+     """  mhKaranisTemples(i, t);"""),
     ('  const cz = -30, W = l(103), D = l(80);',
      '  const templeStart = i.p.length;\n  const cz = -30, W = l(103), D = l(80);'),
     ('  i.box(7.5, t + l(10), tz + l(24.5), l(30), l(8), l(1.4), lime, U.ashlar);',
@@ -399,7 +413,8 @@ def adapt_landscape(body, restore=False):
     for change in (*SYENE, *FIELD_METER, *SELEUCIA, HATRA, NISIBIS, EDESSA, ZEUGMA, ALEXANDRIA, *ALEX_PEOPLE, *PAMOUN):
         if not restore or change[0].encode() not in body:
             changes += (change,)
-    for old, new in changes:
+    ordered = reversed(changes) if restore else changes
+    for old, new in ordered:
         if restore and old.encode() in body and new.encode() not in body:
             continue
         before, after = (new, old) if restore else (old, new)

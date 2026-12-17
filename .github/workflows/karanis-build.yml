@@ -1,0 +1,69 @@
+name: Build Karanis temples
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/landscape.js
+      - scripts/landscape.py
+      - scripts/test_landscape.cjs
+      - public/landscape.html
+      - .github/workflows/karanis-build.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: karanis-public-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Rebuild reversible public engine
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from scripts.landscape import adapt_landscape
+          import hashlib, json, re
+          engine=Path('public/assets/modules/mihr3d-engine.js')
+          previous=engine.read_bytes()
+          raw=adapt_landscape(previous,restore=True)
+          rebuilt=adapt_landscape(raw)
+          assert adapt_landscape(rebuilt,restore=True)==raw
+          engine.write_bytes(rebuilt)
+          digest=hashlib.sha256(rebuilt).hexdigest()
+          version=digest[:12]
+          for name in ('public/index.html','public/landscape.html'):
+              path=Path(name)
+              text=path.read_text()
+              text,count=re.subn(r'mihr3d-engine\.js\?v=[0-9a-f]{12}',
+                                 'mihr3d-engine.js?v='+version,text)
+              assert count==1,(name,count)
+              path.write_text(text)
+          manifest_path=Path('build-manifest.json')
+          manifest=json.loads(manifest_path.read_text())
+          record=manifest['modules']['mihr3d-engine.js']
+          record['hosted_sha256']=digest
+          record['hosted_bytes']=len(rebuilt)
+          manifest['index_sha256']=hashlib.sha256(Path('public/index.html').read_bytes()).hexdigest()
+          manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
+          print(digest,len(rebuilt),manifest['index_sha256'])
+          PY
+      - name: Verify landscape and recorded walls
+        run: |
+          node --check public/assets/modules/mihr3d-engine.js
+          node scripts/test_landscape.cjs
+          node --max-old-space-size=256 scripts/test_temple_walls.cjs
+      - name: Commit generated release
+        run: |
+          git config user.name "Codex"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/karanis-build.yml
+          git add public/assets/modules/mihr3d-engine.js public/index.html public/landscape.html build-manifest.json
+          git commit -m "Build Karanis temple interiors and altar inscription"
+          git push origin HEAD:main
