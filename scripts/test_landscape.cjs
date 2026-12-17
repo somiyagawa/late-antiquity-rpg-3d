@@ -991,7 +991,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
         assert.ok(Math.hypot(x+23-w,y-1.4-v,z-7+u)<1e-5);
       });
       assert.equal(readFileSync(join(root,'public/assets/thebes/habuyear8.webp')).toString('ascii',8,12),'WEBP');
-      for(const view of ['habupiers','habuking','habuyear8','habuyear8base']){
+      for(const view of ['habupiers','habuking','habuyear8','habuyear8base','habusecond','habuterrace']){
         assert.ok(html.includes('data-key="'+view+'"')&&html.includes(view+":['habu',"));
       }
       // Check both small figures at all seven stations. Sample below
@@ -1007,6 +1007,25 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
           if(i>=0&&i<7&&Math.abs(Math.abs(offset)-.89)<.14)hits.add(2*i+(offset>0?1:0));
         }
         assert.equal(hits.size,14);
+        // Check the complete pre-church peristyle in both coordinate frames.
+        const vertices=new Set();
+        const key=(...p)=>p.map(v=>Math.round(v*1000)).join(',');
+        for(let j=0;j<mesh.p.length;j+=3){
+          const [a,h,c]=mesh.p.slice(j,j+3);
+          const d=-(mesh===b?c:a+23)*1.85-54;
+          if(d>0&&d<36)vertices.add(key((mesh===b?a:7-c)*1.85,(mesh===b?h:h-1.4)*1.85,d));
+        }
+        for(const s of [-1,1]){
+          for(let i=0;i<5;i++)assert.ok(vertices.has(key(s*16.25+.85,9.06,7.7+i*4+.85)));
+          for(const X of [2.85,7.4,11.9,16.25]){
+            const x=X*s;
+            assert.ok(vertices.has(key(x+.85,9.06,33.35)));
+            assert.ok(vertices.has(key(x+1,9.6,3.1+1.225)));
+            assert.ok(vertices.has(key(x+1,9.6,28.65+1.225)));
+            assert.ok(vertices.has(key(x+1.02,0,25.77)));
+          }
+          assert.ok(vertices.has(key(s*1.37,1.28,29.29)));
+        }
       }
       assert.ok(placed.k.length/3<50000&&placed.k.length<b.k.length);
       console.log('Habu field',placed.k.length/3,'triangles');
@@ -1068,6 +1087,10 @@ for(const backend of ['webgl','cpu']){
   assert.equal(node('#plate').href,'./assets/thebes/tt100water.webp');
   ctx.location.hash='#tt100court';listeners.hashchange();
   assert.ok(node('#plate').hidden&&!node('#westAngles').hidden);
+  for(const view of ['habusecond','habuterrace']){
+    ctx.location.hash='#'+view;listeners.hashchange();
+    assert.ok(!node('#westAngles').hidden&&node('#plate').hidden);
+  }
   for(const view of ['habuyear8','habuyear8base']){
     ctx.location.hash='#'+view;listeners.hashchange();
     assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);

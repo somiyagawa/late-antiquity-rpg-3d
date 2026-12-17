@@ -3441,10 +3441,105 @@ function mhHabuKing(m,t,z,P,close){
 
 // Use the actual battered plane, including the inset at the *bottom*
 // of the picture. A constant horizontal scale keeps the copies undistorted.
+// Medinet Habu II court. Local d runs west from the back of the pylon,
+// x north. OIP 8 fig. 1, OIP 54 pp. 8–9, pls. 17 B, 20 A–B.
+// Restore the middle north column predating the later church.
+function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap){
+  const near=m.templeOverview, z=d=>-l(rear+d);
+  const block=(x,y,d,w,h,len,color=stone)=>
+    m.box(l(x),t+l(y),z(d),l(w),l(len),l(h),color,U.ashlar,cap);
+  const shelf=27.5, roof=9.6, xs=[2.85,7.4,11.9,16.25];
+  // Side openings and a rear wall framing the central hall entrance.
+  for(const s of [-1,1]){
+    const door=s>0?32.5:14.5, opening=s>0?1.18:1.65, h=s>0?2.92:3.1;
+    const a=door-opening/2,b=door+opening/2,base=s>0?1.2:0;
+    block(s*21,0,a/2,2,11.2,a,shade);
+    block(s*21,0,(b+depth)/2,2,11.2,depth-b,shade);
+    block(s*21,h+base,door,2,11.2-h-base,opening,shade);
+    if(base)block(s*21,0,door,2,base,opening);
+    block(s*11.6,0,depth-.5,20.8,11.2,1,shade);
+    block(s*2.63,1.2,depth-1.18,1.25,7.1,.4);
+    block(s*18.1,roof,16,3.8,1.6,22);
+    block(s*16.25,roof,16,2.24,1.25,22,shade);
+  }
+  block(0,8.3,depth-.7,6.5,2.9,1.36);
+  block(0,0,(shelf+depth)/2,40,1.2,depth-shelf,shade);
+  block(0,.98,shelf-.085,40,.22,.17,cap);
+  // Low stepped incline, quartzite sill and free-standing door jambs.
+  const stairs=12;
+  for(let i=0;i<stairs;i++)block(0,0,20+(i+.5)*7.5/stairs,3.92,(i+1)*1.2/stairs,7.5/stairs);
+  block(0,1.2,28.65,2.74,.08,1.28,Ee('#b78663'));
+  for(const s of [-1,1]){
+    block(s*1.61,1.2,28.65,.48,2.6,1.28,shade);
+    block(s*4.94,0,24.4,3.36,1.12,6.2,shade);
+    block(s*4.94,1.12,24.4,3.5,.23,6.25);
+    for(let j=1;j<xs.length;j++){
+      const x=s*(xs[j-1]+xs[j])/2,w=xs[j]-xs[j-1]-1.98;
+      block(x,1.2,28.6,w,2.38,.38);
+      block(x,3.58,28.6,w,.24,.62,cap);
+    }
+  }
+  // Smooth casings, bound necks and closed buds, below square abaci.
+  function bud(x,d,y){
+    const h=roof-y;
+    const ring=(a,b,r,R,c)=>m.cylinder(l(x),t+l(y+a),z(d),l(r),l(R),l(b-a),near?16:8,c,0,U.ashlar);
+    ring(0,.34,1.37,1.31,shade);
+    ring(.34,h-2.54,1.09,.94,stone);
+    ring(h-2.54,h-2.23,.99,.99,shade);
+    ring(h-2.23,h-1.68,.99,1.16,cap);
+    ring(h-1.68,h-.54,1.16,.77,cap);
+    if(near)for(let i=0;i<3;i++)ring(h-2.53+i*.10,h-2.47+i*.10,1.018,1.018,stone);
+    block(x,roof-.54,d,1.7,.54,1.7);
+  }
+  for(const s of [-1,1]){
+    for(let i=0;i<5;i++)bud(s*16.25,7.7+4*i,0);
+    for(const x of xs)bud(s*x,32.5,1.2);
+  }
+  // Facing ranks of wrapped Osiride figures. Double crowns are one of
+  // Hölscher's alternatives. Keep the field silhouette inexpensive.
+  for(const west of [false,true]){
+    const d=west?28.65:3.1, y=west?1.2:0, facing=west?1:-1;
+    block(0,roof,d,34.7,1.25,2.1,shade);
+    block(0,roof+1.25,west?(27+depth)/2:2.5,40,.35,west?depth-27:5);
+    if(west)block(0,roof,32.5,34.7,1.25,1.95,shade);
+    for(const s of [-1,1])for(const offset of xs){
+      const x=s*offset;
+      block(x,y,d,2,roof-y,2.45);
+      // Carry the projecting west plinths to the court pavement.
+      if(west)block(x,0,shelf-.865,2.04,1.2,1.73,shade);
+      block(x,y,d-facing*.82,2.04,.84,4.12,shade);
+      const S=mhSculptor(m,([a,b,c])=>[l(x+facing*a),t+l(y+.84+b),z(d)+facing*l(1.48+c)],U.ashlar);
+      const u=(roof-y-.99)/23.6;
+      const part=(rows,color=stone,n=near?10:5)=>{
+        const keys=rows.map(row=>row.map(v=>v*u));
+        S.loft('y',keys,color,{ts:keys.map(r=>r[0]),sides:n,q:.8,cap1:true});
+      };
+      part([[0,0,.72,1.5,1.92],[.9,0,.67,1.47,1.9],[1.45,0,0,1.34,1.13],
+        [6,0,0,1.73,1.25],[9.5,0,0,1.95,1.36],[11.6,0,0,1.76,1.27],
+        [14.8,0,0,2.48,1.35],[15.6,0,0,2.34,1.18],[16.3,0,0,.91,.93]]);
+      if(!near){
+        part([[16,0,0,1,.9],[18,0,.1,1.15,1.25],[20.5,0,0,1.29,1.3],[21,0,0,.99,.97],[23.5,0,0,.39,.43]]);
+        continue;
+      }
+      const detail={loft(axis,keys,c,o){
+        S.loft(axis,keys,c,{...o,rows:3,sides:7,ts:o.ts?.filter((_,i,a)=>i%4===0||i===a.length-1),
+          angles:o.angles?.filter((_,i)=>i%3===0)});
+      }};
+      mhColossusHead(detail,16.45*u,0,u,{body:stone,dark:shade},{crown:'double',beard:true,wear:.25});
+      for(const k of [-1,1]){
+        part([[11.45,2*k,.64,.4,.43],[12,1.95*k,.88,.58,.6],[13,.71*k,1.33,.5,.47],
+          [14.1,-.82*k,1.36,.47,.46],[14.67,-1.18*k,1.31,.37,.41]],stone,7);
+        part([[11.85,k*1.51,.36,.47,.42],[13.6,k*2.12,.19,.57,.6],[15.16,k*2.07,.08,.55,.64],
+          [15.68,k*1.76,.02,.4,.45]],stone,7);
+      }
+    }
+  }
+}
+
 function mhWestTemple(m,t,id){
   const model=MH_WEST_TEMPLES[id], habu=id==='habu';
   const {court,pylon,pylon2,hall}=model;
-  const rear=pylon.t+court.L+pylon2.t, gap=habu?28:22;
+  const rear=pylon.t+court.L+pylon2.t, gap=habu?35.4:22;
   // Recover an open second court from the old continuous roofed mass.
   // Neither the rear extent nor the existing footprint moves.
   const first=m.mhReliefs?.length||0;
@@ -3469,7 +3564,8 @@ function mhWestTemple(m,t,id){
     const q=(s,y)=>[l(11.2+s*w/2),t+l(y),l(z0-y*slope)];
     mhRelief(m,'thebes',[q(-1,bottom),q(1,bottom),q(1,top),q(-1,top)],{key:'habuyear8'});
   }
-  for(const s of [-1,1]){
+  if(habu)mhHabuSecondCourt(m,t,rear,gap,stone,ochre,cap);
+  else for(const s of [-1,1]){
     m.box(l(s*(pylon2.w/2-1)),t,-l(rear+gap/2),l(2),l(gap),l(9.6),ochre,U.ashlar,cap);
   }
   m.box(0,t-.06,-l(rear+gap/2),l(pylon2.w),l(gap),.065,Ee('#baa07d'),U.rubble);
