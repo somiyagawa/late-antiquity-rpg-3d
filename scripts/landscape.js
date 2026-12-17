@@ -2739,10 +2739,13 @@ function mhWestJournal(zone,ground){
   const link=document.createElement('a'), details=note.closest('details');
   const nakht=zone.id==='v13_thebes_west'?document.createElement('a'):null;
   const rekh=nakht?document.createElement('a'):null;
+  const offering=nakht?document.createElement('a'):null;
   function label(){
     const en=(typeof I18N!=='undefined'&&I18N.lang?I18N.lang():document.documentElement.lang)==='en';
     link.href='./landscape.html'+(en?'?lang=en':'')+'#'+view;
     if(nakht){
+      offering.href='./landscape.html'+(en?'?lang=en':'')+'#habuoffer';
+      offering.textContent=en?'Medinet Habu · Offering and royal names ↗':'メディネト・ハブの奉献図と王名を見る ↗';
       rekh.href='./landscape.html'+(en?'?lang=en':'')+'#tt100section';
       rekh.textContent=en?'Rekhmire · Passage and workshops, TT100 ↗':'レクミラ墓 TT100 の長廊と工房図を見る ↗';
       nakht.href='./landscape.html'+(en?'?lang=en':'')+'#tt52banquet';
@@ -2756,16 +2759,16 @@ function mhWestJournal(zone,ground){
   details?.addEventListener('toggle',label);
   note.after(link);
   if(nakht){
-    for(const a of [nakht,rekh]){
+    for(const a of [nakht,rekh,offering]){
       a.target='_blank';a.rel='noopener';
       a.style.cssText=link.style.cssText+';display:block';
     }
-    link.after(nakht,rekh);
+    link.after(nakht,rekh,offering);
   }
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    link.remove();nakht?.remove();rekh?.remove();
+    link.remove();nakht?.remove();rekh?.remove();offering?.remove();
     dispose();
   };
 }
@@ -3350,6 +3353,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habuoffer:{}, // Ant. II, pl. 11, start of second strip
   habumin:{}, // Description de l’Égypte, Ant. II, pl. 11, first strip
   habuyear8:{ink:true}, // OIP 8, plate 46, cropped to the ancient frame
   ramesseum:{ink:true},
@@ -3366,6 +3370,43 @@ const MH_THEBES={
   tt100water:{crop:[.046,.066,.911,.856]},
   tt69:{crop:[.027,.036,.953,.934]}
 };
+// The printed cartouches on Ant. II, pl. 11 are empty. Fit a schematic
+// transcription of the two names (OIP 51, pl. 200) to their unequal frames.
+// Break strokes at the lacuna rather than filling signs across the joint.
+function mhHabuNames(ctx){
+  ctx.save();
+  ctx.scale(ctx.canvas.width/714,ctx.canvas.height/648);
+  // Suppress the engraving's reference marks and its upper rule.
+  ctx.fillStyle='#8e8e8e';
+  ctx.fillRect(0,0,714,4);
+  ctx.fillRect(166,20,17,13);
+  const f=ctx.canvas.width/714;
+  ctx.drawImage(ctx.canvas,576*f,213*f,16*f,11*f,593,213,16,11);
+  const signs=new Path2D(
+    // Sun disk, wsr, seated Maat with feather and ankh, canal and water.
+    'M13 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 '+
+    'M8 52V25L2 21Q8 21 8 10L10 16L12 10L12 20L10 23V52Z '+
+    'M29 18V9Q29 7 31 7L33 14L30 17M26 22Q29 14 34 19L35 23L33 24L34 51H21L18 40Q18 36 21 38L26 47H28V25H26L25 23Z '+
+    'M19 38L16 30Q11 26 14 24Q18 22 16 30L17 33M13 32L19 30 '+
+    'M3 57H35V59H32V64H35V66H3V64H6V59H3ZM6 59V64M32 59V64 '+
+    'M7 82L8 71L11 72V81M7 91L11 93V101M15 82V76H36V81M15 76V72M20 76V72M25 76V72M30 76V72M36 76V72 '+
+    'M15 99l3 -3 3 3 3 -3 3 3 3 -3 3 3 3 -3 '+
+    // Nomen, with seated Re, ms, the paired s strokes and lower traces.
+    'M72 10a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 '+
+    'M74 18Q84 12 84 30V52H68L68 39Q69 36 72 38L76 46V24Z '+
+    'M71 38L69 30Q65 25 68 24Q72 24 69 30L70 33M66 32L72 30 '+
+    'M96 5V52M90 7L96 12L102 7M88 51V28Q88 14 96 14Q104 14 104 28V51 '+
+    'M68 58H82L84 56L86 59L88 57L90 58H103M68 65H82L84 63L86 66L88 64L90 65H103 '+
+    'M69 82C64 67 81 67 77 82M74 91V101H76V91M93 82V72L94 70L95 72V82M89 91V101H99V91');
+  ctx.translate(439,130);
+  ctx.scale(1.02,1.11);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.globalAlpha=.70;ctx.lineWidth=3.8;ctx.strokeStyle='#fff';ctx.stroke(signs);
+  ctx.translate(-.7,-.95);
+  ctx.globalAlpha=.84;ctx.lineWidth=2.8;ctx.strokeStyle='#393939';ctx.stroke(signs);
+  ctx.restore();
+}
+
 function mhWestURL(id){return './assets/thebes/'+id+'.webp';}
 
 // First court, north portico. Murnane, United with Eternity, p. 21;
@@ -3469,6 +3510,10 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap){
   const westEnd=34.2,eastEnd=20.35,lo=5.88,hi=9.2;
   mhRelief(m,'thebes',[wall(westEnd,lo),wall(eastEnd,lo),
     wall(eastEnd,hi),wall(westEnd,hi)],{key:'habumin'});
+  // OIP 51 pl. 200 abuts pl. 197. The king turns back towards the god.
+  const shrineEnd=eastEnd-3.8;
+  mhRelief(m,'thebes',[wall(eastEnd,lo),wall(shrineEnd,lo),
+    wall(shrineEnd,hi),wall(eastEnd,hi)],{key:'habuoffer'});
   block(0,8.3,depth-.7,6.5,2.9,1.36);
   block(0,0,(shelf+depth)/2,40,1.2,depth-shelf,shade);
   block(0,.98,shelf-.085,40,.22,.17,cap);
@@ -3714,8 +3759,9 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     if(!ctx)return;
     ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
+    if(id==='habuoffer')mhHabuNames(ctx);
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), data=pixels.data;
-    if(id==='habumin'){
+    if(id==='habumin'||id==='habuoffer'){
       // The engraved plate uses both dark and light cuts. Let the
       // masonry show through the neutral field and taper the crop.
       const W=pixels.width,H=pixels.height;
