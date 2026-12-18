@@ -13255,6 +13255,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habulotus:{}, // South wall, OIP 51 pls. 224–225
   habumarch:{}, // South wall, OIP 51 pl. 223
   habuhenu:{}, // South wall, OIP 51 pls. 221 and 222
   habukhnum:{}, // South wall, OIP 51 pls. 218 B and 220
@@ -13490,6 +13491,10 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   const barkEdge=incenseEdge-7.82;
   // Pl. 223 adjoins 221 on the east. Carry the shoulder pole across a single panel.
   const marchEdge=barkEdge-5.69;
+  // Both leaves of pl. 224 share the same baseline. Leave the east corner clear.
+  const lotusEdge=marchEdge-11.88;
+  mhRelief(m,'thebes',[south(lotusEdge,lo),south(marchEdge,lo),
+    south(marchEdge,hi),south(lotusEdge,hi)],{key:'habulotus'});
   mhRelief(m,'thebes',[south(marchEdge,lo),south(barkEdge,lo),
     south(barkEdge,hi),south(marchEdge,hi)],{key:'habumarch'});
   mhRelief(m,'thebes',[south(barkEdge,lo),south(incenseEdge,lo),
