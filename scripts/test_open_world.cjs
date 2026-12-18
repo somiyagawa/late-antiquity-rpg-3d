@@ -103,6 +103,15 @@ for(const x of [6,9]){
   context.mhWalkCamera(.05,new Vec(x,0,3),1024,680);
   assert.ok(o.target.y<.6);
 }
+for(const x of [3,6]){
+  C.yaw=Math.sign(5-x)*Math.PI/2;
+  context.mhWalkCamera(.05,new Vec(x,0,3),1024,680);
+  assert.equal(o.fov,x===3?63:99);
+  assert.ok(Math.abs(o.position.x-x)<=.411&&o.target.y>(x===3?1.65:1.5));
+  C.yaw=-C.yaw;
+  context.mhWalkCamera(.05,new Vec(x,0,3),1024,680);
+  assert.equal(o.fov,63);
+}
 It.grid[0]='################';
 for(const x of [6,7,8,9]){
   C.yaw=Math.PI;

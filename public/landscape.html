@@ -222,6 +222,9 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <button data-key="amunleft">小神殿・南の欄壁</button>
 <button data-key="amunright">小神殿・北の欄壁</button>
 <button data-key="amundyad">小神殿・二体像室の門</button>
+<button data-key="amunvestibule">前室への門</button>
+<button data-key="amunherd">四頭の供犠獣</button>
+<button data-key="amunnorthdoor">二体像室へ戻る門</button>
 <button data-key="amuncloth">東壁の着衣</button>
 <button data-key="amunkamutef">神の肩</button>
 <button data-key="amunpile">改刻の供物台</button>
@@ -323,7 +326,7 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=ebd4b1bbfbe5"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=30a54047c9e5"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -351,6 +354,9 @@ const presets={
  amunsouth:['amunsouth',[0,.885,1.81],[0,.885,0],"アメン小神殿　東入口南脇柱","Small Temple of Amun · South jamb","白冠のトトメス3世。　模型では文字を省略。下の公刊図版で確認できます。","Amun-Re supports the arm of Thutmose III in the White Crown and holds an ankh to his nose. Inscriptions are shown in the linked edition only."],
  amunnorth:['amunnorth',[0,.885,1.81],[0,.885,0],"アメン小神殿　東入口北脇柱","Small Temple of Amun · North jamb","二重冠のトトメス3世。　模型では文字を省略。下の公刊図版で確認できます。","Amun-Re takes the hand of Thutmose III in the Double Crown. Inscriptions are shown in the linked edition only."],
  amunleft:['amunleft',[.39,1.32,3.55],[0,1.27,0],"アメン小神殿　東面南側","Small Temple of Amun · South flank","白冠の王とアメン。　模型では文字を省略。下の公刊図版で確認できます。","The white-crowned king and Amun. Inscriptions are shown in the linked edition only."],
+ amunvestibule:['amunvestibule',[.30,1.76,5.57],[0,1.76,0],"二体像室南壁　前室への門","Dyad Chamber · South door","有翼日輪の下に王号が三段。左半はハトシェプストからトトメス2世へ改刻、右半はトトメス3世。文字は図57を参照。本編ではこの門は通れない。","Below the winged disk are three rows of titles. Thutmose II replaced Hatshepsut at left. Thutmose III occupies the right. See pl. 57 for the signs. This door is closed in play."],
+ amunherd:['amunvestibule',[.07,2.93,1.87],[.07,2.93,0],"供物の下　脚を束ねた四頭","Four trussed animals beneath the offerings","右から牛の子二頭、ガゼルの子、オリックスの子。頭部と彩色は推定。動物名は図57の1–4を参照。","From right to left, two domestic calves, a young gazelle and a young oryx. Heads and colours are conjectural. See labels 1–4 on plate 57."],
+ amunnorthdoor:['amunnorthdoor',[-.38,1.37,4.45],[0,1.37,0],"前室北壁　二体像室へ戻る門","Vestibule · North door to the Dyad Chamber","日輪の下は一段。右の供物列の上には漆喰の補修が残る。左脇柱はトトメス3世、右はトトメス2世に改刻。銘は図59を参照。","One line below the disk. Note the plaster repair above the separate offering panel on the right. The left jamb names Thutmose III, the right was recut for Thutmose II. See plate 59."],
  amuncloth:['amuncloth',[0,1.5,4.75],[0,1.5,0],"ナオス室東壁　神の衣と供物台","Naos chamber · Clothing and offerings","北へ進む蛇の下に二場面が続く。本編では通路の両脇に分割。彩色と欠損部は推定。碑文は原図で確認できる。","Two adjacent scenes beneath northward-facing serpents. The walk grid separates them across the aisle. Colour and losses are estimated. See the plate for the inscriptions."],
  amunkamutef:['amuncloth',[.86,1.51,2.98],[.86,1.51,0],"南側　神の肩へ伸びる手","South · A hand at the shoulder","トトメス3世がアメン・ラー・カムテフに衣を着せる。アマルナ期に神像は削られたが、肩に近い王の手と台座に近い足は残った。","Thutmose III clothes Amun-Re Kamutef. Amarna erasures spared the king’s hand near the shoulder and his foot by the pedestal."],
  amunpile:['amuncloth',[-.82,1.5,2.98],[-.82,1.5,0],"北側　王の姿から供物台へ","North · A table in place of the ruler","ハトシェプストの像はトトメス3世時代に消され、供物台が彫られた。王号の痕跡と後の刻書は図51・103を参照。","Under Thutmose III a laden table replaced Hatshepsut. See plates 51 and 103 for traces of the titulary and later graffiti."],
@@ -648,7 +654,7 @@ function labels(){
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
  const court=p[0]==='tt52court'||key==='tt69court'||p[0]==='tt100court';
- const west=court||['tt52','tt52banquet','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','amundyad','amunwest','amunsanctuary','amunseated','amunnatron','amunincense','amunreturn','amungranite','amunbackwall','amunwater','amuncloth','habu','ramesseum'].includes(p[0]);
+ const west=court||['tt52','tt52banquet','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','amundyad','amunwest','amunsanctuary','amunseated','amunnatron','amunincense','amunreturn','amungranite','amunbackwall','amunwater','amuncloth','amunvestibule','amunnorthdoor','habu','ramesseum'].includes(p[0]);
  $('#westLink').textContent=en?'Theban wall art':'テーベ西岸の壁画';
  const passage=p[0]==='tt100cast'||p[0]==='tt100end';
  $('section').classList.toggle('cutaway',p[0]==='tt52'||p[0]==='tt52banquet'||passage);
@@ -661,7 +667,7 @@ function labels(){
  const litany=['habusokar','habukhnum','habuhenu','habumarch','habulotus','habulotusking','habubarks','habubarksnames'];
  const entry=litany.findIndex(k=>k===key);
  const sk=key==='habubarksking'?7:entry<0?litany.findIndex(k=>key.startsWith(k)):entry;
- const reading=ld?'min/'+({211:3,212:1,213:2})[ld]:sk>=0?'sokar/'+(sk+1):({amuncloth:key==='amunkamutef'?'amun/43':key==='amunpile'?'amun/44':'amun/42',amunwater:key==='amunrebus'?'amun/40':key==='amunnemset'?'amun/37':'amun/36',amunbackwall:'amun/32',amungranite:key==='amunredink'?'amun/34':'amun/35',amunreturn:key==='amunportal'?'amun/27':key==='amunmilk'?'amun/30':'amun/29',amunincense:key==='amunnaos'?'amun/25':key==='amunbowls'?'amun/22':'amun/23',amunnatron:key==='amuncattle'?'amun/21':key==='amunpellets'?'amun/20':'amun/17',amunseated:'amun/15',amunleft:'amun/2',amunright:'amun/3',amunsouth:'amun/4',amunnorth:'amun/5',amundyad:'amun/6',sphinx:'dream',dendera:'dendera',edfu:'edfu',luxor:'luxor',komombo:'komombo',philae:'philae',esna:'esna',gebelein:'gebelein',kv2:'kv2',kv6:'kv6'}[p[0]]||(p[0].startsWith('amun')&&!['amundyad','amunwest','amunsanctuary'].includes(p[0])?'amun':key.startsWith('habuyear8')?'year8':null));
+ const reading=ld?'min/'+({211:3,212:1,213:2})[ld]:sk>=0?'sokar/'+(sk+1):({amunvestibule:'amun/47',amunnorthdoor:'amun/49',amuncloth:key==='amunkamutef'?'amun/43':key==='amunpile'?'amun/44':'amun/42',amunwater:key==='amunrebus'?'amun/40':key==='amunnemset'?'amun/37':'amun/36',amunbackwall:'amun/32',amungranite:key==='amunredink'?'amun/34':'amun/35',amunreturn:key==='amunportal'?'amun/27':key==='amunmilk'?'amun/30':'amun/29',amunincense:key==='amunnaos'?'amun/25':key==='amunbowls'?'amun/22':'amun/23',amunnatron:key==='amuncattle'?'amun/21':key==='amunpellets'?'amun/20':'amun/17',amunseated:'amun/15',amunleft:'amun/2',amunright:'amun/3',amunsouth:'amun/4',amunnorth:'amun/5',amundyad:'amun/6',sphinx:'dream',dendera:'dendera',edfu:'edfu',luxor:'luxor',komombo:'komombo',philae:'philae',esna:'esna',gebelein:'gebelein',kv2:'kv2',kv6:'kv6'}[p[0]]||(p[0].startsWith('amun')&&!['amundyad','amunwest','amunsanctuary'].includes(p[0])?'amun':key.startsWith('habuyear8')?'year8':null));
  const sanctuary=p[0]==='amunsanctuary',westPhoto=sanctuary||p[0]==='amunwest';
  $('#transcript').hidden=!reading&&!westPhoto;
  if(westPhoto){
@@ -671,7 +677,7 @@ function labels(){
    $('#transcript').href='./inscriptions.html'+(en?'?lang=en':'')+'#'+reading;
    $('#transcript').textContent=/^(amun|sokar)\//.test(reading)?(en?'Open original plate ↗':'原図を開く ↗'):reading==='amun'?(en?'Temple photograph ↗':'同神殿の実物写真 ↗'):(en?'Inspect source images ↗':'碑文を拡大 ↗');
  }
- const refs={amuncloth:[51,187],amunkamutef:[122,260],amunpile:[123,261],amunwater:[53,189],amunnemset:[55,191],amunrebus:[137,275],amungranite:[111,249],amunredink:[112,250],amunsand:[49,185],amunreturn:[6,141],amunportal:[45,181],amunmilk:[47,183],amunincense:[39,175],amunbowls:[38,174],amunnaos:[43,179],amunnatron:[35,171],amunpellets:[35,171],amuncattle:[37,173],amunseated:[41,177],amunflowers:['41 A',177],amuncensers:['41 B',177],amunsanctuary:[30,166],amunlintel:[31,167],amundouble:[32,168],amunerased:[33,169],amunwestwhite:[26,161],amunwestred:[27,162],amunwest:[29,165],amundyad:[15,150],amunsouth:[156,109],amunnorth:[159,112],amunleft:[155,108],amunright:[158,111],
+ const refs={amunvestibule:[57,193],amunherd:[57,193],amunnorthdoor:[59,195],amuncloth:[51,187],amunkamutef:[122,260],amunpile:[123,261],amunwater:[53,189],amunnemset:[55,191],amunrebus:[137,275],amungranite:[111,249],amunredink:[112,250],amunsand:[49,185],amunreturn:[6,141],amunportal:[45,181],amunmilk:[47,183],amunincense:[39,175],amunbowls:[38,174],amunnaos:[43,179],amunnatron:[35,171],amunpellets:[35,171],amuncattle:[37,173],amunseated:[41,177],amunflowers:['41 A',177],amuncensers:['41 B',177],amunsanctuary:[30,166],amunlintel:[31,167],amundouble:[32,168],amunerased:[33,169],amunwestwhite:[26,161],amunwestred:[27,162],amunwest:[29,165],amundyad:[15,150],amunsouth:[156,109],amunnorth:[159,112],amunleft:[155,108],amunright:[158,111],
    habumin:[199,27],habuoffer:[200,29],habubull:[201,31],habustandards:['203 A',35],habuancestors:['203 B',36],
    habubirds:[205,39],habulibation:[207,43],habusokar:['218 A',66],habukhnum:['218 B',65],
    habuhenu:[221,71],habumarch:[223,75],habulotus:[224,77],habubarks:[226,81]};
@@ -679,7 +685,7 @@ function labels(){
  $('#edition').hidden=!prefix;
  if(prefix){
    const [pl,page]=({habubullcloth:[202,33],habubullking:[201,32],habubarksnames:[226,82],habubarksking:[226,82]})[key]||refs[prefix],amun=prefix.startsWith('amun');
-   const inner=key==='amundyad'||westPhoto||p[0]==='amunseated'||p[0]==='amunnatron'||p[0]==='amunincense'||p[0]==='amunreturn'||p[0]==='amungranite'||p[0]==='amunbackwall'||p[0]==='amunwater'||p[0]==='amuncloth';
+   const inner=key==='amundyad'||westPhoto||p[0]==='amunseated'||p[0]==='amunnatron'||p[0]==='amunincense'||p[0]==='amunreturn'||p[0]==='amungranite'||p[0]==='amunbackwall'||p[0]==='amunwater'||p[0]==='amuncloth'||p[0]==='amunvestibule'||p[0]==='amunnorthdoor';
    $('#edition').href='https://isac-assets.s3.amazonaws.com/isac-publications/'+(inner?'oip136':amun?'isacp1':'oip51')+'.pdf#page='+page;
    $('#edition').textContent=(inner?'OIP 136':amun?'ISACP 1':'OIP 51')+(en?' · pl. ':' 図')+pl+' ↗';
    if(key.startsWith('amun')||['habusokar','habukhnum','habuhenu','habumarch','habulotus','habubarks'].includes(prefix))$('#plate').textContent=en?'Enlarge sketch ↗':'略図を拡大 ↗';
@@ -695,6 +701,7 @@ function labels(){
    tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
    amunsouth:['小神殿・南','South jamb'],amunnorth:['小神殿・北','North jamb'],
    amunleft:['小神殿・南の欄壁','South screen'],amunright:['小神殿・北の欄壁','North screen'],
+   amunvestibule:['前室への門','Vestibule door'],amunherd:['四頭の供犠獣','Four animals'],amunnorthdoor:['二体像室へ戻る門','Return to the dyad'],
    amuncloth:['東壁の着衣','East · Clothing'],amunkamutef:['神の肩','At the shoulder'],amunpile:['改刻の供物台','Recut table'],
    amunwater:['北壁の浄め','North · Purifications'],amunnemset:['壺と花輪','Jar and garland'],amunrebus:['蛇の帯','Serpent frieze'],
    amungranite:['西壁とナオス','West wall · Naos'],amunredink:['左脇柱の赤書き','Red outlines'],amunsand:['献香と砂の奉献','Incense and sand'],

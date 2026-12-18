@@ -10,6 +10,18 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月19日　二体像室L南壁と前室N北壁の門
+
+本編の thebes → v13_thebes_west → temple_medinet_habu で、二体像室の (6,3) から左、前室の (3,3) からプサテのいる右を向く。史料ではここが両室を結ぶ。現行の地図では (5,3) は壁なので、両面に奥行きのある開口と見込みを設け、奥は影で止めた。通行は従来の南寄りの回り道を使う。通行制限は3世紀の閉塞を意味しない。
+
+The Epigraphic Survey, [*Medinet Habu IX*, OIP 136 (Chicago, 2009)](https://doi.org/10.83354/0bmx-9c38), [pp. 44–45](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=84), [図56–59](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=192)。1 m尺から開口幅はL側で約0.90 m、N側で約1.08 mと読み取った。見学の幅2.20と2.14は図面を切り出した範囲に対応する。高さと奥行きは推定。本編は両面を幅0.94に縮め、腰壁を延ばした。門の両面で有翼日輪の高さと供物の配置を変えた。
+
+- [二体像室側](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunvestibule)。図57の1–4。右から牛の子二頭、ガゼルとオリックスの子。脚の結束と上方の供物を描いた。7–9はハトシェプストの王号からトトメス2世への改刻で、黄色の地が鈍い。10–12と両脇柱はトトメス3世。左上の初期案と上塗りの分離は保留。
+- [前室側](https://somiyagawa.github.io/late-antiquity-rpg-3d/landscape.html#amunnorthdoor)。図59の3–4と7–8はトトメス2世に改刻、5–6はトトメス3世。独立した供物列の右上に末期王朝期の漆喰補修。まぐさ中央にも同時期の補修を仮定したが、報告は可能性に留める。
+- 確度が高いのは向き、銘文の段数と改刻、供物の位置。アッダーの時代には再刻・補修後の古い装飾とした。中世の獣頭破壊や廃用後の翼の損傷を遡らせず、時期不明の梁穴も除いた。頭部・色・器の数と細部・3世紀の残存度は推定。図像は独自の略図。空欄は文字の省略を示し、無銘の復元ではない。銘文は[図57](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/47)・[図59](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/49)で確認できる。
+
+The south door of L opens into N in the survey. The game retains the blocked cell and the existing detour. Compare the animal register and three lines of titles on the L face with the single line and plaster repairs in N. Colours and lost heads are estimated. Consult plates 57 and 59 for lettering.
+
 ## 2026年12月19日　ナオス室P東壁の着衣と供物台
 
 本編は thebes → v13_thebes_west → temple_medinet_habu。アッダーの3世紀の訪問時に見えた可能性のある旧浮彫。現在の祭儀としては演出しない。徒歩で (14,1) から下を向くと北側の供物、(11,1) から下を向くと南側の着衣が見える。実際の[東壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amuncloth)は連続し、中央に出入口はない。ゲームの既存通路 (12–13,2) と調査地点 (12,2) を保つため本編だけ二分した。図51の1 m尺から図像帯の幅は約2.5 m、見学用の左右余白を含む表示幅3.36はゲーム単位。本編は各幅0.94に縮小し、石材の水平目地二段に浅い凹みを付けた。
