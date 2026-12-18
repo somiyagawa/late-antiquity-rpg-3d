@@ -6,9 +6,9 @@ const engine=read('public/assets/modules/mihr3d-engine.js');
 const sites=read('public/assets/modules/monument-sites.js');
 const window={};
 const source=engine.replace('window.Mihr3D={','{const Xe={y:.72},te={b:0};'+read('scripts/alexandria_light.js')+
-  '\nwindow.test={mhShipMesh,mhPolisFinish,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O};}window.Mihr3D={');
+  '\nwindow.test={mhShipMesh,mhPolisFinish,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In};}window.Mihr3D={');
 vm.runInNewContext(source,{window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
-const {mhShipMesh,mhPolisFinish,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O}=window.test;
+const {mhShipMesh,mhPolisFinish,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In}=window.test;
 const ship={len:1.36,sail:'furled',kind:'grain',col:'#2f4a66'};
 const base=mhShipMesh(ship),detail=mhShipMesh({...ship,isis:true});
 assert.ok(detail.p.length>base.p.length*2);
@@ -30,7 +30,7 @@ for(const [name,m] of Object.entries(materials)){
   shaders[name]=shader;
 }
 assert.match(shaders.water.fragmentShader,/float hull=/);
-assert.match(shaders.water.fragmentShader,/g\*=.14/);
+assert.match(shaders.water.fragmentShader,/g\*=\.12/);
 assert.match(shaders.world.fragmentShader,/float seam=/);
 assert.match(shaders.figure.fragmentShader,/float weave=/);
 assert.match(shaders.figure.vertexShader,/axLocal=position/);
@@ -46,7 +46,29 @@ for(const hour of [8.4,17.4,22]){
   assert.ok(shaders.water.uniforms.axSky.value.toArray().every(Number.isFinite));
   assert.equal(scene.fog.far,460);
 }
+assert.match(shaders.water.fragmentShader,/axMarine/);
+const group=new ei(),hull=new Gt(new Vt(),new In());
+hull.name='ships';hull.position.y=2;group.add(hull);
+const frame={__mhAt:{z:282}},eye={position:{y:1}};
+let pass=0,buffer=null;
+const renderer={
+  shadowMap:{autoUpdate:true},getClearColor(){},getClearAlpha(){return 1},
+  getRenderTarget(){return buffer},setRenderTarget(t){buffer=t},setClearColor(){},clear(){},
+  render(s,c){
+    pass++;assert.equal(c,eye);assert.equal(buffer.width,320);
+    s.updateMatrixWorld(true);
+    assert.equal(s.children[0].children[0].matrixWorld.elements[13],-2.5);
+  }
+};
+lights.reflect(frame,group,eye,renderer,1024);
+assert.equal(pass,1);assert.equal(buffer,null);assert.equal(renderer.shadowMap.autoUpdate,true);
+const water=shaders.water.uniforms;
+assert.ok(water.axMarine.value.isTexture);assert.equal(water.axReflect.value,1);
+lights.reflect({__mhAt:{z:400}},group,eye,renderer,1024);
+assert.equal(pass,1);assert.equal(water.axReflect.value,0);
+lights.release();assert.equal(water.axMarine.value,null);
 lights({id:'elsewhere'});
+lights.reflect(frame,group,eye,renderer,1024);assert.equal(pass,1);
 assert.equal(shaders.figure.uniforms.axEnabled.value,0);
 assert.equal(constants.uRim.value,.32);
 assert.ok(sites.includes('floorY: .065,'));

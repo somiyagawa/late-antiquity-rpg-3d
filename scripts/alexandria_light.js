@@ -1,5 +1,5 @@
 // Hook just the field materials. The landscape viewer and other cities keep
-// their own lighting. No external textures or extra render pass are required.
+// their own lighting. Reflections reuse existing ship geometry.
 function mhPolisFinish(materials,constants){
   const enabled={value:0},skyTint={value:new je()};
   const horizon=new je().setRGB(.39,.67,.84),zenith=new je().setRGB(.027,.21,.51);
@@ -66,46 +66,117 @@ function mhPolisFinish(materials,constants){
     }
     diffuseColor.rgb=base;`);
   });
+  // Render only the hulls, rigging and sails below the water plane. Reuse
+  // the fleet buffers and the field camera, without a second city pass.
+  const reflection={value:null},weight={value:0};
+  let boats=null;
+  lights.release=()=>{
+    weight.value=0;reflection.value=null;
+    if(!boats)return;
+    boats.target.dispose();boats.paint.dispose();boats=null;
+  };
+  lights.reflect=(zone,group,camera,renderer,quality)=>{
+    weight.value=0;
+    if(!enabled.value||!group||!camera||!zone.__mhAt||te.b>.2)return;
+    const distance=Math.abs(zone.__mhAt.z-279.5);
+    if(distance>32||camera.position.y<-.18)return;
+    if(!boats){
+      const source=[];
+      group.traverse(item=>{
+        if(item.isMesh&&(item.name==='ships'||item.name==='ship'))source.push(item);
+      });
+      if(!source.length)return;
+      const scene=new Gn(),paint=new In({vertexColors:true,side:oi,toneMapped:false});
+      const mirror=new ei();mirror.scale.y=-1;mirror.position.y=-.50;scene.add(mirror);
+      const copies=source.map(obj=>{
+        const m=new Gt(obj.geometry,paint);
+        m.matrixAutoUpdate=false;mirror.add(m);return m;
+      });
+      const w=quality>=4096?768:quality>=2048?512:320;
+      const target=new Mt(w,Math.round(w*.6),{depthBuffer:true,stencilBuffer:false});
+      target.texture.generateMipmaps=false;
+      boats={source,scene,paint,copies,target,clear:new je()};
+    }
+    const {source,scene,paint,copies,target,clear}=boats;
+    source.forEach((obj,i)=>{
+      obj.updateWorldMatrix(true,false);
+      copies[i].matrix.copy(obj.matrixWorld);
+      copies[i].matrixWorldNeedsUpdate=true;
+      copies[i].visible=obj.visible;
+    });
+    const old=renderer.getRenderTarget(),alpha=renderer.getClearAlpha(),shadows=renderer.shadowMap.autoUpdate;
+    renderer.getClearColor(clear);
+    try{
+      renderer.shadowMap.autoUpdate=false;
+      renderer.setRenderTarget(target);renderer.setClearColor(0,0);
+      renderer.clear();renderer.render(scene,camera);
+      reflection.value=target.texture;weight.value=Math.min(1,(32-distance)*.125);
+    }finally{
+      renderer.setRenderTarget(old);renderer.setClearColor(clear,alpha);
+      renderer.shadowMap.autoUpdate=shadows;
+    }
+  };
   wrap(materials.water,'sea',s=>{
-    s.fragmentShader=s.fragmentShader.replace('diffuseColor.a = clamp(mix(.58',`
+    s.uniforms.axMarine=reflection;s.uniforms.axReflect=weight;
+    s.vertexShader='varying vec4 axClip;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\naxClip=gl_Position;');
+    s.fragmentShader='uniform sampler2D axMarine;uniform float axReflect;varying vec4 axClip;\n'+s.fragmentShader.replace('diffuseColor.a = clamp(mix(.58',`
     if(axEnabled>.5){
       vec3 eye=normalize(cameraPosition-vWPos);
       float range=length(cameraPosition-vWPos);
       float shore=1.-smoothstep(0.,.36,depth);
-      float bands=mh_noise(fp*vec2(1.35,3.)+vec2(-.17,.09)*uTime);
-      float glint=mh_noise(fp*vec2(5.,18.)+vec2(.73,-.34)*uTime);
-      float ripple=(bands-.5)*.78+(glint-.5)*.36*(1.-smoothstep(6.,36.,range));
-      vec3 sea=mix(vec3(.004,.095,.136),vec3(.009,.29,.263),shore*.8+bands*.16);
-
-      float fresnel=pow(1.-clamp(eye.y+.19*ripple,0.,1.),4.);
-      sea=mix(sea,axSky*vec3(.24,.44,.54),fresnel*.53);
-      // Estimate the silhouette reflected by the large berthed hull.
+      float lod=1.-smoothstep(4.,29.,range);
+      vec2 drift=vec2(.16,-.1)*uTime;
+      float roll=mh_noise(fp*vec2(1.3,4.6)+drift);
+      float crossWave=mh_noise(fp*vec2(5.4,13.)-drift*2.4);
+      float shortWave=mh_noise(fp*vec2(11.,32.)+drift*3.);
+      float ripple=(roll-.5)*.73+((crossWave-.5)*.5+(shortWave-.5)*.25)*lod;
+      float crest=smoothstep(.53,.81,roll*.42+crossWave*.39+shortWave*.19);
+      float facing=clamp(eye.y+.26*ripple,0.,1.);
+      float fresnel=pow(1.-facing,4.);
+      float patches=mh_noise(fp*.34+vec2(3.,5.));
+      vec3 sea=mix(vec3(.005,.071,.136),vec3(.014,.355,.279),clamp(shore*.51+patches*.61,0.,1.));
+      sea*=.73+.44*roll+.52*ripple;
+      vec3 skyColour=mix(axSky*vec3(.26,.43,.59),axSky*.72,smoothstep(18.,120.,range));
+      sea=mix(sea,skyColour,.58*fresnel);
       vec2 q=fp-vec2(405.,277.8);
       float hull=1.-smoothstep(3.05,3.6,abs(q.x+.22*ripple));
       hull*=1.-smoothstep(.9,1.95,abs(q.y+.45*ripple));
-      sea=mix(sea,vec3(.017,.046,.061),hull*.81);
-      float whitecap=smoothstep(.57,.81,glint*.51+bands*.49);
-      sea=mix(sea,vec3(.59,.76,.72),whitecap*shore*.42);
-      diffuseColor.rgb=sea*(.93+.34*ripple);
-      diffuseColor.a=.97;
+      sea=mix(sea,vec3(.006,.044,.056),hull*.68);
+      float edge=1.-smoothstep(.00,.21,abs(q.y-1.7+.084*ripple));
+      sea=mix(sea,vec3(.74,.92,.87),crest*lod*(.12+.57*edge+.13*shore));
+      diffuseColor.rgb=sea;diffuseColor.a=.985;
     }else diffuseColor.a = clamp(mix(.58`).replace('roughnessFactor = mix(.045, .75, foam);',`
-    roughnessFactor=axEnabled>.5?mix(.22,.5,smoothstep(6.,46.,length(cameraPosition-vWPos))):mix(.045,.75,foam);`)
+    roughnessFactor=axEnabled>.5?mix(.143,.48,smoothstep(5.,48.,length(cameraPosition-vWPos))):mix(.045,.75,foam);`)
     .replace('vec3 wn = normalize(vec3(-g.x, 1., -g.y));',`
     if(axEnabled>.5){
-      float lod=1.-smoothstep(5.,45.,length(cameraPosition-vWPos));
-      g*=.14+.49*lod;
-      g+=vec2(.022,.034)*sin(dot(p,vec2(5.7,12.1))+uTime*1.3)*lod;
+      float lod=1.-smoothstep(4.,42.,length(cameraPosition-vWPos));
+      g*=.12+.54*lod;
+      g+=vec2(.023,.048)*sin(dot(p,vec2(4.7,14.7))+uTime*1.3)*lod;
     }
     vec3 wn = normalize(vec3(-g.x, 1., -g.y));`)
-    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    .replace('#include <opaque_fragment>',`
     if(axEnabled>.5){
       vec3 eye=normalize(cameraPosition-vWPos);
-      vec3 ray=normalize(vec3(eye.x,-eye.y,eye.z));
-      float spark=max(0.,dot(ray,-normalize(axSun)));
-      float lift=1.-smoothstep(.06,.45,eye.y);
-      totalEmissiveRadiance+=axSky*vec3(.011,.036,.059)*lift;
-      totalEmissiveRadiance+=vec3(1.,.78,.48)*pow(spark,60.)*max(0.,fn-.48)*3.8*(1.-uNight);
-    }`);
+      float range=length(cameraPosition-vWPos);
+      float r=mh_noise(vWPos.xz*vec2(3.1,16.2)+vec2(uTime*.36,-uTime*.25));
+      float d=mh_noise(vWPos.xz*vec2(7.,32.)-uTime*.37);
+      float close=1.-smoothstep(8.,38.,range);
+      if(axReflect>0. && axClip.w>0.){
+        vec2 uv=axClip.xy/axClip.w*.5+.5;
+        vec2 offset=vec2(.018*(d-.5),.093*(r-.5)+.032*(d-.5))*(.18+.82*close);
+        uv=clamp(uv+offset,.001,.999);
+        vec4 m=texture2D(axMarine,uv)*.6+texture2D(axMarine,uv+vec2(0.,.004))*.2+texture2D(axMarine,uv-vec2(0.,.004))*.2;
+        float strength=axReflect*(.77-.21*d)*(.44+.56*close);
+        vec3 reflected=m.rgb*vec3(.44,.58,.63)*(.22+.78*axSky);
+        outgoingLight=outgoingLight*(1.-m.a*strength)+reflected*strength;
+      }
+      vec3 n=normalize(vec3(.28*(d-.5),1.,.55*(r-.5)));
+      float sun=max(0.,dot(reflect(-eye,n),normalize(axSun)));
+      vec3 amber=mix(vec3(1.,.50,.18),vec3(1.,.95,.84),smoothstep(.06,.66,axSun.y));
+      outgoingLight+=amber*(1.-uNight)*(.24*pow(sun,22.)+4.*pow(sun,270.))*(.18+.82*close);
+      outgoingLight+=axSky*vec3(.014,.047,.061)*(1.-smoothstep(.1,.59,eye.y));
+    }
+    #include <opaque_fragment>`);
   });
   wrap(materials.figure,'linen',s=>{
     s.vertexShader='varying vec3 axLocal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\naxLocal=position;');

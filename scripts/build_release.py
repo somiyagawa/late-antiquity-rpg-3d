@@ -16,6 +16,7 @@ from landscape import adapt_landscape
 from open_world import adapt_open_world
 from alexandria import streets
 from alexandria_visual import visual
+from alexandria_links import continuity
 from release_art import html_illustrations, illustrations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -116,7 +117,7 @@ def tag(name, version='', *, lazy=True):
 
 
 def adapt(name, body, restore=False):
-    if restore: body = adapt_open_world(name, streets(name, visual(name, body, True), True), True)
+    if restore: body = adapt_open_world(name, streets(name, visual(name, continuity(name, body, True), True), True), True)
     if name == 'mihr3d-engine.js':
         body = adapt_landscape(body, restore)
     if name == 'monument-sites.js':
@@ -140,7 +141,7 @@ def adapt(name, body, restore=False):
         if body.count(before) != 1:
             raise ValueError(f'Expected one matching source edit in {name}: {before[:65]!r}')
         body = body.replace(before, after)
-    return body if restore else visual(name, streets(name, adapt_open_world(name, body)))
+    return body if restore else continuity(name, visual(name, streets(name, adapt_open_world(name, body))))
 
 
 def media_map(body, name, public, restoring=False):

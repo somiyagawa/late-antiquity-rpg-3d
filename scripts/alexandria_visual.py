@@ -14,10 +14,21 @@ def visual(name, body, restore=False):
         # vM lays each street slab from -.012 to .013, scaled by renderScale 5.
         edits.append(('floorY: .05,     // the height of the paving',
                       'floorY: .065,    // the height of the paving'))
+        before('          z.fleet = fleet; z.fleetWater = -.05;',snippet('coasters'))
         before('            if (shop) for (const u of half > .3 ? [-.5, .5] : [0]) {', snippet('facades'))
     elif name == 'mihr3d-engine.js':
+        before('    facia(16.71,7.69,.23,.55,sand);',snippet('arcade'))
+        before('  if (set) {   // the square sail',snippet('sails')+'  else ')
+        edits.append(("s.top || '', s.isis ? 1 : 0].join('|')", "s.top || '', s.isis ? 1 : 0, !!s.empory].join('|')"))
+        edits.append(('Me=J?yt(te.mon.r*1.7+10,30,280):C.close?15:24',
+                      "Me=J?yt(te.mon.r*1.7+10,30,280):C.walk&&It?.id==='alexandria_polis'?(ut.shadow<=1024?6.5:10):C.close?15:24"))
+        edits.append(('f.shadow.normalBias=J?Math.min(.35,.018*Me/15):.018,',
+                      "f.shadow.normalBias=J?Math.min(.35,.018*Me/15):C.walk&&It?.id==='alexandria_polis'?.005:.018,"))
+        edits.append(('Te.enabled=C.close&&C.swoop', "Te.enabled=!(C.walk&&It?.id==='alexandria_polis')&&C.close&&C.swoop"))
         before('if (o.top) { const tc = col(o.top)', snippet('ship'))
         before('function Be(){polisFleet?.dispose();', snippet('light')+'\nconst axLighting=mhPolisFinish(h,c);\n')
+        before('polisFleet?.dispose();polisFleet=null;', 'axLighting.release();')
+        before('if(Te&&(Te.enabled=', 'axLighting.reflect(It,jt?.group,o,r,ut.shadow);')
         before('c.uSunDir.value.copy(Xe);let J=te.b>.5','axLighting(It,a,g,f,d,ne,C.walk);')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', 'if(It?.id==="alexandria_polis")Me.polisPortrait=true;')
         before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))

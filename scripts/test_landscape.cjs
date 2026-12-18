@@ -151,15 +151,34 @@ if(global.gc)global.gc();
   mhCanopicField(batch,zone);
   const a=batch.a;
   assert.ok(a.length%30===0 && a.length/30<28000 && a.every(Number.isFinite));
-  let shafts=0,cloth=0,paving=0;
+  let shafts=0,cloth=0,paving=0,banners=0,tiles=0;
   for(let i=0;i<a.length;i+=10){
     const x=(a[i]-87)*40,y=(a[i+1]-.013)*40,z=(a[i+2]-80)*40;
     if(y>.05)assert.ok(x<=-60+1e-5 || x>=-20-1e-5);
     if(a[i+9]===9)shafts++;
-    if(a[i+9]===6){assert.ok(x>-12 && x<-4 && z<-13);cloth++;}
+    // Material 6 is shared by the stall, hanging banners and roof tiles.
+    // Keep the exact original canopy footprint and count separately.
+    if(a[i+9]===6){
+      if(y>8.9){
+        assert.ok(y<9.1 && Math.abs(z)>16 && Math.abs(z)<21.1 && Math.abs(x)<=60);
+        tiles++;
+      }else if(Math.abs(Math.abs(z)-15.88)<.39){
+        const cell=87+Math.round(x/40);
+        const centre=40*(cell-87)+((cell+Math.sign(z))%2===0?-5:15);
+        assert.ok(Math.abs(x-centre)<1.25 && y>3.2 && y<7.3);
+        banners++;
+      }else{
+        assert.ok(x>-12 && x<-4 && z<-13);
+        cloth++;
+      }
+    }
     if(a[i+9]===2){assert.ok(y>0 && y<.05);paving++;}
   }
-  assert.ok(shafts && cloth && paving);
+  assert.ok(shafts && paving);
+  assert.equal(cloth,18*2*6);
+  assert.equal(banners,12*(12*8*6+24*6));
+  assert.equal(tiles,4*40*6);
+  console.log('Canopic street',a.length/30,'triangles');
   const baseline=S0({...zone,id:'another_hall'});
   const shipped=S0(zone);
   assert.equal(shipped.length-baseline.length,a.length);

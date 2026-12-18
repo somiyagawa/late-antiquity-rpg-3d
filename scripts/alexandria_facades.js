@@ -40,6 +40,30 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
       }
     }
   }
+  // Shallow balconies and shade cloth at upper windows. The sill stays
+  // above the ground-level entrances, with no new collision footprints.
+  if(ht>.195&&half>=.2&&(shop||colour>.54)){
+    const u=half*(win[k%win.length]),w=Math.min(.148,half*.58);
+    slab(u,.128,.034,w+.014,.009,.072,stone);
+    slab(u,.133,.064,w+.01,.004,.007,lintel);
+    slab(u,.158,.066,w+.012,.004,.006,shutters);
+    for(let j=-4;j<=4;j++){
+      const a=u+j*w/8;
+      slab(a,.137,.065,.004,.022,.004,j%2?shutters:lintel);
+      if(j%4===0)slab(a,.12,.032,.006,.01,.062,lintel);
+    }
+    for(const s of [-1,1])slab(u+s*w/2,.136,.066,.005,.055,.005,lintel);
+    for(let j=0;j<9;j++){
+      const a=u-w/2+w*j/9,b=a+w/9,dy=.004*Math.sin(Math.PI*j/9);
+      e.quad(P0(a,.199,.002),P0(b,.199,.002),P0(b,.193-dy,.071),P0(a,.193-dy,.071),
+             j%4===0?sillC:stripe,PL,[cx,-1,cz]);
+    }
+    if(colour>.35){
+      const c=colour>.65?stripe:shutters;
+      q(u-.034,u+.017,.111,.16,c,.070);
+      for(const y of [.115,.121,.152])q(u-.034,u+.017,y,y+.002,reedGold,.071);
+    }
+  }
   if(!shop&&!enter){
     const u=(hash(k,7)-.5)*half;
     slab(u,.086,.009,.067,.009,.022,stone);

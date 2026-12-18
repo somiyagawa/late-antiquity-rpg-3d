@@ -445,7 +445,7 @@ const MH_ALEX_CSS=`
 #polisTools button,#polisBoard button{border:1px solid #c8ae7c87;background:#13282afa;color:#ffedc1;font:600 13px/1.5 system-ui;min-height:36px;padding:7px 13px;cursor:pointer;border-radius:5px}
 #polisTools button:first-child{background:#ebc586;color:#221c16}
 #polisTools button:hover,#polisBoard button:not(:disabled):hover{background:#326267;color:white}
-#viewField:has(#fieldDialogueBoxWrap:not(.hidden)) #polisTools{bottom:clamp(176px,33vh,240px)}
+#viewField:has(#fieldDialogueBoxWrap:not(.hidden)) #polisTools{display:none}
 #polisBoard{inset:0;margin:auto;position:fixed;color:#f6f0de;background:linear-gradient(130deg,#142c2f,#101b1d);border:1px solid #b09b71;padding:22px;width:min(860px,94vw);max-height:93dvh;overflow:auto;font:14px/1.5 system-ui;box-shadow:0 15px 90px #0009;border-radius:10px;box-sizing:border-box}
 #polisBoard::backdrop{background:#071616b5;backdrop-filter:blur(4px)}
 #polisBoard header,#polisBoard main{display:flex;align-items:center;gap:18px}
@@ -474,7 +474,6 @@ const MH_ALEX_CSS=`
  #polisTools button{padding:5px 7px;font-size:11px}
  #viewField.polis3d #mhWalkHud{left:12px;bottom:59px}
  #viewField.polis3d.padOpen #polisTools{bottom:46%}
- #viewField:has(#fieldDialogueBoxWrap:not(.hidden)) #polisTools{bottom:45%}
  #viewField.polis3d .zoneHead{visibility:hidden}
 }
 @media(max-width:620px){

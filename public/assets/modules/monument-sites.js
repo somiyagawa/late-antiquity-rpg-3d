@@ -5464,6 +5464,13 @@ const MONUMENT_SITES = (() => {
             if (b - a > 4) way([[a + .3, 107], [b - .3, 107]], false, .2, [{len: .2, v: .05, ph: .1, kind: 'river'}, {len: .18, v: .05, ph: 1.1, kind: 'river', sail: 'none'}]); }
           way([[110, 119], [176, 119]], false, .6, [{len: .24, v: .06, ph: .3, kind: 'river'}, {len: .22, v: .06, ph: 1.4, kind: 'river'}]);
           way([[118, 123], [190, 122]], false, .6, [{len: .2, v: .05, ph: .8, kind: 'river', sail: 'none'}]);
+          // A local working circuit in the open water between the Emporion
+          // berth and the existing deep-water routes. No traveller exits.
+          const circuit=round([[77.45,53.6],[78.7,52.84],[84,52.87],[85.5,53.24],[84.4,54.12],[78.6,54.05]],true);
+          if(circuit.every(([x,y])=>wetP(x,y,.44)))for(const [phase,len,col] of [[.14,.61,'#933429'],[.64,.46,'#136268']]){
+            fleet.push({id:'s'+fleet.length,kind:'merchant',len,sail:'set',col,empory:true,
+                        path:circuit,loop:true,ph:phase,v:.123});
+          }
           z.fleet = fleet; z.fleetWater = -.05;
         }
         // ---- animals (2026-12-11 (4)): donkeys in the streets, camels at the Canopic gate, at the landings and on the
@@ -5639,6 +5646,30 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
         q(a-.0013,a+.0013,lv,lv+.042,reedGold,.009);
         q(a-.015,a+.015,lv+.029,lv+.031,reedGold,.009);
       }
+    }
+  }
+  // Shallow balconies and shade cloth at upper windows. The sill stays
+  // above the ground-level entrances, with no new collision footprints.
+  if(ht>.195&&half>=.2&&(shop||colour>.54)){
+    const u=half*(win[k%win.length]),w=Math.min(.148,half*.58);
+    slab(u,.128,.034,w+.014,.009,.072,stone);
+    slab(u,.133,.064,w+.01,.004,.007,lintel);
+    slab(u,.158,.066,w+.012,.004,.006,shutters);
+    for(let j=-4;j<=4;j++){
+      const a=u+j*w/8;
+      slab(a,.137,.065,.004,.022,.004,j%2?shutters:lintel);
+      if(j%4===0)slab(a,.12,.032,.006,.01,.062,lintel);
+    }
+    for(const s of [-1,1])slab(u+s*w/2,.136,.066,.005,.055,.005,lintel);
+    for(let j=0;j<9;j++){
+      const a=u-w/2+w*j/9,b=a+w/9,dy=.004*Math.sin(Math.PI*j/9);
+      e.quad(P0(a,.199,.002),P0(b,.199,.002),P0(b,.193-dy,.071),P0(a,.193-dy,.071),
+             j%4===0?sillC:stripe,PL,[cx,-1,cz]);
+    }
+    if(colour>.35){
+      const c=colour>.65?stripe:shutters;
+      q(u-.034,u+.017,.111,.16,c,.070);
+      for(const y of [.115,.121,.152])q(u-.034,u+.017,y,y+.002,reedGold,.071);
     }
   }
   if(!shop&&!enter){

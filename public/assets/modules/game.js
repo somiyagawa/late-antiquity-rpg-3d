@@ -1340,10 +1340,122 @@ function drawInterior2d(ctx,zone){
  if(!zone.indoor){for(const [d,label]of [[zone.innDoor,'宿'],[zone.houseDoor,'戸']])if(d){ctx.fillStyle='#4a4838';ctx.fillRect(d.x*TILE+TILE*.2,d.y*TILE+TILE*.2,TILE*.6,TILE*.6);ctx.fillStyle='#eee1b6';ctx.font=`${TILE*.32}px sans-serif`;ctx.textAlign='center';ctx.fillText(label,d.x*TILE+TILE*.5,d.y*TILE+TILE*.62);}return;}for(const f of zone.furniture){const x=f.x*TILE,y=f.y*TILE;ctx.fillStyle=f.type==='bed'?'#a69073':f.type==='jar'||f.type==='jars'?'#a87853':'#76644c';ctx.fillRect(x+TILE*.13,y+TILE*.18,TILE*.74,TILE*.64);ctx.fillStyle='#eee1b6';ctx.font=`${TILE*.32}px sans-serif`;ctx.textAlign='center';ctx.fillText({bed:'寝',lamp:'灯',shelf:'棚',counter:'帳',desk:'書',jar:'甕',jars:'甕',table:'卓',stool:'椅',screen:'仕'}[f.type]||'・',x+TILE*.5,y+TILE*.62);}
 }
 
+// Older 16 by 11 city boards are still the authoritative source for record,
+// person and debate IDs. Project them onto the walkable streets at runtime.
+// Do not edit the source dictionaries used for historical and save validation.
+const mhCityLinks=(()=>{
+  const id='alexandria_polis',port='district_alexandria_harbour',palace='alexandria_q_brucheion',market='v13_alex_bookmarket';
+  const districts=new Map([
+    ['alexandria',{at:[437,402],people:[[441,401],[434,403],[428,401],[443,403],[450,401],[425,403]],records:[[433,401],[440,403],[444,401],[418,403],[453,403],[447,403]]}],
+    [port,{at:[407,287],people:[[410,284],[402,285]],records:[[399,282],[405,283],[413,283]]}],
+    [palace,{at:[522,252],people:[[521,249],[523,254]],records:[[521,256],[523,248]]}],
+    [market,{at:[407,352],people:[[406,349],[408,355],[406,358]],records:[[406,354],[408,347],[408,360]]}]
+  ]);
+  let source,view;
+  function field(z){
+    if(z?.id!==id)return z;
+    if(source===z)return view;
+    const city=Object.defineProperties({},Object.getOwnPropertyDescriptors(z));
+    city.npcs=z.npcs.slice();city.landmarks=z.landmarks.slice();
+    city.districtDoors=z.districtDoors.filter(d=>!districts.has(d.target));
+    const key=(x,y)=>x+','+y;
+    const used=new Set([...city.npcs,...city.landmarks,...city.districtDoors,...z.furniture,z.spawn].filter(Boolean).map(q=>key(q.x,q.y)));
+    for(const {at} of districts.values())used.add(key(...at));
+    // Keep new interactions off the centre line of the road and away from
+    // existing furniture. Every person needs a free square to talk from.
+    const place=([cx,cy])=>{
+      const free=(x,y)=>z.grid[y]?.[x]==='.'&&!used.has(key(x,y));
+      for(let r=0;r<=12;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+        const x=cx+i,y=cy+j;
+        if(!free(x,y)||!(free(x+1,y)||free(x-1,y)||free(x,y+1)||free(x,y-1)))continue;
+        used.add(key(x,y));return {x,y};
+      }
+      throw Error('No free street at '+key(cx,cy));
+    };
+    for(const [zone,{people,records,at}] of districts){
+      const old=resolveGameZone(zone);if(!old)continue;
+      for(const [list,spots] of [['npcs',people],['landmarks',records]]){
+        for(const [i,p] of (old[list]||[]).entries()){
+          if(city[list].some(q=>q.id===p.id))continue;
+          city[list].push({...p,...place(spots[i]||at),streetSource:zone});
+        }
+      }
+    }
+    const link=(target,at,title)=>{
+      if(!resolveGameZone(target)||city.districtDoors.some(d=>d.target===target))return;
+      const door=resolveGameZone(port)?.districtDoors?.find(d=>d.target===target);
+      city.districtDoors.push({...door,target,...place(at),title:door?.title||title,label:door?.label||title});
+    };
+    link('v15_med_ship',[416,283],'海路・ガザのマイウマへ');
+    link('inn_alexandria',[435,404],'旅人の宿');
+    link('house_alexandria',[428,404],'書簡を預かる家');
+    source=z;view=city;return city;
+  }
+  function arrival(target,from){
+    const z=INTERIOR_ZONES[id];
+    if(!districts.has(target)||!z?.spawn)return null;
+    const city=field(z);
+    // Prefer the matching actual doorway on re-entry, then the relevant
+    // neighbourhood. An intentional city warp always lands on the avenue.
+    const door=city.districtDoors.find(d=>d.target===from);
+    let [x,y]=districts.get(target).at;
+    if(door){x=door.x;y=door.y}
+    if(target==='alexandria'&&districts.has(from)&&from!==target)[x,y]=districts.get(from).at;
+    const open=(x,y)=>city.grid[y]?.[x]==='.'&&!city.npcs.some(n=>n.x===x&&n.y===y)&&!city.furniture.some(n=>n.x===x&&n.y===y);
+    for(const [dx,dy] of (door?[[0,1],[0,-1],[1,0],[-1,0],[0,0]]:[[0,0],[0,1],[1,0],[0,-1],[-1,0]])){
+      if(open(x+dx,y+dy))return {zoneId:id,x:x+dx,y:y+dy};
+    }
+    return {zoneId:id,x:z.spawn.x,y:z.spawn.y};
+  }
+  function exits(z){
+    if(z.id!==id)return z.exits;
+    const routes={};
+    for(const [dir,target] of Object.entries({left:'road_libya_coast',up:'w_piraeus',right:'road_delta_west',down:'lake_delta_north'})){
+      const door=z.districtDoors.find(d=>d.target===target);
+      if(door&&door.spawn)routes[dir]={target,...door.spawn};
+    }
+    return routes;
+  }
+  // The small-room painter decorates every tile. For the 870-wide city
+  // only visit the current viewport, using the same click transform.
+  function plan(ctx,city,camera,size){
+    const {offsetX,offsetY,width,height,scale}=camera,t=size*scale;
+    const l=Math.max(0,Math.floor(-offsetX/t)),r=Math.min(city.grid[0].length,Math.ceil((width-offsetX)/t));
+    const u=Math.max(0,Math.floor(-offsetY/t)),b=Math.min(city.grid.length,Math.ceil((height-offsetY)/t));
+    const rect=(color,x,y,w,h)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+    ctx.save();
+    for(let j=u;j<b;j++)for(let i=l;i<r;i++){
+      const ch=city.grid[j][i],x=i*size,y=j*size,n=(i*37+j*13+i*j)%7;
+      if(ch==='~'){
+        rect('#377a88',x,y,size+1,size+1);
+        rect('#68a29f',x+4+n*5,y+18+n*6,28,2);
+      }else if(ch==='.'){
+        rect('#c2a780',x,y,size+1,size+1);
+        rect(n<3?'#e9d1aa':'#e1c79f',x+1,y+1,size-2,size-2);
+        if(city.grid[j-1]?.[i]==='L')rect('#4633284d',x,y,size,13);
+        if(city.grid[j][i-1]==='L')rect('#46332840',x,y,10,size);
+      }else{
+        rect('#764f3f',x,y,size+1,size+1);
+        rect(ch==='#'?'#978374':n<3?'#b46d4c':'#ad6549',x+1,y+1,size-2,size-5);
+        if(city.grid[j-1]?.[i]!==ch)rect('#f2d195',x,y,size,5);
+        if(city.grid[j][i-1]!==ch)rect('#dab278',x,y,5,size);
+      }
+    }
+    for(const {x,y} of city.furniture)if(x>=l&&x<r&&y>=u&&y<b)
+      rect('#836242',x*size+10,y*size+12,size-20,size-21);
+    for(const {x,y} of city.districtDoors){
+      ctx.save();ctx.translate((x+.5)*size,(y+.5)*size);ctx.rotate(Math.PI/4);
+      rect('#175056',-24,-24,48,48);rect('#ffdb83',-16,-16,32,32);ctx.restore();
+    }
+    ctx.restore();
+  }
+  return {field,arrival,exits,plan};
+})();
+
     function getCurrentZone() {
       const z = resolveGameZone(state.zoneId) || OVERWORLD_ZONES.ctesiphon;
       if (!mhGridDepth) mhGridFor(z);
-      return z;
+      return mhCityLinks.field(z);
     }
 
     function roundRectPath(ctx, x, y, w, h, r) {
@@ -1373,7 +1485,7 @@ function renderTravelExits(zone){
  if(!label||!wrap)return;
  label.textContent=zone.title+' から';wrap.innerHTML='';
  for(const direction of ['left','up','right','down']){
-  const exit=zone.exits[direction],target=exit&&resolveGameZone(exit.target);if(!target)continue;
+  const exit=mhCityLinks.exits(zone)[direction],target=exit&&resolveGameZone(exit.target);if(!target)continue;
   const b=document.createElement('button');b.type='button';b.dataset.action='travel-exit';b.dataset.exitDirection=direction;b.dataset.originZone=zone.id;
   b.className='travelExitChoice';
   const side=document.createElement('span');side.textContent=EXIT_DIRECTIONS[direction].symbol+' '+EXIT_DIRECTIONS[direction].label+'の出口';
@@ -1388,7 +1500,7 @@ function openTravelMenu(){
 }
 function travelThroughExit(direction,origin){
  if(origin!==state.zoneId||!["up","right","down","left"].includes(direction))return;
- const exit=getCurrentZone().exits[direction];if(!exit||!resolveGameZone(exit.target))return;
+ const exit=mhCityLinks.exits(getCurrentZone())[direction];if(!exit||!resolveGameZone(exit.target))return;
  haltNavigation();document.getElementById('campMenuModal').classList.add('hidden');
  enterZone(exit.target,exit.x,exit.y,true);switchTab('field');document.getElementById('fieldExitBtn').focus();
 }
@@ -7661,9 +7773,10 @@ const mhWalkView = (() => {
       @media(max-height:480px){#mhWalkHud{display:none!important}}
     `;document.head.append(css);
   }
-  function set(next) {
-    enabled=!!next; sprint=false;manual=false;
-    try {localStorage.setItem('mihr3d.walkView',enabled?'1':'0');} catch {}
+  let overview=false;
+  function set(next,remember=true) {
+    overview=!remember&&(enabled||overview);enabled=!!next; sprint=false;manual=false;
+    if(remember)try {localStorage.setItem('mihr3d.walkView',enabled?'1':'0');} catch {}
     last=-Infinity;
     if(root) { root.hidden=!enabled; toggle.setAttribute('aria-pressed',String(enabled)); }
   }
@@ -7709,7 +7822,7 @@ const mhWalkView = (() => {
     ctx.save();ctx.translate(C,C);ctx.rotate(Number.isFinite(yaw)?yaw:0);ctx.strokeStyle='#ffffff66';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-18,-27);ctx.lineTo(0,-42);ctx.lineTo(18,-27);ctx.stroke();ctx.restore();
     const text=(sprint&&manual?l[5]+'  ·  ':'')+l[3];if(hint.textContent!==text)hint.textContent=text;
   }
-  return {active,tick,set,objective(id,point){objectiveZone=id;objectivePoint=point;},get enabled(){return enabled},get running(){return active()&&sprint&&manual},sprint(v){sprint=!!v},manual(v){manual=!!v}};
+  return {active,tick,set,resume(){if(overview){set(true,false);overview=false}},objective(id,point){objectiveZone=id;objectivePoint=point;},get enabled(){return enabled},get running(){return active()&&sprint&&manual},sprint(v){sprint=!!v},manual(v){manual=!!v}};
 })();
 
 // Decorative visitors, not new historical characters or interactive quests.
@@ -8167,7 +8280,7 @@ const MH_ALEX_CSS=`
 #polisTools button,#polisBoard button{border:1px solid #c8ae7c87;background:#13282afa;color:#ffedc1;font:600 13px/1.5 system-ui;min-height:36px;padding:7px 13px;cursor:pointer;border-radius:5px}
 #polisTools button:first-child{background:#ebc586;color:#221c16}
 #polisTools button:hover,#polisBoard button:not(:disabled):hover{background:#326267;color:white}
-#viewField:has(#fieldDialogueBoxWrap:not(.hidden)) #polisTools{bottom:clamp(176px,33vh,240px)}
+#viewField:has(#fieldDialogueBoxWrap:not(.hidden)) #polisTools{display:none}
 #polisBoard{inset:0;margin:auto;position:fixed;color:#f6f0de;background:linear-gradient(130deg,#142c2f,#101b1d);border:1px solid #b09b71;padding:22px;width:min(860px,94vw);max-height:93dvh;overflow:auto;font:14px/1.5 system-ui;box-shadow:0 15px 90px #0009;border-radius:10px;box-sizing:border-box}
 #polisBoard::backdrop{background:#071616b5;backdrop-filter:blur(4px)}
 #polisBoard header,#polisBoard main{display:flex;align-items:center;gap:18px}
@@ -8196,7 +8309,6 @@ const MH_ALEX_CSS=`
  #polisTools button{padding:5px 7px;font-size:11px}
  #viewField.polis3d #mhWalkHud{left:12px;bottom:59px}
  #viewField.polis3d.padOpen #polisTools{bottom:46%}
- #viewField:has(#fieldDialogueBoxWrap:not(.hidden)) #polisTools{bottom:45%}
  #viewField.polis3d .zoneHead{visibility:hidden}
 }
 @media(max-width:620px){
@@ -8214,7 +8326,7 @@ function fieldZoneKey(zone){return zone.id+'|'+(zone.archaeologyRevision||0)+'|'
 const diorama = (() => {
   const viewField = document.getElementById('viewField');
   const canvas = document.getElementById('diorama'), overlay = document.getElementById('worldMarks');
-  let engine = null, mode = '', walkTarget = null, lastZoneId = '';
+  let engine = null, mode = '', walkTarget = null, lastZoneId = '', failedField = '';
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const prefs = { quality: store('mihr3d.quality') || 'auto', time: store('mihr3d.time') || 'auto', battle: store('mihr3d.battle') || '3d' };
   let battleRef = null;
@@ -8360,6 +8472,9 @@ const diorama = (() => {
   }
   function render() {
     if (state.fieldStyle === 'painted') { window.__field3dActive = false; sync(); return false; }
+    if (mode==='legacy'&&failedField&&failedField!==state.zoneId){
+      failedField='';mode='';lastStyle='';
+    }
     if (mode === 'legacy') { window.__field3dActive = false; return legacyDiorama.render(); }
     if (!engine) {
       try { if (!supports3D()) throw Error('WebGL2 unavailable'); createEngine(); }
@@ -8380,12 +8495,13 @@ const diorama = (() => {
     } catch (err) {
       console.error('3D engine error; switching to compatible renderer', err);
       try { engine.dispose(); } catch (e) { }
-      engine = null; mode = 'legacy'; window.__field3dActive = false; lastStyle = '';
+      engine = null; mode = 'legacy'; failedField=state.zoneId; window.__field3dActive = false; lastStyle = '';
       return legacyDiorama.render();
     }
   }
   function control(action) {
-    if (['lens-zoom','lens-landmark','lens-reset','lens-style'].includes(action)) mhWalkView.set(false);
+    if(action==='lens-reset')mhWalkView.set(true);
+    if(action==='lens-zoom'||action==='lens-landmark')mhWalkView.set(false,false);
     if (action === 'lens-style') { legacyDiorama.control(action); lastStyle = ''; return; }
     if (mode !== 'three' || !engine) return legacyDiorama.control(action);
     const map = { 'lens-zoomin': 'zoom-in', 'lens-zoomout': 'zoom-out', 'lens-reset': 'reset-view', 'lens-landmark': 'landmark-view' };
@@ -9406,7 +9522,7 @@ function drawCachedFieldPlan(ctx,zone){
 let fieldPlanCamera=null;
 function updateFieldPlanCamera(canvas){
   const rect=canvas.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height);
-  const dpr=Math.min(width<650?1.5:2,window.devicePixelRatio||1),scale=Math.max(width/(GRID_W*TILE),height/(GRID_H*TILE));
+  const dpr=Math.min(width<650?1.5:2,window.devicePixelRatio||1),scale=Math.max(width/(GRID_W*TILE),height/(GRID_H*TILE),state.zoneId==='alexandria_polis'?Math.min(.76,Math.max(.34,width/1800)):0);
   const px=(visualPlayer.x+.5)*TILE,py=(visualPlayer.y+.5)*TILE;
   const offsetX=Math.min(0,Math.max(width-GRID_W*TILE*scale,width*.5-px*scale));
   const bottomSpace=width<650?145:100,topSpace=width<650?80:60;
@@ -9444,9 +9560,9 @@ function updateFieldPlanCamera(canvas){
       ctx.fillStyle=zone.indoor?'#8d775b':'#b39b73';ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.save();ctx.setTransform(camera.scale*camera.dpr,0,0,camera.scale*camera.dpr,camera.offsetX*camera.dpr,camera.offsetY*camera.dpr);
 
-      drawCachedFieldPlan(ctx,zone);
+      if(zone.id==='alexandria_polis')mhCityLinks.plan(ctx,zone,camera,TILE);else drawCachedFieldPlan(ctx,zone);
       // Quiet destination and discovery markers; meaning is also shown by the nearby action prompt.
-      for(let y=0;y<GRID_H;y++)for(let x=0;x<GRID_W;x++){
+      if(zone.id!=='alexandria_polis')for(let y=0;y<GRID_H;y++)for(let x=0;x<GRID_W;x++){
         const ch=zone.grid[y][x];if(!'^v<>'.includes(ch))continue;
         const cx=x*TILE+40,cy=y*TILE+44;
         ctx.fillStyle='#172f2be0';roundRectPath(ctx,cx-21,cy-17,42,32,3);ctx.fill();ctx.strokeStyle='#d4c093';ctx.lineWidth=1;ctx.stroke();
@@ -9629,6 +9745,12 @@ function updateFieldPlanCamera(canvas){
     }
 
     function enterZone(zoneId, newX, newY, speakArrival = false) {
+      mhWalkView.resume();
+      const streetEntry=mhCityLinks.arrival(zoneId,state.zoneId);
+      if(streetEntry){
+        if(!state.visitedZones.includes(zoneId))state.visitedZones.push(zoneId);
+        zoneId=streetEntry.zoneId;newX=streetEntry.x;newY=streetEntry.y;
+      }
       haltNavigation();
       if (queuedWalkTimer) { clearInterval(queuedWalkTimer); queuedWalkTimer = null; }
       const target = resolveGameZone(zoneId);
@@ -13612,7 +13734,7 @@ const maniWhispers = (() => {
 function updateFieldWayfinding(){
  const heading=document.getElementById('localName');if(heading){heading.title=heading.textContent;heading.setAttribute('aria-label',heading.textContent);}
  const zone=getCurrentZone(),button=document.getElementById('fieldExitBtn');
- if(button){button.textContent=zone.isDistrictRoom?'地区へ戻る':zone.indoor?'建物を出る':zone.isDistrict?'街へ戻る':'街を出る';button.setAttribute('aria-label',zone.isDistrictRoom?'建物を出て地区へ戻る':zone.indoor?'建物を出て街へ戻る':zone.isDistrict?'地区の出口から街へ戻る':'街の出口と行き先を選ぶ');}
+ if(button){button.textContent=zone.id==='alexandria_polis'?'街を出る':zone.isDistrictRoom?'地区へ戻る':zone.indoor?'建物を出る':zone.isDistrict?'街へ戻る':'街を出る';button.setAttribute('aria-label',zone.id==='alexandria_polis'?'街の出口と行き先を選ぶ':zone.isDistrictRoom?'建物を出て地区へ戻る':zone.indoor?'建物を出て街へ戻る':zone.isDistrict?'地区の出口から街へ戻る':'街の出口と行き先を選ぶ');}
  const objective=getFieldObjective(zone);
  maniWhispers.setObjective(objective.point); mhWalkView.objective(zone.id,objective.point);
  document.getElementById('localTask').textContent=objective.text;
@@ -13800,7 +13922,7 @@ function initBattleFixedViewport(){
         if(action==="inn-work"){beginInnWork();return;}
         if(action==="replay-prologue"){PROLOGUE.open();return;}
         if(action.startsWith("intro-")){opening.action(action);return;}
-        if(action==="open-exit-menu"){if(getCurrentZone().indoor)travelThroughExit('down',state.zoneId);else if(getCurrentZone().isDistrict)travelThroughExit('down',state.zoneId);else openTravelMenu();return;}
+        if(action==="open-exit-menu"){if(state.zoneId==="alexandria_polis")openTravelMenu();else if(getCurrentZone().indoor)travelThroughExit('down',state.zoneId);else if(getCurrentZone().isDistrict)travelThroughExit('down',state.zoneId);else openTravelMenu();return;}
         if(action==="travel-exit"){travelThroughExit(btn.dataset.exitDirection,btn.dataset.originZone);return;}
         if(action==="open-evidence"){openEvidence();return;}
         if(action==="close-evidence"){closeEvidence();return;}
