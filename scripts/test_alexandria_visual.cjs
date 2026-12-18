@@ -78,6 +78,51 @@ assert.equal((.025-.012)*5,.065);
 console.log('Alexandria ship',detail.p.length/9,'triangles, field shader hooks and pavement height OK');
 // Run the actual dock builder and the porter's rig without mounting a city.
 const traffic=engine.slice(engine.indexOf('function mhTrafficRig()'),engine.indexOf('const streetDetails=[];'));
+// Reuse the actual local costume override. Load only the resident, then
+// check that the loop hangs straight as the speaker gestures and turns.
+const costume=engine.slice(engine.indexOf('if(It?.id==="alexandria_polis"&&ee?.id==="district_alexandria_resident")'),
+                          engine.indexOf('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)'));
+const handWindow={};
+vm.runInNewContext(engine.replace('window.Mihr3D={',`{
+  const It={id:'alexandria_polis',parentCity:'alexandria',theme:'alexandria'};
+  const ee={id:'district_alexandria_resident',look:{sex:'m'},key:'greek_philosopher'};
+  const Me=mhDressSpec(P0(ee.key,ee,'egypt'),It,ee,false);
+  mhBearingSpec(Me,It,ee,ee.key,false);
+  ${costume}
+  window.hand=new Vc(Me,new on(),{x:410,z:284});
+}window.Mihr3D={`),{window:handWindow,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const hand=handWindow.hand,loop=hand.rig.arms[1].elbow.userData.coil;
+assert.equal(hand.spec.quayHand,true);
+assert.equal(loop.children.length,1);
+for(let i=0;i<=60;i++){
+  hand.talk=i/60;
+  hand.targetHeading=i*.04;
+  hand.update(.05,i/20);
+  hand.root.updateMatrixWorld(true);
+  const v=loop.matrixWorld.elements;
+  assert.ok(v.every(Number.isFinite)&&v[5]>0&&Math.hypot(v[4],v[6])<.001);
+}
+const merchant={kind:'merchant',len:.92,sail:'furled',col:'#226063'};
+const east=mhShipMesh({...merchant,boarding:true});
+assert.ok(east.p.length>mhShipMesh(merchant).p.length);
+assert.ok(east.p.length<4000*9);
+for(const key of ['p','c','n'])assert.ok(east[key].every(Number.isFinite));
+const landing=read('scripts/alexandria_landing.js');
+assert.ok(engine.includes(landing));
+assert.ok(sites.includes("id:'emporionEast'"));
+const stageWindow={};
+vm.runInNewContext(engine.replace('window.Mihr3D={',
+  '{const Y=new ei();'+traffic+'const streetDetails=[];'+landing+
+  'return streetDetails[0];}window.stage=mhTrafficRig();}window.Mihr3D={'),
+  {window:stageWindow,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const stage=stageWindow.stage;
+assert.ok(stage.geometry.attributes.position.array.every(Number.isFinite));
+stage.geometry.computeBoundingBox();
+const bounds=stage.geometry.boundingBox;
+assert.ok(bounds.max.z+stage.position.z<=279.55);
+assert.ok(bounds.min.z+stage.position.z<278.22);
+assert.ok(stage.geometry.attributes.position.count<3000*3);
+console.log('Landing and merchant triangles',stage.geometry.attributes.position.count/3,east.p.length/9);
 const berth=engine.slice(engine.indexOf('const berth=mhRegMesh()'),engine.indexOf('// A flock lower'));
 assert.ok(engine.includes(read('scripts/alexandria_quay.js')));
 const fixture=`

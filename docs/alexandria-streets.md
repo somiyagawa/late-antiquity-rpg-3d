@@ -49,3 +49,14 @@ Run `node scripts/test_alexandria_streets.cjs` for the movement, route and job t
 - 西暦240〜270年代の平時にあり得る荷扱いという推定。作業の時季、停泊位置、渡し板の三枚組と滑り止め、袋の色と数、量器の形は未確定。模型では一人が運搬と計量を兼ね、岸での袋の交換を短縮する。既存の地図縮尺と拡大された通行人に合わせており、実測寸法や所要時間の復元ではない。船体、岸壁、肩荷の先行考証は [大港の外観と荷担ぎ](landscape-3c.md) を参照。
 
 In WebGL 2 walk view, follow J → Great Harbour. Stand near (406,280) and look northwest. One worker carries a full sack up the boards, tips it over a measure and returns with a flattened bag. This combines separate roles shown on an early third-century Italian riverboat fresco. The Alexandrian berth, gangway construction and timing are conjectural. The gangway is scenery. No boarding route, job, dialogue or saved state is added.
+
+## 2026-12-18　大港の東側の乗船口
+
+本編で J → 大港。穀物の積み込み場から東へ進み、(416,281) から北を見る。青緑の舷側の切れ目に桟橋の板を渡し、陸からも船の位置を読めるようにした。水際の杭を暗くし、上部に綱を巻いた。乗船操作は従来の (416,283)「海路・ガザのマイウマへ」。桟橋は水上の描画で、通行可能な地図マスは増やしていない。
+
+- A. de Graauw, [Ancient Ports, vol. III, p. 19, “Alexandria Magnus Portus”](https://www.ancientportsantiques.com/wp-content/uploads/Documents/AUTHORS/AdG/AncientPortsVol-III-Structures.pdf#page=19) の岸壁分類第1項は、杭または石積みの支柱に載る木造床を挙げる。これは工法の候補。アンティロドス島東端の二列の杭は前400年頃とされ、上を埋められた別の遺構。ローマ期の大型ブロック下の板も施工用。どちらもこの乗船口の遺構とは扱わない。
+- [Museo Torlonia, MT 431, Relief with Merchant Ship](https://www.museotorlonia.org/torlonia-collection/relief-merchant-ship) 解説第1・3段落。ポルトゥス出土、比較による3世紀前半の推定。四角帆を扱う船員と片肩の衣の舵手が見える。帆桁と帆をまとめる作業の参考。図の帆は展開途中で、ここでは接岸中の状態を想定。ローマの組合・奉献銘は移さない。
+- 西暦240〜270年代に可能な構成として推定。ガザ便専用の埠頭や時刻表を示す史料は未確認。東西の位置関係、縮尺、杭3対・床板22枚、綱のたるみ、船体の赤と黄の帯、服色・袖・履物は作画上の選択。船頭の既存の台詞に合わせ (410,284) で綱を束ねる姿とし、会話対象時に互いを向く処理を追加。五巻きの綱は腕の傾きと逆に回し、鉛直に下げる。片肩衣の忠実な再現ではない。
+- 船は既存の船団に最後に加え、他船の乱数順を維持。桟橋は距離で消える静的メッシュ1件、船頭の綱も1件。乗船先の甲板、会話画面の表情・身振りと日英改行は別途検証する。
+
+In the main walk view, look north from (416,281) east of the grain ship. The new landing marks the existing sea route at (416,283). Its piles and the moored ship are conjectural. The Portus relief is comparative evidence only.

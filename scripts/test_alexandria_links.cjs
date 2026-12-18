@@ -11,9 +11,12 @@ for(const [i,name] of districts.entries()){
   const items=(key,n)=>Array.from({length:n},(_,j)=>({id:name+key+j,x:j,y:1}));
   maps[name]={id:name,npcs:items('npc',[6,2,2,3][i]),landmarks:items('record',[6,3,2,3][i])};
 }
+maps.district_alexandria_harbour.districtDoors=[{target:'v15_med_ship',label:'海路・ガザのマイウマへへ進む'}];
 const before=JSON.stringify(maps);
 const {field,arrival,exits,plan}=vm.runInNewContext(src+'\nmhCityLinks',{INTERIOR_ZONES:maps,resolveGameZone:k=>maps[k]});
 const z=field(city);
+const shipDoor=z.districtDoors.find(d=>d.target==='v15_med_ship');
+assert.deepEqual([shipDoor.x,shipDoor.y,shipDoor.label],[416,283,'海路・ガザのマイウマへ']);
 assert.equal(field(city),z);assert.equal(field(maps.alexandria),maps.alexandria);
 assert.equal(z.npcs.length,14);assert.equal(z.landmarks.length,14);
 assert.equal(z.districtDoors.length,7);assert.equal(z.grid,city.grid);

@@ -5,3 +5,7 @@
             fleet.push({id:'s'+fleet.length,kind:'merchant',len,sail:'set',col,empory:true,
                         path:circuit,loop:true,ph:phase,v:.123});
           }
+          // Fixed ship opposite the existing Gaza route. Append after the
+          // seeded fleet so the routes and appearance of other ships survive.
+          fleet.push({id:'emporionEast',kind:'merchant',x:82.86,z:55.13,h:0,
+                      len:.92,sail:'furled',col:'#226063',boarding:true});

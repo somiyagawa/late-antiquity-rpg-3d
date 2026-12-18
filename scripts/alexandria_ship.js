@@ -48,3 +48,29 @@ if(o.isis){
   }
   for(let j=0;j<10;j++)box(mx,mt+L*(.04+j*.054),0,L*.021,L*.005,L*.021,honey);
 }
+// A coasting merchantman alongside the timber stage, not the grain ship.
+if(o.boarding){
+  const umber=col('#623523'),golden=col('#d69752'),red=col('#953928');
+  for(const sign of [-1,1]){
+    const at=(u,h)=>[xs(u),top(u)+L*h,sign*wid(u)];
+    for(let j=1;j<lines.length;j++){
+      const edge=(p,h)=>[p.x,p.t+L*h,sign*p.w];
+      for(const [h,c] of [[0,golden],[-.012,red],[-.026,golden]])
+        rod(edge(lines[j-1],h),edge(lines[j],h),L*.0026,c);
+    }
+    for(let i=0;i<=16;i++){
+      const u=.1+i*.05;
+      if(sign===1&&i===5)continue;
+      rod(at(u,0),at(u,.034),L*.003,umber);
+      if(i<16&&!(sign===1&&(i===4||i===5)))rod(at(u,.032),at(u+.05,.032),L*.0028,golden);
+    }
+    // Shrouds leave the landing gap clear. Bound folds under the yard.
+    for(const u of [.28,.46,.66,.74])rod(at(u,0),[mx,hy,0],L*.0015,rope);
+    for(let i=0;i<6;i++){
+      const z=sign*Y*.154*i, dz=sign*Y*.077;
+      const a=[mx+.01*L,hy-.012*L,z],b=[a[0],hy-.03*L,z+dz];
+      rod(a,b,.009*L,linen);rod(b,[a[0],a[1],z+2*dz],.009*L,linen2);
+      rod([mx,hy+.007*L,z],[mx+.022*L,hy-.022*L,z],L*.002,umber);
+    }
+  }
+}

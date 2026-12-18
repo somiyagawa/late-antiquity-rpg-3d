@@ -1384,7 +1384,7 @@ const mhCityLinks=(()=>{
     const link=(target,at,title)=>{
       if(!resolveGameZone(target)||city.districtDoors.some(d=>d.target===target))return;
       const door=resolveGameZone(port)?.districtDoors?.find(d=>d.target===target);
-      city.districtDoors.push({...door,target,...place(at),title:door?.title||title,label:door?.label||title});
+      city.districtDoors.push({...door,target,...place(at),title:door?.title||title,label:target==='v15_med_ship'?title:(door?.label||title)});
     };
     link('v15_med_ship',[416,283],'海路・ガザのマイウマへ');
     link('inn_alexandria',[435,404],'旅人の宿');

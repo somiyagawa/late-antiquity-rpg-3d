@@ -19,7 +19,7 @@ def visual(name, body, restore=False):
     elif name == 'mihr3d-engine.js':
         before('    facia(16.71,7.69,.23,.55,sand);',snippet('arcade'))
         before('  if (set) {   // the square sail',snippet('sails')+'  else ')
-        edits.append(("s.top || '', s.isis ? 1 : 0].join('|')", "s.top || '', s.isis ? 1 : 0, !!s.empory].join('|')"))
+        edits.append(("s.top || '', s.isis ? 1 : 0].join('|')", "s.top || '', s.isis ? 1 : 0, !!s.empory, !!s.boarding].join('|')"))
         edits.append(('Me=J?yt(te.mon.r*1.7+10,30,280):C.close?15:24',
                       "Me=J?yt(te.mon.r*1.7+10,30,280):C.walk&&It?.id==='alexandria_polis'?(ut.shadow<=1024?6.5:10):C.close?15:24"))
         edits.append(('f.shadow.normalBias=J?Math.min(.35,.018*Me/15):.018,',
@@ -31,6 +31,32 @@ def visual(name, body, restore=False):
         before('if(Te&&(Te.enabled=', 'axLighting.reflect(It,jt?.group,o,r,ut.shadow);')
         before('c.uSunDir.value.copy(Xe);let J=te.b>.5','axLighting(It,a,g,f,d,ne,C.walk);')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', 'if(It?.id==="alexandria_polis")Me.polisPortrait=true;')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="alexandria_polis"&&ee?.id==="district_alexandria_resident"){
+          Object.assign(Me,{quayHand:true,len:"knee",tunic:"#d9c9a5",belt:"#6d412c",mantle:null,sling:false,props:[],head:"none",beard:"short"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
+        }''')
+        before('      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);', '''      if(spec.quayHand){
+        const coil=G(),line=bn();
+        coil.position.set(.003,-.205,.016);
+        el.userData.coil=coil;
+        el.add(coil);
+        for(let j=-2;j<=2;j++)line.add(ms(.078,.006,6,20),j%2?'#b78349':'#ceab70',
+          {p:[j*.012,-.099,0],s:[1,1.3,1],r:[0,Math.PI/2,0]});
+        addBn(coil,line);
+      }
+''')
+        before('if(this.spec.alexWalk)mhAlexPose(this,s,t)', '''if(this.spec.quayHand){
+          const arm=o.arms[1],loop=arm.elbow.userData.coil;
+          arm.shoulder.rotation.set(-.2,0,.26);
+          arm.elbow.rotation.set(-.83+.07*Math.sin(t*1.6),0,0);
+          if(loop)loop.quaternion.copy(o.body.quaternion).multiply(o.torso.quaternion)
+            .multiply(arm.shoulder.quaternion).multiply(arm.elbow.quaternion).invert();
+        }''')
+        before('}/*mh-crowd*/Re.__mhAt=Q;', ''';if(it.spec.quayHand&&ge.talkingId===ve.id&&ji>.01){
+          gt.targetHeading=Math.atan2(-qt,-ui);
+          gt.lookTarget={x:ve.x,y:it.pos.y+.85,z:ve.z};
+          it.targetHeading=Math.atan2(qt,ui);
+        }''')
         before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))
         before('if (hc) col = mix(col, hair, hc);', '''if(spec.polisPortrait && hc){
           const curl=Math.sin(37*th+Y*7+1.5*Math.sin(Y*13+th*5));
@@ -49,6 +75,7 @@ def visual(name, body, restore=False):
         before(' function market(x,z,angle,k){',snippet('lamps'))
         before('streetDetails.push(prop);','if(k%3!==2)lampAt(prop);')
         before(' function wheel(){',snippet('quay'))
+        before(' function wheel(){',snippet('landing'))
         before('for(const obj of streetDetails)obj.visible=', 'fly(v,time);illuminate(v,time);loadGrain(v,time);')
         a='let dd = c > 0 ? mhLivingFace(X, Y, !f) * hu * w * faceK : 0;'
         edits.append((a,a+'''
