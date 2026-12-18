@@ -6,6 +6,8 @@ HUD = (HERE / 'open_world_hud.js').read_text()
 BATHS = (HERE / 'open_world_baths.js').read_text()
 EDITS = {
  'game.js': [
+  ("  function drawEgyptianCourt(zone, profile) {", (HERE / 'amun_portal.js').read_text() + "  function drawEgyptianCourt(zone, profile) {"),
+  ("        gateway(8,4.32,1.30,2.00,.36);", "        withMaterial(13,()=>amunEastPortal(stone));\n        gateway(8,4.32,1.30,2.00,.36);"),
   ("maniWhispers.setObjective(objective.point);", "maniWhispers.setObjective(objective.point); mhWalkView.objective(zone.id,objective.point);"),
   ("      for(const z of [-2.90,2.90])box(4.12,.016,z,2.18,.12,.21,ivory);", "      "+BATHS+"\n      for(const z of [-2.90,2.90])box(4.12,.016,z,2.18,.12,.21,ivory);"),
   ("function frameData() {\n    const zone = getCurrentZone();", "function frameData() {\n    const zone = getCurrentZone();mhBathVisitors(zone);"),
@@ -49,7 +51,7 @@ EDITS = {
   ('let ge=t.frame(),Re=ge.zone;ge.zoneKey!==$t&&he(Re,ge.zoneKey);', '''let ge=t.frame(),Re=ge.zone;const mhChanged=ge.zoneKey!==$t;mhChanged&&he(Re,ge.zoneKey);
 if(!!ge.walkCamera!==!!C.walk||(mhChanged&&ge.walkCamera)){
  C.walk=!!ge.walkCamera;C.walkBoom=1;C.swoop=0;C.lift=C.liftT=0;
- if(C.walk){te.active=false;te.b=0;C.close=true;C.walkDist=3.6;C.pitch=C.pitchT=.18;C.yawT=({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2})[ge.player.dir]??0;C.yaw=C.yawT;}
+ if(C.walk){te.active=false;te.b=0;C.close=true;C.walkDist=3.6;C.pitch=C.pitchT=.18;C.yawT=({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2})[ge.player.dir]??0;if(mhChanged&&Re.id==="temple_medinet_habu"&&ge.player.z>=8){C.yawT=0;C.pitch=C.pitchT=.055}C.yaw=C.yawT;}
  else{C.pitchT=.56;}
 }'''),
   ('if(F.preventDefault(),te.active){', 'if(F.preventDefault(),C.walk&&!te.active){C.walkDist=yt((C.walkDist||3.6)*Math.exp(F.deltaY*.001),1.9,5.8);return}if(te.active){'),

@@ -62,3 +62,28 @@ assert.equal(context.mhWalkOccludes(new Vec(8,0,9),p),false);
 assert.ok(read('public/landscape.html').includes('mihr3d-engine.js?v='+manifest.modules['mihr3d-engine.js'].hosted_sha256.slice(0,12)));
 assert.equal(sha(read('public/index.html')),manifest.index_sha256);
 console.log('Companion occlusion, landmark visibility and shared engine reference passed.');
+
+// The Amun ambulatory uses the two existing posts, with no new obstacle.
+const portal=read('scripts/amun_portal.js');
+assert.ok(read('public/assets/modules/game.js').includes(portal));
+let tris=0;
+function check(...points){
+ for(const [x,y,z] of points){
+  assert.ok([x,y,z].every(Number.isFinite));
+  assert.ok(x>5.3&&x<10.7&&z>=6.6&&z<7.8);
+  if(y<2.35)assert.ok(Math.abs(x-6)<.5||Math.abs(x-10)<.5);
+ }
+}
+vm.runInNewContext(portal+"\namunEastPortal('#cab090')",{
+ face(a,b,c){check(a,b,c);tris++},
+ quad(a,b,c,d){check(a,b,c,d);tris+=2},
+ box(x,y,z,w,h,d){check([x-w/2,y,z-d/2],[x+w/2,y+h,z+d/2]);tris+=12}
+});
+assert.ok(tris>0&&tris<1600);
+It.id='temple_medinet_habu';
+C.yaw=0;
+context.mhWalkCamera(.05,new Vec(8,0,9),1024,680);
+assert.ok(o.target.y>1.4);
+context.mhWalkCamera(.05,new Vec(8,0,6),1024,680);
+assert.ok(o.target.y<.6);
+console.log('Amun portal',tris,'triangles, aisle and walk framing OK');
