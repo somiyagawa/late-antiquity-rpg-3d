@@ -1,5 +1,17 @@
 # テーベ西岸の壁画と浮彫
 
+## 2026年12月18日　公開版の碑文訂正
+
+以下の各制作記録のうち、手描きの王名・神名・定型句に関する記述は旧版の記録。[現行版の使用画像・投影範囲と検査方法](temple-walls.md#ld68)を参照。
+
+- 第二塔門と第二中庭東面の4場面は [LD III 211–213](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#min) の該当箇所を直接使用。第213図aの放鳥と第212図bの穂刈りは別々の抜粋。版面上の空欄を補作しない。
+- アメン小神殿7面とソカル祭6面のゲーム用略図では復元文字を除いた。空欄はゲームでの表示保留であり、壁面が無銘であったとの主張ではない。人物と建築は引き続き略図。
+- [南の欄壁](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/2)・[北の欄壁](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/3)の自作SVGを廃止。ISACP 1, pls. 162–163 を刊行元のPDFから直接参照する。奥室には OIP 136、[ソカル祭](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#sokar)には OIP 51 の図版番号とPDFページを併記した。
+
+The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
+
+## 制作記録
+
 2026年12月18日。アッダーの旅（西暦240〜270年代）から見た新王国の遺構を扱う。線図の褐色は陰影を読み取るための表現であり、古代の顔料の同定ではない。図版は各資料を縮小して WebP に変換し、必要な壁面の分だけを読み込む。
 
 ## 本編と見学の範囲

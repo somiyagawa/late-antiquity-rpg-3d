@@ -9,7 +9,7 @@ const moduleText = name => read('public/assets/modules/'+name+'.js');
 const tag = 'window.Mihr3D={';
 const window = {};
 const ctx = {window,console,performance,URL,atob,btoa,TextEncoder,TextDecoder,AbortController};
-const testExports = 'window.qa={we,mhWestURL,Nc,mhDreamStela,mhReliefSiteOf,S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS};';
+const testExports = 'window.qa={we,mhWestURL,Nc,mhDreamStela,mhReliefSiteOf,mhInteriorSurfaces,mhReliefLabel,MH_THEBES,S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS};';
 vm.runInNewContext(moduleText('mihr3d-engine').replace(tag,testExports+tag),ctx);
 const {S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS} = window.qa;
 // The two terrain scales share the east-facing, unmirrored plate.
@@ -28,15 +28,29 @@ assert.equal(createHash('sha256').update(readFileSync('public/'+plateFile)).dige
   '782dc4945fb5d46ed495b38f4445e20a799b43dcd1ea8b9788a6a3d9a1b3ab32');
 const reader = read('public/inscriptions.html');
 assert.ok(reader.includes('temple-photos.js?v='+createHash('sha256').update(moduleText('temple-photos')).digest('hex').slice(0,12)));
-// Facing lower registers. Keep the southern gap, not a mirror of the northern nomen.
-for(const [pl,side,index] of [[162,'amunleft',2],[163,'amunright',3]]){
-  const svg=read('public/assets/inscriptions/amun-'+pl+'.svg');
-  assert.ok(svg.includes('viewBox="0 0 1600 190"'));
-  assert.equal(svg.includes('scale(-1 1)'),pl===162);
-  assert.equal(svg.includes('id="nomen"'),pl===163);
-  for(const group of ['horus','sedge-bee','prenomen','son-of-re'])assert.ok(svg.includes('id="'+group+'"'));
-  assert.doesNotMatch(svg,/<(?:image|script|foreignObject)|href=|url\(/i);
-  assert.ok(read('public/landscape.html').includes(side+":'amun/"+index+"'"));
+// No mirrored or hand-set band may substitute for the published photograph.
+assert.doesNotMatch(reader,/amun-.*svg|Interpretive drawing/);
+assert.ok(reader.includes("[162,115,")&&reader.includes("[163,116,"));
+const {mhInteriorSurfaces,mhReliefLabel,MH_THEBES} = window.qa;
+assert.equal(mhReliefLabel(null,[]),0);
+window.TEMPLE_PHOTO_SURFACES={sample:{wall:['w'],column:['c'],ceiling:['top']}};
+for(const trueScale of [true,false]){
+ const f=mhInteriorSurfaces({id:'sample',trueScale,indoor:true,interiorKind:'temple'});
+ assert.ok(!f.wall&&!f.column&&f.ceiling[0]==='top');
+}
+delete window.TEMPLE_PHOTO_SURFACES;
+const copies=[
+  ['habu',211,'4e0afb8d64cdb3bd3d4fd84fddc836fbaa75dfd2347353d9aad7764d914faecb'],
+  ['habuancestors',213,'28bad9657f85ba687255f88377c70b06b653b81f83024c11ea0627c98c3fbc00'],
+  ['habubirds',212,'efd80a04b0cb02196648bfc052a93a643c54b62854f33277907cfb39fa9a46b9'],
+  ['habulibation',212,'efd80a04b0cb02196648bfc052a93a643c54b62854f33277907cfb39fa9a46b9'],
+];
+for(const [id,page,hash] of copies){
+  const src=window.qa.mhWestURL(id);
+  assert.equal(src,'./assets/inscriptions/ld-iii-'+page+'.jpg');
+  assert.equal(createHash('sha256').update(readFileSync('public/'+src)).digest('hex'),hash);
+  const [x,y,w,h]=MH_THEBES[id].crop;
+  assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=1&&y+h<=1);
 }
 const sites = moduleText('monument-sites');
 const naos = JSON.parse(sites.match(/const DATA = (\{"naos":.*\});/)[1]).naos;

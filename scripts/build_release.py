@@ -49,6 +49,16 @@ def has_media(name, body):
 # Hosted source edits are reversible. The offline version retains all original text.
 CHANGES = {
     'mihr3d-engine.js': [
+        # Only documented wall placements can carry a text. No procedural
+        # label or obelisk may bypass this rule through a special-case scene.
+        ("function mhReliefLabel(c, groups, x, y, w, h, colW, facing, paint, o = {}) {",
+         "function mhReliefLabel(c, groups, x, y, w, h, colW, facing, paint, o = {}) { if(!o.sourcePlate)return 0;"),
+        ("  obelisk(c, W, H, rnd, o, paint) {",
+         "  obelisk(c, W, H, rnd, o, paint) { if(!o.sourcePlate)return;"),
+        ("function mhInteriorSurfaces(zone) {",
+         "function mhInteriorSurfaces(zone) { if(zone){const {wall,column,...fixed}=window.TEMPLE_PHOTO_SURFACES?.[zone.id]||{};return fixed;}"),
+        ("vec2 photoUV = vTempleUV.z > .5 ? fract(vTempleUV.xy) : vTempleUV.xy;",
+         "vec2 photoUV = vTempleUV.xy; // Do not tile inscriptions."),
         # A formula or generic royal name does not document a specific block.
         ("function mhReliefSiteOf(o) { return MH_RELIEF_SITES[o.site] || MH_RELIEF_SITES[o.zone] || (/shoqafa|catacomb/.test(o.zone || '') ? MH_RELIEF_SITES.alexandria_shoqafa : MH_RELIEF_DEFAULT_SITE); }",
          "function mhReliefSiteOf(o) { const site=MH_RELIEF_SITES[o.site] || MH_RELIEF_SITES[o.zone] || (/shoqafa|catacomb/.test(o.zone || '') ? MH_RELIEF_SITES.alexandria_shoqafa : MH_RELIEF_DEFAULT_SITE); return {...site,mute:true}; }"),

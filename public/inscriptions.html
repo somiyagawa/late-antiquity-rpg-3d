@@ -29,6 +29,8 @@ aside{display:contents}#filters{padding:9px 11px;order:1;display:flex;gap:6px}#f
 #workspace{height:58vh;height:58svh;min-height:310px;order:2}nav{padding:6px;gap:4px}nav button{min-width:34px}
 article,.source{order:3;margin:0;padding:13px 16px}.source{order:4}h2{margin:5px 0}#origin{margin:7px 0}#jump{margin-top:8px}}
 @media(max-width:380px){.mark{display:none}#pct{min-width:43px;font-size:11px}}
+#workspace.pdf nav{display:none}#workspace.pdf{grid-template-rows:100%}#workspace.pdf #stage{touch-action:auto;cursor:auto}
+#paper{position:absolute;inset:0;border:0;width:100%;height:100%;background:white}
 </style>
 <main>
 <header><svg viewBox="0 0 38 45" class="mark" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 42V17a15 15 0 0 1 30 0v25zM8 22h22M8 27h22M8 32h22M8 37h15"/><circle cx="19" cy="13" r="4"/><path d="m8 12 6 2m10 0 6-2M9 16l6 1m8 0 6-1"/></svg>
@@ -96,29 +98,49 @@ site('dendera','デンデラ　ハトホル神殿','Dendera · Hathor','dendera'
 site('karnak','カルナク　アメン大神殿','Karnak · Amun',null,'karnak_hypostyle',['Wall relief','Column text'],true);
 site('luxor','ルクソール神殿','Luxor Temple','luxor','luxor_colonnade',['Nile gods','Colonnade shaft'],true);
 site('amun','メディネト・ハブ　アメン小神殿','Medinet Habu · Small Temple of Amun','amunsouth','temple_medinet_habu',['Relief and inscriptions']);
-// The first item remains the site photograph. Only the lower line is drawn here.
+// Reader and field use the very same unmodified library scans.
+const ld=(number,ja,eng,view,regions)=>({
+  title:tr(ja,eng),kind:pd,view,regions,ref:'LD III · '+number,
+  sourceUrl:'https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band7/image/0307'+number+'0.jpg',
+  image:'./assets/inscriptions/ld-iii-'+number+'.jpg',
+  author:'C. R. Lepsius, Denkmäler aus Aegypten und Aethiopien · ULB Halle',
+  advice:tr('ハレ大学図書館の全葉。刊行時の線や空欄もそのまま表示します。各図は個別の抜粋で、壁面の連続した記録ではありません。','Full Halle scan, including the copyist’s omissions. The excerpts on the plates are not a continuous survey of the wall.')
+});
+add('min','メディネト・ハブ　第二中庭と第二塔門','Medinet Habu · Second court and pylon','habulibation',[
+ ld(212,'ミン祭　奉献と穂刈り','Feast of Min · Offering and harvest','habulibation',[
+   ['奉献 212a','Offering 212a',45,116,1598,992],['王名枠','Cartouches',867,209,253,311],
+   ['穂刈り 212b','Harvest 212b',36,1122,1598,988],['縦書きの銘文','Text columns',368,1150,408,893]]),
+ ld(213,'祖王像の行列と銘文','Royal ancestors and inscriptions','habuancestors',[
+   ['行列 213a','Procession 213a',185,151,1805,968],['上段','Upper register',465,214,1265,452],
+   ['下段','Lower register',492,631,1426,472],['銘文 213b–e','Inscriptions 213b–e',165,1158,1904,397]]),
+ ld(211,'第二塔門　捕虜の行列','Second pylon · Captives','habu',[
+   ['神々','Deities',185,200,772,1180],['縦書きの銘文','Text columns',961,619,257,767],['王と捕虜','King and captives',1209,206,761,1169]])
+]);
 const amun=groups.find(g=>g.id==='amun');
-for(const north of [false,true]){
- const pl=north?163:162;
- amun.items.push({
-   title:north?tr('北の欄壁　ラムセス3世の王号','North · Titulary of Ramesses III')
-              :tr('南の欄壁　ラムセス3世の王号','South · Titulary of Ramesses III'),
-   kind:tr('字形復元案','Interpretive drawing'),view:north?'amunright':'amunleft',
-   image:'./assets/inscriptions/amun-'+pl+'.svg',
-   ref:'Medinet Habu X · pl. '+pl+' B · 2',
-   sourceUrl:'https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page='+(north?116:115),
-   author:tr('ゲーム用再描画。配色・字間は推定。出典で写真と線図を比較できます。','Game drawing. Colours and spacing are estimates. See source for photo and facsimile.'),
-   advice:north?tr('左から右へ。「強き雄牛、王権の偉大なる者」に続く即位名を過ぎると、「ラーの子、ラムセス、ヘリオポリスの支配者」と読めます。','Read left to right. After “Strong Bull, great of kingship” and the throne name, read “Son of Re, Ramesses, ruler of Heliopolis”.')
-               :tr('右から左へ。即位名はウセルマアトラー・メリアメン。「ラーの子」に続く誕生名は大部分が失われ、補っていません。','Read right to left. The throne name is Usermaatre-Meryamun. The birth name after “Son of Re” is largely lost and omitted here.'),
-   regions:[
-    ['ホルス名','Horus name',north?0:1230,0,north?320:370,190],
-    ['上下エジプト王','King of Upper and Lower Egypt',north?315:935,0,north?254:300,190],
-    ['即位名','Throne name',north?568:508,0,north?392:430,190],
-    ['ラーの子','Son of Re',north?969:321,0,north?159:173,190],
-    ...(north?[['誕生名','Birth name',1128,0,466,190]]:[])
-   ]
- });
+function edition(group,book,pl,page,ja,eng,view){
+ const file=book==='ISACP 1'?'isacp1':book==='OIP 136'?'oip136':'oip51';
+ const url='https://isac-assets.s3.amazonaws.com/isac-publications/'+file+'.pdf#page='+page;
+ group.items.push({view,kind:tr('刊行元の原図','Publisher’s plate'),title:tr(ja,eng),author:'The Epigraphic Survey · ISAC, University of Chicago',
+   sourceUrl:url,pdf:true,ref:book+' · pl. '+pl+' · PDF '+page,
+   advice:tr('シカゴ大学の原本を直接開きます。表示に時間がかかる場合は「出典」からPDFの指定ページをご覧ください。','Original PDF from Chicago. If the viewer does not open at the plate, use Source and go to the indicated PDF page.')});
 }
+for(const row of [
+ [162,115,'南の欄壁','South screen','amunleft'],[163,116,'北の欄壁','North screen','amunright'],
+ [156,109,'南脇柱','South jamb','amunsouth'],[159,112,'北脇柱','North jamb','amunnorth']
+])edition(amun,'ISACP 1',...row);
+for(const row of [
+ [15,150,'二体像室の門','Dyad Chamber','amundyad'],[26,161,'西壁南側','West wall, south','amunwestwhite'],
+ [27,162,'西壁北側','West wall, north','amunwestred'],[29,165,'西壁の門','West portal','amunwest'],
+ [30,166,'聖所東壁','East wall','amunsanctuary'],[31,167,'聖所の門','Sanctuary doorway','amunlintel'],
+ [32,168,'二重冠の王','Double crown','amundouble'],[33,169,'王の抹消跡','Erased figure','amunerased']
+])edition(amun,'OIP 136',...row);
+add('sokar','メディネト・ハブ　ソカル祭','Medinet Habu · Sokar festival','habusokar',[]);
+for(const row of [
+ ['218 A',66,'ソカルへの奉献','Offering to Sokar','habusokar'],['218 B',65,'三神への献香','Incense for three gods','habukhnum'],
+ [221,71,'ヘヌ船と神名','Henu bark and litany','habuhenu'],[223,75,'船の行列','Bark procession','habumarch'],
+ [224,77,'ネフェルテムの標章','Standard of Nefertem','habulotus'],[224,78,'綱と王','The rope and the king','habulotusking'],
+ [226,81,'女神の聖舟','Barks of the goddesses','habubarks'],[226,82,'王名枠','Royal names','habubarksnames']
+])edition(groups.at(-1),'OIP 51',...row);
 site('khonsu','カルナク　コンス神殿','Karnak · Khonsu',null,'temple_karnak_khonsu',['Sanctuary','Column shaft']);
 site('edfu','エドフ　ホルス神殿','Edfu · Horus','edfu','edfu_temple',['Procession','Column text','South pylon']);
 site('philae','フィラエ　イシス神殿','Philae · Isis','philae','temple_philae_isis',['Hypostyle hall','Column text']);
@@ -152,7 +174,7 @@ function controls(name,fn){$(name).onclick=fn}
 controls('fit',fit);controls('one',()=>zoom(1));controls('width',()=>zoom((stage.clientWidth-16)/img.naturalWidth));
 controls('minus',()=>zoom(scale/1.33));controls('plus',()=>zoom(scale*1.33));
 controls('language',()=>{location.search=en?'':'?lang=en'});
-stage.onwheel=e=>{e.preventDefault();const box=stage.getBoundingClientRect();zoom(scale*Math.exp(clamp(-e.deltaY*.002,-.55,.55)),e.clientX-box.left,e.clientY-box.top)};
+stage.onwheel=e=>{if(!ready)return;e.preventDefault();const box=stage.getBoundingClientRect();zoom(scale*Math.exp(clamp(-e.deltaY*.002,-.55,.55)),e.clientX-box.left,e.clientY-box.top)};
 stage.ondblclick=e=>{if(scale>initial*1.6)fit();else zoom(Math.max(1,initial*2),e.offsetX,e.offsetY)};
 function measure(){
  const [a,b]=points.values();
@@ -182,7 +204,9 @@ function show(){
  $('title').textContent=item.title;document.title=item.title+' ｜ '+$('title').ownerDocument.querySelector('h1').textContent;
  $('tag').textContent=item.kind;$('ref').textContent=item.ref||g.name;
  $('model').hidden=!g.view;$('model').href='./landscape.html'+(en?'?lang=en':'')+'#'+(item.view||g.view);
- $('source').href=item.sourceUrl;$('file').href=item.image;$('credit').textContent=item.author;
+ $('workspace').classList.toggle('pdf',!!item.pdf);
+ $('paper')?.remove();$('file').hidden=!!item.pdf;
+ $('source').href=item.sourceUrl;$('file').href=item.image||item.sourceUrl;$('credit').textContent=item.author;
  $('license').hidden=!item.licenseUrl;$('license').href=item.licenseUrl||'#';
  $('license').textContent=item.license==='パブリックドメイン'?'PD':item.license||'';
  const advice=id==='dream'?tr('ハレ大学図書館のスキャン全葉。上段の王名枠、横書きの本文、欠損の境を原図のまま確認できます。下方の小図は縮尺を示します。','Full scan from Halle. Inspect the cartouches, horizontal text and losses. The miniature below shows the scale.')
@@ -196,6 +220,14 @@ function show(){
  $('jump').hidden=!item.regions;
  $('prev').disabled=index===0&&g===groups[0];$('next').disabled=index===g.items.length-1&&g===groups.at(-1);
  ready=false;points.clear();img.hidden=true;img.alt=item.title;$('pct').textContent='—';$('load').textContent=tr('読込中…','Loading…');
+ img.onload=img.onerror=null;img.removeAttribute('src');
+ if(item.pdf){
+   $('load').textContent='';
+   const frame=document.createElement('iframe');
+   frame.id='paper';frame.title=item.title;frame.src=item.sourceUrl;frame.referrerPolicy='no-referrer';
+   stage.append(frame);
+   return;
+ }
  img.onload=()=>{ready=true;img.hidden=false;$('load').textContent='';fit()};
  img.onerror=()=>{$('load').textContent=tr('画像を開けません。出典からご確認ください。','Image unavailable. Follow the source link.')};
  img.src=item.image;

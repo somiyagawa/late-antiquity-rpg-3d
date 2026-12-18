@@ -8,13 +8,30 @@
 
 ## 碑文を読む（公開版、2026-12-18）
 
-[写真・図版の閲覧画面](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#dream)には、初版で17項目54点を収録。各画像の撮影者または刊行元、掲載図版、出典リンクを表示する。既存資料には部分図・縮小写真が含まれる。遺跡単位の参考写真は、個々の壁面の位置や古代の彩色を保証しない。図版上で反転・欠落・省略がありうる。メディネト・ハブの一部に残る略図は釈読に用いず、見学画面から ISACP 1 または OIP 51 の該当図を開く。
+[写真・図版の閲覧画面](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#dream)には、写真・図版57点とシカゴ大学刊行のPDFへの参照20件を19項目に整理した。PDFは外部配信。埋め込み表示に対応しない端末では「出典」を開き、表示されたPDFページ番号を指定する。写真には部分図や縮小版が含まれる。
 
-ギザのトトメス4世「夢の碑」には C. R. Lepsius, *Denkmäler aus Aegypten und Aethiopien*, Abt. III, Bl. 68 を使用。[ULB Halle の全紙 JPEG](https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band5/image/03050680.jpg) を変更せず収録。1517 × 2004 px、SHA-256 `782dc4945fb5d46ed495b38f4445e20a799b43dcd1ea8b9788a6a3d9a1b3ab32`。閲覧時は全紙から上段、王名枠、本文の上下を拡大できる。3D 模型では左上 (126,132) から 1275 × 1540 px の線を縦横比・方向を保って投影し、版面の見出しと下方の縮尺図を除く。石の色、線の濃さ、光の当たり方は演出。19世紀の記録を西暦3世紀の残存状況と同一視しない。
+### 原図と3D画面の対応
 
-一般的な奉献文を余白に反復する処理や、典拠が定まらない壁への王名の自動挿入を抑制した。全遺跡の一字ごとの校合は未完。野営記録からの資料閲覧は移動とセーブに影響しない。
+C. R. Lepsius, *Denkmäler aus Aegypten und Aethiopien*, Abt. III。ハレ大学図書館の全紙JPEGをそのまま収録。以下は画像の左上を原点とした画素範囲。第212図は上下の別場面を用いた。
 
-The reader shows the complete Halle scan of LD III 68. Only the ancient scene and text as recorded in the published drawing are projected onto the east face. The missing lower area remains blank. The light, colour and state of preservation in the third century are uncertain. Other records include cropped plates and modern photographs. Consult the linked editions for schematic panels.
+| 場面 | ハレ大学図書館の全紙 | 左端・上端 | 幅・高さ |
+| --- | --- | --- | --- |
+| [ギザの夢の碑](https://late-antiquity-rpg-3d.vercel.app/landscape.html#dreamtext) | [68](https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band5/image/03050680.jpg) | 126, 132 | 1275 × 1540 |
+| [第二塔門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habu) | [211](https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band7/image/03072110.jpg) | 182, 199 | 1784 × 1189 |
+| [ミン祭の奉献](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habulibation) | [212a](https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band7/image/03072120.jpg) | 45, 116 | 1598 × 992 |
+| [穂刈り](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habubirdscut) | [212b](https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band7/image/03072120.jpg) | 36, 1122 | 1598 × 988 |
+| [祖王像の行列](https://late-antiquity-rpg-3d.vercel.app/landscape.html#habuancestors) | [213a](https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band7/image/03072130.jpg) | 185, 151 | 1805 × 968 |
+
+原図を整数画素で切り出し、方向と縦横比を維持する。ギザでは石碑外縁と下方の欠損をマスクし、縮尺図を除く。形状、材質と光の当たり方は模型の表現。図中の線、刊行者の補写や省略、現存する実物、西暦3世紀の状態を区別する。複数の抜粋を隣接表示した箇所では図の境界が残り、実測接合を意味しない。
+
+### 再検査
+
+- `node scripts/test_temple_walls.cjs` で原図の SHA-256、方位と投影位置を検査する。
+- 公開ディレクトリをHTTP配信し、Playwright環境で `python scripts/check_plate_pixels.py http://127.0.0.1:8000` を実行。全紙を別に復号した参照画像と、描画に渡る直前のテクスチャの全可視画素を比較する。照明後のスクリーンショットは画素比較の対象外。
+- 位置を特定できない写真は閲覧用に残し、反復して壁や柱に貼らない。オベリスク、王名枠、塑像脇の縦銘に推定字形を描き込まない。新しい銘文には出典、対応箇所、図版の方向、欠損の境界を記録する。
+- デンデラ、カルナクと王家の谷の本編壁面は、既存の部分図を画面解像度に合わせて縮小する。緑成分から閾値で線を作る処理を廃止。左右反転して刊行されたマリエット第25〜28図は引き続き投影から除外した。
+
+The reader preserves the full Halle scans. Five crops are compared with those scans before lighting. Only the outside of the Dream Stela and the missing area below the inscription are masked. The historical plates can contain errors or omissions. The model is not a diplomatic edition or evidence for the state of the stone in the third century.
 
 ## 史料と配置
 

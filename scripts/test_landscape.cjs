@@ -1141,13 +1141,14 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amu
       assert.deepEqual(north.corners[1],eastWall.corners[0]);
       assert.deepEqual(north.corners[2],eastWall.corners[3]);
       assert.ok(north.corners[1][2]>north.corners[0][2]&&eastWall.corners[1][0]<eastWall.corners[0][0]);
-      assert.ok(Math.abs(eastWall.w*1.85-4.30)<1e-5);
+      const sheetScale=15.8/(1805/968+1598/988+1598/992);
+      assert.ok(Math.abs(eastWall.w*1.85-sheetScale*1805/968)<1e-5);
       const [a0,a1,a2]=north.corners;
       assert.ok(Math.abs(((a1[2]+a2[2])/2-a0[2])*1.85-4.58)<1e-5);
       const birds=b.mhReliefs.find(r=>r.opt.key==='habubirds');
       assert.deepEqual(eastWall.corners[1],birds.corners[0]);
       assert.deepEqual(eastWall.corners[2],birds.corners[3]);
-      assert.ok(Math.abs(birds.corners[1][0]*1.85-10.20)<1e-5);
+      assert.ok(Math.abs(birds.w*1.85-sheetScale*1598/988)<1e-5);
       const libation=b.mhReliefs.find(r=>r.opt.key==='habulibation');
       assert.deepEqual(birds.corners[1],libation.corners[0]);
       assert.deepEqual(birds.corners[2],libation.corners[3]);
@@ -1296,17 +1297,17 @@ for(const backend of ['webgl','cpu']){
   for(const view of ['habustandards','habustandardsqueen','habuancestors']){
     ctx.location.hash='#'+view;listeners.hashchange();
     assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
-    assert.equal(node('#plate').href,'./assets/thebes/'+(view==='habuancestors'?view:'habustandards')+'.webp');
+    assert.equal(node('#plate').href,view==='habuancestors'?'./assets/inscriptions/ld-iii-213.jpg':'./assets/thebes/habustandards.webp');
   }
   for(const view of ['habubirds','habubirdscut','habubirdsflight']){
     ctx.location.hash='#'+view;listeners.hashchange();
     assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
-    assert.equal(node('#plate').href,'./assets/thebes/habubirds.webp');
+    assert.equal(node('#plate').href,'./assets/inscriptions/ld-iii-'+(view==='habubirdsflight'?213:212)+'.jpg');
   }
   for(const view of ['habulibation','habulibationkings','habulibationshrine']){
     ctx.location.hash='#'+view;listeners.hashchange();
     assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
-    assert.equal(node('#plate').href,'./assets/thebes/habulibation.webp');
+    assert.equal(node('#plate').href,'./assets/inscriptions/ld-iii-212.jpg');
   }
   for(const view of ['habusokar','habusokartray','habusokarthrone']){
     ctx.location.hash='#'+view;listeners.hashchange();
@@ -1380,16 +1381,17 @@ for(const backend of ['webgl','cpu']){
   context.document={documentElement:{lang:'ja'},getElementById:()=>note,
     createElement:()=>({style:{},after:note.after,remove(){this.removed=true}})};
   window.test.mhWestJournal({id:'v13_thebes_west'},ground);
-  assert.equal(links.length,5);
-  assert.equal(links[4].href,'./landscape.html#habubarks');
-  assert.match(links[4].textContent,/五艘の聖舟/);
-  assert.equal(links[3].href,'./landscape.html#habuoffer');
+  assert.equal(links.length,6);
+  assert.equal(links[0].href,'./inscriptions.html#min');
+  assert.equal(links[5].href,'./landscape.html#habubarks');
+  assert.match(links[5].textContent,/五艘の聖舟/);
+  assert.equal(links[4].href,'./landscape.html#habuoffer');
   context.document.documentElement.lang='en';
   toggle();
-  assert.equal(links[3].href,'./landscape.html?lang=en#habuoffer');
-  assert.match(links[3].textContent,/Medinet Habu/);
-  assert.equal(links[4].href,'./landscape.html?lang=en#habubarks');
-  assert.match(links[4].textContent,/Five barks/);
+  assert.equal(links[4].href,'./landscape.html?lang=en#habuoffer');
+  assert.match(links[4].textContent,/Medinet Habu/);
+  assert.equal(links[5].href,'./landscape.html?lang=en#habubarks');
+  assert.match(links[5].textContent,/Five barks/);
   ground.dispose();
   assert.ok(!toggle&&links.every(a=>a.removed));
   const requests=[];

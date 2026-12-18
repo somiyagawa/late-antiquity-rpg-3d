@@ -2705,6 +2705,7 @@ function mhMountRecordedWalls(zone, ground) {
     }
     if (controller.signal.aborted || !loaded) return;
     texture = new fi(canvas);
+    texture.colorSpace = Et;
     texture.anisotropy = 4;
     texture.needsUpdate = true;
     mesh.geometry.setAttribute('wallPlate',new zt(uv,3));
@@ -2728,10 +2729,8 @@ function mhMountRecordedWalls(zone, ground) {
           vec2 edge = min(vPlate.xy,1.-vPlate.xy);
           float cover = smoothstep(0.,.005,min(edge.x,edge.y));
           vec2 st = rect.xy + clamp(vPlate.xy,0.,1.) * rect.zw;
-          float paper = textureGrad(mhWallInk, st, plateDx*rect.zw, plateDy*rect.zw).g;
-          float line = cover * clamp(${tomb ? '(.997-paper)*2.1' : zone.id==='dendera_hall' ? '(.748-paper)*6.1' : '(.616-paper)*3.1'},0.,1.);
-          diffuseColor.rgb *= mix(vec3(1.),vec3(.16,.10,.07),line);
-          mhHeight -= .38*line;
+          vec3 record = textureGrad(mhWallInk, st, plateDx*rect.zw, plateDy*rect.zw).rgb;
+          diffuseColor.rgb *= mix(vec3(1.), record, cover);
         }
         #include <roughnessmap_fragment>`);
     };
@@ -2744,7 +2743,7 @@ function mhMountRecordedWalls(zone, ground) {
 // A reference link from the existing camp journal. It never spawns a door,
 // enters a new zone or changes the session's historical discoveries.
 function mhWestJournal(zone,ground){
-  const reader={giza_sphinx:'dream',giza_plateau:'dream',dendera_temple:'dendera',dendera_hall:'dendera',
+  const reader={v13_thebes_west:'min',kv2_rameses_iv:'kv2',kv6_rameses_ix:'kv6',giza_sphinx:'dream',giza_plateau:'dream',dendera_temple:'dendera',dendera_hall:'dendera',
     karnak_amun:'karnak',karnak_hypostyle:'karnak',temple_karnak_khonsu:'khonsu',
     luxor_temple:'luxor',luxor_colonnade:'luxor',edfu_temple:'edfu',edfu_court:'edfu',
     temple_philae_isis:'philae',philae_isis_cella:'philae',philae_isis:'philae',
@@ -3559,9 +3558,9 @@ function mhNakhtHall(m){
 // Theban west bank. Study plates have their own source windows, read left
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
-  ld68:{crop:[126/1517,132/2004,1275/1517,1540/2004]},
+  ld68:{ld:68,crop:[126/1517,132/2004,1275/1517,1540/2004]},
   amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},
-  habu:{crop:[.133,.16,.731,.603],ink:true},
+  habu:{crop:[182/2157,199/1630,1784/2157,1189/1630],ld:211},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
   habumarch:{}, // South wall, OIP 51 pl. 223
@@ -3569,9 +3568,9 @@ const MH_THEBES={
   habukhnum:{}, // South wall, OIP 51 pls. 218 B and 220
   habusokar:{}, // South wall, OIP 51 pls. 218 A and 219
   habustandards:{}, // Last group on the north wall (OIP 51 pl. 203 A)
-  habulibation:{}, // East wall, OIP 51 pl. 207
-  habubirds:{}, // East wall, OIP 51 pl. 205 A–B
-  habuancestors:{}, // Continuing on the inner face of pylon II (203 B)
+  habulibation:{ld:212,crop:[45/1706,116/2206,1598/1706,992/2206]}, // LD III 212a
+  habubirds:{ld:212,crop:[36/1706,1122/2206,1598/1706,988/2206]}, // LD III 212b
+  habuancestors:{ld:213,crop:[185/2183,151/1678,1805/2183,968/1678]}, // LD III 213a
   habubull:{}, // Ant. II, pl. 11, middle strip after the offering
   habuoffer:{}, // Ant. II, pl. 11, start of second strip
   habumin:{}, // Description de l’Égypte, Ant. II, pl. 11, first strip
@@ -3609,7 +3608,9 @@ function mhHabuProcession(ctx){
 }
 
 function mhWestURL(id){
-  return id==='ld68'?'./assets/inscriptions/ld-iii-68.jpg':'./assets/thebes/'+id+'.webp';
+  const ld=MH_THEBES[id]?.ld;
+  if(ld)return './assets/inscriptions/ld-iii-'+ld+'.jpg';
+  return './assets/thebes/'+id+'.webp';
 }
 
 // First court, north portico. Murnane, United with Eternity, p. 21;
@@ -3733,9 +3734,17 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   // shrine clear of the gate even at the top of the tapered tower.
   const strip=(key,a,b)=>mhRelief(m,'thebes',
     [east(a,lo),east(b,lo),east(b,hi),east(a,hi)],{key});
-  strip('habuancestors',20,15.7);
-  strip('habubirds',15.7,10.2);
-  strip('habulibation',10.2,4.2);
+  // Separate excerpts, not a seamless edition. Allocate equal scale to the
+  // three unmirrored crops and preserve the actual slope of the wall.
+  const spans=['habuancestors','habubirds','habulibation'];
+  const ratios=[1805/968,1598/988,1598/992];
+  const size=15.8/ratios.reduce((a,b)=>a+b,0);
+  let left=20;
+  for(const [j,key] of spans.entries()){
+    const right=left-ratios[j]*size;
+    strip(key,left,right);
+    left=right;
+  }
   // Facing the pylon from the court, the barks lead left towards the gate.
   // At y=9.2 its jamb reaches x=-4.1053. Keep the king at the SE corner.
   strip('habubarks',-4.2,-20);
@@ -4000,8 +4009,8 @@ function mhWestStudy(m,id){
   mhRelief(m,'thebes',[[-w/2,bottom,0],[w/2,bottom,0],[w/2,top,0],[-w/2,top,0]],{key:id});
 }
 
-// One lazy, disposable mesh per documented face. Line copies become a
-// transparent sandstone incision mask. Preserve the colour of painted plaster.
+// Keep the RGB samples from each source plate. Only the outside of the
+// stela and the portion lost below its inscription are masked.
 function mhWestImage(panel,ground,redraw,cpu=false){
   if(typeof Image==='undefined'||typeof document==='undefined')return;
   const id=panel.opt.key, {crop=[0,0,1,1],ink}=MH_THEBES[id];
@@ -4023,36 +4032,56 @@ function mhWestImage(panel,ground,redraw,cpu=false){
   image.onload=()=>{
     if(!active)return;
     const [x,y,w,h]=crop, W=w*image.width,H=h*image.height;
-    const f=Math.min(1,(cpu?960:redraw?(id==='habuyear8'?2855:2048):1536)/Math.max(W,H));
+    const copy=!!MH_THEBES[id].ld||!!ink;
+    const f=copy?1:Math.min(1,(cpu?960:redraw?2048:1536)/Math.max(W,H));
     const canvas=document.createElement('canvas');
     canvas.width=Math.round(W*f);canvas.height=Math.round(H*f);
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     if(!ctx)return;
-    ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
+    if(copy){
+      // Whole-pixel translation only. No interpolation on the boundaries of signs.
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(image,-Math.round(x*image.width),-Math.round(y*image.height));
+    }else ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
     // Ant. II, pl. 11 left the cartouches blank. Do not fill them in.
     const procession=id==='habubull';
     if(procession)mhHabuProcession(ctx);
     // Suppress the engraver's modern figure numbers, leaving the
     // queen's empty cartouche and the omitted text columns untouched.
-    if(id==='habustandards'||id==='habuancestors'){
-      const north=id==='habustandards';
+    if(id==='habustandards'){
       ctx.save();
-      ctx.scale(canvas.width/(north?1112:939),canvas.height/610);
+      ctx.scale(canvas.width/1112,canvas.height/610);
       ctx.fillStyle='#8e8e8e';
-      const labels=north?[[63,13],[141,343],[269,341],[345,341],[434,340],
-        [518,338],[603,338],[691,331],[858,316],[1039,317]]:
-        [[268,63],[38,362],[96,377],[211,363],[279,366],[333,377],[412,377],
-        [491,376],[726,346]];
-      for(const [x,y] of labels)ctx.fillRect(x-8,y-6,17,12);
-      // The lower row begins after the censer and ends before the
-      // next priest. Fit each row independently to the same return.
-      const w=north?1112:939, scale=canvas.width/w;
-      ctx.drawImage(canvas,(north?103:0)*scale,314*canvas.height/610,
-        (north?1009:888)*scale,296*canvas.height/610,0,314,w,296);
+      for(const [x,y] of [[63,13],[141,343],[269,341],[345,341],[434,340],
+        [518,338],[603,338],[691,331],[858,316],[1039,317]])ctx.fillRect(x-8,y-6,17,12);
       ctx.restore();
     }
     const pixels=ctx.getImageData(0,0,canvas.width,canvas.height), data=pixels.data;
-    if(procession||id==='habulibation'||id==='habubirds'||id==='habumin'||id==='habuoffer'||id==='habustandards'||id==='habuancestors'){
+    if(id==='ld68'){
+      // Only the outline and missing stone are transparent. Never use a
+      // brightness threshold for the fine strokes of the hieroglyphs.
+      // The lower edge is digitised from LD III 68. Leave the faint ink
+      // around the broken line intact and exclude the small modern diagram.
+      const edge=[[0,300],[21,300],[51,251],[88,221],[100,206],[124,196],[128,184],
+        [162,180],[167,156],[146,153],[155,130],[282,129],[366,161],[476,160],
+        [508,124],[534,124],[558,147],[587,153],[616,125],[650,122],[674,92],
+        [703,88],[745,60],[836,60],[850,60]];
+      for(let col=0;col<pixels.width;col++){
+        const u=col/pixels.width,x=col/1.5;
+        // Use the outermost surviving edge for a column with an overhang.
+        let limit=0;
+        for(let i=1;i<edge.length;i++){
+          const [a,b]=edge[i-1],[d,e]=edge[i];
+          if(x>=a&&x<=d)limit=Math.max(limit,b+(x-a)*(e-b)/(d-a));
+        }
+        for(let row=0;row<pixels.height;row++)
+          if(row/pixels.height<.164*(2*u-1)**2||row>1090+limit*1.5)
+            data[(row*pixels.width+col)*4+3]=0;
+      }
+      ctx.putImageData(pixels,0,0);
+    }else if(copy){
+      // Identity: never trace, recolour, threshold, or blend one plate into another.
+    }else if(procession||id==='habumin'||id==='habuoffer'||id==='habustandards'){
       // The engraved plate uses both dark and light cuts. Let the
       // masonry show through the neutral field and taper the crop.
       const W=pixels.width,H=pixels.height;
@@ -4074,24 +4103,6 @@ function mhWestImage(panel,ground,redraw,cpu=false){
         }
       }
       ctx.putImageData(pixels,0,0);
-    }else if(id==='ld68'){
-      // Sample the green channel of the warm paper for a thin incision mask.
-      // No synthetic strokes. Keep the cross-hatching, broken lines and blanks.
-      const w=pixels.width,h=pixels.height;
-      for(let row=0;row<h;row++)for(let col=0;col<w;col++){
-        const i=4*(row*w+col),u=col/w,v=row/h;
-        const inside=v>.164*(2*u-1)**2 && !(v>.875 && u>.345 && u<.66);
-        const opacity=inside?Math.min(1,Math.max(0,(230-data[i+1])/88)):0;
-        data[i]=45;data[i+1]=21;data[i+2]=17;data[i+3]=255*opacity;
-      }
-      ctx.putImageData(pixels,0,0);
-    }else if(ink){
-      const pale=id==='habu';
-      for(let i=0;i<data.length;i+=4){
-        const stroke=Math.min(1,Math.max(0,pale?(212-data[i+1])/50:(235-data[i+1])/196));
-        data[i]=72; data[i+1]=46; data[i+2]=25; data[i+3]=(id==='habuyear8'?186:224)*stroke;
-      }
-      ctx.putImageData(pixels,0,0);
     }else if(!wing){
       // Transition from the surviving paint into the undecorated study
       // surface, keeping the accession marks and paper margins outside.
@@ -4102,7 +4113,16 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       }
       ctx.putImageData(pixels,0,0);
     }
-    const [a,b,c,d]=panel.corners, geometry=new Vt();
+    let [a,b,c,d]=panel.corners;
+    const geometry=new Vt();
+    if(copy){
+      const len=(x,y)=>Math.hypot(...x.map((n,i)=>n-y[i]));
+      const r=len(a,b)/len(a,d)/(W/H);
+      const inset=(x,y,f)=>x.map((n,i)=>n+(y[i]-n)*f);
+      const u=Math.max(0,1-1/r)*.5, v=Math.max(0,1-r)*.5;
+      [a,b,c,d]=[inset(a,b,u),inset(b,a,u),inset(c,d,u),inset(d,c,u)];
+      [a,b,c,d]=[inset(a,d,v),inset(b,c,v),inset(c,b,v),inset(d,a,v)];
+    }
     if((id==='amundyad'||id==='amunwest'||id==='amunsanctuary')&&!cpu)mhDyadSurface(geometry,panel);
     else if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
     else{
@@ -4112,9 +4132,16 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const solid=wing||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
+    const solid=(copy&&id!=='ld68')||wing||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
     const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+    if(id==='ld68'&&!cpu){
+      // Modulate the unaltered scan with the rose granite of the support.
+      material.color.setRGB(.43,.245,.18);
+    }else if(copy&&redraw&&!cpu){
+      material.emissiveMap=map;
+      material.emissive.setRGB(.185,.185,.185);
+    }
     plane=new Gt(geometry,material);
     if(cpu)plane.userData.studyPixels=pixels;
     plane.name='thebes-'+id;
