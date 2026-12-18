@@ -218,6 +218,8 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <button data-key="kv6">ラメセス9世墓</button>
 <button data-key="amunsouth">小神殿・南</button>
 <button data-key="amunnorth">小神殿・北</button>
+<button data-key="amunleft">小神殿・南の欄壁</button>
+<button data-key="amunright">小神殿・北の欄壁</button>
 <button data-key="habu">メディネト・ハブ</button>
 <button data-key="habucourt">第一中庭</button>
 <button data-key="habupiers">北の列柱</button>
@@ -291,7 +293,7 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=c340cffb9e9b"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=42a4b86b4fce"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -318,6 +320,8 @@ const presets={
  kv6:['kv6',[-.44,1.28,3.24],[0,1.19,0],"王家の谷　ラメセス9世墓 KV6","Ramesses IX · KV6","埋葬室の奥壁。翼を広げた日輪の下に二艘の舟が向かい合う。ギルマンの図版93で失われている右下は補わなかった。","Two boats face each other beneath the winged sun on the rear wall of the burial chamber. The loss at lower right follows Guilmant, plate XCIII."],
  amunsouth:['amunsouth',[0,.885,1.81],[0,.885,0],"アメン小神殿　東入口南脇柱","Small Temple of Amun · South jamb","白冠のトトメス3世。アメン・ラーは王の腕を支え、鼻にアンクを差し出す。図156に基づく略図。王名を抜粋。","Amun-Re supports the arm of Thutmose III in the White Crown and holds an ankh to his nose. Sketch after pl. 156 with selected names."],
  amunnorth:['amunnorth',[0,.885,1.81],[0,.885,0],"アメン小神殿　東入口北脇柱","Small Temple of Amun · North jamb","二重冠のトトメス3世。アメン・ラーが王の手を取る。図159に基づく略図。右端の失われた銘文は補わない。","Amun-Re takes the hand of Thutmose III in the Double Crown. Sketch after pl. 159. The missing rightmost column is left blank."],
+ amunleft:['amunleft',[.39,1.32,3.55],[0,1.27,0],"アメン小神殿　東面南側","Small Temple of Amun · South flank","白冠の王とアメン。左の閉塞石下段に女神と供物卓が残る。女神の名は不確か。図150・154–155・248による部分復元。本編では通路の奥に配置。","The white-crowned king and Amun. A goddess of uncertain identity and an offering table survive at lower left. Partial reconstruction after pls. 150, 154–155 and 248, set back in play."],
+ amunright:['amunright',[-.39,1.32,3.55],[0,1.27,0],"アメン小神殿　東面北側","Small Temple of Amun · North flank","二枚羽の冠を戴く王を抱くアメン。右端の柱は後補の側壁に隠れる。失われた閉塞石の図像は補わない。図150・157–158・248による部分復元。本編では通路の奥に配置。","Amun embraces the king in a plumed crown. A later wall conceals the end pier at right. Decoration on lost slabs is omitted. Partial reconstruction after pls. 150, 157–158 and 248, set back in play."],
  habu:['habu',[-3.97,3.07,-17.77],[-5.16,3.65,-24.55],"メディネト・ハブ　捕虜の行列","Medinet Habu · Procession of captives","ラメセス3世葬祭殿。第二塔門南翼の東面に、アメンとムト、王、その後ろに三段の捕虜。レプシウスの線図を石面に重ねた。","East face of the south tower of the second pylon. Ramesses III stands before Amun and Mut with three rows of captives behind him. After Lepsius."],
  habupiers:['habu',[.4,2.15,-9.3],[7.6,2.78,-15.14],"メディネト・ハブ　北の列柱","Medinet Habu · North portico","宮殿に向かって並ぶ七体のラメセス3世像。王の両脚の脇に小さな王子と王女が立つ。3世紀にどこまで残っていたかはわからない。","Seven statues of Ramesses III face the palace. A small prince and princess flank each king. Their condition in the third century is uncertain."],
  habuking:['habu',[5.14,3.21,-15.78],[7.46,3.84,-15.136],"メディネト・ハブ　王の冠と杖","Medinet Habu · The king’s regalia","王は角と羽のついたアテフ冠を戴き、胸の前で腕を交差させ、鉤杖と殻竿を握る。冠の細部と顔立ちは推定復元。","The king wears a horned, plumed atef crown and holds the crook and flail in his crossed arms. The features and details of the crown are conjectural."],
@@ -584,7 +588,7 @@ function labels(){
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
  const court=p[0]==='tt52court'||key==='tt69court'||p[0]==='tt100court';
- const west=court||['tt52','tt52banquet','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','amunsouth','amunnorth','habu','ramesseum'].includes(p[0]);
+ const west=court||['tt52','tt52banquet','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','habu','ramesseum'].includes(p[0]);
  $('#westLink').textContent=en?'Theban wall art':'テーベ西岸の壁画';
  const passage=p[0]==='tt100cast'||p[0]==='tt100end';
  $('section').classList.toggle('cutaway',p[0]==='tt52'||p[0]==='tt52banquet'||passage);
@@ -602,6 +606,7 @@ function labels(){
    tt100court:['レクミラ前庭','Rekhmire court'],tt100water:['水汲み','Drawing water'],tt100:['煉瓦作り TT100','Bricks TT100'],
    tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
    amunsouth:['小神殿・南','South jamb'],amunnorth:['小神殿・北','North jamb'],
+   amunleft:['小神殿・南の欄壁','South screen'],amunright:['小神殿・北の欄壁','North screen'],
    kv2:['王墓 KV2','KV2'],kv6:['王墓 KV6','KV6'],habu:['メディネト・ハブ','Medinet Habu'],
    habucourt:['第一中庭','First court'],habupiers:['北の列柱','North portico'],
    habuking:['王の冠と杖','Royal regalia'],habuyear8:['第8年碑文','Year 8 text'],

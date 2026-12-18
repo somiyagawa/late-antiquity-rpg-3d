@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhAmunJamb,mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhAmunWingSurface,mhAmunWing,mhAmunJamb,mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -977,7 +977,7 @@ console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK')
 
 // Check the west bank as built and rotated into the real map. A mirrored
 // plate would invert the direction of the inscriptions on the rear face.
-for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amunnorth','habu','ramesseum']){
+for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','habu','ramesseum']){
   const b=new Nc();
   const {mhWestStudy,mhWestTemple}=window.test;
   mhWestStudy(b,id);
@@ -988,6 +988,26 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amu
   assert.ok(b.k.length/3<85000,id+' triangle budget');
   const [a,r,,t]=p.corners, dir=id==='ramesseum'?-1:1;
   assert.ok((r[0]-a[0])*dir>0&&t[1]>a[1]);
+  if(id==='amunleft'||id==='amunright'){
+    const north=id==='amunright', x=north?9.23:3.54;
+    const panel=window.test.mhAmunWing(id,x,.025,4.517,north), attrs={};
+    window.test.mhAmunWingSurface({setAttribute(k,v){attrs[k]=v.array}},panel.corners[0],north,panel.opt.fieldPier);
+    const {position,uv}=attrs;
+    assert.ok(position.length/9<500&&Math.max(...position.filter((_,i)=>i%3===2))>4.68);
+    assert.equal(uv.length*3,position.length*2);
+    for(let i=0;i<position.length/3;i++){
+      const [u,v]=uv.slice(i*2,i*2+2),[X,Y,Z]=position.slice(i*3,i*3+3);
+      assert.ok(u>=0&&u<=1&&v>=0&&v<=1&&Z>4.516);
+      if(Z>=4.7)assert.ok(north&&Math.abs(X-10)<.22&&Y>.4&&Y<2&&Z>5.28&&Z<5.30);
+      if(north&&i%3===0&&Y>1&&Y<1.9){
+        const xs=[X,position[i*3+3],position[i*3+6]];
+        if(Math.min(...xs)>9.72&&Math.max(...xs)<10.28&&Math.max(...xs)-Math.min(...xs)>.4)
+          assert.ok(Z>5.28);
+      }
+      assert.ok(Math.abs(X-x-u*(r[0]-a[0]))<1e-5&&Math.abs(Y-.025-v*(t[1]-a[1]))<1e-5);
+      assert.ok(north?X>9.06&&X<11.5:X>3.5&&X<6.94);
+    }
+  }
   if(id==='amunsouth'||id==='amunnorth'){
     const x=id==='amunsouth'?6:10;
     const panel=window.test.mhAmunJamb(id,x,.90,7.332);
@@ -1352,7 +1372,8 @@ for(const backend of ['webgl','cpu']){
   const room={dispose(){}};
   window.test.mhTempleInside({id:'temple_medinet_habu'},room);
   assert.equal(links.at(-1).href,'./landscape.html?lang=en#amunsouth');
-  assert.deepEqual(requests.map(r=>r.url),['./assets/thebes/amunsouth.webp','./assets/thebes/amunnorth.webp']);
+  assert.deepEqual(requests.map(r=>r.url),['./assets/thebes/amunsouth.webp','./assets/thebes/amunnorth.webp',
+    './assets/thebes/amunleft.webp','./assets/thebes/amunright.webp']);
   room.dispose();
   assert.ok(requests.every(r=>r.onload===null&&r.onerror===null));
   delete context.Image;

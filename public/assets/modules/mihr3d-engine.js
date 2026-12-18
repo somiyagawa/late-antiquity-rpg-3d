@@ -13038,11 +13038,68 @@ function mhAmunJamb(key,x,bottom,z){
     [x+half,top,z],[x-half,top,z]]};
 }
 
+// ISACP 1, pls. 150–158, 248. Fold the two flanks back onto solid wall
+// cells to leave the existing approach and the central portal unobstructed.
+function mhAmunWing(key,x,y,z,fieldPier=false){
+  return {opt:{key,fieldPier},corners:[[x,y,z],[x+2.1,y,z],[x+2.1,y+2.52,z],[x,y+2.52,z]]};
+}
+
+// Profile in drawing coordinates, from the masking wall towards the door.
+// Repeat the UV at each return. Only the architectural members project:
+// the depths are illustrative, not a survey of relief heights.
+function mhAmunWingSurface(geometry,[x,y,z],north,fieldPier=false){
+  const pos=[],uv=[], rows=[];
+  function row(v,post,bay=post,onPier=true){
+    const mask=(v===0||v===720)&&!post?0:.18;
+    const depths=[0,mask,mask,bay,bay,post,post,bay,bay,0];
+    // In play the existing front shaft at (10,5) would hide the
+    // embrace. Seat the register on that shaft, below its abacus.
+    if(fieldPier&&v>=176&&v<=606&&onPier)depths[5]=depths[6]=.774;
+    rows.push([0,0,120,120,320,320,440,440,600,600].map((u,i)=>
+      [north?600-u:u,v,depths[i]]));
+  }
+  row(0,0);
+  for(let i=0;i<=6;i++)row(i*15,.052+.125*(1-i/6)**2);
+  for(let i=0;i<=6;i++)row(90+3*i,.064+.029*Math.sin(i*Math.PI/6));
+  row(108,.064);
+  row(176,.064,.064,false);
+  row(176,.064,.006);
+  row(338,.064,.016);
+  row(341,.064,.009);
+  row(344,.064,.018);
+  row(476,.064,.026);
+  for(let i=0;i<=6;i++)row(476+34*i/6,.064,.064+.042*Math.sin(i*Math.PI/6));
+  row(606,.064);
+  row(606,.052,.052,false);
+  row(720,.052);
+  row(720,0);
+  function triangle(a,b,c){
+    // A change in depth need not run across the entire register.
+    if(a.every((k,i)=>k===b[i])||b.every((k,i)=>k===c[i])||a.every((k,i)=>k===c[i]))return;
+    for(const [u,v,d] of north?[c,b,a]:[a,b,c]){
+      pos.push(x+u*.0035,y+(720-v)*.0035,z+d);
+      uv.push(u/600,1-v/720);
+    }
+  }
+  for(let j=1;j<rows.length;j++){
+    const top=rows[j-1],bottom=rows[j];
+    for(let i=1;i<top.length;i++){
+      if(top[i][0]===top[i-1][0]&&top[i][1]===bottom[i][1])continue;
+      triangle(bottom[i-1],bottom[i],top[i]);
+      triangle(bottom[i-1],top[i],top[i-1]);
+    }
+  }
+  geometry.setAttribute('position',new pt(pos,3));
+  geometry.setAttribute('uv',new pt(uv,2));
+}
+
 function mhTempleInside(zone,ground){
   mhWestJournal(zone,ground);
   if(zone.id==='temple_medinet_habu'){
     mhWestImage(mhAmunJamb('amunsouth',6,.90,7.332),ground);
     mhWestImage(mhAmunJamb('amunnorth',10,.90,7.332),ground);
+    mhWestImage(mhAmunWing('amunleft',3.54,.025,4.517),ground);
+    mhWestImage(mhAmunWing('amunright',9.23,.025,4.517,true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -13621,7 +13678,7 @@ function mhNakhtHall(m){
 // Theban west bank. Study plates have their own source windows, read left
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
-  amunsouth:{},amunnorth:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},
   habu:{crop:[.133,.16,.731,.603],ink:true},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -14076,6 +14133,12 @@ function mhWestStudy(m,id){
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
     return;
   }
+  if(id==='amunleft'||id==='amunright'){
+    const panel=mhAmunWing(id,-1.05,.01,0);
+    m.box(0,0,-.09,2.12,.17,2.54,Ee('#cdb38b'),17);
+    mhRelief(m,'thebes',panel.corners,panel.opt);
+    return;
+  }
   if(id==='amunsouth'||id==='amunnorth'){
     const panel=mhAmunJamb(id,0,.17,0);
     m.box(0,0,-.08,.61,.16,1.76,Ee('#cdb38b'),17);
@@ -14103,6 +14166,7 @@ function mhWestStudy(m,id){
 function mhWestImage(panel,ground,redraw,cpu=false){
   if(typeof Image==='undefined'||typeof document==='undefined')return;
   const id=panel.opt.key, {crop=[0,0,1,1],ink}=MH_THEBES[id];
+  const wing=id==='amunleft'||id==='amunright';
   const image=new Image(), dispose=ground.dispose;
   let plane, active=true;
   ground.dispose=()=>{
@@ -14178,7 +14242,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
         data[i]=72; data[i+1]=46; data[i+2]=25; data[i+3]=(id==='habuyear8'?186:224)*stroke;
       }
       ctx.putImageData(pixels,0,0);
-    }else{
+    }else if(!wing){
       // Transition from the surviving paint into the undecorated study
       // surface, keeping the accession marks and paper margins outside.
       const W=pixels.width,H=pixels.height;
@@ -14189,12 +14253,15 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       ctx.putImageData(pixels,0,0);
     }
     const [a,b,c,d]=panel.corners, geometry=new Vt();
-    geometry.setAttribute('position',new pt([...a,...b,...c,...a,...c,...d],3));
-    geometry.setAttribute('uv',new pt([0,0,1,0,1,1,0,0,1,1,0,1],2));
+    if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
+    else{
+      geometry.setAttribute('position',new pt([...a,...b,...c,...a,...c,...d],3));
+      geometry.setAttribute('uv',new pt([0,0,1,0,1,1,0,0,1,1,0,1],2));
+    }
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const material=new on({map,roughness:1,transparent:true,depthWrite:false,
+    const material=new on({map,roughness:1,transparent:!wing,depthWrite:wing,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
     plane=new Gt(geometry,material);
     if(cpu)plane.userData.studyPixels=pixels;
