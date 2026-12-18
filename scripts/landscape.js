@@ -3353,6 +3353,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habukhnum:{}, // South wall, OIP 51 pls. 218 B and 220
   habusokar:{}, // South wall, OIP 51 pls. 218 A and 219
   habustandards:{}, // Last group on the north wall (OIP 51 pl. 203 A)
   habulibation:{}, // East wall, OIP 51 pl. 207
@@ -3579,6 +3580,10 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   // Looking south, west (+d) is to the right. Keep the signs upright.
   const south=(d,y)=>[l(-20),t+l(y),z(d)];
   const shrineEdge=depth-1.05, trayEdge=shrineEdge-3.8;
+  // Incense before the three gods continues east from the shared seam.
+  const incenseEdge=trayEdge-4.8;
+  mhRelief(m,'thebes',[south(incenseEdge,lo),south(trayEdge,lo),
+    south(trayEdge,hi),south(incenseEdge,hi)],{key:'habukhnum'});
   mhRelief(m,'thebes',[south(trayEdge,lo),south(shrineEdge,lo),
     south(shrineEdge,hi),south(trayEdge,hi)],{key:'habusokar'});
   block(0,8.3,depth-.7,6.5,2.9,1.36);
