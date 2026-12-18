@@ -16,6 +16,10 @@ def visual(name, body, restore=False):
         before(call,'const hull=')
         before('      place(st,{s:1/1.85,yaw:alongX?', "      if(zone.id==='v15_med_ship')eastMedDeck(hull);\n")
     elif name == 'monument-sites.js':
+        before('        // ---- the crowd (2026-12-11): people who walk',snippet('island'))
+        edits.append(("""          const tree = (x, z, s = 1) => { e.prism(xi(x, z, .025 * s, 5), 0, .12 * s, shade, M); e.prism(xi(x, z, .13 * s, 7), .1 * s, .26 * s, green, FO); };
+          const palm = (x, z, s = 1) => { e.prism(xi(x, z, .018 * s, 5), 0, .3 * s, shade, M); for (let k = 0; k < 6; k++) { const a = k * 1.047; e.quad([x, .3 * s, z], [x + Math.cos(a) * .16 * s, .25 * s, z + Math.sin(a) * .16 * s], [x + Math.cos(a + .25) * .16 * s, .25 * s, z + Math.sin(a + .25) * .16 * s], [x, .3 * s, z], green, FO, [x, -1, z]); } };
+""",snippet('canopies')))
         # vM lays each street slab from -.012 to .013, scaled by renderScale 5.
         edits.append(('floorY: .05,     // the height of the paving',
                       'floorY: .065,    // the height of the paving'))
@@ -84,7 +88,19 @@ def visual(name, body, restore=False):
     torso.userData.grainBag=meshes[meshes.length-1];
   }'''))
         traffic=snippet('traffic')
-        start=traffic.index('     for(let j=0;j<15;j++){')
+        before('return i.arch3d==="pharos-level"?dM(i,e)',snippet('buffer'))
+        # Alexandria has a constant floor. y0 returns without changing any
+        # vertices here, so the raster and render passes can share one array.
+        before('ae&&(Me=ne.slice(),y0(F,ne,Ae))',"(F.id!=='alexandria_polis'||F.siteHeights)&&")
+        before('if(J&&J.length){let Ce=new Float32Array(ne.length+J.length);', "if(F.id==='alexandria_polis'&&!ne.length&&J)ne=J;else ")
+        before('le(ne),mhSetGround(c,ne,FR)', 'J=null;')
+        before('function mhPortFront(batch){',snippet('gardens'))
+        before("      else if(id==='pharos'||id==='emporium'", "      else if(id==='pharoswalk')mhPharosGardenStudy(data);\n")
+        before('      m.box(x,0,z,11,12,h,lime,11);','      if(m.islandWalk&&i<2)continue;\n')
+        before(' function market(x,z,angle,k){',snippet('causeway'))
+        before(' function wheel(){',snippet('shore'))
+        before('for(const obj of streetDetails)obj.visible=', 'showCoast(v,time);')
+        start=traffic.index('     seg([0,0,0],[0,.51,0]')
         end=traffic.index('     jar(.8,.1,0,1.4,clay);',start)
         edits.append((traffic[start:end],snippet('palm')))
         before(' function market(x,z,angle,k){',snippet('lamps'))

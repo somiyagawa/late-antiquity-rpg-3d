@@ -10750,6 +10750,7 @@ function mhLandscapeView(canvas,software=false) {
       }else if(id==='tt100end'||Object.hasOwn(MH_THEBES,id))mhWestStudy(data,id);
       else if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
+      else if(id==='pharoswalk')mhPharosGardenStudy(data);
       else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
       else if(id==='sphinx')mhGizaSphinxView(data);
       else if(id==='giza'||id==='saqqara')mhPyramidStudy(data,id);
@@ -12208,6 +12209,200 @@ function mhAlexStreetStudy(quay=false){
 }
 
 // The Great Harbour. Metres, local +z south. The city grid stays intact.
+// Near-field vegetation and shore workshops. Metres at the walking figure's
+// scale. Repeat a small number of seed variants, never the story RNG.
+function mhIslandDetail(kind,seed){
+  const m=mhRegMesh(),R=mhRng(221171+seed*709),{sin,cos,PI}=Math;
+  const tint=(c,f)=>c.map(v=>v*f),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const wood=Nt('#92613e'),bark=Nt('#66503c'),straw=Nt('#d5ad65'),clay=Nt('#b35936'),
+    dark=Nt('#443328'),salt=Nt('#e9d6af'),blue=Nt('#23737b'),red=Nt('#9d4128');
+  const tri=(a,b,c,col,w=0)=>m.tri(a,b,c,col,0,w*.5,w);
+  const quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
+  const stem=(a,b,r,s,c,n=5)=>m.seg(a,b,r,s,c,0,0,n);
+  function block(x,y,z,w,h,d,c){
+    const corner=i=>[x+(i&1?w:-w)*.5,y+(i&2?h:0),z+(i&4?d:-d)*.5];
+    for(const ids of [[0,2,3,1],[4,5,7,6],[0,4,6,2],[1,3,7,5],[2,6,7,3]])
+      quad(...ids.map(corner),c);
+  }
+  function pot(x,z,r,h){
+    const at=y=>[x,y,z];
+    stem(at(0),at(h*.78),r*.59,r,clay,12);
+    stem(at(.78*h),at(.95*h),r,r*.94,salt,12);
+    stem(at(.95*h),at(h),r*1.04,r*1.04,red,12);
+    stem(at(h),at(h-.018),r,0,dark,12);
+  }
+  function palm(x,y,z,H){
+    const a=R()*6.28,lean=(R()*.13+.034)*H;
+    const trunk=t=>[x+lean*sin(a)*t*t,y+H*t,z+lean*cos(a)*t*t];
+    const r=.039*H;
+    for(let i=0;i<13;i++){
+      const t=i/13,w=r*(1.2-.38*t+.36*Math.pow(1-t,12));
+      stem(trunk(t),trunk(t+1/13),w,w*.93,bark,8);
+      for(let j=0;j<7;j++){
+        const base=trunk(t),p=j*.898+i*.42;
+        const at=(s,u,v)=>[base[0]+cos(p+s)*w*u,base[1]+v*w,base[2]+sin(p+s)*w*u];
+        tri(at(-.45,1,.6),at(0,1.19,.04),at(.45,1,.6),tint(wood,.72+R()*.54));
+        tri(at(-.45,1,.6),at(.45,1,.6),at(0,1.05,1.64),tint(wood,.82+R()*.5));
+      }
+    }
+    // Younger spears stand upright. Outer fronds bow under their own
+    // weight. Pinnae spring from alternate sides of a curved rachis.
+    const top=trunk(1);
+    for(let j=0;j<24;j++){
+      const t=j/24,b=a+j*2.4+R()*.16,L=H*(.49+.16*sin(t*PI)+R()*.1);
+      const c=Nt(j<3?'#af8a48':j<9?'#446239':j<18?'#5d813c':'#87994c');
+      const at=(u,v=0)=>{
+        const out=L*(u*(1.05-.78*t*t)-.37*u*u*(1-t)),side=v+.06*L*u*u;
+        return [top[0]+cos(b)*out-sin(b)*side,top[1]-r*(1-t)+L*u*(.31+.83*t-u*(.98-.56*t)),top[2]+sin(b)*out+cos(b)*side];
+      };
+      for(let i=0;i<7;i++)stem(at(i/7),at((i+1)/7),r*(.22-.026*i),r*(.19-.026*i),tint(c,1.32),3);
+      for(let i=0;i<19;i++)for(const side of [-1,1]){
+        const u=.055+i*.046+R()*.016,w=side*L*(.055+.14*sin(u*PI))*(.79+R()*.31);
+        const p=at(u),q=at(u+.051),k=at(u+.068,w*.53),end=at(u+.134,w);
+        k[1]+=.08*Math.abs(w);end[1]-=Math.abs(w)*(.15+.65*R());
+        const col=tint(c,.75+R()*.62);
+        m.tri(p,q,k,col,0,0,.13);m.tri(k,q,end,tint(col,1.13),.13,0,.6);
+      }
+    }
+    for(let j=0;j<4;j++){
+      const b=a+j*1.71,p=[top[0]+r*2.2*cos(b),top[1]-r*1.9,top[2]+r*2.2*sin(b)];
+      stem(top,p,.028,.016,straw);
+      for(let i=0;i<10;i++){
+        const q=[p[0]+r*.58*cos(i*2.4),p[1]-R()*r,p[2]+r*.58*sin(i*2.4)];
+        stem(q,[q[0],q[1]-.23,q[2]],.045,.011,i%2?clay:Nt('#cc8322'),4);
+      }
+    }
+  }
+  function bush(x,y,z,S,tree){
+    const base=[x,y,z],fork=[x+.13*S,y+S*.84,z-.16*S];
+    if(tree){stem(base,fork,.17*S,.107*S,bark,8);stem(base,[x-.09*S,y+.62*S,z],.13*S,.07*S,wood)}
+    const colors=(tree?['#505e2f','#80904b','#98a768','#636f37']:['#304f34','#557335','#698342','#8e9f50']).map(Nt);
+    for(let j=0;j<(tree?8:6);j++){
+      const a=j*2.4+R()*.35,h=S*(.48+R()*.71),r=S*(.31+R()*.59);
+      const from=tree?fork:base;
+      const tip=[from[0]+r*cos(a),from[1]+h,from[2]+r*sin(a)];
+      const joint=mix(from,tip,.54);joint[1]-=.13*S;
+      stem(from,joint,S*.061,S*.038,bark);stem(joint,tip,S*.038,S*.013,wood);
+      for(let k=0;k<6;k++){
+        const b=a+k*2.4,l=S*(.18+R()*.24);
+        const start=mix(joint,tip,.27+k*.14),end=[start[0]+cos(b)*l,start[1]+S*(.17+.28*R()),start[2]+sin(b)*l];
+        stem(start,end,.017*S,.004*S,bark,3);
+        for(let i=0;i<17;i++){
+          const o=mix(start,end,R()),ang=i*2.4+b,L=S*(.1+.18*R()),w=L*(tree?.32:.19);
+          const u=cos(ang),v=sin(ang),p=[o[0]+u*L,o[1]+L*(R()-.3),o[2]+v*L];
+          const at=d=>[o[0]+.42*u*L+d*w*v,o[1]+w*.47,o[2]+.42*v*L-d*w*u];
+          const c=colors[(i+j)%4];
+          m.tri(o,at(1),p,c,0,.1,.26);m.tri(o,p,at(-1),tint(c,1.23),0,.26,.1);
+        }
+        if(!tree&&k>2)for(let i=0;i<5;i++){
+          const petal=d=>[end[0]+.073*S*cos(d),end[1]+.04*S,end[2]+.073*S*sin(d)];
+          tri(end,petal(i*1.257),petal((i+1)*1.257),i%2?Nt('#ed977a'):Nt('#d65a50'),.18);
+        }
+      }
+    }
+  }
+  function strand(x,z,S){
+    for(let j=0;j<9;j++){
+      const u=x+S*(R()-.5)*2.2,v=z+S*(R()-.5)*.9;
+      for(let i=0;i<21;i++){
+        const a=i*2.4+R(),h=(.13+R()*.42)*S,w=S*.027;
+        const mid=[u+cos(a)*.24*h,h*.78,v+sin(a)*.24*h];
+        const tip=[u+cos(a)*h*.66+.16*h,h*(.74+R()*.59),v+sin(a)*.66*h];
+        const c=Nt(['#9c9d58','#bca158','#788049','#586637'][i%4]);
+        tri([u,0,v],[mid[0]+w,mid[1],mid[2]+w*sin(a)],mid,c,.15);
+        tri(mid,[mid[0]+w,mid[1],mid[2]+w*sin(a)],tip,tint(c,1.16),.45);
+      }
+    }
+  }
+  if(kind==='date'){palm(0,0,0,4.95+R()*1.55);strand(0,0,.84)}
+  if(kind==='olive'){bush(0,0,0,1.85,true);strand(.4,0,.76)}
+  if(kind==='planter'){pot(0,0,.47,.62);bush(0,.6,0,.86,false)}
+  if(kind==='young'){pot(0,0,.53,.62);palm(0,.59,0,2.57+R()*.9)}
+  if(kind==='strand')strand(0,0,1);
+  if(kind==='reef'){
+    for(let i=0;i<27;i++){
+      const x=(i%9-4)*1.32+R()*.61,z=-Math.floor(i/9)*.91;
+      const h=R()*.69-.11+z*.37,r=.59+R()*.74;
+      const c=tint(salt,.41+R()*.48);
+      const at=(j,t)=>[x+r*(t?.71:1.28)*cos(1.0472*j+i),t?h+.13*sin(j*2+i):-2.8,z+r*(t?.58:1.03)*sin(1.0472*j+i)];
+      for(let j=0;j<6;j++){
+        quad(at(j,0),at(j,1),at(j+1,1),at(j+1,0),tint(c,.76+R()*.32));
+        tri(at(j,1),[x,h+.22,z],at(j+1,1),c);
+      }
+    }
+  }
+  if(kind==='nets'){
+    for(const d of [-1,1]){
+      stem([d*1.9,0,0],[d*2,2.5,0],.085,.057,wood,7);
+      stem([d*1.9,0,-.81],[d*1.96,1.4,0],.054,.04,bark);
+    }
+    const pt=(t,u)=>[(t-.5)*(3.96-.57*u),2.34-.39*sin(t*PI)-u*(1.56+.17*sin(t*9)),.32*sin(PI*t)*sin(u*4)+u*.11];
+    for(let i=0;i<20;i++){
+      stem(pt(i/20,0),pt((i+1)/20,0),.028,.028,bark);
+      if(i%2===0)stem(pt(i/20,0),pt(i/20+.038,0),.079,.073,i%3?straw:clay);
+      for(let j=0;j<9;j++)for(let d=0;d<2;d++)
+        stem(pt((i+d)/20,j/9),pt((i+1-d)/20,(j+1)/9),.009,.009,j%3?wood:bark,3);
+    }
+    for(let i=0;i<3;i++){
+      const x=i*.59-1.18,z=.45+R()*.18,h=.39+R()*.25;
+      for(let j=0;j<9;j++)stem([x,j*h/9,z],[x,(j+1)*h/9,z],.17+j*.013,.18+j*.013,j%2?wood:straw,10);
+      stem([x,h,z],[x,h-.086,z],.26,.01,dark,10);
+      for(let j=0;j<8;j++)stem([x+.18*cos(j*.785),0,z+.18*sin(j*.785)],[x+.285*cos(j*.785),h,z+.285*sin(j*.785)],.012,.012,bark,3);
+    }
+    const coil=t=>[1+.38*cos(t),.029+.0026*t,.73+.31*sin(t)];
+    for(let i=0;i<78;i++)stem(coil(i*.39),coil((i+1)*.39),.023,.023,straw,4);
+  }
+  if(kind==='house'){
+    const H=3.1+R()*1.36,c=tint(salt,.86+R()*.31),paint=seed%2?blue:red;
+    block(0,0,-.55,7.76,H,6.7,c);
+    block(0,.06,-.55,7.8,.58,6.74,tint(clay,.85));
+    block(0,.67,-.55,7.81,.086,6.75,paint);
+    block(0,H,-.55,8.05,.19,7,wood);
+    block(0,H+.19,-.55,7.95,.25,6.9,c);
+    if(seed%3)block(-1.45,H+.44,-1.6,3.45,1.27,3.26,tint(c,.85));
+    for(let i=-5;i<=5;i++)block(i*.7,H-.16,2.83,.15,.18,.44,bark);
+    for(const side of [-1,1]){
+      for(let i=-1;i<2;i++){
+        block(3.894*side,1.61,i*1.85-.51,.055,.88,.69,dark);
+        block(3.91*side,1.53,i*1.85-.51,.13,.09,.92,wood);
+      }
+      block(side*2.49,1.36,2.82,1,1.07,.06,dark);
+      for(let i=-2;i<=2;i++)block(side*2.49+i*.18,1.36,2.88,.06,1.07,.08,wood);
+      block(side*2.49,1.25,2.91,1.27,.13,.28,salt);
+    }
+    block(0,0,2.84,1.57,2.36,.12,bark);
+    for(let i=-3;i<=3;i++)block(.2*i,0,2.92,.18,2.25,.083,i%2?wood:tint(wood,.8));
+    block(0,2.33,2.94,2.02,.19,.28,paint);
+    for(const d of [-1,1])stem([d*3.2,0,3.87],[d*3.2,2.67,3.87],.078,.062,wood);
+    const edge=(i,t)=>[(i-7)*.5,2.99-.39*t-.19*sin(PI*i/14),2.79+1.27*t];
+    for(let i=0;i<14;i++){
+      const a=edge(i,1),b=edge(i+1,1),d=i%3?paint:salt;
+      quad(edge(i,0),a,b,edge(i+1,0),d);
+      tri(a,b,[a[0]+.25,a[1]-.2,a[2]],tint(d,.84));
+    }
+    pot(-2.7,3.34,.42,.81);pot(-1.8,3.26,.28,.59);
+  }
+  return m;
+}
+
+// The field and the study share the same meshes. In the study the trees
+// stand on the island's west approach at the scale of its buildings.
+function mhPharosGardenStudy(m){
+  m.islandWalk=true;mhHarbourStudy(m,'pharos');
+  const add=(kind,x,z,s,seed)=>{
+    const {P,C}=mhIslandDetail(kind,seed);
+    for(let i=0;i<P.length;i+=9){
+      const v=j=>[x+s*P[i+j],s*P[i+j+1],z+s*P[i+j+2]];
+      const a=v(0),b=v(3),c=v(6),col=C.slice(i,i+3);
+      m.tri(a,b,c,col,null,11);
+    }
+  };
+  add('date',-77,14,1.53,2);add('date',-67,24,1.19,4);
+  add('olive',-72,11,1.23,8);add('olive',-59,13,1.27,3);
+  add('nets',-75,23,1.1,2);add('planter',-76,15,1.31,1);
+  add('house',-78,6,1.19,2);add('house',-64,6,1.02,3);
+  for(let i=0;i<12;i++)add('strand',-79+i*1.94,i%2?24:13,1.38,i);
+}
 function mhPortFront(batch){
   function at(build,x,z){
     const m=new Nc();
@@ -12436,6 +12631,7 @@ function mhHarbourStudy(m,id){
     }
     for(let i=0;i<12;i++){
       const x=-71-i*13,z=-10+R()*18,h=3+R()*4;
+      if(m.islandWalk&&i<2)continue;
       m.box(x,0,z,11,12,h,lime,11);m.box(x,h,z,11.6,12.6,.34,clay);
       m.box(x-2,0,z+6.01,1.6,.1,2.35,dark,12);
     }
@@ -18833,7 +19029,25 @@ if(i.id==='dendera_hall'||i.id==='dendera_roof_kiosk'){
   carveDenderaCapital(e,false,p,spring,x,cr*1.21,capitalHeight);
   return;
 }
-e.prism(xi(p,x,.42,10),A,A+.22,S.map(E=>E*.94),we.ashlar),e.prism(xi(p,x,.33,12),A+.22,A+b-.45,S,we.ashlar),i.archStyle==="egypt"?(e.prism(xi(p,x,.52,12),A+b-.45,A+b-.15,St("#c9a77a"),we.ashlar,St("#6f8f86")),e.box(p,A+b-.15,x,.62,.15,.62,S,we.ashlar)):e.prism(xi(p,x,.48,8),A+b-.45,A+b,S.map(E=>E*.9),we.ashlar)};if(i.mergeWalls){/*mh: a map at true scale with thick masonry (pylons): the wall tiles are joined into rectangles, one block each, so that the cut-away view shows solid masonry instead of a grid of tiles*/const used=new Set();for(let z=0;z<mhGH;z++)for(let x=0;x<mhGW;x++){if(s(x,z)!=="#"||used.has(x+","+z))continue;let w=1;while(x+w<mhGW&&s(x+w,z)==="#"&&!used.has(x+w+","+z))w++;let h=1;for(;z+h<mhGH;h++){let ok=!0;for(let k=0;k<w;k++)if(s(x+k,z+h)!=="#"||used.has(x+k+","+(z+h))){ok=!1;break}if(!ok)break}for(let q=0;q<h;q++)for(let k=0;k<w;k++)used.add(x+k+","+(z+q));const cx=x+(w-1)/2,cz=z+(h-1)/2;e.box(cx,r(x,z),cz,w,u,h,a,t.kind,o);i.archStyle==="egypt"&&e.box(cx,r(x,z)+u-.32,cz,w+.06,.3,h+.06,c,we.plaster,St("#e2cba3"))}}for(let p=0;p<mhGH;p++)for(let x=0;x<mhGW;x++){let b=s(x,p),S=r(x,p);if(b==="#"){if(!i.mergeWalls)M(x,p)}else if(b==="W"){M(x,p);let A=x===0?[-1,0]:x===mhGW-1?[1,0]:p===mhGH-1?[0,1]:[0,-1],E=x-A[0]*.505,y=p-A[1]*.505,w=-A[1],R=A[0],T=Math.min(u-.5,1.2),_=Math.min(1.4,u-T-.3);e.quad([E-w*.2,S+T,y-R*.2],[E+w*.2,S+T,y+R*.2],[E+w*.2,S+T+_,y+R*.2],[E-w*.2,S+T+_,y-R*.2],M0,we.plaster,[x,S+1,p]),e.quad([E-w*.35,S+.016,y-R*.35],[E+w*.35,S+.016,y+R*.35],[E+w*.55-A[0]*1.4,S+.016,y+R*.55-A[1]*1.4],[E-w*.55-A[0]*1.4,S+.016,y-R*.55-A[1]*1.4],St("#efe3c4"),we.paving,[x,S-1,p])}else if(b==="C")e.box(x,S,p,1,u+.3,1,a.map(A=>A*.96),t.kind,o);else if(b==="O"){if(i.id!=="esna_hypostyle")v(x,p,i.columnH||u);}else if(b==="P")e.box(x,S,p,.62,i.columnH||u,.62,d,t.kind,o);else if(b==="R")e.box(x-.12,S,p+.05,.62,.42,.78,o,we.rock),e.box(x+.22,S,p-.14,.5,.32,.5,a,we.rock);else if(b==="S"){let A=St("#6e4f33"),E=St("#e6d8b8");e.box(x,S,p,.96,1.9,.96,A,we.wood,St("#5a3f28"));let y=[[0,-1],[0,1],[-1,0],[1,0]].filter(([w,R])=>!m.includes(s(x+w,p+R))&&s(x+w,p+R)!==" ");/*mh-papyrus-case*/if(window.MH_PAPYRUS&&i.archStyle==="mouseion"){let mhQ=(a1,b1,c1,d1,col,mat,ins)=>e.quad(a1,b1,c1,d1,St(col),mat,ins);for(let[w,R]of y)window.MH_PAPYRUS.caseFace(mhQ,x+w*.48,S,p+R*.48,w,R,.96,1.9,x*7+p*13+w*3+R*5)}else /*mh-papyrus-case-end*/for(let[w,R]of y)for(let T=0;T<4;T++)for(let _=0;_<3;_++){let L=x+w*.49,B=p+R*.49,I=(_-1)*.28,G=S+.3+T*.4,W=L+(R!==0?I:0),V=B+(w!==0?I:0);e.box(W,G,V,R!==0?.24:.03,.3,w!==0?.24:.03,St("#3b2a1c"),we.wood);for(let Y=0;Y<3;Y++)e.prism(xi(W+(R!==0?(Y-1)*.07:w*.02),V+(w!==0?(Y-1)*.07:R*.02),.035,6),G+.04+Y%2*.09,G+.12+Y%2*.09,E,we.pottery)}}else if(b==="N")e.box(x,S,p,.9,.25,.9,St("#7d6459"),we.rock),e.box(x,S+.25,p,.74,1.55,.74,St("#8a6d61"),we.rock,St("#6e564c")),e.box(x,S+1.8,p,.86,.2,.86,St("#9a7a6c"),we.rock),e.quad([x-.22,S+.45,p+.375],[x+.22,S+.45,p+.375],[x+.22,S+1.5,p+.375],[x-.22,S+1.5,p+.375],ps,we.rock,[x,S+1,p]);else if(b==="A")e.box(x,S,p,.86,.95,.86,a,we.ashlar,St("#e4d6b8")),e.box(x,S+.95,p,.98,.12,.98,o,we.ashlar);else if(b==="T"){let A=St("#7a5a3a");e.box(x,S+.58,p,.9,.07,.62,A,we.wood);for(let[E,y]of[[-.38,-.24],[.38,-.24],[-.38,.24],[.38,.24]])e.box(x+E,S,p+y,.06,.58,.06,A,we.wood);/*mh-papyrus-table*/if(window.MH_PAPYRUS&&i.id==="mouseion_scriptorium")window.MH_PAPYRUS.tableTop((a1,b1,c1,d1,col,mat,ins)=>e.quad(a1,b1,c1,d1,St(col),mat,ins),x,S+.65,p,x*7+p*3);else /*mh-papyrus-table-end*/e.box(x-.15,S+.65,p,.3,.03,.22,St("#e9dcbc"),we.pottery)}else if(b==="B")e.box(x,S,p,.9,.42,.9,a.map(A=>A*.95),t.kind,o);else if(b==="Z")for(let A=0;A<6;A++)e.box(x,S,p-.45+A*.15+.075,.9,.2+A*.22,.15,o,t.kind,a)}for(let p=0;p<mhGH;p++)for(let x=0;x<mhGW;x++){let b=s(x,p);if(!"^v<>".includes(b))continue;let S=(i.exitLook||{})[b]||(b==="^"?"up":b==="v"?"door":"down"),A=r(x,p),E=p===0?[0,-1]:p===mhGH-1?[0,1]:x===0?[-1,0]:x===mhGW-1?[1,0]:[0,-1];if(S==="up")for(let y=1;y<=7;y++)e.box(x+E[0]*(y*.42),A,p+E[1]*(y*.42),E[0]?.42:1.002,y*.3,E[1]?.42:1.002,y%2?h:f,we.paving,h);else if(S==="down"){e.box(x,A-.03,p,.96,.02,.96,ps,we.ashlar);for(let y=1;y<=5;y++)e.box(x+E[0]*(y*.3-.45),A-y*.22,p+E[1]*(y*.3-.45),E[0]?.3:.9,.05,E[1]?.3:.9,f.map(w=>w*(1-y*.1)),we.paving)}}if(i.id==='esna_hypostyle')mhEsnaInterior(i,e,{xi,St,we});if(i.id==='dendera_hall')denderaPaintedBay(e,i.columnH||u);if(i.id==='dendera_hall'&&i.trueScale)mhDenderaScreens(e,i);for(let p of i.archExtras||[])if(p.kind==="box"&&e.box(p.x,p.y||0,p.z,p.w,p.h,p.d,St(p.col||t.wall),p.k??t.kind,p.top?St(p.top):null),p.kind==="panel"&&e.quad(p.p[0],p.p[1],p.p[2],p.p[3],St(p.col),p.k??we.plaster,p.c),p.kind==="marks")for(let x=0;x<p.n;x++){let b=p.y0+x*p.step,S=x%5===0;e.box(p.x,b,p.z,p.w*(S?1:.6),S?.035:.022,p.d,St(S?"#2d241c":"#5d4a38"),we.ashlar)}}function xM(i,e){let t=16.216216216216214,n=55/1.85,s=7.5,r=i.roofCenterZ,a=St("#dcc79f"),o=St("#c8b183"),c=St("#cdb98f");for(let f=-2;f<=12;f++)for(let d=0;d<=15;d++)Math.abs(d-s)<=t/2-.3&&Math.abs(f-r)<=n/2-.3&&e.box(d,-.012,f,1.002,.025,1.002,(d+f)%2?c:c.map(u=>u*.97),we.paving);e.box(s,-.55,r,t-.1,.53,n-.1,o,we.ashlar);let h=(f,d,u)=>{for(let g=0;g<3;g++)e.box(f,.45*g/1.85*1.85*.55,d,u?.76-g*.22:.26,.25,u?.26:.76-g*.22,a,we.ashlar,o)};for(let f=0;f<26;f++){let d=r-n/2+.55+f*(n-1.1)/25;h(s-t/2+.16,d,!1),h(s+t/2-.16,d,!1)}for(let f=1;f<14;f++){let d=s-t/2+.55+f*(t-1.1)/14;h(d,r-n/2+.16,!0),h(d,r+n/2-.16,!0)}for(let[f,d]of i.stairHeads||[])e.box(f,-.02,d,.95,.03,.95,ps,we.ashlar),e.box(f,0,d-.52,1,.5,.08,o,we.ashlar),e.box(f-.52,0,d,.08,.5,1,o,we.ashlar)}function yM(i,e){let t=i.archFeatures||{},n=St("#ece6da"),s=St("#d8cfbf"),r=St("#b0573c"),a=St("#e6dccb"),o=St("#9a4c34");for(let[c,h]of t.columns||[])e.prism(xi(c,h,.36,10),0,.2,s,we.ashlar),e.prism(xi(c,h,.27,12),.2,2.55,n,we.ashlar),e.prism(xi(c,h,.4,8),2.55,2.85,s,we.ashlar);for(let[c,h,f,d,u]of t.walls||[]){let g=Math.abs(f-c)||.5,m=Math.abs(d-h)||.5;e.box((c+f)/2,0,(h+d)/2,g,u,m,a,we.plaster,St("#cfc4b0")),e.box((c+f)/2,0,(h+d)/2,g+.04,.55,m+.04,o,we.plaster)}for(let[c,h,f,d]of t.roofs||[])e.box((c+f)/2,2.85,(h+d)/2,Math.abs(f-c),.16,Math.abs(d-h),r,we.pottery,r),e.box((c+f)/2,2.82,(h+d)/2,Math.abs(f-c)+.1,.06,Math.abs(d-h)+.1,s,we.ashlar);if(t.exedra){let{x:c,z:h,r:f}=t.exedra,d=16;for(let u=0;u<2;u++)for(let g=0;g<d;g++){let m=Math.PI+g/d*Math.PI,M=Math.PI+(g+1)/d*Math.PI,v=f+u*.55,p=(x,b,S)=>[c+Math.cos(x)*b,S,h+Math.sin(x)*b];e.quad(p(m,v,.45+u*.45),p(M,v,.45+u*.45),p(M,v+.55,.45+u*.45),p(m,v+.55,.45+u*.45),s,we.ashlar,[c,-5,h]),e.quad(p(m,v,0),p(M,v,0),p(M,v,.45+u*.45),p(m,v,.45+u*.45),n,we.ashlar,[c,.3,h])}e.box(c,0,h-f-1.4,2*f+2.6,3.2,.4,a,we.plaster,St("#cfc4b0"))}}function S0(i){if(!i.arch3d||i.surveyedCourt)return null;let e=new Xh;return i.arch3d==="pharos-level"?dM(i,e):i.arch3d==="pharos-terrace"?pM(i,e):i.arch3d==="pharos-gallery"?mM(i,e):i.arch3d==="hall"?vM(i,e):i.arch3d==="bel-roof"?xM(i,e):i.arch3d==="peripatos"&&yM(i,e),e.data()}function b0(i){return i.arch3d==="pharos-gallery"?[{x:7.5,y:1.25,z:5,power:9,range:14,scale:3.4},{x:7.1,y:1.05,z:5.3,power:4,range:9,scale:2.2}]:[]}function A0(i){let e=n=>n/1.85;if(i.id==="pharos_court")return[{kind:"fr",cx:7.5,cz:-.5-e(15),bx0:e(15)+1,bz0:e(15)+1,bx1:e(13.3)+1,bz1:e(13.3)+1,y0:-2,H:e(57)+2}];if(i.id==="pharos_terrace")return[{kind:"cyl",cx:7.5,cz:5,r:e(Ot.oct0)/2/Math.cos(Math.PI/8)+.25,y0:-1,H:e(Ot.h2)+1.5}];if(i.id==="pharos_lantern")return[{kind:"cyl",cx:7.5,cz:5,r:e(Ot.cyl)/2+.25,y0:-1,H:e(Ot.h3)+1}];if(i.id==="giza_plateau"){let n=e(230.3)/2;return[{kind:"fr",cx:9.5-n,cz:2.5-n,bx0:n+.3,bz0:n+.3,bx1:.3,bz1:.3,y0:-1,H:e(146.6)+1}]}if(i.id==="saqqara_court"){let n=e(109);return[{kind:"fr",cx:7.5,cz:.05-n/2,bx0:e(121)/2+.4,bz0:n/2+.4,bx1:e(40)/2,bz1:e(30)/2,y0:-1,H:e(62.5)+1}]}let t=(n,s,r,a,o)=>({kind:"fr",cx:(n+s)/2,cz:(r+a)/2,bx0:(s-n)/2,bz0:(a-r)/2,bx1:(s-n)/2,bz1:(a-r)/2,y0:-1,H:o});if(i.id==="ctesiphon_iwan"||i.id==="ctesiphon_iwan_depths"){let n=i.id==="ctesiphon_iwan"?8.5:e(43.5)+.5,s=e(43.5),r=e(12.75)-.3,a=e(46)+1;return[t(n-s-8,n+.6,5+r,5+a,e(36)),t(n-s-8,n+.6,5-a,5-r,e(36)),t(n-s-8,n-s+.3,5-a,5+a,e(40))]}if(i.id==="palmyra_bel_court"){let n=10.5+e(15)+e(.6),s=5-e(6.2);return[t(n-e(15)-.2,n+e(15)+.2,s-e(27.5)-.2,s+e(27.5)+.2,e(21))]}if(i.templeModel&&!i.indoor){let n=i.templeModel,s=fo(n),r=n.x??7.5,a=n.zf??3.5;return[t(r-s.W/2-.2,r+s.W/2+.2,a-s.L-.2,a+.25,s.H+1)]}return i.id==="elephantine_khnum"?[t(2.2-e(120),2.2+e(5),4.5-e(18),4.5+e(18),e(18))]:i.id==="petra_khazneh"?[t(-80,90,-80,-.5-e(2.2),e(90)),t(-80,-1.5,-2,4.5,e(60)),t(-80,-1.5,8.5,90,e(60)),t(-80,9.5,20.5,90,e(60)),t(12.5,90,20.5,90,e(60)),t(17.5,90,-2,20.5,e(60))]:i.id==="caesarea_theatre"?[t(-.5-e(7)-e(16),.5-e(.2),5-e(31),5+e(31),e(17))]:i.id==="aelia_north_gate"?[t(-12,27,-.5-e(6.5),1.5,e(13.5))]:i.id==="antioch_daphne"?[t(7.5-e(16),7.5+e(16),-.5-e(56),-.5,e(20))]:i.id==="antioch_colonnade"?[t(-.4-e(6),-.4,-130,140,e(9.5)),t(15.4,15.4+e(6),-130,140,e(9.5))]:[]}function Gc(i,e,t,n){for(let s of i){if(t<s.y0||t>s.y0+s.H)continue;if(s.kind==="cyl"){if(Math.hypot(e-s.cx,n-s.cz)<s.r)return!0;continue}let r=(t-s.y0)/s.H,a=s.bx0+(s.bx1-s.bx0)*r,o=s.bz0+(s.bz1-s.bz0)*r;if(Math.abs(e-s.cx)<a&&Math.abs(n-s.cz)<o)return!0}return!1}function E0(i,e=!1){let t=i[0].index!==null,n=new Set(Object.keys(i[0].attributes)),s=new Set(Object.keys(i[0].morphAttributes)),r={},a={},o=i[0].morphTargetsRelative,c=new Vt;c.morphTargetsRelative=o;let h=0;for(let f=0;f<i.length;++f){let d=i[f],u=0,g=0;if(t!==(d.index!==null))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."),null;for(let m in d.attributes){if(!n.has(m))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+'. All geometries must have compatible attributes; make sure "'+m+'" attribute exists among all geometries, or in none of them.'),null;r[m]===void 0&&(r[m]=[]),r[m].push(d.attributes[m]),u++}if(u!==n.size)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". Make sure all geometries have the same number of attributes."),null;if(o!==d.morphTargetsRelative)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". .morphTargetsRelative must be consistent throughout all geometries."),null;for(let m in d.morphAttributes){if(!s.has(m))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+".  .morphAttributes must be consistent throughout all geometries."),null;if(d.morphAttributes[m].length!==i[0].morphAttributes[m].length)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+'. All geometries must have the same number of morph targets for the "'+m+'" morph attribute.'),null;a[m]===void 0&&(a[m]=[]),a[m].push(d.morphAttributes[m]),g++}if(g!==s.size)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". Make sure all geometries have the same number of morph attributes."),null;if(e){let m;if(t)m=d.index.count;else if(d.attributes.position!==void 0)m=d.attributes.position.count;else return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". The geometry must have either an index or a position attribute"),null;c.addGroup(h,m,f),h+=m}}if(t){let f=0,d=[];for(let u=0;u<i.length;++u){let g=i[u].index;for(let m=0;m<g.count;++m)d.push(g.getX(m)+f);f+=i[u].attributes.position.count}c.setIndex(d)}for(let f in r){let d=w0(r[f]);if(!d)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the "+f+" attribute."),null;c.setAttribute(f,d)}for(let f in a){let d=a[f][0].length;if(d!==0){c.morphAttributes=c.morphAttributes||{},c.morphAttributes[f]=[];for(let u=0;u<d;++u){let g=[];for(let M=0;M<a[f].length;++M)g.push(a[f][M][u]);let m=w0(g);if(!m)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the "+f+" morphAttribute."),null;c.morphAttributes[f].push(m)}}}return c}function w0(i){let e,t,n,s=-1,r=0;for(let h=0;h<i.length;++h){let f=i[h];if(e===void 0&&(e=f.array.constructor),e!==f.array.constructor)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes."),null;if(t===void 0&&(t=f.itemSize),t!==f.itemSize)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes."),null;if(n===void 0&&(n=f.normalized),n!==f.normalized)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes."),null;if(s===-1&&(s=f.gpuType),s!==f.gpuType)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes."),null;r+=f.count*t}let a=new e(r),o=new zt(a,t,n),c=0;for(let h=0;h<i.length;++h){let f=i[h];if(f.isInterleavedBufferAttribute){let d=c/t;for(let u=0,g=f.count;u<g;u++)for(let m=0;m<t;m++){let M=f.getComponent(u,m);o.setComponent(u+d,m,M)}}else a.set(f.array,c);c+=f.count*t}return s!==void 0&&(o.gpuType=s),o}var MM=["\u30A2\u30BF\u30CA\u30B7\u30A2","\u30C6\u30EB\u30E0\u30FC\u30C6\u30A3\u30B9","\u30AF\u30EC\u30AA","\u30A2\u30F3\u30CA","\u30BF\u30A8\u30B7\u30B9","\u30BF\u30D4\u30B9","\u30DE\u30EB\u30BF","\u30DE\u30EA\u30A2","\u30B5\u30E9","\u30C6\u30AA\u30C9\u30E9","\u30C7\u30E1\u30C8\u30EA\u30A2","\u30BF\u30BB","\u30D8\u30EC\u30CD","\u30A8\u30A6\u30C9\u30AD\u30A2","\u30C6\u30AF\u30E9","\u30BF\u30B5\u30A4\u30B9","\u30C0\u30C0","\u30C7\u30FC\u30CA\u30B0","\u30E8\u30CF\u30F3\u30CA\u30F3"],SM=["\u30A2\u30D4\u30AA\u30F3","\u30A2\u30DD\u30ED\u30CB\u30AA\u30B9","\u30DE\u30AB\u30EA\u30AA\u30B9","\u30C9\u30ED\u30C6\u30AA\u30B9","\u30DE\u30EB\u30B3\u30B9","\u30CA\u30EB\u30BB\u30FC","\u30D1\u30E2\u30F3","\u30A6\u30A3\u30AF\u30C8\u30EB","\u30DB\u30EA\u30AA\u30F3","\u30D1\u30A6\u30ED\u30B9","\u30D0\u30EB\u30B7\u30E3","\u30C6\u30AA\u30C9\u30ED\u30B9","\u30A4\u30B5\u30AD\u30AA\u30B9","\u30E8\u30BB\u30D5","\u30EC\u30AA\u30F3","\u30B5\u30E9\u30D4\u30AA\u30F3","\u30C7\u30A3\u30C7\u30E5\u30E2\u30B9","\u30DA\u30C8\u30ED\u30B9","\u30A4\u30B7\u30C9\u30ED\u30B9","\u30D8\u30ED\u30F3","\u30C7\u30A3\u30AA\u30F3","\u30A2\u30E2\u30CB\u30AA\u30B9","\u30D5\u30A3\u30ED\u30AF\u30BB\u30CE\u30B9","\u30D1\u30DB\u30E0","\u30D7\u30B5\u30C6","\u30AA\u30CC\u30D5\u30EA\u30AA\u30B9","\u30D1\u30E0\u30F3","\u30A2\u30EB\u30C0\u30B7\u30FC\u30EB"],bM={
+e.prism(xi(p,x,.42,10),A,A+.22,S.map(E=>E*.94),we.ashlar),e.prism(xi(p,x,.33,12),A+.22,A+b-.45,S,we.ashlar),i.archStyle==="egypt"?(e.prism(xi(p,x,.52,12),A+b-.45,A+b-.15,St("#c9a77a"),we.ashlar,St("#6f8f86")),e.box(p,A+b-.15,x,.62,.15,.62,S,we.ashlar)):e.prism(xi(p,x,.48,8),A+b-.45,A+b,S.map(E=>E*.9),we.ashlar)};if(i.mergeWalls){/*mh: a map at true scale with thick masonry (pylons): the wall tiles are joined into rectangles, one block each, so that the cut-away view shows solid masonry instead of a grid of tiles*/const used=new Set();for(let z=0;z<mhGH;z++)for(let x=0;x<mhGW;x++){if(s(x,z)!=="#"||used.has(x+","+z))continue;let w=1;while(x+w<mhGW&&s(x+w,z)==="#"&&!used.has(x+w+","+z))w++;let h=1;for(;z+h<mhGH;h++){let ok=!0;for(let k=0;k<w;k++)if(s(x+k,z+h)!=="#"||used.has(x+k+","+(z+h))){ok=!1;break}if(!ok)break}for(let q=0;q<h;q++)for(let k=0;k<w;k++)used.add(x+k+","+(z+q));const cx=x+(w-1)/2,cz=z+(h-1)/2;e.box(cx,r(x,z),cz,w,u,h,a,t.kind,o);i.archStyle==="egypt"&&e.box(cx,r(x,z)+u-.32,cz,w+.06,.3,h+.06,c,we.plaster,St("#e2cba3"))}}for(let p=0;p<mhGH;p++)for(let x=0;x<mhGW;x++){let b=s(x,p),S=r(x,p);if(b==="#"){if(!i.mergeWalls)M(x,p)}else if(b==="W"){M(x,p);let A=x===0?[-1,0]:x===mhGW-1?[1,0]:p===mhGH-1?[0,1]:[0,-1],E=x-A[0]*.505,y=p-A[1]*.505,w=-A[1],R=A[0],T=Math.min(u-.5,1.2),_=Math.min(1.4,u-T-.3);e.quad([E-w*.2,S+T,y-R*.2],[E+w*.2,S+T,y+R*.2],[E+w*.2,S+T+_,y+R*.2],[E-w*.2,S+T+_,y-R*.2],M0,we.plaster,[x,S+1,p]),e.quad([E-w*.35,S+.016,y-R*.35],[E+w*.35,S+.016,y+R*.35],[E+w*.55-A[0]*1.4,S+.016,y+R*.55-A[1]*1.4],[E-w*.55-A[0]*1.4,S+.016,y-R*.55-A[1]*1.4],St("#efe3c4"),we.paving,[x,S-1,p])}else if(b==="C")e.box(x,S,p,1,u+.3,1,a.map(A=>A*.96),t.kind,o);else if(b==="O"){if(i.id!=="esna_hypostyle")v(x,p,i.columnH||u);}else if(b==="P")e.box(x,S,p,.62,i.columnH||u,.62,d,t.kind,o);else if(b==="R")e.box(x-.12,S,p+.05,.62,.42,.78,o,we.rock),e.box(x+.22,S,p-.14,.5,.32,.5,a,we.rock);else if(b==="S"){let A=St("#6e4f33"),E=St("#e6d8b8");e.box(x,S,p,.96,1.9,.96,A,we.wood,St("#5a3f28"));let y=[[0,-1],[0,1],[-1,0],[1,0]].filter(([w,R])=>!m.includes(s(x+w,p+R))&&s(x+w,p+R)!==" ");/*mh-papyrus-case*/if(window.MH_PAPYRUS&&i.archStyle==="mouseion"){let mhQ=(a1,b1,c1,d1,col,mat,ins)=>e.quad(a1,b1,c1,d1,St(col),mat,ins);for(let[w,R]of y)window.MH_PAPYRUS.caseFace(mhQ,x+w*.48,S,p+R*.48,w,R,.96,1.9,x*7+p*13+w*3+R*5)}else /*mh-papyrus-case-end*/for(let[w,R]of y)for(let T=0;T<4;T++)for(let _=0;_<3;_++){let L=x+w*.49,B=p+R*.49,I=(_-1)*.28,G=S+.3+T*.4,W=L+(R!==0?I:0),V=B+(w!==0?I:0);e.box(W,G,V,R!==0?.24:.03,.3,w!==0?.24:.03,St("#3b2a1c"),we.wood);for(let Y=0;Y<3;Y++)e.prism(xi(W+(R!==0?(Y-1)*.07:w*.02),V+(w!==0?(Y-1)*.07:R*.02),.035,6),G+.04+Y%2*.09,G+.12+Y%2*.09,E,we.pottery)}}else if(b==="N")e.box(x,S,p,.9,.25,.9,St("#7d6459"),we.rock),e.box(x,S+.25,p,.74,1.55,.74,St("#8a6d61"),we.rock,St("#6e564c")),e.box(x,S+1.8,p,.86,.2,.86,St("#9a7a6c"),we.rock),e.quad([x-.22,S+.45,p+.375],[x+.22,S+.45,p+.375],[x+.22,S+1.5,p+.375],[x-.22,S+1.5,p+.375],ps,we.rock,[x,S+1,p]);else if(b==="A")e.box(x,S,p,.86,.95,.86,a,we.ashlar,St("#e4d6b8")),e.box(x,S+.95,p,.98,.12,.98,o,we.ashlar);else if(b==="T"){let A=St("#7a5a3a");e.box(x,S+.58,p,.9,.07,.62,A,we.wood);for(let[E,y]of[[-.38,-.24],[.38,-.24],[-.38,.24],[.38,.24]])e.box(x+E,S,p+y,.06,.58,.06,A,we.wood);/*mh-papyrus-table*/if(window.MH_PAPYRUS&&i.id==="mouseion_scriptorium")window.MH_PAPYRUS.tableTop((a1,b1,c1,d1,col,mat,ins)=>e.quad(a1,b1,c1,d1,St(col),mat,ins),x,S+.65,p,x*7+p*3);else /*mh-papyrus-table-end*/e.box(x-.15,S+.65,p,.3,.03,.22,St("#e9dcbc"),we.pottery)}else if(b==="B")e.box(x,S,p,.9,.42,.9,a.map(A=>A*.95),t.kind,o);else if(b==="Z")for(let A=0;A<6;A++)e.box(x,S,p-.45+A*.15+.075,.9,.2+A*.22,.15,o,t.kind,a)}for(let p=0;p<mhGH;p++)for(let x=0;x<mhGW;x++){let b=s(x,p);if(!"^v<>".includes(b))continue;let S=(i.exitLook||{})[b]||(b==="^"?"up":b==="v"?"door":"down"),A=r(x,p),E=p===0?[0,-1]:p===mhGH-1?[0,1]:x===0?[-1,0]:x===mhGW-1?[1,0]:[0,-1];if(S==="up")for(let y=1;y<=7;y++)e.box(x+E[0]*(y*.42),A,p+E[1]*(y*.42),E[0]?.42:1.002,y*.3,E[1]?.42:1.002,y%2?h:f,we.paving,h);else if(S==="down"){e.box(x,A-.03,p,.96,.02,.96,ps,we.ashlar);for(let y=1;y<=5;y++)e.box(x+E[0]*(y*.3-.45),A-y*.22,p+E[1]*(y*.3-.45),E[0]?.3:.9,.05,E[1]?.3:.9,f.map(w=>w*(1-y*.1)),we.paving)}}if(i.id==='esna_hypostyle')mhEsnaInterior(i,e,{xi,St,we});if(i.id==='dendera_hall')denderaPaintedBay(e,i.columnH||u);if(i.id==='dendera_hall'&&i.trueScale)mhDenderaScreens(e,i);for(let p of i.archExtras||[])if(p.kind==="box"&&e.box(p.x,p.y||0,p.z,p.w,p.h,p.d,St(p.col||t.wall),p.k??t.kind,p.top?St(p.top):null),p.kind==="panel"&&e.quad(p.p[0],p.p[1],p.p[2],p.p[3],St(p.col),p.k??we.plaster,p.c),p.kind==="marks")for(let x=0;x<p.n;x++){let b=p.y0+x*p.step,S=x%5===0;e.box(p.x,b,p.z,p.w*(S?1:.6),S?.035:.022,p.d,St(S?"#2d241c":"#5d4a38"),we.ashlar)}}function xM(i,e){let t=16.216216216216214,n=55/1.85,s=7.5,r=i.roofCenterZ,a=St("#dcc79f"),o=St("#c8b183"),c=St("#cdb98f");for(let f=-2;f<=12;f++)for(let d=0;d<=15;d++)Math.abs(d-s)<=t/2-.3&&Math.abs(f-r)<=n/2-.3&&e.box(d,-.012,f,1.002,.025,1.002,(d+f)%2?c:c.map(u=>u*.97),we.paving);e.box(s,-.55,r,t-.1,.53,n-.1,o,we.ashlar);let h=(f,d,u)=>{for(let g=0;g<3;g++)e.box(f,.45*g/1.85*1.85*.55,d,u?.76-g*.22:.26,.25,u?.26:.76-g*.22,a,we.ashlar,o)};for(let f=0;f<26;f++){let d=r-n/2+.55+f*(n-1.1)/25;h(s-t/2+.16,d,!1),h(s+t/2-.16,d,!1)}for(let f=1;f<14;f++){let d=s-t/2+.55+f*(t-1.1)/14;h(d,r-n/2+.16,!0),h(d,r+n/2-.16,!0)}for(let[f,d]of i.stairHeads||[])e.box(f,-.02,d,.95,.03,.95,ps,we.ashlar),e.box(f,0,d-.52,1,.5,.08,o,we.ashlar),e.box(f-.52,0,d,.08,.5,1,o,we.ashlar)}function yM(i,e){let t=i.archFeatures||{},n=St("#ece6da"),s=St("#d8cfbf"),r=St("#b0573c"),a=St("#e6dccb"),o=St("#9a4c34");for(let[c,h]of t.columns||[])e.prism(xi(c,h,.36,10),0,.2,s,we.ashlar),e.prism(xi(c,h,.27,12),.2,2.55,n,we.ashlar),e.prism(xi(c,h,.4,8),2.55,2.85,s,we.ashlar);for(let[c,h,f,d,u]of t.walls||[]){let g=Math.abs(f-c)||.5,m=Math.abs(d-h)||.5;e.box((c+f)/2,0,(h+d)/2,g,u,m,a,we.plaster,St("#cfc4b0")),e.box((c+f)/2,0,(h+d)/2,g+.04,.55,m+.04,o,we.plaster)}for(let[c,h,f,d]of t.roofs||[])e.box((c+f)/2,2.85,(h+d)/2,Math.abs(f-c),.16,Math.abs(d-h),r,we.pottery,r),e.box((c+f)/2,2.82,(h+d)/2,Math.abs(f-c)+.1,.06,Math.abs(d-h)+.1,s,we.ashlar);if(t.exedra){let{x:c,z:h,r:f}=t.exedra,d=16;for(let u=0;u<2;u++)for(let g=0;g<d;g++){let m=Math.PI+g/d*Math.PI,M=Math.PI+(g+1)/d*Math.PI,v=f+u*.55,p=(x,b,S)=>[c+Math.cos(x)*b,S,h+Math.sin(x)*b];e.quad(p(m,v,.45+u*.45),p(M,v,.45+u*.45),p(M,v+.55,.45+u*.45),p(m,v+.55,.45+u*.45),s,we.ashlar,[c,-5,h]),e.quad(p(m,v,0),p(M,v,0),p(M,v,.45+u*.45),p(m,v,.45+u*.45),n,we.ashlar,[c,.3,h])}e.box(c,0,h-f-1.4,2*f+2.6,3.2,.4,a,we.plaster,St("#cfc4b0"))}}function S0(i){if(!i.arch3d||i.surveyedCourt)return null;let e=new Xh;// The city emits ten floats per vertex. Keep the same final Float32
+// values without growing a city-sized JS double array and copying it.
+if(i.id==='alexandria_polis'){
+  const chunks=[],size=600000;
+  let page=null,used=0;
+  e.a={push(x,y,z,nx,ny,nz,r,g,b,k){
+    if(!page||used===size){page=new Float32Array(size);chunks.push(page);used=0}
+    page[used++]=x;page[used++]=y;page[used++]=z;
+    page[used++]=nx;page[used++]=ny;page[used++]=nz;
+    page[used++]=r;page[used++]=g;page[used++]=b;page[used++]=k;
+  }};
+  e.data=()=>{
+    const data=new Float32Array(Math.max(0,chunks.length-1)*size+used);
+    chunks.forEach((p,n)=>data.set(p===page?p.subarray(0,used):p,n*size));
+    chunks.length=0;page=null;used=0;
+    return data;
+  };
+}
+return i.arch3d==="pharos-level"?dM(i,e):i.arch3d==="pharos-terrace"?pM(i,e):i.arch3d==="pharos-gallery"?mM(i,e):i.arch3d==="hall"?vM(i,e):i.arch3d==="bel-roof"?xM(i,e):i.arch3d==="peripatos"&&yM(i,e),e.data()}function b0(i){return i.arch3d==="pharos-gallery"?[{x:7.5,y:1.25,z:5,power:9,range:14,scale:3.4},{x:7.1,y:1.05,z:5.3,power:4,range:9,scale:2.2}]:[]}function A0(i){let e=n=>n/1.85;if(i.id==="pharos_court")return[{kind:"fr",cx:7.5,cz:-.5-e(15),bx0:e(15)+1,bz0:e(15)+1,bx1:e(13.3)+1,bz1:e(13.3)+1,y0:-2,H:e(57)+2}];if(i.id==="pharos_terrace")return[{kind:"cyl",cx:7.5,cz:5,r:e(Ot.oct0)/2/Math.cos(Math.PI/8)+.25,y0:-1,H:e(Ot.h2)+1.5}];if(i.id==="pharos_lantern")return[{kind:"cyl",cx:7.5,cz:5,r:e(Ot.cyl)/2+.25,y0:-1,H:e(Ot.h3)+1}];if(i.id==="giza_plateau"){let n=e(230.3)/2;return[{kind:"fr",cx:9.5-n,cz:2.5-n,bx0:n+.3,bz0:n+.3,bx1:.3,bz1:.3,y0:-1,H:e(146.6)+1}]}if(i.id==="saqqara_court"){let n=e(109);return[{kind:"fr",cx:7.5,cz:.05-n/2,bx0:e(121)/2+.4,bz0:n/2+.4,bx1:e(40)/2,bz1:e(30)/2,y0:-1,H:e(62.5)+1}]}let t=(n,s,r,a,o)=>({kind:"fr",cx:(n+s)/2,cz:(r+a)/2,bx0:(s-n)/2,bz0:(a-r)/2,bx1:(s-n)/2,bz1:(a-r)/2,y0:-1,H:o});if(i.id==="ctesiphon_iwan"||i.id==="ctesiphon_iwan_depths"){let n=i.id==="ctesiphon_iwan"?8.5:e(43.5)+.5,s=e(43.5),r=e(12.75)-.3,a=e(46)+1;return[t(n-s-8,n+.6,5+r,5+a,e(36)),t(n-s-8,n+.6,5-a,5-r,e(36)),t(n-s-8,n-s+.3,5-a,5+a,e(40))]}if(i.id==="palmyra_bel_court"){let n=10.5+e(15)+e(.6),s=5-e(6.2);return[t(n-e(15)-.2,n+e(15)+.2,s-e(27.5)-.2,s+e(27.5)+.2,e(21))]}if(i.templeModel&&!i.indoor){let n=i.templeModel,s=fo(n),r=n.x??7.5,a=n.zf??3.5;return[t(r-s.W/2-.2,r+s.W/2+.2,a-s.L-.2,a+.25,s.H+1)]}return i.id==="elephantine_khnum"?[t(2.2-e(120),2.2+e(5),4.5-e(18),4.5+e(18),e(18))]:i.id==="petra_khazneh"?[t(-80,90,-80,-.5-e(2.2),e(90)),t(-80,-1.5,-2,4.5,e(60)),t(-80,-1.5,8.5,90,e(60)),t(-80,9.5,20.5,90,e(60)),t(12.5,90,20.5,90,e(60)),t(17.5,90,-2,20.5,e(60))]:i.id==="caesarea_theatre"?[t(-.5-e(7)-e(16),.5-e(.2),5-e(31),5+e(31),e(17))]:i.id==="aelia_north_gate"?[t(-12,27,-.5-e(6.5),1.5,e(13.5))]:i.id==="antioch_daphne"?[t(7.5-e(16),7.5+e(16),-.5-e(56),-.5,e(20))]:i.id==="antioch_colonnade"?[t(-.4-e(6),-.4,-130,140,e(9.5)),t(15.4,15.4+e(6),-130,140,e(9.5))]:[]}function Gc(i,e,t,n){for(let s of i){if(t<s.y0||t>s.y0+s.H)continue;if(s.kind==="cyl"){if(Math.hypot(e-s.cx,n-s.cz)<s.r)return!0;continue}let r=(t-s.y0)/s.H,a=s.bx0+(s.bx1-s.bx0)*r,o=s.bz0+(s.bz1-s.bz0)*r;if(Math.abs(e-s.cx)<a&&Math.abs(n-s.cz)<o)return!0}return!1}function E0(i,e=!1){let t=i[0].index!==null,n=new Set(Object.keys(i[0].attributes)),s=new Set(Object.keys(i[0].morphAttributes)),r={},a={},o=i[0].morphTargetsRelative,c=new Vt;c.morphTargetsRelative=o;let h=0;for(let f=0;f<i.length;++f){let d=i[f],u=0,g=0;if(t!==(d.index!==null))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."),null;for(let m in d.attributes){if(!n.has(m))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+'. All geometries must have compatible attributes; make sure "'+m+'" attribute exists among all geometries, or in none of them.'),null;r[m]===void 0&&(r[m]=[]),r[m].push(d.attributes[m]),u++}if(u!==n.size)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". Make sure all geometries have the same number of attributes."),null;if(o!==d.morphTargetsRelative)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". .morphTargetsRelative must be consistent throughout all geometries."),null;for(let m in d.morphAttributes){if(!s.has(m))return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+".  .morphAttributes must be consistent throughout all geometries."),null;if(d.morphAttributes[m].length!==i[0].morphAttributes[m].length)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+'. All geometries must have the same number of morph targets for the "'+m+'" morph attribute.'),null;a[m]===void 0&&(a[m]=[]),a[m].push(d.morphAttributes[m]),g++}if(g!==s.size)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". Make sure all geometries have the same number of morph attributes."),null;if(e){let m;if(t)m=d.index.count;else if(d.attributes.position!==void 0)m=d.attributes.position.count;else return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index "+f+". The geometry must have either an index or a position attribute"),null;c.addGroup(h,m,f),h+=m}}if(t){let f=0,d=[];for(let u=0;u<i.length;++u){let g=i[u].index;for(let m=0;m<g.count;++m)d.push(g.getX(m)+f);f+=i[u].attributes.position.count}c.setIndex(d)}for(let f in r){let d=w0(r[f]);if(!d)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the "+f+" attribute."),null;c.setAttribute(f,d)}for(let f in a){let d=a[f][0].length;if(d!==0){c.morphAttributes=c.morphAttributes||{},c.morphAttributes[f]=[];for(let u=0;u<d;++u){let g=[];for(let M=0;M<a[f].length;++M)g.push(a[f][M][u]);let m=w0(g);if(!m)return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the "+f+" morphAttribute."),null;c.morphAttributes[f].push(m)}}}return c}function w0(i){let e,t,n,s=-1,r=0;for(let h=0;h<i.length;++h){let f=i[h];if(e===void 0&&(e=f.array.constructor),e!==f.array.constructor)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes."),null;if(t===void 0&&(t=f.itemSize),t!==f.itemSize)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes."),null;if(n===void 0&&(n=f.normalized),n!==f.normalized)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes."),null;if(s===-1&&(s=f.gpuType),s!==f.gpuType)return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes."),null;r+=f.count*t}let a=new e(r),o=new zt(a,t,n),c=0;for(let h=0;h<i.length;++h){let f=i[h];if(f.isInterleavedBufferAttribute){let d=c/t;for(let u=0,g=f.count;u<g;u++)for(let m=0;m<t;m++){let M=f.getComponent(u,m);o.setComponent(u+d,m,M)}}else a.set(f.array,c);c+=f.count*t}return s!==void 0&&(o.gpuType=s),o}var MM=["\u30A2\u30BF\u30CA\u30B7\u30A2","\u30C6\u30EB\u30E0\u30FC\u30C6\u30A3\u30B9","\u30AF\u30EC\u30AA","\u30A2\u30F3\u30CA","\u30BF\u30A8\u30B7\u30B9","\u30BF\u30D4\u30B9","\u30DE\u30EB\u30BF","\u30DE\u30EA\u30A2","\u30B5\u30E9","\u30C6\u30AA\u30C9\u30E9","\u30C7\u30E1\u30C8\u30EA\u30A2","\u30BF\u30BB","\u30D8\u30EC\u30CD","\u30A8\u30A6\u30C9\u30AD\u30A2","\u30C6\u30AF\u30E9","\u30BF\u30B5\u30A4\u30B9","\u30C0\u30C0","\u30C7\u30FC\u30CA\u30B0","\u30E8\u30CF\u30F3\u30CA\u30F3"],SM=["\u30A2\u30D4\u30AA\u30F3","\u30A2\u30DD\u30ED\u30CB\u30AA\u30B9","\u30DE\u30AB\u30EA\u30AA\u30B9","\u30C9\u30ED\u30C6\u30AA\u30B9","\u30DE\u30EB\u30B3\u30B9","\u30CA\u30EB\u30BB\u30FC","\u30D1\u30E2\u30F3","\u30A6\u30A3\u30AF\u30C8\u30EB","\u30DB\u30EA\u30AA\u30F3","\u30D1\u30A6\u30ED\u30B9","\u30D0\u30EB\u30B7\u30E3","\u30C6\u30AA\u30C9\u30ED\u30B9","\u30A4\u30B5\u30AD\u30AA\u30B9","\u30E8\u30BB\u30D5","\u30EC\u30AA\u30F3","\u30B5\u30E9\u30D4\u30AA\u30F3","\u30C7\u30A3\u30C7\u30E5\u30E2\u30B9","\u30DA\u30C8\u30ED\u30B9","\u30A4\u30B7\u30C9\u30ED\u30B9","\u30D8\u30ED\u30F3","\u30C7\u30A3\u30AA\u30F3","\u30A2\u30E2\u30CB\u30AA\u30B9","\u30D5\u30A3\u30ED\u30AF\u30BB\u30CE\u30B9","\u30D1\u30DB\u30E0","\u30D7\u30B5\u30C6","\u30AA\u30CC\u30D5\u30EA\u30AA\u30B9","\u30D1\u30E0\u30F3","\u30A2\u30EB\u30C0\u30B7\u30FC\u30EB"],bM={
   boss_mani:{sex:"m",skin:"#aa7853",hair:"#33251c",hairStyle:"long",beard:"forked",head:"foldedBand",headCol:"#ddcbaa",
     tunic:"#ddcfb3",len:"ankle",belt:"#806547",mantle:{style:"diag",color:"#97513c"},props:[]},
   adda:{sex:"m",skin:"#a9785a",hair:"#251b14",hairStyle:"curly",beard:"short",tunic:"#ddd4be",len:"ankle",belt:"#5e4029",mantle:{style:"diag",color:"#2c4547"},props:["scroll","satchel"]},pattig:{sex:"m",skin:"#9d6f52",hair:"#6a6258",hairStyle:"short",beard:"full",beardCol:"#8f897d",tunic:"#7f8672",len:"ankle",belt:"#4a3a2a",mantle:{style:"shawl",color:"#5c4a38"},props:["staff"]},sasanian_scholar:{sex:"m",skin:"#a67a58",hair:"#1c1510",hairStyle:"short",beard:"full",tunic:"#94462f",len:"knee",trousers:"#6a5642",boots:"#3a2a1e",belt:"#2f2219",head:"kolah",headCol:"#ddd3c0",trim:"#d9b45f",props:["codex"]},palmyra_noble:{sex:"m",skin:"#a37452",hair:"#2a1e15",hairStyle:"curly",beard:"short",tunic:"#b28b4c",len:"knee",trousers:"#7b5739",boots:"#4a3624",belt:"#3a2a1c",trim:"#5c2f4e",mantle:{style:"cape",color:"#6b3836"},props:[]},roman_centurion:{sex:"m",skin:"#a8785a",hair:"#2a2018",hairStyle:"short",beard:"none",tunic:"#8e3a2d",len:"knee",armor:"#8b8d86",belt:"#4b3a26",head:"helmet",headCol:"#9a9c94",mantle:{style:"cape",color:"#7a2a21"},props:["vitis"]},greek_philosopher:{sex:"m",skin:"#b08262",hair:"#8b857b",hairStyle:"short",beard:"long",beardCol:"#9a948a",tunic:"#d9d3c4",len:"ankle",mantle:{style:"diag",color:"#6c8087"},props:["staff"]},egyptian_priest:{sex:"m",skin:"#8c5c3e",hair:null,hairStyle:"bald",beard:"none",tunic:"#efe9da",len:"ankle",belt:"#e2d7bd",mantle:{style:"shawl",color:"#e7dfcd"},props:[]},alchemist_zosimos:{sex:"m",skin:"#a47552",hair:"#3a2e24",hairStyle:"short",beard:"full",tunic:"#7b7462",len:"ankle",belt:"#3c3226",mantle:{style:"diag",color:"#463f35"},props:["flask","satchel"]},oasis_healer:{sex:"f",skin:"#9c6a4c",hair:"#21180f",hairStyle:"long",beard:"none",tunic:"#9b8a69",len:"ankle",belt:"#6b5236",head:"veil",headCol:"#5b6e79",props:["basket"]},starter_red:{sex:"m",skin:"#a6765a",hair:"#1f1712",hairStyle:"curly",beard:"full",tunic:"#e2d8c2",len:"ankle",belt:"#7a5a3a",mantle:{style:"diag",color:"#8f2f25"},props:["scroll"]},starter_blue:{sex:"f",skin:"#b4846a",hair:"#24180f",hairStyle:"bun",beard:"none",tunic:"#e8e2d4",len:"ankle",belt:"#c7b998",head:"headband",headCol:"#2d4a7e",mantle:{style:"palla",color:"#2f4f86"},props:["codex"]},starter_green:{sex:"m",skin:"#a1714f",hair:"#77706a",hairStyle:"short",beard:"short",beardCol:"#8a837a",tunic:"#cdbf9f",len:"knee",belt:"#5b4630",mantle:{style:"diag",color:"#5c6a3d"},props:["satchel","sprig"]},boss_longinus:{sex:"m",skin:"#b08262",hair:"#4a4038",hairStyle:"short",beard:"long",beardCol:"#6a625a",tunic:"#d7d0c0",len:"ankle",mantle:{style:"diag",color:"#7a6a72"},props:["codex"]},boss_dionysius:{sex:"m",skin:"#a8785a",hair:"#9a948a",hairStyle:"short",beard:"long",beardCol:"#b0aaa0",tunic:"#e4dccb",len:"ankle",mantle:{style:"shawl",color:"#8a6248"},props:["staff"]},boss_samuel:{sex:"m",skin:"#a6785a",hair:"#5a5248",hairStyle:"short",beard:"full",beardCol:"#7a7268",tunic:"#d8cfb9",len:"ankle",belt:"#6a5236",mantle:{style:"shawl",color:"#e8e0cc"},props:["scroll"]},boss_anatolius:{sex:"m",skin:"#ad7f60",hair:"#3a3028",hairStyle:"short",beard:"full",tunic:"#d6d0c2",len:"ankle",mantle:{style:"diag",color:"#5c7c7c"},props:["scroll"]}},T0={meso:{tunic:["#a04a34","#8a6a4a","#b59a6a","#6f5a44","#c9b48e","#7a3a2e"],mantle:["#4a3a58","#7a5a3a","#2f4a5a","#8e4a2e","#5a6a4a"],veil:["#3e5068","#7a3a30","#c8b48a","#4a4a3a"]},egypt:{tunic:["#e8e1d0","#ddd3bc","#cfc4a8","#b9a888","#e2d9c4","#9d8c6a"],mantle:["#c8b78f","#3f5670","#8a5a3a","#e4dccb","#6a7a6a"],veil:["#2f4a6a","#d8cdb4","#8a3a2e","#5a6a72"]},syria:{tunic:["#b28b4c","#a0562f","#c7b08a","#6a5a4a","#8a3a3a"],mantle:["#5a2f4e","#6b3836","#3a4a5a","#8a6a3a"],veil:["#5a2f4e","#c9b48a","#2f4a5a"]}},AM=["#b38563","#a3734f","#94664a","#865a3e","#b98d6c","#7c5238"],wM=["#1e1610","#2a1f16","#3a2c20","#4a3a2c","#6e665c","#8e887e"];function EM(i="",e){let t=[],n=(...s)=>s.some(r=>i.includes(r));return n("\u30D1\u30F3")&&t.push("basket"),n("\u6C34\u7515","\u6C34\u3092","\u4E95\u6238","\u7515")&&t.push(e==="f"?"jarHead":"jar"),n("\u7C60","\u53CE\u7A6B")&&t.push(e==="f"?"basketHead":"basket"),n("\u8239\u982D","\u6E21\u3057")&&t.push("pole"),n("\u7DB2","\u6F01\u5E2B")&&t.push("net"),n("\u7E04","\u7DB1","\u7D10")&&t.push("rope"),n("\u6383\u304F","\u6383")&&t.push("broom"),n("\u8377","\u888B","\u968A\u5546")&&t.push("sack"),n("\u66F8\u8A18","\u66F8\u4ED8","\u5199\u5B57","\u66F8\u7269","\u8AAD","\u7D19","\u8377\u672D","\u5E33","\u8A33","\u624B\u7D19","\u66F8\u7C21","\u8A18\u3059","\u56F3\u5F62","\u554F\u3044")&&t.push(n("\u66F8\u7269","\u8AAD\u66F8","\u7D19")?"codex":"scroll"),n("\u7E54","\u7CF8","\u5E03","\u7E4A\u7DAD","\u6577\u7269","\u5E06")&&t.push("cloth"),n("\u5EAD","\u7551","\u679C\u6A39","\u6728\u9670")&&t.push("sprig"),n("\u706F\u706B")&&t.push("lamp"),n("\u5668","\u58FA")&&t.push("jar"),n("\u77F3")&&t.push("chisel"),n("\u65C5","\u6848\u5185")&&t.push("staff"),[...new Set(t)].slice(0,2)}function P0(i,e=null,t="meso"){let n=e?.id||i||"x",s=Bc(n+"|"+(e?.name||"")),r=hs(s),a=bM[i],o=!a||e&&e.townsfolk||i==="oasis_healer"&&e&&e.role==="talk"||/*mh-bearing-stock*/mhStockFigure(i,e),c;if(a&&!o)c=JSON.parse(JSON.stringify(a));else{let h=e?.name||"",f=e?.look?.sex||(MM.some(m=>h.includes(m))?"f":SM.some(m=>h.includes(m))?"m":null);f||(f=i==="oasis_healer"?r()<.6?"f":"m":r()<.25?"f":"m");let d=T0[t]||T0.meso,u=m=>m[r()*m.length|0],g=a?JSON.parse(JSON.stringify(a)):{};c={sex:f,skin:u(AM),hair:u(wM.slice(0,f==="f"?4:6)),hairStyle:f==="f"?r()<.5?"long":"bun":r()<.4?"curly":"short",beard:f==="f"?"none":["none","short","full","full"][r()*4|0],tunic:u(d.tunic),len:f==="f"?"ankle":r()<.55?"knee":"ankle",belt:u(["#5e4029","#3a2a1c","#7a5a3a","#a08a5a"]),mantle:r()<.45?{style:f==="f"?"palla":u(["diag","shawl"]),color:u(d.mantle)}:null,head:f==="f"?r()<.8?"veil":"headband":t==="meso"&&r()<.35?"kolah":t==="egypt"&&r()<.2?"cap":r()<.15?"turban":"none",headCol:u(f==="f"?d.veil:["#d8cfbe","#c9b48a","#8a6a4a","#e2dccd"]),trousers:t!=="egypt"&&f==="m"&&r()<.45?u(["#6a5642","#5a4a3a","#7b5739"]):null,props:EM(h,f)},g.props&&!c.props.length&&i!=="oasis_healer"&&(c.props=g.props.slice(0,1)),c.trousers&&(c.boots="#3a2a1e"),i==="roman_centurion"&&Object.assign(c,{armor:"#8b8d86",head:"helmet",headCol:"#9a9c94"}),/*mh-bearing-sex*/mhStockSex(c,i,e,MM,SM),/*mh-bearing-sex-end*/i==="egyptian_priest"&&Object.assign(c,{hairStyle:"bald",head:"none",beard:"none",tunic:"#efe9da"})}return e&&e.role==="gym"&&i==="palmyra_noble"&&(c.head="modius",c.headCol="#e6dcc4",c.tunic="#e6dcc4",c.mantle={style:"cape",color:"#5c2f4e"}),e&&e.look&&Object.assign(c,JSON.parse(JSON.stringify(e.look))),c.sex==="f"&&(c.beard="none"),c.height=(c.sex==="f"?.955:1)*(.96+r()*.08)*1,c.build=.94+r()*.12,c.seed=s,c}var TM=i=>{let e=parseInt(String(i).replace("#",""),16);return[us((e>>16&255)/255),us((e>>8&255)/255),us((e&255)/255)]},_0=new ot,C0=new Fi,R0=new O,D0=new O,I0=new Hi,Bn=class{constructor(){this.list=[]}add(e,t,{p:n=[0,0,0],r:s=[0,0,0],s:r=[1,1,1],shade:a=1}={}){let o=e.index?e.toNonIndexed():e.clone();e.dispose(),o.deleteAttribute("uv"),I0.set(s[0],s[1],s[2]),C0.setFromEuler(I0),R0.set(r[0],r[1],r[2]),D0.set(n[0],n[1],n[2]),_0.compose(D0,C0,R0),o.applyMatrix4(_0);let c=TM(t).map(d=>d*a),h=o.attributes.position.count,f=new Float32Array(h*3);for(let d=0;d<h;d++)f[d*3]=c[0],f[d*3+1]=c[1],f[d*3+2]=c[2];return o.setAttribute("color",new zt(f,3)),this.list.push(o),this}build(){if(!this.list.length)return null;let e=E0(this.list,!1);return this.list.forEach(t=>t.dispose()),this.list=[],e.computeBoundingSphere(),e}},_i=(i,e=14,t=10,n=0,s=Xt,r=0,a=Math.PI)=>new Rs(i,e,t,n,s,r,a),Hs=(i,e,t=4,n=10)=>new ka(i,e,t,n),Ki=(i,e,t,n=10,s=!1)=>new Hr(i,e,t,n,1,s),En=(i,e=16,t=0,n=Xt)=>new Vr(i.map(([s,r])=>new pe(s,r)),e,t,n);function Qh(i,e,t=0,n=Xt,s=9,r=.045){let a=new Vr(i.map(([f,d])=>new pe(f,d)),e,t,n),o=a.attributes.position,c=i[0][1],h=i[i.length-1][1];for(let f=0;f<o.count;f++){let d=o.getX(f),u=o.getZ(f),g=o.getY(f),m=Math.atan2(d,u),M=Math.abs((g-c)/(h-c||1)),v=1+Math.sin(m*s+Math.sin(m*3.1)*1.4)*r*(.25+M);o.setX(f,d*v),o.setZ(f,u*v)}return a.computeVertexNormals(),a}var nn=(i,e,t)=>new _s(i,e,t),ms=(i,e,t=6,n=18)=>new Wa(i,e,t,n),_M=[[.094,0],[.104,.05],[.116,.11],[.124,.16],[.12,.204],[.1,.232],[.062,.247],[.03,.252]],CM=[[.086,0],[.094,.05],[.112,.105],[.118,.14],[.112,.19],[.096,.222],[.058,.238],[.028,.244]],qh=[[.095,.004],[.103,-.05],[.113,-.14],[.128,-.26],[.146,-.38],[.158,-.452],[.156,-.468]],RM=[[.095,.004],[.104,-.05],[.118,-.14],[.134,-.24],[.14,-.27]];// People of the third century (2026-12-08). The figures of the 3D field were turned shapes: a cone for the dress, a ball
@@ -20122,6 +20336,37 @@ function mhTrafficRig(){
  // Optional street scenery, arranged as stage dressing at the edge of the
  // paving. Separate meshes let the camera drop small detail a block away.
  const streetDetails=[];
+// Streets, the Heptastadion and the island use the same draw pool. Distant
+// roofs persist past the point where fine leaves and cords disappear.
+const coastKit=new Map(),coastObjects=[],breeze={value:0};
+const leaves=new on({vertexColors:true,roughness:.87,side:oi});
+resources.push(leaves);
+leaves.onBeforeCompile=shader=>{
+  shader.uniforms.coastTime=breeze;
+  shader.vertexShader='attribute float sway; uniform float coastTime;\n'+shader.vertexShader.replace(
+    '#include <begin_vertex>',`#include <begin_vertex>
+    float gust=coastTime*1.81+modelMatrix[3].x*2.7+position.y*.54+position.z*.65;
+    transformed.x+=sway*(.056*sin(gust)+.014*sin(gust*3.1));
+    transformed.z+=sway*.031*cos(gust*.92);`);
+};
+function placeCoast(kind,x,z,angle=0,size=1){
+  const seed=Math.abs(Math.round(x*13+z*37))%5,key=kind+seed;
+  if(!coastKit.has(key))coastKit.set(key,mhIslandDetail(kind,seed).geo());
+  const green=['olive','date','strand','planter','young'].includes(kind);
+  const prop=mesh(root,coastKit.get(key),green?leaves:lit,kind!=='reef');
+  prop.position.set(x,.065,z);prop.rotation.y=angle;prop.scale.setScalar(.242*size);
+  const range={house:128,date:68,olive:52,reef:46,nets:32,strand:19}[kind]||31;
+  coastObjects.push({prop,range,kind});
+}
+function showCoast(v,time){
+  breeze.value=time;
+  for(const {prop,range,kind} of coastObjects){
+    const dx=prop.position.x-v.x,dz=prop.position.z-v.y;
+    prop.visible=dx*dx+dz*dz<range*range;
+    if(prop.visible&&kind!=='reef')prop.castShadow=dx*dx+dz*dz<144;
+  }
+}
+for(const [x,z,f] of It.pharosYards||[])placeCoast('house',x,z,f*Math.PI/2);
 // A few nearby flames supply the actual point lights. Fade them at the
 // edge of their range and leave distant stalls with a small luminous wick.
 const lamps=[],lights=Array.from({length:3},()=>{
@@ -20209,30 +20454,9 @@ function constantsNight(){return Math.min(1,Math.max(0,(c.uNight.value-.008)*2.4
      }
      jar(-1.95,.13,0,1.24,clay);jar(-2.35,.25,0,.9,sand);
    }else{
-     seg([0,0,0],[0,.51,0],.37,.49,clay,12);
-     seg([0,.51,0],[0,.58,0],.51,.52,flax,12);
-     seg([0,.57,0],[.09,3.47,0],.166,.119,light,11);
-// Rough leaf bases around the trunk. A tapered midrib carries the separate
-// overlapping leaflets, with a handful of dry pinnae lower in the crown.
-for(let i=0;i<19;i++){
-  const v=.59+i*.148,r=.168-i*.0024;
-  seg([.031*(v-.58),v,0],[.031*(v-.58),v+.11,0],r-.011,r+.014,i%3?wood:rim,9);
-}
-for(let j=0;j<18;j++){
-  const a=j*2.4,h=3.31+(j%5)*.068,L=1.39+(j%5)*.136;
-  const c=Ee(['#637a35','#4c6829','#334e2b','#849643','#496838'][j%5]);
-  const at=(t,w)=>[.09+Math.cos(a)*t*L-Math.sin(a)*w,
-     h+t*(1.22+j%5*.57)-t*t*(2.28+j%4*.13)-Math.abs(w)*.64,Math.sin(a)*t*L+Math.cos(a)*w];
-  for(let i=0;i<7;i++)seg(at(i/7,0),at((i+1)/7,0),.035-i*.004,.031-i*.004,c,5);
-  for(let i=0;i<18;i++)for(const s of [-1,1]){
-    const v=.055+i*.049,w=s*(.078+.25*Math.sin(v*Math.PI))*(1+.14*Math.cos(i*43+j));
-    const tip=at(v+.14,w);
-    tip[1]-=.055*(1+Math.cos(i*1.61));
-    const base=at(v,0),mid=at(v+.048,0),bend=at(v+.088,w*.42);
-    const shade=c.map(a=>a*(1+.29*Math.sin(i*11+j)));
-    m.tri(base,mid,bend,c,0);m.tri(bend,mid,tip,shade,0);
-  }
-}
+     // Vary the curvature, height and phase at each stall. Use the same
+     // wind-responsive crown and clay planter as on the harbour approach.
+     placeCoast('young',x,z,angle+x*.78);
      jar(.8,.1,0,1.4,clay);jar(1.21,-.15,0,1,sand);
    }
    const prop=mesh(root,m.geo());prop.position.set(x,H(x,z),z);prop.rotation.y=angle;prop.scale.setScalar(.242);if(k%3!==2)lampAt(prop);streetDetails.push(prop);
@@ -20240,6 +20464,66 @@ for(let j=0;j<18;j++){
  for(const [x,z,a,k] of [[432,400.48,0,2],[429,400.5,0,0],[425,403.58,2,1],[421,400.52,0,5],[416,400.51,0,4],[410,403.6,2,2],[401,400.48,0,3],[397,403.6,2,7],[446,403.61,2,8],[452,400.44,0,1],[460,403.61,2,6],[469,400.44,0,11],[476,403.57,2,4],[405.36,391,1,1],[408.69,381,-1,5],[405.39,372,1,3],[408.63,361,-1,1],[405.39,353,1,8],[408.62,342,-1,6],[405.38,327,1,10],[408.67,319,-1,2],[405.39,308,1,0],[411,289.54,2,1],[416,289.53,2,3],[420,285.45,0,11],[400,289.58,2,2],[404,285.49,0,0]]){
    if(It.grid[Math.round(z)]?.[Math.round(x)]==='.')market(x,z,a*Math.PI/2,k);
  }
+// Shade along the two signposted approaches, from the avenue and the quay.
+for(const [x,z] of [[435,403.6],[413,400.44],[404,403.54],[441,400.52],[405.42,384],
+  [408.55,374],[405.49,365],[408.55,350],[405.39,333],[408.59,314],[405.46,299],
+  [390.64,396],[394.54,383],[390.64,372],[394.56,356],[390.64,345],[394.56,336],
+  [383,334.6],[370,330.64],[357,334.58],[342,330.64],[332,334.57],
+  [325.64,319],[329.61,307],[400,284],[393,295.37],[382,299.52],[368,295.41],
+  [358,299.54],[347,295.43],[334,299.51],[321,295.44],[316.6,287],[326.6,279]]){
+  if(It.grid[Math.round(z)]?.[Math.round(x)]!=='.')continue;
+  const k=Math.floor(x+z);
+  placeCoast(k%3?'young':'olive',x,z,k,.91);
+  placeCoast('planter',x+.49,z+.49,k*.9,.83);
+}
+// Rock aprons follow actual land/water boundaries, never bridging a channel.
+// The middle remains clear for walkers, animals and carts.
+for(let z=161;z<280;z+=3){
+  const row=It.grid[z],mid=277+(z-160)/3;
+  if(row?.[Math.round(mid)]!=='.')continue;
+  for(const d of [-1,1]){
+    let x=Math.round(mid);
+    while(row[x+d]==='.'&&Math.abs(x-mid)<18)x+=d;
+    if(row[x+d]!=='~')continue;
+    const a=-d*Math.PI/2;
+    placeCoast('reef',x+.71*d,z,a,1.16);
+    if(z%5!==0)placeCoast('strand',x+.19*d,z+.43,a,1.1+(z%4)*.28);
+    if(z%15===2)placeCoast('nets',x+.13*d,z-.18,a);
+  }
+}
+for(const [x,z,a] of [[320,269,0],[310,243,1],[299,213,0],[290,183,2],[279,161,0],
+                       [282,145,1],[288,106,0],[301,78,0],[317,55,3],[335,41,0],[362,38,2]]){
+  if(It.grid[z]?.[x]==='.')market(x,z,a*Math.PI/2,a%2?4:3);
+}
+// Irregular groups, taller on the sheltered side of the island. Give the
+// bends in the route a different silhouette from either direction.
+for(const [x,z] of [[322,280],[313,285],[319,255],[303,211],[291,181],
+  [278,155],[287,150],[282,138],[291,134],[276,125],[288,118],[282,105],[296,104],
+  [280,97],[286,90],[291,81],[299,72],[306,79],[315,73],[317,64],[311,59],
+  [317,52],[324,46],[323,41],[333,43],[343,38],[351,33],[366,33],[379,33],[405,32]]){
+  const a=x*2.4+z;
+  placeCoast('date',x,z,a,1+.13*Math.sin(a));
+  if(z<159||z>269)placeCoast('olive',x+.92,z+.7,a,.69+.21*Math.cos(a));
+  placeCoast('strand',x-.3,z+.53,a,1.32);
+}
+for(const [x,z,a] of [[286,152,3],[282,130,1],[286,113,3],[282,87,1],[298,73,0],[315,67,1],[321,49,3],[330,38,0],[345,41,2],[357,38,2],[374,38,2],[388,38,2],[404,27,3]]){
+  placeCoast('nets',x,z,a*Math.PI/2);
+  placeCoast('planter',x+.73,z+.7,a);
+}
+for(let x=351;x<394;x+=3){
+  placeCoast('reef',x,39.74,Math.PI,1.14);
+  placeCoast('strand',x,39,0,1.62);
+}
+// Sheltered pockets around the work yards. Leave gaps between tufts
+// and leave the path through the middle of each group open.
+for(const [x,z] of [[282,149],[286,141],[282,132],[286,126],[281,115],[286,108],[282,99],
+  [287,95],[282,81],[291,73],[302,77],[314,73],[317,57],[322,44],[341,38],[369,37]]){
+  placeCoast('olive',x,z,z*.8,.76);
+  placeCoast('date',x+.74,z-.62,x,1.23);
+  placeCoast('strand',x-.56,z+.31,z,2.12);
+  placeCoast('strand',x+.78,z+.22,x,1.68);
+  placeCoast('strand',x-.26,z-.65,x+z,1.22);
+}
 // Details outside the traffic lanes. Kept together for distance culling.
 const berth=mhRegMesh(),hemp=Ee('#b38d57'),pitch=Ee('#483326');
 const line=(a,b,r,c)=>berth.seg(a,b,r,r,c,0,0,6);
@@ -20532,7 +20816,7 @@ eastLanding();
  const alertGeo=alert.geo();
  function update(v,time){
    root.visible=!!v;rides.length=0;if(!v)return;
-   fly(v,time);illuminate(v,time);loadGrain(v,time);for(const obj of streetDetails)obj.visible=Math.hypot(obj.position.x-v.x,obj.position.z-v.y)<42;
+   showCoast(v,time);fly(v,time);illuminate(v,time);loadGrain(v,time);for(const obj of streetDetails)obj.visible=Math.hypot(obj.position.x-v.x,obj.position.z-v.y)<42;
    for(const a of carts)if(a)a.base.visible=false;
    if(v.cart)pose(0,{x:v.x,y:v.y,h:v.heading,roll:v.motion},time,v.paint);
    v.wagons.forEach((w,k)=>{
@@ -20619,6 +20903,27 @@ function mhPolisFinish(materials,constants){
         base*=1.-.45*seam*lod-.18*pores;
         mhHeight=(1.-seam)*lod*.42+nearTex*(.14*grain+.24*coarse-.21*pores);
         mhBump=.0045;mhRough=.71+.17*patina;
+        // Wind-blown shell sand outside the travelled lane. Distances
+        // are in field tiles, including the two bends towards the tower.
+        if(vWPos.z<281. && vWPos.x<448. && abs(vWPos.y-.065)<.012){
+          vec2 p=vWPos.xz;
+          float north=abs(p.x-284.)+max(0.,75.-p.y);
+          float bend=abs(p.y-75.)+max(0.,max(284.-p.x,p.x-319.));
+          float east=abs(p.x-319.)+max(0.,max(40.-p.y,p.y-75.));
+          float lane=abs(p.y-(40.-5.*smoothstep(346.,352.,p.x)))+max(0.,319.-p.x);
+          float way=min(min(north,bend),min(east,lane));
+          float shore=abs(p.x-277.-(p.y-160.)*.333);
+          float dune=mh_noise(p*.38+patina*.21);
+          float sand=smoothstep(.57,2.15,way+1.23*(patina-.52)+.8*(dune-.49));
+          sand=mix(sand,.67*smoothstep(2.6,6.1,shore+patina),smoothstep(156.,166.,p.y));
+          sand*=1.-smoothstep(272.,281.,p.y);
+          float chip=smoothstep(.66,.86,coarse*.56+grain*.44)*nearTex;
+          vec3 soil=mix(vec3(.32,.225,.126),vec3(.68,.545,.327),.66*dune+.34*patina);
+          soil*=.85+.28*coarse+.28*(grain-.5)*nearTex-.39*chip;
+          base=mix(base,soil,clamp(sand+.19*(patina-.35),0.,1.));
+          mhHeight=mix(mhHeight,nearTex*(grain*.28+.38*coarse+.32*chip),sand);
+          mhRough+=.09*sand;
+        }
       }else if(abs(n.y)<.56 && ((k>1.5 && k<4.5)||abs(k-6.)<.5)){
         float lift=max(vWPos.y-.04,0.);
         float dirt=1.-smoothstep(.015,.25+patina*.18,lift);
@@ -20784,7 +21089,7 @@ function mhPolisFinish(materials,constants){
 }
 
 const axLighting=mhPolisFinish(h,c);
-function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let F of Ct.values())X.remove(F.root),F.dispose();Ct.clear();for(let F of ci.values())X.remove(F),F.traverse(ie=>ie.geometry&&ie.geometry.dispose());ci.clear()}function le(F){se.clear();let ie=10,ee=F.length/30;for(let ne=0;ne<ee;ne++){let Ae=ne*30;if(F[Ae+4]<.85)continue;let J=F[Ae],Me=F[Ae+2],He=F[Ae+ie],ge=F[Ae+ie+2],Re=F[Ae+2*ie],Oe=F[Ae+2*ie+2],Se=(F[Ae+1]+F[Ae+ie+1]+F[Ae+2*ie+1])/3;if(Se>.3||Se<-.5||Math.round(F[Ae+9])===1)continue;let Ce=Math.ceil(Math.min(J,He,Re)-.001),gt=Math.floor(Math.max(J,He,Re)+.001),st=Math.ceil(Math.min(Me,ge,Oe)-.001),Pt=Math.floor(Math.max(Me,ge,Oe)+.001),Wt=(ge-Oe)*(J-Re)+(Re-He)*(Me-Oe);if(!(Math.abs(Wt)<1e-9))for(let rt=st;rt<=Pt;rt++)for(let Ue=Ce;Ue<=gt;Ue++){if(Ue<0||Ue>15||rt<0||rt>10)continue;let nt=((ge-Oe)*(Ue-Re)+(Re-He)*(rt-Oe))/Wt,ht=((Oe-Me)*(Ue-Re)+(J-Re)*(rt-Oe))/Wt;if(nt<-.001||ht<-.001||1-nt-ht<-.001)continue;let Je=Ue+rt*16;se.get(Je)>=Se||se.set(Je,Se)}}}let ae=null,Ie=[],H=(F,ie)=>{if(ae){let J=ae(F,ie);if(J!==null)return J}let ee=Math.round(F),ne=Math.round(ie),Ae=se.get(yt(ee,0,15)+yt(ne,0,10)*16);return Ae===void 0?.013:Ae};function he(F,ie){if(F.id==='w_tuna_galleries')F={...F,indoor:true};let ee=performance.now();jt&&(Y.remove(jt.group),jt.dispose(),jt=null),Be(),T.clear(),R.clear();/*mh-render-grid*/let FR=F.renderGrid?{...F,grid:F.renderGrid,renderGrid:null,furniture:[],landmarks:[],npcs:[],districtDoors:[],specialDoors:[],__rs:F.renderScale||1,__src:F}:F;let ne=t.buildGround(FR),Ae=ne.length,J=S0(FR);if(J&&J.length){let Ce=new Float32Array(ne.length+J.length);Ce.set(ne),Ce.set(J,ne.length),ne=Ce}le(ne),mhSetGround(c,ne,FR),FR!==F&&(c.uGroundMix.value=0),ae=x0(F),Ie=A0(F);let Me=null;ae&&(Me=ne.slice(),y0(F,ne,Ae));let He=t.profile(F);jt=m0({zone:FR,data:ne,rasterData:Me,profile:He,mats:h,quality:ut.terrain}),FR!==F&&(jt.group.scale.setScalar(FR.__rs),jt.group.position.set((FR.__rs-1)/2,0,(FR.__rs-1)/2)),Y.add(jt.group),mhBoardDetail(jt,FR,h,ut.terrain,t.isBlocked),t.fieldPainting&&mountFieldPainting(F,jt,t.fieldPainting(F),H),mhTempleInside(F,jt,ut.terrain),mountTemplePhotos(F, jt),mountDuraMural(F,jt),orientParthenonApproach(F,C),mountParthenonFrieze(F,jt),mountAthenaShieldRelief(F,jt),mountAmarnaCliffInscription(F,jt,C),mountRomeInscriptions(F,jt,C),mountEdfuReliefs(F,jt),mountMhReliefs(F,jt),mountEdfuSanctuaryPaint(F,jt),mountEdfuFalcons(F,jt,H),mountSiteModels(F,jt,h),typeof window<"u"&&window.__mhDebugHide&&jt.group.traverse(Ce=>{window.__mhDebugHide.includes(Ce.name)&&(Ce.visible=!1)}),qe=jt.info,It=F;let ge=!!F.indoor,Re=ge&&!F.openAir;c.uInterior.value=ge&&!F.noCut?1:0,c.uRoom.value.set(-.52,-.52,(F.grid&&F.grid[0]?F.grid[0].length:16)-.48,(F.grid?F.grid.length:11)-.48),c.uMonCut.value=F.monumentSite||F.pharosSite||F.openAir?1:0,c.uWaterLevel.value=qe.waterLevel??-10,c.uWet.value=qe.hasWater?1:0,c.uRipple.value=qe.biome&&qe.biome.dunes?1:0,qe.terrainTex&&(c.uTerrainTex.value=qe.terrainTex,c.uBounds.value.copy(qe.bounds)),qe.biome&&(c.uShallow.value.setRGB(...qe.biome.shallowL),c.uDeep.value.setRGB(...qe.biome.deepL),c.uFoam.value=qe.biome.foam),qe.seaColors&&(c.uShallow.value.setRGB(...qe.seaColors.shallowL),c.uDeep.value.setRGB(...qe.seaColors.deepL),c.uFoam.value=qe.seaColors.foam),c.uFlow.value.copy(qe.flowDir).multiplyScalar(qe.isSea?.02:.09),c.uWaveAmp.value=F.isSeaVoyage?.09:qe.isSea?.035:0,h.water.envMapIntensity=qe.isSea?.95:.55,h.water.roughness=qe.isSea?.05:.09,qe.isSea||(c.uFoam.value*=.45);let Oe=[];if(ge)for(let Ce of F.furniture||[])Ce.type==="lamp"&&Oe.push({x:Ce.x+.135,y:.74,z:Ce.y,power:3.2,range:5.5});if(Oe.push(...b0(F)),!ge)for(let Ce of F.lights||[])Oe.push({x:Ce.x,y:.95,z:Ce.y,power:3.5,range:Math.max(3,(Ce.r||100)/80*3)});_.set(Oe.slice(0,12)),oe=(t.emitters?t.emitters(F):[])||[];for(let Ce of k)a.remove(Ce);k.length=0;for(let Ce of qe.beacons||[]){let gt=new As(z);gt.position.set(Ce[0],Ce[1],Ce[2]),gt.scale.setScalar(9),a.add(gt),k.push(gt)}let Se=(qe.monuments||[]).find(Ce=>Ce.main);C.swoopYaw=Se?Math.atan2(Se.x-7.5,-(Se.z-5)):null,(C.liftT>0||C.pitchT<.2)&&(C.pitchT=.56,C.distT=9.5),C.lift=C.liftT=0,C.monIndex=-1;let ct=(F.monumentSite||F.pharosSite||F.id==="giza_sphinx"||F.id==="w_carthage_cothon"||F.id==="w_carthage_thermae"||F.id==="palmyra"||F.id==="siwa_oasis"||F.id==="alexandria"||F.id==="levant_caesarea"||F.id==="district_alexandria_harbour")&&!F.indoor;ct?(C.pitchT=F.camPitch||.3,C.distT=F.camDist||10.5):F.openAir?(C.pitchT=F.openPitch??.5,C.distT=F.openDist??10):F.id==="dura_synagogue_hall"?(C.pitchT=.62,C.distT=11.4):F.arch3d==="hall"?(C.pitchT=F.camPitch||.72,C.distT=F.camDist||10):C.autoSite&&(C.pitchT=.56,C.distT=9.5),C.autoSite=ct,typeof F.camYaw=="number"&&(C.yawT=F.camYaw),F.id==="palmyra"&&(C.pitchT=.44,C.yawT=1.43,C.distT=20.2),te.active=!1,te.b=0,te.mon=null,te.fov=te.fovT=34;{let Ce=Re?[]:qe.monPrims||[];c.uMonN.value=Ce.length,Ce.forEach((st,Pt)=>{c.uMonA.value[Pt].set(st.cx,st.cz,st.ax,st.az),c.uMonB.value[Pt].set(st.y0,st.h,(st.ax-st.tx)/st.h,(st.az-st.tz)/st.h)});let gt=Math.max(1600,(qe.terrainR||400)*1.3);o.far!==gt&&(o.far=gt,o.updateProjectionMatrix())}ke=!0,Pe=F.indoor?1:F.isDistrict?1.7:2.4,F.id!==Fe&&(C.swoop=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1,ce.classList.remove("out"),ce.offsetWidth,ce.classList.add("out")),Fe=F.id,Q.init=!1,xe.init=!1,$t=ie,t.onBuilt&&t.onBuilt({ms:performance.now()-ee,zone:F.id})}let oe=[],Fe="",Pe=2.4,Ne=F=>["egypt","egypt_delta","egypt_temple","alexandria","redsea"].includes(F.theme)?"egypt":F.theme==="desert"||F.theme==="levant"?"syria":"meso";function tt(F,ie,ee,ne,Ae){let J=Ct.get(F);if(J&&J.key!==ie&&(X.remove(J.root),J.dispose(),Ct.delete(F),J=null),!J){let Me=P0(ie,ee,It?Ne(It):"meso");/*mh-people-spec*/try{Me=mhDressSpec(Me,It,ee,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!/*mh-bearing-preset*/mhStockFigure(ie,ee))}catch(mhE){console.warn("[people]",mhE)}/*mh-people-spec-end*//*mh-bearing-spec*/try{Me=mhBearingSpec(Me,It,ee,ie,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!mhStockFigure(ie,ee))}catch(mhE){console.warn("[bearing]",mhE)}/*mh-bearing-spec-end*/if(It?.id==="alexandria_polis"&&typeof F==="string"&&F.startsWith("crowd:"))mhAlexPedestrian(Me,ee);if(It?.id==="alexandria_polis")Me.polisPortrait=true;if(It?.id==="alexandria_polis"&&ee?.id==="district_alexandria_resident"){
+function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let F of Ct.values())X.remove(F.root),F.dispose();Ct.clear();for(let F of ci.values())X.remove(F),F.traverse(ie=>ie.geometry&&ie.geometry.dispose());ci.clear()}function le(F){se.clear();let ie=10,ee=F.length/30;for(let ne=0;ne<ee;ne++){let Ae=ne*30;if(F[Ae+4]<.85)continue;let J=F[Ae],Me=F[Ae+2],He=F[Ae+ie],ge=F[Ae+ie+2],Re=F[Ae+2*ie],Oe=F[Ae+2*ie+2],Se=(F[Ae+1]+F[Ae+ie+1]+F[Ae+2*ie+1])/3;if(Se>.3||Se<-.5||Math.round(F[Ae+9])===1)continue;let Ce=Math.ceil(Math.min(J,He,Re)-.001),gt=Math.floor(Math.max(J,He,Re)+.001),st=Math.ceil(Math.min(Me,ge,Oe)-.001),Pt=Math.floor(Math.max(Me,ge,Oe)+.001),Wt=(ge-Oe)*(J-Re)+(Re-He)*(Me-Oe);if(!(Math.abs(Wt)<1e-9))for(let rt=st;rt<=Pt;rt++)for(let Ue=Ce;Ue<=gt;Ue++){if(Ue<0||Ue>15||rt<0||rt>10)continue;let nt=((ge-Oe)*(Ue-Re)+(Re-He)*(rt-Oe))/Wt,ht=((Oe-Me)*(Ue-Re)+(J-Re)*(rt-Oe))/Wt;if(nt<-.001||ht<-.001||1-nt-ht<-.001)continue;let Je=Ue+rt*16;se.get(Je)>=Se||se.set(Je,Se)}}}let ae=null,Ie=[],H=(F,ie)=>{if(ae){let J=ae(F,ie);if(J!==null)return J}let ee=Math.round(F),ne=Math.round(ie),Ae=se.get(yt(ee,0,15)+yt(ne,0,10)*16);return Ae===void 0?.013:Ae};function he(F,ie){if(F.id==='w_tuna_galleries')F={...F,indoor:true};let ee=performance.now();jt&&(Y.remove(jt.group),jt.dispose(),jt=null),Be(),T.clear(),R.clear();/*mh-render-grid*/let FR=F.renderGrid?{...F,grid:F.renderGrid,renderGrid:null,furniture:[],landmarks:[],npcs:[],districtDoors:[],specialDoors:[],__rs:F.renderScale||1,__src:F}:F;let ne=t.buildGround(FR),Ae=ne.length,J=S0(FR);if(F.id==='alexandria_polis'&&!ne.length&&J)ne=J;else if(J&&J.length){let Ce=new Float32Array(ne.length+J.length);Ce.set(ne),Ce.set(J,ne.length),ne=Ce}J=null;le(ne),mhSetGround(c,ne,FR),FR!==F&&(c.uGroundMix.value=0),ae=x0(F),Ie=A0(F);let Me=null;(F.id!=='alexandria_polis'||F.siteHeights)&&ae&&(Me=ne.slice(),y0(F,ne,Ae));let He=t.profile(F);jt=m0({zone:FR,data:ne,rasterData:Me,profile:He,mats:h,quality:ut.terrain}),FR!==F&&(jt.group.scale.setScalar(FR.__rs),jt.group.position.set((FR.__rs-1)/2,0,(FR.__rs-1)/2)),Y.add(jt.group),mhBoardDetail(jt,FR,h,ut.terrain,t.isBlocked),t.fieldPainting&&mountFieldPainting(F,jt,t.fieldPainting(F),H),mhTempleInside(F,jt,ut.terrain),mountTemplePhotos(F, jt),mountDuraMural(F,jt),orientParthenonApproach(F,C),mountParthenonFrieze(F,jt),mountAthenaShieldRelief(F,jt),mountAmarnaCliffInscription(F,jt,C),mountRomeInscriptions(F,jt,C),mountEdfuReliefs(F,jt),mountMhReliefs(F,jt),mountEdfuSanctuaryPaint(F,jt),mountEdfuFalcons(F,jt,H),mountSiteModels(F,jt,h),typeof window<"u"&&window.__mhDebugHide&&jt.group.traverse(Ce=>{window.__mhDebugHide.includes(Ce.name)&&(Ce.visible=!1)}),qe=jt.info,It=F;let ge=!!F.indoor,Re=ge&&!F.openAir;c.uInterior.value=ge&&!F.noCut?1:0,c.uRoom.value.set(-.52,-.52,(F.grid&&F.grid[0]?F.grid[0].length:16)-.48,(F.grid?F.grid.length:11)-.48),c.uMonCut.value=F.monumentSite||F.pharosSite||F.openAir?1:0,c.uWaterLevel.value=qe.waterLevel??-10,c.uWet.value=qe.hasWater?1:0,c.uRipple.value=qe.biome&&qe.biome.dunes?1:0,qe.terrainTex&&(c.uTerrainTex.value=qe.terrainTex,c.uBounds.value.copy(qe.bounds)),qe.biome&&(c.uShallow.value.setRGB(...qe.biome.shallowL),c.uDeep.value.setRGB(...qe.biome.deepL),c.uFoam.value=qe.biome.foam),qe.seaColors&&(c.uShallow.value.setRGB(...qe.seaColors.shallowL),c.uDeep.value.setRGB(...qe.seaColors.deepL),c.uFoam.value=qe.seaColors.foam),c.uFlow.value.copy(qe.flowDir).multiplyScalar(qe.isSea?.02:.09),c.uWaveAmp.value=F.isSeaVoyage?.09:qe.isSea?.035:0,h.water.envMapIntensity=qe.isSea?.95:.55,h.water.roughness=qe.isSea?.05:.09,qe.isSea||(c.uFoam.value*=.45);let Oe=[];if(ge)for(let Ce of F.furniture||[])Ce.type==="lamp"&&Oe.push({x:Ce.x+.135,y:.74,z:Ce.y,power:3.2,range:5.5});if(Oe.push(...b0(F)),!ge)for(let Ce of F.lights||[])Oe.push({x:Ce.x,y:.95,z:Ce.y,power:3.5,range:Math.max(3,(Ce.r||100)/80*3)});_.set(Oe.slice(0,12)),oe=(t.emitters?t.emitters(F):[])||[];for(let Ce of k)a.remove(Ce);k.length=0;for(let Ce of qe.beacons||[]){let gt=new As(z);gt.position.set(Ce[0],Ce[1],Ce[2]),gt.scale.setScalar(9),a.add(gt),k.push(gt)}let Se=(qe.monuments||[]).find(Ce=>Ce.main);C.swoopYaw=Se?Math.atan2(Se.x-7.5,-(Se.z-5)):null,(C.liftT>0||C.pitchT<.2)&&(C.pitchT=.56,C.distT=9.5),C.lift=C.liftT=0,C.monIndex=-1;let ct=(F.monumentSite||F.pharosSite||F.id==="giza_sphinx"||F.id==="w_carthage_cothon"||F.id==="w_carthage_thermae"||F.id==="palmyra"||F.id==="siwa_oasis"||F.id==="alexandria"||F.id==="levant_caesarea"||F.id==="district_alexandria_harbour")&&!F.indoor;ct?(C.pitchT=F.camPitch||.3,C.distT=F.camDist||10.5):F.openAir?(C.pitchT=F.openPitch??.5,C.distT=F.openDist??10):F.id==="dura_synagogue_hall"?(C.pitchT=.62,C.distT=11.4):F.arch3d==="hall"?(C.pitchT=F.camPitch||.72,C.distT=F.camDist||10):C.autoSite&&(C.pitchT=.56,C.distT=9.5),C.autoSite=ct,typeof F.camYaw=="number"&&(C.yawT=F.camYaw),F.id==="palmyra"&&(C.pitchT=.44,C.yawT=1.43,C.distT=20.2),te.active=!1,te.b=0,te.mon=null,te.fov=te.fovT=34;{let Ce=Re?[]:qe.monPrims||[];c.uMonN.value=Ce.length,Ce.forEach((st,Pt)=>{c.uMonA.value[Pt].set(st.cx,st.cz,st.ax,st.az),c.uMonB.value[Pt].set(st.y0,st.h,(st.ax-st.tx)/st.h,(st.az-st.tz)/st.h)});let gt=Math.max(1600,(qe.terrainR||400)*1.3);o.far!==gt&&(o.far=gt,o.updateProjectionMatrix())}ke=!0,Pe=F.indoor?1:F.isDistrict?1.7:2.4,F.id!==Fe&&(C.swoop=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1,ce.classList.remove("out"),ce.offsetWidth,ce.classList.add("out")),Fe=F.id,Q.init=!1,xe.init=!1,$t=ie,t.onBuilt&&t.onBuilt({ms:performance.now()-ee,zone:F.id})}let oe=[],Fe="",Pe=2.4,Ne=F=>["egypt","egypt_delta","egypt_temple","alexandria","redsea"].includes(F.theme)?"egypt":F.theme==="desert"||F.theme==="levant"?"syria":"meso";function tt(F,ie,ee,ne,Ae){let J=Ct.get(F);if(J&&J.key!==ie&&(X.remove(J.root),J.dispose(),Ct.delete(F),J=null),!J){let Me=P0(ie,ee,It?Ne(It):"meso");/*mh-people-spec*/try{Me=mhDressSpec(Me,It,ee,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!/*mh-bearing-preset*/mhStockFigure(ie,ee))}catch(mhE){console.warn("[people]",mhE)}/*mh-people-spec-end*//*mh-bearing-spec*/try{Me=mhBearingSpec(Me,It,ee,ie,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!mhStockFigure(ie,ee))}catch(mhE){console.warn("[bearing]",mhE)}/*mh-bearing-spec-end*/if(It?.id==="alexandria_polis"&&typeof F==="string"&&F.startsWith("crowd:"))mhAlexPedestrian(Me,ee);if(It?.id==="alexandria_polis")Me.polisPortrait=true;if(It?.id==="alexandria_polis"&&ee?.id==="district_alexandria_resident"){
           Object.assign(Me,{quayHand:true,len:"knee",tunic:"#d9c9a5",belt:"#6d412c",mantle:null,sling:false,props:[],head:"none",beard:"short"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
         }if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){

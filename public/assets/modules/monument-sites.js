@@ -5285,6 +5285,22 @@ const MONUMENT_SITES = (() => {
           houseDoors.push({x: best.x, y: best.y, sx: best.sx, sy: best.sy, color: hs.color, key: hs.key});
           z.districtDoors.push({x: best.fx, y: best.fy, target: id, title: hs.title, label: '家の中に入る', spawn: {x: 8, y: 9}});
         }
+        // Small conjectural work yards on Pharos. Only reserve actual house
+        // footprints, before the resident and animal path generators run.
+        // Keep all original five-tile grid centres and cross streets open.
+        z.pharosYards=[];
+        for(const [x,y,face] of [
+          [278,143,1],[290,138,3],[275,130,1],[288,123,3],[293,120,0],
+          [273,108,1],[280,103,1],[290,100,3],[298,110,2],[300,108,0],
+          [280,90,1],[293,85,3],[295,70,0],[303,78,2],[308,70,0],
+          [313,60,1],[308,53,0],[315,48,1],[323,48,3],[333,38,0],
+          [345,33,0],[358,30,0],[373,30,0],[380,28,0],[410,33,3]
+        ]){
+          if(![y,y+1].every(j=>z.grid[j]?.slice(x,x+2)==='..'))continue;
+          if([...z.npcs,...z.furniture,...z.landmarks,...z.districtDoors].some(q=>Math.abs(q.x-x-.5)<2&&Math.abs(q.y-y-.5)<2))continue;
+          for(const j of [y,y+1])z.grid[j]=z.grid[j].slice(0,x)+'LL'+z.grid[j].slice(x+2);
+          z.pharosYards.push([x+.5,y+.5,face]);
+        }
         // ---- the crowd (2026-12-11): people who walk to and fro in the streets or stand talking, drawn near the walker by
         // the engine (zone.crowd) and not persons of the game. Their numbers, places and dress are estimates: philosophers
         // in the long mantle near the Mouseion, the gymnasium and the Serapeum; Christians and the hearers of Mani look as
@@ -5568,8 +5584,34 @@ const MONUMENT_SITES = (() => {
             if (sides.includes('w')) run(x0, z0, x0, z1, -1, 0);
             if (sides.includes('e')) run(x1, z0, x1, z1, 1, 0);
           };
-          const tree = (x, z, s = 1) => { e.prism(xi(x, z, .025 * s, 5), 0, .12 * s, shade, M); e.prism(xi(x, z, .13 * s, 7), .1 * s, .26 * s, green, FO); };
-          const palm = (x, z, s = 1) => { e.prism(xi(x, z, .018 * s, 5), 0, .3 * s, shade, M); for (let k = 0; k < 6; k++) { const a = k * 1.047; e.quad([x, .3 * s, z], [x + Math.cos(a) * .16 * s, .25 * s, z + Math.sin(a) * .16 * s], [x + Math.cos(a + .25) * .16 * s, .25 * s, z + Math.sin(a + .25) * .16 * s], [x, .3 * s, z], green, FO, [x, -1, z]); } };
+          // Low-cost silhouettes for distant courts, groves and gardens.
+          const tree=(x,z,s=1)=>{
+            const h=(.115+.05*hash(x,z))*s;
+            e.prism(xi(x,z,.016*s,5),0,h+.036*s,shade,M);
+            for(let i=0;i<5;i++){
+              const a=i*2.4+x,r=i?.068*s:0,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;
+              const y=h+(.03+.05*hash(i,x+z)+(i?0:.067))*s;
+              const mid=[X,y,Z],ring=xi(X,Z,(.063+.033*hash(x+i,z))*s,6,a);
+              const c=St(['#7e954f','#557340','#778443','#657e3f','#516b38'][i]);
+              for(let j=0;j<6;j++){
+                const p=k=>[ring[k][0],y+.014*s*Math.sin(k*19+i),ring[k][1]];
+                e.tri(p(j),p((j+1)%6),[X,y+.076*s,Z],c,FO,mid);
+                e.tri(p(j),p((j+1)%6),[X,y-.069*s,Z],green,FO,mid);
+              }
+            }
+          };
+          const palm=(x,z,s=1)=>{
+            const h=(.248+hash(x,z)*.105)*s;
+            e.prism(xi(x,z,.013*s,6),0,h,shade,M);
+            for(let j=0;j<13;j++){
+              const a=j*2.4+x+z,c=St(['#4d6836','#70873b','#9ca554'][j%3]);
+              const point=(t,w)=>[x+s*(.15*t*Math.cos(a)-w*Math.sin(a)),h+s*t*(.12+j%3*.054-t*.193),z+s*(.15*t*Math.sin(a)+w*Math.cos(a))];
+              for(const d of [-.024,.024]){
+                e.tri(point(0,0),point(.45,d),point(.45,0),c,FO,[x,-1,z]);
+                e.tri(point(.45,d),point(1,0),point(.45,0),c,FO,[x,-1,z]);
+              }
+            }
+          };
 
           // ---- the land beyond the edges of the map (the sea and the lake are the sea sheet): bare ground with fields and palms
           const ground = St('#cbb68f'), field = [St('#8d9a5a'), St('#a39a62'), St('#7f8f52')], EXT = 700;

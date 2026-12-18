@@ -54,6 +54,27 @@ function mhPolisFinish(materials,constants){
         base*=1.-.45*seam*lod-.18*pores;
         mhHeight=(1.-seam)*lod*.42+nearTex*(.14*grain+.24*coarse-.21*pores);
         mhBump=.0045;mhRough=.71+.17*patina;
+        // Wind-blown shell sand outside the travelled lane. Distances
+        // are in field tiles, including the two bends towards the tower.
+        if(vWPos.z<281. && vWPos.x<448. && abs(vWPos.y-.065)<.012){
+          vec2 p=vWPos.xz;
+          float north=abs(p.x-284.)+max(0.,75.-p.y);
+          float bend=abs(p.y-75.)+max(0.,max(284.-p.x,p.x-319.));
+          float east=abs(p.x-319.)+max(0.,max(40.-p.y,p.y-75.));
+          float lane=abs(p.y-(40.-5.*smoothstep(346.,352.,p.x)))+max(0.,319.-p.x);
+          float way=min(min(north,bend),min(east,lane));
+          float shore=abs(p.x-277.-(p.y-160.)*.333);
+          float dune=mh_noise(p*.38+patina*.21);
+          float sand=smoothstep(.57,2.15,way+1.23*(patina-.52)+.8*(dune-.49));
+          sand=mix(sand,.67*smoothstep(2.6,6.1,shore+patina),smoothstep(156.,166.,p.y));
+          sand*=1.-smoothstep(272.,281.,p.y);
+          float chip=smoothstep(.66,.86,coarse*.56+grain*.44)*nearTex;
+          vec3 soil=mix(vec3(.32,.225,.126),vec3(.68,.545,.327),.66*dune+.34*patina);
+          soil*=.85+.28*coarse+.28*(grain-.5)*nearTex-.39*chip;
+          base=mix(base,soil,clamp(sand+.19*(patina-.35),0.,1.));
+          mhHeight=mix(mhHeight,nearTex*(grain*.28+.38*coarse+.32*chip),sand);
+          mhRough+=.09*sand;
+        }
       }else if(abs(n.y)<.56 && ((k>1.5 && k<4.5)||abs(k-6.)<.5)){
         float lift=max(vWPos.y-.04,0.);
         float dirt=1.-smoothstep(.015,.25+patina*.18,lift);

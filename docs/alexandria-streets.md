@@ -89,3 +89,15 @@ On the eastern Mediterranean crossing, look aft for the raised cabin and forward
 Approach the dockworker at (402, 297) and press **F** in walk view for a closer look at a speaker. The boatman retains a wider shot showing the quay. Compare the harness on a cart donkey (**R**) with the panniers on a pack animal. Faces, expressions, drapery, coat patterns and animal movements are artistic interpretations.
 
 Run `node scripts/test_living_models.cjs` to check geometry, expressions and hoof contact, `node scripts/test_persistent_mode.cjs` for save behaviour and `node scripts/test_alexandria_streets.cjs` for jobs and travel.
+
+## 灯台までの道 / The walk to Pharos
+
+カノーポス通りか大港で **J** を押し、地図から「ファロス大灯台」を選びます。街路の鉢植えを過ぎると、堤の両岸には岩と浜草が続きます。島の北東で網干し場を右手に見ながら東に進み、塔の東側（402, 22）から斜路に入ります。[島の漁師町の見学](../public/landscape.html#pharoswalk)は同じ植物と漁具を使った別アングルの模型です。
+
+地形の基準は既存のボッティの復元図に沿ったゲーム内地図です。樹種、植栽、岩、網、日除けと島の作業小屋25棟は、歩行時に場所を見分けるための演出です。3世紀の植生調査や建物の発掘平面を再現したものではありません。
+
+Press **J** on Canopic Street or at the Great Harbour and select **Pharos**. Follow the pots towards the causeway, pass the rocky margins and patches of grass, then turn east past the drying nets. Approach the ramp from the east at (402, 22). The fishing-quarter study reuses the plants and fishing gear in a separate composition.
+
+The shoreline follows the existing game grid derived from Botti’s reconstructed plan. Plant species and locations, rocks, nets, awnings and 25 work buildings are imagined landmarks for navigation. Their placements are conjectural.
+
+Run `node scripts/test_alexandria_shore.cjs` to check geometry, buffer boundaries, building plots and routes. Pass a field grid export with its `lots` array from `z.pharosYards` for both approaches including the city walls.
