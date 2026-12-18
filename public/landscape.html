@@ -36,9 +36,9 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
    border-bottom:1px solid #728078;scrollbar-color:#c6b585 #26342f}
  #westAngles button{padding:.42rem .15rem;line-height:1.3;min-height:39px}
 }
-body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"],[data-key^="habulotus"])[aria-pressed="true"]) aside{padding:5px 2vw 7px;display:flex;align-items:baseline;gap:1rem;background:linear-gradient(#101c20b8,transparent)}
-body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"],[data-key^="habulotus"])[aria-pressed="true"]) h1{font-size:1rem;margin:0;text-shadow:0 1px 3px #15140e}
-@media(max-width:720px){body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"],[data-key^="habulotus"])[aria-pressed="true"]) #era{display:none}}
+body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"],[data-key^="habulotus"],[data-key^="habubarks"])[aria-pressed="true"]) aside{padding:5px 2vw 7px;display:flex;align-items:baseline;gap:1rem;background:linear-gradient(#101c20b8,transparent)}
+body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"],[data-key^="habulotus"],[data-key^="habubarks"])[aria-pressed="true"]) h1{font-size:1rem;margin:0;text-shadow:0 1px 3px #15140e}
+@media(max-width:720px){body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"],[data-key^="habulotus"],[data-key^="habubarks"])[aria-pressed="true"]) #era{display:none}}
 /* Keep the full litany between its two figures without backing into the piers. */
 body:has([data-key="habuhenu"][aria-pressed="true"]) section{background:#29231d}
 body:has([data-key="habuhenu"][aria-pressed="true"]) canvas{max-height:44vw;top:50%;transform:translateY(-50%)}
@@ -246,6 +246,10 @@ body:has([data-key="habuhenu"][aria-pressed="true"]) canvas{max-height:44vw;top:
 <button data-key="habulotusbud">スイレンと襟飾り</button>
 <button data-key="habulotushorus">隼と二重冠</button>
 <button data-key="habulotusking">綱を握る王</button>
+<button data-key="habubarks">五艘の聖舟</button>
+<button data-key="habubarksgods">四つの標章</button>
+<button data-key="habubarksnames">王の二つの名</button>
+<button data-key="habubarksking">行列に従う王</button>
 <button data-key="ramesseum">ラメセウム</button>
 </nav>
 <nav id="luxorAngles" hidden>
@@ -275,7 +279,7 @@ body:has([data-key="habuhenu"][aria-pressed="true"]) canvas{max-height:44vw;top:
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=ddaf0b47f88c"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=c070f3b79ad1"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -340,6 +344,10 @@ const presets={
  habulotushorus:['habu',[-9.65,4.62,-32.24],[-10.81,4.62,-32.24],"メディネト・ハブ　二重冠を戴く隼","Medinet Habu · Falcon with the double crown","横長の標章の後ろには、二重冠を戴くホルスの隼を高く掲げる神官がいる。縦の銘文を挟んで、隣の下段では巻物を読む人物が列を導く。","Behind the horizontal standard a priest holds the falcon of Horus aloft. Across the vertical inscription a reader with a scroll leads the lower file."],
  habulotusking:['habu',[-8.60,4.08,-34.21],[-10.81,4.08,-34.26],"メディネト・ハブ　綱を握るラメセス3世","Medinet Habu · Ramesses III holds the rope","上下二段の手をたどると綱は王の手元で折り返す。この場面には船が描かれていない。王名枠と文字は一部を略描。","Follow the hands in both rows to the bend of the rope in the king’s grasp. The bark is absent from this scene. Only selected signs and cartouches are sketched."],
  habucourt:['habu',[-.85,2.85,-6.64],[1.5,2.65,-17],"メディネト・ハブ　第一中庭","Medinet Habu · First court","北にラメセス3世像を伴う角柱七本、南に開花形柱頭の円柱八本。ローマ期に高くなった地面から西を見る。","Look west over the raised Roman ground. Seven piers with statues of Ramesses III line the north side, eight open-flower columns the south."],
+ habubarks:['habu',[-5.49,4.18,-30.84],[-4.14,4.18,-28.94],"メディネト・ハブ　女神たちの五艘の聖舟","Medinet Habu · Five barks of the goddesses","第二中庭東壁。上段に三艘、下段に二艘。小さな聖舟を担ぐ人々の列が塔門の方へ進む。","Three barks above and two below. On the east wall of the second court, the bearers advance towards the gateway."],
+ habubarksgods:['habu',[-8.1,3.69,-30.14],[-8.1,3.69,-28.97],"メディネト・ハブ　王の前を行く標章","Medinet Habu · Standards before the king","左からウプウアウト、コンス、ホルス、トトの標章。竿の上の動物や月に注目。","From left to right, the standards of Wepwawet, Khonsu, Horus and Thoth. Look for the animals and the moon atop the poles."],
+ habubarksnames:['habu',[-9.3,4.56,-29.85],[-9.3,4.56,-28.91],"メディネト・ハブ　ラムセス3世の王名枠","Medinet Habu · Cartouches of Ramesses III","王の顔の左に並ぶ二つの王名枠。図版226から主要な字形を抜き出した略図。","Two cartouches to the left of the king’s face. Selected signs redrawn from plate 226."],
+ habubarksking:['habu',[-10.09,4.08,-31.16],[-9.66,4.08,-28.94],"メディネト・ハブ　二重冠を戴く王","Medinet Habu · The king in the double crown","行列の後ろで、王の姿は上下二段を貫く。王の後ろには再び二段に並ぶ従者が見える。","The king spans both registers at the rear of the procession. His attendants form two rows behind him."],
  ramesseum:['ramesseum',[6.28,3.21,-48.94],[8.51,3.7,-37.54],"ラメセウム　カデシュ戦図","Ramesseum · Battle of Kadesh","第二中庭から第二塔門北翼の西面を望む。左に戦車を駆るラメセス2世と縦書きの銘文。ブレステッド掲載の線図による。","West face of the north wing of the second pylon, seen from the second court. Ramesses II drives his chariot at left beneath columns of hieroglyphs. After Breasted."],
  coptos:['coptos',[160,85,190],[0,3,0],"コプトスの複合神域と河岸","Coptos: precincts and riverfront","ミン・イシス主神殿、オシリス神殿、南のゲブ神殿を別々の囲域として置き、西へ移ったナイル河岸と東方砂漠道を同じ景観に結ぶ。3世紀の河道、失われた高さ、家並みは推定。","Separate enclosures distinguish the main Min-Isis temple, middle Osiris temple and southern Geb temple, linking the westward Nile bank to the Eastern Desert road. The third-century channel, lost elevations and houses are interpretive."],
  coptosgate:['coptos',[116,16,-21],[52,4,-55],"ネロ9年のイシス東門","East gate of Isis, year 9 of Nero","西暦63年、イシス大女神に奉献された化石質石灰岩の門。アントニヌスの名を刻む側柱が、2世紀半ばにも東門が使われたことを示す。上部高と彩色は復元。","A fossiliferous-limestone gate dedicated to Isis the Great Goddess in 63 CE. A jamb naming Antoninus shows that the east gate remained in use in the mid-second century. Upper work and colour are reconstructed."],
@@ -569,7 +577,7 @@ function labels(){
  $('#westAngles').hidden=!west;
  $('#plate').hidden=!west||court||['habupiers','habuking','habusecond','habuterrace'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
- if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habulotus')?'habulotus':key.startsWith('habumarch')?'habumarch':key.startsWith('habuhenu')?'habuhenu':key.startsWith('habukhnum')?'habukhnum':key.startsWith('habusokar')?'habusokar':key.startsWith('habulibation')?'habulibation':key.startsWith('habubirds')?'habubirds':key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
+ if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habubarks')?'habubarks':key.startsWith('habulotus')?'habulotus':key.startsWith('habumarch')?'habumarch':key.startsWith('habuhenu')?'habuhenu':key.startsWith('habukhnum')?'habukhnum':key.startsWith('habusokar')?'habusokar':key.startsWith('habulibation')?'habulibation':key.startsWith('habubirds')?'habubirds':key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
@@ -598,6 +606,8 @@ function labels(){
    habuhenubark:['橇の上のヘヌ船','Henu bark'],
    habumarch:['ソカル神の行列','Procession'],habumarchpole:['担ぎ棒と豹皮','Bearers'],
    habumarchking:['船に従う王','King with staff'],habulotus:['ネフェルテムの標章','Nefertem'],
+   habubarks:['五艘の聖舟','Five barks'],habubarksgods:['四つの標章','Four standards'],
+   habubarksnames:['王の二つの名','Royal names'],habubarksking:['行列に従う王','King and retinue'],
    habulotusbud:['スイレンと襟飾り','Water lily'],habulotushorus:['隼と二重冠','Horus'],habulotusking:['綱を握る王','King and rope'],
    ramesseum:['ラメセウム','Ramesseum']};
  for(const b of views){
@@ -668,7 +678,7 @@ function move(dx,dy,s=1){
    draw();return;
  }
  if(!$('#westAngles').hidden&&!key.endsWith('court')){
-   if(key.startsWith('habubirds')||key.startsWith('habulibation')){
+   if(key.startsWith('habubarks')||key.startsWith('habubirds')||key.startsWith('habulibation')){
      // Orbit inside the gaps between the east piers. After crossing
      // their front edge, the eye is free to move along the wall.
      if(yaw<0)yaw+=Math.PI*2;

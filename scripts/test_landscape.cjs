@@ -982,7 +982,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
   const {mhWestStudy,mhWestTemple}=window.test;
   mhWestStudy(b,id);
   const p=b.mhReliefs.find(r=>r.kind==='thebes');
-  assert.equal(b.mhReliefs.length,id==='habu'?14:1);
+  assert.equal(b.mhReliefs.length,id==='habu'?15:1);
   assert.equal(p.opt.key,id);
   assert.ok(b.p.every(Number.isFinite)&&b.n.every(Number.isFinite)&&b.c.every(Number.isFinite));
   assert.ok(b.k.length/3<85000,id+' triangle budget');
@@ -1000,7 +1000,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
     if(id==='habu'){
       const text=b.mhReliefs.find(r=>r.opt.key==='habuyear8');
       const moved=placed.mhReliefs.find(r=>r.opt.key==='habuyear8');
-      assert.ok(text&&moved&&placed.mhReliefs.length===14);
+      assert.ok(text&&moved&&placed.mhReliefs.length===15);
       const sokar=b.mhReliefs.find(r=>r.opt.key==='habusokar');
       const south=placed.mhReliefs.find(r=>r.opt.key==='habusokar');
       assert.ok(south&&Math.abs(sokar.w*1.85-3.8)<1e-5);
@@ -1101,7 +1101,14 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
         assert.ok(Math.abs(x*1.85-4.20)<1e-5);
         assert.ok(x*1.85>3.5+1.25*y*1.85/19);
       }
-      for(const panel of [north,eastWall,birds,libation]){
+      const barks=b.mhReliefs.find(r=>r.opt.key==='habubarks');
+      assert.ok(Math.abs(barks.w*1.85-15.8)<1e-5);
+      assert.ok(Math.abs(barks.w/barks.h-2048/432)<.02);
+      assert.ok(barks.corners[0][0]>barks.corners[1][0]);
+      for(const [x,y] of barks.corners){
+        assert.ok(-x*1.85>3.5+1.25*y*1.85/19&&-x*1.85<=20.00001);
+      }
+      for(const panel of [north,eastWall,birds,libation,barks]){
         const key=panel.opt.key;
         const fieldPanel=placed.mhReliefs.find(r=>r.opt.key===key);
         panel.corners.forEach(([x,y,z],i)=>{
@@ -1122,7 +1129,7 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','habu','ramesseu
         assert.ok(Math.hypot(x+23-w,y-1.4-v,z-7+u)<1e-5);
       });
       assert.equal(readFileSync(join(root,'public/assets/thebes/habuyear8.webp')).toString('ascii',8,12),'WEBP');
-      for(const view of ['habupiers','habuking','habuyear8','habuyear8base','habusecond','habuterrace','habumin','habumindetail','habuoffer','habuoffernames','habubull','habubullcloth','habubullking','habusokar','habusokartray','habusokarthrone','habukhnum','habukhnumcup','habukhnumgods','habuhenu','habuhenuking','habuhenubark','habumarch','habumarchpole','habumarchking','habulotus','habulotusbud','habulotushorus','habulotusking','habulibation','habulibationkings','habulibationshrine','habubirds','habubirdscut','habubirdsflight','habustandards','habustandardsqueen','habuancestors']){
+      for(const view of ['habupiers','habuking','habuyear8','habuyear8base','habusecond','habuterrace','habumin','habumindetail','habuoffer','habuoffernames','habubull','habubullcloth','habubullking','habusokar','habusokartray','habusokarthrone','habukhnum','habukhnumcup','habukhnumgods','habuhenu','habuhenuking','habuhenubark','habumarch','habumarchpole','habumarchking','habulotus','habulotusbud','habulotushorus','habulotusking','habubarks','habubarksgods','habubarksnames','habubarksking','habulibation','habulibationkings','habulibationshrine','habubirds','habubirdscut','habubirdsflight','habustandards','habustandardsqueen','habuancestors']){
         assert.ok(html.includes('data-key="'+view+'"')&&html.includes(view+":['habu',"));
       }
       // Check both small figures at all seven stations. Sample below
@@ -1272,6 +1279,11 @@ for(const backend of ['webgl','cpu']){
     assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
     assert.equal(node('#plate').href,'./assets/thebes/habulotus.webp');
   }
+  for(const view of ['habubarks','habubarksgods','habubarksnames','habubarksking']){
+    ctx.location.hash='#'+view;listeners.hashchange();
+    assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
+    assert.equal(node('#plate').href,'./assets/thebes/habubarks.webp');
+  }
   for(const view of ['habumin','habumindetail']){
     ctx.location.hash='#'+view;listeners.hashchange();
     assert.ok(!node('#westAngles').hidden&&!node('#plate').hidden);
@@ -1314,12 +1326,16 @@ for(const backend of ['webgl','cpu']){
   context.document={documentElement:{lang:'ja'},getElementById:()=>note,
     createElement:()=>({style:{},after:note.after,remove(){this.removed=true}})};
   window.test.mhWestJournal({id:'v13_thebes_west'},ground);
-  assert.equal(links.length,4);
+  assert.equal(links.length,5);
+  assert.equal(links[4].href,'./landscape.html#habubarks');
+  assert.match(links[4].textContent,/五艘の聖舟/);
   assert.equal(links[3].href,'./landscape.html#habuoffer');
   context.document.documentElement.lang='en';
   toggle();
   assert.equal(links[3].href,'./landscape.html?lang=en#habuoffer');
   assert.match(links[3].textContent,/Medinet Habu/);
+  assert.equal(links[4].href,'./landscape.html?lang=en#habubarks');
+  assert.match(links[4].textContent,/Five barks/);
   ground.dispose();
   assert.ok(!toggle&&links.every(a=>a.removed));
   delete context.document;

@@ -10595,9 +10595,19 @@ function mhLandscapeView(canvas,software=false) {
       mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
       plates?.dispose();
       plates={group:mesh,dispose(){}};
-      for(const p of data.mhReliefs||[]){
-        if(p.kind==='thebes')mhWestImage(p,plates,render,software);
-      }
+      // Habu has many independently decoded reliefs. Share a redraw across
+      // a burst of loads, flushing synchronously on the final image. A slow
+      // image must not prevent completed panels from appearing meanwhile.
+      const walls=(data.mhReliefs||[]).filter(p=>p.kind==='thebes');
+      let pending=walls.length, timer;
+      const flush=()=>{clearTimeout(timer);render()};
+      const repaint=id==='habu'?()=>{
+        clearTimeout(timer);
+        if(--pending===0)flush();
+        else timer=setTimeout(flush,90);
+      }:render;
+      plates.dispose=()=>{if(timer!==undefined)clearTimeout(timer)};
+      for(const p of walls)mhWestImage(p,plates,repaint,software);
       if(pedestrians){scene.remove(pedestrians.group);pedestrians.dispose();pedestrians=null;}
       if(id==='alexwalk'||id==='porters'||id==='pamoun'){
         pedestrians=id==='pamoun'?mhPamounStudy():mhAlexStreetStudy(id==='porters');
@@ -12785,10 +12795,13 @@ function mhWestJournal(zone,ground){
   const nakht=zone.id==='v13_thebes_west'?document.createElement('a'):null;
   const rekh=nakht?document.createElement('a'):null;
   const offering=nakht?document.createElement('a'):null;
+  const barks=nakht?document.createElement('a'):null;
   function label(){
     const en=(typeof I18N!=='undefined'&&I18N.lang?I18N.lang():document.documentElement.lang)==='en';
     link.href='./landscape.html'+(en?'?lang=en':'')+'#'+view;
     if(nakht){
+      barks.href='./landscape.html'+(en?'?lang=en':'')+'#habubarks';
+      barks.textContent=en?'Medinet Habu · Five barks in the Sokar procession ↗':'メディネト・ハブのソカル祭の五艘の聖舟を見る ↗';
       offering.href='./landscape.html'+(en?'?lang=en':'')+'#habuoffer';
       offering.textContent=en?'Medinet Habu · Offering and royal names ↗':'メディネト・ハブの奉献図と王名を見る ↗';
       rekh.href='./landscape.html'+(en?'?lang=en':'')+'#tt100section';
@@ -12804,16 +12817,16 @@ function mhWestJournal(zone,ground){
   details?.addEventListener('toggle',label);
   note.after(link);
   if(nakht){
-    for(const a of [nakht,rekh,offering]){
+    for(const a of [nakht,rekh,offering,barks]){
       a.target='_blank';a.rel='noopener';
       a.style.cssText=link.style.cssText+';display:block';
     }
-    link.after(nakht,rekh,offering);
+    link.after(nakht,rekh,offering,barks);
   }
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    link.remove();nakht?.remove();rekh?.remove();offering?.remove();
+    link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -13398,6 +13411,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
   habumarch:{}, // South wall, OIP 51 pl. 223
   habuhenu:{}, // South wall, OIP 51 pls. 221 and 222
@@ -13624,6 +13638,9 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   strip('habuancestors',20,15.7);
   strip('habubirds',15.7,10.2);
   strip('habulibation',10.2,4.2);
+  // Facing the pylon from the court, the barks lead left towards the gate.
+  // At y=9.2 its jamb reaches x=-4.1053. Keep the king at the SE corner.
+  strip('habubarks',-4.2,-20);
   // The Sokar sequence starts at the west end of the opposite wall.
   // Looking south, west (+d) is to the right. Keep the signs upright.
   const south=(d,y)=>[l(-20),t+l(y),z(d)];
@@ -13969,7 +13986,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     ground.group.add(plane);
     redraw?.();
   };
-  image.onerror=()=>console.warn('Unavailable Theban wall record',id);
+  image.onerror=()=>{
+    console.warn('Unavailable Theban wall record',id);
+    if(active)redraw?.();
+  };
   image.src=mhWestURL(id);
 }
 
