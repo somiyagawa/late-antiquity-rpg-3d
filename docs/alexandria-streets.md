@@ -4,16 +4,26 @@ WebGL 2 の「徒歩視点」で市街に入ると、最初の視点はカノー
 
 - **J　地図・依頼**　地図の任意の地点を押すと、近くの通行可能な街路まで金色の矢印が案内します。水域の中央など近くに道がない地点には案内できません。地図を開いている間は依頼の時計が止まります。
 - **R　荷車**　十分な広さがある場所でロバの荷車に乗り降りします。W で加速、S で制動・後退、A と D で左右に曲がります。狭い曲がり角では速度を落としてください。
-- **V　視点切替**　市街を離れるか徒歩視点を切り替えると、その時点の依頼と案内は終了します。報酬と最速記録は本編のセーブとは別に、同じブラウザの同じサイトに保存します。
+- **V　視点切替**　継続モードでは、徒歩視点を離れると街の依頼を一時停止し、戻った地点から道順を引き直します。
 - **大港の急使**　書物商の近くで巻物を受け取り、大港の波止場へ届けます。報酬 35。
 - **消えた積荷**　ガラス工房で荷物を手に入れると追跡が始まります。赤い印を避け、建物の陰で視界を6秒間切ってから港の居酒屋へ向かいます。報酬 65。
 - **大通りの荷車競走**　荷車でパン屋、パネイオン、ラコティス、カノーポス通りの順に通過します。報酬 90。25 で自分の荷車の色を変更できます。
 
 ## Play
 
-Open the city in WebGL 2 walk view. Move with WASD or arrow keys, combine directions for diagonal travel, drag to look, hold Shift to run and press F to interact. Press J to select a point on the street map or accept a job. Follow the gold road markers. R calls or dismisses the donkey cart where there is room. W accelerates, S brakes and reverses, and A/D steer. V restores the previous view. Leaving the street map for a different zone or turning off walk view ends the active job. The job board pauses the clock.
+Open the city in WebGL 2 walk view. Move with WASD or arrow keys, combine directions for diagonal travel, drag to look, hold Shift to run and press F to interact. Press J to select a point on the street map or accept a job. Follow the gold road markers. R calls or dismisses the donkey cart where there is room. W accelerates, S brakes and reverses, and A/D steer. V restores the previous view. In persistent mode, leaving the city or turning off walk view suspends the active job. The job board pauses the clock.
 
-Harbour Express pays 35 for a scroll delivery via the bookseller to the quay. Lost Cargo pays 65 for collecting goods at the glassworks, escaping sight for six seconds, then reaching the harbour tavern. Avenue Circuit pays 90 for driving past the bakery, Paneion and Rhakotis to Canopic Street. Repainting costs 25. Rewards and personal best times use browser storage on the current site, separate from story saves.
+Harbour Express pays 35 for a scroll delivery via the bookseller to the quay. Lost Cargo pays 65 for collecting goods at the glassworks, escaping sight for six seconds, then reaching the harbour tavern. Avenue Circuit pays 90 for driving past the bakery, Paneion and Rhakotis to Canopic Street. Repainting costs 25. Rewards and personal best times are included in story saves.
+
+## 継続モード / Persistent mode
+
+「旅の手帳」→「セーブデータ」の「継続モード」は初期設定でオンです。仲間を選んで旅を始めた後は、同じブラウザで同じ公開先を開くと自動で再開します。タイトルに戻る操作を選んだ場合はタイトルが開きます。「今すぐ保存」も使えます。
+
+現在地と物語のほか、徒歩視点の向きと距離、市街の目的地、配達の段階と残り時間、追跡、荷車の向きと乗車状態を保存します。荷車は再開時に停車し、幅の足りない場所では徒歩に戻ります。ゲームを閉じた間は依頼の時計も止まります。街の通行人や動物の動きは再開時に描き直されます。オフにすると、次回はタイトルから始まり、物語の自動保存は続きますが、途中の依頼とカメラは復元されません。
+
+Vercel 版と GitHub Pages 版の保存先は別です。別の公開先や端末に移るときは、セーブデータの書き出しと読み込みを使ってください。
+
+The save panel in the journey journal includes **Persistent mode** (on by default) and **Save now**. After choosing a companion, opening the game on the same site and browser resumes the journey unless you returned to the title. This includes your walking camera, destination, delivery stage, timer, chase and cart. The cart starts at rest and requires enough road space. Job timers stop while the game is closed. Street traffic and animals are recreated. Switching this setting off keeps story autosaves but starts at the title without restoring unfinished jobs or camera angles. Export and import saves to change devices, browsers or sites. Vercel and GitHub Pages have independent storage.
 
 ## Scope and interpretation
 
@@ -71,3 +81,11 @@ In the main walk view, look north from (416,281) east of the grain ship. The new
 - **会話。** 岸辺の船頭のみ、全市の縮尺に合わせ、横幅・二人の距離と接近方向から画角を決める。対角線を含む8方向と縦横2画面比で数値検査。日英の文面は不変。旅客アンナの手紙の包み、船上の会話画角、端末ごとの改行は未完。
 
 On the eastern Mediterranean crossing, look aft for the raised cabin and forward to port for the windlass. Lucian, *Navigium* 5, attests the equipment on a different vessel. Placement, scale, colours and the sailor’s clothes are conjectural.
+
+## 人と動物 / People and animals
+
+港では波止場の荷運び人（402, 297）の近くで **F** を押します。徒歩視点での会話は、相手の表情が見える距離まで寄ります。大港の船頭との会話は船と岸も見える構図を保ちます。**R** で乗れる荷車のロバと、籠を背負うロバでは馬具が違います。人物の容貌、表情、衣のひだ、毛色や動物のしぐさは演出です。
+
+Approach the dockworker at (402, 297) and press **F** in walk view for a closer look at a speaker. The boatman retains a wider shot showing the quay. Compare the harness on a cart donkey (**R**) with the panniers on a pack animal. Faces, expressions, drapery, coat patterns and animal movements are artistic interpretations.
+
+Run `node scripts/test_living_models.cjs` to check geometry, expressions and hoof contact, `node scripts/test_persistent_mode.cjs` for save behaviour and `node scripts/test_alexandria_streets.cjs` for jobs and travel.

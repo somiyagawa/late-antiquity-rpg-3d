@@ -131,16 +131,40 @@ function settleGrain(){
 }
 
 // A flock lower over the water than the engine's high, distant birds.
-const gulls=new ei(),feather=Ee('#f3efdf'),tip=Ee('#434752');
+// Break a banked glide with short beats. The carpal joint trails the
+// shoulder on the upstroke and the primaries fan out near the downstroke.
+const gulls=new ei(),feather=Ee('#f7f6ea'),tip=Ee('#394554'),mantleGrey=Ee('#afbabc');
 root.add(gulls);
+const gullBody=mhRegMesh(),bill=Ee('#dfa028');
+for(const [a,b,r,s] of [[-.071,-.029,.002,.015],[-.029,.005,.015,.017],[.005,.04,.017,.01],[.04,.054,.01,.012],[.054,.064,.012,.006]])
+  gullBody.seg([0,Math.max(0,a)*.16,a],[0,Math.max(0,b)*.16,b],r,s,feather,0,0,7);
+gullBody.seg([0,.008,.062],[0,.005,.083],.005,.001,bill,0,0,6);
+for(const side of [-1,1]){
+  gullBody.tri([0,0,-.032],[side*.022,.003,-.083],[0,.004,-.087],feather,0);
+  gullBody.seg([side*.011,.012,.055],[side*.013,.012,.055],.002,.001,tip,0,0,4);
+}
+const birdCore=gullBody.geo(),wings=[];
+for(const side of [-1,1]){
+  const arm=mhRegMesh(),hand=mhRegMesh();
+  const panel=(m,a,b,c,d,color)=>{m.tri(a,b,c,color,0);m.tri(c,b,d,color,0)};
+  const wrist=side*.081;
+  panel(arm,[side*.005,.002,.027],[side*.005,.005,-.033],[wrist,.012,.02],[wrist,.012,-.018],mantleGrey);
+  panel(arm,[side*.005,.005,-.033],[side*.005,.002,-.043],[wrist,.012,-.018],[wrist,.009,-.027],feather);
+  const wingtip=[side*.077,-.024,-.056];
+  panel(hand,[0,0,.02],[0,-.003,-.027],[side*.047,-.011,-.004],[side*.029,-.012,-.039],mantleGrey);
+  for(let i=0;i<5;i++){
+    const b=[side*(.045-i*.005),-.012,-.003-i*.008],c=[side*(.04-i*.005),-.012,-.011-i*.008];
+    const p=[wingtip[0]-side*i*.011,wingtip[1]+i*.002,wingtip[2]+i*.002];
+    hand.tri(b,c,p,i<3?tip:feather,0);
+  }
+  wings.push([arm.geo(),hand.geo(),wrist]);
+}
 for(let k=0;k<9;k++){
-  const bird=new ei();gulls.add(bird);
-  for(const side of [-1,1]){
-    const m=mhRegMesh(),a=[0,0,.027],b=[0,0,-.046],c=[side*.075,.026,.013],d=[side*.084,.022,-.02];
-    m.tri(a,b,c,feather,0);m.tri(c,b,d,feather,0);
-    m.tri(c,d,[side*.153,-.003,-.04],tip,0);
-    m.tri([0,.006,.053],[side*.016,0,-.064],[0,-.008,-.028],feather,0);
-    mesh(bird,m.geo(),lit,false);
+  const bird=new ei();gulls.add(bird);bird.scale.setScalar(.86+(k%4)*.067);
+  mesh(bird,birdCore,lit,false);
+  for(const [inner,outer,x] of wings){
+    const wing=mesh(bird,inner,lit,false);
+    mesh(wing,outer,lit,false).position.set(x,.012,0);
   }
 }
 function fly(v,t){
@@ -148,10 +172,18 @@ function fly(v,t){
   if(!gulls.visible)return;
   gulls.children.forEach((bird,i)=>{
     const a=t*(.14+i*.007)+i*2.4;
-    bird.position.set(405+(10+i)*Math.sin(a),1.03+i*.23+.26*Math.sin(a*3),269+5*Math.cos(a)+i*.4);
+    const phase=t*(10.9+i*.17)+i,amp=Math.max(0,Math.cos(t*.79+i));
+    const rise=.26*Math.sin(a*3);
+    bird.position.set(405+(10+i)*Math.sin(a),1.03+i*.23+rise-.019*amp*Math.sin(phase),269+5*Math.cos(a)+i*.4);
+    bird.rotation.order='YXZ';
     bird.rotation.y=Math.atan2((10+i)*Math.cos(a),-5*Math.sin(a));
-    bird.rotation.z=-.23*Math.cos(a);
-    const tilt=Math.sin(t*7+i)*.49*Math.max(0,Math.cos(t*.79+i));
-    bird.children[0].rotation.z=-tilt;bird.children[1].rotation.z=tilt;
+    bird.rotation.z=-.17-.13*Math.sin(a)**2;
+    bird.rotation.x=-.089*Math.cos(3*a);
+    for(let j=1;j<=2;j++){
+      const sign=j===1?-1:1,wing=bird.children[j];
+      wing.rotation.z=sign*(.06+amp*.51*Math.sin(phase));
+      wing.children[0].rotation.z=sign*amp*(.25*Math.sin(phase-.86)-.14);
+      wing.children[0].rotation.y=sign*amp*.24*Math.max(0,Math.cos(phase));
+    }
   });
 }

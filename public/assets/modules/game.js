@@ -7904,6 +7904,97 @@ if(!city){
 // ---------------------------------------------------------------------------
 // Hosted optional third-person mode. Uses the game's existing tile, quest,
 // conversation and collision state, not a parallel save or a teleport.
+// Per-journey continuation. Archive only plain data in the existing primary,
+// backup and portable saves. Never serialise geometry, DOM or pressed keys.
+const mhPersist=(()=>{
+  let live={enabled:true},pending=null,nextCheck=0,lastStamp='';
+  const finite=(n,lo,hi)=>Number.isFinite(n)&&n>=lo&&n<=hi;
+  function clean(input,zone){
+    if(input?.version!==1)return {enabled:true};
+    const enabled=input.enabled!==false,p=input.camera;
+    const camera=enabled&&p?.zone===zone&&finite(p.yaw,-Math.PI,Math.PI)
+      &&finite(p.pitch,.04,.63)&&finite(p.distance,1.9,5.8)
+      ?{zone,yaw:p.yaw,pitch:p.pitch,distance:p.distance}:null;
+    return {enabled,version:1,title:input.title===true,camera,
+      walk:typeof input.walk==='boolean'?input.walk:null,
+      street:enabled?mhAlex.readTrip(input.street):null,
+      profile:mhAlex.readProfile(input.profile)};
+  }
+  function adopt(){
+    // Called once for a real load, never by validation of backups or previews.
+    mhAlex.leave(false);
+    live=state.persistentPlay||{enabled:true};
+    pending=live.camera||null;nextCheck=0;lastStamp='';
+    if(live.profile)mhAlex.profileFrom(live.profile);
+    if(live.enabled&&typeof live.walk==='boolean')mhWalkView.set(live.walk);
+    refresh();
+  }
+  function snapshot(){
+    const active=mhAlex.trip();
+    return {version:1,enabled:live.enabled,title:!!live.title,walk:mhWalkView.preference,
+      profile:mhAlex.profileData(),street:live.enabled?(active||live.street||null):null,
+      camera:live.enabled&&live.camera?.zone===state.zoneId?live.camera:null};
+  }
+  function travel(zone){
+    if(zone===state.zoneId)return;
+    mhAlex.leave();
+    pending=live.camera=null;
+  }
+  function takePose(zone){
+    if(!pending||!mhWalkView.active()||pending.zone!==zone)return null;
+    const pose=pending;pending=null;return pose;
+  }
+  function tick(pose){
+    if(!live.enabled||document.hidden||state.currentTab!=='field')return;
+    if(pose?.zone===state.zoneId)live.camera=pose;
+    // Periodic safety net for standing still during a timed job, camera moves
+    // and sub-tile motion. Tile changes and pagehide already save directly.
+    const now=performance.now();
+    if(now<nextCheck||storageFutureGuard||!state.storyStarted)return;
+    nextCheck=now+3000;
+    const stamp=JSON.stringify(snapshot());
+    if(stamp!==lastStamp){lastStamp=stamp;saveState()}
+  }
+  const tr=(ja,en)=>document.documentElement.lang.startsWith('ja')?ja:en;
+  function refresh(){
+    const toggle=document.getElementById('mhPersistentToggle');
+    if(!toggle)return;
+    toggle.setAttribute('aria-checked',String(live.enabled));
+    toggle.textContent=tr('継続モード','Persistent mode')+'　'+(live.enabled?'ON':'OFF');
+    toggle.style.borderColor=live.enabled?'#dbb771':'';
+    toggle.disabled=storageFutureGuard;
+    document.getElementById('mhPersistentHelp').textContent=live.enabled?
+      tr('次回は同じブラウザで前回の続きから再開します。アレクサンドリアの依頼は街を離れると一時停止します。','Resume here on this browser. Alexandria jobs pause while you are away from the city.'):
+      tr('次回はタイトル画面から始まります。物語は自動保存されますが、進行中の街の依頼や視点は復元されません。','Start at the title. Story progress still saves. Active street jobs and camera angles will not resume.');
+    const save=document.getElementById('mhSaveNow');
+    save.textContent=tr('今すぐ保存','Save now');save.disabled=storageFutureGuard;
+  }
+  function init(){
+    const status=document.getElementById('saveStatus');if(!status||document.getElementById('mhPersistentToggle'))return;
+    const box=document.createElement('div');
+    box.setAttribute('data-no-i18n','');box.setAttribute('data-no-furigana','');
+    box.innerHTML='<div class="campSettingButtons"><button type="button" role="switch" aria-describedby="mhPersistentHelp" id="mhPersistentToggle"></button><button type="button" id="mhSaveNow"></button></div><p id="mhPersistentHelp" class="campHelp"></p>';
+    status.before(box);
+    box.querySelector('#mhPersistentToggle').onclick=()=>{
+      live.enabled=!live.enabled;
+      if(!live.enabled)pending=live.street=live.camera=null;
+      saveState();refresh();
+    };
+    box.querySelector('#mhSaveNow').onclick=()=>{
+      saveState();
+      if(storageReady&&!storageFutureGuard)status.textContent=tr('保存しました　','Saved　')+new Date().toLocaleTimeString();
+    };
+    new MutationObserver(refresh).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    refresh();
+  }
+  return {adopt,snapshot,clean,tick,travel,takePose,init,
+    park(data){live.street=live.enabled?data:null},
+    unpack(){const s=live.street;live.street=null;return live.enabled?s:null},
+    title(value){if(!!live.title!==value){live.title=value;saveState()}},
+    auto(){return live.enabled&&!live.title&&storageReady&&!storageFutureGuard&&journeyInProgress()&&!needsStarterChoice()},
+    get enabled(){return live.enabled}};
+})();
+
 const mhWalkView = (() => {
   let enabled = true, sprint = false, manual = false;
   try { enabled = localStorage.getItem('mihr3d.walkView') !== '0'; } catch {}
@@ -7990,7 +8081,7 @@ const mhWalkView = (() => {
     ctx.save();ctx.translate(C,C);ctx.rotate(Number.isFinite(yaw)?yaw:0);ctx.strokeStyle='#ffffff66';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-18,-27);ctx.lineTo(0,-42);ctx.lineTo(18,-27);ctx.stroke();ctx.restore();
     const text=(sprint&&manual?l[5]+'  ·  ':'')+l[3];if(hint.textContent!==text)hint.textContent=text;
   }
-  return {active,tick,set,resume(){if(overview){set(true,false);overview=false}},objective(id,point){objectiveZone=id;objectivePoint=point;},get enabled(){return enabled},get running(){return active()&&sprint&&manual},sprint(v){sprint=!!v},manual(v){manual=!!v}};
+  return {active,tick,set,resume(){if(overview){set(true,false);overview=false}},objective(id,point){objectiveZone=id;objectivePoint=point;},get enabled(){return enabled},get preference(){return enabled||overview},get running(){return active()&&sprint&&manual},sprint(v){sprint=!!v},manual(v){manual=!!v}};
 })();
 
 // Decorative visitors, not new historical characters or interactive quests.
@@ -8085,7 +8176,7 @@ const mhAlex=(()=>{
  let net,city,active=false,cart=false,heading=0,velocity=0,last=0,clock=0,job=null,goal=null,field=null,route=[],guards=[],hunted=false,hidden=0,spotted=false;
  let refresh=0,jobTime=0,limit=0,index=0,stage=0,trailKey=-1,pursuit=0,huntMap,paused=false;
  let hud,bar,board,readout,arrow,status,atlas,profile={cash:0,best:[],paint:0},toast='',until=0,latestYaw=0,traffic=[],motion=0;
- try{const s=JSON.parse(localStorage.getItem(storeKey));if(s&&Array.isArray(s.best)&&Number.isFinite(s.cash))profile={...profile,...s}}catch{}
+ try{const s=JSON.parse(localStorage.getItem(storeKey));profile=readProfile(s)||profile}catch{}
  const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(profile))}catch{}};
  const usable=()=>state.zoneId===id&&mhWalkView.active();
  function note(s,t=4){toast=s;until=clock+t}
@@ -8110,17 +8201,83 @@ const mhAlex=(()=>{
    strike(0,beat%2?320:244,.066,.075);strike(.038,505,.025,.048);
    if(++beat%4===0)strike(.011,134,.047,.115);
  }
+ // The city is rebuilt from the current mesh and collision map. Only keep
+ // enough information to replan the trip on the corrected street network.
+ function readProfile(raw){
+   if(!Number.isSafeInteger(raw?.cash)||raw.cash<0||!Array.isArray(raw.best))return null;
+   return {cash:raw.cash,paint:Number.isInteger(raw.paint)&&raw.paint>=0&&raw.paint<4?raw.paint:0,
+     best:raw.best.slice(0,jobs.length).map(n=>Number.isFinite(n)&&n>0&&n<=86400?n:null)};
+ }
+ function readTrip(raw){
+   const point=s=>Number.isFinite(s?.x)&&Number.isFinite(s.y)&&s.x>=0&&s.x<870&&s.y>=0&&s.y<585?{x:s.x,y:s.y}:null;
+   const at=point(raw);
+   if(!at||!Number.isFinite(raw.heading))return null;
+   const a={...at,cart:raw.cart===true,heading:Math.atan2(Math.sin(raw.heading),Math.cos(raw.heading))};
+   if(raw.job==null){
+     a.pin=point(raw.pin);
+     if(a.pin&&Number.isInteger(raw.pin.site)&&sites[raw.pin.site])a.pin.site=raw.pin.site;
+     return a;
+   }
+   if(!Number.isInteger(raw.job)||!jobs[raw.job]||!Number.isInteger(raw.stage)||
+     !jobs[raw.job].places[raw.stage]||!Number.isInteger(raw.limit)||raw.limit<1||raw.limit>86400||
+     !Number.isFinite(raw.time)||raw.time<0||raw.time>=raw.limit)return a;
+   Object.assign(a,{job:raw.job,stage:raw.stage,limit:raw.limit,time:raw.time});
+   if(a.job===1&&a.stage===1&&raw.hunted===true){
+     a.hunted=true;a.hidden=Number.isFinite(raw.hidden)?Math.max(0,Math.min(6,raw.hidden)):0;
+     a.guards=Array.isArray(raw.guards)?raw.guards.slice(0,3).flatMap(g=>{
+       const q=point(g);return q?[{...q,alert:Number.isFinite(g.alert)?Math.max(0,Math.min(3,g.alert)):0}]:[];
+     }):[];
+   }
+   return a;
+ }
+ function trip(){
+   if(!active)return null;
+   const data={x:p.x,y:p.y,heading,cart};
+   if(job){
+     Object.assign(data,{job:index,stage,time:jobTime,limit});
+     if(hunted)Object.assign(data,{hunted,hidden,guards:guards.map(({x,y,alert})=>({x,y,alert}))});
+   }else if(goal)data.pin={x:goal.x,y:goal.y,site:sites.findIndex(q=>q.en===goal.en)};
+   return data;
+ }
+ function restoreTrip(s){
+   if(!s)return false;
+   const same=Math.round(s.x)===state.px&&Math.round(s.y)===state.py;
+   if(same&&net.clear(s.x,s.y)){p.x=s.x;p.y=s.y}
+   if(!net.open(p.x,p.y)){
+     const near=net.nearest(p.x,p.y);if(!near)return false;
+     Object.assign(p,near);state.px=p.x;state.py=p.y;
+   }
+   heading=s.heading;velocity=0;
+   if(s.cart||s.job===2){
+     const h=[heading,0,Math.PI,Math.PI/2,-Math.PI/2].find(h=>fits(p.x,p.y,h));
+     if(h!==undefined){cart=true;heading=h}
+     else if(s.job===2){
+       note(tr('荷車を置ける道で競走を再開してください','Restart the race on a wider street'));return true;
+     }
+   }
+   if(s.job!=null){
+     index=s.job;job=jobs[index];stage=s.stage;jobTime=s.time;limit=s.limit;
+     if(s.hunted){
+       guards=same?s.guards.filter(g=>net.open(g.x,g.y)).map(g=>({...g,route:[]})):[];
+       if(!guards.length)evade();
+       else{hunted=true;pursuit=0;spotted=false;hidden=s.hidden}
+     }else target(job.places[stage]);
+   }else if(s.pin)target(sites[s.pin.site]||pt(s.pin.x,s.pin.y,'指定地点','Waypoint'));
+   return true;
+ }
  function reset(){job=null;field=goal=null;route=[];guards=[];hunted=spotted=false;hidden=0;trailKey=-1}
  function stop(){keys.clear();pressed.clear();velocity=0;mhWalkView.manual(false)}
  function enter(z,yaw){
    active=true;last=performance.now();p.x=state.px;p.y=state.py;
    heading=Math.PI-yaw;motion=0;refresh=0;
    if(z!==city||net?.rows!==z.grid){city=z;net=mhStreetNetwork(z);net.rows=z.grid;traffic=makeTraffic()}
+   if(!restoreTrip(mhPersist.unpack())&&state.px===437&&state.py===402)state.pDir='left';
    if(!hud)mount();
    hud.hidden=false;document.getElementById('viewField').classList.add('polis3d');
  }
- function leave(){
+ function leave(keep=true){
    if(!active)return;
+   if(keep)mhPersist.park(trip());
    dirty=false;until=0;stamp=0;stop();reset();cart=false;active=false;
    if(board?.open)board.close();
    hud.hidden=true;document.getElementById('viewField').classList.remove('polis3d','polisJob');
@@ -8283,7 +8440,7 @@ const mhAlex=(()=>{
  }
  function step(z,yaw){
    if(z.id!==id||!mhWalkView.enabled||state.currentTab!=='field'){leave();return null}
-   if(!active){enter(z,yaw);if(state.px===437&&state.py===402)state.pDir='left'}
+   if(!active)enter(z,yaw);
    const now=performance.now();latestYaw=yaw;
    const dt=Math.max(0,Math.min(.125,(now-last)/1000));last=now;
    const blocked=board.open||fieldPaused()||document.hidden||encounterPending;
@@ -8295,8 +8452,11 @@ const mhAlex=(()=>{
    if(!blocked){
      clock+=dt;
      if(!queuedWalkTimer){drive(dt,yaw);pressed.clear()}
-     if(dirty&&(clock>refresh||(!keys.size&&!velocity)))flush();
+     const prevJob=job,prevStage=stage,prevHunt=hunted,prevGoal=goal;
      progress(dt);
+     if(job!==prevJob||stage!==prevStage||hunted!==prevHunt||goal!==prevGoal||dirty&&(clock>refresh||(!keys.size&&!velocity))){
+       dirty=true;flush();
+     }
    }
    const wagons=onRoad(blocked?0:dt);
    if(stamp<=clock||paused!==blocked){paused=blocked;stamp=clock+.08;paintHud()}
@@ -8324,7 +8484,7 @@ const mhAlex=(()=>{
  function command(c){
    if(!active||!usable()||fieldPaused())return false;
    if(c==='j')showBoard();
-   else if(c==='r'&&!board.open){dismiss();toggleCart()}
+   else if(c==='r'&&!board.open){dismiss();toggleCart();saveState()}
    else return false;
    paintHud();return true;
  }
@@ -8353,7 +8513,7 @@ const mhAlex=(()=>{
  }
  function pin(q){
    if(job)return;
-   reset();if(target(q))note(tr('道案内を開始','Route set'),1.2);board.close();
+   reset();if(target(q))note(tr('道案内を開始','Route set'),1.2);board.close();saveState();
  }
  function layout(){
    const best=i=>profile.best[i]?'  ·  '+tr('最速 ','Best ')+profile.best[i]+'s':'';
@@ -8363,7 +8523,7 @@ const mhAlex=(()=>{
    <section>${goal||job?`<button class="end" data-end>${job?tr('依頼を中止','End job'):tr('道案内を終了','Clear route')} ×</button>`:''}
    ${jobs.map((q,i)=>`<button class="contract" data-job="${i}" ${job?'disabled':''}><strong>${label(q)}<em>+ ${q.prize} ◈</em></strong>${tr(...q.desc)}<small>${tr('開始','Start')}${best(i)}　→</small></button>`).join('')}
    <button data-paint ${profile.cash<25?'disabled':''}>${tr('荷車を塗り替える','Repaint cart')}　25 ◈</button></section></main>
-   <footer>${tr('創作の依頼です。報酬と最速記録はこのブラウザに保存。街を出るか徒歩視点を切り替えると依頼終了。','Fictional jobs. Rewards and records stay on this browser. Leaving the city or walk view ends a job.')}</footer>`;
+   <footer>${tr('創作の依頼です。継続モードでは依頼と荷車も保存。設定は旅の手帳の「セーブデータ」へ。','Fictional jobs. Persistent mode saves your current job and cart. See Save data in the journal.')}</footer>`;
    atlas=board.querySelector('canvas');showMap();
    atlas.onclick=e=>{
      const r=atlas.getBoundingClientRect();
@@ -8377,7 +8537,8 @@ const mhAlex=(()=>{
      if('job'in d&&!job){board.close();begin(+d.job)}
      if('pin'in d)pin(sites[+d.pin]);
      if('end'in d){reset();until=0;layout()}
-     if('paint'in d&&profile.cash>=25){profile.cash-=25;profile.paint=(profile.paint+1)%4;save();beep(true);board.close();note(tr('荷車の塗装を変更','Cart repainted'))}
+     if('end'in d||'job'in d)saveState();
+     if('paint'in d&&profile.cash>=25){profile.cash-=25;profile.paint=(profile.paint+1)%4;saveState();save();beep(true);board.close();note(tr('荷車の塗装を変更','Cart repainted'))}
    };
  }
  function mount(){
@@ -8427,10 +8588,11 @@ const mhAlex=(()=>{
    }
    for(const q of guards){ctx.beginPath();ctx.arc(X(q.x),Y(q.y),7,0,Math.PI*2);ctx.fillStyle='#e9513a';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke()}
  }
- return {step,hold,release,stop,command,draw,leave,get guiding(){return active&&!!(goal||hunted)},get open(){return !!board?.open},
+ return {step,hold,release,stop,command,draw,leave,trip,readTrip,readProfile,profileFrom(s){profile=readProfile(s)||profile},profileData:()=>readProfile(profile),get guiding(){return active&&!!(goal||hunted)},get open(){return !!board?.open},
  get info(){return {active,cart,heading,x:p.x,y:p.y,job:job?index:null,stage,time:jobTime,limit,target:goal,route:route.length,guards:guards.length,hidden,spotted,cash:profile.cash}}};
 })();
 const MH_ALEX_CSS=`
+body:has(#conversationModal:not(.hidden)) #viewField.polis3d :is(.zoneHead,.fieldUtilityBar,.fieldCamBar,.fieldCompass,#polisHUD,#mhWalkHud,#proximityPromptPill,#zoneSignpost,#tileHoverBadge,#touchActions,#touchDpad){display:none!important}
 #viewField.polis3d .zoneHead #localName,#viewField.polis3d .zoneHead #localCaption,#viewField.polis3d .mhWalkHint{display:none!important}
 #viewField.polis3d .zoneHead{transform:translateY(59px)}
 #viewField.polis3d .zoneHead>h2,#viewField.polis3d.polisJob .zoneHead{display:none!important}
@@ -8518,7 +8680,7 @@ const diorama = (() => {
     let c = mhTravelCache.get(g); if (!c || c.w !== GRID_W || c.h !== GRID_H) { c = {w: GRID_W, h: GRID_H, t: find()}; mhTravelCache.set(g, c); } return c.t;
   }
   function frameData() {
-    const zone = getCurrentZone();mhBathVisitors(zone);const street=mhAlex.step(zone,engine.yaw());
+    const zone = getCurrentZone();mhBathVisitors(zone);const pose=mhPersist.takePose(zone.id),street=mhAlex.step(zone,pose?.yaw??engine.yaw());
     const activeNpcs = zone.npcs.filter(n => n.role !== 'chest' || !state.openedChests.includes(n.id));
     const npcs = [], chests = [], markers = [];
     for (const n of activeNpcs) {
@@ -8560,7 +8722,7 @@ const diorama = (() => {
     const comp = getStarterCompanion();
     const conv = typeof activeConversation !== 'undefined' && activeConversation ? activeConversation.descriptor?.npc?.id : null;
     return {
-      zone, street, zoneKey: fieldZoneKey(zone),
+      zone, street, pose, zoneKey: fieldZoneKey(zone),
       player: { x: street?.x??state.px, z: street?.y??state.py, dir: state.pDir, key: 'adda' },
       follower: comp ? { x: followerPos.x, z: followerPos.y, key: comp.sprite } : null,
       npcs, chests, markers, hover, front, talkingId: conv,
@@ -8651,7 +8813,7 @@ const diorama = (() => {
     window.__field3dActive = true;
     if (canvas.parentElement !== viewField || engine.inBattle()) endBattle();
     try {
-      const ok = engine.render(); sync(); mhWalkView.tick(getCurrentZone(),engine.yaw());
+      const ok = engine.render(); sync(); mhPersist.tick(engine.walkPose?.()); mhWalkView.tick(getCurrentZone(),engine.yaw());
       if (compass) {
         const up = typeof mapUpOf === 'function' ? mapUpOf(getCurrentZone()) : 0;
         compass.style.opacity = up === null ? '.15' : '';
@@ -8706,7 +8868,7 @@ const diorama = (() => {
     return p;
   });
   syncControls();
-  return { render, control, direction, orbit, setQuality, setTimeMode, beginBattle, renderBattle, endBattle, battleFx, setBattleStyle, battleFrameData, info: () => engine ? engine.info() : { mode }, probe: (x, z) => engine && engine.probe ? engine.probe(x, z) : null, get mode() { return mode; } };
+  return { render, control, direction, orbit, setQuality, setTimeMode, beginBattle, renderBattle, endBattle, battleFx, setBattleStyle, battleFrameData, retire(){const old=engine;engine=null;try{old?.dispose()}catch{}}, info: () => engine ? engine.info() : { mode }, probe: (x, z) => engine && engine.probe ? engine.probe(x, z) : null, get mode() { return mode; } };
 })();
 window.mihrDiorama = diorama;
 
@@ -9923,6 +10085,7 @@ function updateFieldPlanCamera(canvas){
       if (queuedWalkTimer) { clearInterval(queuedWalkTimer); queuedWalkTimer = null; }
       const target = resolveGameZone(zoneId);
       if (!target) return;
+      mhPersist.travel(zoneId);
       prepareInteriorTransition(target);
       state.zoneId = zoneId;
       mhGridFor(target);
@@ -11976,6 +12139,7 @@ function starterChoiceKey(e){
 }
 
     function enterJourneyNow(){
+      mhPersist.title(false);
       if(needsStarterChoice()){openStarterChoice(true);return;}
       document.getElementById('prologueModal').classList.add('hidden');
       if(!state.storyStarted){state.storyStarted=true;
@@ -13228,7 +13392,7 @@ function packBattle(b){
  return copy;
 }
 function packSave(portable=false){
- const copy={...state,schemaVersion:SAVE_SCHEMA,savedAt:Date.now(),battle:packBattle(state.battle)};
+ const copy={...state,persistentPlay:mhPersist.snapshot(),schemaVersion:SAVE_SCHEMA,savedAt:Date.now(),battle:packBattle(state.battle)};
  delete copy.userGeminiKey;delete copy.tryCanvasGeminiProxy;
  return copy;
 }
@@ -13310,6 +13474,7 @@ function normaliseSave(raw){
  st.sophia=numberIn(raw.sophia,0,starterMaxSophia(st),60);
  st.fieldStyle=raw.fieldStyleVersion===1&&raw.fieldStyle==='painted'?'painted':'3d';st.fieldStyleVersion=1;st.mapMode='vector';st.routeFilter=['north','south','both'].includes(raw.routeFilter)?raw.routeFilter:'both';
  st.preferredVoice='Orus';st.browserVoiceURI=typeof raw.browserVoiceURI==='string'?raw.browserVoiceURI.slice(0,500):'';st.voiceRate=typeof raw.voiceRate==='number'&&Number.isFinite(raw.voiceRate)?Math.max(.7,Math.min(1.3,raw.voiceRate)):1;
+ st.persistentPlay=mhPersist.clean(raw.persistentPlay,st.zoneId);
  st.battle=raw.schemaVersion===SAVE_SCHEMA?normaliseBattle(raw.battle,st):null;st.currentTab=raw.currentTab==='battle'&&st.battle?'battle':'field';
  return st;
 }
@@ -13324,7 +13489,7 @@ function protectFutureSave(){storageFutureGuard=true;storageReady=false;storageN
 function unlockFutureSaveForReset(){storageResetAuthorised=true;storageFutureGuard=false;storageNotice='';}
 
 function safeSavedPayload(text){
- const raw=JSON.parse(text);normaliseSave(raw);delete raw.userGeminiKey;delete raw.tryCanvasGeminiProxy;return JSON.stringify(raw);
+ const raw=JSON.parse(text),w=GRID_W,h=GRID_H;try{normaliseSave(raw)}finally{GRID_W=w;GRID_H=h}delete raw.userGeminiKey;delete raw.tryCanvasGeminiProxy;return JSON.stringify(raw);
 }
 function loadSavedState(){
  storageFutureGuard=false;storageResetAuthorised=false;
@@ -13376,14 +13541,14 @@ function exportProgress(){
 let pendingImport=null;
 async function prepareImport(file){
  if(!file)return;
- try{if(file.size>1000000)throw Error();const raw=JSON.parse(await file.text());if(raw.game!=='adda-historia')throw Error();pendingImport=normaliseSave(raw);
+ try{if(file.size>1000000)throw Error();const raw=JSON.parse(await file.text());if(raw.game!=='adda-historia')throw Error();try{pendingImport=normaliseSave(raw)}finally{mhGridFor(getCurrentZone())}
   document.getElementById('importSummary').textContent=`調査印 ${pendingImport.clearedNodes.length} / 13、${getNodeById(pendingImport.selectedNodeId).name}の記録に切り替えます。現在の進行を残す場合は先に書き出してください。`;
   document.getElementById('importModal').classList.remove('hidden');haltNavigation();
  }catch{pendingImport=null;showToast('このファイルは読み込めません。アッダーの進行データを選んでください。');}
  document.getElementById('progressFile').value='';
 }
 function confirmImport(){
- if(!pendingImport)return;haltNavigation();state=pendingImport;pendingImport=null;document.getElementById('importModal').classList.add('hidden');
+ if(!pendingImport)return;haltNavigation();state=pendingImport;pendingImport=null;mhPersist.adopt();document.getElementById('importModal').classList.add('hidden');
  const resume=state.battle&&state.currentTab==='battle';enterZone(state.zoneId,state.px,state.py,false);renderCodexView('');renderChronicleView();switchTab(resume?'battle':'field');saveState();showToast('進行データを読み込みました');
 }
 function startReview(){
@@ -13415,7 +13580,7 @@ function bindReliability(){
  window.speechSynthesis?.addEventListener?.('voiceschanged',()=>{if(!document.getElementById('voiceSettingsModal').classList.contains('hidden'))renderBrowserVoiceControls();});
  document.getElementById('progressFile').addEventListener('change',e=>prepareImport(e.target.files?.[0]));
  document.addEventListener('visibilitychange',()=>{if(document.hidden){haltNavigation();stopCurrentSpeech();}saveState();updateAmbientBgm();});
- window.addEventListener('pagehide',()=>{haltNavigation();saveState();});
+ window.addEventListener('pagehide',e=>{haltNavigation();saveState();if(!e.persisted)diorama.retire()});
  document.addEventListener('click',e=>{const b=e.target.closest('[data-extra]');if(!b)return;const a=b.dataset.extra;
   if(a==='export')exportProgress();if(a==='import')document.getElementById('progressFile').click();
   if(a==='cancel-import'){pendingImport=null;document.getElementById('importModal').classList.add('hidden');}
@@ -14114,7 +14279,7 @@ function initBattleFixedViewport(){
           
         } else if (action === "open-prologue") {
           document.getElementById("campMenuModal").classList.add("hidden");
-          opening.showCover();
+          opening.showCover();mhPersist.title(true);
         } else if (action === "switch-tab") {
           sfxSelect();
           switchTab(btn.dataset.tab || "field");
@@ -14310,7 +14475,7 @@ function initBattleFixedViewport(){
           document.getElementById("resetConfirmModal").classList.add("hidden");
           unlockFutureSaveForReset();
           state = createInitialState();
-          saveState();
+          mhPersist.adopt();saveState();
           INTERIOR_ZONES.alexandria_polis?.spawn ? enterZone("alexandria_polis", INTERIOR_ZONES.alexandria_polis.spawn.x, INTERIOR_ZONES.alexandria_polis.spawn.y, false) : enterZone("alexandria", 10, 7, false);
           renderSelectedNodeDossier();
           renderMapOverlays();
@@ -14537,7 +14702,8 @@ if(e.key==='Shift'){if(!fieldPaused())mhWalkView.sprint(true);return;}
       if(typeof initLightMealWorld==='function')initLightMealWorld();
       document.getElementById('battleOpponentProfileBtn').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(typeof openDiscoveryCard==='function')openOpponentProfile();}});
       loadSavedState();
-      const resumeAtBoot=!!state.battle;
+      mhPersist.adopt();
+      const resumeAtBoot=!!state.battle&&state.currentTab==="battle", continuePlay=mhPersist.auto();
       bindEvents();
       initBattleFixedViewport();
       bindReliability();
@@ -14555,6 +14721,8 @@ if(e.key==='Shift'){if(!fieldPaused())mhWalkView.sprint(true);return;}
       startOverworldLoop();
       maniWhispers.init();
       opening.init();
+      mhPersist.init();
+      if(continuePlay)opening.finish();
       startController();
     }
     window.addEventListener("DOMContentLoaded", () => {

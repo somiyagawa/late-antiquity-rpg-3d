@@ -8,7 +8,7 @@ const c={state,performance:{now:()=>time},window:{},document:{documentElement:{l
  localStorage:{getItem:()=>null,setItem:(k,s)=>saved=JSON.parse(s)},mhWalkView:{active:()=>true,enabled:true,manual(){}},
  fieldPaused:()=>false,encounterPending:false,queuedWalkTimer:null,fieldStepMs:()=>172,updateFieldWayfinding(){},updateProximityPromptUI(){},saveState(){},sfxStep(){},dialogueStepCounter:0,followerPos:{}};
 vm.createContext(c);
-const extra='return {test:{begin,progress,reset,toggleCart,drive,enterMap(z){city=z;net=mhStreetNetwork(z);active=true;p.x=437;p.y=402;latestYaw=-Math.PI/2;board={open:false};traffic=makeTraffic()},move(x,y){p.x=x;p.y=y;state.px=Math.round(x);state.py=Math.round(y)},get road(){return net},get path(){return route},get guards(){return guards},get sites(){return sites},get jobs(){return jobs}},step,hold,release';
+const extra='return {test:{begin,progress,reset,toggleCart,drive,restoreTrip,enterMap(z){city=z;net=mhStreetNetwork(z);active=true;p.x=437;p.y=402;latestYaw=-Math.PI/2;board={open:false};traffic=makeTraffic()},move(x,y){p.x=x;p.y=y;state.px=Math.round(x);state.py=Math.round(y)},get road(){return net},get path(){return route},get guards(){return guards},get sites(){return sites},get jobs(){return jobs}},step,hold,release';
 vm.runInContext(src.replace('return {step,hold,release',extra)+'\nthis.a=mhAlex',c);
 const a=c.a,t=a.test;
 const map=c.mhStreetNetwork({grid:['########','#..L...#','#..L...#','#..L...#','#......#','########'],npcs:[],furniture:[]});
@@ -50,3 +50,24 @@ t.begin(2);assert.ok(a.info.cart);for(let k=0;k<4;k++)completeLeg();
 assert.equal(saved.cash,190);assert.equal(a.info.job,null);
 t.begin(0);t.progress(a.info.limit+1);assert.equal(a.info.job,null);assert.equal(a.info.cash,190);
 console.log('Alexandria · road network, collision, steering, 12 destinations, three contracts, capture, escape, timer and purse OK.');
+
+// A save after pickup must not award the fee twice or reset the clock.
+t.move(437,402);t.begin(0);completeLeg();t.move(430.14,402);
+const packed=JSON.parse(JSON.stringify(a.trip()));
+assert.equal(packed.stage,1);assert.ok(packed.cart);
+t.toggleCart();t.reset();t.move(430,402);
+assert.ok(t.restoreTrip(a.readTrip(packed)));
+assert.equal(a.info.stage,1);assert.ok(a.info.cart);
+assert.equal(a.trip().time,packed.time);assert.equal(a.info.x,430.14);
+completeLeg();assert.equal(a.info.cash,225);assert.equal(a.trip().job,undefined);
+assert.equal(a.readTrip({...packed,heading:NaN}),null);
+assert.equal(a.readTrip({...packed,x:900}),null);
+assert.equal(a.readTrip({...packed,time:packed.limit}).job,undefined);
+assert.equal(a.readTrip({...packed,stage:-1}).job,undefined);
+t.begin(1);completeLeg();
+const chase=JSON.parse(JSON.stringify(a.trip()));
+assert.ok(chase.hunted&&chase.guards.length);
+t.reset();assert.ok(t.restoreTrip(a.readTrip(chase)));
+assert.equal(a.info.guards,chase.guards.length);
+assert.equal(a.trip().time,chase.time);
+console.log('Alexandria · persistent cart, delivery, pursuit and invalid checkpoints OK.');
