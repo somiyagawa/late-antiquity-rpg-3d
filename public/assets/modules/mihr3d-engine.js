@@ -12998,6 +12998,7 @@ function mhWestJournal(zone,ground){
   const reading=reader?document.createElement('a'):null;
   const dyad=view==='amunsouth'?document.createElement('a'):null;
   const sanctuary=dyad?document.createElement('a'):null;
+  const loaf=dyad?document.createElement('a'):null;
   const vestibule=dyad?document.createElement('a'):null;
   const cloth=dyad?document.createElement('a'):null;
   const waterRite=dyad?document.createElement('a'):null;
@@ -13031,6 +13032,8 @@ function mhWestJournal(zone,ground){
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
     if(dyad){
+      loaf.href='./landscape.html'+(en?'?lang=en':'')+'#amunloaf';
+      loaf.textContent=en?'Vestibule · Bread, incense and water ↗':'前室東壁の白パンと献香・灌水を見る ↗';
       vestibule.href='./landscape.html'+(en?'?lang=en':'')+'#amunvestibule';
       vestibule.textContent=en?'Vestibule · Compare both faces of the door ↗':'前室の門を両面から見る ↗';
       cloth.href='./landscape.html'+(en?'?lang=en':'')+'#amuncloth';
@@ -13067,6 +13070,8 @@ function mhWestJournal(zone,ground){
     note.after(reading);
   }
   if(dyad){
+    loaf.target='_blank';loaf.rel='noopener';loaf.style.cssText=link.style.cssText+';display:block';
+    note.after(loaf);
     vestibule.target='_blank';vestibule.rel='noopener';vestibule.style.cssText=link.style.cssText+';display:block';
     note.after(vestibule);
     cloth.target='_blank';cloth.rel='noopener';cloth.style.cssText=link.style.cssText+';display:block';
@@ -13101,7 +13106,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    vestibule?.remove();cloth?.remove();waterRite?.remove();granite?.remove();naosWall?.remove();northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    loaf?.remove();vestibule?.remove();cloth?.remove();waterRite?.remove();granite?.remove();naosWall?.remove();northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -13506,10 +13511,36 @@ function mhVestibuleSurface(geo,panel){
   geo.setAttribute('uv',new pt(uv,2));
 }
 
+// OIP 136 pls. 60–61, 126. Keep both scenes and the central name-ring
+// together on the two solid cells south of the walk opening at x=3.
+function mhBreadWall(field){
+  const width=field?-1.94:3.36, height=Math.abs(width)*13/14;
+  const pt=(u,v)=>[(field?1.5:0)+width*(u-.5),(field?.65:0)+height*v,field?3.47:0];
+  return {opt:{key:'amunloaf',field},corners:[pt(0,0),pt(1,0),pt(1,1),pt(0,1)]};
+}
+
+// A shallow seam at each bed, broader and almost flush at the plaster fill.
+function mhBreadSurface(geo,panel){
+  const [a,b,,d]=panel.corners, field=panel.opt.field, pos=[],uv=[];
+  const rows=[[520,0],[365,0],[360,.25],[355,0],[172,0],[169,1],[166,0],[0,0]];
+  function vertex(u,[y,depth],base){
+    const v=1-y/520;
+    pos.push(a[0]+(b[0]-a[0])*u,base?0:a[1]+(d[1]-a[1])*v,a[2]+depth*(field?.005:-.009));
+    uv.push(u,base?.014:v);
+  }
+  for(let k=field?0:1;k<rows.length;k++){
+    for(const [u,top] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+      vertex(u,rows[Math.max(0,k-1+top)],!k&&!top);
+    }
+  }
+  geo.setAttribute('position',new pt(pos,3));
+  geo.setAttribute('uv',new pt(uv,2));
+}
+
 function mhTempleInside(zone,ground,quality){
   mhWestJournal(zone,ground);
   if(zone.id==='temple_medinet_habu'){
-    // Sixteen panels share a small interior. Bound resident textures
+    // Seventeen panels share a small interior. Bound resident textures
     // on smaller devices without resampling the study views or facsimiles.
     ground.amunLimit=quality==='low'?640:quality==='medium'?1024:1536;
     mhWestImage(mhAmunJamb('amunsouth',6,.90,7.332),ground);
@@ -13527,6 +13558,7 @@ function mhTempleInside(zone,ground,quality){
     mhWestImage(mhPurification(true),ground);
     mhWestImage(mhClothing(true),ground);
     for(const back of [false,true])mhWestImage(mhVestibule(true,back),ground);
+    mhWestImage(mhBreadWall(true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -14106,7 +14138,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   ld68:{ld:68,crop:[126/1517,132/2004,1275/1517,1540/2004]},
-  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},amunreturn:{},amungranite:{},amunbackwall:{},amunwater:{},amuncloth:{},amunvestibule:{},amunnorthdoor:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},amunreturn:{},amungranite:{},amunbackwall:{},amunwater:{},amuncloth:{},amunvestibule:{},amunnorthdoor:{},amunloaf:{},
   habu:{crop:[182/2157,199/1630,1784/2157,1189/1630],ld:211},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -14524,6 +14556,12 @@ function mhWestStudy(m,id){
     mhRelief(m,'thebes',panel.corners,panel.opt);
     return;
   }
+  if(id==='amunloaf'){
+    const panel=mhBreadWall(false);
+    m.box(0,0,-.195,3.36,.35,3.12,Ee('#bea17c'),17);
+    mhRelief(m,'thebes',panel.corners,panel.opt);
+    return;
+  }
   if(id==='amuncloth'){
     const panel=mhClothing(false);
     m.box(0,0,-.195,3.36,.35,3,Ee('#bea17c'),17);
@@ -14717,6 +14755,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     if((id==='amundyad'||id==='amunwest'||id==='amunsanctuary')&&!cpu)mhDyadSurface(geometry,panel);
     else if((id==='amunincense'||id==='amunreturn')&&!cpu)mhNaosDoorSurface(geometry,panel);
     else if(id==='amungranite'&&!wall&&!cpu)mhGraniteSurface(geometry,panel);
+    else if(id==='amunloaf'&&!cpu)mhBreadSurface(geometry,panel);
     else if(vestibule&&!cpu)mhVestibuleSurface(geometry,panel);
     else if(id==='amuncloth'&&!cpu)mhClothingSurface(geometry,panel);
     else if(id==='amunnatron'&&panel.opt.field)mhSouthSurface(geometry,panel);
@@ -14728,10 +14767,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const solid=(copy&&id!=='ld68')||wing||vestibule||id==='amuncloth'||id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
+    const solid=(copy&&id!=='ld68')||wing||id==='amunloaf'||vestibule||id==='amuncloth'||id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
     const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
-    if((vestibule||id==='amuncloth'||id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
+    if((id==='amunloaf'||vestibule||id==='amuncloth'||id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
       material.emissiveMap=map;
       material.emissive.setRGB(.09,.075,.06);
     }else if(id==='ld68'&&!cpu){
@@ -20798,9 +20837,10 @@ function mhWalkCamera(dt, pos, width, height) {
     yt(1-Math.abs(pos.z-1)-(Math.abs(Math.abs(pos.x-(fromP?12.5:7.5))-1.5)),0,1)*
     yt(2*Math.sign(pos.x-(fromP?12.5:7.5))*Math.sin(yaw)-1,0,1):0;
   if(sideWall)safe-=sideWall*Math.max(0,safe-.26/desired);
-  // Stay in front of the granite shrine while inspecting the opposite wall.
+  // Look east from the two blind bays of P or the continuous wall of N.
+  const breadBay=yt(1-Math.abs(pos.z-3)-Math.max(0,Math.abs(pos.x-1.5)-.5),0,1);
   const cloth=It?.id==='temple_medinet_habu'?
-    yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-12.5)-1.5),0,1)*
+    Math.max(breadBay,yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-12.5)-1.5),0,1))*
     yt(-1-2*Math.cos(yaw),0,1):0;
   if(cloth)safe-=cloth*Math.max(0,safe-.39/desired);
   // L and N share a blocked side cell. Face the near jamb from either side.

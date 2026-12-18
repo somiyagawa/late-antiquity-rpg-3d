@@ -26,9 +26,10 @@ function mhWalkCamera(dt, pos, width, height) {
     yt(1-Math.abs(pos.z-1)-(Math.abs(Math.abs(pos.x-(fromP?12.5:7.5))-1.5)),0,1)*
     yt(2*Math.sign(pos.x-(fromP?12.5:7.5))*Math.sin(yaw)-1,0,1):0;
   if(sideWall)safe-=sideWall*Math.max(0,safe-.26/desired);
-  // Stay in front of the granite shrine while inspecting the opposite wall.
+  // Look east from the two blind bays of P or the continuous wall of N.
+  const breadBay=yt(1-Math.abs(pos.z-3)-Math.max(0,Math.abs(pos.x-1.5)-.5),0,1);
   const cloth=It?.id==='temple_medinet_habu'?
-    yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-12.5)-1.5),0,1)*
+    Math.max(breadBay,yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-12.5)-1.5),0,1))*
     yt(-1-2*Math.cos(yaw),0,1):0;
   if(cloth)safe-=cloth*Math.max(0,safe-.39/desired);
   // L and N share a blocked side cell. Face the near jamb from either side.

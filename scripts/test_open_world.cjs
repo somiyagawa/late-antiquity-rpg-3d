@@ -103,6 +103,12 @@ for(const x of [6,9]){
   context.mhWalkCamera(.05,new Vec(x,0,3),1024,680);
   assert.ok(o.target.y<.6);
 }
+for(const x of [1,2,3]){
+  C.yaw=Math.PI;
+  context.mhWalkCamera(.05,new Vec(x,0,3),1024,680);
+  assert.equal(o.fov,x===3?63:98);
+  if(x!==3)assert.ok(o.position.z>=2.61&&o.target.y>1.6);
+}
 for(const x of [3,6]){
   C.yaw=Math.sign(5-x)*Math.PI/2;
   context.mhWalkCamera(.05,new Vec(x,0,3),1024,680);

@@ -10,6 +10,17 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月19日　前室Nの東壁
+
+[二場面の全景](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunloaf)は、[The Epigraphic Survey, *Medinet Habu IX*, OIP 136 (Chicago, 2009)](https://doi.org/10.83354/0bmx-9c38) の [pp. 46–47](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=86)、[図60–61](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=196)、[カラー図126](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=264)、[細部図141](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=279)を照合した独自の略図。
+
+- 左の北半（61a）はアメン・ラーへの白パン奉献。第1列の sqr の語義は同頁訳注aに従い断定を避けた。右の南半（61b）では勃起した姿のアメン・ラーの前で香炉を上げ、水差しを傾ける。王の赤い仕上げ層の削りと明るい下塗り、神像のアマルナ期後の再刻を区別した。
+- 61aの6–7、61bの6–7の王名はハトシェプストからトトメス2世へ改刻。対して上端中央（141）はマアトとカーを消し、黄色を重ねた状態。両側の蛇のカーの腕には灰色が残る。王名を補わず、[銘文は図61](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/51)に接続した。空欄は省略を表す。
+- 3世紀のアッダーが見るのは末期王朝時代の漆喰補修を経た壁と推定。61aの顔・手と61bの王の頭部の中世の損傷は反映しない。位置関係・供物の種別・改刻差は高確度。肌の削りの正確な時期、当時の顔貌・発色・漆喰の残り方と目地の深さは不確実。3世紀の祭祀継続を示さない。
+- 本編は thebes → v13_thebes_west → temple_medinet_habu。(2,3)から画面下の方向に白パン、(1,3)から同方向に献香。図61の1 m尺による幅約2.7 mを目安に、見学では上下の帯と余白を含む便宜上の幅3.36、本編は幅1.94マスに圧縮。門からずらして既存の通路(3,4)を確保した。地図・人物・会話・保存形式は変更していない。
+
+The two rites share one wall in the game. Compare the titles recut for Thutmose II below with the erased name-ring above. Lettering is available in the plate reader. Colour survival, the repaired surface and the compressed walk layout are estimates.
+
 ## 2026年12月19日　二体像室L南壁と前室N北壁の門
 
 本編の thebes → v13_thebes_west → temple_medinet_habu で、二体像室の (6,3) から左、前室の (3,3) からプサテのいる右を向く。史料ではここが両室を結ぶ。現行の地図では (5,3) は壁なので、両面に奥行きのある開口と見込みを設け、奥は影で止めた。通行は従来の南寄りの回り道を使う。通行制限は3世紀の閉塞を意味しない。
