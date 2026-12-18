@@ -54,3 +54,56 @@ assert.ok(sites.includes('renderScale: 5, fieldFigureScale: .45'));
 assert.ok(engine.includes('e.box(x,S-.012,p,1.002,.025,1.002,A,we.paving)'));
 assert.equal((.025-.012)*5,.065);
 console.log('Alexandria ship',detail.p.length/9,'triangles, field shader hooks and pavement height OK');
+// Run the actual dock builder and the porter's rig without mounting a city.
+const traffic=engine.slice(engine.indexOf('function mhTrafficRig()'),engine.indexOf('const streetDetails=[];'));
+const berth=engine.slice(engine.indexOf('const berth=mhRegMesh()'),engine.indexOf('// A flock lower'));
+assert.ok(engine.includes(read('scripts/alexandria_quay.js')));
+const fixture=`
+const Y=new ei(),city={id:'alexandria_polis',parentCity:'alexandria',theme:'alexandria'};
+let fig;
+function tt(id,key,p,x,z){
+  if(!fig){
+    p.key=key;
+    const s=mhDressSpec(P0(key,p,'egypt'),city,p,false);
+    mhBearingSpec(s,city,p,key,false);mhAlexPedestrian(s,p);
+    fig=new Vc(s,new on(),{x,z});fig.root.scale.setScalar(.45);
+  }
+  return fig;
+}
+${traffic}
+const streetDetails=[];
+${berth}
+return {loadGrain,settleGrain,dock,pour,walkY,measureX,measureZ,getFig:()=>loader};
+}
+window.berth=mhTrafficRig();
+`;
+const dockWindow={};
+vm.runInNewContext(engine.replace('window.Mihr3D={','{'+fixture+'}window.Mihr3D={'),
+  {window:dockWindow,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const quay=dockWindow.berth,geo=quay.dock.geometry;
+assert.ok(geo.attributes.position.array.every(Number.isFinite));
+console.log('Quay triangles',geo.attributes.position.count/3);
+for(let i=0;i<=260;i++){
+  const t=i/20;
+  quay.loadGrain({x:405,y:281},t);
+  const fig=quay.getFig();
+  fig.update(.05,t);
+  quay.settleGrain();
+  const bag=fig.rig.torso.userData.grainBag;
+  assert.ok(bag);
+  assert.ok(Math.abs(fig.pos.y-.018-quay.walkY(fig.pos.z-280.5))<1e-6);
+  assert.ok(fig.pos.z>=278.69&&fig.pos.z<=279.57);
+  if(t===5||t===12)assert.ok(Math.abs(Math.cos(fig.spec.alexWalk.phase*2*Math.PI))<1e-6);
+  if(t===2)assert.equal(bag.scale.y,1);
+  if(t===9)assert.ok(bag.scale.y<.3);
+  if(t===5.65)assert.ok(quay.pour.visible);
+  if(quay.pour.visible){
+    const {x,z}=quay.pour.position;
+    assert.ok(Math.hypot(x-405-quay.measureX,z-280.5-quay.measureZ)<.065);
+    assert.ok(quay.pour.scale.y>.10);
+  }
+}
+assert.ok(geo.attributes.position.count/3<5500);
+quay.loadGrain({x:437,y:402},0);
+assert.equal(quay.getFig(),null);
+assert.equal(quay.pour.visible,false);

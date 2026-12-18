@@ -14,6 +14,8 @@ if(o.isis){
     }
     for(let i=0;i<22;i++){
       const u=.06+.041*i;
+      // Shoreward opening above the loading boards (u=.518).
+      if(s===1&&i===11)continue;
       rod(deckAt(u,-.006),deckAt(u,.026),L*.0025,cedar);
       if(i===9||i===10||i===21)continue;
       for(const h of [.011,.023])rod(deckAt(u,h),deckAt(u+.041,h),L*.00165,h===.011?cedar:honey);

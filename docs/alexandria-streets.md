@@ -32,3 +32,14 @@ The most useful checks are the stalls around (432, 401) by day and night, the gr
 The hosted build adds `scripts/alexandria.py` after the walk-view edits and then applies `scripts/alexandria_visual.py`. Restoration undoes these layers in reverse order. Run `node scripts/test_alexandria_visual.cjs` to check the generated ship geometry, material injection, light reset and floor height. `scripts/alexandria_streets.js` owns movement, pathfinding, traffic and local records. `scripts/alexandria_traffic.js` runs inside the renderer and reuses the articulated donkey model. The manual controls retain continuous coordinates while updating the story's grid coordinates. Story routing and doorway checks still use the original addresses.
 
 Run `node scripts/test_alexandria_streets.cjs` for the movement, route and job tests. For a complete street check, pass a JSON export of the runtime city's grid, npcs and furniture arrays with x and y coordinates. The test also runs with its small obstruction case and an open synthetic city. Other checks are `node scripts/test_open_world.cjs`, `node scripts/test_temple_walls.cjs` and `node scripts/test_landscape.cjs`.
+
+## 2026-12-18　エンポリオンの船積み / Loading at the Emporion
+
+本編 WebGL 2 の徒歩視点で J → 大港の波止場（407,287）へ。さらに北へ進み、（406,280）から北西に船腹を見る。岸の壺と穀袋の間から、船縁の開口を通って甲板の量器までを一続きにした。船には乗り移れない。見学ページの大港と荷担ぎは別の構図で、この往復は本編に限る。
+
+- 地誌の根拠はストラボン『地理誌』[17.1.9 末尾](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:17.1.9/)。大港沿いのエンポリオンと倉庫群。アッダーの時代より古く、3世紀の個々の船席は特定できない。
+- 比較資料はオスティア出土の[《Isis Geminiana》壁画、ヴァティカン美術館解説第1–3段落](https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/sala-delle-nozze-aldobrandine/affresco-raffigurante-limbarcazione-isis-geminiana.html)。墓室の第2期装飾に属し、3世紀前半。渡し板で袋を運ぶ人物と、船上で量器に注ぐ別の人物を描く。イタリアの河船であり、ルキアノス『船』5に取材した既存の海船とは別船。人名・銘文・容積単位は移植しない。
+- Geoffrey Rickman, [*The Corn Supply of Ancient Rome* (1980), PDF p. 145, n. 49 前後](https://www.ostia-antica.org/fulltext/rickman/rickman-1980.pdf#page=145) は船上での計量に言及。計量後の再袋詰め・船倉へのばら積みは両説を残し、画面では扱わない。
+- 西暦240〜270年代の平時にあり得る荷扱いという推定。作業の時季、停泊位置、渡し板の三枚組と滑り止め、袋の色と数、量器の形は未確定。模型では一人が運搬と計量を兼ね、岸での袋の交換を短縮する。既存の地図縮尺と拡大された通行人に合わせており、実測寸法や所要時間の復元ではない。船体、岸壁、肩荷の先行考証は [大港の外観と荷担ぎ](landscape-3c.md) を参照。
+
+In WebGL 2 walk view, follow J → Great Harbour. Stand near (406,280) and look northwest. One worker carries a full sack up the boards, tips it over a measure and returns with a flattened bag. This combines separate roles shown on an early third-century Italian riverboat fresco. The Alexandrian berth, gangway construction and timing are conjectural. The gangway is scenery. No boarding route, job, dialogue or saved state is added.

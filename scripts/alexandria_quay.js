@@ -22,7 +22,113 @@ for(const x of [-7,-2.4,1.7,7.61,11.3]){
     line([u-.108,.093,.306],[u+.108,.22,.306],.016,light);
   }
 }
+// Emporion grain transfer. Fine tiles, relative to the dock mesh. The ship's
+// .5 station gives (405, -.25 + 6.8*.064375, 277.8 + .911); the coping
+// at z=279.5 stands .10/8 above the paving. Keep the walkway off the road.
+const gangX=.12,landZ=-.84,deckZ=-1.91;
+const rise=.128/(landZ-deckZ),walkY=z=>.079+(landZ-z)*rise;
+const board=(x,w,z0,z1,dy,h,c)=>{
+  const pts=Array.from({length:8},(_,i)=>{
+    const z=i&4?z0:z1;
+    return [x+(i&1?w:-w)*.5,walkY(z)+dy-(i&2?0:h),z];
+  });
+  for(const [a,b,d,e] of [[0,2,3,1],[4,5,7,6],[0,4,6,2],[1,3,7,5],[2,6,7,3],[0,1,5,4]]){
+    berth.tri(pts[a],pts[b],pts[d],c,0);berth.tri(pts[a],pts[d],pts[e],c,0);
+  }
+};
+for(const i of [-1,0,1]){
+  board(gangX+i*.059,.058,landZ,deckZ,0,.016,Ee(['#9f683d','#be884f','#ad7642'][i+1]));
+  if(i)board(gangX+i*.066,.022,landZ-.13,deckZ+.137,-.016,.026,pitch);
+}
+for(let i=0;i<16;i++){
+  const z=landZ-.038-i*.066;
+  board(gangX,.176,z,z-.009,.003,.004,light);
+}
+const flax=Ee('#e2c598'),twine=Ee('#86603d'),grain=Ee('#e4ab4e');
+// Uneven, gathered mouths and a seam turning up the side of each bag.
+function bundle(x,y,z,s,cloth){
+  const rows=[[0,.032],[.025,.051],[.098,.048],[.137,.035],[.16,.011],[.178,.019]];
+  const ring=rows.map(([h,r],j)=>Array.from({length:10},(_,k)=>{
+    const a=k*Math.PI/5,rr=s*r*(1+Math.sin(4*a+j*.36)*(j<3?.04:.15));
+    return [x+.09*s*h+rr*Math.cos(a),y+h*s,z+rr*.86*Math.sin(a)];
+  }));
+  for(let j=1;j<ring.length;j++){
+    const a=ring[j-1],b=ring[j];
+    for(let k=0;k<10;k++){
+      const n=(k+1)%10;
+      berth.tri(a[k],b[k],a[n],cloth,0);berth.tri(b[k],b[n],a[n],cloth,0);
+    }
+    line(a[2],b[2],.0016,twine);
+  }
+  for(let k=0;k<10;k++)berth.tri(ring[5][k],ring[5][(k+1)%10],[x+.016*s,y+.168*s,z],twine,0);
+  line([x+.014*s,y+.153*s,z],[x+.015*s,y+.163*s,z],.016*s,twine);
+}
+for(let i=0;i<5;i++){
+  bundle(.34+i*.11,.063,-.932,.89+.06*(i%3),i%2?hemp:flax);
+  if(i<4)bundle(.391+i*.11,.063,-.834,.84+(i%3)*.08,i%2?flax:hemp);
+}
+// Measure on deck. No claim about the local unit or capacity.
+const measureX=.16,measureZ=-1.974;
+for(const [y,r,h,c] of [[.164,.068,.122,wood],[.173,.07,.009,pitch],[.267,.07,.01,pitch],[.285,.071,.008,light]]){
+  berth.seg([measureX,y,measureZ],[measureX,y+h,measureZ],r,r,c,0,0,16);
+}
+berth.seg([measureX,.287,measureZ],[measureX,.302,measureZ],.066,.001,grain,0,0,16);
 const dock=mesh(root,berth.geo());dock.position.set(405,.015,280.5);streetDetails.push(dock);
+
+// One porter only at close range. Ct owns and releases him like other
+// townsfolk. Keep the empty bag on the same shoulder on the way back.
+const carrier={id:'c4377',townsfolk:true,x0:405,z0:280,len:1,look:{sex:'m',props:['sack']}};
+const kernels=mhRegMesh(),mouth=new O();
+for(let i=0;i<12;i++){
+  const x=Math.sin(i*2.4)*.007,z=Math.cos(i*2.4)*.007,y=i/12;
+  kernels.seg([x,y,z],[x,y+.082,z],.004,.002,i%3?grain:flax,0,0,4);
+}
+const pour=mesh(root,kernels.geo(),lit,false);
+let loader=null,tipBag=0,emptyBag=0,exchange=0;
+function loadGrain(v,time){
+  loader=null;pour.visible=false;
+  if(Math.hypot(v.x-405,v.y-280)>13)return;
+  const t=time%13;
+  const step=(a,b)=>mhStep(a,b,t);
+  const out=step(.6,4.7),back=step(7.3,10.8);
+  const run=.869,start=landZ-.091;
+  const z=start-(out-back)*run;
+  const x=405+gangX;
+  loader=tt('crowd:emporionLoader','pattig',carrier,x,280.5+z);
+  // Seven steps each way. Both feet are planted during the turns even
+  // when a frame was skipped or the worker has just come into range.
+  const gait=loader.spec.alexWalk;
+  gait.step=run/(7*loader.root.scale.x*loader.spec.height);
+  const stride=(280.5+start-loader.prev.z)/run;
+  gait.phase=(.75+3.5*(t<7?stride:2-stride))%1;
+  loader.setPosition(x,.015+walkY(z)+.003,280.5+z);
+  loader.heading=loader.targetHeading=Math.PI*(1-step(6.48,7.25)+.5*step(10.85,11.5)+.5*step(12.49,13));
+  exchange=step(11.41,11.95)-step(12.08,12.68);
+  tipBag=step(4.72,5.33)-step(6.06,6.48);
+  emptyBag=step(5.38,6.03)-step(11.91,12.3);
+  pour.visible=t>=5.35&&t<6.04;
+}
+function settleGrain(){
+  if(!loader)return;
+  const {root,rig}=loader,bag=rig.torso.userData.grainBag;
+  root.rotation.x=Math.atan(rise);
+  // Counter the incline at the waist, bow towards the measure and keep
+  // the supporting hand with the gathered end as the sack flattens.
+  const bend=tipBag+exchange;
+  rig.torso.rotation.x+=.66*bend-root.rotation.x*Math.cos(loader.heading);
+  rig.head.rotation.x+=.26*bend;
+  rig.arms[1].shoulder.rotation.x-=.87*bend;
+  rig.arms[1].elbow.rotation.x-=.48*bend;
+  if(bag){
+    bag.scale.y=1-.72*emptyBag;
+    bag.position.y=.348*(1-bag.scale.y);
+    if(pour.visible){
+      bag.localToWorld(mouth.set(-.106*(loader.spec.build||1)-.01,.348,.18));
+      pour.position.set(mouth.x,.312,mouth.z);
+      pour.scale.y=Math.max(.001,mouth.y-.312);
+    }
+  }
+}
 
 // A flock lower over the water than the engine's high, distant birds.
 const gulls=new ei(),feather=Ee('#f3efdf'),tip=Ee('#434752');

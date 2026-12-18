@@ -25,6 +25,12 @@ def visual(name, body, restore=False):
           const curl=Math.sin(37*th+Y*7+1.5*Math.sin(Y*13+th*5));
           col=mix(col,dim(hair,1+.39*curl+.22*Math.cos(Y*22-th*5)),hc);
         }else ''')
+        before('if(v?.cart)driverPose(gt,v.heading);','if(v)settleGrain();')
+        sack='if (spec.alexWalk?.porter) addBn(torso,mhShoulderSack(bn(),shX,spec.seed));'
+        edits.append((sack,'''if (spec.alexWalk?.porter) {
+    addBn(torso,mhShoulderSack(bn(),shX,spec.seed));
+    torso.userData.grainBag=meshes[meshes.length-1];
+  }'''))
         traffic=snippet('traffic')
         start=traffic.index('     for(let j=0;j<15;j++){')
         end=traffic.index('     jar(.8,.1,0,1.4,clay);',start)
@@ -32,7 +38,7 @@ def visual(name, body, restore=False):
         before(' function market(x,z,angle,k){',snippet('lamps'))
         before('streetDetails.push(prop);','if(k%3!==2)lampAt(prop);')
         before(' function wheel(){',snippet('quay'))
-        before('for(const obj of streetDetails)obj.visible=', 'fly(v,time);illuminate(v,time);')
+        before('for(const obj of streetDetails)obj.visible=', 'fly(v,time);illuminate(v,time);loadGrain(v,time);')
         a='let dd = c > 0 ? mhLivingFace(X, Y, !f) * hu * w * faceK : 0;'
         edits.append((a,a+'''
       if(spec.polisPortrait && c>0){
