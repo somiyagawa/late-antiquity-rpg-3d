@@ -10,6 +10,19 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月19日　アメン聖所南壁の二つの奉献場面
+
+`thebes` → `v13_thebes_west` → `temple_medinet_habu`。二体像室から聖所O室に入って左へ進み、南端 (6,1) から[南壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunnatron)を見る。ラムセス3世葬祭殿とは別の小神殿。
+
+The Epigraphic Survey, [*Medinet Habu IX*, OIP 136 (Chicago, 2009)](https://doi.org/10.83354/0bmx-9c38), [室内展開図5](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=140)、[p. 6, TSR 60 ほか](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=46)、[pp. 30–32, pls. 35, 37 の訳・注と改刻記録](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=70)。
+
+- [向かって左、東側](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunpellets)は図34・35・119。トトメス3世が二つの器を挙げ、その前に片腕を上げたアメン・ラーが立つ。図35第1–2行の bd ナトロン五粒と四度の巡回は銘文の情報。器の上には各一点が見える。左縁の亀裂に施された末期王朝時代の漆喰補修を意識し、近代の保存処置で露出した文字は描かない。
+- [右、西側](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amuncattle)は図36・37・120。ハトシェプストの像に代わって鳥や器、その下に二頭の牛。王の手足などの痕跡が報告されており、輪郭の一部を淡く残した。旧銘第1–2行は削られ、供物と重なる。nṯrw ナトロンの読みは校訂者の推定を含む。東側の銘の反復は避けた。
+- **年代と確度**　構図・左右関係と再刻は報告に基づく。双方ともアマルナ期の破壊に続く復刻後を採用。図35の中世の打ち欠きは除き、図37の後続の損傷時期は一括して断定しない。3世紀の顔、指先、牛頭、赤褐色や青緑の残存量、石目・目地・漆喰の輪郭は推定。3世紀の参入や儀礼の継続は未確認。自作の略図に文字を補わず、[原写真・線画・カラー写真](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/17)を別に参照できる。
+- **縮尺**　図35・37の各スケールから主場面と下端の帯を合わせて幅約3.5 m、高さ約1.93 mと見積もった。現行マップの奥行き1マスに合わせ、本編は縦横比を保って幅0.94マスに圧縮。本編で側壁が省略されるため、既存の壁マスの表面を床から上端まで塞いだ。画像1枚・三角形10枚。通路と衝突判定は不変。次は北壁の図38–39。上部の判じ絵帯、六室の実寸配置、人物・会話は残る。
+
+Facing south in Room O, Thutmose III holds two cups at left. The five pellets and four circuits occur in the caption. At right the recut offerings cover Hatshepsut. The reading of the erased caption is tentative. Pigment survival and lost features are conjectural. The one-cell depth compresses the wall in play. See plates 34–37 and 119–120 for the original records.
+
 ## 2026年12月18日　アメン聖所西壁の供物
 
 `thebes` → `v13_thebes_west` → `temple_medinet_habu`。二体像室から門を抜けた正面が[聖所O室西壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunseated)。背中合わせの二像は壁面の浮彫。別室の二体像とは区別した。
