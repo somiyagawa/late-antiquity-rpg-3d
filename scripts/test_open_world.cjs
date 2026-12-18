@@ -120,4 +120,13 @@ for(const x of [6,7,8,9]){
   if(x===6)assert.ok(o.target.y>1.25&&o.target.x<5.53&&o.position.x<=6.261);
   else assert.ok(o.target.y<.6);
 }
+for(const x of [11,12]){
+  C.yaw=-Math.PI/2;
+  context.mhWalkCamera(.05,new Vec(x,0,1),1024,680);
+  if(x===11)assert.ok(o.target.y>1.25&&o.target.x<10.53&&o.position.x<=11.261);
+  else assert.ok(o.target.y<.6);
+  C.yaw=Math.PI/2;
+  context.mhWalkCamera(.05,new Vec(x,0,1),1024,680);
+  assert.ok(o.target.y<.6);
+}
 console.log('Amun portal',tris,'triangles, aisle and walk framing OK');

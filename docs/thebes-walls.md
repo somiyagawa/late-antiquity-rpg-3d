@@ -10,6 +10,19 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月19日　ナオス室南壁の乳の奉献と聖所への門
+
+`thebes` → `v13_thebes_west` → `temple_medinet_habu`。本編の右奥では記録のある (12,2) を避け、(13,3) から上へ二歩、左へ二歩進んで (11,1) で左を向く。[南壁全景](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunreturn)・[写真と線画](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/26)。
+
+The Epigraphic Survey, [*Medinet Habu IX*, OIP 136 (Chicago, 2009)](https://doi.org/10.83354/0bmx-9c38), [pp. xxiii–xxiv](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=23), [pl. 6](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=141), [pp. 36–37](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=76)。
+
+- **東・左**　[聖所Oへ戻る門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunportal)。[図44・45](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=180)の有翼日輪、二段のまぐさ、両脇柱。王名はまぐさ左でトトメス2世、右と右脇柱で1世へ改刻。左脇柱は3世の即位名が残る。隅の亀裂には末期王朝時代とされる粗い漆喰を想定。中世の文字の打ち欠きや2003年に除かれた箇所の現状は遡らせない。
+- **西・右**　[乳の奉献](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunmilk)。[図46・47](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=182)の第1行と両手の器、隼、杖、二枚の羽冠。トトメス3世単独治世の南壁の上端は ẖkr 帯。北・東壁のマアトカーラーの判じ絵とは区別する。[図121](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=259)の赤い脚部、青と黄の衣、裾の色帯を参照。アマルナ期に損傷した神像はその後の修復を踏まえた。
+- **復元の限界**　図像の位置は高確度。人物の細部、帯の反復数・色、石の目地、補修の輪郭、木扉と閉扉、240〜270年代の残色・入室・祭儀は推定。線画・写真の転載はせず、独自の略図では文字を保留。デモティックの落書きも個別の年代と位置を確認するまで描かない。ヒエログリフは原図リンクから確認できる。
+- **地図の訂正**　前項の旧記録「P室の通行マスはなく」は、Oから直接通るマスがないという意味。実際の L→O→P は北折する。今回、既存の右奥区画をPに見立て、(10,1) の壁の両側で門の奥行きと位置を合わせた。右手から迂回する既存経路はゲーム上の便宜。見学時は前回と同じ表示幅3.53、本編では幅0.94マス。画像1枚と26三角形を追加。P西壁と花崗岩ナオス、北・東壁、六室の実寸配置、人物と会話が残る。
+
+Room P, looking south. The left doorway is the reverse of the door in O. At right, Thutmose III raises two milk vessels before Amun-Re. The kheker frieze belongs over this scene. The colours, door leaf and third-century condition are conjectural. The right-hand approach follows the game grid. In the temple one entered P from O. See plates 45 and 47 for the original inscriptions.
+
 ## 2026年12月19日　アメン聖所北壁の供物台とナオス室への門
 
 `thebes` → `v13_thebes_west` → `temple_medinet_habu`。小神殿の二体像室から聖所Oに入り、右端の (9,1) で右を向く。[北壁全景](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunincense)と[写真・線画の参照先](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/23)。

@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhSanctuaryNorth,mhNorthSurface,mhSouthSurface,mhSanctuarySouth,mhSanctuaryWest,mhSanctuaryEast,mhDyadWest,mhDyadDoor,mhDyadSurface,mhAmunWingSurface,mhAmunWing,mhAmunJamb,mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhNaosDoor,mhNaosDoorSurface,mhSouthSurface,mhSanctuarySouth,mhSanctuaryWest,mhSanctuaryEast,mhDyadWest,mhDyadDoor,mhDyadSurface,mhAmunWingSurface,mhAmunWing,mhAmunJamb,mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -977,7 +977,7 @@ console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK')
 
 // Check the west bank as built and rotated into the real map. A mirrored
 // plate would invert the direction of the inscriptions on the rear face.
-for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','amundyad','amunwest','amunsanctuary','amunseated','amunnatron','amunincense','habu','ramesseum']){
+for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','amundyad','amunwest','amunsanctuary','amunseated','amunnatron','amunincense','amunreturn','habu','ramesseum']){
   const b=new Nc();
   const {mhWestStudy,mhWestTemple}=window.test;
   mhWestStudy(b,id);
@@ -988,20 +988,24 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amu
   assert.ok(b.k.length/3<85000,id+' triangle budget');
   const [a,r,,t]=p.corners, dir=id==='ramesseum'?-1:1;
   assert.ok((r[0]-a[0])*dir>0&&t[1]>a[1]);
-  if(id==='amunincense'){
+  if(id==='amunincense'||id==='amunreturn'){
+    const fromP=id==='amunreturn';
     for(const field of [false,true]){
-      const buf={},panel=window.test.mhSanctuaryNorth(field);
-      window.test.mhNorthSurface({setAttribute:(k,v)=>buf[k]=v},panel);
+      const buf={},panel=window.test.mhNaosDoor(field,fromP);
+      assert.equal(panel.opt.key,id);
+      if(field)assert.equal(panel.corners[0][2]>panel.corners[1][2],fromP);
+      window.test.mhNaosDoorSurface({setAttribute:(k,v)=>buf[k]=v},panel);
       const xyz=buf.position.array,uv=buf.uv.array;
       assert.equal(xyz.length,(field?13:12)*18);
       assert.equal(uv.length,xyz.length*2/3);
       assert.ok(uv.every(v=>v>=0&&v<=1));
       assert.ok(xyz.every(Number.isFinite));
       const depth=xyz.filter((_,i)=>i%3===(field?0:2));
-      assert.ok(Math.abs(Math.min(...depth)-(field?9.47:-.22))<1e-5);
-      assert.ok(Math.abs(Math.max(...depth)-(field?9.53:0))<1e-5);
+      assert.ok(Math.abs(Math.min(...depth)-(field?(fromP?10.47:9.47):-.22))<1e-5);
+      assert.ok(Math.abs(Math.max(...depth)-(field?(fromP?10.53:9.53):0))<1e-5);
       if(field)assert.ok(xyz.every((v,i)=>i%3===1?v>=0&&v<=2.521:i%3!==2||v>.529&&v<1.471));
     }
+    assert.match(html,/amunportal:\[45,181\],amunmilk:\[47,183\]/);
     assert.match(html,/amunbowls:\[38,174\],amunnaos:\[43,179\]/);
   }
   if(id==='amunnatron'){
@@ -1433,7 +1437,8 @@ for(const backend of ['webgl','cpu']){
   window.test.mhTempleInside({id:'temple_medinet_habu'},room);
   assert.equal(links.at(-1).href,'./landscape.html?lang=en#amunsouth');
   assert.deepEqual(requests.map(r=>r.url),['./assets/thebes/amunsouth.webp','./assets/thebes/amunnorth.webp',
-    './assets/thebes/amunleft.webp','./assets/thebes/amunright.webp','./assets/thebes/amundyad.webp','./assets/thebes/amunwest.webp','./assets/thebes/amunsanctuary.webp','./assets/thebes/amunseated.webp','./assets/thebes/amunnatron.webp','./assets/thebes/amunincense.webp']);
+    './assets/thebes/amunleft.webp','./assets/thebes/amunright.webp','./assets/thebes/amundyad.webp','./assets/thebes/amunwest.webp','./assets/thebes/amunsanctuary.webp','./assets/thebes/amunseated.webp','./assets/thebes/amunnatron.webp','./assets/thebes/amunincense.webp','./assets/thebes/amunreturn.webp']);
+  assert.equal(links.at(-8).href,'./landscape.html?lang=en#amunreturn');
   assert.equal(links.at(-7).href,'./landscape.html?lang=en#amunincense');
   assert.equal(links.at(-6).href,'./landscape.html?lang=en#amunnatron');
   assert.equal(links.at(-5).href,'./landscape.html?lang=en#amunseated');

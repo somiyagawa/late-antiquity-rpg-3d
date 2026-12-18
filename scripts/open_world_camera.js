@@ -20,10 +20,11 @@ function mhWalkCamera(dt, pos, width, height) {
   const seated=It?.id==='temple_medinet_habu'?
     yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)*yt(2*Math.cos(yaw)-1,0,1):0;
   if(seated)safe-=seated*Math.max(0,safe-.40/desired);
-  // At either end of Room O, frame the narrow register above the player.
+  // Frame the side walls of O and the south wall of P above the player.
+  const fromP=pos.x>=10;
   const sideWall=It?.id==='temple_medinet_habu'?
-    yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-7.5)-1.5),0,1)*
-    yt(2*Math.sign(pos.x-7.5)*Math.sin(yaw)-1,0,1):0;
+    yt(1-Math.abs(pos.z-1)-(fromP?Math.abs(pos.x-11):Math.abs(Math.abs(pos.x-7.5)-1.5)),0,1)*
+    yt(2*(fromP?-1:Math.sign(pos.x-7.5))*Math.sin(yaw)-1,0,1):0;
   if(sideWall)safe-=sideWall*Math.max(0,safe-.26/desired);
   C.walkBoom=Math.min(safe,(C.walkBoom??1)+(safe-(C.walkBoom??1))*(1-Math.exp(-dt*7)));
   const d=C.walkBoom;
