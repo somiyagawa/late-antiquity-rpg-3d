@@ -3353,6 +3353,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habusokar:{}, // South wall, OIP 51 pls. 218 A and 219
   habustandards:{}, // Last group on the north wall (OIP 51 pl. 203 A)
   habulibation:{}, // East wall, OIP 51 pl. 207
   habubirds:{}, // East wall, OIP 51 pl. 205 A–B
@@ -3574,6 +3575,12 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   strip('habuancestors',20,15.7);
   strip('habubirds',15.7,10.2);
   strip('habulibation',10.2,4.2);
+  // The Sokar sequence starts at the west end of the opposite wall.
+  // Looking south, west (+d) is to the right. Keep the signs upright.
+  const south=(d,y)=>[l(-20),t+l(y),z(d)];
+  const shrineEdge=depth-1.05, trayEdge=shrineEdge-3.8;
+  mhRelief(m,'thebes',[south(trayEdge,lo),south(shrineEdge,lo),
+    south(shrineEdge,hi),south(trayEdge,hi)],{key:'habusokar'});
   block(0,8.3,depth-.7,6.5,2.9,1.36);
   block(0,0,(shelf+depth)/2,40,1.2,depth-shelf,shade);
   block(0,.98,shelf-.085,40,.22,.17,cap);
@@ -3877,7 +3884,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       const W=pixels.width,H=pixels.height;
       for(let row=0;row<H;row++)for(let col=0;col<W;col++){
         const dist=Math.min(col,row,W-col-1,H-row-1);
-        if(dist<12)data[(row*W+col)*4+3]=255*dist/12;
+        if(dist<12)data[(row*W+col)*4+3]*=dist/12;
       }
       ctx.putImageData(pixels,0,0);
     }
