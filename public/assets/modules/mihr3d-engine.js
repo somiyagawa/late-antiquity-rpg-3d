@@ -12998,6 +12998,7 @@ function mhWestJournal(zone,ground){
   const reading=reader?document.createElement('a'):null;
   const dyad=view==='amunsouth'?document.createElement('a'):null;
   const sanctuary=dyad?document.createElement('a'):null;
+  const waterRite=dyad?document.createElement('a'):null;
   const granite=dyad?document.createElement('a'):null;
   const naosWall=dyad?document.createElement('a'):null;
   const northWall=dyad?document.createElement('a'):null;
@@ -13028,6 +13029,8 @@ function mhWestJournal(zone,ground){
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
     if(dyad){
+      waterRite.href='./landscape.html'+(en?'?lang=en':'')+'#amunwater';
+      waterRite.textContent=en?'Naos chamber · Two purification rites ↗':'ナオス室北壁・二つの浄めを見る ↗';
       granite.href='./landscape.html'+(en?'?lang=en':'')+'#amungranite';
       granite.textContent=en?'Naos chamber · Granite shrine and west reliefs ↗':'ナオス室西壁・花崗岩の祠と奉献図を見る ↗';
       naosWall.href='./landscape.html'+(en?'?lang=en':'')+'#amunreturn';
@@ -13058,6 +13061,8 @@ function mhWestJournal(zone,ground){
     note.after(reading);
   }
   if(dyad){
+    waterRite.target='_blank';waterRite.rel='noopener';waterRite.style.cssText=link.style.cssText+';display:block';
+    note.after(waterRite);
     granite.target='_blank';granite.rel='noopener';granite.style.cssText=link.style.cssText+';display:block';
     note.after(granite);
     naosWall.target='_blank';naosWall.rel='noopener';naosWall.style.cssText=link.style.cssText+';display:block';
@@ -13086,7 +13091,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    granite?.remove();naosWall?.remove();northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    waterRite?.remove();granite?.remove();naosWall?.remove();northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -13408,9 +13413,20 @@ function mhDyadSurface(geo,panel){
   geo.setAttribute('uv',new pt(uv,2));
 }
 
-function mhTempleInside(zone,ground){
+// Room P, north wall. At the right of the walk bay +Z is east
+// (plate 53). Keep the water and frieze together above the dado.
+function mhPurification(field){
+  const point=(u,v)=>field?[14.47,.94+v*.705,.53+u*.94]:[(u-.5)*4.24,v*3.18,0];
+  return {opt:{key:'amunwater',field},corners:[
+    point(0,0),point(1,0),point(1,1),point(0,1)]};
+}
+
+function mhTempleInside(zone,ground,quality){
   mhWestJournal(zone,ground);
   if(zone.id==='temple_medinet_habu'){
+    // Thirteen panels share a small interior. Bound resident textures
+    // on smaller devices without resampling the study views or facsimiles.
+    ground.amunLimit=quality==='low'?640:quality==='medium'?1024:1536;
     mhWestImage(mhAmunJamb('amunsouth',6,.90,7.332),ground);
     mhWestImage(mhAmunJamb('amunnorth',10,.90,7.332),ground);
     mhWestImage(mhAmunWing('amunleft',3.54,.025,4.517),ground);
@@ -13423,6 +13439,7 @@ function mhTempleInside(zone,ground){
     mhWestImage(mhNaosDoor(true,false),ground);
     mhWestImage(mhNaosDoor(true,true),ground);
     mhWestImage(mhGraniteNaos(true),ground);
+    mhWestImage(mhPurification(true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -14002,7 +14019,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   ld68:{ld:68,crop:[126/1517,132/2004,1275/1517,1540/2004]},
-  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},amunreturn:{},amungranite:{},amunbackwall:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},amunreturn:{},amungranite:{},amunbackwall:{},amunwater:{},
   habu:{crop:[182/2157,199/1630,1784/2157,1189/1630],ld:211},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -14414,6 +14431,12 @@ function mhWestStudy(m,id){
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
     return;
   }
+  if(id==='amunwater'){
+    const panel=mhPurification(false);
+    m.box(0,0,-.18,4.24,.35,3.18,Ee('#bea17c'),17);
+    mhRelief(m,'thebes',panel.corners,panel.opt);
+    return;
+  }
   if(id==='amungranite'||id==='amunbackwall'){
     const panel=mhGraniteNaos(false);
     panel.opt.key=id;
@@ -14499,7 +14522,8 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     if(!active)return;
     const [x,y,w,h]=wall?[0,0,1350/2100,1]:crop, W=w*image.width,H=h*image.height;
     const copy=!!MH_THEBES[id].ld||!!ink;
-    const f=copy?1:Math.min(1,(cpu?960:redraw?2048:1536)/Math.max(W,H));
+    const limit=cpu?960:redraw?2048:(ground.amunLimit||1536);
+    const f=copy?1:Math.min(1,limit/Math.max(W,H));
     const canvas=document.createElement('canvas');
     canvas.width=Math.round(W*f);canvas.height=Math.round(H*f);
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -14602,10 +14626,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const solid=(copy&&id!=='ld68')||wing||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
+    const solid=(copy&&id!=='ld68')||wing||id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
     const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
-    if((id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
+    if((id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
       material.emissiveMap=map;
       material.emissive.setRGB(.09,.075,.06);
     }else if(id==='ld68'&&!cpu){
@@ -20619,7 +20643,7 @@ function mhPolisFinish(materials,constants){
 }
 
 const axLighting=mhPolisFinish(h,c);
-function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let F of Ct.values())X.remove(F.root),F.dispose();Ct.clear();for(let F of ci.values())X.remove(F),F.traverse(ie=>ie.geometry&&ie.geometry.dispose());ci.clear()}function le(F){se.clear();let ie=10,ee=F.length/30;for(let ne=0;ne<ee;ne++){let Ae=ne*30;if(F[Ae+4]<.85)continue;let J=F[Ae],Me=F[Ae+2],He=F[Ae+ie],ge=F[Ae+ie+2],Re=F[Ae+2*ie],Oe=F[Ae+2*ie+2],Se=(F[Ae+1]+F[Ae+ie+1]+F[Ae+2*ie+1])/3;if(Se>.3||Se<-.5||Math.round(F[Ae+9])===1)continue;let Ce=Math.ceil(Math.min(J,He,Re)-.001),gt=Math.floor(Math.max(J,He,Re)+.001),st=Math.ceil(Math.min(Me,ge,Oe)-.001),Pt=Math.floor(Math.max(Me,ge,Oe)+.001),Wt=(ge-Oe)*(J-Re)+(Re-He)*(Me-Oe);if(!(Math.abs(Wt)<1e-9))for(let rt=st;rt<=Pt;rt++)for(let Ue=Ce;Ue<=gt;Ue++){if(Ue<0||Ue>15||rt<0||rt>10)continue;let nt=((ge-Oe)*(Ue-Re)+(Re-He)*(rt-Oe))/Wt,ht=((Oe-Me)*(Ue-Re)+(J-Re)*(rt-Oe))/Wt;if(nt<-.001||ht<-.001||1-nt-ht<-.001)continue;let Je=Ue+rt*16;se.get(Je)>=Se||se.set(Je,Se)}}}let ae=null,Ie=[],H=(F,ie)=>{if(ae){let J=ae(F,ie);if(J!==null)return J}let ee=Math.round(F),ne=Math.round(ie),Ae=se.get(yt(ee,0,15)+yt(ne,0,10)*16);return Ae===void 0?.013:Ae};function he(F,ie){if(F.id==='w_tuna_galleries')F={...F,indoor:true};let ee=performance.now();jt&&(Y.remove(jt.group),jt.dispose(),jt=null),Be(),T.clear(),R.clear();/*mh-render-grid*/let FR=F.renderGrid?{...F,grid:F.renderGrid,renderGrid:null,furniture:[],landmarks:[],npcs:[],districtDoors:[],specialDoors:[],__rs:F.renderScale||1,__src:F}:F;let ne=t.buildGround(FR),Ae=ne.length,J=S0(FR);if(J&&J.length){let Ce=new Float32Array(ne.length+J.length);Ce.set(ne),Ce.set(J,ne.length),ne=Ce}le(ne),mhSetGround(c,ne,FR),FR!==F&&(c.uGroundMix.value=0),ae=x0(F),Ie=A0(F);let Me=null;ae&&(Me=ne.slice(),y0(F,ne,Ae));let He=t.profile(F);jt=m0({zone:FR,data:ne,rasterData:Me,profile:He,mats:h,quality:ut.terrain}),FR!==F&&(jt.group.scale.setScalar(FR.__rs),jt.group.position.set((FR.__rs-1)/2,0,(FR.__rs-1)/2)),Y.add(jt.group),mhBoardDetail(jt,FR,h,ut.terrain,t.isBlocked),t.fieldPainting&&mountFieldPainting(F,jt,t.fieldPainting(F),H),mhTempleInside(F,jt),mountTemplePhotos(F, jt),mountDuraMural(F,jt),orientParthenonApproach(F,C),mountParthenonFrieze(F,jt),mountAthenaShieldRelief(F,jt),mountAmarnaCliffInscription(F,jt,C),mountRomeInscriptions(F,jt,C),mountEdfuReliefs(F,jt),mountMhReliefs(F,jt),mountEdfuSanctuaryPaint(F,jt),mountEdfuFalcons(F,jt,H),mountSiteModels(F,jt,h),typeof window<"u"&&window.__mhDebugHide&&jt.group.traverse(Ce=>{window.__mhDebugHide.includes(Ce.name)&&(Ce.visible=!1)}),qe=jt.info,It=F;let ge=!!F.indoor,Re=ge&&!F.openAir;c.uInterior.value=ge&&!F.noCut?1:0,c.uRoom.value.set(-.52,-.52,(F.grid&&F.grid[0]?F.grid[0].length:16)-.48,(F.grid?F.grid.length:11)-.48),c.uMonCut.value=F.monumentSite||F.pharosSite||F.openAir?1:0,c.uWaterLevel.value=qe.waterLevel??-10,c.uWet.value=qe.hasWater?1:0,c.uRipple.value=qe.biome&&qe.biome.dunes?1:0,qe.terrainTex&&(c.uTerrainTex.value=qe.terrainTex,c.uBounds.value.copy(qe.bounds)),qe.biome&&(c.uShallow.value.setRGB(...qe.biome.shallowL),c.uDeep.value.setRGB(...qe.biome.deepL),c.uFoam.value=qe.biome.foam),qe.seaColors&&(c.uShallow.value.setRGB(...qe.seaColors.shallowL),c.uDeep.value.setRGB(...qe.seaColors.deepL),c.uFoam.value=qe.seaColors.foam),c.uFlow.value.copy(qe.flowDir).multiplyScalar(qe.isSea?.02:.09),c.uWaveAmp.value=F.isSeaVoyage?.09:qe.isSea?.035:0,h.water.envMapIntensity=qe.isSea?.95:.55,h.water.roughness=qe.isSea?.05:.09,qe.isSea||(c.uFoam.value*=.45);let Oe=[];if(ge)for(let Ce of F.furniture||[])Ce.type==="lamp"&&Oe.push({x:Ce.x+.135,y:.74,z:Ce.y,power:3.2,range:5.5});if(Oe.push(...b0(F)),!ge)for(let Ce of F.lights||[])Oe.push({x:Ce.x,y:.95,z:Ce.y,power:3.5,range:Math.max(3,(Ce.r||100)/80*3)});_.set(Oe.slice(0,12)),oe=(t.emitters?t.emitters(F):[])||[];for(let Ce of k)a.remove(Ce);k.length=0;for(let Ce of qe.beacons||[]){let gt=new As(z);gt.position.set(Ce[0],Ce[1],Ce[2]),gt.scale.setScalar(9),a.add(gt),k.push(gt)}let Se=(qe.monuments||[]).find(Ce=>Ce.main);C.swoopYaw=Se?Math.atan2(Se.x-7.5,-(Se.z-5)):null,(C.liftT>0||C.pitchT<.2)&&(C.pitchT=.56,C.distT=9.5),C.lift=C.liftT=0,C.monIndex=-1;let ct=(F.monumentSite||F.pharosSite||F.id==="giza_sphinx"||F.id==="w_carthage_cothon"||F.id==="w_carthage_thermae"||F.id==="palmyra"||F.id==="siwa_oasis"||F.id==="alexandria"||F.id==="levant_caesarea"||F.id==="district_alexandria_harbour")&&!F.indoor;ct?(C.pitchT=F.camPitch||.3,C.distT=F.camDist||10.5):F.openAir?(C.pitchT=F.openPitch??.5,C.distT=F.openDist??10):F.id==="dura_synagogue_hall"?(C.pitchT=.62,C.distT=11.4):F.arch3d==="hall"?(C.pitchT=F.camPitch||.72,C.distT=F.camDist||10):C.autoSite&&(C.pitchT=.56,C.distT=9.5),C.autoSite=ct,typeof F.camYaw=="number"&&(C.yawT=F.camYaw),F.id==="palmyra"&&(C.pitchT=.44,C.yawT=1.43,C.distT=20.2),te.active=!1,te.b=0,te.mon=null,te.fov=te.fovT=34;{let Ce=Re?[]:qe.monPrims||[];c.uMonN.value=Ce.length,Ce.forEach((st,Pt)=>{c.uMonA.value[Pt].set(st.cx,st.cz,st.ax,st.az),c.uMonB.value[Pt].set(st.y0,st.h,(st.ax-st.tx)/st.h,(st.az-st.tz)/st.h)});let gt=Math.max(1600,(qe.terrainR||400)*1.3);o.far!==gt&&(o.far=gt,o.updateProjectionMatrix())}ke=!0,Pe=F.indoor?1:F.isDistrict?1.7:2.4,F.id!==Fe&&(C.swoop=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1,ce.classList.remove("out"),ce.offsetWidth,ce.classList.add("out")),Fe=F.id,Q.init=!1,xe.init=!1,$t=ie,t.onBuilt&&t.onBuilt({ms:performance.now()-ee,zone:F.id})}let oe=[],Fe="",Pe=2.4,Ne=F=>["egypt","egypt_delta","egypt_temple","alexandria","redsea"].includes(F.theme)?"egypt":F.theme==="desert"||F.theme==="levant"?"syria":"meso";function tt(F,ie,ee,ne,Ae){let J=Ct.get(F);if(J&&J.key!==ie&&(X.remove(J.root),J.dispose(),Ct.delete(F),J=null),!J){let Me=P0(ie,ee,It?Ne(It):"meso");/*mh-people-spec*/try{Me=mhDressSpec(Me,It,ee,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!/*mh-bearing-preset*/mhStockFigure(ie,ee))}catch(mhE){console.warn("[people]",mhE)}/*mh-people-spec-end*//*mh-bearing-spec*/try{Me=mhBearingSpec(Me,It,ee,ie,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!mhStockFigure(ie,ee))}catch(mhE){console.warn("[bearing]",mhE)}/*mh-bearing-spec-end*/if(It?.id==="alexandria_polis"&&typeof F==="string"&&F.startsWith("crowd:"))mhAlexPedestrian(Me,ee);if(It?.id==="alexandria_polis")Me.polisPortrait=true;if(It?.id==="alexandria_polis"&&ee?.id==="district_alexandria_resident"){
+function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let F of Ct.values())X.remove(F.root),F.dispose();Ct.clear();for(let F of ci.values())X.remove(F),F.traverse(ie=>ie.geometry&&ie.geometry.dispose());ci.clear()}function le(F){se.clear();let ie=10,ee=F.length/30;for(let ne=0;ne<ee;ne++){let Ae=ne*30;if(F[Ae+4]<.85)continue;let J=F[Ae],Me=F[Ae+2],He=F[Ae+ie],ge=F[Ae+ie+2],Re=F[Ae+2*ie],Oe=F[Ae+2*ie+2],Se=(F[Ae+1]+F[Ae+ie+1]+F[Ae+2*ie+1])/3;if(Se>.3||Se<-.5||Math.round(F[Ae+9])===1)continue;let Ce=Math.ceil(Math.min(J,He,Re)-.001),gt=Math.floor(Math.max(J,He,Re)+.001),st=Math.ceil(Math.min(Me,ge,Oe)-.001),Pt=Math.floor(Math.max(Me,ge,Oe)+.001),Wt=(ge-Oe)*(J-Re)+(Re-He)*(Me-Oe);if(!(Math.abs(Wt)<1e-9))for(let rt=st;rt<=Pt;rt++)for(let Ue=Ce;Ue<=gt;Ue++){if(Ue<0||Ue>15||rt<0||rt>10)continue;let nt=((ge-Oe)*(Ue-Re)+(Re-He)*(rt-Oe))/Wt,ht=((Oe-Me)*(Ue-Re)+(J-Re)*(rt-Oe))/Wt;if(nt<-.001||ht<-.001||1-nt-ht<-.001)continue;let Je=Ue+rt*16;se.get(Je)>=Se||se.set(Je,Se)}}}let ae=null,Ie=[],H=(F,ie)=>{if(ae){let J=ae(F,ie);if(J!==null)return J}let ee=Math.round(F),ne=Math.round(ie),Ae=se.get(yt(ee,0,15)+yt(ne,0,10)*16);return Ae===void 0?.013:Ae};function he(F,ie){if(F.id==='w_tuna_galleries')F={...F,indoor:true};let ee=performance.now();jt&&(Y.remove(jt.group),jt.dispose(),jt=null),Be(),T.clear(),R.clear();/*mh-render-grid*/let FR=F.renderGrid?{...F,grid:F.renderGrid,renderGrid:null,furniture:[],landmarks:[],npcs:[],districtDoors:[],specialDoors:[],__rs:F.renderScale||1,__src:F}:F;let ne=t.buildGround(FR),Ae=ne.length,J=S0(FR);if(J&&J.length){let Ce=new Float32Array(ne.length+J.length);Ce.set(ne),Ce.set(J,ne.length),ne=Ce}le(ne),mhSetGround(c,ne,FR),FR!==F&&(c.uGroundMix.value=0),ae=x0(F),Ie=A0(F);let Me=null;ae&&(Me=ne.slice(),y0(F,ne,Ae));let He=t.profile(F);jt=m0({zone:FR,data:ne,rasterData:Me,profile:He,mats:h,quality:ut.terrain}),FR!==F&&(jt.group.scale.setScalar(FR.__rs),jt.group.position.set((FR.__rs-1)/2,0,(FR.__rs-1)/2)),Y.add(jt.group),mhBoardDetail(jt,FR,h,ut.terrain,t.isBlocked),t.fieldPainting&&mountFieldPainting(F,jt,t.fieldPainting(F),H),mhTempleInside(F,jt,ut.terrain),mountTemplePhotos(F, jt),mountDuraMural(F,jt),orientParthenonApproach(F,C),mountParthenonFrieze(F,jt),mountAthenaShieldRelief(F,jt),mountAmarnaCliffInscription(F,jt,C),mountRomeInscriptions(F,jt,C),mountEdfuReliefs(F,jt),mountMhReliefs(F,jt),mountEdfuSanctuaryPaint(F,jt),mountEdfuFalcons(F,jt,H),mountSiteModels(F,jt,h),typeof window<"u"&&window.__mhDebugHide&&jt.group.traverse(Ce=>{window.__mhDebugHide.includes(Ce.name)&&(Ce.visible=!1)}),qe=jt.info,It=F;let ge=!!F.indoor,Re=ge&&!F.openAir;c.uInterior.value=ge&&!F.noCut?1:0,c.uRoom.value.set(-.52,-.52,(F.grid&&F.grid[0]?F.grid[0].length:16)-.48,(F.grid?F.grid.length:11)-.48),c.uMonCut.value=F.monumentSite||F.pharosSite||F.openAir?1:0,c.uWaterLevel.value=qe.waterLevel??-10,c.uWet.value=qe.hasWater?1:0,c.uRipple.value=qe.biome&&qe.biome.dunes?1:0,qe.terrainTex&&(c.uTerrainTex.value=qe.terrainTex,c.uBounds.value.copy(qe.bounds)),qe.biome&&(c.uShallow.value.setRGB(...qe.biome.shallowL),c.uDeep.value.setRGB(...qe.biome.deepL),c.uFoam.value=qe.biome.foam),qe.seaColors&&(c.uShallow.value.setRGB(...qe.seaColors.shallowL),c.uDeep.value.setRGB(...qe.seaColors.deepL),c.uFoam.value=qe.seaColors.foam),c.uFlow.value.copy(qe.flowDir).multiplyScalar(qe.isSea?.02:.09),c.uWaveAmp.value=F.isSeaVoyage?.09:qe.isSea?.035:0,h.water.envMapIntensity=qe.isSea?.95:.55,h.water.roughness=qe.isSea?.05:.09,qe.isSea||(c.uFoam.value*=.45);let Oe=[];if(ge)for(let Ce of F.furniture||[])Ce.type==="lamp"&&Oe.push({x:Ce.x+.135,y:.74,z:Ce.y,power:3.2,range:5.5});if(Oe.push(...b0(F)),!ge)for(let Ce of F.lights||[])Oe.push({x:Ce.x,y:.95,z:Ce.y,power:3.5,range:Math.max(3,(Ce.r||100)/80*3)});_.set(Oe.slice(0,12)),oe=(t.emitters?t.emitters(F):[])||[];for(let Ce of k)a.remove(Ce);k.length=0;for(let Ce of qe.beacons||[]){let gt=new As(z);gt.position.set(Ce[0],Ce[1],Ce[2]),gt.scale.setScalar(9),a.add(gt),k.push(gt)}let Se=(qe.monuments||[]).find(Ce=>Ce.main);C.swoopYaw=Se?Math.atan2(Se.x-7.5,-(Se.z-5)):null,(C.liftT>0||C.pitchT<.2)&&(C.pitchT=.56,C.distT=9.5),C.lift=C.liftT=0,C.monIndex=-1;let ct=(F.monumentSite||F.pharosSite||F.id==="giza_sphinx"||F.id==="w_carthage_cothon"||F.id==="w_carthage_thermae"||F.id==="palmyra"||F.id==="siwa_oasis"||F.id==="alexandria"||F.id==="levant_caesarea"||F.id==="district_alexandria_harbour")&&!F.indoor;ct?(C.pitchT=F.camPitch||.3,C.distT=F.camDist||10.5):F.openAir?(C.pitchT=F.openPitch??.5,C.distT=F.openDist??10):F.id==="dura_synagogue_hall"?(C.pitchT=.62,C.distT=11.4):F.arch3d==="hall"?(C.pitchT=F.camPitch||.72,C.distT=F.camDist||10):C.autoSite&&(C.pitchT=.56,C.distT=9.5),C.autoSite=ct,typeof F.camYaw=="number"&&(C.yawT=F.camYaw),F.id==="palmyra"&&(C.pitchT=.44,C.yawT=1.43,C.distT=20.2),te.active=!1,te.b=0,te.mon=null,te.fov=te.fovT=34;{let Ce=Re?[]:qe.monPrims||[];c.uMonN.value=Ce.length,Ce.forEach((st,Pt)=>{c.uMonA.value[Pt].set(st.cx,st.cz,st.ax,st.az),c.uMonB.value[Pt].set(st.y0,st.h,(st.ax-st.tx)/st.h,(st.az-st.tz)/st.h)});let gt=Math.max(1600,(qe.terrainR||400)*1.3);o.far!==gt&&(o.far=gt,o.updateProjectionMatrix())}ke=!0,Pe=F.indoor?1:F.isDistrict?1.7:2.4,F.id!==Fe&&(C.swoop=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1,ce.classList.remove("out"),ce.offsetWidth,ce.classList.add("out")),Fe=F.id,Q.init=!1,xe.init=!1,$t=ie,t.onBuilt&&t.onBuilt({ms:performance.now()-ee,zone:F.id})}let oe=[],Fe="",Pe=2.4,Ne=F=>["egypt","egypt_delta","egypt_temple","alexandria","redsea"].includes(F.theme)?"egypt":F.theme==="desert"||F.theme==="levant"?"syria":"meso";function tt(F,ie,ee,ne,Ae){let J=Ct.get(F);if(J&&J.key!==ie&&(X.remove(J.root),J.dispose(),Ct.delete(F),J=null),!J){let Me=P0(ie,ee,It?Ne(It):"meso");/*mh-people-spec*/try{Me=mhDressSpec(Me,It,ee,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!/*mh-bearing-preset*/mhStockFigure(ie,ee))}catch(mhE){console.warn("[people]",mhE)}/*mh-people-spec-end*//*mh-bearing-spec*/try{Me=mhBearingSpec(Me,It,ee,ie,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!mhStockFigure(ie,ee))}catch(mhE){console.warn("[bearing]",mhE)}/*mh-bearing-spec-end*/if(It?.id==="alexandria_polis"&&typeof F==="string"&&F.startsWith("crowd:"))mhAlexPedestrian(Me,ee);if(It?.id==="alexandria_polis")Me.polisPortrait=true;if(It?.id==="alexandria_polis"&&ee?.id==="district_alexandria_resident"){
           Object.assign(Me,{quayHand:true,len:"knee",tunic:"#d9c9a5",belt:"#6d412c",mantle:null,sling:false,props:[],head:"none",beard:"short"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
         }if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
@@ -20667,10 +20691,10 @@ function mhWalkCamera(dt, pos, width, height) {
   const seated=It?.id==='temple_medinet_habu'?
     yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-(fromP?12.5:7.5)),0,1)*yt(2*Math.cos(yaw)-1,0,1):0;
   if(seated)safe-=seated*Math.max(0,safe-.40/desired);
-  // Frame the side walls of O and the south wall of P above the player.
+  // Frame the side walls of O and both ends of P above the player.
   const sideWall=It?.id==='temple_medinet_habu'?
-    yt(1-Math.abs(pos.z-1)-(fromP?Math.abs(pos.x-11):Math.abs(Math.abs(pos.x-7.5)-1.5)),0,1)*
-    yt(2*(fromP?-1:Math.sign(pos.x-7.5))*Math.sin(yaw)-1,0,1):0;
+    yt(1-Math.abs(pos.z-1)-(Math.abs(Math.abs(pos.x-(fromP?12.5:7.5))-1.5)),0,1)*
+    yt(2*Math.sign(pos.x-(fromP?12.5:7.5))*Math.sin(yaw)-1,0,1):0;
   if(sideWall)safe-=sideWall*Math.max(0,safe-.26/desired);
   C.walkBoom=Math.min(safe,(C.walkBoom??1)+(safe-(C.walkBoom??1))*(1-Math.exp(-dt*7)));
   const d=C.walkBoom;

@@ -10,6 +10,18 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月19日　ナオス室P北壁の二つの浄め
+
+本編は thebes → v13_thebes_west → temple_medinet_habu。右奥の (14,1) で右を向く。画面左が建築上の西。見学用の[全景](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunwater)・[花輪](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunnemset)・[蛇の帯](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunrebus)から、実測図と写真に移れる。
+
+根拠は The Epigraphic Survey, [*Medinet Habu IX*, OIP 136 (2009)](https://doi.org/10.83354/0bmx-9c38)。
+
+- [pp. 42–43](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=82)、[図53](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=189)・[55](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=191)。右は dšrt 壺と三つの台、左は nmst 壺と二つの高い台・花輪。王像消去後に腕を持つアンクが水を注ぐ構図となった。壺と水流はアマルナ期の破壊をほぼ免れ、神像は再刻された。3世紀にはこの改刻後の姿を想定し、中世の顔や手の毀損と現在の再接合は除外。4個という儀礼文の数を絵の壺の数に転写しない。
+- [pp. xxiv](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=24), [xxvi](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=26)、[図124–125](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=262)・[137d–e](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=275)。北壁のマアトカーラーの判じ絵は西に進み、北西隅で終わる。多くのカーの腕が消されたため角・日輪・蛇だけを示す。全個体の欠損は未確定。青いアンクと赤い腕、上部の補修を反映。反復数、退色、石目、亡失した足元と供物の細部は推定。図像は独自略図で、碑文の逐字模写ではない。抹消された王号やデモティック落書きは補っていない。
+- 見学面は図版の縮尺から約3.5 m幅を想定した比率の近似。本編は通路幅に合わせて一枚の面に縮小。歩行・人物・会話・保存情報は不変。低・中画質は小神殿内の略図のみ長辺640・1024画素に制限。東壁（図50–51）、六室の実寸、人物と会話は残る。
+
+Room P, north wall. Two ankhs with arms pour water where Hatshepsut once stood. Colour, lower losses and spacing are estimates. Use the plates for the actual inscriptions.
+
 ## 2026年12月19日　ナオス室Pの西壁と花崗岩の祠
 
 本編は `thebes` → `v13_thebes_west` → `temple_medinet_habu`。右奥の通路を上がり、(12,1) または (13,1) で上を向く。建築上の西が画面の奥。[正面と側面](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amungranite) ／ [脇柱](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunredink) ／ [背後の二場面](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunsand)。

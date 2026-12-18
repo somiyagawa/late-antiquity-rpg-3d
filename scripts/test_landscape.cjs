@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhGraniteNaos,mhGraniteSurface,mhNaosDoor,mhNaosDoorSurface,mhSouthSurface,mhSanctuarySouth,mhSanctuaryWest,mhSanctuaryEast,mhDyadWest,mhDyadDoor,mhDyadSurface,mhAmunWingSurface,mhAmunWing,mhAmunJamb,mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={mhPurification,mhGraniteNaos,mhGraniteSurface,mhNaosDoor,mhNaosDoorSurface,mhSouthSurface,mhSanctuarySouth,mhSanctuaryWest,mhSanctuaryEast,mhDyadWest,mhDyadDoor,mhDyadSurface,mhAmunWingSurface,mhAmunWing,mhAmunJamb,mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -977,7 +977,7 @@ console.log(Object.keys(views).length,'CPU views rendered, Pamoun animation OK')
 
 // Check the west bank as built and rotated into the real map. A mirrored
 // plate would invert the direction of the inscriptions on the rear face.
-for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','amundyad','amunwest','amunsanctuary','amunseated','amunnatron','amunincense','amunreturn','amungranite','amunbackwall','habu','ramesseum']){
+for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','amundyad','amunwest','amunsanctuary','amunseated','amunnatron','amunincense','amunreturn','amungranite','amunbackwall','amunwater','habu','ramesseum']){
   const b=new Nc();
   const {mhWestStudy,mhWestTemple}=window.test;
   mhWestStudy(b,id);
@@ -988,6 +988,12 @@ for(const id of ['tt100','tt100water','tt69','qv66','kv2','kv6','amunsouth','amu
   assert.ok(b.k.length/3<85000,id+' triangle budget');
   const [a,r,,t]=p.corners, dir=id==='ramesseum'?-1:1;
   assert.ok((r[0]-a[0])*dir>0&&t[1]>a[1]);
+  if(id==='amunwater'){
+    const [west,east,top]=window.test.mhPurification(true).corners;
+    assert.ok(west[0]===14.47&&east[0]===west[0]&&west[2]>.5&&east[2]<1.5&&east[2]>west[2]);
+    assert.ok(Math.abs((top[1]-west[1])/(east[2]-west[2])-.75)<1e-6);
+    assert.match(html,/amunwater:\[53,189\],amunnemset:\[55,191\],amunrebus:\[137,275\]/);
+  }
   if(id==='amungranite'){
     for(const field of [true,false]){
       const buf={},panel=window.test.mhGraniteNaos(field);
@@ -1452,10 +1458,12 @@ for(const backend of ['webgl','cpu']){
   const requests=[];
   context.Image=class {set src(url){requests.push(this);this.url=url}};
   const room={dispose(){}};
-  window.test.mhTempleInside({id:'temple_medinet_habu'},room);
+  window.test.mhTempleInside({id:'temple_medinet_habu'},room,'low');
+  assert.equal(room.amunLimit,640);
   assert.equal(links.at(-1).href,'./landscape.html?lang=en#amunsouth');
   assert.deepEqual(requests.map(r=>r.url),['./assets/thebes/amunsouth.webp','./assets/thebes/amunnorth.webp',
-    './assets/thebes/amunleft.webp','./assets/thebes/amunright.webp','./assets/thebes/amundyad.webp','./assets/thebes/amunwest.webp','./assets/thebes/amunsanctuary.webp','./assets/thebes/amunseated.webp','./assets/thebes/amunnatron.webp','./assets/thebes/amunincense.webp','./assets/thebes/amunreturn.webp','./assets/thebes/amungranite.webp']);
+    './assets/thebes/amunleft.webp','./assets/thebes/amunright.webp','./assets/thebes/amundyad.webp','./assets/thebes/amunwest.webp','./assets/thebes/amunsanctuary.webp','./assets/thebes/amunseated.webp','./assets/thebes/amunnatron.webp','./assets/thebes/amunincense.webp','./assets/thebes/amunreturn.webp','./assets/thebes/amungranite.webp','./assets/thebes/amunwater.webp']);
+  assert.equal(links.at(-10).href,'./landscape.html?lang=en#amunwater');
   assert.equal(links.at(-9).href,'./landscape.html?lang=en#amungranite');
   assert.equal(links.at(-8).href,'./landscape.html?lang=en#amunreturn');
   assert.equal(links.at(-7).href,'./landscape.html?lang=en#amunincense');
