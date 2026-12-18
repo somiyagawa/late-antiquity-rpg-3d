@@ -2759,6 +2759,7 @@ function mhWestJournal(zone,ground){
   const reading=reader?document.createElement('a'):null;
   const dyad=view==='amunsouth'?document.createElement('a'):null;
   const sanctuary=dyad?document.createElement('a'):null;
+  const granite=dyad?document.createElement('a'):null;
   const naosWall=dyad?document.createElement('a'):null;
   const northWall=dyad?document.createElement('a'):null;
   const natron=dyad?document.createElement('a'):null;
@@ -2788,6 +2789,8 @@ function mhWestJournal(zone,ground){
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
     if(dyad){
+      granite.href='./landscape.html'+(en?'?lang=en':'')+'#amungranite';
+      granite.textContent=en?'Naos chamber · Granite shrine and west reliefs ↗':'ナオス室西壁・花崗岩の祠と奉献図を見る ↗';
       naosWall.href='./landscape.html'+(en?'?lang=en':'')+'#amunreturn';
       naosWall.textContent=en?'Naos chamber · Milk offering and return doorway ↗':'ナオス室南壁・乳の奉献と聖所への門を見る ↗';
       northWall.href='./landscape.html'+(en?'?lang=en':'')+'#amunincense';
@@ -2816,6 +2819,8 @@ function mhWestJournal(zone,ground){
     note.after(reading);
   }
   if(dyad){
+    granite.target='_blank';granite.rel='noopener';granite.style.cssText=link.style.cssText+';display:block';
+    note.after(granite);
     naosWall.target='_blank';naosWall.rel='noopener';naosWall.style.cssText=link.style.cssText+';display:block';
     note.after(naosWall);
     northWall.target='_blank';northWall.rel='noopener';northWall.style.cssText=link.style.cssText+';display:block';
@@ -2842,7 +2847,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    naosWall?.remove();northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    granite?.remove();naosWall?.remove();northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -2970,6 +2975,95 @@ function mhSouthSurface(geo,panel){
   geo.setAttribute('uv',new pt(uv,2));
 }
 
+// Room P, looking west. OIP 136, pls. 6, 49, 111–112, 142.
+// Hölscher, OIP 41 fig. 15: 1.38 × 1.08 m, height 2.15 + .46 m.
+// 500 drawing units per metre. Only depth is compressed
+// within the one-cell walk bay. The front stays behind the player.
+function mhGraniteNaos(field){
+  const x=field?12.5:0,z=field?.53:0,h=field?2.52:3.6,w=h*.45;
+  return {opt:{key:'amungranite',field},corners:[
+    [x-w,0,z],[x+w,0,z],[x+w,h,z],[x-w,h,z]]};
+}
+
+// Single atlas, west wall at left, granite at right. The CPU ray caster
+// needs a single rectangle, so composite the elevation at load time.
+function mhGraniteElevation(ctx,image){
+  const {width,height}=ctx.canvas;
+  ctx.save();
+  ctx.scale(width/1350,height/1500);
+  const sx=image.width/2100,sy=image.height/1500;
+  ctx.drawImage(image,0,0,1350*sx,image.height,0,0,1350,1500);
+  ctx.beginPath();
+  for(const [u,v] of [[330,1500],[330,480],[325,480],[325,425],[648,195],
+                      [702,195],[1025,425],[1025,480],[1020,480],[1020,1500]])ctx.lineTo(u,v);
+  ctx.closePath();
+  ctx.clip();
+  ctx.drawImage(image,1050*sx,0,1050*sx,image.height,0,0,1050,1500);
+  ctx.restore();
+}
+
+function mhGraniteSurface(geo,panel){
+  const [a,b,,d]=panel.corners,field=panel.opt.field,pos=[],uv=[];
+  const depth=field?.145:1.296;
+  // Positive z projects toward the visitor. The cavity has its own
+  // reveals, soffit, sill and back. No image or door is inferred inside.
+  function vertex([u,v,z,s=u+1050,t=v]){
+    pos.push(a[0]+(b[0]-a[0])*u/1350,d[1]*(1-v/1500),a[2]+depth*z);
+    uv.push(s/2100,1-t/1500);
+  }
+  function quad(...p){
+    for(const i of [0,1,2,0,2,3])vertex(p[i]);
+  }
+  function face(l,r,t,h,z){
+    quad([l,h,z],[r,h,z],[r,t,z],[l,t,z]);
+  }
+  quad([0,1500,0,0],[1350,1500,0,1349],[1350,0,0,1349],[0,0,0,0]);
+  if(field){
+    // The walk renderer cuts away the blocked row at the corners.
+    for(const [l,r] of [[-497,0],[1350,1847]]){
+      quad([l,1500,0,12],[r,1500,0,300],[r,0,0,300,1090],[l,0,0,12,1090]);
+    }
+  }
+  face(330,1020,480,570,1);
+  face(330,530,570,1400,1);
+  face(820,1020,570,1400,1);
+  face(330,1020,1400,1500,1);
+  // Rebate from .58 to .52 m. The inner recess is .56 m deep.
+  const lip=1-.09/1.08,back=lip-.56/1.08;
+  face(530,545,570,1400,lip);
+  face(805,820,570,1400,lip);
+  face(545,805,570,1400,back);
+  quad([545,1400,lip],[545,1400,back,1855],[545,570,back,1855],[545,570,lip]);
+  quad([805,1400,back,1595],[805,1400,lip],[805,570,lip],[805,570,back,1595]);
+  quad([530,1400,1],[530,1400,lip,1590],[530,570,lip,1590],[530,570,1]);
+  quad([820,1400,lip,1860],[820,1400,1],[820,570,1],[820,570,lip,1860]);
+  quad([530,570,back,1598,835],[820,570,back,1852,835],[820,570,1],[530,570,1]);
+  quad([530,1400,1],[820,1400,1],[820,1400,back,1852,1130],[530,1400,back,1598,1130]);
+  // Raised outer torus mouldings. Reuse unpainted stone on the sides.
+  for(const x of [359,991]){
+    const rim=[[-15,1],[-11,1.018],[0,1.03],[11,1.018],[15,1]];
+    for(let i=1;i<rim.length;i++){
+      const [l,z]=rim[i-1],[r,w]=rim[i];
+      quad([x+l,1400,z],[x+r,1400,w],[x+r,486,w],[x+l,486,z]);
+    }
+  }
+  for(const side of [-1,1]){
+    const edge=675+345*side,eave=675+350*side,ridge=675+27*side;
+    const outside=(...points)=>quad(...(side===1?points:points.reverse()));
+    // Run the grain along the height, using the dark strip above the roof.
+    outside([edge,1500,1,2090,185],[edge,1500,0,2090,5],
+            [edge,480,0,1360,5],[edge,480,1,1360,185]);
+    outside([eave,480,1.012],[eave,480,.01,1400],[eave,425,.01,1400],[eave,425,1.012]);
+    outside([eave,425,1.012],[eave,425,.01,1400],[ridge,195,.01,1400],[ridge,195,1.012]);
+  }
+  face(325,1025,425,480,1.012);
+  quad([325,425,1.012],[1025,425,1.012],[702,195,1.012],[648,195,1.012]);
+  quad([648,195,1.012],[702,195,1.012],[702,195,.01],[648,195,.01]);
+  quad([325,480,.01],[1025,480,.01],[1025,480,1.012],[325,480,1.012]);
+  geo.setAttribute('position',new pt(pos,3));
+  geo.setAttribute('uv',new pt(uv,2));
+}
+
 // O north and P south (OIP 136 pls. 5–6). Preserve the blocked cell
 // between the two bays. The doorway is at the east on both elevations.
 function mhNaosDoor(field,fromP){
@@ -3089,6 +3183,7 @@ function mhTempleInside(zone,ground){
     mhWestImage(mhSanctuarySouth(true),ground);
     mhWestImage(mhNaosDoor(true,false),ground);
     mhWestImage(mhNaosDoor(true,true),ground);
+    mhWestImage(mhGraniteNaos(true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -3668,7 +3763,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   ld68:{ld:68,crop:[126/1517,132/2004,1275/1517,1540/2004]},
-  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},amunreturn:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},amunreturn:{},amungranite:{},amunbackwall:{},
   habu:{crop:[182/2157,199/1630,1784/2157,1189/1630],ld:211},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -4080,6 +4175,16 @@ function mhWestStudy(m,id){
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
     return;
   }
+  if(id==='amungranite'||id==='amunbackwall'){
+    const panel=mhGraniteNaos(false);
+    panel.opt.key=id;
+    m.box(0,0,-.18,3.24,.35,3.6,Ee('#baa486'),17);
+    if(id==='amungranite'){
+      for(const x of [-1.08,0,1.08])m.box(x,-.09,.81,1.077,1.63,.09,Ee('#b0987d'),17);
+    }
+    mhRelief(m,'thebes',panel.corners,panel.opt);
+    return;
+  }
   if(id==='amunincense'||id==='amunreturn'){
     const panel=mhNaosDoor(false,id==='amunreturn');
     m.box(0,0,-.40,3.53,.35,panel.corners[2][1],Ee('#c6ac84'),17);
@@ -4134,7 +4239,8 @@ function mhWestStudy(m,id){
 // stela and the portion lost below its inscription are masked.
 function mhWestImage(panel,ground,redraw,cpu=false){
   if(typeof Image==='undefined'||typeof document==='undefined')return;
-  const id=panel.opt.key, {crop=[0,0,1,1],ink}=MH_THEBES[id];
+  const wall=panel.opt.key==='amunbackwall';
+  const id=wall?'amungranite':panel.opt.key, {crop=[0,0,1,1],ink}=MH_THEBES[id];
   const wing=id==='amunleft'||id==='amunright';
   const image=new Image(), dispose=ground.dispose;
   let plane, active=true;
@@ -4152,7 +4258,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
   image.decoding='async';
   image.onload=()=>{
     if(!active)return;
-    const [x,y,w,h]=crop, W=w*image.width,H=h*image.height;
+    const [x,y,w,h]=wall?[0,0,1350/2100,1]:crop, W=w*image.width,H=h*image.height;
     const copy=!!MH_THEBES[id].ld||!!ink;
     const f=copy?1:Math.min(1,(cpu?960:redraw?2048:1536)/Math.max(W,H));
     const canvas=document.createElement('canvas');
@@ -4163,7 +4269,8 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       // Whole-pixel translation only. No interpolation on the boundaries of signs.
       ctx.imageSmoothingEnabled=false;
       ctx.drawImage(image,-Math.round(x*image.width),-Math.round(y*image.height));
-    }else ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
+    }else if(cpu&&!wall&&id==='amungranite')mhGraniteElevation(ctx,image);
+    else ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
     // Ant. II, pl. 11 left the cartouches blank. Do not fill them in.
     const procession=id==='habubull';
     if(procession)mhHabuProcession(ctx);
@@ -4224,7 +4331,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
         }
       }
       ctx.putImageData(pixels,0,0);
-    }else if(!wing){
+    }else if(!wing&&id!=='amungranite'){
       // Transition from the surviving paint into the undecorated study
       // surface, keeping the accession marks and paper margins outside.
       const W=pixels.width,H=pixels.height;
@@ -4246,6 +4353,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     }
     if((id==='amundyad'||id==='amunwest'||id==='amunsanctuary')&&!cpu)mhDyadSurface(geometry,panel);
     else if((id==='amunincense'||id==='amunreturn')&&!cpu)mhNaosDoorSurface(geometry,panel);
+    else if(id==='amungranite'&&!wall&&!cpu)mhGraniteSurface(geometry,panel);
     else if(id==='amunnatron'&&panel.opt.field)mhSouthSurface(geometry,panel);
     else if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
     else{
@@ -4255,10 +4363,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const solid=(copy&&id!=='ld68')||wing||id==='amunreturn'||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
+    const solid=(copy&&id!=='ld68')||wing||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
     const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
-    if((id==='amunreturn'||id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
+    if((id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
       material.emissiveMap=map;
       material.emissive.setRGB(.09,.075,.06);
     }else if(id==='ld68'&&!cpu){

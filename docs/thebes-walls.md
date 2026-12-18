@@ -10,6 +10,17 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月19日　ナオス室Pの西壁と花崗岩の祠
+
+本編は `thebes` → `v13_thebes_west` → `temple_medinet_habu`。右奥の通路を上がり、(12,1) または (13,1) で上を向く。建築上の西が画面の奥。[正面と側面](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amungranite) ／ [脇柱](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunredink) ／ [背後の二場面](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunsand)。
+
+- **寸法**　U. Hölscher, [*The Excavation of Medinet Habu II*, OIP 41 (1939)](https://isac.uchicago.edu/publications/excavation-medinet-habu-volume-2-temples-eighteenth-dynasty), [p. 15, fig. 15](https://isac-assets.s3.amazonaws.com/isac-publications/oip41.pdf#page=41)。本体幅1.38、奥行き1.08、軒幅1.40、高さ2.15＋頂部0.46 m。内法幅0.52、奥行き0.56 m。見学用立体は1 mを1.2表示単位に換算。頂部の平坦面、縁の丸み、色むらと石目は近似。壁の一部を外して運び入れた痕跡が報告されている。施工用の番号は壁面装飾に転用しない。
+- **位置と図像**　The Epigraphic Survey, [*Medinet Habu IX*, OIP 136 (2009)](https://doi.org/10.83354/0bmx-9c38), [p. xxiv](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=24), [pp. 37–38, nn. 19–20](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=77), [pls. 6](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=141), [48–49](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=184)。後設の祠が西壁中央で古い二場面を遮る。左はトトメス3世の献香、右は直立する王が台上の生殖神形のアメン・ラーに砂を捧げる場面。後代の前屈姿勢を採らず、上は南壁と同じ ẖkr 帯。アマルナ期の損傷後の再刻、左上の漆喰補修を踏まえ、中世の顔や腕の打ち欠きは遡及しない。
+- **赤書き**　同書 [pp. 77–78](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=117), [pls. 111–112](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=249), [142](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=280)。初期調査で無銘とされた桃色花崗岩の脇柱に、清掃を経てプトレマイオス9世初回治世（前116〜107年）の王号が確認された。彫刻用下書きと考えられ、上の有翼日輪も矩形の彫り残し。赤書きの年代から石祠の設置年までは確定できない。左右の枠の位置だけを示し、[実際の字形と残存範囲は原図112](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/34)に直結。壁の文字も補作しない。
+- **推定と未改修**　3世紀に祠の右側が残る想定。コプト期と推定される破砕、近現代のセメント接合、時期不明の焼損は再現しない。内部の像・扉・祭儀・入室可否は保留。人物・彩色と目地は独自略図。見学時の壁単独表示は分析用。CPUでは正投影の合成面を使う。本編は共通の画像1枚と68三角形を追加し、既存の通路に合わせ張り出しを0.15マス以内に圧縮。北・東壁、六室全体の実寸動線、現地の人物と会話は未改修。
+
+Room P, facing west. The granite shrine masks two earlier offerings. The cutaway reveals incense on the left and sand on the right. The painted titulary dates to 116–107 BCE, but the installation date is uncertain. The study follows Hölscher’s measurements. Walk depth is compressed. The red borders indicate positions only. Consult plate 112 for the signs. Colour survival, fittings and access in the third century remain uncertain.
+
 ## 2026年12月19日　ナオス室南壁の乳の奉献と聖所への門
 
 `thebes` → `v13_thebes_west` → `temple_medinet_habu`。本編の右奥では記録のある (12,2) を避け、(13,3) から上へ二歩、左へ二歩進んで (11,1) で左を向く。[南壁全景](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunreturn)・[写真と線画](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/26)。

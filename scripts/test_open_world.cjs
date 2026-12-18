@@ -129,4 +129,11 @@ for(const x of [11,12]){
   context.mhWalkCamera(.05,new Vec(x,0,1),1024,680);
   assert.ok(o.target.y<.6);
 }
+for(const x of [11,12,13,14]){
+  C.yaw=0;
+  context.mhWalkCamera(.05,new Vec(x,0,1),1024,680);
+  assert.ok(o.target.y>1.3&&o.target.z<1&&o.position.z<=1.401);
+  context.mhWalkCamera(.05,new Vec(x,0,3),1024,680);
+  assert.ok(o.target.y<.6);
+}
 console.log('Amun portal',tris,'triangles, aisle and walk framing OK');

@@ -16,12 +16,12 @@ function mhWalkCamera(dt, pos, width, height) {
   let safe=1;
   for(let j=1;j<=24;j++){const f=j/24;if(blocked(targetX+dx*f,headY+dy*f,targetZ+dz*f)){safe=Math.max(.06,(j-1)/24-.035);break}}
   // The passable cells do not block the camera, but the lintel above
-  // them hides the west relief. Stay on its sanctuary side when facing west.
+  // them hides the west relief in O or the naos in P. Stay inside when facing west.
+  const fromP=pos.x>=10;
   const seated=It?.id==='temple_medinet_habu'?
-    yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)*yt(2*Math.cos(yaw)-1,0,1):0;
+    yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-(fromP?12.5:7.5)),0,1)*yt(2*Math.cos(yaw)-1,0,1):0;
   if(seated)safe-=seated*Math.max(0,safe-.40/desired);
   // Frame the side walls of O and the south wall of P above the player.
-  const fromP=pos.x>=10;
   const sideWall=It?.id==='temple_medinet_habu'?
     yt(1-Math.abs(pos.z-1)-(fromP?Math.abs(pos.x-11):Math.abs(Math.abs(pos.x-7.5)-1.5)),0,1)*
     yt(2*(fromP?-1:Math.sign(pos.x-7.5))*Math.sin(yaw)-1,0,1):0;
