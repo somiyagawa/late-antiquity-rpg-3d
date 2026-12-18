@@ -34,7 +34,7 @@ for host in "${hosts[@]}"; do
   # Two independent lanes overlap network waits within the ten-minute job.
   # Browser profiles stay fresh. Only the HTTP cache is reused per lane.
   views=(
-    pharos porters pamoun syene sphinx dream giza saqqara
+    pharos pharosgate porters pamoun syene sphinx dream giza saqqara
     southcourt eastgate colonnade memphis babylon nileboat mooring quaysteps
     coptos coptosgate coptosmammisi coptostemenoi coptosriver tebtunis tebtunisdromos tebtunisdeipneteria
     tebtunishouses tebtunissanctuary tebtuniscemetery crocodilopolis crocodilopolisentry crocodilopolissanctuary crocodilopolispool crocodilopoliscanal

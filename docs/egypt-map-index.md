@@ -159,7 +159,7 @@
 | `v13_alex_bookmarket` | 書物商の小路 | 地上 | `alexandria_q_brucheion` | 要照合 |
 | `v13_alex_serapeum` | セラペイオンの回廊 | 地上 | `alex_shoqafa` `alexandria_q_rhakotis` `alexandria_rhakotis` | 要照合 |
 | `v15_med_ship` | 東地中海を渡る船 | 地上 | `district_alexandria_harbour` `v15_gaza_port` | [甲板・レオン](alexandria-streets.md) |
-| `pharos_court` | ファロス大灯台 — 入口への斜路 | 地上 | `alexandria` `alexandria_polis` `pharos_f1` `pharos_f2` `pharos_lantern` `pharos_terrace` | 要照合 |
+| `pharos_court` | ファロス大灯台 — 入口への斜路 | 地上 | `alexandria` `alexandria_polis` `pharos_f1` `pharos_f2` `pharos_lantern` `pharos_terrace` | [南門・敷居・通路の見込み](landscape-3c.md#2026-12-19ファロス大灯台の門)。斜路本体・運搬・会話は残る |
 | `alexandria_mouseion` | ムーセイオン — 列柱の散歩道 | 地上 | `alexandria_q_brucheion` `mouseion_oikos` | 要照合 |
 | `lake_delta_north` | デルタ北岸の潟湖を渡る舟 | 地上 | `alexandria` `alexandria_polis` `pelusium` | 要照合 |
 | `road_libya_coast` | リビア海岸の道 | 地上 | `alexandria_polis` `alexandria_q_rhakotis` `alexandria_rhakotis` `siwa_oasis` `w_paraetonium` | 要照合 |

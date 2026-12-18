@@ -416,6 +416,16 @@ PAMOUN = (
 )
 
 
+PHAROS_GATE = (
+    ('i.frustum(e,m,n,p,p,x,x,v,c,U.ashlar,h);',
+     'r.door?mhPharosShell(i,e,m,n,p,x,v,c,h,t+l(a.door.sill)):i.frustum(e,m,n,p,p,x,x,v,c,U.ashlar,h);'),
+    ('g(e+Y,W,n+V,0,1,z,k),g(e-Y,W,n-V',
+     'if(!(r.door&&B>=2&&B<=4&&Math.abs(Y)<l(4)))g(e+Y,W,n+V,0,1,z,k);g(e-Y,W,n-V'),
+    ('if(r.door){let B=a.door,I=t+l(B.sill),G=(I-m)/v,W=(p+(x-p)*G)/2,V=n+W;i.quad([e-l(B.w/2),I,V+.03],[e+l(B.w/2),I,V+.03],[e+l(B.w/2),I+l(B.h),V+.03],[e-l(B.w/2),I+l(B.h),V+.03],f,[e,I,n],U.dark),i.box(e-l(B.w/2+.35),I,V+l(.2),l(.7),l(.5),l(B.h+.2),h,U.ashlar),i.box(e+l(B.w/2+.35),I,V+l(.2),l(.7),l(.5),l(B.h+.2),h,U.ashlar),i.box(e,I+l(B.h),V+l(.25),l(B.w+1.9),l(.6),l(.9),h,U.ashlar,c)}',
+     '/* South entrance built by mhPharosShell. */'),
+)
+
+
 def adapt_landscape(body, restore=False):
     if restore:
         if START not in body and END not in body:
@@ -440,7 +450,7 @@ def adapt_landscape(body, restore=False):
         body = body.replace("function mhRealSiteDetails(zoneId, addMon) {\n  if (zoneId === 'giza_sphinx') {\n    // Match the compact terrace mesh in drawSphinxTerrace, not the plateau's scale.\n    addMon({x:9.76, z:4.13, ground:true, build:m=>mhDreamStela(m,9.76,0,4.13,.14)});\n    return;\n  }\n  const stone =".encode(), 'function mhRealSiteDetails(zoneId, addMon) {\n  const stone ='.encode())
         body = body.replace(b'templeStoneCarver,portFront:mhPortFront});if(i.id==="alexandria_polis")',
                             b'templeStoneCarver});if(i.id==="alexandria_polis")')
-    changes = CHANGES
+    changes = CHANGES + PHAROS_GATE
     if not restore or SAQQARA_EDITS[0][1].encode() in body:
         changes += SAQQARA_EDITS
     if not restore or VEH_YARD[0].encode() not in body:

@@ -62,7 +62,12 @@ function mhWalkCamera(dt, pos, width, height) {
   // The blind bay is less than a tile deep. Fit the 1.68-high register
   // while looking back, then ease into the ordinary lens on turning away.
   const normalFov=height>width?69:63;
-  const fov=normalFov+(98-normalFov)*cloth+(fromN?0:99-normalFov)*vestibule;
+  // Look up the ramp from the approach. Restore the ordinary lens near
+  // the door, on turning aside, or when the boom is forced against a wall.
+  const gate=It?.id==='pharos_court'?
+    yt((pos.z-2)/5,0,1)*yt(2*Math.cos(yaw)-1,0,1)*yt((C.dist/scale-1.9)/1.4,0,1):0;
+  C.look.y+=gate*scale*1.69;
+  const fov=normalFov+(72-normalFov)*gate+(98-normalFov)*cloth+(fromN?0:99-normalFov)*vestibule;
   if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}
   o.lookAt(C.look);
 }

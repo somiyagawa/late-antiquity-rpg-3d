@@ -23,7 +23,7 @@ const anchor = 'window.Mihr3D={';
 assert.equal(engine.split(anchor).length,2);
 const window = {};
 const context = {window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance};
-const extract = 'window.test={mhBreadWall,mhBreadSurface,mhVestibule,mhVestibuleSurface,mhClothing,mhClothingSurface,mhPurification,mhGraniteNaos,mhGraniteSurface,mhNaosDoor,mhNaosDoorSurface,mhSouthSurface,mhSanctuarySouth,mhSanctuaryWest,mhSanctuaryEast,mhDyadWest,mhDyadDoor,mhDyadSurface,mhAmunWingSurface,mhAmunWing,mhAmunJamb,mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
+const extract = 'window.test={zy,mhPharosExterior,Ee,mhBreadWall,mhBreadSurface,mhVestibule,mhVestibuleSurface,mhClothing,mhClothingSurface,mhPurification,mhGraniteNaos,mhGraniteSurface,mhNaosDoor,mhNaosDoorSurface,mhSouthSurface,mhSanctuarySouth,mhSanctuaryWest,mhSanctuaryEast,mhDyadWest,mhDyadDoor,mhDyadSurface,mhAmunWingSurface,mhAmunWing,mhAmunJamb,mhQurnaCourt,mhWestStudy,mhWestTemple,mhWestJournal,mhLuxorKing,kp,Ny,mhSoknopaiouNesos,mhCrocodilopolisPrecinct,mhTebtunisPrecinct,mhCoptosPrecinct,mhAbydosPrecinct,mhDenderaPrecinct,mhGebeleinRidge,mhElephantineKhnum,mhElephantineSatet,mhElephantineNesmeti,mhDjoserPrecinct,mhBabylonQuay,mhNileTrader,mhBabylonSteps,mhBabylonLion,mhPhilaeIsland,mhEsnaInterior,mhEdfuCourtColumn,xi,St,we,mhGizaSphinx,mhTempleInside,mhTempleStudy,MH_TEMPLE_VIEWS,mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp};';
 vm.runInNewContext(engine.replace(anchor,extract+anchor),context);
 const {mhKaranisTemples,mhKaranisSite,mhTigrisLandingSite,mhVehArdashirSite,mhSeleuciaRuins,mhCtesiphonWallSite,mhHatraIwans,mhNisibisBank,mhEdessaShops,mhZeugmaSpan,mhZeugmaWest,mhZeugmaEast,mhZeugmaView,mhCanopicField,mhPortFront,mhHarbourStudy,mhAlexPedestrian,Vc,P0,mhDressSpec,mhBearingSpec,O,Xh,S0,Oc,kh,mhXf,Nc,Jp,jp} = window.test;
 for(const [id,build] of Object.entries({karanis:mhKaranisSite,v13_ctes_river:mhTigrisLandingSite,w_seleucia:mhVehArdashirSite,ctesiphon:mhCtesiphonWallSite,w_hatra:mhHatraIwans,w_nisibis:mhNisibisBank,w_edessa:mhEdessaShops})){
@@ -214,6 +214,31 @@ if(global.gc)global.gc();
 }
 for(const key of ['alexandria','alexmarket']){
   assert.ok(html.includes('data-key="'+key+'"') && html.includes(key+':['+"'alexandria'"));
+}
+// In both meshes a ray along the ramp must pass the old wall and hit the
+// recessed passage. Test at several heights including the former windows.
+assert.ok(html.includes('data-key="pharosgate"') && html.includes("pharosgate:['pharos'"));
+for(const court of [true,false]){
+  const m=new Nc(),u=court?1/1.85:1,sill=court?11.1:11;
+  if(court)window.test.zy(m,0,0,0,{}, {door:true,parts:{ramp:false}});
+  else window.test.mhPharosExterior(m,window.test.Ee);
+  console.log(court?'Pharos court':'Pharos exterior',m.k.length/3,'triangles');
+  assert.ok(m.p.every(Number.isFinite)&&m.k.length/3<(court?2100:12200));
+  for(const y of [.3,1.75,4.3,7.2,10.9]){
+    const hits=[];
+    for(let i=0;i<m.p.length;i+=9){
+      const [x0,y0,z0,x1,y1,z1,x2,y2,z2]=m.p.slice(i,i+9).map(t=>t/u);
+      const d=(y1-y2)*(x0-x2)+(x2-x1)*(y0-y2);
+      if(Math.abs(d)<1e-8)continue;
+      const a=((y1-y2)*(-x2)+(x2-x1)*(y+sill-y2))/d;
+      const b=((y2-y0)*(-x2)+(x0-x2)*(y+sill-y2))/d;
+      if(a>=0&&b>=0&&a+b<=1)hits.push(a*z0+b*z1+(1-a-b)*z2);
+    }
+    assert.ok(Math.abs(Math.max(...hits)-8.1)<1e-5,'blocked Pharos entrance '+[court,y,Math.max(...hits)]);
+  }
+  for(const x of [-2.45,2.45])for(const z of [15,12.9])for(const y of [0,11.5]){
+    assert.ok(m.k.some((k,i)=>k===16&&Math.hypot(m.p[i*3]/u-x,m.p[i*3+1]/u-y-sill,m.p[i*3+2]/u-z)<1e-5));
+  }
 }
 for(const id of ['pharos','emporium']){
   assert.ok(html.includes('data-key="'+id+'"') && html.includes(id+':['+"'"+id+"'"));

@@ -765,3 +765,13 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 見学は `#luxor` 全景、`#luxoreast` 交腕像、`#luxorface` 東翼立像頭部、`#luxorseated` 東坐像、`#luxorwest` 西端白冠像。本編の六体は合計130,420三角形。見学全景は建物込み19,388、近景は最大40,072。処理時間と端末の速度は別途実測が必要。
 
 ルクソールの第一庭の巨像と小像、坐像の肩・背柱・台座の実銘、旗竿溝とカデシュ図の細部は未照合。次は第一庭の転用像とラムセス2世製作像の差を公刊図版から調べる。既存の列柱廊・壁面記録を保持し、神殿内部の彫像、参道の人々と会話は別に検証する。エジプト各地でも像ごとの原位置・石種・時期を照合する。
+
+## 2026-12-19　ファロス大灯台の門
+
+[南斜路から見る入口](https://late-antiquity-rpg-3d.vercel.app/landscape.html#pharosgate) ／ [海側からの全景](https://somiyagawa.github.io/late-antiquity-rpg-3d/landscape.html#pharos)
+
+- **遺物と復元値**　[CEAlex「Antiquité」末尾の水中調査・写真測量の段落](https://www.cealex.org/valorisation/expositions/ports-dalexandrie/antiquite/) は北西区の断片からドリス式の門を図上復元し、開口を高さ11.5 m、幅4.9 m、奥行き2.1 mとする。[Isabelle Hairy, « Le phare d’Alexandrie, concentré de géométrie », *La Recherche* 394 (février 2006), pp. 47–49, « Sept fragments immergés », « Culte dynastique » と図1](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/Alexandria/AlexPharos-Hairy2006.pdf#page=4) では7断片、全高12.7 m、アスワン産桃色花崗岩の巨石3点。石材と規模の確度は高い。開口と全高の差1.2 mをまぐさに配したのは模型上の判断。縦枠の幅、縁の刳形断面は略案。破片の割れ目を当時の石の継ぎ目にしない。
+- **年代**　[Strabo XVII.1.6](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A1%2A.html#1.6) の東端の白い塔と [RPC III 5368 裏面](https://rpc.ashmus.ox.ac.uk/coins/3/5368) の帝政期の塔を参照。アッダーの旅（240〜270年代）までヘレニズム期の門が残ったと仮定。3世紀の戸口の姿は不明。[CEAlex の発掘概要](https://pharos.cealex.org/archaeological-excavations/) は複数時期の建物と別種の門材も報告する。海底の別建物や王像を門脇に一括配置せず、後代の修復・崩落・要塞も描かなかった。
+- **本編**　alexandria_polis の縮尺と pharos_court の斜路で同じ門を生成。従来の斜路側の幅2.6 m・高さ4.4 mの黒い面と、全図側の閉じた板戸を更新。南面の石積みと窓を開口から外し、見込み、敷居、暗い通路と内開きの扉を作った。木戸の枚数、開き角、金具、色、奥の陰影は演出。入口の方位・高さ（全図11 m、斜路11.1 m）と斜路の勾配は既存の推定を保つ。通行は従来の2マス (7,0)・(8,0) から pharos_f1 へ。水甕のヘロ (8,3) と見習い (7,6) の脇を通る。斜路を上る徒歩視点だけ見上げて画角を広げ、振り向くか敷居へ近づくと元に戻す。門内の歩行は既存の別マップに切り替わる。内側の側室・斜路、運搬姿勢、会話の演出は未改修。
+
+The reconstructed doorway uses the CEAlex opening dimensions and Hairy’s three rose granite blocks. Its survival in Addā’s day is inferred. The southern position, moulding profiles, wooden leaves, fittings and lighting of the passage are conjectural. The playable ramp and the city model retain their existing sill elevations.

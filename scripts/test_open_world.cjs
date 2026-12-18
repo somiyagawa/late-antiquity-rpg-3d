@@ -80,6 +80,16 @@ vm.runInNewContext(portal+"\namunEastPortal('#cab090')",{
  box(x,y,z,w,h,d){check([x-w/2,y,z-d/2],[x+w/2,y+h,z+d/2]);tris+=12}
 });
 assert.ok(tris>0&&tris<1600);
+It.id='pharos_court';
+C.yaw=0;
+context.mhWalkCamera(.05,new Vec(8,0,9),1024,680);
+assert.ok(o.target.y>2.1&&Math.abs(o.fov-72)<.001,'look up to the lintel');
+C.yaw=Math.PI;
+context.mhWalkCamera(.05,new Vec(8,0,9),1024,680);
+assert.ok(o.target.y<.6&&o.fov===63,'ordinary view down the ramp');
+C.yaw=0;
+context.mhWalkCamera(.05,new Vec(8,0,1),1024,680);
+assert.ok(o.target.y<.6&&o.fov===63,'return to normal at the threshold');
 It.id='temple_medinet_habu';
 C.yaw=0;
 context.mhWalkCamera(.05,new Vec(8,0,9),1024,680);

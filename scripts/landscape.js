@@ -627,7 +627,7 @@ function mhLandscapeView(canvas,software=false) {
     const offshore=id==='pharos'||id==='emporium'||id==='giza'||id==='saqqara'||temple;
     scene.fog.near=id==='sphinx'?60:offshore?88:22;
     scene.fog.far=id==='sphinx'?492:offshore?343:196;
-    const span=id==='giza'?96:id==='coptos'?170:id==='tebtunis'?125:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?73:id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
+    const span=id==='giza'?96:id==='coptos'?170:id==='tebtunis'?125:id==='saqqara'?(xyz[2]>100?14:72):id==='babylon'?6:id==='nesmeti'?23:id==='satet'?34:id==='sphinx'?28:temple?Math.min(65,fo(MH_TEMPLE_VIEWS[id]).W*1.1):id==='syene'?10:id==='pharos'?(xyz[2]>10?12:73):id==='emporium'?55:id==='alexwalk'||id==='porters'||id==='pamoun' ? 9 : id==='alexandria' ? 34 : id==='zeugma' ? (xyz[1]<.5 ? 6 : 39) : id==='edessa' && xyz[1]<.5 ? 3 : id==='hatra' ? 24 : id==='veh' && xyz[0]<-30 ? 29 : 17;
     const extent=id==='tt100cast'?10:Object.hasOwn(MH_THEBES,id)?(id==='habu'||id==='ramesseum'?22:4):portrait!==null?10:span;
     Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,far:offshore?320:110});
     sun.shadow.camera.updateProjectionMatrix();
@@ -1973,7 +1973,7 @@ function mhPortFront(batch){
   function at(build,x,z){
     const m=new Nc();
     build(m,St);
-    const kinds={2:we.rock,3:we.paving,4:we.mudbrick,5:we.ashlar,7:we.rock,8:we.plaster,11:we.plaster,12:we.wood};
+    const kinds={2:we.rock,3:we.paving,4:we.mudbrick,5:we.ashlar,7:we.rock,8:we.plaster,11:we.plaster,12:we.wood,16:we.rock};
     for(let i=0,j=0;i<m.k.length;i++,j+=3)
       batch.a.push(x+m.p[j]/40,.013+m.p[j+1]/40,z+m.p[j+2]/40,
         m.n[j],m.n[j+1],m.n[j+2],m.c[j],m.c[j+1],m.c[j+2],kinds[m.k[i]]);
@@ -1981,9 +1981,74 @@ function mhPortFront(batch){
   at(mhPharosExterior,78,5);
   at(mhEmporiumQuay,81,55.5);
 }
+// Hairy 2006, pp. 47–49 and CEAlex, Ports d'Alexandrie, Antiquité.
+// Work in metres around the sill. Keep the approach and the two door cells.
+// The leaves, rebates and the passage behind the three monoliths are conjectural.
+function mhPharosGate(m,C,cx,sill,face,u){
+  const half=2.45,H=11.5,depth=2.1,stone=16,wood=12;
+  const rose=C('#b87b66'),edge=C('#d79b80'),shadow=C('#704639'),iron=C('#473933');
+  const tint=(c,s)=>c.map(v=>v*s),p=(x,y,z)=>[cx+x*u,sill+y*u,face+z*u];
+  const block=(x,y,z,w,d,h,c,k=stone)=>m.box(...p(x,y,z),w*u,d*u,h*u,c,k);
+  // Thin turned edges and a projecting head cast shadows on the polished faces.
+  block(0,-.38,-1.2,8.5,2.4,.38,C('#a26a58'));
+  for(const s of [-1,1]){
+    block(s*(half+.61),0,-depth/2,1.22,depth,H,rose);
+    for(const [x,d,w,c] of [[.07,.045,.12,edge],[.18,.028,.09,shadow],[.29,.075,.14,rose],
+                            [.41,.10,.08,edge],[1.04,.044,.12,shadow],[1.14,.105,.105,edge]]){
+      block(s*(half+x),0,d/2,w,d,H,c);
+    }
+  }
+  block(0,H,-depth/2,7.88,depth,1.2,rose);
+  m.under(...p(0,H,-depth/2),7.88*u,depth*u,shadow,stone);
+  for(const [y,w,d,h,c] of [[0,5.18,.045,.13,edge],[.14,5.36,.03,.08,shadow],[.23,5.64,.075,.13,rose],
+                            [.36,5.8,.1,.09,edge],[.83,7.88,.06,.1,shadow],[.93,7.88,.14,.09,rose],[1.02,7.88,.22,.18,edge]]){
+    block(0,H+y,d/2,w,d,h,c);
+    m.under(...p(0,H+y,d/2),w*u,d*u,shadow,stone);
+  }
+  // A cool return behind the threshold, with light falling off towards the turn.
+  block(0,0,-7,6,.2,H,C('#201d1c'),U.dark);
+  for(let j=0;j<5;j++){
+    const z=-depth-j-.5, c=tint(C('#987453'),1-j*.19);
+    block(0,-.24,z,5.1,1,.24,c);
+    for(const s of [-1,1])block(s*2.55,0,z,.2,1,H,c,U.ashlar);
+  }
+  m.under(...p(0,H,-4.6),5*u,5*u,C('#3b2d28'),U.dark);
+  // Inward swung leaves. Edges, planks and straps share a local hinge axis.
+  for(const s of [-1,1]){
+    const pt=(a,y,b)=>p(s*(2.42-.6*a-.8*b),y,-depth-.02-.8*a+.6*b);
+    const board=(a,y,b,w,h,d,col,k)=>{
+      const q=[pt(a,y,b),pt(a+w,y,b),pt(a+w,y+h,b),pt(a,y+h,b)];
+      const ref=pt(a+w/2,y+h/2,b-d/2);
+      m.quad(...q,col,ref,k);
+      for(const [i,j,x] of [[0,3,a],[1,2,a+w]]){
+        m.quad(q[i],q[j],pt(x,y+h,b-d),pt(x,y,b-d),tint(col,.62),ref,k);
+      }
+    };
+    for(let j=0;j<8;j++)board(j*.304,.04,0,.302,H-.08,.14,
+      tint(C('#865236'),.74+.19*Math.sin(j*8+s)),wood);
+    for(const y of [.35,2.1,5.6,9.1,11]){
+      board(0,y,.05,2.44,.15,.055,iron,U.bronze);
+      for(const a of [.18,1.17,2.24])board(a,y+.034,.085,.08,.08,.04,C('#b08a58'),U.bronze);
+    }
+  }
+}
+
+// The ramp scene used a closed frustum. Leave the full reveal open to the back.
+function mhPharosShell(m,x,y,z,base,top,h,c,cap,sill){
+  const a=base/2,b=top/2,ref=[x,y,z],point=(s,t,v)=>[x+s*(a+(b-a)*v/h),y+v,z+t*(a+(b-a)*v/h)];
+  const q=(A,B,D,E,col=c)=>m.quad(A,B,D,E,col,ref,U.ashlar);
+  for(const s of [-1,1])q(point(s,-1,0),point(s,1,0),point(s,1,h),point(s,-1,h));
+  q(point(-1,-1,0),point(1,-1,0),point(1,-1,h),point(-1,-1,h));
+  q(point(-1,-1,h),point(1,-1,h),point(1,1,h),point(-1,1,h),cap);
+  const low=sill-y,high=low+l(12),inner=(s,v)=>[x+s*l(3),y+v,point(s,1,v)[2]];
+  for(const s of [-1,1])q(point(s,1,low),inner(s,low),inner(s,high),point(s,1,high));
+  for(const [i,j] of [[0,low],[high,h]])q(point(-1,1,i),point(1,1,i),point(1,1,j),point(-1,1,j));
+  mhPharosGate(m,Ee,x,sill,z+a,l(1));
+}
+
 function mhPharosExterior(m,C){
   const r=mhRng(132133), lime=C('#e6ddc6'), marble=C('#f7edd4'), core=C('#b6a583');
-  const red=C('#9a6455'), bronze=C('#786445'), dark=C('#2c2824'), wood=C('#624335');
+  const bronze=C('#786445'), dark=C('#2c2824');
   const box=(...args)=>m.box(...args), shade=(c,v)=>c.map(x=>x*v);
   const drum=(y,a,b,h,n,c)=>m.cylinder(0,y,0,a,b,h,n,c,Math.PI/n);
   // Stone podium, battered faces and a deeply shadowed ashlar surround.
@@ -1995,16 +2060,29 @@ function mhPharosExterior(m,C){
     const dx=[1,0,-1,0][f],dz=[0,1,0,-1][f];
     const pt=(u,y,d=0)=>[dx*u-dz*(width(y)+d),y,dz*u+dx*(width(y)+d)];
     const center=[0,0,0], panel=(a,b,c,d,col)=>m.quad(a,b,c,d,col,center,U.ashlar);
+    // Clip both stone courses and bedding joints behind the jambs.
+    const course=(a,b,y,t,d,col)=>{
+      const strip=(lo,hi,left=-15,right=15)=>{
+        const L=v=>pt(Math.max(left,a*width(v)),v,d),R=v=>pt(Math.min(right,b*width(v)),v,d);
+        panel(L(lo),R(lo),R(hi),L(hi),col);
+      };
+      if(f||t<=11||y>=22.5||a*width(t)>=3||b*width(t)<=-3)return strip(y,t);
+      if(y<11)strip(y,11);
+      if(t>22.5)strip(22.5,t);
+      const lo=Math.max(11,y),hi=Math.min(22.5,t);
+      if(a*width(hi)< -3)strip(lo,hi,-15,-3);
+      if(b*width(hi)>3)strip(lo,hi,3,15);
+    };
     for(let j=0;j<32;j++){
       const lo=3+j*1.61,hi=lo+1.61;
       let a=-1;
       while(a<.999){
         const b=Math.min(1,a+(.153+.056*r())*(a===-1&&j%2?.56:1));
         const y=lo+.019,t=hi-.019;
-        panel(pt(a*width(y),y),pt(b*width(y),y),pt(b*width(t),t),pt(a*width(t),t),shade(lime,.944+r()*.066));
+        course(a,b,y,t,0,shade(lime,.944+r()*.066));
         a=b;
       }
-      panel(pt(-width(hi),hi-.021,-.009),pt(width(hi),hi-.021,-.009),pt(width(hi),hi+.021,-.009),pt(-width(hi),hi+.021,-.009),core);
+      course(-1,1,hi-.021,hi+.021,-.009,core);
     }
     for(let j=0;j<7;j++)for(const x of [-8.6,-4.3,0,4.3,8.6]){
       if(!f&&Math.abs(x)<5&&j<3)continue;
@@ -2018,14 +2096,8 @@ function mhPharosExterior(m,C){
       box(p[0],p[1],p[2],dx?2.13:.55,dx?.55:2.13,.26,marble);
     }
   }
-  // A recessed wooden door between massive dressed jambs. Threshold y=11.
-  box(0,10.6,15,11,3,.4,marble);
-  box(0,11,14.79,7.5,.46,11.6,dark,U.dark);
-  for(let i=0;i<12;i++)box((i-5.5)*.525,11,15.11,.495,.35,10.95,shade(wood,.83+r()*.22),12);
-  for(const x of [-4.3,4.3])box(x,11,15.24,1.64,2.4,11.35,red,U.granite);
-  for(const y of [12.2,16.1,20.4])box(0,y,15.34,6.38,.17,.28,bronze,U.bronze);
-  box(0,22.35,15.24,11.4,2.44,1.65,red,U.granite);
-  box(0,24,15.24,12.1,2.83,.47,marble);
+  mhPharosGate(m,C,0,11,15,1);
+  box(0,10.6,15.5,11,1,.4,marble);
   // Linked to the game's southern approach. The city footprint compresses
   // the length. The arch openings are empty all the way through the deck.
   const pitch=2.72, top=z=>11-(z-16)*10.89/(16*pitch);
