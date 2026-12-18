@@ -12981,7 +12981,7 @@ function mhMountRecordedWalls(zone, ground) {
 // enters a new zone or changes the session's historical discoveries.
 function mhWestJournal(zone,ground){
   const view={v13_thebes_west:'tt69',kings_valley:'kv2',kv2_rameses_iv:'kv2',
-    kv6_rameses_ix:'kv6',temple_medinet_habu:'habu'}[zone.id];
+    kv6_rameses_ix:'kv6',temple_medinet_habu:'amunsouth'}[zone.id];
   if(!view||typeof document==='undefined')return;
   const note=document.getElementById?.('zoneHistoricalHint');
   if(!note)return;
@@ -13002,6 +13002,10 @@ function mhWestJournal(zone,ground){
       rekh.textContent=en?'Rekhmire · Passage and workshops, TT100 ↗':'レクミラ墓 TT100 の長廊と工房図を見る ↗';
       nakht.href='./landscape.html'+(en?'?lang=en':'')+'#tt52banquet';
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
+    }
+    if(view==='amunsouth'){
+      link.textContent=en?'Small Temple of Amun · East doorway reliefs ↗':'アメン小神殿の東入口の浮彫を見る ↗';
+      return;
     }
     link.textContent=en?'Theban west bank · wall paintings and reliefs ↗':'テーベ西岸の壁画と浮彫を見る ↗';
   }
@@ -13025,8 +13029,21 @@ function mhWestJournal(zone,ground){
   };
 }
 
+// Central portal seen from the east, south at left. ISACP 1, pls. 156, 159.
+// Stay just ahead of the stone joints in amun_portal.js. The study uses
+// the same aspect ratio, without the field's compressed surroundings.
+function mhAmunJamb(key,x,bottom,z){
+  const half=.286, top=bottom+half*5;
+  return {opt:{key},corners:[[x-half,bottom,z],[x+half,bottom,z],
+    [x+half,top,z],[x-half,top,z]]};
+}
+
 function mhTempleInside(zone,ground){
   mhWestJournal(zone,ground);
+  if(zone.id==='temple_medinet_habu'){
+    mhWestImage(mhAmunJamb('amunsouth',6,.90,7.332),ground);
+    mhWestImage(mhAmunJamb('amunnorth',10,.90,7.332),ground);
+  }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
   if(zone.archStyle!=='egypt'&&!zone.templeExpansion&&
@@ -13604,6 +13621,7 @@ function mhNakhtHall(m){
 // Theban west bank. Study plates have their own source windows, read left
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
+  amunsouth:{},amunnorth:{},
   habu:{crop:[.133,.16,.731,.603],ink:true},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -14056,6 +14074,12 @@ function mhWestStudy(m,id){
     m.templeOverview=true;
     mhWestTemple(m,0,id);
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
+    return;
+  }
+  if(id==='amunsouth'||id==='amunnorth'){
+    const panel=mhAmunJamb(id,0,.17,0);
+    m.box(0,0,-.08,.61,.16,1.76,Ee('#cdb38b'),17);
+    mhRelief(m,'thebes',panel.corners,panel.opt);
     return;
   }
   // Isolate just the recorded surface. Outer edges mark the limit of the
