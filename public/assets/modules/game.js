@@ -6106,7 +6106,9 @@ function amunEastPortal(stone) {
         withMaterial(13,()=>amunEastPortal(stone));
         // Back the carved Dyad Chamber lintel below the beam, clear of both floor cells.
         box(7.5,2.49*612/880,4,2.04,2.49*268/880,1,stone);
-        for(const x of [2.5,7.5,12.5])gateway(x,2.64,1.22,1.54,.28);
+        for(const x of [2.5,12.5])gateway(x,2.64,1.22,1.54,.28);
+        // Sanctuary of Amun. Two walkable cells beneath the west relief.
+        box(7.5,2.52*625/1110,2,2.04,2.52*485/1110,1,stone);
       }
       if(siwa){
         gateway(6.98,7.08,1.68,1.97,.44);

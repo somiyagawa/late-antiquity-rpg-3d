@@ -7,6 +7,8 @@ BATHS = (HERE / 'open_world_baths.js').read_text()
 EDITS = {
  'game.js': [
   ("  function drawEgyptianCourt(zone, profile) {", (HERE / 'amun_portal.js').read_text() + "  function drawEgyptianCourt(zone, profile) {"),
+  ("        for(const x of [2.5,7.5,12.5])gateway(x,2.64,1.22,1.54,.28);",
+   "        for(const x of [2.5,12.5])gateway(x,2.64,1.22,1.54,.28);\n        // Sanctuary of Amun. Two walkable cells beneath the west relief.\n        box(7.5,2.52*625/1110,2,2.04,2.52*485/1110,1,stone);"),
   ("        gateway(8,4.32,1.30,2.00,.36);", "        withMaterial(13,()=>amunEastPortal(stone));\n        // Back the carved Dyad Chamber lintel below the beam, clear of both floor cells.\n        box(7.5,2.49*612/880,4,2.04,2.49*268/880,1,stone);"),
   ("maniWhispers.setObjective(objective.point);", "maniWhispers.setObjective(objective.point); mhWalkView.objective(zone.id,objective.point);"),
   ("      for(const z of [-2.90,2.90])box(4.12,.016,z,2.18,.12,.21,ivory);", "      "+BATHS+"\n      for(const z of [-2.90,2.90])box(4.12,.016,z,2.18,.12,.21,ivory);"),

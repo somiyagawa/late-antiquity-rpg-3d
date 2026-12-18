@@ -2759,6 +2759,7 @@ function mhWestJournal(zone,ground){
   const link=document.createElement('a'), details=note.closest('details');
   const reading=reader?document.createElement('a'):null;
   const dyad=view==='amunsouth'?document.createElement('a'):null;
+  const sanctuary=dyad?document.createElement('a'):null;
   const nakht=zone.id==='v13_thebes_west'?document.createElement('a'):null;
   const rekh=nakht?document.createElement('a'):null;
   const offering=nakht?document.createElement('a'):null;
@@ -2783,6 +2784,8 @@ function mhWestJournal(zone,ground){
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
     if(dyad){
+      sanctuary.href='./landscape.html'+(en?'?lang=en':'')+'#amunwest';
+      sanctuary.textContent=en?'West wall · Amun gives life to the king ↗':'二体像室西壁・アメンの授命図と聖所の門 ↗';
       dyad.href='./landscape.html'+(en?'?lang=en':'')+'#amundyad';
       dyad.textContent=en?'Inner sanctuaries · Door to the Dyad Chamber ↗':'六奥室・二体像室の門を拡大 ↗';
       link.textContent=en?'Small Temple of Amun · East doorway reliefs ↗':'アメン小神殿の東入口の浮彫を見る ↗';
@@ -2799,6 +2802,8 @@ function mhWestJournal(zone,ground){
     note.after(reading);
   }
   if(dyad){
+    sanctuary.target='_blank';sanctuary.rel='noopener';sanctuary.style.cssText=link.style.cssText+';display:block';
+    note.after(sanctuary);
     dyad.target='_blank';dyad.rel='noopener';dyad.style.cssText=link.style.cssText+';display:block';
     note.after(dyad);
   }
@@ -2813,7 +2818,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -2889,22 +2894,37 @@ function mhDyadDoor(field){
   return {opt:{key:'amundyad',field},corners:[[cx-w,0,z],[cx+w,0,z],[cx+w,h,z],[cx-w,h,z]]};
 }
 
+// OIP 136 pl. 4 west elevation. One continuous atlas for the two scenes
+// and the recessed passage, with the White Crown on the viewer's left.
+function mhDyadWest(field){
+  const cx=field?7.5:0,w=field?2:520/240,h=field?2.52:1110/240,z=field?2.53:0;
+  return {opt:{key:'amunwest',field},corners:[[cx-w,0,z],[cx+w,0,z],[cx+w,h,z],[cx-w,h,z]]};
+}
+
 function mhDyadSurface(geo,panel){
   const [a,b,,d]=panel.corners, pos=[], uv=[];
-  const [left,,z]=a, width=b[0]-left, height=d[1], jamb=panel.opt.field?.78:width*140/520;
+  const west=panel.opt.key==='amunwest';
+  const [left,,z]=a, width=b[0]-left, height=d[1];
+  // Parameterize both frames on the same grid, but use different
+  // measured image coordinates and clear widths on either side of L.
+  const jamb=panel.opt.field?width/2-1:width*(west?400/1040:140/520);
+  const across=u=>u<=140?u*400/140:u>=380?1040-(520-u)*400/140:u+260;
+  const down=v=>v<=268?v*485/268:485+(v-268)*625/612;
   const x=u=>left+(u<=140?u*jamb/140:u>=380?width-(520-u)*jamb/140:
     jamb+(width-2*jamb)*(u-140)/240);
   function quad(A,B,C,D){
     for(const [u,v,p] of [A,B,C,A,C,D]){
-      pos.push(x(u),height*(1-v/880),z+p);
+      pos.push(x(u),height*(1-(west?down(v)/1110:v/880)),z+p);
       // Keep bilinear samples on the stone at the edge of the cutout.
       const sampleU=u===140?137:u===380?383:Math.max(1,Math.min(519,u));
-      uv.push(sampleU/520,1-(v===268?265:v)/880);
+      const sampleV=v===268?265:v;
+      uv.push(west?across(sampleU)/1040:sampleU/520,1-(west?down(sampleV)/1110:sampleV/880));
     }
   }
   // Carved frame stands proud of the masonry. Return into the opening on
   // both sides and below the soffit. Do not bridge the opening with a face.
-  const strips=[0,14,20,28,34,140,380,486,492,500,506,520];
+  const strips=west?[0,98,101,104,109,140,380,411,416,419,422,520]:
+    [0,14,20,28,34,140,380,486,492,500,506,520];
   const profile=[0,0,.015,.048,.061,.061,.061,.061,.048,.015,0,0];
   const rows=[0,40,50,60,70,268,517,650,880];
   function point(i,v){
@@ -2933,6 +2953,7 @@ function mhTempleInside(zone,ground){
     mhWestImage(mhAmunWing('amunleft',3.54,.025,4.517),ground);
     mhWestImage(mhAmunWing('amunright',9.23,.025,4.517,true),ground);
     mhWestImage(mhDyadDoor(true),ground);
+    mhWestImage(mhDyadWest(true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -3512,7 +3533,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   ld68:{crop:[126/1517,132/2004,1275/1517,1540/2004]},
-  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},
   habu:{crop:[.133,.16,.731,.603],ink:true},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -3914,11 +3935,12 @@ function mhWestStudy(m,id){
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
     return;
   }
-  if(id==='amundyad'){
-    const panel=mhDyadDoor(false);
-    const h=panel.corners[2][1],head=h*612/880;
-    for(const side of [-1,1])m.box(side*.84,0,-.18,.61,.35,head,Ee('#c6ac84'),17);
-    m.box(0,head,-.18,2.3,.35,h-head,Ee('#c6ac84'),17);
+  if(id==='amundyad'||id==='amunwest'){
+    const west=id==='amunwest',panel=west?mhDyadWest(false):mhDyadDoor(false);
+    const h=panel.corners[2][1],w=panel.corners[1][0],head=west?625/240:h*612/880;
+    const gap=west?.5:w*240/520;
+    for(const side of [-1,1])m.box(side*(w+gap)/2,0,-.18,w-gap,.35,head,Ee('#c6ac84'),17);
+    m.box(0,head,-.18,2*w,.35,h-head,Ee('#c6ac84'),17);
     mhRelief(m,'thebes',panel.corners,panel.opt);
     return;
   }
@@ -4053,7 +4075,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       ctx.putImageData(pixels,0,0);
     }
     const [a,b,c,d]=panel.corners, geometry=new Vt();
-    if(id==='amundyad'&&!cpu)mhDyadSurface(geometry,panel);
+    if((id==='amundyad'||id==='amunwest')&&!cpu)mhDyadSurface(geometry,panel);
     else if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
     else{
       geometry.setAttribute('position',new pt([...a,...b,...c,...a,...c,...d],3));
@@ -4062,7 +4084,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const solid=wing||id==='amundyad';
+    const solid=wing||id==='amundyad'||id==='amunwest';
     const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
     plane=new Gt(geometry,material);
