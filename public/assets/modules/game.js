@@ -6104,7 +6104,8 @@ function amunEastPortal(stone) {
         // Canopy slabs bridge the ambulatory only; the walkable longitudinal aisle stays open.
         for(const x of [6.26,9.74])box(x,2.73,6,.95,.15,2.72,stone);
         withMaterial(13,()=>amunEastPortal(stone));
-        gateway(8,4.32,1.30,2.00,.36);
+        // Back the carved Dyad Chamber lintel below the beam, clear of both floor cells.
+        box(7.5,2.49*612/880,4,2.04,2.49*268/880,1,stone);
         for(const x of [2.5,7.5,12.5])gateway(x,2.64,1.22,1.54,.28);
       }
       if(siwa){

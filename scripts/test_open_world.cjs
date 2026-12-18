@@ -84,6 +84,14 @@ It.id='temple_medinet_habu';
 C.yaw=0;
 context.mhWalkCamera(.05,new Vec(8,0,9),1024,680);
 assert.ok(o.target.y>1.4);
+for(const x of [7,8]){
+  context.mhWalkCamera(.05,new Vec(x,0,6),1024,680);
+  assert.ok(o.target.y>1.1 && o.target.y<1.4);
+}
+C.yaw=Math.PI;
 context.mhWalkCamera(.05,new Vec(8,0,6),1024,680);
+assert.ok(o.target.y<.6);
+C.yaw=0;
+context.mhWalkCamera(.05,new Vec(8,0,4),1024,680);
 assert.ok(o.target.y<.6);
 console.log('Amun portal',tris,'triangles, aisle and walk framing OK');

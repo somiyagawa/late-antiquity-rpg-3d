@@ -12997,6 +12997,7 @@ function mhWestJournal(zone,ground){
   if(!note)return;
   const link=document.createElement('a'), details=note.closest('details');
   const reading=reader?document.createElement('a'):null;
+  const dyad=view==='amunsouth'?document.createElement('a'):null;
   const nakht=zone.id==='v13_thebes_west'?document.createElement('a'):null;
   const rekh=nakht?document.createElement('a'):null;
   const offering=nakht?document.createElement('a'):null;
@@ -13020,7 +13021,9 @@ function mhWestJournal(zone,ground){
       nakht.href='./landscape.html'+(en?'?lang=en':'')+'#tt52banquet';
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
-    if(view==='amunsouth'){
+    if(dyad){
+      dyad.href='./landscape.html'+(en?'?lang=en':'')+'#amundyad';
+      dyad.textContent=en?'Inner sanctuaries · Door to the Dyad Chamber ↗':'六奥室・二体像室の門を拡大 ↗';
       link.textContent=en?'Small Temple of Amun · East doorway reliefs ↗':'アメン小神殿の東入口の浮彫を見る ↗';
       return;
     }
@@ -13034,6 +13037,10 @@ function mhWestJournal(zone,ground){
     reading.target='_blank';reading.rel='noopener';reading.style.cssText=link.style.cssText+';display:block';
     note.after(reading);
   }
+  if(dyad){
+    dyad.target='_blank';dyad.rel='noopener';dyad.style.cssText=link.style.cssText+';display:block';
+    note.after(dyad);
+  }
   if(view)note.after(link);
   if(nakht){
     for(const a of [nakht,rekh,offering,barks]){
@@ -13045,7 +13052,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -13114,6 +13121,49 @@ function mhAmunWingSurface(geometry,[x,y,z],north,fieldPier=false){
   geometry.setAttribute('uv',new pt(uv,2));
 }
 
+// OIP 136 pls. 3, 14–15. The 1.06 m opening is expanded in play to
+// preserve both walkable cells. In the study the lower dado follows pl. 3.
+function mhDyadDoor(field){
+  const cx=field?7.5:0, w=field?1.78:1.15, z=field?4.53:0, h=field?2.49:3.89;
+  return {opt:{key:'amundyad',field},corners:[[cx-w,0,z],[cx+w,0,z],[cx+w,h,z],[cx-w,h,z]]};
+}
+
+function mhDyadSurface(geo,panel){
+  const [a,b,,d]=panel.corners, pos=[], uv=[];
+  const [left,,z]=a, width=b[0]-left, height=d[1], jamb=panel.opt.field?.78:width*140/520;
+  const x=u=>left+(u<=140?u*jamb/140:u>=380?width-(520-u)*jamb/140:
+    jamb+(width-2*jamb)*(u-140)/240);
+  function quad(A,B,C,D){
+    for(const [u,v,p] of [A,B,C,A,C,D]){
+      pos.push(x(u),height*(1-v/880),z+p);
+      // Keep bilinear samples on the stone at the edge of the cutout.
+      const sampleU=u===140?137:u===380?383:Math.max(1,Math.min(519,u));
+      uv.push(sampleU/520,1-(v===268?265:v)/880);
+    }
+  }
+  // Carved frame stands proud of the masonry. Return into the opening on
+  // both sides and below the soffit. Do not bridge the opening with a face.
+  const strips=[0,14,20,28,34,140,380,486,492,500,506,520];
+  const profile=[0,0,.015,.048,.061,.061,.061,.061,.048,.015,0,0];
+  const rows=[0,40,50,60,70,268,517,650,880];
+  function point(i,v){
+    return [strips[i],v,Math.min(profile[i],Math.max(0,(v-40)*.0021))];
+  }
+  for(let i=1;i<strips.length;i++){
+    for(let j=1;j<rows.length;j++){
+      const t=rows[j-1],v=rows[j];
+      if(t>=268&&strips[i]===380)continue;
+      quad(point(i-1,v),point(i,v),point(i,t),point(i-1,t));
+    }
+  }
+  const back=panel.opt.field?-.97:-.35;
+  quad([140,880,.061],[140,880,back],[140,268,back],[140,268,.061]);
+  quad([380,880,back],[380,880,.061],[380,268,.061],[380,268,back]);
+  quad([140,268,back],[380,268,back],[380,268,.061],[140,268,.061]);
+  geo.setAttribute('position',new pt(pos,3));
+  geo.setAttribute('uv',new pt(uv,2));
+}
+
 function mhTempleInside(zone,ground){
   mhWestJournal(zone,ground);
   if(zone.id==='temple_medinet_habu'){
@@ -13121,6 +13171,7 @@ function mhTempleInside(zone,ground){
     mhWestImage(mhAmunJamb('amunnorth',10,.90,7.332),ground);
     mhWestImage(mhAmunWing('amunleft',3.54,.025,4.517),ground);
     mhWestImage(mhAmunWing('amunright',9.23,.025,4.517,true),ground);
+    mhWestImage(mhDyadDoor(true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -13700,7 +13751,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   ld68:{crop:[126/1517,132/2004,1275/1517,1540/2004]},
-  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},
   habu:{crop:[.133,.16,.731,.603],ink:true},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -14102,6 +14153,14 @@ function mhWestStudy(m,id){
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
     return;
   }
+  if(id==='amundyad'){
+    const panel=mhDyadDoor(false);
+    const h=panel.corners[2][1],head=h*612/880;
+    for(const side of [-1,1])m.box(side*.84,0,-.18,.61,.35,head,Ee('#c6ac84'),17);
+    m.box(0,head,-.18,2.3,.35,h-head,Ee('#c6ac84'),17);
+    mhRelief(m,'thebes',panel.corners,panel.opt);
+    return;
+  }
   if(id==='amunleft'||id==='amunright'){
     const panel=mhAmunWing(id,-1.05,.01,0);
     m.box(0,0,-.09,2.12,.17,2.54,Ee('#cdb38b'),17);
@@ -14233,7 +14292,8 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       ctx.putImageData(pixels,0,0);
     }
     const [a,b,c,d]=panel.corners, geometry=new Vt();
-    if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
+    if(id==='amundyad'&&!cpu)mhDyadSurface(geometry,panel);
+    else if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
     else{
       geometry.setAttribute('position',new pt([...a,...b,...c,...a,...c,...d],3));
       geometry.setAttribute('uv',new pt([0,0,1,0,1,1,0,0,1,1,0,1],2));
@@ -14241,7 +14301,8 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const material=new on({map,roughness:1,transparent:!wing,depthWrite:wing,
+    const solid=wing||id==='amundyad';
+    const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
     plane=new Gt(geometry,material);
     if(cpu)plane.userData.studyPixels=pixels;
@@ -20295,7 +20356,10 @@ function mhWalkCamera(dt, pos, width, height) {
   C.focus.copy(pos); C.look.set(targetX+Math.sin(yaw)*scale*.65,headY-scale*.22,targetZ-Math.cos(yaw)*scale*.65);
   // Keep the upper relief in frame only on the approach from the east.
   if(It?.id==='temple_medinet_habu'){
-    C.look.y+=1.36*yt((pos.z-7)/2,0,1)*yt(2-Math.abs(pos.x-8),0,1)*Math.max(0,Math.cos(yaw));
+    const east=1.36*yt((pos.z-7)/2,0,1)*yt(2-Math.abs(pos.x-8),0,1);
+    // Tilt up again inside the ambulatory, fading before the new lintel.
+    const inner=.65*yt(2-Math.abs(pos.z-5.5)*2,0,1)*yt(1.6-Math.abs(pos.x-7.5),0,1);
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
   const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}

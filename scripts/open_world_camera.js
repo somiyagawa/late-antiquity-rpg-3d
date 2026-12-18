@@ -21,7 +21,10 @@ function mhWalkCamera(dt, pos, width, height) {
   C.focus.copy(pos); C.look.set(targetX+Math.sin(yaw)*scale*.65,headY-scale*.22,targetZ-Math.cos(yaw)*scale*.65);
   // Keep the upper relief in frame only on the approach from the east.
   if(It?.id==='temple_medinet_habu'){
-    C.look.y+=1.36*yt((pos.z-7)/2,0,1)*yt(2-Math.abs(pos.x-8),0,1)*Math.max(0,Math.cos(yaw));
+    const east=1.36*yt((pos.z-7)/2,0,1)*yt(2-Math.abs(pos.x-8),0,1);
+    // Tilt up again inside the ambulatory, fading before the new lintel.
+    const inner=.65*yt(2-Math.abs(pos.z-5.5)*2,0,1)*yt(1.6-Math.abs(pos.x-7.5),0,1);
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
   const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}
