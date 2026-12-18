@@ -19,13 +19,20 @@
 
 ## 遺構・記録図・復元判断
 
+### アメン小神殿の欄壁下段に向かい合う王号（2026年12月18日）
+
+- **位置・読み順**　The Epigraphic Survey, [*Medinet Habu X*, ISACP 1 (2024)](https://doi.org/10.83354/rawh-wp43), [pp. 13–14、特に南注 e・北注 a, e](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=35)。回廊東面の欄壁の曲面から約30 cm下に深く刻んだラムセス3世の略式王号は第2行。入口側から、[南の図162 A–B](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=115)は右から左、[北の図163 A–B](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=116)は左から右へ読む。第1行のパネジェムの修復銘は後刻で小さく浅い。こちらも3世紀には存在し得るが、今は描いていない。
+- **描いた範囲**　[南](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/2)・[北](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/3)とも生命記号、ハヤブサと雄牛を含むホルス名、上下エジプト王、即位名 Wsr-mꜣꜥt-Rꜥ-mry-Ỉmn、ラーの子まで。北ではガンの足の長い曲線と次の王名枠（ラムセス、ヘリオポリスの支配者）も示した。南は後の開口で誕生名の大半が失われ、末尾の地名の一部を含めて第二の枠全体を留保した。両端はプトレマイオス朝の中庭側壁に一部隠れ、神名などの断片も省略。空白は未表示範囲を示し、西暦240〜270年代に文字がなかったという意味を持たない。開口の年代を確定せず、中世の削除痕も投影しない。
+- **確度**　王号の順序と向きは確度が高い。白地に黄から多色への塗り直しは同書 [pp. 53–56](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=75)・[図248](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=201)参照。プトレマイオス朝の多色化を経た段階を採用。各字の色、残色量、彫りの陰、輪郭、字間は推定。損傷字も読みに沿って略形に整えたゲーム用の作図で、写真・原図の転載や逐字の実測トレースではない。原図と照合するには拡大画面の「出典」を開く。
+- **本編**　既存の両翼の壁画を各900×1080のまま差し替えた。拡大用SVGは別ページでのみ取得する。案内から南へ入り「次の資料」で北に進む。各図から対応する立面に戻れる。地図・扉・人物・保存処理は不変。次は六奥室の現存壁と入口を *Medinet Habu IX* に照合する。
+
 ### アメン小神殿の回廊東面、中央入口の両側（2026年12月18日）
 
 - **典拠と年代**　The Epigraphic Survey, [*Medinet Habu X*, ISACP 1 (Chicago, 2024)](https://isac.uchicago.edu/publications/medinet-habu-x-ii-eighteenth-dynasty-thutmosid-peripteros), [pp. 1–2](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=23)、[立面図150](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=103)。トトメス朝の柱の間四か所はプトレマイオス朝以前に閉塞。プトレマイオス8世期の再彩色の後、同9世期以降の増築で両端の柱面（図153・157）が隠れる。アントニヌス・ピウス期の拡張に伴うこの立面の改変は確認されていない。アッダーの西暦240〜270年代には側壁がある段階を採り、後代のコプト語落書きや破壊痕を一括して遡及しない。
 - **柱と彩色**　東から見て左の[南側、図155](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=108)は白冠のトトメス3世への授命、右の[北側、図158](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=111)は複合冠の王とアメン・ラーの抱擁。構図の根拠は強い。[pp. 55–56](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=77)、[図248](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=201)の白地と赤・緑・青を参照。両端は石積みで覆う。像の輪郭・色の濃淡・粒子・摩耗の分布は描き起こしで、3世紀の残色量は不明。
 - **閉塞石**　[図154 A–B](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=107)、[pp. 8–9、特に注6](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=30)。現在原位置で確認できる南端の柱間の下段に、左の女神、身体を包む像の下半、供物卓、右の弓と星を略描。右の女神をソプデト＝サテトとするのは図像からの推定。他二神をオシリスとイシスと断定しない。北側にも19世紀の記録があるが、図144の古写真から線を復元できない。ほかの石を無文とするのは欠資料を示す便法。3世紀に無装飾だったとの主張ではない。
-- **碑文**　[梁の図151–152](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=104)から王名枠 Mn-ḫpr-Rꜥ など、[図162–163](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=115)からラムセス3世の下帯の王号の一部だけを抜粋。字間と位置は圧縮した。パネジェムの上帯、下帯の続き、柱の長文は未収録。翻刻用の複製ではない。
-- **本編の制約**　左右各一メッシュ。柱、閉塞石の継ぎ目、欄壁上端、丸縁、反りのあるコーニスの出入りを作った。実物の連続した立面を三分し、両翼を既存の通路の奥の壁（地図の z=4 列）に移した。北の抱擁図と直下の帯は手前の既存角柱（10,5）に重ね、図が柱の裏に埋もれないようにした。中央入口（z=7 列）と同一面ではない。幅・高さ・奥行きはゲーム内の壁に合わせた推定値。CPU簡易表示では平面に同じ図を表示。次は下帯の王名・神名の位置と六奥室の壁面を照合。人物2名と既存会話の手直しも残る。
+- **前回の碑文の範囲**　[梁の図151–152](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=104)から王名枠 Mn-ḫpr-Rꜥ など、[図162–163](https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page=115)からラムセス3世の下帯の王号の一部だけを抜粋。字間と位置は圧縮した。パネジェムの上帯、下帯の続き、柱の長文は未収録。翻刻用の複製ではない。
+- **本編の制約**　左右各一メッシュ。柱、閉塞石の継ぎ目、欄壁上端、丸縁、反りのあるコーニスの出入りを作った。実物の連続した立面を三分し、両翼を既存の通路の奥の壁（地図の z=4 列）に移した。北の抱擁図と直下の帯は手前の既存角柱（10,5）に重ね、図が柱の裏に埋もれないようにした。中央入口（z=7 列）と同一面ではない。幅・高さ・奥行きはゲーム内の壁に合わせた推定値。CPU簡易表示では平面に同じ図を表示。下帯については上記の更新を参照。人物2名と既存会話の手直しも残る。
 
 ### アメン小神殿の中央入口で王に生命を授けるアメン・ラー（2026年12月18日）
 

@@ -12989,7 +12989,7 @@ function mhWestJournal(zone,ground){
     temple_philae_isis:'philae',philae_isis_cella:'philae',philae_isis:'philae',
     esna_temple:'esna',esna_hypostyle:'esna',komombo_temple:'komombo',komombo_halls:'komombo',
     temple_narmouthis:'narmouthis',siwa_oracle:'siwa',antinoe_temple:'antinoe',antinoe_court:'antinoe',
-    gebelein_hathor:'gebelein',gebelein_shrine:'gebelein',temple_medinet_habu:'amun'}[zone.id];
+    gebelein_hathor:'gebelein',gebelein_shrine:'gebelein',temple_medinet_habu:'amun/2'}[zone.id];
   const view={v13_thebes_west:'tt69',kings_valley:'kv2',kv2_rameses_iv:'kv2',
     kv6_rameses_ix:'kv6',temple_medinet_habu:'amunsouth'}[zone.id];
   if((!view&&!reader)||typeof document==='undefined')return;
@@ -13005,7 +13005,8 @@ function mhWestJournal(zone,ground){
     const en=(typeof I18N!=='undefined'&&I18N.lang?I18N.lang():document.documentElement.lang)==='en';
     if(reading){
       reading.href='./inscriptions.html'+(en?'?lang=en':'')+'#'+reader;
-      reading.textContent=en?'Inspect the source images · zoom ↗':'碑文の写真・図版を拡大 ↗';
+      reading.textContent=reader==='amun/2'?(en?'Compare the two titularies of Ramesses III ↗':'ラムセス3世の南北の王号を見比べる ↗'):
+        en?'Inspect the source images · zoom ↗':'碑文の写真・図版を拡大 ↗';
     }
     if(!view)return;
     link.href='./landscape.html'+(en?'?lang=en':'')+'#'+view;

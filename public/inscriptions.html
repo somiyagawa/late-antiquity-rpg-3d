@@ -96,6 +96,29 @@ site('dendera','デンデラ　ハトホル神殿','Dendera · Hathor','dendera'
 site('karnak','カルナク　アメン大神殿','Karnak · Amun',null,'karnak_hypostyle',['Wall relief','Column text'],true);
 site('luxor','ルクソール神殿','Luxor Temple','luxor','luxor_colonnade',['Nile gods','Colonnade shaft'],true);
 site('amun','メディネト・ハブ　アメン小神殿','Medinet Habu · Small Temple of Amun','amunsouth','temple_medinet_habu',['Relief and inscriptions']);
+// The first item remains the site photograph. Only the lower line is drawn here.
+const amun=groups.find(g=>g.id==='amun');
+for(const north of [false,true]){
+ const pl=north?163:162;
+ amun.items.push({
+   title:north?tr('北の欄壁　ラムセス3世の王号','North · Titulary of Ramesses III')
+              :tr('南の欄壁　ラムセス3世の王号','South · Titulary of Ramesses III'),
+   kind:tr('字形復元案','Interpretive drawing'),view:north?'amunright':'amunleft',
+   image:'./assets/inscriptions/amun-'+pl+'.svg',
+   ref:'Medinet Habu X · pl. '+pl+' B · 2',
+   sourceUrl:'https://isac-assets.s3.amazonaws.com/isac-publications/isacp1.pdf#page='+(north?116:115),
+   author:tr('ゲーム用再描画。配色・字間は推定。出典で写真と線図を比較できます。','Game drawing. Colours and spacing are estimates. See source for photo and facsimile.'),
+   advice:north?tr('左から右へ。「強き雄牛、王権の偉大なる者」に続く即位名を過ぎると、「ラーの子、ラムセス、ヘリオポリスの支配者」と読めます。','Read left to right. After “Strong Bull, great of kingship” and the throne name, read “Son of Re, Ramesses, ruler of Heliopolis”.')
+               :tr('右から左へ。即位名はウセルマアトラー・メリアメン。「ラーの子」に続く誕生名は大部分が失われ、補っていません。','Read right to left. The throne name is Usermaatre-Meryamun. The birth name after “Son of Re” is largely lost and omitted here.'),
+   regions:[
+    ['ホルス名','Horus name',north?0:1230,0,north?320:370,190],
+    ['上下エジプト王','King of Upper and Lower Egypt',north?315:935,0,north?254:300,190],
+    ['即位名','Throne name',north?568:508,0,north?392:430,190],
+    ['ラーの子','Son of Re',north?969:321,0,north?159:173,190],
+    ...(north?[['誕生名','Birth name',1128,0,466,190]]:[])
+   ]
+ });
+}
 site('khonsu','カルナク　コンス神殿','Karnak · Khonsu',null,'temple_karnak_khonsu',['Sanctuary','Column shaft']);
 site('edfu','エドフ　ホルス神殿','Edfu · Horus','edfu','edfu_temple',['Procession','Column text','South pylon']);
 site('philae','フィラエ　イシス神殿','Philae · Isis','philae','temple_philae_isis',['Hypostyle hall','Column text']);
@@ -158,14 +181,14 @@ function show(){
  $('record').value=index;$('serial').textContent=(index+1)+' / '+g.items.length;
  $('title').textContent=item.title;document.title=item.title+' ｜ '+$('title').ownerDocument.querySelector('h1').textContent;
  $('tag').textContent=item.kind;$('ref').textContent=item.ref||g.name;
- $('model').hidden=!g.view;$('model').href='./landscape.html'+(en?'?lang=en':'')+'#'+g.view;
+ $('model').hidden=!g.view;$('model').href='./landscape.html'+(en?'?lang=en':'')+'#'+(item.view||g.view);
  $('source').href=item.sourceUrl;$('file').href=item.image;$('credit').textContent=item.author;
  $('license').hidden=!item.licenseUrl;$('license').href=item.licenseUrl||'#';
  $('license').textContent=item.license==='パブリックドメイン'?'PD':item.license||'';
  const advice=id==='dream'?tr('ハレ大学図書館のスキャン全葉。上段の王名枠、横書きの本文、欠損の境を原図のまま確認できます。下方の小図は縮尺を示します。','Full scan from Halle. Inspect the cartouches, horizontal text and losses. The miniature below shows the scale.')
  :item.kind===photo?tr('現地・収蔵資料の写真。ゲーム用に切り抜きや縮小を施した画像です。撮影時の状態と3世紀の状態は異なります。','Site or collection photograph, prepared and resized for the game. It records a modern state of preservation.')
  :tr('公刊図版の切り抜き。刊行時の省略や補写があり得ます。画像の状態から3世紀の残存状況は確定できません。','A crop from the published plate. The copy may include omissions or restorations and does not establish third-century preservation.');
- $('note').textContent=['B_entr_r','B_entr_l'].some(n=>item.record?.endsWith(n))?tr('マリエット第25〜28図は刊行時に左右が反転しています。ここでは掲載方向を保ち、3D壁面への投影は除外しています。','Mariette plates 25–28 were published in reverse. Displayed as printed here and excluded from 3D projection.'):advice;
+ $('note').textContent=['B_entr_r','B_entr_l'].some(n=>item.record?.endsWith(n))?tr('マリエット第25〜28図は刊行時に左右が反転しています。ここでは掲載方向を保ち、3D壁面への投影は除外しています。','Mariette plates 25–28 were published in reverse. Displayed as printed here and excluded from 3D projection.'):(item.advice||advice);
  $('jump').replaceChildren();
  for(const [ja,eng,...rect] of item.regions||[]){
    const b=document.createElement('button');b.textContent=tr(ja,eng);b.onclick=()=>frame(...rect);$('jump').append(b);

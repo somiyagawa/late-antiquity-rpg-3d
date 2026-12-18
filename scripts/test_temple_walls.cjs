@@ -28,6 +28,16 @@ assert.equal(createHash('sha256').update(readFileSync('public/'+plateFile)).dige
   '782dc4945fb5d46ed495b38f4445e20a799b43dcd1ea8b9788a6a3d9a1b3ab32');
 const reader = read('public/inscriptions.html');
 assert.ok(reader.includes('temple-photos.js?v='+createHash('sha256').update(moduleText('temple-photos')).digest('hex').slice(0,12)));
+// Facing lower registers. Keep the southern gap, not a mirror of the northern nomen.
+for(const [pl,side,index] of [[162,'amunleft',2],[163,'amunright',3]]){
+  const svg=read('public/assets/inscriptions/amun-'+pl+'.svg');
+  assert.ok(svg.includes('viewBox="0 0 1600 190"'));
+  assert.equal(svg.includes('scale(-1 1)'),pl===162);
+  assert.equal(svg.includes('id="nomen"'),pl===163);
+  for(const group of ['horus','sedge-bee','prenomen','son-of-re'])assert.ok(svg.includes('id="'+group+'"'));
+  assert.doesNotMatch(svg,/<(?:image|script|foreignObject)|href=|url\(/i);
+  assert.ok(read('public/landscape.html').includes(side+":'amun/"+index+"'"));
+}
 const sites = moduleText('monument-sites');
 const naos = JSON.parse(sites.match(/const DATA = (\{"naos":.*\});/)[1]).naos;
 const karnak = JSON.parse(sites.match(/const DATA = (\{"luxor":.*\});/)[1]).karnakA;

@@ -294,7 +294,7 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=bd527238c2d4"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=1c8291b96c84"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -321,8 +321,8 @@ const presets={
  kv6:['kv6',[-.44,1.28,3.24],[0,1.19,0],"王家の谷　ラメセス9世墓 KV6","Ramesses IX · KV6","埋葬室の奥壁。翼を広げた日輪の下に二艘の舟が向かい合う。ギルマンの図版93で失われている右下は補わなかった。","Two boats face each other beneath the winged sun on the rear wall of the burial chamber. The loss at lower right follows Guilmant, plate XCIII."],
  amunsouth:['amunsouth',[0,.885,1.81],[0,.885,0],"アメン小神殿　東入口南脇柱","Small Temple of Amun · South jamb","白冠のトトメス3世。アメン・ラーは王の腕を支え、鼻にアンクを差し出す。図156に基づく略図。王名を抜粋。","Amun-Re supports the arm of Thutmose III in the White Crown and holds an ankh to his nose. Sketch after pl. 156 with selected names."],
  amunnorth:['amunnorth',[0,.885,1.81],[0,.885,0],"アメン小神殿　東入口北脇柱","Small Temple of Amun · North jamb","二重冠のトトメス3世。アメン・ラーが王の手を取る。図159に基づく略図。右端の失われた銘文は補わない。","Amun-Re takes the hand of Thutmose III in the Double Crown. Sketch after pl. 159. The missing rightmost column is left blank."],
- amunleft:['amunleft',[.39,1.32,3.55],[0,1.27,0],"アメン小神殿　東面南側","Small Temple of Amun · South flank","白冠の王とアメン。左の閉塞石下段に女神と供物卓が残る。女神の名は不確か。図150・154–155・248による部分復元。本編では通路の奥に配置。","The white-crowned king and Amun. A goddess of uncertain identity and an offering table survive at lower left. Partial reconstruction after pls. 150, 154–155 and 248, set back in play."],
- amunright:['amunright',[-.39,1.32,3.55],[0,1.27,0],"アメン小神殿　東面北側","Small Temple of Amun · North flank","二枚羽の冠を戴く王を抱くアメン。右端の柱は後補の側壁に隠れる。失われた閉塞石の図像は補わない。図150・157–158・248による部分復元。本編では通路の奥に配置。","Amun embraces the king in a plumed crown. A later wall conceals the end pier at right. Decoration on lost slabs is omitted. Partial reconstruction after pls. 150, 157–158 and 248, set back in play."],
+ amunleft:['amunleft',[.39,1.32,3.55],[0,1.27,0],"アメン小神殿　東面南側","Small Temple of Amun · South flank","白冠の王とアメン。左の閉塞石下段に女神と供物卓が残る。女神の名は不確か。下段は右から読むラムセス3世の王号。図150・154–155・162・248による部分復元。本編では通路の奥に配置。","The white-crowned king and Amun. A goddess of uncertain identity and an offering table survive at lower left. Below, read the titles of Ramesses III from the right. Partial reconstruction after pls. 150, 154–155, 162 and 248, set back in play."],
+ amunright:['amunright',[-.39,1.32,3.55],[0,1.27,0],"アメン小神殿　東面北側","Small Temple of Amun · North flank","二枚羽の冠を戴く王を抱くアメン。右端の柱は後補の側壁に隠れる。失われた閉塞石の図像は補わない。下段は左から読むラムセス3世の王号。図150・157–158・163・248による部分復元。本編では通路の奥に配置。","Amun embraces the king in a plumed crown. A later wall conceals the end pier at right. Decoration on lost slabs is omitted. Below, read the titles of Ramesses III from the left. Partial reconstruction after pls. 150, 157–158, 163 and 248, set back in play."],
  habu:['habu',[-3.97,3.07,-17.77],[-5.16,3.65,-24.55],"メディネト・ハブ　捕虜の行列","Medinet Habu · Procession of captives","ラメセス3世葬祭殿。第二塔門南翼の東面に、アメンとムト、王、その後ろに三段の捕虜。レプシウスの線図を石面に重ねた。","East face of the south tower of the second pylon. Ramesses III stands before Amun and Mut with three rows of captives behind him. After Lepsius."],
  habupiers:['habu',[.4,2.15,-9.3],[7.6,2.78,-15.14],"メディネト・ハブ　北の列柱","Medinet Habu · North portico","宮殿に向かって並ぶ七体のラメセス3世像。王の両脚の脇に小さな王子と王女が立つ。3世紀にどこまで残っていたかはわからない。","Seven statues of Ramesses III face the palace. A small prince and princess flank each king. Their condition in the third century is uncertain."],
  habuking:['habu',[5.14,3.21,-15.78],[7.46,3.84,-15.136],"メディネト・ハブ　王の冠と杖","Medinet Habu · The king’s regalia","王は角と羽のついたアテフ冠を戴き、胸の前で腕を交差させ、鉤杖と殻竿を握る。冠の細部と顔立ちは推定復元。","The king wears a horned, plumed atef crown and holds the crook and flail in his crossed arms. The features and details of the crown are conjectural."],
@@ -598,11 +598,11 @@ function labels(){
  $('#plate').hidden=!west||court||['habupiers','habuking','habusecond','habuterrace'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
  if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habubarks')?'habubarks':key.startsWith('habulotus')?'habulotus':key.startsWith('habumarch')?'habumarch':key.startsWith('habuhenu')?'habuhenu':key.startsWith('habukhnum')?'habukhnum':key.startsWith('habusokar')?'habusokar':key.startsWith('habulibation')?'habulibation':key.startsWith('habubirds')?'habubirds':key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
- const reading={sphinx:'dream',dendera:'dendera',edfu:'edfu',luxor:'luxor',komombo:'komombo',philae:'philae',esna:'esna',gebelein:'gebelein',kv2:'kv2',kv6:'kv6'}[p[0]]||(p[0].startsWith('amun')?'amun':key.startsWith('habuyear8')?'year8':null);
+ const reading={amunleft:'amun/2',amunright:'amun/3',sphinx:'dream',dendera:'dendera',edfu:'edfu',luxor:'luxor',komombo:'komombo',philae:'philae',esna:'esna',gebelein:'gebelein',kv2:'kv2',kv6:'kv6'}[p[0]]||(p[0].startsWith('amun')?'amun':key.startsWith('habuyear8')?'year8':null);
  $('#transcript').hidden=!reading;
  if(reading){
    $('#transcript').href='./inscriptions.html'+(en?'?lang=en':'')+'#'+reading;
-   $('#transcript').textContent=reading==='amun'?(en?'Temple photograph ↗':'同神殿の実物写真 ↗'):(en?'Inspect source images ↗':'碑文を拡大 ↗');
+   $('#transcript').textContent=reading.startsWith('amun/')?(en?'Enlarge lower inscription ↗':'欄壁下段を拡大 ↗'):reading==='amun'?(en?'Temple photograph ↗':'同神殿の実物写真 ↗'):(en?'Inspect source images ↗':'碑文を拡大 ↗');
  }
  const refs={amunsouth:[156,109],amunnorth:[159,112],amunleft:[155,108],amunright:[158,111],
    habumin:[199,27],habuoffer:[200,29],habubull:[201,31],habustandards:['203 A',35],habuancestors:['203 B',36],
