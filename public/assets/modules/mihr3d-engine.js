@@ -12998,6 +12998,7 @@ function mhWestJournal(zone,ground){
   const reading=reader?document.createElement('a'):null;
   const dyad=view==='amunsouth'?document.createElement('a'):null;
   const sanctuary=dyad?document.createElement('a'):null;
+  const cloth=dyad?document.createElement('a'):null;
   const waterRite=dyad?document.createElement('a'):null;
   const granite=dyad?document.createElement('a'):null;
   const naosWall=dyad?document.createElement('a'):null;
@@ -13029,6 +13030,8 @@ function mhWestJournal(zone,ground){
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
     if(dyad){
+      cloth.href='./landscape.html'+(en?'?lang=en':'')+'#amuncloth';
+      cloth.textContent=en?'Naos chamber · Clothing Amun and the recut offering table ↗':'ナオス室東壁・着衣と供物台への改刻を見る ↗';
       waterRite.href='./landscape.html'+(en?'?lang=en':'')+'#amunwater';
       waterRite.textContent=en?'Naos chamber · Two purification rites ↗':'ナオス室北壁・二つの浄めを見る ↗';
       granite.href='./landscape.html'+(en?'?lang=en':'')+'#amungranite';
@@ -13061,6 +13064,8 @@ function mhWestJournal(zone,ground){
     note.after(reading);
   }
   if(dyad){
+    cloth.target='_blank';cloth.rel='noopener';cloth.style.cssText=link.style.cssText+';display:block';
+    note.after(cloth);
     waterRite.target='_blank';waterRite.rel='noopener';waterRite.style.cssText=link.style.cssText+';display:block';
     note.after(waterRite);
     granite.target='_blank';granite.rel='noopener';granite.style.cssText=link.style.cssText+';display:block';
@@ -13091,7 +13096,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    waterRite?.remove();granite?.remove();naosWall?.remove();northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    cloth?.remove();waterRite?.remove();granite?.remove();naosWall?.remove();northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -13421,10 +13426,41 @@ function mhPurification(field){
     point(0,0),point(1,0),point(1,1),point(0,1)]};
 }
 
+// OIP 136 pl. 51. Facing east, north is left. In the survey the scenes
+// touch. On the grid only the two blind bays can carry a wall.
+function mhClothing(field){
+  const x=field?12.5:0,w=field?-3.94:3.36,z=field?1.47:0;
+  const lo=field?.86:0,h=field?.94*1000/560:3;
+  const pt=(u,v)=>[x+w*(u-.5),lo+h*v,z];
+  return {opt:{key:'amuncloth',field},corners:[pt(0,0),pt(1,0),pt(1,1),pt(0,1)]};
+}
+
+// One draw call. Recess two horizontal bed joints on both stone faces.
+// No triangles across x=12,13 or over the existing evidence marker.
+function mhClothingSurface(geo,panel){
+  const [a,b,,d]=panel.corners, field=panel.opt.field, pos=[],uv=[];
+  const beds=[[0,0],[.325,0],[.329,1],[.333,0],[.621,0],[.625,1],[.629,0],[1,0]];
+  for(let i=0;i<2;i++){
+    const w=field?-.94:(b[0]-a[0])/2;
+    const start=i?b[0]-w:a[0];
+    function vertex(u,[v,depth],base=false){
+      pos.push(start+w*u,base?0:a[1]+(d[1]-a[1])*v,a[2]+depth*(field?.004:-.009));
+      uv.push((i+u)/2,base?.044:v);
+    }
+    for(let k=field?0:1;k<beds.length;k++){
+      for(const [u,top] of [[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]]){
+        vertex(u,beds[Math.max(0,k-1+top)],!k&&!top);
+      }
+    }
+  }
+  geo.setAttribute('position',new pt(pos,3));
+  geo.setAttribute('uv',new pt(uv,2));
+}
+
 function mhTempleInside(zone,ground,quality){
   mhWestJournal(zone,ground);
   if(zone.id==='temple_medinet_habu'){
-    // Thirteen panels share a small interior. Bound resident textures
+    // Fourteen panels share a small interior. Bound resident textures
     // on smaller devices without resampling the study views or facsimiles.
     ground.amunLimit=quality==='low'?640:quality==='medium'?1024:1536;
     mhWestImage(mhAmunJamb('amunsouth',6,.90,7.332),ground);
@@ -13440,6 +13476,7 @@ function mhTempleInside(zone,ground,quality){
     mhWestImage(mhNaosDoor(true,true),ground);
     mhWestImage(mhGraniteNaos(true),ground);
     mhWestImage(mhPurification(true),ground);
+    mhWestImage(mhClothing(true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -14019,7 +14056,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   ld68:{ld:68,crop:[126/1517,132/2004,1275/1517,1540/2004]},
-  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},amunreturn:{},amungranite:{},amunbackwall:{},amunwater:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},amunreturn:{},amungranite:{},amunbackwall:{},amunwater:{},amuncloth:{},
   habu:{crop:[182/2157,199/1630,1784/2157,1189/1630],ld:211},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -14431,6 +14468,12 @@ function mhWestStudy(m,id){
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
     return;
   }
+  if(id==='amuncloth'){
+    const panel=mhClothing(false);
+    m.box(0,0,-.195,3.36,.35,3,Ee('#bea17c'),17);
+    mhRelief(m,'thebes',panel.corners,panel.opt);
+    return;
+  }
   if(id==='amunwater'){
     const panel=mhPurification(false);
     m.box(0,0,-.18,4.24,.35,3.18,Ee('#bea17c'),17);
@@ -14617,6 +14660,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     if((id==='amundyad'||id==='amunwest'||id==='amunsanctuary')&&!cpu)mhDyadSurface(geometry,panel);
     else if((id==='amunincense'||id==='amunreturn')&&!cpu)mhNaosDoorSurface(geometry,panel);
     else if(id==='amungranite'&&!wall&&!cpu)mhGraniteSurface(geometry,panel);
+    else if(id==='amuncloth'&&!cpu)mhClothingSurface(geometry,panel);
     else if(id==='amunnatron'&&panel.opt.field)mhSouthSurface(geometry,panel);
     else if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
     else{
@@ -14626,10 +14670,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const solid=(copy&&id!=='ld68')||wing||id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
+    const solid=(copy&&id!=='ld68')||wing||id==='amuncloth'||id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
     const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
-    if((id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
+    if((id==='amuncloth'||id==='amunwater'||id==='amungranite'||id==='amunreturn'||id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
       material.emissiveMap=map;
       material.emissive.setRGB(.09,.075,.06);
     }else if(id==='ld68'&&!cpu){
@@ -20696,6 +20740,11 @@ function mhWalkCamera(dt, pos, width, height) {
     yt(1-Math.abs(pos.z-1)-(Math.abs(Math.abs(pos.x-(fromP?12.5:7.5))-1.5)),0,1)*
     yt(2*Math.sign(pos.x-(fromP?12.5:7.5))*Math.sin(yaw)-1,0,1):0;
   if(sideWall)safe-=sideWall*Math.max(0,safe-.26/desired);
+  // Stay in front of the granite shrine while inspecting the opposite wall.
+  const cloth=It?.id==='temple_medinet_habu'?
+    yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-12.5)-1.5),0,1)*
+    yt(-1-2*Math.cos(yaw),0,1):0;
+  if(cloth)safe-=cloth*Math.max(0,safe-.39/desired);
   C.walkBoom=Math.min(safe,(C.walkBoom??1)+(safe-(C.walkBoom??1))*(1-Math.exp(-dt*7)));
   const d=C.walkBoom;
   const shoulder=C.cart?.31:0;o.position.set(targetX+(dx+shoulder*Math.cos(yaw))*d,headY+dy*d,targetZ+(dz+shoulder*Math.sin(yaw))*d);
@@ -20712,11 +20761,15 @@ function mhWalkCamera(dt, pos, width, height) {
     // Look back at the return face of the door from the one-cell-deep sanctuary.
     const inside=yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)
       *yt(-1-2*Math.cos(yaw),0,1);
-    o.position.y+=.69*(west+inside)+.63*seated+.46*sideWall;
-    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+.74*sideWall+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
+    o.position.y+=.69*(west+inside)+.63*seated+.46*sideWall+.72*cloth;
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+.74*sideWall+1.15*cloth+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
-  const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}
+  // The blind bay is less than a tile deep. Fit the 1.68-high register
+  // while looking back, then ease into the ordinary lens on turning away.
+  const normalFov=height>width?69:63;
+  const fov=normalFov+(98-normalFov)*cloth;
+  if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}
   o.lookAt(C.look);
 }
 

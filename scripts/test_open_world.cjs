@@ -131,6 +131,11 @@ for(const x of [11,12,13,14]){
   else assert.ok(o.target.y<.6);
 }
 for(const x of [11,12,13,14]){
+  C.yaw=Math.PI;
+  context.mhWalkCamera(.05,new Vec(x,0,1),1024,680);
+  assert.equal(o.fov,x===11||x===14?98:63);
+  if(x===11||x===14)assert.ok(o.position.z>.60&&o.target.y>1.6&&o.target.z>1.47);
+  else assert.ok(o.target.y<.6);
   C.yaw=0;
   context.mhWalkCamera(.05,new Vec(x,0,1),1024,680);
   assert.ok(o.target.y>1.3&&o.target.z<1&&o.position.z<=1.401);

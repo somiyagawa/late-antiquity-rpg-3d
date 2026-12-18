@@ -10,6 +10,18 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月19日　ナオス室P東壁の着衣と供物台
+
+本編は thebes → v13_thebes_west → temple_medinet_habu。アッダーの3世紀の訪問時に見えた可能性のある旧浮彫。現在の祭儀としては演出しない。徒歩で (14,1) から下を向くと北側の供物、(11,1) から下を向くと南側の着衣が見える。実際の[東壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amuncloth)は連続し、中央に出入口はない。ゲームの既存通路 (12–13,2) と調査地点 (12,2) を保つため本編だけ二分した。図51の1 m尺から図像帯の幅は約2.5 m、見学用の左右余白を含む表示幅3.36はゲーム単位。本編は各幅0.94に縮小し、石材の水平目地二段に浅い凹みを付けた。
+
+The Epigraphic Survey, [*Medinet Habu IX*, OIP 136 (Chicago, 2009)](https://doi.org/10.83354/0bmx-9c38), [pp. 38–41](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=78), [写真50・実測図51](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=186)。
+
+- [51A・南、向かって右](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunkamutef)。王号に従いトトメス3世。王の伸ばした手と前足、アメン・ラー・カムテフの挙げた腕と鞭、台座は図51Aと[カラー図122](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=260)に基づく。アマルナ期の攻撃時に王の手と足は残され、神像はその後に再刻された。王の頭上の灰緑の補修は末期王朝期とする報告の見解を採用。現状の穴や中世に削られた顔・手は遡及しない。
+- [51B・北、左](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunpile)。ハトシェプスト像をトトメス3世時代に消去し、供物台に改刻。両側の赤い器と中央の白い脚、青緑の胸部と赤褐色の肌は[カラー図123](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=261)による。アメン像はアマルナ期後の再刻を想定。[p. xxiv](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=24)に従い蛇は北向きで、北壁を西へ進む。
+- 構図と左右関係の確度は高い。独自に描いた略図で、顔、欠損した下部、器や衣の細部、蛇の数、目地の深さ、3世紀の色の濃さは推定。削られた王号を含む文字は原図で読む。東壁の[刻書434–440](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/45)も図103で参照可能。[pp. 72–73](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=112)の434の年次は不確実、435は神聖文字とデモティックを併用。個々の絶対年代を確定せず、本編には補わない。六室の実寸、人物、既存会話は継続。次は前室の門（図56–59）。
+
+Room P, east wall. The walk grid separates two neighbouring scenes to keep the aisle open. The study view restores their order. Recut decoration is shown schematically. See the plates for inscriptions and graffiti.
+
 ## 2026年12月19日　ナオス室P北壁の二つの浄め
 
 本編は thebes → v13_thebes_west → temple_medinet_habu。右奥の (14,1) で右を向く。画面左が建築上の西。見学用の[全景](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunwater)・[花輪](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunnemset)・[蛇の帯](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunrebus)から、実測図と写真に移れる。

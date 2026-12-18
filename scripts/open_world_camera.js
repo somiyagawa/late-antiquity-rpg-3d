@@ -26,6 +26,11 @@ function mhWalkCamera(dt, pos, width, height) {
     yt(1-Math.abs(pos.z-1)-(Math.abs(Math.abs(pos.x-(fromP?12.5:7.5))-1.5)),0,1)*
     yt(2*Math.sign(pos.x-(fromP?12.5:7.5))*Math.sin(yaw)-1,0,1):0;
   if(sideWall)safe-=sideWall*Math.max(0,safe-.26/desired);
+  // Stay in front of the granite shrine while inspecting the opposite wall.
+  const cloth=It?.id==='temple_medinet_habu'?
+    yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-12.5)-1.5),0,1)*
+    yt(-1-2*Math.cos(yaw),0,1):0;
+  if(cloth)safe-=cloth*Math.max(0,safe-.39/desired);
   C.walkBoom=Math.min(safe,(C.walkBoom??1)+(safe-(C.walkBoom??1))*(1-Math.exp(-dt*7)));
   const d=C.walkBoom;
   o.position.set(targetX+dx*d,headY+dy*d,targetZ+dz*d);
@@ -42,11 +47,15 @@ function mhWalkCamera(dt, pos, width, height) {
     // Look back at the return face of the door from the one-cell-deep sanctuary.
     const inside=yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)
       *yt(-1-2*Math.cos(yaw),0,1);
-    o.position.y+=.69*(west+inside)+.63*seated+.46*sideWall;
-    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+.74*sideWall+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
+    o.position.y+=.69*(west+inside)+.63*seated+.46*sideWall+.72*cloth;
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+.74*sideWall+1.15*cloth+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
-  const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}
+  // The blind bay is less than a tile deep. Fit the 1.68-high register
+  // while looking back, then ease into the ordinary lens on turning away.
+  const normalFov=height>width?69:63;
+  const fov=normalFov+(98-normalFov)*cloth;
+  if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}
   o.lookAt(C.look);
 }
 
