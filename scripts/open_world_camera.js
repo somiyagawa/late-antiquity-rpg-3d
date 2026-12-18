@@ -28,8 +28,11 @@ function mhWalkCamera(dt, pos, width, height) {
     // above the player's head only in the two blind side bays.
     const west=yt(1-Math.abs(pos.z-3),0,1)*yt(1-Math.abs(Math.abs(pos.x-7.5)-1.5),0,1)
       *yt(1-2*(1-Math.cos(yaw)),0,1);
-    o.position.y+=.69*west;
-    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west;
+    // Look back at the return face of the door from the one-cell-deep sanctuary.
+    const inside=yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)
+      *yt(-1-2*Math.cos(yaw),0,1);
+    o.position.y+=.69*(west+inside);
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
   const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}

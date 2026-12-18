@@ -222,6 +222,10 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <button data-key="amunleft">小神殿・南の欄壁</button>
 <button data-key="amunright">小神殿・北の欄壁</button>
 <button data-key="amundyad">小神殿・二体像室の門</button>
+<button data-key="amunsanctuary">聖所から見た東壁</button>
+<button data-key="amundouble">北側・二重冠</button>
+<button data-key="amunerased">南側・王の抹消</button>
+<button data-key="amunlintel">聖所・三王の名</button>
 <button data-key="amunwest">小神殿・西壁と聖所の門</button>
 <button data-key="amunwestwhite">授命図・白冠</button>
 <button data-key="amunwestred">授命図・赤冠</button>
@@ -298,7 +302,7 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=0d134c152f1c"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=07d256b8f804"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -326,6 +330,10 @@ const presets={
  amunsouth:['amunsouth',[0,.885,1.81],[0,.885,0],"アメン小神殿　東入口南脇柱","Small Temple of Amun · South jamb","白冠のトトメス3世。アメン・ラーは王の腕を支え、鼻にアンクを差し出す。図156に基づく略図。王名を抜粋。","Amun-Re supports the arm of Thutmose III in the White Crown and holds an ankh to his nose. Sketch after pl. 156 with selected names."],
  amunnorth:['amunnorth',[0,.885,1.81],[0,.885,0],"アメン小神殿　東入口北脇柱","Small Temple of Amun · North jamb","二重冠のトトメス3世。アメン・ラーが王の手を取る。図159に基づく略図。右端の失われた銘文は補わない。","Amun-Re takes the hand of Thutmose III in the Double Crown. Sketch after pl. 159. The missing rightmost column is left blank."],
  amunleft:['amunleft',[.39,1.32,3.55],[0,1.27,0],"アメン小神殿　東面南側","Small Temple of Amun · South flank","白冠の王とアメン。左の閉塞石下段に女神と供物卓が残る。女神の名は不確か。下段は右から読むラムセス3世の王号。図150・154–155・162・248による部分復元。本編では通路の奥に配置。","The white-crowned king and Amun. A goddess of uncertain identity and an offering table survive at lower left. Below, read the titles of Ramesses III from the right. Partial reconstruction after pls. 150, 154–155, 162 and 248, set back in play."],
+ amunsanctuary:['amunsanctuary',[.12,1.66,4.52],[0,1.66,0],"アメン聖所　東壁を振り返る","Sanctuary of Amun · Looking back east","左に残る二重冠の王。右には、王の姿を削った後の灰白色の面が広がる。字形は略描。3世紀の残色は推定。","The king in the Double Crown survives on the left. Grey-white paint covers the erasure on the right. Signs are abbreviated and surviving colour is conjectural."],
+ amundouble:['amunsanctuary',[-1.28,2.14,2.21],[-1.28,2.14,0],"北側　二重冠のトトメス3世","North · Thutmose III in the Double Crown","アメン・ラーが鼻にアンクを差し出す。この王の名と姿は当初からトトメス3世。","Amun-Re holds the ankh to the king’s nose. Both the figure and the name of Thutmose III are original."],
+ amunerased:['amunsanctuary',[1.28,2.14,2.21],[1.28,2.14,0],"南側　ハトシェプストの抹消跡","South · Traces of Hatshepsut","王の姿を削って加えた花の供物台も失われた。王名枠の断片と塗り直した面に注目。","The flower stand that replaced the king was itself destroyed. Look for remnants of the cartouche and the repainted surface."],
+ amunlintel:['amunsanctuary',[0,2.77,1.54],[0,2.77,0],"聖所の門　三王の名","Sanctuary doorway · Three kings","左のまぐさはトトメス2世、その下の脇柱は3世。右は上下とも1世。門の反対側とは王名の配置が違う。","On the left, Thutmose II appears above Thutmose III. Both right-hand names are Thutmose I. Compare the other face of the doorway."],
  amunwest:['amunwest',[.18,2.31,5.58],[0,2.31,0],"二体像室西壁　アメン聖所への門","Dyad Chamber · Door to the Sanctuary of Amun","ハトシェプストの王名を中央の門ではトトメス2世、両側の授命図では3世の名に改刻。字形と供物は抜粋・略描。3世紀の残色は推定。","Hatshepsut’s names were replaced by those of Thutmose II on the doorway and III in the flanking scenes. Signs and offerings are abbreviated. Surviving colour is conjectural."],
  amunwestwhite:['amunwest',[-1.58,3.08,3.07],[-1.58,3.08,0],"南側　白冠の王への授命","South · Life given to the king in the White Crown","王名枠はメンケペルラー。王名の右、神を示す旗の下には女性語尾の半円形の t が残る。","The cartouche reads Menkheperre. Look for the semicircular feminine ending t beneath the flag to its right."],
  amunwestred:['amunwest',[1.58,3.08,3.07],[1.58,3.08,0],"北側　赤冠の王への授命","North · Life given to the king in the Red Crown","こちらでは女性語尾を削り、王の上体も削り直した。修復後のアメンの手は王の肩に触れる。","Here the feminine ending was erased and the torso smoothed. Amun’s restored hand rests on the king’s shoulder."],
@@ -598,7 +606,7 @@ function labels(){
  $('#motion').textContent=paused?(en?'Play':'再生'):(en?'Pause':'一時停止');
  const p=presets[key];
  const court=p[0]==='tt52court'||key==='tt69court'||p[0]==='tt100court';
- const west=court||['tt52','tt52banquet','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','amundyad','amunwest','habu','ramesseum'].includes(p[0]);
+ const west=court||['tt52','tt52banquet','tt69','tt100','tt100water','tt100cast','tt100end','qv66','kv2','kv6','amunsouth','amunnorth','amunleft','amunright','amundyad','amunwest','amunsanctuary','habu','ramesseum'].includes(p[0]);
  $('#westLink').textContent=en?'Theban wall art':'テーベ西岸の壁画';
  const passage=p[0]==='tt100cast'||p[0]==='tt100end';
  $('section').classList.toggle('cutaway',p[0]==='tt52'||p[0]==='tt52banquet'||passage);
@@ -606,17 +614,17 @@ function labels(){
  $('#plate').hidden=!west||court||['habupiers','habuking','habusecond','habuterrace'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
  if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habubarks')?'habubarks':key.startsWith('habulotus')?'habulotus':key.startsWith('habumarch')?'habumarch':key.startsWith('habuhenu')?'habuhenu':key.startsWith('habukhnum')?'habukhnum':key.startsWith('habusokar')?'habusokar':key.startsWith('habulibation')?'habulibation':key.startsWith('habubirds')?'habubirds':key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
- const reading={amunleft:'amun/2',amunright:'amun/3',sphinx:'dream',dendera:'dendera',edfu:'edfu',luxor:'luxor',komombo:'komombo',philae:'philae',esna:'esna',gebelein:'gebelein',kv2:'kv2',kv6:'kv6'}[p[0]]||(p[0].startsWith('amun')&&!['amundyad','amunwest'].includes(p[0])?'amun':key.startsWith('habuyear8')?'year8':null);
- const westPhoto=p[0]==='amunwest';
+ const reading={amunleft:'amun/2',amunright:'amun/3',sphinx:'dream',dendera:'dendera',edfu:'edfu',luxor:'luxor',komombo:'komombo',philae:'philae',esna:'esna',gebelein:'gebelein',kv2:'kv2',kv6:'kv6'}[p[0]]||(p[0].startsWith('amun')&&!['amundyad','amunwest','amunsanctuary'].includes(p[0])?'amun':key.startsWith('habuyear8')?'year8':null);
+ const sanctuary=p[0]==='amunsanctuary',westPhoto=sanctuary||p[0]==='amunwest';
  $('#transcript').hidden=!reading&&!westPhoto;
  if(westPhoto){
-   $('#transcript').href='https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=255';
-   $('#transcript').textContent=en?'Colour photographs · pl. 117 ↗':'南北の彩色写真・図117 ↗';
+   $('#transcript').href='https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page='+(sanctuary?256:255);
+   $('#transcript').textContent=sanctuary?(en?'Colour photograph · pl. 118 ↗':'東壁の彩色写真・図118 ↗'):en?'Colour photographs · pl. 117 ↗':'南北の彩色写真・図117 ↗';
  }else if(reading){
    $('#transcript').href='./inscriptions.html'+(en?'?lang=en':'')+'#'+reading;
    $('#transcript').textContent=reading.startsWith('amun/')?(en?'Enlarge lower inscription ↗':'欄壁下段を拡大 ↗'):reading==='amun'?(en?'Temple photograph ↗':'同神殿の実物写真 ↗'):(en?'Inspect source images ↗':'碑文を拡大 ↗');
  }
- const refs={amunwestwhite:[26,161],amunwestred:[27,162],amunwest:[29,165],amundyad:[15,150],amunsouth:[156,109],amunnorth:[159,112],amunleft:[155,108],amunright:[158,111],
+ const refs={amunsanctuary:[30,166],amunlintel:[31,167],amundouble:[32,168],amunerased:[33,169],amunwestwhite:[26,161],amunwestred:[27,162],amunwest:[29,165],amundyad:[15,150],amunsouth:[156,109],amunnorth:[159,112],amunleft:[155,108],amunright:[158,111],
    habumin:[199,27],habuoffer:[200,29],habubull:[201,31],habustandards:['203 A',35],habuancestors:['203 B',36],
    habubirds:[205,39],habulibation:[207,43],habusokar:['218 A',66],habukhnum:['218 B',65],
    habuhenu:[221,71],habumarch:[223,75],habulotus:[224,77],habubarks:[226,81]};
@@ -624,7 +632,7 @@ function labels(){
  $('#edition').hidden=!prefix;
  if(prefix){
    const [pl,page]=({habubullcloth:[202,33],habubullking:[201,32],habubarksnames:[226,82],habubarksking:[226,82]})[key]||refs[prefix],amun=prefix.startsWith('amun');
-   const inner=key==='amundyad'||p[0]==='amunwest';
+   const inner=key==='amundyad'||westPhoto;
    $('#edition').href='https://isac-assets.s3.amazonaws.com/isac-publications/'+(inner?'oip136':amun?'isacp1':'oip51')+'.pdf#page='+page;
    $('#edition').textContent=(inner?'OIP 136':amun?'ISACP 1':'OIP 51')+(en?' · pl. ':' 図')+pl+' ↗';
    if(key.startsWith('amun')||['habusokar','habukhnum','habuhenu','habumarch','habulotus','habubarks'].includes(prefix))$('#plate').textContent=en?'Enlarge sketch ↗':'略図を拡大 ↗';
@@ -640,6 +648,8 @@ function labels(){
    tt69:['メンナ TT69','Menna TT69'],qv66:['王妃 QV66','Queen QV66'],
    amunsouth:['小神殿・南','South jamb'],amunnorth:['小神殿・北','North jamb'],
    amunleft:['小神殿・南の欄壁','South screen'],amunright:['小神殿・北の欄壁','North screen'],
+   amunsanctuary:['聖所から見た東壁','Sanctuary · East wall'],amundouble:['北側・二重冠','North · Double Crown'],
+   amunerased:['南側・王の抹消','South · Erasure'],amunlintel:['聖所・三王の名','Names of three kings'],
    amunwest:['小神殿・西壁と聖所の門','West wall · Sanctuary door'],
    amunwestwhite:['授命図・白冠','White Crown'],amunwestred:['授命図・赤冠','Red Crown'],
    amundyad:['小神殿・二体像室の門','Dyad Chamber door'],

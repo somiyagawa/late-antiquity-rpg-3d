@@ -12999,6 +12999,7 @@ function mhWestJournal(zone,ground){
   const reading=reader?document.createElement('a'):null;
   const dyad=view==='amunsouth'?document.createElement('a'):null;
   const sanctuary=dyad?document.createElement('a'):null;
+  const inside=dyad?document.createElement('a'):null;
   const nakht=zone.id==='v13_thebes_west'?document.createElement('a'):null;
   const rekh=nakht?document.createElement('a'):null;
   const offering=nakht?document.createElement('a'):null;
@@ -13023,6 +13024,8 @@ function mhWestJournal(zone,ground){
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
     if(dyad){
+      inside.href='./landscape.html'+(en?'?lang=en':'')+'#amunsanctuary';
+      inside.textContent=en?'Inside the sanctuary · The erased king ↗':'聖所から見た東壁・削られた王の姿 ↗';
       sanctuary.href='./landscape.html'+(en?'?lang=en':'')+'#amunwest';
       sanctuary.textContent=en?'West wall · Amun gives life to the king ↗':'二体像室西壁・アメンの授命図と聖所の門 ↗';
       dyad.href='./landscape.html'+(en?'?lang=en':'')+'#amundyad';
@@ -13041,6 +13044,8 @@ function mhWestJournal(zone,ground){
     note.after(reading);
   }
   if(dyad){
+    inside.target='_blank';inside.rel='noopener';inside.style.cssText=link.style.cssText+';display:block';
+    note.after(inside);
     sanctuary.target='_blank';sanctuary.rel='noopener';sanctuary.style.cssText=link.style.cssText+';display:block';
     note.after(sanctuary);
     dyad.target='_blank';dyad.rel='noopener';dyad.style.cssText=link.style.cssText+';display:block';
@@ -13057,7 +13062,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -13140,29 +13145,49 @@ function mhDyadWest(field){
   return {opt:{key:'amunwest',field},corners:[[cx-w,0,z],[cx+w,0,z],[cx+w,h,z],[cx-w,h,z]]};
 }
 
+// Looking east from the sanctuary, north is to the viewer's left.
+// Plate 5 and pls. 30–33. Keep the actual field opening on cells 7 and 8.
+function mhSanctuaryEast(field){
+  const cx=field?7.5:0,w=field?-2:1.82,h=field?2.52:3.32,z=field?1.47:0;
+  return {opt:{key:'amunsanctuary',field},corners:[[cx-w,0,z],[cx+w,0,z],[cx+w,h,z],[cx-w,h,z]]};
+}
+
 function mhDyadSurface(geo,panel){
   const [a,b,,d]=panel.corners, pos=[], uv=[];
-  const west=panel.opt.key==='amunwest';
+  const sanctuary=panel.opt.key==='amunsanctuary';
+  const west=sanctuary||panel.opt.key==='amunwest';
+  const reverse=sanctuary&&panel.opt.field;
   const [left,,z]=a, width=b[0]-left, height=d[1];
   // Parameterize both frames on the same grid, but use different
   // measured image coordinates and clear widths on either side of L.
-  const jamb=panel.opt.field?width/2-1:width*(west?400/1040:140/520);
+  const jamb=panel.opt.field?width/2-Math.sign(width):width*(sanctuary?370/1040:west?400/1040:140/520);
+  const innerU=u=>u<=140?u*370/140:u>=380?1040-(520-u)*370/140:370+(u-140)*1.25;
+  const innerV=v=>v<=268?v*290/268:290+(v-268)*820/612;
   const across=u=>u<=140?u*400/140:u>=380?1040-(520-u)*400/140:u+260;
   const down=v=>v<=268?v*485/268:485+(v-268)*625/612;
   const x=u=>left+(u<=140?u*jamb/140:u>=380?width-(520-u)*jamb/140:
     jamb+(width-2*jamb)*(u-140)/240);
-  function quad(A,B,C,D){
+  function quad(A,B,C,D,reveal=false){
     for(const [u,v,p] of [A,B,C,A,C,D]){
-      pos.push(x(u),height*(1-(west?down(v)/1110:v/880)),z+p);
+      const y=sanctuary&&!reverse?innerV(v)/1110:west?down(v)/1110:v/880;
+      pos.push(x(u),height*(1-y),reverse?z-p:z+p);
       // Keep bilinear samples on the stone at the edge of the cutout.
       const sampleU=u===140?137:u===380?383:Math.max(1,Math.min(519,u));
       const sampleV=v===268?265:v;
-      uv.push(west?across(sampleU)/1040:sampleU/520,1-(west?down(sampleV)/1110:sampleV/880));
+      // On the returns sample bare stone below the painted registers.
+      // A single column of pixels would drag the jamb lettering into streaks.
+      if(sanctuary&&reveal){
+        const depth=p<0?1:0;
+        if(reveal==='soffit')uv.push((25+u-140)/1040,1-(824+depth*84)/1110);
+        else uv.push(((u===140?80:840)+depth*55)/1040,1-(810+(v-268)*.46)/1110);
+      }else if(sanctuary)uv.push(innerU(sampleU)/1040,1-innerV(sampleV)/1110);
+      else uv.push(west?across(sampleU)/1040:sampleU/520,1-(west?down(sampleV)/1110:sampleV/880));
     }
   }
   // Carved frame stands proud of the masonry. Return into the opening on
   // both sides and below the soffit. Do not bridge the opening with a face.
-  const strips=west?[0,98,101,104,109,140,380,411,416,419,422,520]:
+  const strips=sanctuary?[0,113,115,117,119,140,380,401,403,405,407,520]:
+    west?[0,98,101,104,109,140,380,411,416,419,422,520]:
     [0,14,20,28,34,140,380,486,492,500,506,520];
   const profile=[0,0,.015,.048,.061,.061,.061,.061,.048,.015,0,0];
   const rows=[0,40,50,60,70,268,517,650,880];
@@ -13176,10 +13201,11 @@ function mhDyadSurface(geo,panel){
       quad(point(i-1,v),point(i,v),point(i,t),point(i-1,t));
     }
   }
-  const back=panel.opt.field?-.97:-.35;
-  quad([140,880,.061],[140,880,back],[140,268,back],[140,268,.061]);
-  quad([380,880,back],[380,880,.061],[380,268,.061],[380,268,back]);
-  quad([140,268,back],[380,268,back],[380,268,.061],[140,268,.061]);
+  // Meet the existing outer reveals at z=1.56 without overlapping them.
+  const back=reverse?-.09:panel.opt.field?-.97:-.35;
+  quad([140,880,.061],[140,880,back],[140,268,back],[140,268,.061],'side');
+  quad([380,880,back],[380,880,.061],[380,268,.061],[380,268,back],'side');
+  quad([140,268,back],[380,268,back],[380,268,.061],[140,268,.061],'soffit');
   geo.setAttribute('position',new pt(pos,3));
   geo.setAttribute('uv',new pt(uv,2));
 }
@@ -13193,6 +13219,7 @@ function mhTempleInside(zone,ground){
     mhWestImage(mhAmunWing('amunright',9.23,.025,4.517,true),ground);
     mhWestImage(mhDyadDoor(true),ground);
     mhWestImage(mhDyadWest(true),ground);
+    mhWestImage(mhSanctuaryEast(true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -13772,7 +13799,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   ld68:{crop:[126/1517,132/2004,1275/1517,1540/2004]},
-  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},
   habu:{crop:[.133,.16,.731,.603],ink:true},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -14174,10 +14201,11 @@ function mhWestStudy(m,id){
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
     return;
   }
-  if(id==='amundyad'||id==='amunwest'){
-    const west=id==='amunwest',panel=west?mhDyadWest(false):mhDyadDoor(false);
-    const h=panel.corners[2][1],w=panel.corners[1][0],head=west?625/240:h*612/880;
-    const gap=west?.5:w*240/520;
+  if(id==='amundyad'||id==='amunwest'||id==='amunsanctuary'){
+    const sanctuary=id==='amunsanctuary',west=id==='amunwest';
+    const panel=sanctuary?mhSanctuaryEast(false):west?mhDyadWest(false):mhDyadDoor(false);
+    const h=panel.corners[2][1],w=panel.corners[1][0],head=sanctuary?h*820/1110:west?625/240:h*612/880;
+    const gap=sanctuary?w*300/1040:west?.5:w*240/520;
     for(const side of [-1,1])m.box(side*(w+gap)/2,0,-.18,w-gap,.35,head,Ee('#c6ac84'),17);
     m.box(0,head,-.18,2*w,.35,h-head,Ee('#c6ac84'),17);
     mhRelief(m,'thebes',panel.corners,panel.opt);
@@ -14314,7 +14342,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       ctx.putImageData(pixels,0,0);
     }
     const [a,b,c,d]=panel.corners, geometry=new Vt();
-    if((id==='amundyad'||id==='amunwest')&&!cpu)mhDyadSurface(geometry,panel);
+    if((id==='amundyad'||id==='amunwest'||id==='amunsanctuary')&&!cpu)mhDyadSurface(geometry,panel);
     else if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
     else{
       geometry.setAttribute('position',new pt([...a,...b,...c,...a,...c,...d],3));
@@ -14323,7 +14351,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const solid=wing||id==='amundyad'||id==='amunwest';
+    const solid=wing||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
     const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
     plane=new Gt(geometry,material);
@@ -20385,8 +20413,11 @@ function mhWalkCamera(dt, pos, width, height) {
     // above the player's head only in the two blind side bays.
     const west=yt(1-Math.abs(pos.z-3),0,1)*yt(1-Math.abs(Math.abs(pos.x-7.5)-1.5),0,1)
       *yt(1-2*(1-Math.cos(yaw)),0,1);
-    o.position.y+=.69*west;
-    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west;
+    // Look back at the return face of the door from the one-cell-deep sanctuary.
+    const inside=yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)
+      *yt(-1-2*Math.cos(yaw),0,1);
+    o.position.y+=.69*(west+inside);
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
   const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}

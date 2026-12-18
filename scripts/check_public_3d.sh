@@ -44,6 +44,7 @@ for host in "${hosts[@]}"; do
     edfugate edfucourt luxor luxoreast luxorface luxorseated luxorwest tt52court
     tt52 tt52north tt52ceiling tt52mouth tt52banquet tt52trio tt52harp tt100court tt100mouth tt100section tt100cast tt100end tt100water tt100 tt69court tt69 qv66 kv2 kv6
     amunsouth amunnorth amunleft amunright amundyad amunwest amunwestwhite amunwestred
+    amunsanctuary amundouble amunerased amunlintel
     habu habucourt habupiers habuking habuyear8 habuyear8base habusecond habuterrace habumin habumindetail habuoffer habuoffernames habubull habubullcloth habubullking habustandards habustandardsqueen habuancestors habubirds habubirdscut habubirdsflight habulibation habulibationkings habulibationshrine habusokar habusokartray habusokarthrone habukhnum habukhnumcup habukhnumgods habuhenu habuhenuking habuhenubark habumarch habumarchpole habumarchking habulotus habulotusbud habulotushorus habulotusking habubarks habubarksgods habubarksnames habubarksking ramesseum komombo komombocourt komomboterrace gebelein gebeleinprecinct
     gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor
     philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine
