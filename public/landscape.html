@@ -36,9 +36,9 @@ output[data-status$="-ok"]{border-left:.25rem solid #99d3a4}
    border-bottom:1px solid #728078;scrollbar-color:#c6b585 #26342f}
  #westAngles button{padding:.42rem .15rem;line-height:1.3;min-height:39px}
 }
-body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"])[aria-pressed="true"]) aside{padding:5px 2vw 7px;display:flex;align-items:baseline;gap:1rem;background:linear-gradient(#101c20b8,transparent)}
-body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"])[aria-pressed="true"]) h1{font-size:1rem;margin:0;text-shadow:0 1px 3px #15140e}
-@media(max-width:720px){body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"])[aria-pressed="true"]) #era{display:none}}
+body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"])[aria-pressed="true"]) aside{padding:5px 2vw 7px;display:flex;align-items:baseline;gap:1rem;background:linear-gradient(#101c20b8,transparent)}
+body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"])[aria-pressed="true"]) h1{font-size:1rem;margin:0;text-shadow:0 1px 3px #15140e}
+@media(max-width:720px){body:has(:is([data-key^="habubull"],[data-key^="habustandards"],[data-key="habuancestors"],[data-key^="habubirds"],[data-key^="habulibation"],[data-key^="habusokar"],[data-key^="habukhnum"],[data-key^="habuhenu"],[data-key^="habumarch"])[aria-pressed="true"]) #era{display:none}}
 /* Keep the full litany between its two figures without backing into the piers. */
 body:has([data-key="habuhenu"][aria-pressed="true"]) section{background:#29231d}
 body:has([data-key="habuhenu"][aria-pressed="true"]) canvas{max-height:44vw;top:50%;transform:translateY(-50%)}
@@ -239,6 +239,9 @@ body:has([data-key="habuhenu"][aria-pressed="true"]) canvas{max-height:44vw;top:
 <button data-key="habuhenu">ソカル神への呼びかけ</button>
 <button data-key="habuhenuking">王と神名の列</button>
 <button data-key="habuhenubark">橇の上のヘヌ船</button>
+<button data-key="habumarch">ソカル神の行列</button>
+<button data-key="habumarchpole">担ぎ棒と豹皮</button>
+<button data-key="habumarchking">船に従う王</button>
 <button data-key="ramesseum">ラメセウム</button>
 </nav>
 <nav id="luxorAngles" hidden>
@@ -268,7 +271,7 @@ body:has([data-key="habuhenu"][aria-pressed="true"]) canvas{max-height:44vw;top:
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=8a0a0480f9a0"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=19aff96c8e36"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -325,6 +328,9 @@ const presets={
  habuhenu:['habu',[-8.59,4.08,-40.99],[-10.81,4.08,-40.99],"メディネト・ハブ　ソカル神への呼びかけ","Medinet Habu · Invoking Sokar","第二中庭南壁。三神への献香図の左隣では、王とヘヌ船の間に、神の名を列ねた祈りが三段にわたる。図221・222からの略描。残る色は推定。","Left of the incense scene on the south wall of the second court, three registers of invocations separate the king and the Henu bark. After plates 221–222. Colour survival is conjectural."],
  habuhenuking:['habu',[-9.56,4.13,-39.61],[-10.81,4.13,-39.61],"メディネト・ハブ　王と神名の列","Medinet Habu · The king and the litany","ラメセス3世は長い香炉を下げ、片手を船に向ける。縦の列の下端には、小さな神の姿が繰り返される。文字は一部を抜粋して略描。","Ramesses III holds a long censer low and extends one hand towards the bark. A small divine figure recurs at the foot of the columns. Only selected signs are sketched."],
  habuhenubark:['habu',[-9.52,4.14,-42.02],[-10.81,4.14,-42.02],"メディネト・ハブ　橇の上のヘヌ船","Medinet Habu · The Henu bark on its sledge","角の長い獣の頭から船体へ、扇状に線が広がる。中央の祠の上に隼、下の段にはアンクとジェド柱が五つずつ並ぶ。","Lines fan out from the long-horned animal head towards the hull. A falcon rises above the shrine. Five ankhs stand over five djed pillars below."],
+ habumarch:['habu',[-8.51,4.08,-36.46],[-10.81,4.08,-37.51],"メディネト・ハブ　ソカル神の行列","Medinet Habu · The procession of Sokar","第二中庭南壁。橇に載せたヘヌ船の図から左へ進むと、今度は神官たちが船を肩に担いでいる。図223に基づく略描。色と摩耗は推定。","On the south wall of the second court, left of the Henu bark on its sledge, priests carry the vessel on their shoulders. After plate 223. Colour and wear are conjectural."],
+ habumarchpole:['habu',[-9.64,3.95,-37.02],[-10.81,3.95,-37.02],"メディネト・ハブ　担ぎ棒と豹皮","Medinet Habu · The pole and the leopard skin","幾重にも重なる横顔の間を、長い担ぎ棒が横切る。手前には豹皮をまとうセテム神官、その後ろには先の尖った杖を持つ人物が続く。","A long pole runs behind the overlapping profiles. In front of it a Setem priest wears a leopard skin. A man with a pointed staff follows him."],
+ habumarchking:['habu',[-9.57,4.41,-38.34],[-10.81,4.41,-38.34],"メディネト・ハブ　船に従う王","Medinet Habu · The king follows the bark","ラメセス3世も先の尖った杖を胸の前で斜めに持つ。冠の上には二匹のコブラに挟まれた日輪。王名枠と周囲の文字は一部を略描。","Ramesses III also holds a pointed staff diagonally across his chest. Two cobras flank the sun disc above his crown. The cartouches and surrounding signs are abbreviated."],
  habucourt:['habu',[-.85,2.85,-6.64],[1.5,2.65,-17],"メディネト・ハブ　第一中庭","Medinet Habu · First court","北にラメセス3世像を伴う角柱七本、南に開花形柱頭の円柱八本。ローマ期に高くなった地面から西を見る。","Look west over the raised Roman ground. Seven piers with statues of Ramesses III line the north side, eight open-flower columns the south."],
  ramesseum:['ramesseum',[6.28,3.21,-48.94],[8.51,3.7,-37.54],"ラメセウム　カデシュ戦図","Ramesseum · Battle of Kadesh","第二中庭から第二塔門北翼の西面を望む。左に戦車を駆るラメセス2世と縦書きの銘文。ブレステッド掲載の線図による。","West face of the north wing of the second pylon, seen from the second court. Ramesses II drives his chariot at left beneath columns of hieroglyphs. After Breasted."],
  coptos:['coptos',[160,85,190],[0,3,0],"コプトスの複合神域と河岸","Coptos: precincts and riverfront","ミン・イシス主神殿、オシリス神殿、南のゲブ神殿を別々の囲域として置き、西へ移ったナイル河岸と東方砂漠道を同じ景観に結ぶ。3世紀の河道、失われた高さ、家並みは推定。","Separate enclosures distinguish the main Min-Isis temple, middle Osiris temple and southern Geb temple, linking the westward Nile bank to the Eastern Desert road. The third-century channel, lost elevations and houses are interpretive."],
@@ -555,7 +561,7 @@ function labels(){
  $('#westAngles').hidden=!west;
  $('#plate').hidden=!west||court||['habupiers','habuking','habusecond','habuterrace'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
- if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habuhenu')?'habuhenu':key.startsWith('habukhnum')?'habukhnum':key.startsWith('habusokar')?'habusokar':key.startsWith('habulibation')?'habulibation':key.startsWith('habubirds')?'habubirds':key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
+ if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habumarch')?'habumarch':key.startsWith('habuhenu')?'habuhenu':key.startsWith('habukhnum')?'habukhnum':key.startsWith('habusokar')?'habusokar':key.startsWith('habulibation')?'habulibation':key.startsWith('habubirds')?'habubirds':key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
@@ -581,7 +587,9 @@ function labels(){
    habukhnum:['三神への献香','Three gods'],habukhnumcup:['王の香炉','Censer'],
    habukhnumgods:['羊角とアンク','Horns and ankhs'],
    habuhenu:['ソカル神への呼びかけ','Invoking Sokar'],habuhenuking:['王と神名の列','Litany'],
-   habuhenubark:['橇の上のヘヌ船','Henu bark'],ramesseum:['ラメセウム','Ramesseum']};
+   habuhenubark:['橇の上のヘヌ船','Henu bark'],
+   habumarch:['ソカル神の行列','Procession'],habumarchpole:['担ぎ棒と豹皮','Bearers'],
+   habumarchking:['船に従う王','King with staff'],ramesseum:['ラメセウム','Ramesseum']};
  for(const b of views){
    const k=b.dataset.key, title=presets[k][en?4:3];
    b.textContent=short[k]?.[en?1:0]||title;
@@ -678,6 +686,13 @@ function move(dx,dy,s=1){
      yaw=key==='habuoffer'?Math.max(-1.58,Math.min(-1.27,yaw)):Math.max(-1.92,Math.min(-1.22,yaw));
      pitch=Math.max(-.30,Math.min(.30,pitch+dy));
      distance=Math.max(standard*.28,Math.min(standard*1.12,distance*s));
+     draw();return;
+   }
+   if(key.startsWith('habumarch')){
+     const wide=key==='habumarch';
+     yaw=wide?Math.max(1.09,Math.min(1.18,yaw)):Math.max(1.1,Math.min(2,yaw));
+     pitch=Math.max(-.32,Math.min(.32,pitch+dy));
+     distance=Math.max(standard*.29,Math.min(wide?standard*1.04:1.31,distance*s));
      draw();return;
    }
    if(key.startsWith('habuhenu')){

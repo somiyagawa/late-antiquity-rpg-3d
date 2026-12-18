@@ -43,7 +43,7 @@ for host in "${hosts[@]}"; do
     abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu
     edfugate edfucourt luxor luxoreast luxorface luxorseated luxorwest tt52court
     tt52 tt52north tt52ceiling tt52mouth tt52banquet tt52trio tt52harp tt100court tt100mouth tt100section tt100cast tt100end tt100water tt100 tt69court tt69 qv66 kv2 kv6
-    habu habucourt habupiers habuking habuyear8 habuyear8base habusecond habuterrace habumin habumindetail habuoffer habuoffernames habubull habubullcloth habubullking habustandards habustandardsqueen habuancestors habubirds habubirdscut habubirdsflight habulibation habulibationkings habulibationshrine habusokar habusokartray habusokarthrone habukhnum habukhnumcup habukhnumgods habuhenu habuhenuking habuhenubark ramesseum komombo komombocourt komomboterrace gebelein gebeleinprecinct
+    habu habucourt habupiers habuking habuyear8 habuyear8base habusecond habuterrace habumin habumindetail habuoffer habuoffernames habubull habubullcloth habubullking habustandards habustandardsqueen habuancestors habubirds habubirdscut habubirdsflight habulibation habulibationkings habulibationshrine habusokar habusokartray habusokarthrone habukhnum habukhnumcup habukhnumgods habuhenu habuhenuking habuhenubark habumarch habumarchpole habumarchking ramesseum komombo komombocourt komomboterrace gebelein gebeleinprecinct
     gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor
     philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine
     elephantineterrace elephantinenilometer satet satetpronaos satetnilometer nesmeti nesmetipronaos monumentalstair
@@ -62,7 +62,7 @@ for host in "${hosts[@]}"; do
     batches+=("$batch")
   done
   draw_views() {
-    local lane=$1 work="$tmp/$1" i view url batch extra name names limit result=0
+    local lane=$1 work="$tmp/$1" i view url batch extra name names limit drawn retried=false result=0
     mkdir -p "$work/http"
     for ((i=lane; i<${#batches[@]}; i+=2)); do
       batch=${batches[i]}
@@ -72,12 +72,24 @@ for host in "${hosts[@]}"; do
       # A grouped check loads all the reliefs, then reads back up to five frames.
       if [[ $batch == *,* ]]; then extra="&angles=$batch"; limit=60; fi
       url="$host/landscape.html?release=$version&check=frame$extra#$view"
-      if timeout "${limit}s" google-chrome --headless --use-gl=angle --use-angle=swiftshader \
-        --user-data-dir="$(mktemp -d "$work/profile.XXXXXX")" --disk-cache-dir="$work/http" --window-size=1024,768 \
-        --dump-dom "$url" >"$work/dom" 2>"$work/browser.log" &&
-        grep -Fq '<output data-status="webgl-ok">' "$work/dom" &&
-        # Short labels carry a title. Match the pressed state on the same button.
-        grep -Eq "<button data-key=\"$view\"[^>]* aria-pressed=\"true\"" "$work/dom"; then
+      # A cold court can fail before Chrome produces a DOM. Allow a single
+      # fresh attempt per lane, keeping every frame and selection check.
+      drawn=false
+      while true; do
+        if timeout "${limit}s" google-chrome --headless --use-gl=angle --use-angle=swiftshader \
+          --user-data-dir="$(mktemp -d "$work/profile.XXXXXX")" --disk-cache-dir="$work/http" --window-size=1024,768 \
+          --dump-dom "$url" >"$work/dom" 2>"$work/browser.log" &&
+          grep -Fq '<output data-status="webgl-ok">' "$work/dom" &&
+          # Short labels carry a title. Match the pressed state on the same button.
+          grep -Eq "<button data-key=\"$view\"[^>]* aria-pressed=\"true\"" "$work/dom"; then
+          drawn=true
+          break
+        fi
+        if [[ $view != habu* || $retried == true ]]; then break; fi
+        retried=true
+        echo "::warning::Retrying WebGL 2 with a fresh profile for $url"
+      done
+      if [[ $drawn == true ]]; then
         IFS=, read -ra names <<<"$batch"
         for name in "${names[@]}"; do
           if [[ -n $extra ]] && ! grep -Eq "data-verified=\"([^\"]*,)?$name(,|\")" "$work/dom"; then

@@ -3353,6 +3353,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habumarch:{}, // South wall, OIP 51 pl. 223
   habuhenu:{}, // South wall, OIP 51 pls. 221 and 222
   habukhnum:{}, // South wall, OIP 51 pls. 218 B and 220
   habusokar:{}, // South wall, OIP 51 pls. 218 A and 219
@@ -3585,6 +3586,10 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   const incenseEdge=trayEdge-4.8;
   // The litany and the bark on its sledge form one continuous scene.
   const barkEdge=incenseEdge-7.82;
+  // Pl. 223 adjoins 221 on the east. Carry the shoulder pole across a single panel.
+  const marchEdge=barkEdge-5.69;
+  mhRelief(m,'thebes',[south(marchEdge,lo),south(barkEdge,lo),
+    south(barkEdge,hi),south(marchEdge,hi)],{key:'habumarch'});
   mhRelief(m,'thebes',[south(barkEdge,lo),south(incenseEdge,lo),
     south(incenseEdge,hi),south(barkEdge,hi)],{key:'habuhenu'});
   mhRelief(m,'thebes',[south(incenseEdge,lo),south(trayEdge,lo),
