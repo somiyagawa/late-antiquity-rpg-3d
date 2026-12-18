@@ -148,14 +148,14 @@ The playable Small Temple entrance shows the Ptolemaic recutting of the central 
 #### 第二中庭北壁上段　アメン・ラー・カムテフへの奉献（2026-12-18）
 
 - **位置・図像（確度高）**　The Epigraphic Survey, [*Medinet Habu IV*, OIP 51 (1940)](https://doi.org/10.83354/4m11-z946), [pl. 200, “Ramses III officiating before Amon-Re-Kamutef”](https://isac-assets.s3.amazonaws.com/isac-publications/oip51.pdf#page=29)。左右の接続表示により pl. 197 の右に配置し、右の王は左の神像に向けて香炉を差し出す。W. J. Murnane, [*United with Eternity* (1980), p. 34, episode 2](https://isac-assets.s3.amazonaws.com/isac-publications/united.pdf#page=40) は担ぎ棒に載る像と供物を説明する。浮彫中の儀礼の場所を第二中庭と同一視せず、同著の第46室説も確定しない。
-- **王名の読み分け**　[UCL, Digital Egypt, Ramesses III, Prenomen / Nomen](https://www.ucl.ac.uk/museums-static/digitalegypt/chronology/ramsesiii.html)。左の即位名 Wsr-mꜣꜥt-Rꜥ-mry-Ỉmn と右の誕生名 Rꜥ-ms-sw ḥqꜣ-Ỉwnw。上記『エジプト誌』II 図版11（Rumsey 10404.120）中段左端の版画は王名を省く。「図版を拡大」でこの空枠を確認できる。模型上では pl. 200 の字の配置を参照し、二枠の内部だけを個別の線で略写した。下方の欠損帯では線を切り、欠損年代を特定しない。版画で省略された上端・神像周囲の銘文も未補。版画の参照符号は壁面では抑えた。神像の腕、供物、衣の細部も実測図と相違があり、正確な転写には pl. 200 を参照。
+- **王名の読み分け**　[UCL, Digital Egypt, Ramesses III, Prenomen / Nomen](https://www.ucl.ac.uk/museums-static/digitalegypt/chronology/ramsesiii.html)。左の即位名 Wsr-mꜣꜥt-Rꜥ-mry-Ỉmn と右の誕生名 Rꜥ-ms-sw ḥqꜣ-Ỉwnw。上記『エジプト誌』II 図版11（Rumsey 10404.120）中段左端の版画は王名を省く。「図版を拡大」でこの空枠を確認できる。模型も空枠のままにし、王名の確認には「OIP 51 図200」から実測図を直接開く。欠損年代は特定しない。版画で省略された上端・神像周囲の銘文も未補。版画の参照符号は壁面では抑えた。神像の腕、供物、衣の細部も実測図と相違があり、正確な転写には pl. 200 を参照。
 - **寸法・年代（推定）**　pl. 200 の100 cm尺度から、幅約3.8 m、高さ約3.3 m。前景と上辺・下辺を合わせ、奥行16.55–20.35 m、舗床上5.88–9.20 mとした。版画の縦横比を調整し、石の明暗で示す。3世紀の顔料・欠損・露出範囲は不明。U. Hölscher, [OIP 66 (1954), p. 54](https://isac-assets.s3.amazonaws.com/isac-publications/oip66.pdf#page=72) の5〜7世紀に帰す聖堂の改造を遡及しない。
-- **本編・残り**　西岸地図 `v13_thebes_west` の遠景と見学で壁面を共用。面1枚、2三角形、1428 × 1296 の画像1枚。王名は読込時に合成。野営記録から別タブで詳細に移れる。地図移動、衝突、小神殿室内、保存、人物・会話は従来通り。次は東隣のミン神像の行列（pls. 201–202）。東壁、南壁と下段は未完。
+- **本編・残り**　西岸地図 `v13_thebes_west` の遠景と見学で壁面を共用。面1枚、2三角形、1428 × 1296 の画像1枚。王名の合成は廃止。野営記録から別タブで詳細に移れる。地図移動、衝突、小神殿室内、保存、人物・会話は従来通り。次は東隣のミン神像の行列（pls. 201–202）。東壁、南壁と下段は未完。
 
 #### 第二中庭北壁上段　ミン神像と白牛（2026-12-18）
 
 - **壁面と図像（確度高）**　The Epigraphic Survey, [*Medinet Habu IV*, OIP 51 (1940)](https://doi.org/10.83354/4m11-z946), [pl. 201 左右（PDF 31–32）](https://isac-assets.s3.amazonaws.com/isac-publications/oip51.pdf#page=31)。図200に続く北壁上段。ついたて、レタスの箱、担がれるミン像、赤冠の王、白牛、向かい合う祭司まで。W. J. Murnane, [*United with Eternity* (1980), pp. 34–35, episode 3](https://isac-assets.s3.amazonaws.com/isac-publications/united.pdf#page=40) で行列の順序、鋲のある赤い布と献香を確認。3世紀にこの行列が実施されたかは判断しない。
-- **図版間の違い**　画像は上記『エジプト誌』II 図11（Rumsey 10404.120）中段の奉献図の右隣。傾きと階調を調整。王が右向きになり、左枠が誕生名、右枠が即位名。図201から二枠を個別に略写した。旧版画の神像・扇・衣・牛の角などは図201と細部が異なり、上端や縦列の銘文は省略されたまま。「図版を拡大」で補記前の版画と比較できる。釈読には図201を参照。
+- **図版間の違い**　画像は上記『エジプト誌』II 図11（Rumsey 10404.120）中段の奉献図の右隣。傾きと階調を調整。王が右向きになり、左枠が誕生名、右枠が即位名。二枠への略写を取り除き、元の版画の空欄を保った。旧版画の神像・扇・衣・牛の角などは図201と細部が異なり、上端や縦列の銘文は省略されたまま。「図版を拡大」で版画を、「OIP 51 図201」で実測図を開く。
 - **推定**　100 cm尺度と図の重なりから幅約7.5 m、模型では奥行9.07–16.55 m、床上5.88–9.20 m。布のみ[彩色図202（PDF 33）](https://isac-assets.s3.amazonaws.com/isac-publications/oip51.pdf#page=33)を参照し赤を薄く重ねた。色の強さ、斑、欠損範囲、3世紀の露出状態は推定。後代の聖堂の壁面処理は含めない。
 - **実装範囲**　西岸本編 v13_thebes_west の遠景と見学に面1枚（2三角形、1556 × 610 WebP）を共用。3視点は見学用。小神殿室内、歩行、保存、人物と会話は従来通り。次は図203の旗標を担う一団。北壁東端と東壁の接続を再確認してから配置する。
 

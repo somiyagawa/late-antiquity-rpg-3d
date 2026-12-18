@@ -9,9 +9,25 @@ const moduleText = name => read('public/assets/modules/'+name+'.js');
 const tag = 'window.Mihr3D={';
 const window = {};
 const ctx = {window,console,performance,URL,atob,btoa,TextEncoder,TextDecoder,AbortController};
-const testExports = 'window.qa={we,mhWestURL,S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS};';
+const testExports = 'window.qa={we,mhWestURL,Nc,mhDreamStela,mhReliefSiteOf,S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS};';
 vm.runInNewContext(moduleText('mihr3d-engine').replace(tag,testExports+tag),ctx);
 const {S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS} = window.qa;
+// The two terrain scales share the east-facing, unmirrored plate.
+const {Nc,mhDreamStela,mhReliefSiteOf} = window.qa;
+for(const scale of [.14,1/1.85]) {
+  const mesh = new Nc();
+  mhDreamStela(mesh,1,2,3,scale);
+  const panel = mesh.mhReliefs.find(o => o.opt.key==='ld68');
+  const [a,b,,d] = panel.corners;
+  assert.ok(a[0]>1 && a[2]>b[2] && d[1]>a[1]);
+  assert.ok(Math.abs(panel.w/panel.h - 1275/1540)<1e-7);
+}
+assert.ok(mhReliefSiteOf({zone:'unknown'}).mute);
+const plateFile = window.qa.mhWestURL('ld68');
+assert.equal(createHash('sha256').update(readFileSync('public/'+plateFile)).digest('hex'),
+  '782dc4945fb5d46ed495b38f4445e20a799b43dcd1ea8b9788a6a3d9a1b3ab32');
+const reader = read('public/inscriptions.html');
+assert.ok(reader.includes('temple-photos.js?v='+createHash('sha256').update(moduleText('temple-photos')).digest('hex').slice(0,12)));
 const sites = moduleText('monument-sites');
 const naos = JSON.parse(sites.match(/const DATA = (\{"naos":.*\});/)[1]).naos;
 const karnak = JSON.parse(sites.match(/const DATA = (\{"luxor":.*\});/)[1]).karnakA;

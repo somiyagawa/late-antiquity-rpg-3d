@@ -9,6 +9,7 @@ import base64
 import hashlib
 import json
 import re
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -47,9 +48,22 @@ def has_media(name, body):
 
 # Hosted source edits are reversible. The offline version retains all original text.
 CHANGES = {
+    'mihr3d-engine.js': [
+        # A formula or generic royal name does not document a specific block.
+        ("function mhReliefSiteOf(o) { return MH_RELIEF_SITES[o.site] || MH_RELIEF_SITES[o.zone] || (/shoqafa|catacomb/.test(o.zone || '') ? MH_RELIEF_SITES.alexandria_shoqafa : MH_RELIEF_DEFAULT_SITE); }",
+         "function mhReliefSiteOf(o) { const site=MH_RELIEF_SITES[o.site] || MH_RELIEF_SITES[o.zone] || (/shoqafa|catacomb/.test(o.zone || '') ? MH_RELIEF_SITES.alexandria_shoqafa : MH_RELIEF_DEFAULT_SITE); return {...site,mute:true}; }"),
+        ("const own = !o.king && P[site.obeliskText];",
+         "const own = !o.king && P[site.obeliskText]; if(!own)return;"),
+        ("if (r.i >= body.length) mhHieroColumn(g, body, x, r.y, H * .995, Q, {paint: ink, flip, packed: true}); // room to spare: the text again",
+         "// Do not duplicate the dedicatory text to fill unused space."),
+        ("function mhHieroBlock(c, groups, x, y, w, h, colW, o = {}) {",
+         "function mhHieroBlock(c, groups, x, y, w, h, colW, o = {}) { if(o.loop)return 0;"),
+        ("mhHieroColumn(c, ['<', ...mhHieroKing(site, 0).T, '>'],",
+         "if(!site.mute)mhHieroColumn(c, ['<', ...mhHieroKing(site, 0).T, '>'],"),
+    ],
     'temple-photos.js': [
         ('return {addGuide, showDiscovery, showSiteContext};',
-         "const wallPlate = (zone, key) => byRecord.get(zone + '_plate_' + key)?.image;\n  return {addGuide, showDiscovery, showSiteContext, wallPlate};"),
+         "const wallPlate = (zone, key) => byRecord.get(zone + '_plate_' + key)?.image;\n  return {addGuide, showDiscovery, showSiteContext, wallPlate, records:()=>sites};"),
     ],
     'i18n-en.js': [
         ('壁画は記録の図版を使わず、無地にしています。',
@@ -271,6 +285,29 @@ def restore(public, manifest, output):
         raise ValueError('Recovered HTML differs from original')
 
 
+def stage_plate_assets(staged, manifest):
+    # Hosted-only images are absent from the standalone source. Preserve them
+    # before main swaps the entire assets directory, along with the two readers.
+    for folder in ('thebes', 'inscriptions'):
+        source = PUBLIC / 'assets' / folder
+        if source.is_dir():
+            shutil.copytree(source, staged / 'assets' / folder)
+    pages = []
+    for page, name in [('inscriptions.html', 'temple-photos.js'), ('landscape.html', 'mihr3d-engine.js')]:
+        if not (PUBLIC / page).is_file():
+            continue
+        prefix = ('assets/modules/' + name + '?v=').encode()
+        version = manifest['modules'][name]['hosted_sha256'][:12].encode()
+        raw = (PUBLIC / page).read_bytes()
+        data, count = re.subn(re.escape(prefix) + rb'[0-9a-f]{12}', prefix + version, raw)
+        if count != 1:
+            raise ValueError(f'Expected one versioned {name} in {page}')
+        if data != raw:
+            (staged / page).write_bytes(data)
+            pages.append(page)
+    return pages
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('action', choices=['build','restore'])
@@ -287,7 +324,8 @@ def main():
             restore(staged, manifest, recovered)
         PUBLIC.mkdir(exist_ok=True)
         # A successful reverse build verifies the new files before replacing the old ones.
-        for name in ('assets', 'index.html'):
+        pages = stage_plate_assets(staged, manifest)
+        for name in ('assets', 'index.html', *pages):
             previous = PUBLIC / name
             if previous.exists():
                 if not MANIFEST.is_file():

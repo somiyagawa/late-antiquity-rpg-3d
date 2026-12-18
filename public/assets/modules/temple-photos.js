@@ -371,5 +371,5 @@ window.TEMPLE_PHOTOS = (() => {
   }
   addCredits();
   const wallPlate = (zone, key) => byRecord.get(zone + '_plate_' + key)?.image;
-  return {addGuide, showDiscovery, showSiteContext, wallPlate};
+  return {addGuide, showDiscovery, showSiteContext, wallPlate, records:()=>sites};
 })();

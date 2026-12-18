@@ -13,7 +13,7 @@ nav{display:flex;flex-wrap:wrap;gap:.38rem;align-items:center}
 nav[hidden]{display:none}
 #westAngles{padding:0 4vw .72rem}
 #westAngles button{padding-inline:.48rem;flex-grow:0}
-#plate{color:#ffdf96;margin-inline-start:.7em;white-space:nowrap}
+#plate,#transcript,#edition{color:#ffdf96;margin-inline-start:.7em;white-space:nowrap}
 #coptosAngles,#tebtunisAngles,#crocodilopolisAngles,#soknopaiouAngles,#denderaAngles,#abydosAngles,#nesmetiAngles,#elephantineAngles,#satetAngles,#philaeAngles,#gebeleinAngles,#komomboAngles,#esnaAngles,#edfuAngles,#luxorAngles,#saqqaraAngles,#babylonAngles{padding:0 4vw 10px}nav[id$="Angles"] button{font-size:.81rem;padding:.28rem .68rem}
 button,a{font:inherit;color:inherit;text-underline-offset:.24em;cursor:pointer;font-size:.86rem}
 button{border:1px solid #728078;background:transparent;padding:.5rem .88rem;border-radius:5px}
@@ -58,6 +58,7 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <nav id="views" aria-label="視点">
 <button data-key="sphinx">ギザの大スフィンクス</button>
 <button data-key="dream">夢の碑</button>
+<button data-key="dreamtext">碑文を読む</button>
 <button data-key="giza">ギザの三大ピラミッド</button>
 <button data-key="saqqara">サッカラの階段ピラミッド</button>
 <button data-key="memphis">メンフィスのプタハ神殿</button>
@@ -288,12 +289,12 @@ body:has([data-key^="amun"][aria-pressed="true"]) output{position:static;align-s
 <output></output>
 </section>
 <footer>
-<div><p id="note"></p><p><span id="help"></span>　<a href="https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/landscape-3c.md" id="evidence">復元根拠</a><a id="plate" target="_blank" rel="noopener" hidden></a></p></div>
+<div><p id="note"></p><p><span id="help"></span>　<a href="https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/landscape-3c.md" id="evidence">復元根拠</a><a id="plate" target="_blank" rel="noopener" hidden></a> <a id="transcript" target="_blank" rel="noopener" hidden></a> <a id="edition" target="_blank" rel="noopener" hidden></a></p></div>
 <nav><button id="zoomIn" aria-label="拡大">＋</button><button id="zoomOut" aria-label="縮小">−</button>
 <button id="check">描画テスト 5秒</button><button id="motion" hidden>一時停止</button><button id="light" aria-pressed="false">夕方の光</button><button id="reset">視点を戻す</button></nav>
 </footer>
 </main>
-<script src="./assets/modules/mihr3d-engine.js?v=42a4b86b4fce"></script>
+<script src="./assets/modules/mihr3d-engine.js?v=bd527238c2d4"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), canvas=$('canvas'), views=Array.from(document.querySelectorAll('[data-key]'));
@@ -332,10 +333,10 @@ const presets={
  habumin:['habu',[9.65,3.51,-38.67],[10.81,4.04,-40.76],"メディネト・ハブ　ミン祭の行列","Medinet Habu · Festival of Min","第二中庭の北壁上段。西の宮殿を出た王の行列が右へ進む。『エジプト誌』の版画では銘文の多くが省略されている。","High on the north wall of the second court, the royal procession moves right from the palace at the west end of the scene. The engraving omits much of the text."],
  habumindetail:['habu',[9.29,4.03,-41.33],[10.81,4.11,-41.33],"メディネト・ハブ　王の輿","Medinet Habu · Royal litter","青冠を戴くラメセス3世。翼を広げた女神が背を守る。獅子形の輿を王子らが担ぐ。王名は版画の略写。","Ramesses III wears the blue crown. A goddess spreads her wings behind him as princes help bear the lion throne. The engraved copy simplifies the royal names."],
  habuoffer:['habu',[8.47,3.97,-36.59],[10.81,4.07,-36.48],"メディネト・ハブ　ミン祭の奉献図","Medinet Habu · Offering at the festival of Min","出御の行列のすぐ右。王は左を向き、供物台を挟んでアメン・ラー・カムテフに香を捧げる。神像の足元には担ぎ棒が見える。","Just beyond the procession the king turns left. He extends a censer over the offerings toward Amun-Re-Kamutef. Look for the carrying poles under the statue."],
- habuoffernames:['habu',[10.22,4.51,-36.11],[10.81,4.51,-36.11],"メディネト・ハブ　二つの王名","Medinet Habu · Two royal names","左が即位名、右が誕生名。旧版画の空枠に図版200から字形を略写した。欠損部は線を途切れさせた。拡大図版は補記前の版画。","Throne name at left, birth name at right. Signs follow plate 200 schematically, with gaps at damaged areas. Enlarge the engraving to see the empty frames."],
+ habuoffernames:['habu',[10.22,4.51,-36.11],[10.81,4.51,-36.11],"メディネト・ハブ　二つの王名","Medinet Habu · Two royal names","旧版画の王名枠は空白のまま。左の即位名と右の誕生名は公刊図版200で照合できる。","The engraving leaves both cartouches blank. See plate 200 for the throne name on the left and birth name on the right."],
  habubull:['habu',[9.43,4.13,-34.79],[10.81,4.10,-33.5],"メディネト・ハブ　神像と白牛","Medinet Habu · Min and the White Bull","奉献図から右へ。ついたてとレタスを運ぶ人々、ミン神像、赤冠の王、白牛が続く。右端の祭司は一行に向き直って香を焚く。","Follow the wall to the right of the offering. Bearers carry a screen and lettuces behind Min. The king in the red crown walks ahead of the god, behind the White Bull. A priest faces them with a censer."],
  habubullcloth:['habu',[9.39,3.52,-33.84],[10.81,3.52,-33.84],"メディネト・ハブ　担ぎ手の足","Medinet Habu · Under the cloth","鋲を打った布の下に、担ぎ手の足が並ぶ。図版202に残る赤を薄く重ねた。アッダーの時代にどれほど色が残っていたかは分からない。","Look under the studded cloth for the feet of the bearers. Traces of red follow plate 202. How much survived in Addā’s day is unknown."],
- habubullking:['habu',[8.48,4.14,-32.15],[10.81,4.12,-32.33],"メディネト・ハブ　王と白牛","Medinet Habu · King and bull","杖を手に白牛の後を歩む王。頭上の左枠が誕生名、右枠が即位名。図版201から略写した。拡大図版では両枠とも空白。","The king follows the bull, staff in hand. His birth name is on the left, his throne name on the right. The signs are sketched after plate 201. The enlarged engraving omits both names."],
+ habubullking:['habu',[8.48,4.14,-32.15],[10.81,4.12,-32.33],"メディネト・ハブ　王と白牛","Medinet Habu · King and bull","杖を手に白牛の後を歩む王。版画の空欄は補わず、左の誕生名と右の即位名は図版201を参照。","The king follows the bull. See plate 201 for the birth name at left and throne name at right. No signs were added to the engraving."],
  habustandards:['habu',[9.40,4.02,-32.29],[10.81,4.03,-30.22],"メディネト・ハブ　北東隅を回る行列","Medinet Habu · Around the corner","白牛の先で、身を包んだ歌い手の長が手を上げる。鳥を載せた旗標を追って北壁から右へ。行列は東壁の下段に続く。","Ahead of the White Bull, the cloaked overseer of singers raises a hand. Follow the bird standards around the corner to the lower row on the east wall."],
  habustandardsqueen:['habu',[9.54,4.57,-30.94],[10.81,4.57,-30.94],"メディネト・ハブ　王妃の名枠","Medinet Habu · An empty cartouche","巻物を読む首席読誦祭司の背後に王妃が立つ。二人の間の名枠には初めから名が刻まれなかった。右の銘文の空白は版画での省略。","The queen stands behind the chief lector priest. Her cartouche between them was never filled. The blank columns to the right are omissions in the engraving."],
  habuancestors:['habu',[10.54,4.10,-31.23],[9.65,4.09,-28.94],"メディネト・ハブ　東壁の祖王像","Medinet Habu · The royal ancestors","東壁では、歴代の王の小像を肩に載せた祭司が上下二列に並ぶ。原壁に刻まれた王名は、この版画では省略されている。","Two rows of priests carry statuettes of past kings on their shoulders. The engraving omits the names carved above the figures on the east wall."],
@@ -389,7 +390,8 @@ const presets={
  monumentalstair:['nesmeti',[24,1.5,8],[14,-1,0],"12〜24キュビトの記念階段","Monumental stair scaled from 12 to 24 cubits","高い二基の基壇に挟まれた祭礼用水位計。横臥するナイル神像二体と尺度は記録に基づき、28段と3世紀の水位は復元。","A ritual nilometer between two high podia. Two reclining Nilus figures and the scale are documented; twenty-eight treads and the third-century waterline are reconstructed."],
  nilusrelief:['nesmeti',[17,0,7],[14,-1,-2.65],"横臥するナイル神の浮彫","Reclining Nilus relief","望ましい増水位を示した横臥像。位置と姿勢を抽象化し、現存浮彫の複製とはしていない。","The reclining figure marked a desirable flood level. Placement and posture are abstracted rather than copied from the surviving relief."],
  sphinx:['sphinx',[29,8.8,19],[4.4,4.25,0],"ギザの大スフィンクス","Great Sphinx of Giza","岩盤の層を追うと、前脚を覆う小ぶりの石が見えてくる。両脚の間にトトメス4世の「夢の碑」。顔に残る赤の濃さは推定。","Follow the rock beds to the smaller facing stones on the paws. The Dream Stela of Thutmose IV stands between them. The surviving red on the face is conjectural."],
- dream:['sphinx',[25.5,4.25,.72],[8.4,5.28,0],"夢の碑","Dream Stela","東から大スフィンクスを仰ぐ。前脚の間の花崗岩碑には、向きの異なる二体の像を略示した。","Look west between the paws. Two opposed sphinxes are sketched on the granite stela of Thutmose IV."],
+ dream:['sphinx',[13.2,1.53,.13],[8.86,1.27,0],"ギザ　夢の碑","Giza · Dream Stela","前脚の間の石碑。レプシウス第III部第68図の線を投影。下部の欠損は補わない。","Lepsius III, plate 68, projected between the paws. The damaged lower text is left unfilled."],
+ dreamtext:['sphinx',[11.48,1.02,0],[8.86,1.02,0],"トトメス4世　夢の碑","Thutmose IV · Dream Stela","上段は背中合わせのスフィンクスと王。下に横書きの碑文が続く。図版の拡大で原寸の線を確認できる。","Two back-to-back sphinxes above the horizontal lines of text. Inspect the full plate to read the signs."],
  giza:['giza',[77,23,121],[-33,6,47],"ギザの三大ピラミッド","Pyramids of Giza","明るい石灰岩の外装と、メンカウラー王墓の裾をめぐる赤い花崗岩。3世紀に残っていた外装の範囲は推定。","Light limestone contrasts with the reddish granite at the foot of Menkaure’s pyramid. The extent of casing in the third century is conjectural."],
  saqqara:['saqqara',[44,17.5,80],[0,13.4,5],"サッカラの階段ピラミッド","Step Pyramid at Saqqara","六段の南面から大きく開けた南庭へ。足元では白っぽい化粧石の間に黄褐色の石がのぞく。","The South Court opens out below the six steps. Yellow-brown stone shows through patches of pale casing at the foot."],
  southcourt:['saqqara',[3.7,2.97,89],[0,2.75,73.5],"南庭の標石","South Court markers","二つの弧をかたどった標石が南北に二組。王のセド祭と結びつけられている。3世紀の砂の深さは推定。","Two sets of curved markers lie along the court. They have been linked to the royal Sed festival. The sand level in Addā’s time is conjectural."],
@@ -596,6 +598,24 @@ function labels(){
  $('#plate').hidden=!west||court||['habupiers','habuking','habusecond','habuterrace'].includes(key)||(passage&&key!=='tt100cast');
  $('#plate').textContent=en?'Enlarge plate ↗':'図版を拡大 ↗';
  if(west&&!court)$('#plate').href='./assets/thebes/'+(p[0]==='tt52'?key:key.startsWith('habustandards')?'habustandards':key==='habuancestors'?key:key.startsWith('habubarks')?'habubarks':key.startsWith('habulotus')?'habulotus':key.startsWith('habumarch')?'habumarch':key.startsWith('habuhenu')?'habuhenu':key.startsWith('habukhnum')?'habukhnum':key.startsWith('habusokar')?'habusokar':key.startsWith('habulibation')?'habulibation':key.startsWith('habubirds')?'habubirds':key.startsWith('habubull')?'habubull':key.startsWith('habuoffer')?'habuoffer':key.startsWith('habumin')?'habumin':key.startsWith('habuyear8')?'habuyear8':p[0])+'.webp';
+ const reading={sphinx:'dream',dendera:'dendera',edfu:'edfu',luxor:'luxor',komombo:'komombo',philae:'philae',esna:'esna',gebelein:'gebelein',kv2:'kv2',kv6:'kv6'}[p[0]]||(p[0].startsWith('amun')?'amun':key.startsWith('habuyear8')?'year8':null);
+ $('#transcript').hidden=!reading;
+ if(reading){
+   $('#transcript').href='./inscriptions.html'+(en?'?lang=en':'')+'#'+reading;
+   $('#transcript').textContent=reading==='amun'?(en?'Temple photograph ↗':'同神殿の実物写真 ↗'):(en?'Inspect source images ↗':'碑文を拡大 ↗');
+ }
+ const refs={amunsouth:[156,109],amunnorth:[159,112],amunleft:[155,108],amunright:[158,111],
+   habumin:[199,27],habuoffer:[200,29],habubull:[201,31],habustandards:['203 A',35],habuancestors:['203 B',36],
+   habubirds:[205,39],habulibation:[207,43],habusokar:['218 A',66],habukhnum:['218 B',65],
+   habuhenu:[221,71],habumarch:[223,75],habulotus:[224,77],habubarks:[226,81]};
+ const prefix=Object.keys(refs).find(k=>key.startsWith(k));
+ $('#edition').hidden=!prefix;
+ if(prefix){
+   const [pl,page]=({habubullcloth:[202,33],habubullking:[201,32],habubarksnames:[226,82],habubarksking:[226,82]})[key]||refs[prefix],amun=prefix.startsWith('amun');
+   $('#edition').href='https://isac-assets.s3.amazonaws.com/isac-publications/'+(amun?'isacp1':'oip51')+'.pdf#page='+page;
+   $('#edition').textContent=(amun?'ISACP 1':'OIP 51')+(en?' · pl. ':' 図')+pl+' ↗';
+   if(key.startsWith('amun')||['habusokar','habukhnum','habuhenu','habumarch','habulotus','habubarks'].includes(prefix))$('#plate').textContent=en?'Enlarge sketch ↗':'略図を拡大 ↗';
+ }
  $('#evidence').href='https://github.com/somiyagawa/late-antiquity-rpg-3d/blob/main/docs/'+(west?'thebes-walls.md':'landscape-3c.md');
  for(const group of ['coptos','tebtunis','crocodilopolis','soknopaiou','dendera','abydos','nesmeti','elephantine','satet','philae','gebelein','komombo','esna','edfu','luxor','saqqara','babylon'])$('#'+group+'Angles').hidden=p[0]!==group;
  document.documentElement.lang=en?'en':'ja';
@@ -678,6 +698,10 @@ function showView(name){
 function move(dx,dy,s=1){
 
  changed();yaw+=dx;
+ if(key==='dreamtext'||key==='dream'){
+   yaw=Math.max(.97,Math.min(2.17,yaw));pitch=Math.max(-.26,Math.min(.32,pitch+dy));
+   distance=Math.max(.48,Math.min(7,distance*s));draw();return;
+ }
  if(key==='tt100mouth'||key==='tt52mouth'){
    yaw=Math.max(-.48,Math.min(.48,yaw));
    pitch=Math.max(-.15,Math.min(.32,pitch+dy));

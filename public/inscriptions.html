@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122622">
+<title>碑文を読む ｜ アッダーの旅</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10201e;color:#f9f3e7;font:15px/1.55 system-ui,sans-serif;--gold:#e8c07d;--line:#ffffff2b;--muted:#bdd0c9}
+main{display:grid;height:100vh;height:100dvh;grid-template: auto minmax(0,1fr) / clamp(310px,28vw,396px) minmax(0,1fr)}
+header,nav,.flex{display:flex;align-items:center;gap:10px}header{grid-column:1/-1;padding:13px 22px;border-bottom:1px solid var(--line);background:#162c28}
+.mark{width:32px;height:37px;color:var(--gold)}h1,h2{font-family:Georgia,"Yu Mincho",serif;font-weight:500;line-height:1.45;margin:0}h1{font-size:21px;letter-spacing:.1em}h2{font-size:clamp(20px,1.72vw,26px);margin:12px 0}a{color:#ffe0a8;text-underline-offset:4px}
+.spacer{flex:1}small,.note{color:var(--muted);font-size:13px}.note{margin:0 0 14px}#series{font:12px Georgia,serif;letter-spacing:.19em;color:var(--gold);margin-left:12px}
+button,select,.btn{color:inherit;background:#1b3430;border:1px solid #71817a;border-radius:5px;min-height:40px;font:inherit;font-size:14px;cursor:pointer;padding:7px 11px;text-decoration:none;display:inline-flex;justify-content:center;align-items:center}
+[hidden]{display:none!important}button:hover,.btn:hover,button[aria-pressed="true"]{background:#efd29c;border-color:#efd29c;color:#1e2926}button:disabled{opacity:.4}select{width:100%;text-overflow:ellipsis}button:focus-visible,a:focus-visible,select:focus-visible,#stage:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+aside{display:flex;flex-direction:column;overflow:auto;padding:22px;border-right:1px solid var(--line);background:#152b27}
+label{display:block;margin:0 0 6px;font-size:13px;color:var(--muted)}#record{margin-top:9px}
+#tag{font-size:12px;letter-spacing:.09em;color:var(--gold)}article{border-block:1px solid var(--line);padding:20px 0 17px;margin:20px 0}
+#jump{display:flex;flex-wrap:wrap;gap:6px}#jump button{font-size:13px}
+.source{margin-bottom:12px;font-size:13px;overflow-wrap:anywhere}#credit{color:var(--muted);font-size:12px;line-height:1.65}
+#ref{font-family:Georgia,serif;color:#f4d097;font-size:16px;line-height:1.5}#origin{margin-top:10px}
+#workspace{min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#0a1414}
+#stage{position:relative;overflow:hidden;touch-action:none;user-select:none;cursor:grab;background:radial-gradient(ellipse at center,#344440 0%,#13211f 82%)}
+#stage:active{cursor:grabbing}#image{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;box-shadow:0 9px 40px #0008}
+#load{position:absolute;inset:47% 0 auto;text-align:center}nav{justify-content:center;gap:6px;padding:11px 8px;background:#112522;border-top:1px solid var(--line)}
+nav button{min-width:40px}#pct{min-width:58px;text-align:center;font:14px ui-monospace,monospace;color:var(--gold)}#hint{margin-right:12px}#serial{font:13px ui-monospace,monospace}
+@media(max-width:1050px){#hint,#series{display:none}}
+@media(max-width:780px){main{display:flex;flex-direction:column;height:auto;min-height:100dvh}header{padding:9px 12px;gap:7px}h1{font-size:17px}.mark{width:23px}button,select,.btn{padding:6px 9px;font-size:13px}
+aside{display:contents}#filters{padding:9px 11px;order:1;display:flex;gap:6px}#filters label,#serial,#prev,#next{display:none}#record{margin:0}#site{flex:2;min-width:0}#record{flex:3;min-width:0}
+#workspace{height:58vh;height:58svh;min-height:310px;order:2}nav{padding:6px;gap:4px}nav button{min-width:34px}
+article,.source{order:3;margin:0;padding:13px 16px}.source{order:4}h2{margin:5px 0}#origin{margin:7px 0}#jump{margin-top:8px}}
+@media(max-width:380px){.mark{display:none}#pct{min-width:43px;font-size:11px}}
+</style>
+<main>
+<header><svg viewBox="0 0 38 45" class="mark" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 42V17a15 15 0 0 1 30 0v25zM8 22h22M8 27h22M8 32h22M8 37h15"/><circle cx="19" cy="13" r="4"/><path d="m8 12 6 2m10 0 6-2M9 16l6 1m8 0 6-1"/></svg>
+<h1 data-en="Inscriptions">碑文を読む</h1><span id="series">ADDĀ　/　AEGYPTUS</span><span class="spacer"></span>
+<a id="model" class="btn" data-en="3D view">3Dで見る</a><button id="language">English</button></header>
+<aside>
+<div id="filters"><label for="site" data-en="Site">遺跡</label><select id="site"></select><select id="record" aria-label="資料" title="資料"></select></div>
+<article><div class="flex"><span id="tag"></span><span class="spacer"></span><span id="serial"></span></div>
+<h2 id="title"></h2><p class="note" id="note"></p><div id="jump"></div></article>
+<div class="source"><div id="ref"></div><div id="credit"></div>
+<div class="flex" id="origin"><a id="source" target="_blank" rel="noopener" data-en="Source ↗">出典 ↗</a><a id="license" target="_blank" rel="noopener"></a><a id="file" target="_blank" rel="noopener" data-en="Image ↗">画像 ↗</a></div></div>
+<div class="spacer"></div>
+<div class="flex"><button id="prev" data-en="← Previous">← 前の資料</button><button id="next" data-en="Next →">次の資料 →</button></div>
+</aside>
+<div id="workspace">
+<div id="stage" tabindex="0" aria-label="図版"><img id="image" draggable="false" alt=""><span id="load" role="status"></span></div>
+<nav><small id="hint" data-en="Drag to pan · scroll to zoom">ドラッグで移動　ホイールで拡大</small>
+<button id="minus" aria-label="縮小">−</button><span id="pct"></span><button id="plus" aria-label="拡大">＋</button>
+<button id="fit" data-en="Fit">全体</button><button id="width" data-en="Width">幅に合わせる</button><button id="one">1 : 1</button></nav>
+</div></main>
+<div hidden id="releaseCredits"></div>
+<script src="./assets/modules/temple-photos.js?v=1d4156dd45f2"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), en=new URLSearchParams(location.search).get('lang')==='en', tr=(j,e)=>en?e:j;
+if(en){
+ document.documentElement.lang='en';document.querySelectorAll('[data-en]').forEach(x=>x.textContent=x.dataset.en);
+ $('language').textContent='日本語';$('record').ariaLabel=$('record').title='Record';$('stage').ariaLabel='Plate';
+ $('minus').ariaLabel='Zoom out';$('plus').ariaLabel='Zoom in';
+}
+const records=window.TEMPLE_PHOTOS.records(), byZone=z=>records.find(s=>s.zones.includes(z))?.photos||[];
+const book=records.flatMap(s=>s.photos).filter(p=>p.record?.includes('_plate_'));
+const groups=[];
+function add(id,j,e,view,items){groups.push({id,name:tr(j,e),view,items})}
+const pd=tr('公刊図版','Published plate'),photo=tr('実物写真','Site photograph');
+const plate=(key,title,english,author,url,file,view,ref,regions=[])=>add(key,title,english,view,[{
+ title:tr(title,english),author,sourceUrl:url,image:file,kind:pd,ref,regions}]);
+plate('dream','ギザ　トトメス4世の夢の碑','Giza · Dream Stela of Thutmose IV',
+ 'C. R. Lepsius, Denkmäler aus Aegypten und Aethiopien · ULB Halle',
+ 'https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band5/image/03050680.jpg',
+ './assets/inscriptions/ld-iii-68.jpg','dreamtext','LD III · 68',
+ [['上段','Lunette',130,134,1268,729],['王名枠','Cartouches',545,294,428,168],
+ ['本文上部','Upper lines',146,853,1236,315],['本文下部','Lower lines',148,1168,1234,380]]);
+plate('year8','メディネト・ハブ　ラムセス3世治世第8年碑文','Medinet Habu · Year 8 of Ramesses III',
+ 'J. Anthony Chubb · The Epigraphic Survey, Medinet Habu I (1930)',
+ 'https://isac-assets.s3.amazonaws.com/isac-publications/oip8_0.pdf#page=122',
+ './assets/thebes/habuyear8.webp','habuyear8','OIP 8 · 46');
+plate('kv2','王家の谷　ラムセス4世墓　第一通廊','KV2 · First corridor of Ramesses IV','C. R. Lepsius · New York Public Library',
+ 'https://digitalcollections.nypl.org/items/cee98460-c6dd-012f-9083-58d385a7bc34','./assets/thebes/kv2.webp','kv2','LD III · 222 g');
+plate('kv6','王家の谷　ラムセス9世墓　埋葬室','KV6 · Burial chamber of Ramesses IX','F. Guilmant, Le tombeau de Ramsès IX (1907)',
+ 'https://upload.wikimedia.org/wikipedia/commons/2/26/Le_tombeau_de_Rams%C3%A8s_IX_(IA_letombeauderamse00guil).pdf#page=225','./assets/thebes/kv6.webp','kv6','MIFAO XV · XCIII');
+const rooms={A:'Pronaos',B:'Hall of appearances',C:'Hall of offerings',D:'Hall of the Ennead',E:'Sanctuary',K:'Great Hypostyle Hall',L:'Colonnade'};
+const loc={door_n:'North doorway scene',door_s:'South doorway scene',screen_r1:'Right screen 1',screen_r2:'Right screen 2',screen_r3:'Right screen 3',screen_l1:'Left screen 1',north_return:'North return',entr_r:'Right of entrance',entr_l:'Left of entrance',right:'Right wall',left:'Left wall',base:'Text bands',col:'Column',back_r:'Rear wall, right',back_l:'Rear wall, left',back:'Rear wall',lintel:'Lintel',inscr:'Inscriptions',north_a:'North exterior I',north_b:'North exterior II',hall:'Reliefs',reliefs:'Reliefs'};
+function site(id,j,e,view,zone,images,plates){
+ const pics=byZone(zone).filter(p=>!p.record||p.record.endsWith('_solarceiling')).map((p,i)=>({...p,title:tr(p.title,images[i]||e),kind:photo}));
+ const platesHere=book.filter(p=>plates&&p.record.startsWith(zone+'_plate_')).map(p=>{
+   const name=p.record.split('_plate_')[1],part=name[0],num=p.title.match(/第([\d・]+)図/)?.[1];
+   const ref=(part==='K'||part==='L'?'Description de l’Égypte, Ant. III':'Mariette, Dendérah I')+(num?' · '+num.replaceAll('・',', '):'');
+   return {...p,part,ref,kind:pd,title:tr(p.title.split('（')[0],rooms[part]+' · '+loc[name.slice(2)]),author:en?'University Library of Heidelberg · cropped digital plate':p.author};
+ });
+ if(id==='dendera')platesHere.sort((a,b)=>Number(b.record.endsWith('E_back'))-Number(a.record.endsWith('E_back')));
+ if(platesHere.length+pics.length)add(id,j,e,view,[...platesHere,...pics]);
+}
+site('dendera','デンデラ　ハトホル神殿','Dendera · Hathor','dendera','dendera_hall',['Painted relief','Inscription band','Central ceiling'],true);
+site('karnak','カルナク　アメン大神殿','Karnak · Amun',null,'karnak_hypostyle',['Wall relief','Column text'],true);
+site('luxor','ルクソール神殿','Luxor Temple','luxor','luxor_colonnade',['Nile gods','Colonnade shaft'],true);
+site('amun','メディネト・ハブ　アメン小神殿','Medinet Habu · Small Temple of Amun','amunsouth','temple_medinet_habu',['Relief and inscriptions']);
+site('khonsu','カルナク　コンス神殿','Karnak · Khonsu',null,'temple_karnak_khonsu',['Sanctuary','Column shaft']);
+site('edfu','エドフ　ホルス神殿','Edfu · Horus','edfu','edfu_temple',['Procession','Column text','South pylon']);
+site('philae','フィラエ　イシス神殿','Philae · Isis','philae','temple_philae_isis',['Hypostyle hall','Column text']);
+site('esna','エスナ　クヌム神殿','Esna · Khnum','esna','esna_temple',['Painted relief','Column']);
+site('komombo','コム・オンボ神殿','Kom Ombo','komombo','komombo_temple',['Southwest enclosure','Column relief']);
+site('narmouthis','ナルムーティス神殿','Narmouthis',null,'temple_narmouthis',['Chapel relief']);
+site('siwa','シーワ　アメン神殿','Siwa · Amun',null,'siwa_oracle',['West wall of sanctuary']);
+site('antinoe','アンティノエ　柱身','Antinoe',null,'antinoe_temple',['Ramesses II offering incense']);
+site('gebelein','ゲベレイン　浮彫断片','Gebelein','gebelein','gebelein_hathor',['Relief fragment']);
+const stage=$('stage'), img=$('image'),points=new Map();
+let g,index,scale=1,x=0,y=0,ready=false,initial=1;
+const clamp=(n,l,h)=>Math.min(h,Math.max(l,n));
+function draw(){
+ if(!ready)return;
+ const a=stage.clientWidth,b=stage.clientHeight,w=img.naturalWidth*scale,h=img.naturalHeight*scale;
+ x=w<=a?(a-w)/2:clamp(x,a-w,0);y=h<=b?(b-h)/2:clamp(y,b-h,0);
+ img.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')';
+ $('pct').textContent=Math.round(100*scale)+'%';
+}
+function frame(u=0,v=0,w=img.naturalWidth,h=img.naturalHeight){
+ if(!ready)return;
+ const a=stage.clientWidth,b=stage.clientHeight;
+ scale=Math.min(6,(a-28)/w,(b-28)/h);x=a/2-scale*(u+w/2);y=b/2-scale*(v+h/2);draw();
+}
+function fit(){frame();initial=scale}
+function zoom(newScale,u=stage.clientWidth/2,v=stage.clientHeight/2,dx=0,dy=0){
+ if(!ready)return;
+ const n=clamp(newScale,initial,6);x=u+(x-u)*n/scale+dx;y=v+(y-v)*n/scale+dy;scale=n;draw();
+}
+function controls(name,fn){$(name).onclick=fn}
+controls('fit',fit);controls('one',()=>zoom(1));controls('width',()=>zoom((stage.clientWidth-16)/img.naturalWidth));
+controls('minus',()=>zoom(scale/1.33));controls('plus',()=>zoom(scale*1.33));
+controls('language',()=>{location.search=en?'':'?lang=en'});
+stage.onwheel=e=>{e.preventDefault();const box=stage.getBoundingClientRect();zoom(scale*Math.exp(clamp(-e.deltaY*.002,-.55,.55)),e.clientX-box.left,e.clientY-box.top)};
+stage.ondblclick=e=>{if(scale>initial*1.6)fit();else zoom(Math.max(1,initial*2),e.offsetX,e.offsetY)};
+function measure(){
+ const [a,b]=points.values();
+ if(!b)return [...a,1];
+ return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(2,Math.hypot(a[0]-b[0],a[1]-b[1]))];
+}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY])};
+stage.onpointermove=e=>{
+ if(!points.has(e.pointerId))return;
+ const [u,v,d]=measure(),r=stage.getBoundingClientRect();
+ points.set(e.pointerId,[e.clientX,e.clientY]);
+ const [a,b,l]=measure();zoom(scale*l/d,u-r.left,v-r.top,a-u,b-v);
+};
+stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>points.delete(e.pointerId);
+stage.onkeydown=e=>{
+ const step=80,actions={ArrowLeft:()=>x+=step,ArrowRight:()=>x-=step,ArrowDown:()=>y-=step,ArrowUp:()=>y+=step,'+':$('plus').onclick,'-':$('minus').onclick,'0':fit,'1':$('one').onclick};
+ if(actions[e.key]){e.preventDefault();actions[e.key]();draw()}
+};
+new ResizeObserver(()=>{if(ready)fit()}).observe(stage);
+for(const item of groups)$('site').add(new Option(item.name,item.id));
+function show(){
+ const [key,num]=location.hash.slice(1).split('/');
+ g=groups.find(item=>item.id===key)||groups[0];index=clamp(parseInt(num,10)||1,1,g.items.length)-1;
+ const item=g.items[index],id=g.id;
+ $('site').value=id;$('record').replaceChildren(...g.items.map((p,i)=>new Option((i+1)+'　'+p.title,i)));
+ $('record').value=index;$('serial').textContent=(index+1)+' / '+g.items.length;
+ $('title').textContent=item.title;document.title=item.title+' ｜ '+$('title').ownerDocument.querySelector('h1').textContent;
+ $('tag').textContent=item.kind;$('ref').textContent=item.ref||g.name;
+ $('model').hidden=!g.view;$('model').href='./landscape.html'+(en?'?lang=en':'')+'#'+g.view;
+ $('source').href=item.sourceUrl;$('file').href=item.image;$('credit').textContent=item.author;
+ $('license').hidden=!item.licenseUrl;$('license').href=item.licenseUrl||'#';
+ $('license').textContent=item.license==='パブリックドメイン'?'PD':item.license||'';
+ const advice=id==='dream'?tr('ハレ大学図書館のスキャン全葉。上段の王名枠、横書きの本文、欠損の境を原図のまま確認できます。下方の小図は縮尺を示します。','Full scan from Halle. Inspect the cartouches, horizontal text and losses. The miniature below shows the scale.')
+ :item.kind===photo?tr('現地・収蔵資料の写真。ゲーム用に切り抜きや縮小を施した画像です。撮影時の状態と3世紀の状態は異なります。','Site or collection photograph, prepared and resized for the game. It records a modern state of preservation.')
+ :tr('公刊図版の切り抜き。刊行時の省略や補写があり得ます。画像の状態から3世紀の残存状況は確定できません。','A crop from the published plate. The copy may include omissions or restorations and does not establish third-century preservation.');
+ $('note').textContent=['B_entr_r','B_entr_l'].some(n=>item.record?.endsWith(n))?tr('マリエット第25〜28図は刊行時に左右が反転しています。ここでは掲載方向を保ち、3D壁面への投影は除外しています。','Mariette plates 25–28 were published in reverse. Displayed as printed here and excluded from 3D projection.'):advice;
+ $('jump').replaceChildren();
+ for(const [ja,eng,...rect] of item.regions||[]){
+   const b=document.createElement('button');b.textContent=tr(ja,eng);b.onclick=()=>frame(...rect);$('jump').append(b);
+ }
+ $('jump').hidden=!item.regions;
+ $('prev').disabled=index===0&&g===groups[0];$('next').disabled=index===g.items.length-1&&g===groups.at(-1);
+ ready=false;points.clear();img.hidden=true;img.alt=item.title;$('pct').textContent='—';$('load').textContent=tr('読込中…','Loading…');
+ img.onload=()=>{ready=true;img.hidden=false;$('load').textContent='';fit()};
+ img.onerror=()=>{$('load').textContent=tr('画像を開けません。出典からご確認ください。','Image unavailable. Follow the source link.')};
+ img.src=item.image;
+}
+function step(n){
+ let i=index+n,group=g;
+ if(i<0){group=groups[groups.indexOf(g)-1];if(group)i=group.items.length-1}
+ if(i>=g.items.length&&n>0){group=groups[groups.indexOf(g)+1];i=0}
+ if(group)location.hash=group.id+'/'+(i+1);
+}
+$('site').onchange=()=>location.hash=$('site').value;
+$('record').onchange=()=>location.hash=g.id+'/'+(Number($('record').value)+1);
+controls('prev',()=>step(-1));controls('next',()=>step(1));
+addEventListener('hashchange',show);show();
+</script>
+</html>

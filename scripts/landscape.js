@@ -634,7 +634,8 @@ function mhLandscapeView(canvas,software=false) {
     target.set(...xyz);sun.target.position.copy(target);
     const dir=uniforms.uSunDir.value;
     // East-facing halls: morning sun can reach the reliefs, evening sun is behind the roof.
-    if(id==='babylon')dir.set(-4,lowSun?1.8:5,lowSun?-4:3).normalize();
+    if(id==='sphinx'&&xyz[0]>8.7&&!lowSun)dir.set(6,4,.65).normalize();
+    else if(id==='babylon')dir.set(-4,lowSun?1.8:5,lowSun?-4:3).normalize();
     else if(id==='ramesseum')dir.set(lowSun?4:-2,lowSun?2:6,-5).normalize();
     else if(id==='hatra')dir.set(-2.6,lowSun?2:4,lowSun?-5:6).normalize();
     else dir.set(lowSun?-4:4,lowSun?2:6,id==='emporium'?-5:5).normalize();
@@ -2619,11 +2620,13 @@ function mhWallCoordinates(geometry, panels, surface=we.ashlar) {
 // One linear mask with mipmaps per visited hall, irrespective of panel count.
 function mhWallAtlas(zoneId, panels) {
   const canvas = document.createElement('canvas');
-  canvas.width = zoneId==='kv2_rameses_iv'?1024:2048;
-  // Preserve more vertical detail in dense text bands on larger devices.
-  // Otherwise the atlas fits within the 2048² mobile texture budget.
-  const band = window.navigator?.deviceMemory >= 4 ? 384 : 256;
-  canvas.height = zoneId === 'dendera_hall' ? 1024+4*band : 1024;
+  // Keep narrow screens on the old budget. A 384px cell gives 1.5x
+  // the linear detail on larger desktops, within WebGL2's 4096 limit.
+  const large = window.innerWidth >= 1200 && (window.navigator?.deviceMemory ?? 8) >= 8;
+  const cell = large ? 384 : 256;
+  const band = large ? 512 : window.navigator?.deviceMemory >= 4 ? 384 : 256;
+  canvas.width = (zoneId==='kv2_rameses_iv'?4:8)*cell;
+  canvas.height = 4*cell + (zoneId === 'dendera_hall' ? 4*band : 0);
   const ctx = canvas.getContext('2d', {willReadFrequently:true});
   ctx.fillStyle = '#fff';
   ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -2635,19 +2638,19 @@ function mhWallAtlas(zoneId, panels) {
     const ratio = stack ? 1 / parts.reduce((n,r) => n+r[3]/r[2],0)
                         : parts.reduce((n,r) => n+r[2]/r[3],0);
     // Uniform physical scale. Atlas texel density may differ in x and y.
-    const dy0 = y < 4 ? y*256 : 1024+(y-4)*band;
-    const cellH = ch*(y < 4 ? 256 : band);
-    const width = (cw*256-12)*Math.min(1, h*ratio/w);
+    const dy0 = y < 4 ? y*cell : 4*cell+(y-4)*band;
+    const cellH = ch*(y < 4 ? cell : band);
+    const width = (cw*cell-12)*Math.min(1, h*ratio/w);
     const height = (cellH-12)*Math.min(1, w/(h*ratio));
-    let left = (x+cw/2)*256-width/2, top = dy0+(cellH-height)/2;
+    let left = (x+cw/2)*cell-width/2, top = dy0+(cellH-height)/2;
     for (const crop of parts) {
       const dx = stack ? width : width*crop[2]/crop[3]/ratio;
       const dy = stack ? height*crop[3]/crop[2]*ratio : height;
       ctx.drawImage(img,...crop,left,top,dx,dy);
       if (stack) top += dy; else left += dx;
     }
-    rects.set([(256*x+6)/canvas.width, 1-(dy0+cellH-6)/canvas.height,
-               (cw*256-12)/canvas.width, (cellH-12)/canvas.height],i*4);
+    rects.set([(cell*x+6)/canvas.width, 1-(dy0+cellH-6)/canvas.height,
+               (cw*cell-12)/canvas.width, (cellH-12)/canvas.height],i*4);
   }
   return {canvas,rects,draw};
 }
@@ -2741,18 +2744,31 @@ function mhMountRecordedWalls(zone, ground) {
 // A reference link from the existing camp journal. It never spawns a door,
 // enters a new zone or changes the session's historical discoveries.
 function mhWestJournal(zone,ground){
+  const reader={giza_sphinx:'dream',giza_plateau:'dream',dendera_temple:'dendera',dendera_hall:'dendera',
+    karnak_amun:'karnak',karnak_hypostyle:'karnak',temple_karnak_khonsu:'khonsu',
+    luxor_temple:'luxor',luxor_colonnade:'luxor',edfu_temple:'edfu',edfu_court:'edfu',
+    temple_philae_isis:'philae',philae_isis_cella:'philae',philae_isis:'philae',
+    esna_temple:'esna',esna_hypostyle:'esna',komombo_temple:'komombo',komombo_halls:'komombo',
+    temple_narmouthis:'narmouthis',siwa_oracle:'siwa',antinoe_temple:'antinoe',antinoe_court:'antinoe',
+    gebelein_hathor:'gebelein',gebelein_shrine:'gebelein',temple_medinet_habu:'amun'}[zone.id];
   const view={v13_thebes_west:'tt69',kings_valley:'kv2',kv2_rameses_iv:'kv2',
     kv6_rameses_ix:'kv6',temple_medinet_habu:'amunsouth'}[zone.id];
-  if(!view||typeof document==='undefined')return;
+  if((!view&&!reader)||typeof document==='undefined')return;
   const note=document.getElementById?.('zoneHistoricalHint');
   if(!note)return;
   const link=document.createElement('a'), details=note.closest('details');
+  const reading=reader?document.createElement('a'):null;
   const nakht=zone.id==='v13_thebes_west'?document.createElement('a'):null;
   const rekh=nakht?document.createElement('a'):null;
   const offering=nakht?document.createElement('a'):null;
   const barks=nakht?document.createElement('a'):null;
   function label(){
     const en=(typeof I18N!=='undefined'&&I18N.lang?I18N.lang():document.documentElement.lang)==='en';
+    if(reading){
+      reading.href='./inscriptions.html'+(en?'?lang=en':'')+'#'+reader;
+      reading.textContent=en?'Inspect the source images · zoom ↗':'碑文の写真・図版を拡大 ↗';
+    }
+    if(!view)return;
     link.href='./landscape.html'+(en?'?lang=en':'')+'#'+view;
     if(nakht){
       barks.href='./landscape.html'+(en?'?lang=en':'')+'#habubarks';
@@ -2774,7 +2790,11 @@ function mhWestJournal(zone,ground){
   link.style.cssText='display:inline-block;padding:.55em 0;color:inherit;text-decoration:underline';
   label();
   details?.addEventListener('toggle',label);
-  note.after(link);
+  if(reading){
+    reading.target='_blank';reading.rel='noopener';reading.style.cssText=link.style.cssText+';display:block';
+    note.after(reading);
+  }
+  if(view)note.after(link);
   if(nakht){
     for(const a of [nakht,rekh,offering,barks]){
       a.target='_blank';a.rel='noopener';
@@ -2785,7 +2805,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -3439,6 +3459,7 @@ function mhNakhtHall(m){
 // Theban west bank. Study plates have their own source windows, read left
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
+  ld68:{crop:[126/1517,132/2004,1275/1517,1540/2004]},
   amunsouth:{},amunnorth:{},amunleft:{},amunright:{},
   habu:{crop:[.133,.16,.731,.603],ink:true},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
@@ -3469,42 +3490,6 @@ const MH_THEBES={
   tt100water:{crop:[.046,.066,.911,.856]},
   tt69:{crop:[.027,.036,.953,.934]}
 };
-// The printed cartouches on Ant. II, pl. 11 are empty. Fit a schematic
-// transcription of the two names (OIP 51, pl. 200) to their unequal frames.
-// Break strokes at the lacuna rather than filling signs across the joint.
-function mhHabuNames(ctx){
-  ctx.save();
-  ctx.scale(ctx.canvas.width/714,ctx.canvas.height/648);
-  // Suppress the engraving's reference marks and its upper rule.
-  ctx.fillStyle='#8e8e8e';
-  ctx.fillRect(0,0,714,4);
-  ctx.fillRect(166,20,17,13);
-  const f=ctx.canvas.width/714;
-  ctx.drawImage(ctx.canvas,576*f,213*f,16*f,11*f,593,213,16,11);
-  const signs=new Path2D(
-    // Sun disk, wsr, seated Maat with feather and ankh, canal and water.
-    'M13 8a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 '+
-    'M8 52V25L2 21Q8 21 8 10L10 16L12 10L12 20L10 23V52Z '+
-    'M29 18V9Q29 7 31 7L33 14L30 17M26 22Q29 14 34 19L35 23L33 24L34 51H21L18 40Q18 36 21 38L26 47H28V25H26L25 23Z '+
-    'M19 38L16 30Q11 26 14 24Q18 22 16 30L17 33M13 32L19 30 '+
-    'M3 57H35V59H32V64H35V66H3V64H6V59H3ZM6 59V64M32 59V64 '+
-    'M7 82L8 71L11 72V81M7 91L11 93V101M15 82V76H36V81M15 76V72M20 76V72M25 76V72M30 76V72M36 76V72 '+
-    'M15 99l3 -3 3 3 3 -3 3 3 3 -3 3 3 3 -3 '+
-    // Nomen, with seated Re, ms, the paired s strokes and lower traces.
-    'M72 10a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 '+
-    'M74 18Q84 12 84 30V52H68L68 39Q69 36 72 38L76 46V24Z '+
-    'M71 38L69 30Q65 25 68 24Q72 24 69 30L70 33M66 32L72 30 '+
-    'M96 5V52M90 7L96 12L102 7M88 51V28Q88 14 96 14Q104 14 104 28V51 '+
-    'M68 58H82L84 56L86 59L88 57L90 58H103M68 65H82L84 63L86 66L88 64L90 65H103 '+
-    'M69 82C64 67 81 67 77 82M74 91V101H76V91M93 82V72L94 70L95 72V82M89 91V101H99V91');
-  ctx.translate(439,130);
-  ctx.scale(1.02,1.11);
-  ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.globalAlpha=.70;ctx.lineWidth=3.8;ctx.strokeStyle='#fff';ctx.stroke(signs);
-  ctx.translate(-.7,-.95);
-  ctx.globalAlpha=.84;ctx.lineWidth=2.8;ctx.strokeStyle='#393939';ctx.stroke(signs);
-  ctx.restore();
-}
 
 // Min's procession, OIP 51 pl. 201. The king faces east here, so the
 // nomen comes first at left. Coordinates refer to the unlettered engraving.
@@ -3519,30 +3504,13 @@ function mhHabuProcession(ctx){
   // Mask the modern index numbers, not signs from the wall.
   for(const [x,y] of [[171,17],[171,221],[565,28],[943,143],[1235,433],[1493,331]])
     ctx.fillRect(x,y,18,12);
-  const names=new Path2D(
-    // Birth name. Paired reeds of the ms group, seated Re and twin s.
-    'M1015 129V107Q1021 86 1026 107V129M1021 129V92M1016 94L1021 99L1026 94 '+
-    'M1030 101a5 5 0 1 0 10 0a5 5 0 1 0 -10 0 '+
-    'M1036 109Q1030 107 1030 114H1033V129H1044V120L1041 121L1037 126V114H1039Z '+
-    'M1042 121L1045 114Q1049 108 1045 108Q1042 109 1045 114M1041 115L1047 117 '+
-    'M1014 135H1028l2 -2 2 3 2 -1H1046M1014 141H1028l2 -2 2 3 2 -1H1046 '+
-    'M1019 178L1021 156H1026L1028 178ZM1023 156V148M1036 178V154C1034 145 1047 145 1042 156 '+
-    // Throne name. Leave interruptions at the upper left and lower right.
-    'M1096 80a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 '+
-    'M1112 128V95L1108 92L1110 79L1113 84L1116 77L1117 88L1124 93H1116V128Z '+
-    'M1086 99L1085 126H1100V116L1094 122L1091 96L1094 94L1091 89M1086 86L1087 78 '+
-    'M1098 116L1102 106Q1106 98 1102 98Q1098 99 1102 106M1098 106L1105 108 '+
-    'M1084 134H1122V136H1118V142H1122V144H1084V142H1088V136H1084Z '+
-    'M1084 151V161H1106V156H1084M1089 156V150M1094 156V150M1099 156V150M1105 156V150 '+
-    'M1113 177L1115 151L1117 152L1120 174M1086 180l3 -3 3 3 3 -3 3 3 3 -3 3 3');
-  ctx.lineJoin='round';ctx.lineCap='round';
-  ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke(names);
-  ctx.translate(-1,-1.5);
-  ctx.lineWidth=2.7;ctx.strokeStyle='#110d09';ctx.stroke(names);
+  // Preserve the blank frames of the engraving. Consult OIP 51 pl. 201 for signs.
   ctx.restore();
 }
 
-function mhWestURL(id){return './assets/thebes/'+id+'.webp';}
+function mhWestURL(id){
+  return id==='ld68'?'./assets/inscriptions/ld-iii-68.jpg':'./assets/thebes/'+id+'.webp';
+}
 
 // First court, north portico. Murnane, United with Eternity, p. 21;
 // OIP 66 pl. 32 A. Local +z faces the palace. Only the study needs
@@ -3951,7 +3919,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     if(!ctx)return;
     ctx.drawImage(image,x*image.width,y*image.height,W,H,0,0,canvas.width,canvas.height);
-    if(id==='habuoffer')mhHabuNames(ctx);
+    // Ant. II, pl. 11 left the cartouches blank. Do not fill them in.
     const procession=id==='habubull';
     if(procession)mhHabuProcession(ctx);
     // Suppress the engraver's modern figure numbers, leaving the
@@ -3994,6 +3962,17 @@ function mhWestImage(panel,ground,redraw,cpu=false){
           data[i+2]=(data[i+2]*a+22*extra)/(a+extra);
           data[i+3]=a+extra;
         }
+      }
+      ctx.putImageData(pixels,0,0);
+    }else if(id==='ld68'){
+      // Sample the green channel of the warm paper for a thin incision mask.
+      // No synthetic strokes. Keep the cross-hatching, broken lines and blanks.
+      const w=pixels.width,h=pixels.height;
+      for(let row=0;row<h;row++)for(let col=0;col<w;col++){
+        const i=4*(row*w+col),u=col/w,v=row/h;
+        const inside=v>.164*(2*u-1)**2 && !(v>.875 && u>.345 && u<.66);
+        const opacity=inside?Math.min(1,Math.max(0,(230-data[i+1])/88)):0;
+        data[i]=45;data[i+1]=21;data[i+2]=17;data[i+3]=255*opacity;
       }
       ctx.putImageData(pixels,0,0);
     }else if(ink){
@@ -4047,15 +4026,17 @@ function mhTempleStudy(data,id) {
   data.box(0,-.68,0,620,620,.655,Ee('#c4a77c'),U.rubble);
 }
 
-// Pink granite, framed by older limestone casing. Give the lunette its paired
-// outward-facing sphinxes, without pretending to transcribe the damaged text.
+// LD III 68, Halle scan, top at y=132. The plate includes a second scale
+// drawing underneath the broken text. Never copy that miniature onto the stone.
+// East-facing surface. From the east the viewer's right is north (-Z).
 function mhDreamStela(m,x,y,z,k) {
   const p=(u,v,w)=>[x+u*k,y+v*k,z+w*k], rear=p(-.35,1.5,0);
-  const rose=Ee('#a16753'), cut=Ee('#71473b'), edge=Ee('#bc8568');
+  const rose=Ee('#a16753'), edge=Ee('#bc8568');
   const profile=[[-1.06,-.06],[1.06,-.06]];
   for(let j=0;j<=12;j++) {
     const a=Math.PI*j/12;
-    profile.push([1.06*Math.cos(a),2.72+.88*Math.sin(a)]);
+    const u=Math.cos(a);
+    profile.push([1.06*u,3.60-.434*u*u]);
   }
   for(let j=0;j<profile.length;j++) {
     const [w,v]=profile[j], [b,h]=profile[(j+1)%profile.length];
@@ -4063,14 +4044,10 @@ function mhDreamStela(m,x,y,z,k) {
     m.quad(p(0,v,w),p(0,h,b),p(-.66,h,b),p(-.66,v,w),edge,rear,U.rubble);
     m.tri(p(-.66,v,w),p(-.66,h,b),p(-.66,1.6,0),rose,rear,U.rubble);
   }
-  const mark=(w,v,d,h,col)=>m.quad(p(.012,v,w),p(.012,v,w+d),
-    p(.012,v+h,w+d),p(.012,v+h,w),col,rear,U.rubble);
-  mark(-.96,2.2,1.92,.048,cut);
+  const half=1.056,top=3.596,bottom=top-2*half*1540/1275;
+  mhRelief(m,'thebes',[p(.004,bottom,half),p(.004,bottom,-half),
+    p(.004,top,-half),p(.004,top,half)],{key:'ld68'});
   for(const s of [-1,1]) {
-    const a=(w,v,d,h)=>mark(s*w,v,s*d,h,cut);
-    a(.07,2.34,.61,.07); a(.09,2.42,.38,.11);
-    a(.34,2.53,.11,.14); a(.31,2.67,.16,.14);
-    a(.7,2.32,.06,.44); a(.68,2.77,.09,.12);
     for(let j=0;j<4;j++)m.box(...p(-.41,.74*j-.05,s*1.41),.92*k,.68*k,.735*k,
       Ee(j%2?'#cbad84':'#bea27d'),U.ashlar);
   }

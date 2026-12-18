@@ -4,6 +4,18 @@
 
 公開版の WebGL 画面では、デンデラのハトホル神殿に入って入口側を振り返ると、ハトホル柱の間の障壁に王と神々の場面が見える。中央通路から神殿の奥へ進むと、顕現の間・供物の間・九柱神の間・至聖所の壁面に、各室で記録された浮彫と銘文がある。カルナクでは大列柱室の北側の通路（地図の左側）から外壁に向くと、戦車と戦いの場面が見える。壁の前で「調べる」と、従来どおり図版と出典を拡大して確認できる。
 
+<a id="ld68"></a>
+
+## 碑文を読む（公開版、2026-12-18）
+
+[写真・図版の閲覧画面](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#dream)には、初版で17項目54点を収録。各画像の撮影者または刊行元、掲載図版、出典リンクを表示する。既存資料には部分図・縮小写真が含まれる。遺跡単位の参考写真は、個々の壁面の位置や古代の彩色を保証しない。図版上で反転・欠落・省略がありうる。メディネト・ハブの一部に残る略図は釈読に用いず、見学画面から ISACP 1 または OIP 51 の該当図を開く。
+
+ギザのトトメス4世「夢の碑」には C. R. Lepsius, *Denkmäler aus Aegypten und Aethiopien*, Abt. III, Bl. 68 を使用。[ULB Halle の全紙 JPEG](https://edoc3.bibliothek.uni-halle.de/lepsius/page/abt3/band5/image/03050680.jpg) を変更せず収録。1517 × 2004 px、SHA-256 `782dc4945fb5d46ed495b38f4445e20a799b43dcd1ea8b9788a6a3d9a1b3ab32`。閲覧時は全紙から上段、王名枠、本文の上下を拡大できる。3D 模型では左上 (126,132) から 1275 × 1540 px の線を縦横比・方向を保って投影し、版面の見出しと下方の縮尺図を除く。石の色、線の濃さ、光の当たり方は演出。19世紀の記録を西暦3世紀の残存状況と同一視しない。
+
+一般的な奉献文を余白に反復する処理や、典拠が定まらない壁への王名の自動挿入を抑制した。全遺跡の一字ごとの校合は未完。野営記録からの資料閲覧は移動とセーブに影響しない。
+
+The reader shows the complete Halle scan of LD III 68. Only the ancient scene and text as recorded in the published drawing are projected onto the east face. The missing lower area remains blank. The light, colour and state of preservation in the third century are uncertain. Other records include cropped plates and modern photographs. Consult the linked editions for schematic panels.
+
 ## 史料と配置
 
 デンデラの典拠は Auguste Mariette, *Dendérah. Description générale du grand temple*, Planches I（Paris, 1870）。左右は入室する人から見た方向で示す。カルナクは *Description de l’Égypte*, Antiquités, vol. III（Paris, 1812）。[図版の記録と参照ページ](../tools/plates/walls-built.json)および[前室の記録](../tools/plates/mariette-records.json)に対応する、ハイデルベルク大学図書館のデジタル画像に由来する既存の切り抜きを使う。
