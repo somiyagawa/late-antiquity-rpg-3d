@@ -1,13 +1,13 @@
 # エジプトと接続路の地図索引
 
-2026年12月18日、d1fa8c9 に大港乗船口を加えた本編で、起動後の `OVERWORLD_ZONES` と `INTERIOR_ZONES` を照合。全450 IDから地上側101、室内側131の計232 IDを抽出。分類はゲームの登録先による。室内側には街路や中庭も入る。地域別の見出しは検索用の `cityNodeId` であり、実際の所在地や3世紀の行政区画とは一致しない。沿岸・島嶼と周辺への接続確認のため、マルマリカ、下ヌビア、紅海と東地中海の航路も含む。新道沿いの `w_philadelphia` はファイユームの同名地から除外した。
+2026年12月18日、4129bac に東地中海船の甲板と船頭の会話演出を加えた本編で、起動後の `OVERWORLD_ZONES` と `INTERIOR_ZONES` を照合。全450 IDから地上側101、室内側131の計232 IDを抽出。分類はゲームの登録先による。室内側には街路や中庭も入る。地域別の見出しは検索用の `cityNodeId` であり、実際の所在地や3世紀の行政区画とは一致しない。沿岸・島嶼と周辺への接続確認のため、マルマリカ、下ヌビア、紅海と東地中海の航路も含む。新道沿いの `w_philadelphia` はファイユームの同名地から除外した。
 
 隣接先は `exits`、`districtDoors`、`specialDoors`、`doors` の target および `parentZone` の両端を重複なく列挙。逆方向からの参照や表外への出口を含む。解禁・一方通行・船便の条件や実歩行は個別検証が必要。記録欄は既存4文書の本文にIDが独立して出る場合の参照先。「要照合」には別名での改修もあり得る。表示名は現行データのままで、年代考証の根拠には用いない。
 
 ## 今回確認した範囲
 
 - `alexandria_polis` の大港。[穀船と荷役人の往復に続き、東側の商船・桟橋と岸辺の船頭](alexandria-streets.md) を追加。旧 `district_alexandria_harbour` は登録を保存し、本編では全市上に人物2人と史料3件を配置。`v15_med_ship` へ直接つながる (416,283) が乗船口。戻りは旧波止場を経由して全市に復帰する。下表は登録時の接続。前回と今回で全450 ID の抽出結果は一致。
-- 船頭は服・綱・注視を改修。既存会話の表情、身振り、画角、日英字幕と、乗船先の甲板・船員・旅客は未完。ガザ側の新規改修は保留。
+- 船頭の服・綱・注視に続き、会話画角を調整。乗船先の船尾小室と船首巻揚機、船員レオンの作業着・綱・対話姿勢を改修。旅客アンナの包み、船上の会話、表情・身振り・日英字幕の実機確認は残る。次はテーベ西岸メディネト・ハブ葬祭殿第二中庭東壁の図226を照合。ガザ側の新規改修は保留。
 
 - `thebes` → `v13_thebes_west`。西岸にある葬祭殿第二中庭で東壁のミン祭末尾、南壁西端の供物盆（図218 A・219）に続き、三神への献香（図218 B・220）、連祷とヘヌ船（図221・222）、ソカル神の行列（図223）の東隣にネフェルテム標章と綱を握る王（図224・225）を追加。450 IDの前回抽出結果と今回の名称・所属・出口・扉等の抽出結果は一致。地形、小神殿 `temple_medinet_habu`、王家の谷 `kings_valley` への分岐、人物・会話の既存状態を維持。東壁の図226以降・祭文・各室の露出範囲・人物の接地と視線・会話演出は未完。
 - [景観の進捗](landscape-3c.md) ／ [神殿と墓室](temple-walls.md) ／ [西岸の個別記録](thebes-walls.md) ／ [本編視点](open-world-view.md)。他地点の街・景観・人物・会話の完了判定は今回変更しない。
@@ -157,7 +157,7 @@
 | `district_alexandria_harbour` | 海港の波止場 | 地上 | `alexandria` `alexandria_polis` `v15_med_ship` | [全市の桟橋・船頭](alexandria-streets.md) |
 | `v13_alex_bookmarket` | 書物商の小路 | 地上 | `alexandria_q_brucheion` | 要照合 |
 | `v13_alex_serapeum` | セラペイオンの回廊 | 地上 | `alex_shoqafa` `alexandria_q_rhakotis` `alexandria_rhakotis` | 要照合 |
-| `v15_med_ship` | 東地中海を渡る船 | 地上 | `district_alexandria_harbour` `v15_gaza_port` | 要照合 |
+| `v15_med_ship` | 東地中海を渡る船 | 地上 | `district_alexandria_harbour` `v15_gaza_port` | [甲板・レオン](alexandria-streets.md) |
 | `pharos_court` | ファロス大灯台 — 入口への斜路 | 地上 | `alexandria` `alexandria_polis` `pharos_f1` `pharos_f2` `pharos_lantern` `pharos_terrace` | 要照合 |
 | `alexandria_mouseion` | ムーセイオン — 列柱の散歩道 | 地上 | `alexandria_q_brucheion` `mouseion_oikos` | 要照合 |
 | `lake_delta_north` | デルタ北岸の潟湖を渡る舟 | 地上 | `alexandria` `alexandria_polis` `pelusium` | 要照合 |

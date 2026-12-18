@@ -10,7 +10,12 @@ def visual(name, body, restore=False):
     def before(anchor, content):
         edits.append((anchor, content + anchor))
 
-    if name == 'monument-sites.js':
+    if name == 'game.js':
+        before('    W.voyage=zone=>{',snippet('deck'))
+        call='ship({L,B,D,T:nile?1.1:B*.27'
+        before(call,'const hull=')
+        before('      place(st,{s:1/1.85,yaw:alongX?', "      if(zone.id==='v15_med_ship')eastMedDeck(hull);\n")
+    elif name == 'monument-sites.js':
         # vM lays each street slab from -.012 to .013, scaled by renderScale 5.
         edits.append(('floorY: .05,     // the height of the paving',
                       'floorY: .065,    // the height of the paving'))
@@ -35,7 +40,7 @@ def visual(name, body, restore=False):
           Object.assign(Me,{quayHand:true,len:"knee",tunic:"#d9c9a5",belt:"#6d412c",mantle:null,sling:false,props:[],head:"none",beard:"short"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
         }''')
-        before('      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);', '''      if(spec.quayHand){
+        before('      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);', '''      if(spec.quayHand||spec.deckHand){
         const coil=G(),line=bn();
         coil.position.set(.003,-.205,.016);
         el.userData.coil=coil;
@@ -45,17 +50,27 @@ def visual(name, body, restore=False):
         addBn(coil,line);
       }
 ''')
-        before('if(this.spec.alexWalk)mhAlexPose(this,s,t)', '''if(this.spec.quayHand){
+        before('if(this.spec.alexWalk)mhAlexPose(this,s,t)', '''if(this.spec.quayHand||this.spec.deckHand){
           const arm=o.arms[1],loop=arm.elbow.userData.coil;
           arm.shoulder.rotation.set(-.2,0,.26);
           arm.elbow.rotation.set(-.83+.07*Math.sin(t*1.6),0,0);
           if(loop)loop.quaternion.copy(o.body.quaternion).multiply(o.torso.quaternion)
             .multiply(arm.shoulder.quaternion).multiply(arm.elbow.quaternion).invert();
         }''')
-        before('}/*mh-crowd*/Re.__mhAt=Q;', ''';if(it.spec.quayHand&&ge.talkingId===ve.id&&ji>.01){
-          gt.targetHeading=Math.atan2(-qt,-ui);
-          gt.lookTarget={x:ve.x,y:it.pos.y+.85,z:ve.z};
-          it.targetHeading=Math.atan2(qt,ui);
+        before('}/*mh-crowd*/Re.__mhAt=Q;', ''';if((it.spec.quayHand||it.spec.deckHand)&&ge.talkingId===ve.id&&ji>.01)
+          mhPamounFace(gt,it);''')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
+          Object.assign(Me,{deckHand:true,len:"knee",tunic:"#b35437",belt:"#673823",mantle:null,sling:false,props:[],head:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
+        }''')
+        before('if(ee.id==="alexandria_caesareum"&&Me.id===', '''if(ee.id==="alexandria_polis"&&Me.id==="district_alexandria_resident"){
+          // The quay figures are .45 scale. The lens already adds .45 to
+          // look height and shifts the image upward above the text panel.
+          me.dist=Math.max(1.48,(Re+.48)/(.99*Math.max(.42,Ae/J)));
+          me.focus.y=(Q.y+H(Me.x,Me.z))/2-.14;
+          me.pitch=Math.atan2(.62,me.dist);
+          // From the land side whenever possible, keeping the water behind.
+          me.yaw=Math.abs(He)<.1?Math.sign(ge)*1.21:Math.atan2(ge*Math.sign(He),Math.abs(He))-.25*Math.sign(He);
         }''')
         before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))
         before('if (hc) col = mix(col, hair, hc);', '''if(spec.polisPortrait && hc){

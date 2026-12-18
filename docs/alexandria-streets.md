@@ -60,3 +60,14 @@ In WebGL 2 walk view, follow J → Great Harbour. Stand near (406,280) and look 
 - 船は既存の船団に最後に加え、他船の乱数順を維持。桟橋は距離で消える静的メッシュ1件、船頭の綱も1件。乗船先の甲板、会話画面の表情・身振りと日英改行は別途検証する。
 
 In the main walk view, look north from (416,281) east of the grain ship. The new landing marks the existing sea route at (416,283). Its piles and the moored ship are conjectural. The Portus relief is comparative evidence only.
+
+## 大港の船頭から東地中海船へ（2026年12月18日）
+
+アッダーの旅（西暦240〜270年代）。全市の (410,285) から北隣の岸辺の船頭に話し、(416,283) の乗船口から `v15_med_ship` へ。甲板西端 (2,5) は波止場経由で全市、東端 (13,5) はマイウマ。船の方位はゲーム内のもの。船上の史料3件と既存会話・条件は維持。
+
+- **装備の存在は確度高、組合せは推定。** ルキアノス『船または願い』[第5節、サミッポスの描写（Fowler 英訳）](https://corpus.arkhaion.art/en/thesauros/literature/satire/724/read?bolum=3&sayfa=1&version=1461)。2世紀の文学作品で、大型穀物船イシス号の反り上がる船尾、船尾の小室、錨、巻き上げ装置に言及する。装備の種類のみを比較し、3世紀の本船をイシス号と同定せず、同じ規模・航路・配置も想定しない。
+- **模型上の補間。** 船尾甲板の反りに合わせた段床に、奥行1.71 m、幅約3 mの小室一つ。暗い戸口、梁、横板、赤い帯、板葺きの平屋根を設けた。船首左舷の支柱に横軸を通し、十巻きの綱から既存の錨へ綱を渡した。寸法、巻数、色、錨との接続、運用状態は創作。1マス1.85 mの既存換算。海路の他船には加えない。
+- **衣装の比較に限る。** [Museo Torlonia, MT 431, Relief with merchant ship](https://www.museotorlonia.org/torlonia-collection/relief-merchant-ship)、船尾の舵手と年代欄。ポルトゥスの浮彫は比較編年で3世紀前半の可能性。舵手は片肩のチュニカを着け、帆を扱う二人とは異なる。レオンは舵手と特定せず、半袖・膝丈の赤褐色の作業着、帯、手に下げる綱は演出。会話時の顔の向きも既存の人物表現を利用。
+- **会話。** 岸辺の船頭のみ、全市の縮尺に合わせ、横幅・二人の距離と接近方向から画角を決める。対角線を含む8方向と縦横2画面比で数値検査。日英の文面は不変。旅客アンナの手紙の包み、船上の会話画角、端末ごとの改行は未完。
+
+On the eastern Mediterranean crossing, look aft for the raised cabin and forward to port for the windlass. Lucian, *Navigium* 5, attests the equipment on a different vessel. Placement, scale, colours and the sailor’s clothes are conjectural.
