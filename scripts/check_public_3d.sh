@@ -43,7 +43,7 @@ for host in "${hosts[@]}"; do
     abydosprecinct abydosseti abydosramesses abydosstores esna esnafacade esnacolumns edfu
     edfugate edfucourt luxor luxoreast luxorface luxorseated luxorwest tt52court
     tt52 tt52north tt52ceiling tt52mouth tt52banquet tt52trio tt52harp tt100court tt100mouth tt100section tt100cast tt100end tt100water tt100 tt69court tt69 qv66 kv2 kv6
-    habu habucourt habupiers habuking habuyear8 habuyear8base habusecond habuterrace habumin habumindetail habuoffer habuoffernames habubull habubullcloth habubullking habustandards habustandardsqueen habuancestors habubirds habubirdscut habubirdsflight habulibation habulibationkings habulibationshrine habusokar habusokartray habusokarthrone habukhnum habukhnumcup habukhnumgods ramesseum komombo komombocourt komomboterrace gebelein gebeleinprecinct
+    habu habucourt habupiers habuking habuyear8 habuyear8base habusecond habuterrace habumin habumindetail habuoffer habuoffernames habubull habubullcloth habubullking habustandards habustandardsqueen habuancestors habubirds habubirdscut habubirdsflight habulibation habulibationkings habulibationshrine habusokar habusokartray habusokarthrone habukhnum habukhnumcup habukhnumgods habuhenu habuhenuking habuhenubark ramesseum komombo komombocourt komomboterrace gebelein gebeleinprecinct
     gebeleinrockshelf gebeleinfoot philae philaeapproach philaekiosk philaeisland philaenorth philaehathor
     philaebiga philaebigalanding philaeabaton philaelibations philaearensnuphis philaemandulis philaeimhotep elephantine
     elephantineterrace elephantinenilometer satet satetpronaos satetnilometer nesmeti nesmetipronaos monumentalstair
@@ -62,15 +62,17 @@ for host in "${hosts[@]}"; do
     batches+=("$batch")
   done
   draw_views() {
-    local lane=$1 work="$tmp/$1" i view url batch extra name names result=0
+    local lane=$1 work="$tmp/$1" i view url batch extra name names limit result=0
     mkdir -p "$work/http"
     for ((i=lane; i<${#batches[@]}; i+=2)); do
       batch=${batches[i]}
       view=${batch%%,*}
       extra=''
-      if [[ $batch == *,* ]]; then extra="&angles=$batch"; fi
+      limit=40
+      # A grouped check loads all the reliefs, then reads back up to five frames.
+      if [[ $batch == *,* ]]; then extra="&angles=$batch"; limit=60; fi
       url="$host/landscape.html?release=$version&check=frame$extra#$view"
-      if timeout 40s google-chrome --headless --use-gl=angle --use-angle=swiftshader \
+      if timeout "${limit}s" google-chrome --headless --use-gl=angle --use-angle=swiftshader \
         --user-data-dir="$(mktemp -d "$work/profile.XXXXXX")" --disk-cache-dir="$work/http" --window-size=1024,768 \
         --dump-dom "$url" >"$work/dom" 2>"$work/browser.log" &&
         grep -Fq '<output data-status="webgl-ok">' "$work/dom" &&

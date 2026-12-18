@@ -13255,6 +13255,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   habu:{crop:[.133,.16,.731,.603],ink:true},
+  habuhenu:{}, // South wall, OIP 51 pls. 221 and 222
   habukhnum:{}, // South wall, OIP 51 pls. 218 B and 220
   habusokar:{}, // South wall, OIP 51 pls. 218 A and 219
   habustandards:{}, // Last group on the north wall (OIP 51 pl. 203 A)
@@ -13484,6 +13485,10 @@ function mhHabuSecondCourt(m,t,rear,depth,stone,shade,cap,slope){
   const shrineEdge=depth-1.05, trayEdge=shrineEdge-3.8;
   // Incense before the three gods continues east from the shared seam.
   const incenseEdge=trayEdge-4.8;
+  // The litany and the bark on its sledge form one continuous scene.
+  const barkEdge=incenseEdge-7.82;
+  mhRelief(m,'thebes',[south(barkEdge,lo),south(incenseEdge,lo),
+    south(incenseEdge,hi),south(barkEdge,hi)],{key:'habuhenu'});
   mhRelief(m,'thebes',[south(incenseEdge,lo),south(trayEdge,lo),
     south(trayEdge,hi),south(incenseEdge,hi)],{key:'habukhnum'});
   mhRelief(m,'thebes',[south(trayEdge,lo),south(shrineEdge,lo),
