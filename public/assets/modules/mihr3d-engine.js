@@ -9351,7 +9351,55 @@ function mhShipMesh(o) {
     const fa = [xs(.84), top(.84), 0], fb = [xs(.84) + L * .16, top(.84) + L * .2, 0];   // the slanting foremast and its small sail
     rod(fa, fb, L * .005, mastC);
     if (set) { const fy = fb[1] - L * .01, fx = fb[0] - L * .005; both([fx, fy, -L * .08], [fx, fy, L * .08], [fx - L * .02, fy - L * .1, L * .08], [fx - L * .02, fy - L * .1, -L * .08], linen); }
-    if (o.top) { const tc = col(o.top), py = mt + H * 1.03, ty = hy + L * .006;   // the topsail, a triangle on either side of the mast above the yard
+    // Local dressing of the berthed grain ship. Follow the original hull stations,
+// retaining the painted panels, steering oars and the original displacement.
+if(o.isis){
+  const honey=col('#b58348'),cedar=col('#74422b'),tar=col('#281f1b'),ochre=col('#b64a2d');
+  const t=top(.2),w=wid(.2);
+  for(const s of [-1,1]){
+    const deckAt=(u,y)=>[xs(u),top(u)+L*y,s*wid(u)];
+    for(let i=0;i<lines.length-1;i++){
+      const a=lines[i],b=lines[i+1];
+      for(const [j,r,c] of [[0,.0028,honey],[1,.0019,tar],[2,.0017,honey],[3,.0014,tar]]){
+        const edge=v=>[v.ring[j][0],v.ring[j][1],s*v.ring[j][2]*1.006];
+        rod(edge(a),edge(b),L*r,c);
+      }
+    }
+    for(let i=0;i<22;i++){
+      const u=.06+.041*i;
+      rod(deckAt(u,-.006),deckAt(u,.026),L*.0025,cedar);
+      if(i===9||i===10||i===21)continue;
+      for(const h of [.011,.023])rod(deckAt(u,h),deckAt(u+.041,h),L*.00165,h===.011?cedar:honey);
+    }
+    const z=s*w*.66;
+    for(let i=0;i<5;i++){
+      const x=xs(.136+.032*i);
+      box(x,t+L*.012,z,L*.024,L*.025,L*.003,tar);
+      for(const j of [-1,1])box(x+j*L*.011,t+L*.011,z*1.04,L*.004,L*.028,L*.003,wood);
+      box(x,t+L*.003,z*1.03,L*.028,L*.006,L*.003,ochre);
+    }
+    for(const h of [.01,.039,.046])box(xs(.2),t+L*h,z*1.08,L*.17,L*.003,L*.005,honey);
+    // Small arched fabric sunshade, on struts above the cabin.
+    for(const u of [.124,.28])rod([xs(u),t+L*.05,z],[xs(u),t+L*.082,z],L*.0021,wood);
+    for(let i=0;i<9;i++){
+      const end=(j,k)=>[xs(.108+j*.021),t+L*(.099-.018*k*k-.006*Math.sin(j*Math.PI/9)),z*k*1.12];
+      for(let j=0;j<3;j++)both(end(i,j/3),end(i+1,j/3),end(i+1,(j+1)/3),end(i,(j+1)/3),i%4===0?ochre:linen);
+    }
+    // Shrouds and transverse lashings.
+    const stay=(u,h)=>deckAt(u,.003).map((x,j)=>x+([mx,hy,0][j]-x)*h);
+    for(const u of [.29,.38,.45,.64,.72,.78])rod(stay(u,0),stay(u,1),L*.00099,rope);
+    for(let j=1;j<=18;j++)rod(stay(.38,j*.04),stay(.45,j*.04),L*.00073,wood);
+    for(const u of [.29,.78])rod([mx,hy,s*Y*.94],deckAt(u,0),L*.001,rope);
+    for(let j=0;j<3;j++){
+      const u=.42+j*.1,x=xs(u),z=s*wid(.5)*.45,y=top(.5)+L*.012;
+      for(const h of [0,.02])box(x,y+h*L,z,.043*L,L*.004,L*.038,cedar);
+      for(const dx of [-.012,.012])box(x+L*dx,y,z,.003*L,.027*L,.037*L,linen2);
+      for(const dx of [-.02,.02])box(x+L*dx,y,z,.003*L,.025*L,.037*L,wood);
+    }
+  }
+  for(let j=0;j<10;j++)box(mx,mt+L*(.04+j*.054),0,L*.021,L*.005,L*.021,honey);
+}
+if (o.top) { const tc = col(o.top), py = mt + H * 1.03, ty = hy + L * .006;   // the topsail, a triangle on either side of the mast above the yard
       for (const s of [-1, 1]) { const a = [mx + L * .008, ty, s * Y * .55], c = [mx + L * .008, ty, s * L * .012], d = [mx + L * .008, py, s * L * .004]; both(a, c, d, d, tc); } }
   }
   return {p: new Float32Array(P), n: new Float32Array(N), c: new Float32Array(C)};
@@ -18370,6 +18418,11 @@ function mhPersonRig(spec, mat, T) {
     const L = mhLoft(hk, headTs, headAng, {relief: (th, t, a) => {
       const c = Math.cos(th), X = a / hu, Y = (t - cy) / hu, w = mhStep(0, .45, c);
       let dd = c > 0 ? mhLivingFace(X, Y, !f) * hu * w * faceK : 0;
+      if(spec.polisPortrait && c>0){
+        const seed=Number(spec.seed)||0;
+        dd+=hu*w*c*(.047*Math.sin(seed*7.3)*mhBell(X,0,.16)*mhBell(Y,1.01,.31)
+                 +.034*Math.cos(seed*1.9)*mhBell(Math.abs(X),.53,.22)*mhBell(Y,1.12,.26));
+      }
       const hc = hairCov(th, Y);
       if (hc) dd += hc * (hs === 'curly' ? .006 + .003 * Math.sin(th * 25) * Math.sin(Y * 22) : .0045) * mhStep(hairline(th), hairline(th) + .15, Y);
       const bc = beardCov(th, X, Y);
@@ -18410,7 +18463,10 @@ function mhPersonRig(spec, mat, T) {
       const bc = beardCov(th, X, Y);
       if (bc) col = mix(col, beardC, bc * (beard === 'short' ? .78 : .96));
       const hc = hairCov(th, Y);
-      if (hc) col = mix(col, hair, hc);
+      if(spec.polisPortrait && hc){
+          const curl=Math.sin(37*th+Y*7+1.5*Math.sin(Y*13+th*5));
+          col=mix(col,dim(hair,1+.39*curl+.22*Math.cos(Y*22-th*5)),hc);
+        }else if (hc) col = mix(col, hair, hc);
       return col;
     };
     mhSheet(parts.head, L.grid, {axis: () => [0, cy + hu * 1.3, zh], vcol: (j, i) => {
@@ -18572,7 +18628,32 @@ function mhPersonRig(spec, mat, T) {
     const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; group.add(m); meshes.push(m);
   };
   // head parts were built with the head pivot at the origin: the chin at -.028, so the pivot sits at the jaw joint
-  if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso); toMesh(skirt,parts.skirt); toMesh(neck, parts.neck); toMesh(head, parts.head);
+  // Soft gathering at the belt and finer pleats below it. Work in bind space
+// so the existing cloth motion, rig, foot contacts and hand props survive.
+if(spec.polisPortrait){
+  const phase=((Number(spec.seed)||0)%101)*.841;
+  for(const part of [parts.torso,parts.skirt]){
+    const {p,n,c}=part,lower=part===parts.skirt;
+    if(!lower&&(armor||d.style==='wrap'))continue;
+    for(let i=0;i<p.length;i+=3){
+      const x=p[i],y=p[i+1],z=p[i+2],r=Math.hypot(x,z);
+      if(r<.043)continue;
+      const a=Math.atan2(x,z),u=lower?y/hemY:y/.29;
+      const gather=mhBell(y,0,.046);
+      const t=13*a+phase+1.4*Math.sin(4*a+u*2)+u*1.14;
+      const fold=Math.sin(t)+.39*Math.sin(2*t+.4)+.25*Math.sin(23*a-4*u);
+      const amount=(lower?.0026:.0017)*Math.min(1,Math.abs(y)*18);
+      const ridge=(Math.cos(t)+.48*Math.cos(2*t+.4))*amount*9/r;
+      p[i]+=amount*fold*x/r;p[i+2]+=amount*fold*z/r;
+      n[i]-=ridge*z/r;n[i+2]+=ridge*x/r;
+      const shade=(1-.20*gather)*(1+.10*fold-.12*Math.max(0,-fold));
+      const hem=lower?mhBell(y,hemY+.014,.005):0;
+      const collar=lower?0:mhBell(y,.262,.046)*mhBell(x,0,.067);
+      for(let k=0;k<3;k++)c[i+k]*=shade*(1-.28*collar-hem*(.19+.09*k));
+    }
+  }
+}
+if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso); toMesh(skirt,parts.skirt); toMesh(neck, parts.neck); toMesh(head, parts.head);
   // props carried in the hands and on the body, as before (built of simple shapes)
   const props = spec.props || [], bn = () => new T.Bn(), addBn = (group, b) => { const g = b.build(); if (!g) return; const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; group.add(m); meshes.push(m); };
   const {Ki, _i, En, nn, ms, Cs, qs, Wr, O} = T;
@@ -18888,6 +18969,49 @@ function mhTrafficRig(){
  // Optional street scenery, arranged as stage dressing at the edge of the
  // paving. Separate meshes let the camera drop small detail a block away.
  const streetDetails=[];
+// A few nearby flames supply the actual point lights. Fade them at the
+// edge of their range and leave distant stalls with a small luminous wick.
+const lamps=[],lights=Array.from({length:3},()=>{
+  const lamp=new Zs(0xffa046,0,2.64,1.65);
+  lamp.visible=false;root.add(lamp);return lamp;
+});
+const flameMat=new on({color:0xffd080,emissive:0xff892a,emissiveIntensity:3.8,side:oi});
+resources.push(flameMat);
+function lampAt(prop){
+  const m=mhRegMesh(),wick=mhRegMesh();
+  const ring=(y,h,r,s,c)=>m.seg([0,y,0],[0,y+h,0],r,s,c,0,0,10);
+  ring(0,.066,.078,.143,wood);ring(.066,.033,.144,.091,brass);
+  ring(.099,.03,.092,.065,rim);
+  for(const a of [0,2.094,4.188]){
+    m.seg([Math.cos(a)*.135,.076,Math.sin(a)*.135],[0,.44,0],.005,.005,rim,0,0,4);
+  }
+  ring(.44,.66,.007,.007,rim);
+  wick.seg([0,.12,0],[0,.17,0],.025,.042,brass,0,0,6);
+  wick.seg([0,.17,0],[.018,.286,0],.042,.003,brass,0,0,6);
+  const bowl=mesh(prop,m.geo());bowl.position.set(1.25,1.73,.703);
+  const flame=mesh(bowl,wick.geo(),flameMat,false);
+  const pos=new O(1.25,1.92,.703).multiplyScalar(.242).applyQuaternion(prop.quaternion).add(prop.position);
+  lamps.push({flame,pos});
+}
+function illuminate(v,time){
+  const night=constantsNight();
+  const near=[];
+  for(const lamp of lamps){
+    const dist=Math.hypot(lamp.pos.x-v.x,lamp.pos.z-v.y);
+    lamp.flame.visible=night>.01&&dist<23;
+    if(!lamp.flame.visible)continue;
+    lamp.flame.scale.y=.98+.11*Math.sin(time*9+lamp.pos.x);
+    if(dist<6)near.push({dist,lamp});
+  }
+  near.sort((a,b)=>a.dist-b.dist);
+  lights.forEach((light,i)=>{
+    const slot=near[i];light.visible=!!slot;
+    if(!slot)return;
+    light.position.copy(slot.lamp.pos);
+    light.intensity=.68*night*Math.min(1,6-slot.dist)*(.94+.06*Math.sin(time*9+slot.lamp.pos.x));
+  });
+}
+function constantsNight(){return Math.min(1,Math.max(0,(c.uNight.value-.008)*2.4));}
  function market(x,z,angle,k){
    const m=mhRegMesh(),clay=Ee('#b65732'),sand=Ee('#ecce8b'),flax=Ee('#f2dda4');
    const cloth=Ee(['#256472','#ae432a','#b47729','#734052'][k%4]);
@@ -18935,24 +19059,85 @@ function mhTrafficRig(){
      seg([0,0,0],[0,.51,0],.37,.49,clay,12);
      seg([0,.51,0],[0,.58,0],.51,.52,flax,12);
      seg([0,.57,0],[.09,3.47,0],.166,.119,light,11);
-     for(let j=0;j<15;j++){
-       const a=j*2.4,h=3.3+(j%4)*.09,L=1.56+(j%5)*.144,c=Ee(['#59723c','#657a37','#335c39'][j%3]);
-       const at=(t,w)=>[.09+Math.cos(a)*t*L-Math.sin(a)*w,h+t*1.58-t*t*(2.3-j%4*.39)-Math.abs(w)*.5,Math.sin(a)*t*L+Math.cos(a)*w];
-       for(let i=0;i<8;i++){
-         const t=i/8,u=t+.125;seg(at(t,0),at(u,0),.029,.019,c);
-         for(const sign of [-1,1]){
-           const w=sign*(.04+.27*Math.sin(t*3.14));
-           m.tri(at(t,0),at(u,w),at(u+.045,0),c,0);
-         }
-       }
-     }
+// Rough leaf bases around the trunk. A tapered midrib carries the separate
+// overlapping leaflets, with a handful of dry pinnae lower in the crown.
+for(let i=0;i<19;i++){
+  const v=.59+i*.148,r=.168-i*.0024;
+  seg([.031*(v-.58),v,0],[.031*(v-.58),v+.11,0],r-.011,r+.014,i%3?wood:rim,9);
+}
+for(let j=0;j<18;j++){
+  const a=j*2.4,h=3.31+(j%5)*.068,L=1.39+(j%5)*.136;
+  const c=Ee(['#637a35','#4c6829','#334e2b','#849643','#496838'][j%5]);
+  const at=(t,w)=>[.09+Math.cos(a)*t*L-Math.sin(a)*w,
+     h+t*(1.22+j%5*.57)-t*t*(2.28+j%4*.13)-Math.abs(w)*.64,Math.sin(a)*t*L+Math.cos(a)*w];
+  for(let i=0;i<7;i++)seg(at(i/7,0),at((i+1)/7,0),.035-i*.004,.031-i*.004,c,5);
+  for(let i=0;i<18;i++)for(const s of [-1,1]){
+    const v=.055+i*.049,w=s*(.078+.25*Math.sin(v*Math.PI))*(1+.14*Math.cos(i*43+j));
+    const tip=at(v+.14,w);
+    tip[1]-=.055*(1+Math.cos(i*1.61));
+    const base=at(v,0),mid=at(v+.048,0),bend=at(v+.088,w*.42);
+    const shade=c.map(a=>a*(1+.29*Math.sin(i*11+j)));
+    m.tri(base,mid,bend,c,0);m.tri(bend,mid,tip,shade,0);
+  }
+}
      jar(.8,.1,0,1.4,clay);jar(1.21,-.15,0,1,sand);
    }
-   const prop=mesh(root,m.geo());prop.position.set(x,H(x,z),z);prop.rotation.y=angle;prop.scale.setScalar(.242);streetDetails.push(prop);
+   const prop=mesh(root,m.geo());prop.position.set(x,H(x,z),z);prop.rotation.y=angle;prop.scale.setScalar(.242);if(k%3!==2)lampAt(prop);streetDetails.push(prop);
  }
  for(const [x,z,a,k] of [[432,400.48,0,2],[429,400.5,0,0],[425,403.58,2,1],[421,400.52,0,5],[416,400.51,0,4],[410,403.6,2,2],[401,400.48,0,3],[397,403.6,2,7],[446,403.61,2,8],[452,400.44,0,1],[460,403.61,2,6],[469,400.44,0,11],[476,403.57,2,4],[405.36,391,1,1],[408.69,381,-1,5],[405.39,372,1,3],[408.63,361,-1,1],[405.39,353,1,8],[408.62,342,-1,6],[405.38,327,1,10],[408.67,319,-1,2],[405.39,308,1,0],[411,289.54,2,1],[416,289.53,2,3],[420,285.45,0,11],[400,289.58,2,2],[404,285.49,0,0]]){
    if(It.grid[Math.round(z)]?.[Math.round(x)]==='.')market(x,z,a*Math.PI/2,k);
  }
+// Details outside the traffic lanes. Kept together for distance culling.
+const berth=mhRegMesh(),hemp=Ee('#b38d57'),pitch=Ee('#483326');
+const line=(a,b,r,c)=>berth.seg(a,b,r,r,c,0,0,6);
+for(const side of [-1,1]){
+  const x=side*4.46;
+  line([x,-.37,.19],[x,.253,.19],.063,pitch);
+  line([x,.236,.19],[x,.28,.19],.079,wood);
+  for(let j=0;j<3;j++)line([x,.145+j*.021,.19],[x,.166+j*.021,.19],.072,hemp);
+  for(const offset of [0,.083]){
+    const at=u=>[x*(1-u)+side*(2.53+offset)*u,.176+u*.217-.12*Math.sin(u*Math.PI),.19-2.17*u];
+    for(let k=0;k<10;k++)line(at(k/10),at((k+1)/10),.008,offset?wood:hemp);
+  }
+  const coil=u=>[x+side*.29+Math.cos(u)*(.063+u*.003),.075,.216+Math.sin(u)*(.059+u*.003)];
+  for(let k=0;k<64;k++)line(coil(k*.391),coil((k+1)*.391),.008,hemp);
+}
+for(const x of [-7,-2.4,1.7,7.61,11.3]){
+  for(let i=0;i<3;i++){
+    const u=x+i*.28;
+    plank(berth,u,.159,.18,.26,.21,.24,i%2?light:wood);
+    for(const h of [.081,.232])plank(berth,u,h,.18,.27,.022,.255,rim);
+    for(const d of [-.105,.105])plank(berth,u+d,.158,.18,.023,.215,.268,hemp);
+    line([u-.108,.093,.306],[u+.108,.22,.306],.016,light);
+  }
+}
+const dock=mesh(root,berth.geo());dock.position.set(405,.015,280.5);streetDetails.push(dock);
+
+// A flock lower over the water than the engine's high, distant birds.
+const gulls=new ei(),feather=Ee('#f3efdf'),tip=Ee('#434752');
+root.add(gulls);
+for(let k=0;k<9;k++){
+  const bird=new ei();gulls.add(bird);
+  for(const side of [-1,1]){
+    const m=mhRegMesh(),a=[0,0,.027],b=[0,0,-.046],c=[side*.075,.026,.013],d=[side*.084,.022,-.02];
+    m.tri(a,b,c,feather,0);m.tri(c,b,d,feather,0);
+    m.tri(c,d,[side*.153,-.003,-.04],tip,0);
+    m.tri([0,.006,.053],[side*.016,0,-.064],[0,-.008,-.028],feather,0);
+    mesh(bird,m.geo(),lit,false);
+  }
+}
+function fly(v,t){
+  gulls.visible=v.y<322&&Math.abs(v.x-405)<54;
+  if(!gulls.visible)return;
+  gulls.children.forEach((bird,i)=>{
+    const a=t*(.14+i*.007)+i*2.4;
+    bird.position.set(405+(10+i)*Math.sin(a),1.03+i*.23+.26*Math.sin(a*3),269+5*Math.cos(a)+i*.4);
+    bird.rotation.y=Math.atan2((10+i)*Math.cos(a),-5*Math.sin(a));
+    bird.rotation.z=-.23*Math.cos(a);
+    const tilt=Math.sin(t*7+i)*.49*Math.max(0,Math.cos(t*.79+i));
+    bird.children[0].rotation.z=-tilt;bird.children[1].rotation.z=tilt;
+  });
+}
  function wheel(){
    const a=mhRegMesh();
    for(const s of [-1,1]){
@@ -19016,7 +19201,7 @@ function mhTrafficRig(){
  const alertGeo=alert.geo();
  function update(v,time){
    root.visible=!!v;rides.length=0;if(!v)return;
-   for(const obj of streetDetails)obj.visible=Math.hypot(obj.position.x-v.x,obj.position.z-v.y)<42;
+   fly(v,time);illuminate(v,time);for(const obj of streetDetails)obj.visible=Math.hypot(obj.position.x-v.x,obj.position.z-v.y)<42;
    for(const a of carts)if(a)a.base.visible=false;
    if(v.cart)pose(0,{x:v.x,y:v.y,h:v.heading,roll:v.motion},time,v.paint);
    v.wagons.forEach((w,k)=>{
@@ -19047,7 +19232,157 @@ function mhTrafficRig(){
    dispose(){Y.remove(root);for(const q of new Set(resources))q.dispose();lit.dispose();gold.dispose();scarlet.dispose()}};
 }
 
-function Be(){polisFleet?.dispose();polisFleet=null;for(let F of Ct.values())X.remove(F.root),F.dispose();Ct.clear();for(let F of ci.values())X.remove(F),F.traverse(ie=>ie.geometry&&ie.geometry.dispose());ci.clear()}function le(F){se.clear();let ie=10,ee=F.length/30;for(let ne=0;ne<ee;ne++){let Ae=ne*30;if(F[Ae+4]<.85)continue;let J=F[Ae],Me=F[Ae+2],He=F[Ae+ie],ge=F[Ae+ie+2],Re=F[Ae+2*ie],Oe=F[Ae+2*ie+2],Se=(F[Ae+1]+F[Ae+ie+1]+F[Ae+2*ie+1])/3;if(Se>.3||Se<-.5||Math.round(F[Ae+9])===1)continue;let Ce=Math.ceil(Math.min(J,He,Re)-.001),gt=Math.floor(Math.max(J,He,Re)+.001),st=Math.ceil(Math.min(Me,ge,Oe)-.001),Pt=Math.floor(Math.max(Me,ge,Oe)+.001),Wt=(ge-Oe)*(J-Re)+(Re-He)*(Me-Oe);if(!(Math.abs(Wt)<1e-9))for(let rt=st;rt<=Pt;rt++)for(let Ue=Ce;Ue<=gt;Ue++){if(Ue<0||Ue>15||rt<0||rt>10)continue;let nt=((ge-Oe)*(Ue-Re)+(Re-He)*(rt-Oe))/Wt,ht=((Oe-Me)*(Ue-Re)+(J-Re)*(rt-Oe))/Wt;if(nt<-.001||ht<-.001||1-nt-ht<-.001)continue;let Je=Ue+rt*16;se.get(Je)>=Se||se.set(Je,Se)}}}let ae=null,Ie=[],H=(F,ie)=>{if(ae){let J=ae(F,ie);if(J!==null)return J}let ee=Math.round(F),ne=Math.round(ie),Ae=se.get(yt(ee,0,15)+yt(ne,0,10)*16);return Ae===void 0?.013:Ae};function he(F,ie){if(F.id==='w_tuna_galleries')F={...F,indoor:true};let ee=performance.now();jt&&(Y.remove(jt.group),jt.dispose(),jt=null),Be(),T.clear(),R.clear();/*mh-render-grid*/let FR=F.renderGrid?{...F,grid:F.renderGrid,renderGrid:null,furniture:[],landmarks:[],npcs:[],districtDoors:[],specialDoors:[],__rs:F.renderScale||1,__src:F}:F;let ne=t.buildGround(FR),Ae=ne.length,J=S0(FR);if(J&&J.length){let Ce=new Float32Array(ne.length+J.length);Ce.set(ne),Ce.set(J,ne.length),ne=Ce}le(ne),mhSetGround(c,ne,FR),FR!==F&&(c.uGroundMix.value=0),ae=x0(F),Ie=A0(F);let Me=null;ae&&(Me=ne.slice(),y0(F,ne,Ae));let He=t.profile(F);jt=m0({zone:FR,data:ne,rasterData:Me,profile:He,mats:h,quality:ut.terrain}),FR!==F&&(jt.group.scale.setScalar(FR.__rs),jt.group.position.set((FR.__rs-1)/2,0,(FR.__rs-1)/2)),Y.add(jt.group),mhBoardDetail(jt,FR,h,ut.terrain,t.isBlocked),t.fieldPainting&&mountFieldPainting(F,jt,t.fieldPainting(F),H),mhTempleInside(F,jt),mountTemplePhotos(F, jt),mountDuraMural(F,jt),orientParthenonApproach(F,C),mountParthenonFrieze(F,jt),mountAthenaShieldRelief(F,jt),mountAmarnaCliffInscription(F,jt,C),mountRomeInscriptions(F,jt,C),mountEdfuReliefs(F,jt),mountMhReliefs(F,jt),mountEdfuSanctuaryPaint(F,jt),mountEdfuFalcons(F,jt,H),mountSiteModels(F,jt,h),typeof window<"u"&&window.__mhDebugHide&&jt.group.traverse(Ce=>{window.__mhDebugHide.includes(Ce.name)&&(Ce.visible=!1)}),qe=jt.info,It=F;let ge=!!F.indoor,Re=ge&&!F.openAir;c.uInterior.value=ge&&!F.noCut?1:0,c.uRoom.value.set(-.52,-.52,(F.grid&&F.grid[0]?F.grid[0].length:16)-.48,(F.grid?F.grid.length:11)-.48),c.uMonCut.value=F.monumentSite||F.pharosSite||F.openAir?1:0,c.uWaterLevel.value=qe.waterLevel??-10,c.uWet.value=qe.hasWater?1:0,c.uRipple.value=qe.biome&&qe.biome.dunes?1:0,qe.terrainTex&&(c.uTerrainTex.value=qe.terrainTex,c.uBounds.value.copy(qe.bounds)),qe.biome&&(c.uShallow.value.setRGB(...qe.biome.shallowL),c.uDeep.value.setRGB(...qe.biome.deepL),c.uFoam.value=qe.biome.foam),qe.seaColors&&(c.uShallow.value.setRGB(...qe.seaColors.shallowL),c.uDeep.value.setRGB(...qe.seaColors.deepL),c.uFoam.value=qe.seaColors.foam),c.uFlow.value.copy(qe.flowDir).multiplyScalar(qe.isSea?.02:.09),c.uWaveAmp.value=F.isSeaVoyage?.09:qe.isSea?.035:0,h.water.envMapIntensity=qe.isSea?.95:.55,h.water.roughness=qe.isSea?.05:.09,qe.isSea||(c.uFoam.value*=.45);let Oe=[];if(ge)for(let Ce of F.furniture||[])Ce.type==="lamp"&&Oe.push({x:Ce.x+.135,y:.74,z:Ce.y,power:3.2,range:5.5});if(Oe.push(...b0(F)),!ge)for(let Ce of F.lights||[])Oe.push({x:Ce.x,y:.95,z:Ce.y,power:3.5,range:Math.max(3,(Ce.r||100)/80*3)});_.set(Oe.slice(0,12)),oe=(t.emitters?t.emitters(F):[])||[];for(let Ce of k)a.remove(Ce);k.length=0;for(let Ce of qe.beacons||[]){let gt=new As(z);gt.position.set(Ce[0],Ce[1],Ce[2]),gt.scale.setScalar(9),a.add(gt),k.push(gt)}let Se=(qe.monuments||[]).find(Ce=>Ce.main);C.swoopYaw=Se?Math.atan2(Se.x-7.5,-(Se.z-5)):null,(C.liftT>0||C.pitchT<.2)&&(C.pitchT=.56,C.distT=9.5),C.lift=C.liftT=0,C.monIndex=-1;let ct=(F.monumentSite||F.pharosSite||F.id==="giza_sphinx"||F.id==="w_carthage_cothon"||F.id==="w_carthage_thermae"||F.id==="palmyra"||F.id==="siwa_oasis"||F.id==="alexandria"||F.id==="levant_caesarea"||F.id==="district_alexandria_harbour")&&!F.indoor;ct?(C.pitchT=F.camPitch||.3,C.distT=F.camDist||10.5):F.openAir?(C.pitchT=F.openPitch??.5,C.distT=F.openDist??10):F.id==="dura_synagogue_hall"?(C.pitchT=.62,C.distT=11.4):F.arch3d==="hall"?(C.pitchT=F.camPitch||.72,C.distT=F.camDist||10):C.autoSite&&(C.pitchT=.56,C.distT=9.5),C.autoSite=ct,typeof F.camYaw=="number"&&(C.yawT=F.camYaw),F.id==="palmyra"&&(C.pitchT=.44,C.yawT=1.43,C.distT=20.2),te.active=!1,te.b=0,te.mon=null,te.fov=te.fovT=34;{let Ce=Re?[]:qe.monPrims||[];c.uMonN.value=Ce.length,Ce.forEach((st,Pt)=>{c.uMonA.value[Pt].set(st.cx,st.cz,st.ax,st.az),c.uMonB.value[Pt].set(st.y0,st.h,(st.ax-st.tx)/st.h,(st.az-st.tz)/st.h)});let gt=Math.max(1600,(qe.terrainR||400)*1.3);o.far!==gt&&(o.far=gt,o.updateProjectionMatrix())}ke=!0,Pe=F.indoor?1:F.isDistrict?1.7:2.4,F.id!==Fe&&(C.swoop=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1,ce.classList.remove("out"),ce.offsetWidth,ce.classList.add("out")),Fe=F.id,Q.init=!1,xe.init=!1,$t=ie,t.onBuilt&&t.onBuilt({ms:performance.now()-ee,zone:F.id})}let oe=[],Fe="",Pe=2.4,Ne=F=>["egypt","egypt_delta","egypt_temple","alexandria","redsea"].includes(F.theme)?"egypt":F.theme==="desert"||F.theme==="levant"?"syria":"meso";function tt(F,ie,ee,ne,Ae){let J=Ct.get(F);if(J&&J.key!==ie&&(X.remove(J.root),J.dispose(),Ct.delete(F),J=null),!J){let Me=P0(ie,ee,It?Ne(It):"meso");/*mh-people-spec*/try{Me=mhDressSpec(Me,It,ee,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!/*mh-bearing-preset*/mhStockFigure(ie,ee))}catch(mhE){console.warn("[people]",mhE)}/*mh-people-spec-end*//*mh-bearing-spec*/try{Me=mhBearingSpec(Me,It,ee,ie,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!mhStockFigure(ie,ee))}catch(mhE){console.warn("[bearing]",mhE)}/*mh-bearing-spec-end*/if(It?.id==="alexandria_polis"&&typeof F==="string"&&F.startsWith("crowd:"))mhAlexPedestrian(Me,ee);J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:ee?(Me.seed%7-3)*.12:0}),J.key=ie,J.baseHeading=J.heading;let He=new Gt(W,V);He.position.y=.014,He.renderOrder=3,J.root.add(He),X.add(J.root),Ct.set(F,J)}return J.root.scale.setScalar(It?.fieldFigureScale||1),J.seen=!0,J}function Rt(F,ie,ee,ne,Ae){let J=ie-F.x,Me=ee-F.z,He=Math.hypot(J,Me);if(!F.init||He>2.6)return F.x=ie,F.z=ee,F.init=!0,!1;if(He<1e-4)return!1;let ge=Math.min(He,Ae*ne*(He>1.2?1.6:1));return F.x+=J/He*ge,F.z+=Me/He*ge,!0}function _e(F,ie,ee,ne,Ae,J){let Me=ie.talkingId&&!te.active?ie.npcs.find(He=>He.id===ie.talkingId):null;if(Me&&me.id!==Me.id){let He=Me.x-Q.x,ge=Me.z-Q.z,Re=Math.hypot(He,ge);Re<.05&&(He=0,ge=1,Re=1),He/=Re,ge/=Re;let Oe=null,Se=9;for(let st of[1,-1]){let Pt=st*ge-.55*He,Wt=-st*He-.55*ge,rt=Math.atan2(-Pt,Wt),Ue=Math.abs(Math.atan2(Math.sin(rt-C.yaw),Math.cos(rt-C.yaw)));Ue<Se&&(Se=Ue,Oe=rt)}let ct=(Q.x+Me.x)/2,Ce=(Q.z+Me.z)/2;me.focus.set(ct,(Q.y+H(Me.x,Me.z))/2+.1,Ce);let gt=ee.arch3d==="hall"||ne;me.yaw=Oe,me.pitch=gt?Math.max(.74,Math.min(C.pitchT,.95)):.3,me.dist=((gt?7.4:5.6)+Math.max(0,Re-1.2)*.7)*(Ae/J<.8?1.3:1),me.id=Me.id;if(ee.id==="alexandria_caesareum"&&Me.id==="alexandria_caesareum_sailor")mhPamounFrame(me,He,ge,Re,Ae/J)}Me||(me.id=null),me.t+=((Me?1:0)-me.t)*(1-Math.exp(-F*3.4)),!Me&&me.t<.002&&(me.t=0),me.e=me.t*me.t*(3-2*me.t)}// Third-person camera: fixed at character height, independent of the diorama's
+// Hook just the field materials. The landscape viewer and other cities keep
+// their own lighting. No external textures or extra render pass are required.
+function mhPolisFinish(materials,constants){
+  const enabled={value:0},skyTint={value:new je()};
+  const horizon=new je().setRGB(.39,.67,.84),zenith=new je().setRGB(.027,.21,.51);
+  const diffuse=new je().setRGB(.58,.76,1.),bounce=new je().setRGB(.52,.33,.19);
+  function wrap(material,id,compile){
+    const previous=material.onBeforeCompile,key=material.customProgramCacheKey();
+    material.onBeforeCompile=function(shader,renderer){
+      previous.call(this,shader,renderer);
+      shader.uniforms.axEnabled=enabled;
+      shader.uniforms.axSun=constants.uSunDir;
+      shader.uniforms.axSky=skyTint;
+      shader.fragmentShader=shader.fragmentShader.replace('#include <common>',
+        '#include <common>\nuniform float axEnabled;\nuniform vec3 axSun, axSky;\n');
+      compile(shader);
+      // Guard the HDR bloom chain from degenerate derivatives, which can
+      // occur where very small triangles line up with the eye.
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      if(axEnabled>.5){
+        if(any(isnan(outgoingLight))||any(isinf(outgoingLight)))outgoingLight=diffuseColor.rgb*.45;
+        outgoingLight=clamp(outgoingLight,vec3(0.),vec3(16.));
+      }
+      #include <opaque_fragment>`);
+    };
+    material.customProgramCacheKey=()=>key+'-polis-'+id;
+  }
+  for(const k of ['scatter','scatterDouble','foliage'])wrap(materials[k],k,()=>{});
+  wrap(materials.world,'lime',s=>{
+    s.fragmentShader=s.fragmentShader.replace('diffuseColor.rgb = base;',`
+    if(axEnabled>.5){
+      // World-locked surface grain. High frequencies fade before subpixel scale.
+      float px=max(length(dFdx(plane)),length(dFdy(plane)));
+      float nearTex=1.-smoothstep(.008,.05,px);
+      float grain=mh_noise(plane*81.);
+      float coarse=mh_noise(plane*8.3);
+      float patina=mh_noise(plane*1.25+coarse*.13);
+      if(top && vWPos.y<.19 && k>1.5 && k<4.5){
+        // Irregular, worn limestone flags. Avoid repeating the old square
+        // paver grid underneath the joints, especially at grazing angles.
+        vec2 t=plane*vec2(2.8,4.5);
+        t+=.071*(vec2(coarse,mh_noise(plane.yx*10.))-.5);
+        t.x+=mh_hash12(vec2(floor(t.y),6.8))*4.;
+        vec2 block=floor(t),f=fract(t);
+        float lod=1.-smoothstep(.045,.26,px);
+        vec2 edge=min(f,1.-f)*vec2(1.6,1.);
+        float corner=length(max(vec2(.09)-edge,vec2(0.)));
+        float seam=1.-smoothstep(.006,.037+px*1.5,min(edge.x,edge.y)-max(0.,corner-.08)*.5);
+        float stone=mh_hash12(block);
+        float pores=smoothstep(.68,.9,grain)*nearTex;
+        vec3 tone=mix(vec3(.88,.93,.96),vec3(1.10,1.,.86),stone);
+        base=diffuseColor.rgb*mix(vec3(.91,.90,.87),tone*(.84+.16*stone),lod);
+        base*=1.+.26*(patina-.5)+.19*(coarse-.5)+.23*(grain-.5)*nearTex;
+        base*=1.-.45*seam*lod-.18*pores;
+        mhHeight=(1.-seam)*lod*.42+nearTex*(.14*grain+.24*coarse-.21*pores);
+        mhBump=.0045;mhRough=.71+.17*patina;
+      }else if(abs(n.y)<.56 && ((k>1.5 && k<4.5)||abs(k-6.)<.5)){
+        float lift=max(vWPos.y-.04,0.);
+        float dirt=1.-smoothstep(.015,.25+patina*.18,lift);
+        float run=mh_noise(plane*vec2(23.,1.9));
+        float chips=smoothstep(.63,.8,coarse*.42+patina*.34+grain*.24)*nearTex;
+        base*=vec3(1.03,.99,.945)*(.98+.19*(run-.5)+.18*(coarse-.5)+.28*nearTex*(grain-.5));
+        base=mix(base,base*vec3(.61,.52,.42),chips+.52*dirt);
+        mhHeight+=nearTex*(.075*grain-.14*chips);mhBump=min(.006,mhBump);
+      }
+    }
+    diffuseColor.rgb=base;`);
+  });
+  wrap(materials.water,'sea',s=>{
+    s.fragmentShader=s.fragmentShader.replace('diffuseColor.a = clamp(mix(.58',`
+    if(axEnabled>.5){
+      vec3 eye=normalize(cameraPosition-vWPos);
+      float range=length(cameraPosition-vWPos);
+      float shore=1.-smoothstep(0.,.36,depth);
+      float bands=mh_noise(fp*vec2(1.35,3.)+vec2(-.17,.09)*uTime);
+      float glint=mh_noise(fp*vec2(5.,18.)+vec2(.73,-.34)*uTime);
+      float ripple=(bands-.5)*.78+(glint-.5)*.36*(1.-smoothstep(6.,36.,range));
+      vec3 sea=mix(vec3(.004,.095,.136),vec3(.009,.29,.263),shore*.8+bands*.16);
+
+      float fresnel=pow(1.-clamp(eye.y+.19*ripple,0.,1.),4.);
+      sea=mix(sea,axSky*vec3(.24,.44,.54),fresnel*.53);
+      // Estimate the silhouette reflected by the large berthed hull.
+      vec2 q=fp-vec2(405.,277.8);
+      float hull=1.-smoothstep(3.05,3.6,abs(q.x+.22*ripple));
+      hull*=1.-smoothstep(.9,1.95,abs(q.y+.45*ripple));
+      sea=mix(sea,vec3(.017,.046,.061),hull*.81);
+      float whitecap=smoothstep(.57,.81,glint*.51+bands*.49);
+      sea=mix(sea,vec3(.59,.76,.72),whitecap*shore*.42);
+      diffuseColor.rgb=sea*(.93+.34*ripple);
+      diffuseColor.a=.97;
+    }else diffuseColor.a = clamp(mix(.58`).replace('roughnessFactor = mix(.045, .75, foam);',`
+    roughnessFactor=axEnabled>.5?mix(.22,.5,smoothstep(6.,46.,length(cameraPosition-vWPos))):mix(.045,.75,foam);`)
+    .replace('vec3 wn = normalize(vec3(-g.x, 1., -g.y));',`
+    if(axEnabled>.5){
+      float lod=1.-smoothstep(5.,45.,length(cameraPosition-vWPos));
+      g*=.14+.49*lod;
+      g+=vec2(.022,.034)*sin(dot(p,vec2(5.7,12.1))+uTime*1.3)*lod;
+    }
+    vec3 wn = normalize(vec3(-g.x, 1., -g.y));`)
+    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+    if(axEnabled>.5){
+      vec3 eye=normalize(cameraPosition-vWPos);
+      vec3 ray=normalize(vec3(eye.x,-eye.y,eye.z));
+      float spark=max(0.,dot(ray,-normalize(axSun)));
+      float lift=1.-smoothstep(.06,.45,eye.y);
+      totalEmissiveRadiance+=axSky*vec3(.011,.036,.059)*lift;
+      totalEmissiveRadiance+=vec3(1.,.78,.48)*pow(spark,60.)*max(0.,fn-.48)*3.8*(1.-uNight);
+    }`);
+  });
+  wrap(materials.figure,'linen',s=>{
+    s.vertexShader='varying vec3 axLocal;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\naxLocal=position;');
+    s.fragmentShader='varying vec3 axLocal;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    if(axEnabled>.5){
+      vec2 st=vec2(atan(axLocal.x,axLocal.z+.0001),axLocal.y);
+      float radius=length(axLocal.xz);
+      float attenuation=1.-smoothstep(.006,.028,length(fwidth(axLocal)));
+      float cloth=smoothstep(.054,.095,radius);
+      float fold=sin(st.x*19.+st.y*5.+sin(st.x*6.-st.y*17.)*.9);
+      float crease=pow(max(0.,.5+fold*.5),4.);
+      float fibre=sin(st.x*154.)*sin(st.y*1350.);
+      float weave=1.+(.075*fibre+.055*sin(st.y*268.))*attenuation;
+      diffuseColor.rgb*=mix(1.,weave*(1.035-.25*crease+.04*sin(st.x*9.)),cloth);
+      float lower=1.-smoothstep(-.46,-.23,st.y);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.85,.77,.69),lower*cloth);
+    }`);
+  });
+  function lights(zone,scene,sky,sun,hemi,hour,walk){
+    const active=zone?.id==='alexandria_polis';
+    enabled.value=active?1:0;
+    if(!active){constants.uRim.value=.32;return;}
+    const day=1-hour.night,warmth=1-Math.min(1,Math.max(0,(Xe.y-.03)*1.8));
+    const u=sky.uniforms;
+    u.uHorizon.value.lerp(horizon,day*(1-warmth)*.86);
+    u.uZenith.value.lerp(zenith,day*.93);
+    u.uCloudCover.value=.78;u.uHaze.value*=.57;
+    skyTint.value.copy(u.uHorizon.value);
+    if(scene.fog&&walk&&!(te.b>.2)){
+      scene.fog.near=7;scene.fog.far=zone.__mhAt?.z<300?460:116;
+      scene.fog.color.copy(u.uHorizon.value).multiplyScalar(.81);
+    }
+    sun.color.r*=1+.07*day;sun.color.b*=1-.09*day;
+    hemi.color.lerp(diffuse,day*.48);
+    hemi.groundColor.lerp(bounce,day*.4);
+    hemi.intensity*=1.14;
+    constants.uRim.value=.19;
+  }
+  return lights;
+}
+
+const axLighting=mhPolisFinish(h,c);
+function Be(){polisFleet?.dispose();polisFleet=null;for(let F of Ct.values())X.remove(F.root),F.dispose();Ct.clear();for(let F of ci.values())X.remove(F),F.traverse(ie=>ie.geometry&&ie.geometry.dispose());ci.clear()}function le(F){se.clear();let ie=10,ee=F.length/30;for(let ne=0;ne<ee;ne++){let Ae=ne*30;if(F[Ae+4]<.85)continue;let J=F[Ae],Me=F[Ae+2],He=F[Ae+ie],ge=F[Ae+ie+2],Re=F[Ae+2*ie],Oe=F[Ae+2*ie+2],Se=(F[Ae+1]+F[Ae+ie+1]+F[Ae+2*ie+1])/3;if(Se>.3||Se<-.5||Math.round(F[Ae+9])===1)continue;let Ce=Math.ceil(Math.min(J,He,Re)-.001),gt=Math.floor(Math.max(J,He,Re)+.001),st=Math.ceil(Math.min(Me,ge,Oe)-.001),Pt=Math.floor(Math.max(Me,ge,Oe)+.001),Wt=(ge-Oe)*(J-Re)+(Re-He)*(Me-Oe);if(!(Math.abs(Wt)<1e-9))for(let rt=st;rt<=Pt;rt++)for(let Ue=Ce;Ue<=gt;Ue++){if(Ue<0||Ue>15||rt<0||rt>10)continue;let nt=((ge-Oe)*(Ue-Re)+(Re-He)*(rt-Oe))/Wt,ht=((Oe-Me)*(Ue-Re)+(J-Re)*(rt-Oe))/Wt;if(nt<-.001||ht<-.001||1-nt-ht<-.001)continue;let Je=Ue+rt*16;se.get(Je)>=Se||se.set(Je,Se)}}}let ae=null,Ie=[],H=(F,ie)=>{if(ae){let J=ae(F,ie);if(J!==null)return J}let ee=Math.round(F),ne=Math.round(ie),Ae=se.get(yt(ee,0,15)+yt(ne,0,10)*16);return Ae===void 0?.013:Ae};function he(F,ie){if(F.id==='w_tuna_galleries')F={...F,indoor:true};let ee=performance.now();jt&&(Y.remove(jt.group),jt.dispose(),jt=null),Be(),T.clear(),R.clear();/*mh-render-grid*/let FR=F.renderGrid?{...F,grid:F.renderGrid,renderGrid:null,furniture:[],landmarks:[],npcs:[],districtDoors:[],specialDoors:[],__rs:F.renderScale||1,__src:F}:F;let ne=t.buildGround(FR),Ae=ne.length,J=S0(FR);if(J&&J.length){let Ce=new Float32Array(ne.length+J.length);Ce.set(ne),Ce.set(J,ne.length),ne=Ce}le(ne),mhSetGround(c,ne,FR),FR!==F&&(c.uGroundMix.value=0),ae=x0(F),Ie=A0(F);let Me=null;ae&&(Me=ne.slice(),y0(F,ne,Ae));let He=t.profile(F);jt=m0({zone:FR,data:ne,rasterData:Me,profile:He,mats:h,quality:ut.terrain}),FR!==F&&(jt.group.scale.setScalar(FR.__rs),jt.group.position.set((FR.__rs-1)/2,0,(FR.__rs-1)/2)),Y.add(jt.group),mhBoardDetail(jt,FR,h,ut.terrain,t.isBlocked),t.fieldPainting&&mountFieldPainting(F,jt,t.fieldPainting(F),H),mhTempleInside(F,jt),mountTemplePhotos(F, jt),mountDuraMural(F,jt),orientParthenonApproach(F,C),mountParthenonFrieze(F,jt),mountAthenaShieldRelief(F,jt),mountAmarnaCliffInscription(F,jt,C),mountRomeInscriptions(F,jt,C),mountEdfuReliefs(F,jt),mountMhReliefs(F,jt),mountEdfuSanctuaryPaint(F,jt),mountEdfuFalcons(F,jt,H),mountSiteModels(F,jt,h),typeof window<"u"&&window.__mhDebugHide&&jt.group.traverse(Ce=>{window.__mhDebugHide.includes(Ce.name)&&(Ce.visible=!1)}),qe=jt.info,It=F;let ge=!!F.indoor,Re=ge&&!F.openAir;c.uInterior.value=ge&&!F.noCut?1:0,c.uRoom.value.set(-.52,-.52,(F.grid&&F.grid[0]?F.grid[0].length:16)-.48,(F.grid?F.grid.length:11)-.48),c.uMonCut.value=F.monumentSite||F.pharosSite||F.openAir?1:0,c.uWaterLevel.value=qe.waterLevel??-10,c.uWet.value=qe.hasWater?1:0,c.uRipple.value=qe.biome&&qe.biome.dunes?1:0,qe.terrainTex&&(c.uTerrainTex.value=qe.terrainTex,c.uBounds.value.copy(qe.bounds)),qe.biome&&(c.uShallow.value.setRGB(...qe.biome.shallowL),c.uDeep.value.setRGB(...qe.biome.deepL),c.uFoam.value=qe.biome.foam),qe.seaColors&&(c.uShallow.value.setRGB(...qe.seaColors.shallowL),c.uDeep.value.setRGB(...qe.seaColors.deepL),c.uFoam.value=qe.seaColors.foam),c.uFlow.value.copy(qe.flowDir).multiplyScalar(qe.isSea?.02:.09),c.uWaveAmp.value=F.isSeaVoyage?.09:qe.isSea?.035:0,h.water.envMapIntensity=qe.isSea?.95:.55,h.water.roughness=qe.isSea?.05:.09,qe.isSea||(c.uFoam.value*=.45);let Oe=[];if(ge)for(let Ce of F.furniture||[])Ce.type==="lamp"&&Oe.push({x:Ce.x+.135,y:.74,z:Ce.y,power:3.2,range:5.5});if(Oe.push(...b0(F)),!ge)for(let Ce of F.lights||[])Oe.push({x:Ce.x,y:.95,z:Ce.y,power:3.5,range:Math.max(3,(Ce.r||100)/80*3)});_.set(Oe.slice(0,12)),oe=(t.emitters?t.emitters(F):[])||[];for(let Ce of k)a.remove(Ce);k.length=0;for(let Ce of qe.beacons||[]){let gt=new As(z);gt.position.set(Ce[0],Ce[1],Ce[2]),gt.scale.setScalar(9),a.add(gt),k.push(gt)}let Se=(qe.monuments||[]).find(Ce=>Ce.main);C.swoopYaw=Se?Math.atan2(Se.x-7.5,-(Se.z-5)):null,(C.liftT>0||C.pitchT<.2)&&(C.pitchT=.56,C.distT=9.5),C.lift=C.liftT=0,C.monIndex=-1;let ct=(F.monumentSite||F.pharosSite||F.id==="giza_sphinx"||F.id==="w_carthage_cothon"||F.id==="w_carthage_thermae"||F.id==="palmyra"||F.id==="siwa_oasis"||F.id==="alexandria"||F.id==="levant_caesarea"||F.id==="district_alexandria_harbour")&&!F.indoor;ct?(C.pitchT=F.camPitch||.3,C.distT=F.camDist||10.5):F.openAir?(C.pitchT=F.openPitch??.5,C.distT=F.openDist??10):F.id==="dura_synagogue_hall"?(C.pitchT=.62,C.distT=11.4):F.arch3d==="hall"?(C.pitchT=F.camPitch||.72,C.distT=F.camDist||10):C.autoSite&&(C.pitchT=.56,C.distT=9.5),C.autoSite=ct,typeof F.camYaw=="number"&&(C.yawT=F.camYaw),F.id==="palmyra"&&(C.pitchT=.44,C.yawT=1.43,C.distT=20.2),te.active=!1,te.b=0,te.mon=null,te.fov=te.fovT=34;{let Ce=Re?[]:qe.monPrims||[];c.uMonN.value=Ce.length,Ce.forEach((st,Pt)=>{c.uMonA.value[Pt].set(st.cx,st.cz,st.ax,st.az),c.uMonB.value[Pt].set(st.y0,st.h,(st.ax-st.tx)/st.h,(st.az-st.tz)/st.h)});let gt=Math.max(1600,(qe.terrainR||400)*1.3);o.far!==gt&&(o.far=gt,o.updateProjectionMatrix())}ke=!0,Pe=F.indoor?1:F.isDistrict?1.7:2.4,F.id!==Fe&&(C.swoop=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1,ce.classList.remove("out"),ce.offsetWidth,ce.classList.add("out")),Fe=F.id,Q.init=!1,xe.init=!1,$t=ie,t.onBuilt&&t.onBuilt({ms:performance.now()-ee,zone:F.id})}let oe=[],Fe="",Pe=2.4,Ne=F=>["egypt","egypt_delta","egypt_temple","alexandria","redsea"].includes(F.theme)?"egypt":F.theme==="desert"||F.theme==="levant"?"syria":"meso";function tt(F,ie,ee,ne,Ae){let J=Ct.get(F);if(J&&J.key!==ie&&(X.remove(J.root),J.dispose(),Ct.delete(F),J=null),!J){let Me=P0(ie,ee,It?Ne(It):"meso");/*mh-people-spec*/try{Me=mhDressSpec(Me,It,ee,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!/*mh-bearing-preset*/mhStockFigure(ie,ee))}catch(mhE){console.warn("[people]",mhE)}/*mh-people-spec-end*//*mh-bearing-spec*/try{Me=mhBearingSpec(Me,It,ee,ie,!!bM[ie]&&!(ee&&ee.townsfolk)&&!(ie==="oasis_healer"&&ee&&ee.role==="talk")&&!mhStockFigure(ie,ee))}catch(mhE){console.warn("[bearing]",mhE)}/*mh-bearing-spec-end*/if(It?.id==="alexandria_polis"&&typeof F==="string"&&F.startsWith("crowd:"))mhAlexPedestrian(Me,ee);if(It?.id==="alexandria_polis")Me.polisPortrait=true;J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:ee?(Me.seed%7-3)*.12:0}),J.key=ie,J.baseHeading=J.heading;let He=new Gt(W,V);He.position.y=.014,He.renderOrder=3,J.root.add(He),X.add(J.root),Ct.set(F,J)}return J.root.scale.setScalar(It?.fieldFigureScale||1),J.seen=!0,J}function Rt(F,ie,ee,ne,Ae){let J=ie-F.x,Me=ee-F.z,He=Math.hypot(J,Me);if(!F.init||He>2.6)return F.x=ie,F.z=ee,F.init=!0,!1;if(He<1e-4)return!1;let ge=Math.min(He,Ae*ne*(He>1.2?1.6:1));return F.x+=J/He*ge,F.z+=Me/He*ge,!0}function _e(F,ie,ee,ne,Ae,J){let Me=ie.talkingId&&!te.active?ie.npcs.find(He=>He.id===ie.talkingId):null;if(Me&&me.id!==Me.id){let He=Me.x-Q.x,ge=Me.z-Q.z,Re=Math.hypot(He,ge);Re<.05&&(He=0,ge=1,Re=1),He/=Re,ge/=Re;let Oe=null,Se=9;for(let st of[1,-1]){let Pt=st*ge-.55*He,Wt=-st*He-.55*ge,rt=Math.atan2(-Pt,Wt),Ue=Math.abs(Math.atan2(Math.sin(rt-C.yaw),Math.cos(rt-C.yaw)));Ue<Se&&(Se=Ue,Oe=rt)}let ct=(Q.x+Me.x)/2,Ce=(Q.z+Me.z)/2;me.focus.set(ct,(Q.y+H(Me.x,Me.z))/2+.1,Ce);let gt=ee.arch3d==="hall"||ne;me.yaw=Oe,me.pitch=gt?Math.max(.74,Math.min(C.pitchT,.95)):.3,me.dist=((gt?7.4:5.6)+Math.max(0,Re-1.2)*.7)*(Ae/J<.8?1.3:1),me.id=Me.id;if(ee.id==="alexandria_caesareum"&&Me.id==="alexandria_caesareum_sailor")mhPamounFrame(me,He,ge,Re,Ae/J)}Me||(me.id=null),me.t+=((Me?1:0)-me.t)*(1-Math.exp(-F*3.4)),!Me&&me.t<.002&&(me.t=0),me.e=me.t*me.t*(3-2*me.t)}// Third-person camera: fixed at character height, independent of the diorama's
 // site-specific sightseeing offsets. Shorten toward the player at obstructions.
 function mhWalkCamera(dt, pos, width, height) {
   const scale=It?.fieldFigureScale||1, factor=height>width?1.15:1;
@@ -19115,7 +19450,7 @@ C.dist+=(Me-C.dist)*Ae,C.focus.lerp(ge,1-Math.exp(-F*(C.close?8:4)));let Re=C.ya
   C.look.set(centreAt(ahead)+(Q.x-centreAt(Q.z))*.10,Q.y+1.80+Math.max(0,5.5-Q.z)*.44,ahead);
   Pt=63*Math.sqrt(zoom);
 }
-let Wt=te.b>.6?.5:It&&It.trueScale&&It.openAir?Math.max(.08,C.dist*.012):.08;(o.fov!==Pt||o.near!==Wt)&&(o.fov=Pt,o.near=Wt,o.updateProjectionMatrix()),o.lookAt(C.look)}function Dt(F){let ie=Q.x,ee=Q.z,ne=H(ie,ee),Ae=F.x-ie,J=F.z-ee,Me=Math.max(1,Math.hypot(Ae,J)),He=Ae/Me,ge=J/Me,Re=Math.max((F.height*.7+2)/Math.tan(Xn.degToRad(15)),F.r*1.35/Math.tan(Xn.degToRad(15))/Math.max(.6,Math.min(1.8,o.aspect||1.6))),Oe=Math.max(.9,Re-Me);It&&It.landMax&&(Oe=Math.min(Oe,Math.max(.9,It.landMax-Me)));let Se=ie-He*Oe,ct=ee-ge*Oe;It&&It.landEye&&(Se=It.landEye[0],ct=It.landEye[1]);let Ce=F.y+F.height*.03,gt=qe&&qe.heightAt,st=ne+3.2;if(gt)for(let nt=1;nt<60;nt++){let ht=nt/60;if(ht>.94)break;let Je=Se+(F.x-Se)*ht,ft=ct+(F.z-ct)*ht,ve=(gt(Je,ft)+.8-Ce*ht)/(1-ht);ve>st&&(st=ve)}st=yt(st,ne+3.2,ne+70),It&&It.landEye&&It.landEye[2]&&(st=Math.max(st,ne+It.landEye[2])),It&&It.landEye&&It.landEye[3]&&(st=Math.min(st,ne+It.landEye[3])),te.eyeBase.set(Se,st,ct);let Pt=Math.hypot(F.x-Se,F.z-ct),Wt=o.aspect||1.6,rt=2*Math.atan((F.height*.7+2)/Pt),Ue=2*Math.atan(Math.tan(Math.atan(F.r*1.3/Pt))/Wt);te.fovT=yt(Xn.radToDeg(Math.max(rt,Ue))*1.12,2.2,It&&It.landFovMax||34),te.active||(te.fov=34),te.active=!0,te.mon=F,te.yawOff=0,te.pitchOff=0}let Xe=new O,Yt=new O,hi=new je,Un=new je(723207);function ca(F,ie){let ee=It&&It.indoor&&!It.openAir;Ke==="auto"?ze=(ze+F*(24/1440))%24:/*mh-daylight*/Ke==="day"?ze=mhDayHour(ze,F):/*mh-daylight-end*/ze+=({morning:8.4,noon:12.6,evening:17.7,night:22.3}[Ke]-ze)*(1-Math.exp(-F*2));let ne=n0(ze);s0(ze,Xe),r0(ze,Yt);let Ae=qe?.biome?qe.biome.cloud:.25;if(o0(g,ne,Yt,De,Ae),g.uniforms.uMoonDir.value.set(-.42,.62,-.66).normalize(),c.uNight.value=ee?0:ne.night,ee)f.color.setRGB(1,.82,.6),f.intensity=1.35,Xe.set(.35,.62,.95).normalize(),d.color.setRGB(.42,.36,.3),d.groundColor.setRGB(.12,.09,.06),d.intensity=.55,a.fog=null,a.background=Un,M.visible=!1,_.update(De,1,o.position);else{let Je=qe?.biome?.haze??1;f.color.setRGB(...ne.sun),f.intensity=ne.sunIntensity*.8,d.color.setRGB(...ne.hemiSky),d.groundColor.setRGB(...ne.hemiGround),d.intensity=ne.hemiIntensity*.72,hi.setRGB(...ne.horizon),a.fog||(a.fog=new Nr(hi,40,220)),a.fog.color.copy(hi),/*mh-fog-scale*/a.fog.near=(C.close?26/Je:40/Je)*(It&&It.trueScale&&It.openAir?Math.max(1,C.dist/10)*(It.fogScale||1):1),a.fog.far=(C.close?175:230)/Math.sqrt(Je)*(It&&It.trueScale&&It.openAir?Math.max(1,C.dist/10)*(It.fogScale||1):1),a.background=null,M.visible=!0,It&&It.trueScale&&It.openAir&&M.position.copy(o.position),_.update(De,It&&It.alwaysLit?1:wt(.15,.7,ne.night),o.position)}if(!ee&&qe?.monuments?.length){let Je=qe?.biome?.haze??1,ft=qe.terrainR||400,ve=1+1.8*te.b;a.fog.near=60/Je*ve,a.fog.far=Math.min(ft*.9,1500)/Math.sqrt(Je)*ve}c.uSunDir.value.copy(Xe);let J=te.b>.5&&te.mon&&!ee,Me=J?yt(te.mon.r*1.7+10,30,280):C.close?15:24,He=f.shadow.camera,ge=J?Me*6+200:120;(He.right!==Me||He.far!==ge)&&(He.left=-Me,He.right=Me,He.top=Me,He.bottom=-Me,He.far=ge,He.updateProjectionMatrix()),f.shadow.normalBias=J?Math.min(.35,.018*Me/15):.018,J&&(ie=new O(te.mon.x,te.mon.y+te.mon.height*.3,te.mon.z));let Re=2*Me/ut.shadow,Oe=Xe.clone(),Se=Math.abs(Oe.y)>.99?new O(1,0,0):new O(0,1,0),ct=new O().crossVectors(Se,Oe).normalize(),Ce=new O().crossVectors(Oe,ct),gt=ie.x,st=ie.z,Pt=ie.y,Wt=Math.round((gt*ct.x+Pt*ct.y+st*ct.z)/Re)*Re,rt=Math.round((gt*Ce.x+Pt*Ce.y+st*Ce.z)/Re)*Re,Ue=gt*Oe.x+Pt*Oe.y+st*Oe.z,nt=new O().addScaledVector(ct,Wt).addScaledVector(Ce,rt).addScaledVector(Oe,Ue);f.target.position.copy(nt),f.position.copy(nt).addScaledVector(Oe,J?Me*3+80:55),f.target.updateMatrixWorld();let ht=ee?"in":Math.round(ze*4)/4;if(ke||ht!==A||E!==ee){let Je=b.fromScene(ee?x:v,0,.1,200);S&&S.dispose(),S=Je,a.environment=Je.texture,A=ht,E=ee,ke=!1}return a.environmentIntensity=ee?.55:ne.env*.7,ne}let lr=new Za,xo=new pe,ua=new an(new O(0,1,0),0),cr=new O;function pickFieldPainting(clientX, clientY) {
+let Wt=te.b>.6?.5:It&&It.trueScale&&It.openAir?Math.max(.08,C.dist*.012):.08;(o.fov!==Pt||o.near!==Wt)&&(o.fov=Pt,o.near=Wt,o.updateProjectionMatrix()),o.lookAt(C.look)}function Dt(F){let ie=Q.x,ee=Q.z,ne=H(ie,ee),Ae=F.x-ie,J=F.z-ee,Me=Math.max(1,Math.hypot(Ae,J)),He=Ae/Me,ge=J/Me,Re=Math.max((F.height*.7+2)/Math.tan(Xn.degToRad(15)),F.r*1.35/Math.tan(Xn.degToRad(15))/Math.max(.6,Math.min(1.8,o.aspect||1.6))),Oe=Math.max(.9,Re-Me);It&&It.landMax&&(Oe=Math.min(Oe,Math.max(.9,It.landMax-Me)));let Se=ie-He*Oe,ct=ee-ge*Oe;It&&It.landEye&&(Se=It.landEye[0],ct=It.landEye[1]);let Ce=F.y+F.height*.03,gt=qe&&qe.heightAt,st=ne+3.2;if(gt)for(let nt=1;nt<60;nt++){let ht=nt/60;if(ht>.94)break;let Je=Se+(F.x-Se)*ht,ft=ct+(F.z-ct)*ht,ve=(gt(Je,ft)+.8-Ce*ht)/(1-ht);ve>st&&(st=ve)}st=yt(st,ne+3.2,ne+70),It&&It.landEye&&It.landEye[2]&&(st=Math.max(st,ne+It.landEye[2])),It&&It.landEye&&It.landEye[3]&&(st=Math.min(st,ne+It.landEye[3])),te.eyeBase.set(Se,st,ct);let Pt=Math.hypot(F.x-Se,F.z-ct),Wt=o.aspect||1.6,rt=2*Math.atan((F.height*.7+2)/Pt),Ue=2*Math.atan(Math.tan(Math.atan(F.r*1.3/Pt))/Wt);te.fovT=yt(Xn.radToDeg(Math.max(rt,Ue))*1.12,2.2,It&&It.landFovMax||34),te.active||(te.fov=34),te.active=!0,te.mon=F,te.yawOff=0,te.pitchOff=0}let Xe=new O,Yt=new O,hi=new je,Un=new je(723207);function ca(F,ie){let ee=It&&It.indoor&&!It.openAir;Ke==="auto"?ze=(ze+F*(24/1440))%24:/*mh-daylight*/Ke==="day"?ze=mhDayHour(ze,F):/*mh-daylight-end*/ze+=({morning:8.4,noon:12.6,evening:17.7,night:22.3}[Ke]-ze)*(1-Math.exp(-F*2));let ne=n0(ze);s0(ze,Xe),r0(ze,Yt);let Ae=qe?.biome?qe.biome.cloud:.25;if(o0(g,ne,Yt,De,Ae),g.uniforms.uMoonDir.value.set(-.42,.62,-.66).normalize(),c.uNight.value=ee?0:ne.night,ee)f.color.setRGB(1,.82,.6),f.intensity=1.35,Xe.set(.35,.62,.95).normalize(),d.color.setRGB(.42,.36,.3),d.groundColor.setRGB(.12,.09,.06),d.intensity=.55,a.fog=null,a.background=Un,M.visible=!1,_.update(De,1,o.position);else{let Je=qe?.biome?.haze??1;f.color.setRGB(...ne.sun),f.intensity=ne.sunIntensity*.8,d.color.setRGB(...ne.hemiSky),d.groundColor.setRGB(...ne.hemiGround),d.intensity=ne.hemiIntensity*.72,hi.setRGB(...ne.horizon),a.fog||(a.fog=new Nr(hi,40,220)),a.fog.color.copy(hi),/*mh-fog-scale*/a.fog.near=(C.close?26/Je:40/Je)*(It&&It.trueScale&&It.openAir?Math.max(1,C.dist/10)*(It.fogScale||1):1),a.fog.far=(C.close?175:230)/Math.sqrt(Je)*(It&&It.trueScale&&It.openAir?Math.max(1,C.dist/10)*(It.fogScale||1):1),a.background=null,M.visible=!0,It&&It.trueScale&&It.openAir&&M.position.copy(o.position),_.update(De,It&&It.alwaysLit?1:wt(.15,.7,ne.night),o.position)}if(!ee&&qe?.monuments?.length){let Je=qe?.biome?.haze??1,ft=qe.terrainR||400,ve=1+1.8*te.b;a.fog.near=60/Je*ve,a.fog.far=Math.min(ft*.9,1500)/Math.sqrt(Je)*ve}axLighting(It,a,g,f,d,ne,C.walk);c.uSunDir.value.copy(Xe);let J=te.b>.5&&te.mon&&!ee,Me=J?yt(te.mon.r*1.7+10,30,280):C.close?15:24,He=f.shadow.camera,ge=J?Me*6+200:120;(He.right!==Me||He.far!==ge)&&(He.left=-Me,He.right=Me,He.top=Me,He.bottom=-Me,He.far=ge,He.updateProjectionMatrix()),f.shadow.normalBias=J?Math.min(.35,.018*Me/15):.018,J&&(ie=new O(te.mon.x,te.mon.y+te.mon.height*.3,te.mon.z));let Re=2*Me/ut.shadow,Oe=Xe.clone(),Se=Math.abs(Oe.y)>.99?new O(1,0,0):new O(0,1,0),ct=new O().crossVectors(Se,Oe).normalize(),Ce=new O().crossVectors(Oe,ct),gt=ie.x,st=ie.z,Pt=ie.y,Wt=Math.round((gt*ct.x+Pt*ct.y+st*ct.z)/Re)*Re,rt=Math.round((gt*Ce.x+Pt*Ce.y+st*Ce.z)/Re)*Re,Ue=gt*Oe.x+Pt*Oe.y+st*Oe.z,nt=new O().addScaledVector(ct,Wt).addScaledVector(Ce,rt).addScaledVector(Oe,Ue);f.target.position.copy(nt),f.position.copy(nt).addScaledVector(Oe,J?Me*3+80:55),f.target.updateMatrixWorld();let ht=ee?"in":Math.round(ze*4)/4;if(ke||ht!==A||E!==ee){let Je=b.fromScene(ee?x:v,0,.1,200);S&&S.dispose(),S=Je,a.environment=Je.texture,A=ht,E=ee,ke=!1}return a.environmentIntensity=ee?.55:ne.env*.7,ne}let lr=new Za,xo=new pe,ua=new an(new O(0,1,0),0),cr=new O;function pickFieldPainting(clientX, clientY) {
   const exhibit = jt && jt.fieldPainting;
   if (!exhibit || !exhibit.panel.visible || ri) return null;
   const rect = e.getBoundingClientRect();

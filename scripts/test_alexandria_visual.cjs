@@ -1,0 +1,56 @@
+// Run against the generated field engine, without a browser or save file.
+const assert=require('node:assert/strict');
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+const engine=read('public/assets/modules/mihr3d-engine.js');
+const sites=read('public/assets/modules/monument-sites.js');
+const window={};
+const source=engine.replace('window.Mihr3D={','{const Xe={y:.72},te={b:0};'+read('scripts/alexandria_light.js')+
+  '\nwindow.test={mhShipMesh,mhPolisFinish,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O};}window.Mihr3D={');
+vm.runInNewContext(source,{window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const {mhShipMesh,mhPolisFinish,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O}=window.test;
+const ship={len:1.36,sail:'furled',kind:'grain',col:'#2f4a66'};
+const base=mhShipMesh(ship),detail=mhShipMesh({...ship,isis:true});
+assert.ok(detail.p.length>base.p.length*2);
+assert.ok(detail.p.length<10000*9);
+for(const key of ['p','c','n']){
+  assert.equal(detail[key].length,detail.p.length);
+  assert.ok(detail[key].every(Number.isFinite));
+}
+const constants=jp();constants.uRim={value:.32};
+const materials={world:$p(constants),water:i0(constants),figure:Zh(constants),scatter:Vh(constants),scatterDouble:Vh(constants,{doubleSide:true}),foliage:e0(constants)};
+const lights=mhPolisFinish(materials,constants);
+const shaders={};
+for(const [name,m] of Object.entries(materials)){
+  const chunk='#include <common>\n#include <begin_vertex>\n#include <project_vertex>\n#include <color_fragment>\n#include <normal_fragment_maps>\n#include <roughnessmap_fragment>\n#include <emissivemap_fragment>\n#include <opaque_fragment>';
+  const shader={uniforms:{},vertexShader:chunk,fragmentShader:chunk};
+  m.onBeforeCompile(shader,{});
+  assert.equal(shader.uniforms.axEnabled.value,0);
+  assert.match(shader.fragmentShader,/isnan\(outgoingLight\)/);
+  shaders[name]=shader;
+}
+assert.match(shaders.water.fragmentShader,/float hull=/);
+assert.match(shaders.water.fragmentShader,/g\*=.14/);
+assert.match(shaders.world.fragmentShader,/float seam=/);
+assert.match(shaders.figure.fragmentShader,/float weave=/);
+assert.match(shaders.figure.vertexShader,/axLocal=position/);
+assert.equal(shaders.world.uniforms.axEnabled,shaders.water.uniforms.axEnabled);
+assert.equal(shaders.world.uniforms.axEnabled,shaders.figure.uniforms.axEnabled);
+const sun={color:new je()},hemi={color:new je(),groundColor:new je(),intensity:1};
+const scene={fog:{color:new je()}},sky=a0();
+for(const hour of [8.4,17.4,22]){
+  const state=n0(hour);
+  o0(sky,state,new O(0,1,0),0,.35);
+  lights({id:'alexandria_polis',__mhAt:{z:285}},scene,sky,sun,hemi,state,true);
+  assert.equal(shaders.figure.uniforms.axEnabled.value,1);
+  assert.ok(shaders.water.uniforms.axSky.value.toArray().every(Number.isFinite));
+  assert.equal(scene.fog.far,460);
+}
+lights({id:'elsewhere'});
+assert.equal(shaders.figure.uniforms.axEnabled.value,0);
+assert.equal(constants.uRim.value,.32);
+assert.ok(sites.includes('floorY: .065,'));
+assert.ok(sites.includes('renderScale: 5, fieldFigureScale: .45'));
+assert.ok(engine.includes('e.box(x,S-.012,p,1.002,.025,1.002,A,we.paving)'));
+assert.equal((.025-.012)*5,.065);
+console.log('Alexandria ship',detail.p.length/9,'triangles, field shader hooks and pavement height OK');

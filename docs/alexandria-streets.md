@@ -19,8 +19,16 @@ Harbour Express pays 35 for a scroll delivery via the bookseller to the quay. Lo
 
 The city grid, existing named sites, sources and story chronology remain those of the historical game. Cart construction, market goods, planters, exact stall positions, synthetic sounds, moving traffic and the three jobs are fictional designs. Distances use the plan's nominal eight metres per cell. Movement speed, rewards and countdowns are gameplay conventions. The purse uses abstract points. No historical currency, race, pursuit, workshop transaction or specific street furnishing is asserted.
 
+## Street-level materials and lighting
+
+The hosted WebGL 2 field adds recessed-looking windows, raised sills, shop shutters, counters, palm leaflets and painted fringes near the central avenue and harbour approach. Paving meets the soles at 0.065 game units, the slab top after the fivefold scale. The street lamps brighten nearby surfaces at night. Only three nearby oil lamps can cast light at once. The lamps, gulls, cargo and mooring lines belong to the walk-view scenery.
+
+The ship uses the existing grain vessel's hull, deck and painted panels. Cabin fittings, shade, extra rigging, railings, ropes and their colours are visual interpretations. The sea uses distance-filtered ripples, sky colour and a local darkening near the moored hull. It does not trace mirror images of individual objects. Faces and folds vary with the existing character seed. None of these artistic choices establishes the appearance of a particular inhabitant, house or ship.
+
+The most useful checks are the stalls around (432, 401) by day and night, the grain ship at (406, 282), and a view across the harbour towards the west at dusk. Drag and zoom while moving and check the footing, ropes, water and horizon. The previous city grid, period, texts and routes are unchanged.
+
 ## Maintenance
 
-The hosted build adds `scripts/alexandria.py` after the walk-view edits and removes it first on restoration. `scripts/alexandria_streets.js` owns movement, pathfinding, traffic and local records. `scripts/alexandria_traffic.js` runs inside the renderer and reuses the articulated donkey model. The manual controls retain continuous coordinates while updating the story's grid coordinates. Story routing and doorway checks still use the original addresses.
+The hosted build adds `scripts/alexandria.py` after the walk-view edits and then applies `scripts/alexandria_visual.py`. Restoration undoes these layers in reverse order. Run `node scripts/test_alexandria_visual.cjs` to check the generated ship geometry, material injection, light reset and floor height. `scripts/alexandria_streets.js` owns movement, pathfinding, traffic and local records. `scripts/alexandria_traffic.js` runs inside the renderer and reuses the articulated donkey model. The manual controls retain continuous coordinates while updating the story's grid coordinates. Story routing and doorway checks still use the original addresses.
 
 Run `node scripts/test_alexandria_streets.cjs` for the movement, route and job tests. For a complete street check, pass a JSON export of the runtime city's grid, npcs and furniture arrays with x and y coordinates. The test also runs with its small obstruction case and an open synthetic city. Other checks are `node scripts/test_open_world.cjs`, `node scripts/test_temple_walls.cjs` and `node scripts/test_landscape.cjs`.

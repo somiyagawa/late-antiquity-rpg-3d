@@ -1,0 +1,50 @@
+"""Reversible hosted appearance layer, after the walk and street adapters."""
+from pathlib import Path
+
+
+def visual(name, body, restore=False):
+    def snippet(s):
+        return Path(__file__).with_name('alexandria_'+s+'.js').read_text()
+
+    edits = []
+    def before(anchor, content):
+        edits.append((anchor, content + anchor))
+
+    if name == 'monument-sites.js':
+        # vM lays each street slab from -.012 to .013, scaled by renderScale 5.
+        edits.append(('floorY: .05,     // the height of the paving',
+                      'floorY: .065,    // the height of the paving'))
+        before('            if (shop) for (const u of half > .3 ? [-.5, .5] : [0]) {', snippet('facades'))
+    elif name == 'mihr3d-engine.js':
+        before('if (o.top) { const tc = col(o.top)', snippet('ship'))
+        before('function Be(){polisFleet?.dispose();', snippet('light')+'\nconst axLighting=mhPolisFinish(h,c);\n')
+        before('c.uSunDir.value.copy(Xe);let J=te.b>.5','axLighting(It,a,g,f,d,ne,C.walk);')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', 'if(It?.id==="alexandria_polis")Me.polisPortrait=true;')
+        before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))
+        before('if (hc) col = mix(col, hair, hc);', '''if(spec.polisPortrait && hc){
+          const curl=Math.sin(37*th+Y*7+1.5*Math.sin(Y*13+th*5));
+          col=mix(col,dim(hair,1+.39*curl+.22*Math.cos(Y*22-th*5)),hc);
+        }else ''')
+        traffic=snippet('traffic')
+        start=traffic.index('     for(let j=0;j<15;j++){')
+        end=traffic.index('     jar(.8,.1,0,1.4,clay);',start)
+        edits.append((traffic[start:end],snippet('palm')))
+        before(' function market(x,z,angle,k){',snippet('lamps'))
+        before('streetDetails.push(prop);','if(k%3!==2)lampAt(prop);')
+        before(' function wheel(){',snippet('quay'))
+        before('for(const obj of streetDetails)obj.visible=', 'fly(v,time);illuminate(v,time);')
+        a='let dd = c > 0 ? mhLivingFace(X, Y, !f) * hu * w * faceK : 0;'
+        edits.append((a,a+'''
+      if(spec.polisPortrait && c>0){
+        const seed=Number(spec.seed)||0;
+        dd+=hu*w*c*(.047*Math.sin(seed*7.3)*mhBell(X,0,.16)*mhBell(Y,1.01,.31)
+                 +.034*Math.cos(seed*1.9)*mhBell(Math.abs(X),.53,.22)*mhBell(Y,1.12,.26));
+      }'''))
+    else:
+        return body
+    for a,b in (reversed(edits) if restore else edits):
+        old,new=(b,a) if restore else (a,b)
+        if body.count(old.encode())!=1:
+            raise ValueError((name,old[:105],body.count(old.encode())))
+        body=body.replace(old.encode(),new.encode())
+    return body
