@@ -15,6 +15,11 @@ function mhWalkCamera(dt, pos, width, height) {
   };
   let safe=1;
   for(let j=1;j<=24;j++){const f=j/24;if(blocked(targetX+dx*f,headY+dy*f,targetZ+dz*f)){safe=Math.max(.06,(j-1)/24-.035);break}}
+  // The passable cells do not block the camera, but the lintel above
+  // them hides the west relief. Stay on its sanctuary side when facing west.
+  const seated=It?.id==='temple_medinet_habu'?
+    yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)*yt(2*Math.cos(yaw)-1,0,1):0;
+  if(seated)safe-=seated*Math.max(0,safe-.40/desired);
   C.walkBoom=Math.min(safe,(C.walkBoom??1)+(safe-(C.walkBoom??1))*(1-Math.exp(-dt*7)));
   const d=C.walkBoom;
   o.position.set(targetX+dx*d,headY+dy*d,targetZ+dz*d);
@@ -31,8 +36,8 @@ function mhWalkCamera(dt, pos, width, height) {
     // Look back at the return face of the door from the one-cell-deep sanctuary.
     const inside=yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)
       *yt(-1-2*Math.cos(yaw),0,1);
-    o.position.y+=.69*(west+inside);
-    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
+    o.position.y+=.69*(west+inside)+.63*seated;
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
   const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}

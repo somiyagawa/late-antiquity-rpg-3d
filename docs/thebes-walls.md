@@ -10,6 +10,17 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月18日　アメン聖所西壁の供物
+
+`thebes` → `v13_thebes_west` → `temple_medinet_habu`。二体像室から門を抜けた正面が[聖所O室西壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunseated)。背中合わせの二像は壁面の浮彫。別室の二体像とは区別した。
+
+- The Epigraphic Survey, [*Medinet Habu IX*, OIP 136 (2009)](https://isac.uchicago.edu/publications/medinet-habu-ix-eighteenth-dynasty-temple-inner-sanctuaries), [pp. 33–34, Epigraphic Comments](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=73)、[図40 写真](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=176)、[図41 A–B 線画](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=177)。
+- **確度が高い部分**　トトメス3世治下でハトシェプストと王のカーが削られ、供物に改刻された。アマルナ期に削られたアメン神はのちに復刻された。240〜270年代にはこの改刻後の構成を採用。[向かって左・南](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunflowers)には細かく彫られた花束・器、[右・北](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amuncensers)には簡略な香炉・粒・牛頭。粒は香料かナトロンか未確定。中世の顔・腕の打ち欠きと発掘後の断片再接着は持ち込まない。
+- **推定**　図41の尺度で主場面約3.64 × 1.86 m。顔、脚、供物台の下部、石の継ぎ目、色調と摩耗はゲーム用補完。下部の剥離時期は確定できない。上の判じ絵帯は範囲外。手描きの復元文字は置かず、原資料の[写真と線画](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/15)を参照できる。空白は無銘を意味しない。
+- 本編は壁列0の手前に幅4マスで縦横比を維持。中央の通路・既存の衝突・保存データは維持。次は図34–35の bd ナトロン奉献。六室の間取り、二体像、人物・会話は引き続き要検証。
+
+The west wall of Room O shows two seated images of Amun-Re. The king and royal ka were replaced by offerings. Faces, lower supports and pigment survival are conjectural. Consult plates 40 and 41 for the inscriptions and surviving relief.
+
 ## 制作記録
 
 2026年12月18日。アッダーの旅（西暦240〜270年代）から見た新王国の遺構を扱う。線図の褐色は陰影を読み取るための表現であり、古代の顔料の同定ではない。図版は各資料を縮小して WebP に変換し、必要な壁面の分だけを読み込む。
