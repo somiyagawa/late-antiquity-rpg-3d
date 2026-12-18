@@ -10,6 +10,18 @@
 
 The site notes below document earlier builds. Reconstructed lettering has been removed from the seven Amun drawings and six Sokar scenes. Blank spaces signify withheld text, not uninscribed masonry. Inspect the original publications via the reader.
 
+## 2026年12月19日　アメン聖所北壁の供物台とナオス室への門
+
+`thebes` → `v13_thebes_west` → `temple_medinet_habu`。小神殿の二体像室から聖所Oに入り、右端の (9,1) で右を向く。[北壁全景](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunincense)と[写真・線画の参照先](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/23)。
+
+The Epigraphic Survey, [*Medinet Habu IX. The Eighteenth Dynasty Temple, Part I: The Inner Sanctuaries*, OIP 136 (Chicago, 2009)](https://doi.org/10.83354/0bmx-9c38), [pl. 5 聖所の展開図](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=140)で位置を照合。
+
+- **西半・向かって左**　[図38・39](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=174)、[pp. 32–33](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=72)。トトメス3世単独治世の改刻後。二つの器を差し出すハトシェプストの姿が供物に置き換わり、アメンと向き合う。[台の下の四つの鉢](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunbowls)は各段左一粒、右五粒。序文 p. xxv のナトロン奉献という説明と、削られた第1–2行の snṯr「香料」の読解（[p. 6, TSR 61](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=46) も参照）を区別。銘の数詞は補読。第9–11行の削平にもかかわらず第10行の誕生名中のアメンは残り、南壁の図37と異なる。
+- **東半・向かって右**　[図42・43](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=178)、[pp. 35–36](https://isac-assets.s3.amazonaws.com/isac-publications/oip136.pdf#page=75)。[OからPへ向かう門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunnaos)の有翼日輪とまぐさ。ハトシェプストの王名は左でトトメス1世、右と左脇柱で2世へ改刻。右脇柱は1世・2世のいずれか。左脇柱の灰色の上塗り、右脇柱内縁の補修石二つを描いた。突出約5 mmは線と陰影で略示。末期王朝時代への帰属は彩色による推定で、3世紀までに補修済みとするのは一案。
+- **限界**　アマルナ後の復刻を採用し、図39の中世の打ち欠きは遡らせない。顔と彩色、目地、木扉と開閉、3世紀の参入と儀礼継続は不確実。自作略図の文字欄は保留し、ヒエログリフは刊行原図に接続。見学の幅3.53・高さ約3.25は表示用の概算。本編では南北の壁の間取りに合わせて幅0.94マスに圧縮し、腰壁を延長。画像1枚と本編26三角形。P室の通行マスはなく、門を閉じて既存の衝突・出口を維持した。P室側の図44–45、上部判じ絵帯、六室の実寸配置、人物・既存会話は残る。
+
+Room O, facing north. The two rows of bowls belong to the recut scene on the west. The erased caption and the visible number of pellets are separate evidence. A closed, recessed door marks the way to P without opening a route. The door, colour and state of repair in the third century are conjectural. Consult the plates for the inscriptions.
+
 ## 2026年12月19日　アメン聖所南壁の二つの奉献場面
 
 `thebes` → `v13_thebes_west` → `temple_medinet_habu`。二体像室から聖所O室に入って左へ進み、南端 (6,1) から[南壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunnatron)を見る。ラムセス3世葬祭殿とは別の小神殿。

@@ -12998,6 +12998,7 @@ function mhWestJournal(zone,ground){
   const reading=reader?document.createElement('a'):null;
   const dyad=view==='amunsouth'?document.createElement('a'):null;
   const sanctuary=dyad?document.createElement('a'):null;
+  const northWall=dyad?document.createElement('a'):null;
   const natron=dyad?document.createElement('a'):null;
   const seated=dyad?document.createElement('a'):null;
   const inside=dyad?document.createElement('a'):null;
@@ -13025,6 +13026,8 @@ function mhWestJournal(zone,ground){
       nakht.textContent=en?'Nakht · Banquet, farming and ceiling, TT52 ↗':'ナクト墓 TT52 の宴会図・農耕図と天井を見る ↗';
     }
     if(dyad){
+      northWall.href='./landscape.html'+(en?'?lang=en':'')+'#amunincense';
+      northWall.textContent=en?'Sanctuary north wall · Offerings and naos doorway ↗':'聖所北壁・供物台とナオス室への門を見る ↗';
       natron.href='./landscape.html'+(en?'?lang=en':'')+'#amunnatron';
       natron.textContent=en?'Sanctuary south wall · Natron offerings ↗':'聖所南壁・ナトロンの奉献と改刻を見る ↗';
       seated.href='./landscape.html'+(en?'?lang=en':'')+'#amunseated';
@@ -13049,6 +13052,8 @@ function mhWestJournal(zone,ground){
     note.after(reading);
   }
   if(dyad){
+    northWall.target='_blank';northWall.rel='noopener';northWall.style.cssText=link.style.cssText+';display:block';
+    note.after(northWall);
     natron.target='_blank';natron.rel='noopener';natron.style.cssText=link.style.cssText+';display:block';
     note.after(natron);
     seated.target='_blank';seated.rel='noopener';seated.style.cssText=link.style.cssText+';display:block';
@@ -13071,7 +13076,7 @@ function mhWestJournal(zone,ground){
   const dispose=ground.dispose;
   ground.dispose=()=>{
     details?.removeEventListener('toggle',label);
-    natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
+    northWall?.remove();natron?.remove();seated?.remove();inside?.remove();sanctuary?.remove();dyad?.remove();reading?.remove();link.remove();nakht?.remove();rekh?.remove();offering?.remove();barks?.remove();
     dispose();
   };
 }
@@ -13199,6 +13204,48 @@ function mhSouthSurface(geo,panel){
   geo.setAttribute('uv',new pt(uv,2));
 }
 
+// Room O, north elevation (OIP 136 pls. 5, 39, 43). West at left.
+// Room P has no playable cell. Recess the leaf into the blocked return.
+function mhSanctuaryNorth(field){
+  const w=field?.94:3.53, top=field?1.89:w*1160/1260;
+  const point=(u,v)=>field?[9.47,v,1+u]:[u,v,0];
+  return {opt:{key:'amunincense',field},corners:[
+    point(-w/2,0),point(w/2,0),point(w/2,top),point(-w/2,top)]};
+}
+
+function mhNorthSurface(geo,panel){
+  const [a,b,,d]=panel.corners, field=panel.opt.field, depth=field?.06:.22;
+  const pos=[],uv=[];
+  // In the narrow walk grid extend only the dado below the register.
+  function vertex(u,v,recess,s=u,t=v){
+    const y=!field?d[1]*(1-v/1160):v<=820?d[1]-v*.00118:
+      (d[1]-820*.00118)*(1160-v)/340;
+    if(field)pos.push(a[0]+recess,y,a[2]+(b[2]-a[2])*u/1260);
+    else pos.push(a[0]+(b[0]-a[0])*u/1260,y,-recess);
+    uv.push(s/1260,1-t/1160);
+  }
+  function quad(...points){
+    for(const i of [0,1,2,0,2,3])vertex(...points[i]);
+  }
+  function face(l,r,t,h,z=0){
+    quad([l,h,z],[r,h,z],[r,t,z],[l,t,z]);
+  }
+  const l=800,r=1130;
+  face(0,1260,0,330);
+  for(const [t,h] of [[330,820],[820,1160]]){
+    face(0,l,t,h);
+    face(r,1260,t,h);
+    face(l,r,t,h,depth);
+    quad([l,h,0],[l,h,depth,l-28],[l,t,depth,l-28],[l,t,0]);
+    quad([r,h,depth,r+28],[r,h,0],[r,t,0],[r,t,depth,r+28]);
+  }
+  quad([l,330,depth,l,306],[r,330,depth,r,306],[r,330,0],[l,330,0]);
+  if(field)quad([0,0,0,0,1130],[1260,0,0,600,1130],
+                [1260,-.63/.00118,0,600,850],[0,-.63/.00118,0,0,850]);
+  geo.setAttribute('position',new pt(pos,3));
+  geo.setAttribute('uv',new pt(uv,2));
+}
+
 function mhDyadSurface(geo,panel){
   const [a,b,,d]=panel.corners, pos=[], uv=[];
   const sanctuary=panel.opt.key==='amunsanctuary';
@@ -13269,6 +13316,7 @@ function mhTempleInside(zone,ground){
     mhWestImage(mhSanctuaryEast(true),ground);
     mhWestImage(mhSanctuaryWest(true),ground);
     mhWestImage(mhSanctuarySouth(true),ground);
+    mhWestImage(mhSanctuaryNorth(true),ground);
   }
   if(zone.indoor&&zone.interiorKind==='tomb')return mhMountRecordedWalls(zone,ground);
   if(!zone.indoor||zone.interiorKind!=='temple')return;
@@ -13848,7 +13896,7 @@ function mhNakhtHall(m){
 // to right as seen by the visitor. Never reflect the hieroglyphs.
 const MH_THEBES={
   ld68:{ld:68,crop:[126/1517,132/2004,1275/1517,1540/2004]},
-  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},
+  amunsouth:{},amunnorth:{},amunleft:{},amunright:{},amundyad:{},amunwest:{},amunsanctuary:{},amunseated:{},amunnatron:{},amunincense:{},
   habu:{crop:[182/2157,199/1630,1784/2157,1189/1630],ld:211},
   habubarks:{}, // East wall, south of the doorway, OIP 51 pl. 226
   habulotus:{}, // South wall, OIP 51 pls. 224–225
@@ -14260,6 +14308,12 @@ function mhWestStudy(m,id){
     m.box(0,-.55,-35,230,250,.535,Ee('#c6aa81'),U.rubble);
     return;
   }
+  if(id==='amunincense'){
+    const panel=mhSanctuaryNorth(false);
+    m.box(0,0,-.40,3.53,.35,panel.corners[2][1],Ee('#c6ac84'),17);
+    mhRelief(m,'thebes',panel.corners,panel.opt);
+    return;
+  }
   if(id==='amunseated'||id==='amunnatron'){
     const panel=id==='amunnatron'?mhSanctuarySouth(false):mhSanctuaryWest(false);
     m.box(0,0,-.18,panel.corners[1][0]-panel.corners[0][0],.35,panel.corners[2][1],Ee('#c6ac84'),17);
@@ -14419,6 +14473,7 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       [a,b,c,d]=[inset(a,d,v),inset(b,c,v),inset(c,b,v),inset(d,a,v)];
     }
     if((id==='amundyad'||id==='amunwest'||id==='amunsanctuary')&&!cpu)mhDyadSurface(geometry,panel);
+    else if(id==='amunincense'&&!cpu)mhNorthSurface(geometry,panel);
     else if(id==='amunnatron'&&panel.opt.field)mhSouthSurface(geometry,panel);
     else if(wing&&!cpu)mhAmunWingSurface(geometry,a,id==='amunright',panel.opt.fieldPier);
     else{
@@ -14428,10 +14483,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     geometry.computeVertexNormals();
     const map=cpu?null:new fi(canvas);
     if(map){map.colorSpace=Et;map.anisotropy=4;map.needsUpdate=true;}
-    const solid=(copy&&id!=='ld68')||wing||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
+    const solid=(copy&&id!=='ld68')||wing||id==='amunincense'||id==='amunnatron'||id==='amunseated'||id==='amundyad'||id==='amunwest'||id==='amunsanctuary';
     const material=new on({map,roughness:1,transparent:!solid,depthWrite:solid,
       polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
-    if(id==='amunnatron'&&panel.opt.field&&!cpu){
+    if((id==='amunincense'||id==='amunnatron')&&panel.opt.field&&!cpu){
       material.emissiveMap=map;
       material.emissive.setRGB(.09,.075,.06);
     }else if(id==='ld68'&&!cpu){
@@ -20492,10 +20547,11 @@ function mhWalkCamera(dt, pos, width, height) {
   const seated=It?.id==='temple_medinet_habu'?
     yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)*yt(2*Math.cos(yaw)-1,0,1):0;
   if(seated)safe-=seated*Math.max(0,safe-.40/desired);
-  // At the south end of Room O, frame the narrow register above the player.
-  const natron=It?.id==='temple_medinet_habu'?
-    yt(1-Math.abs(pos.z-1)-Math.abs(pos.x-6),0,1)*yt(-2*Math.sin(yaw)-1,0,1):0;
-  if(natron)safe-=natron*Math.max(0,safe-.26/desired);
+  // At either end of Room O, frame the narrow register above the player.
+  const sideWall=It?.id==='temple_medinet_habu'?
+    yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-7.5)-1.5),0,1)*
+    yt(2*Math.sign(pos.x-7.5)*Math.sin(yaw)-1,0,1):0;
+  if(sideWall)safe-=sideWall*Math.max(0,safe-.26/desired);
   C.walkBoom=Math.min(safe,(C.walkBoom??1)+(safe-(C.walkBoom??1))*(1-Math.exp(-dt*7)));
   const d=C.walkBoom;
   const shoulder=C.cart?.31:0;o.position.set(targetX+(dx+shoulder*Math.cos(yaw))*d,headY+dy*d,targetZ+(dz+shoulder*Math.sin(yaw))*d);
@@ -20512,8 +20568,8 @@ function mhWalkCamera(dt, pos, width, height) {
     // Look back at the return face of the door from the one-cell-deep sanctuary.
     const inside=yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)
       *yt(-1-2*Math.cos(yaw),0,1);
-    o.position.y+=.69*(west+inside)+.63*seated+.46*natron;
-    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+.74*natron+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
+    o.position.y+=.69*(west+inside)+.63*seated+.46*sideWall;
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+.74*sideWall+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
   const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}

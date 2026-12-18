@@ -20,10 +20,11 @@ function mhWalkCamera(dt, pos, width, height) {
   const seated=It?.id==='temple_medinet_habu'?
     yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)*yt(2*Math.cos(yaw)-1,0,1):0;
   if(seated)safe-=seated*Math.max(0,safe-.40/desired);
-  // At the south end of Room O, frame the narrow register above the player.
-  const natron=It?.id==='temple_medinet_habu'?
-    yt(1-Math.abs(pos.z-1)-Math.abs(pos.x-6),0,1)*yt(-2*Math.sin(yaw)-1,0,1):0;
-  if(natron)safe-=natron*Math.max(0,safe-.26/desired);
+  // At either end of Room O, frame the narrow register above the player.
+  const sideWall=It?.id==='temple_medinet_habu'?
+    yt(1-Math.abs(pos.z-1)-Math.abs(Math.abs(pos.x-7.5)-1.5),0,1)*
+    yt(2*Math.sign(pos.x-7.5)*Math.sin(yaw)-1,0,1):0;
+  if(sideWall)safe-=sideWall*Math.max(0,safe-.26/desired);
   C.walkBoom=Math.min(safe,(C.walkBoom??1)+(safe-(C.walkBoom??1))*(1-Math.exp(-dt*7)));
   const d=C.walkBoom;
   o.position.set(targetX+dx*d,headY+dy*d,targetZ+dz*d);
@@ -40,8 +41,8 @@ function mhWalkCamera(dt, pos, width, height) {
     // Look back at the return face of the door from the one-cell-deep sanctuary.
     const inside=yt(1-Math.abs(pos.z-1),0,1)*yt(2.5-Math.abs(pos.x-7.5),0,1)
       *yt(-1-2*Math.cos(yaw),0,1);
-    o.position.y+=.69*(west+inside)+.63*seated+.46*natron;
-    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+.74*natron+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
+    o.position.y+=.69*(west+inside)+.63*seated+.46*sideWall;
+    C.look.y+=(east+inner)*Math.max(0,Math.cos(yaw))+1.10*west+1.05*seated+.74*sideWall+inside*(.84+.66*yt(1.5-Math.abs(pos.x-7.5),0,1));
   }
   C.dist=desired*d;dn.visible=false;Jn.update(dt,1);On.intensity=0;
   const fov=height>width?69:63;if(o.fov!==fov||o.near!==.025){o.fov=fov;o.near=.025;o.updateProjectionMatrix()}

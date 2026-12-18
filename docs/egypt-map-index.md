@@ -1,6 +1,6 @@
 # エジプトと接続路の地図索引
 
-2026年12月19日、ccf56bc にアメン聖所南壁を加えた本編で、起動後の `OVERWORLD_ZONES` と `INTERIOR_ZONES` を照合。全450 IDから地上側101、室内側131の計232 IDを抽出。分類はゲームの登録先による。室内側には街路や中庭も入る。地域別の見出しは検索用の `cityNodeId` であり、実際の所在地や3世紀の行政区画とは一致しない。沿岸・島嶼と周辺への接続確認のため、マルマリカ、下ヌビア、紅海と東地中海の航路も含む。新道沿いの `w_philadelphia` はファイユームの同名地から除外した。
+2026年12月19日、877e87f にアメン聖所北壁を加えた本編で、起動後の `OVERWORLD_ZONES` と `INTERIOR_ZONES` を照合。全450 IDから地上側101、室内側131の計232 IDを抽出。分類はゲームの登録先による。室内側には街路や中庭も入る。地域別の見出しは検索用の `cityNodeId` であり、実際の所在地や3世紀の行政区画とは一致しない。沿岸・島嶼と周辺への接続確認のため、マルマリカ、下ヌビア、紅海と東地中海の航路も含む。新道沿いの `w_philadelphia` はファイユームの同名地から除外した。
 
 隣接先は `exits`、`districtDoors`、`specialDoors`、`doors` の target および `parentZone` の両端を重複なく列挙。逆方向からの参照や表外への出口を含む。解禁・一方通行・船便の条件や実歩行は個別検証が必要。記録欄は既存4文書の本文にIDが独立して出る場合の参照先。「要照合」には別名での改修もあり得る。表示名は現行データのままで、年代考証の根拠には用いない。
 
@@ -10,7 +10,7 @@
 - 船頭の服・綱・注視に続き、会話画角を調整。乗船先の船尾小室と船首巻揚機、船員レオンの作業着・綱・対話姿勢を改修。旅客アンナの包み、船上の会話、表情・身振り・日英字幕の実機確認は残る。ガザ側の新規改修は保留。
 
 - `thebes` → `v13_thebes_west`。西岸にある葬祭殿第二中庭で東壁のミン祭末尾、南壁西端の供物盆（図218 A・219）に続き、三神への献香（図218 B・220）、連祷とヘヌ船（図221・222）、ソカル神の行列（図223）の東隣にネフェルテム標章と綱を握る王（図224・225）を配置。塔門の南翼に[女神たちの舟と王名枠（図226）](thebes-walls.md)を追加。450 IDの前回抽出結果と今回の名称・所属・出口・扉等の抽出結果は一致。地形、小神殿 `temple_medinet_habu`、王家の谷 `kings_valley` への分岐、人物・会話の既存状態を維持。東壁の長文・各室の露出範囲・人物の接地と視線・会話演出は未完。
-- `temple_medinet_habu` 本編。聖舟室回廊の東入口に両開き扉のための段差・奉献図・丸縁・有翼日輪を追加。徒歩入場時の視線を調整。中央両脇柱の[授命図と王名枠](thebes-walls.md)を追加。続いて左右の側柱、両端を覆う側壁、欄壁、南の閉塞石の残存図像を追加。両翼は通路の奥に移設。下段王号は略図から除き、[南](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/2)・[北](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/3)の拡大図へ接続。上段修復銘・両端の断片は未収録。六奥室では中央の[二体像室の門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amundyad)のまぐさと両脇柱を追加し、徒歩の画角を調整。続いて[二体像室西壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunwest)に白冠と赤冠の授命図、聖所への門を配置。[聖所内側の東壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunsanctuary)には北の二重冠、南の王像抹消と灰白色の塗り直しを表現。王名は原図参照。[聖所西壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunseated)のアメン坐像、花束、香炉と牛頭を追加。[聖所南壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunnatron)にはナトロン奉献と供物への改刻を追加。聖所北壁・上部の判じ絵帯・六室の間取り・二体像の残存状態・他の壁面と人物2名・会話は未改修。
+- `temple_medinet_habu` 本編。聖舟室回廊の東入口に両開き扉のための段差・奉献図・丸縁・有翼日輪を追加。徒歩入場時の視線を調整。中央両脇柱の[授命図と王名枠](thebes-walls.md)を追加。続いて左右の側柱、両端を覆う側壁、欄壁、南の閉塞石の残存図像を追加。両翼は通路の奥に移設。下段王号は略図から除き、[南](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/2)・[北](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#amun/3)の拡大図へ接続。上段修復銘・両端の断片は未収録。六奥室では中央の[二体像室の門](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amundyad)のまぐさと両脇柱を追加し、徒歩の画角を調整。続いて[二体像室西壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunwest)に白冠と赤冠の授命図、聖所への門を配置。[聖所内側の東壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunsanctuary)には北の二重冠、南の王像抹消と灰白色の塗り直しを表現。王名は原図参照。[聖所西壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunseated)のアメン坐像、花束、香炉と牛頭を追加。[聖所南壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunnatron)にはナトロン奉献と供物への改刻を追加。[聖所北壁](https://late-antiquity-rpg-3d.vercel.app/landscape.html#amunincense)に改刻後の供物台とナオス室への門を追加。ナオス室側・上部の判じ絵帯・六室の間取り・二体像の残存状態・他の壁面と人物2名・会話は未改修。
 - [景観の進捗](landscape-3c.md) ／ [神殿と墓室](temple-walls.md) ／ [西岸の個別記録](thebes-walls.md) ／ [本編視点](open-world-view.md)。他地点の街・景観・人物・会話の完了判定は今回変更しない。
 
 ## `myoshormos`
