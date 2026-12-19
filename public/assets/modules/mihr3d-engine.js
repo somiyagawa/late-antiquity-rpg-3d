@@ -20236,7 +20236,7 @@ function mhPersonRig(spec, mat, T) {
       ['scroll','staff','pole','vitis','broom','flask','lamp','chisel']:
       ['codex','basket','jar','sprig','cloth','net','rope']).includes(q))||
       (s>0&&(spec.quayHand||spec.deckHand||spec.alexWalk?.load))||
-      (s<0&&spec.alexWalk?.porter);
+      (s<0&&(spec.alexWalk?.porter||spec.amphoraPorter));
     const handK=bw*(f?.90:1);
     for(let digit=0;digit<4;digit++){
       const gap=[.0161,.00495,-.0062,-.016][digit]*handK;
@@ -20355,6 +20355,33 @@ if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso); toMesh(skir
     torso.userData.grainBag=meshes[meshes.length-1];
   }
   else if (props.includes('sack')) { const b = bn(); b.add(_i(.075, 10, 8), '#a8946a', {p: [0, .22, -.13], s: [1.2, 1.1, .8]}); addBn(torso, b); }
+// A named quay porter carries a transport amphora over the left shoulder.
+// The load is set upright before conversation so the established dialogue
+// never asks him to speak while bearing it.  The vessel type and exact pose
+// are a cautious Alexandria-specific reconstruction from Roman port imagery.
+if(spec.amphoraPorter){
+  const carrier=G(),b=bn(),clay='#a95f3e',slip='#d58a60',dark='#4a2920';
+  carrier.name='dockworker-amphora';
+  carrier.position.set(-.125,.225,.025);
+  carrier.rotation.set(-.13,0,-1.08);
+  torso.add(carrier);
+  const body=[
+    [0,-.205],[.026,-.202],[.043,-.188],[.052,-.155],[.074,-.112],
+    [.082,-.055],[.076,.012],[.055,.067],[.027,.098],[.022,.135],
+    [.031,.143],[.031,.153],[.014,.154],[.012,.095]
+  ];
+  b.add(En(body,18),clay,{p:[0,.014,0]});
+  b.add(Ki(.024,.024,.006,14),dark,{p:[0,-.191,0]});
+  b.add(Ki(.029,.029,.005,14),dark,{p:[0,.168,0]});
+  for(const [y,r,c] of [[-.155,.052,slip],[-.053,.081,'#df9b72'],[.018,.073,slip],[.098,.029,slip]])
+    b.add(ms(r,.0032,5,18),c,{p:[0,y+.014,0],r:[Math.PI/2,0,0]});
+  const handle=(side)=>b.add(new Wr(new qs([
+    new O(side*.026,.142,.002),new O(side*.065,.119,.006),
+    new O(side*.071,.077,.004),new O(side*.052,.048,.001)
+  ]),10,.0065,5,false),clay);
+  handle(-1);handle(1);addBn(carrier,b);
+  torso.userData.amphoraLoad=carrier;
+}
   const arms = [], legs = [];
   for (const [k, s] of [[0, -1], [1, 1]]) {
     const sh = G(); sh.position.set(s * shX, .262, -.006); torso.add(sh);
@@ -20534,6 +20561,20 @@ B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.
           arm.elbow.rotation.set(-.83+.07*Math.sin(t*1.6),0,0);
           if(loop)loop.quaternion.copy(o.body.quaternion).multiply(o.torso.quaternion)
             .multiply(arm.shoulder.quaternion).multiply(arm.elbow.quaternion).invert();
+        }if(this.spec.amphoraPorter){
+          const k=M*M*(3-2*M),carry=1-k,load=o.torso.userData.amphoraLoad;
+          if(load){
+            // Body pivot is .52 above ground; y=-.315 leaves the foot ring
+            // just above the pavement rather than sinking the vessel.
+            load.position.set(-.125-.095*k,.225-.540*k,.025+.095*k);
+            load.rotation.set(-.13*carry,0,-1.08*carry);
+          }
+          const arm=o.arms[0];
+          arm.shoulder.rotation.x=arm.shoulder.rotation.x*k-.72*carry;
+          arm.shoulder.rotation.z=arm.shoulder.rotation.z*k-.10*carry;
+          arm.elbow.rotation.x=arm.elbow.rotation.x*k-2.06*carry;
+          o.torso.rotation.x=o.torso.rotation.x*k+.115*carry;
+          o.torso.rotation.z=o.torso.rotation.z*k+.052*carry;
         }if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),n.fragmentShader=n.fragmentShader.replace("#include <common>",`#include <common>
 uniform float uRim;
 uniform vec3 uRimColor;`+(!e&&i.uCut?`
@@ -21439,12 +21480,15 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
         }if(It?.id==="alexandria_polis"&&ee?.id==="district_alexandria_resident"){
           Object.assign(Me,{quayHand:true,len:"knee",tunic:"#d9c9a5",belt:"#6d412c",mantle:null,sling:false,props:[],head:"none",beard:"short"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
+        }if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_dockworker"){
+          Object.assign(Me,{amphoraPorter:true,len:"knee",belt:"#5f3827",mantle:null,sling:false,props:[],head:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
         }if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
           Object.assign(Me,{deckHand:true,len:"knee",tunic:"#b35437",belt:"#673823",mantle:null,sling:false,props:[],head:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
         }if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_dockworker"){
           // Match the greying curls, weathered brow and dark wool trim in his dialogue portrait.
-          Object.assign(Me,{seniorPorter:true,hair:"#504037",beardCol:"#6e5c50",beard:"short",tunic:"#b29a7a"});
+          Object.assign(Me,{seniorPorter:true,hair:"#504037",beardCol:"#6e5c50",beard:"short",tunic:"#b29a7a",trim:"#59483d"});
         }Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:ee?(Me.seed%7-3)*.12:0}),J.key=ie,J.baseHeading=J.heading;let He=new Gt(W,V);He.position.y=.014,He.renderOrder=3,J.root.add(He),X.add(J.root),Ct.set(F,J)}return J.root.scale.setScalar(It?.fieldFigureScale||1),J.seen=!0,J}function Rt(F,ie,ee,ne,Ae){let J=ie-F.x,Me=ee-F.z,He=Math.hypot(J,Me);if(!F.init||He>2.6)return F.x=ie,F.z=ee,F.init=!0,!1;if(He<1e-4)return!1;let ge=Math.min(He,Ae*ne*(He>1.2?1.6:1));return F.x+=J/He*ge,F.z+=Me/He*ge,!0}function _e(F,ie,ee,ne,Ae,J){let Me=ie.talkingId&&!te.active?ie.npcs.find(He=>He.id===ie.talkingId):null;if(Me&&me.id!==Me.id){let He=Me.x-Q.x,ge=Me.z-Q.z,Re=Math.hypot(He,ge);Re<.05&&(He=0,ge=1,Re=1),He/=Re,ge/=Re;let Oe=null,Se=9;for(let st of[1,-1]){let Pt=st*ge-.55*He,Wt=-st*He-.55*ge,rt=Math.atan2(-Pt,Wt),Ue=Math.abs(Math.atan2(Math.sin(rt-C.yaw),Math.cos(rt-C.yaw)));Ue<Se&&(Se=Ue,Oe=rt)}let ct=(Q.x+Me.x)/2,Ce=(Q.z+Me.z)/2;me.focus.set(ct,(Q.y+H(Me.x,Me.z))/2+.1,Ce);let gt=ee.arch3d==="hall"||ne;me.yaw=Oe,me.pitch=gt?Math.max(.74,Math.min(C.pitchT,.95)):.3,me.dist=((gt?7.4:5.6)+Math.max(0,Re-1.2)*.7)*(Ae/J<.8?1.3:1),me.id=Me.id;if(C.walk&&ee.id==="alexandria_polis"&&Me.id!=="district_alexandria_resident"&&Re>.4){
           // Stay inside the space between speakers. The field lens adds
           // .45 to the look height and reserves the bottom for the text.
@@ -21461,6 +21505,12 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
           me.pitch=Math.atan2(.62,me.dist);
           // From the land side whenever possible, keeping the water behind.
           me.yaw=Math.abs(He)<.1?Math.sign(ge)*1.21:Math.atan2(ge*Math.sign(He),Math.abs(He))-.25*Math.sign(He);
+        }if(ee.id==="alexandria_polis"&&Me.id==="town_alexandria_dockworker"){
+          // Keep the grounded amphora, hands and face together above the text.
+          me.dist=Math.max(1.62,(Re+.61)/(.92*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.05,Me.z);
+          me.pitch=Math.atan2(.58,me.dist);
+          me.yaw=Math.atan2(He,-ge)+.42;
         }if(ee.id==="alexandria_caesareum"&&Me.id==="alexandria_caesareum_sailor")mhPamounFrame(me,He,ge,Re,Ae/J)}Me||(me.id=null),me.t+=((Me?1:0)-me.t)*(1-Math.exp(-F*3.4)),!Me&&me.t<.002&&(me.t=0),me.e=me.t*me.t*(3-2*me.t)}// Third-person camera: fixed at character height, independent of the diorama's
 // site-specific sightseeing offsets. Shorten toward the player at obstructions.
 function mhWalkCamera(dt, pos, width, height) {

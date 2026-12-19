@@ -84,9 +84,15 @@ On the eastern Mediterranean crossing, look aft for the raised cabin and forward
 
 ## 人と動物 / People and animals
 
-港では波止場の荷運び人（402, 297）の近くで **F** を押します。徒歩視点での会話は、相手の表情が見える距離まで寄ります。大港の船頭との会話は船と岸も見える構図を保ちます。**R** で乗れる荷車のロバと、籠を背負うロバでは馬具が違います。人物の容貌、表情、衣のひだ、毛色や動物のしぐさは演出です。
+港では波止場の荷運び人（402, 297）の近くで **F** を押します。通常時は双耳の運搬壺を左肩に載せ、短い上衣と帯、肩荷を支える左腕、重心を前に置く立ち方が見えます。会話に入ると壺を足元へ立て、相手へ顔と視線を向けます。徒歩視点の会話カメラは、表情だけでなく手と接地した壺を同時に収めます。大港の船頭との会話は船と岸も見える構図を保ちます。**R** で乗れる荷車のロバと、籠を背負うロバでは馬具が違います。人物の容貌、表情、衣のひだ、毛色や動物のしぐさは演出です。
 
-Approach the dockworker at (402, 297) and press **F** in walk view for a closer look at a speaker. The boatman retains a wider shot showing the quay. Compare the harness on a cart donkey (**R**) with the panniers on a pack animal. Faces, expressions, drapery, coat patterns and animal movements are artistic interpretations.
+Approach the dockworker at (402, 297). At work he braces a two-handled transport jar on his left shoulder. Press **F**: he sets it upright by his feet, turns his face and gaze to Adda, and the conversation camera retains his hands, footing and load. The boatman retains a wider shot showing the quay. Compare the harness on a cart donkey (**R**) with the panniers on a pack animal. The jar type, exact handling sequence, faces, expressions, drapery, coat patterns and animal movements are interpretations.
+
+### 波止場の運搬壺（2026-12-19）
+
+- 比較図像はトルローニア美術館 [*Relief of a Port Scene*, MT 428](https://www.museotorlonia.org/torlonia-collection/relief-port-scene)。3世紀の大理石浮彫で、商船から壺を運ぶ二人と記録係三人を描く。作品解説は港をおそらくポルトゥスとするので、アレクサンドリアの固有風俗や人物の直接証拠にはしない。
+- オスティア考古公園 [“Grain and Bread in Ancient Ostia”](https://ostiaantica.cultura.gov.it/en/trails/grain-and-bread/) は、波止場・船間の積み降ろしを担う `saccarii` と、短い上衣・丸帽子・肩荷の小像を解説する。画面では職名や組合所属、帽子を移植せず、短衣と肩で荷を支える比較に限った。
+- 壺は型式・産地・内容物を特定しない。肩から足元へ下ろす動作、左手の位置、帯と履物、人物の年齢・髪・髭、（402,297）の荷役レーンはゲーム上の復元・創作。既存の人物ID、台詞、選択肢、衝突、保存状態は変更しない。
 
 Run `node scripts/test_living_models.cjs` to check geometry, expressions and hoof contact, `node scripts/test_persistent_mode.cjs` for save behaviour and `node scripts/test_alexandria_streets.cjs` for jobs and travel.
 

@@ -4,7 +4,7 @@ const held=(spec.props||[]).some(q=>(s<0?
   ['scroll','staff','pole','vitis','broom','flask','lamp','chisel']:
   ['codex','basket','jar','sprig','cloth','net','rope']).includes(q))||
   (s>0&&(spec.quayHand||spec.deckHand||spec.alexWalk?.load))||
-  (s<0&&spec.alexWalk?.porter);
+  (s<0&&(spec.alexWalk?.porter||spec.amphoraPorter));
 const handK=bw*(f?.90:1);
 for(let digit=0;digit<4;digit++){
   const gap=[.0161,.00495,-.0062,-.016][digit]*handK;

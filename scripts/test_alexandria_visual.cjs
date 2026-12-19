@@ -132,6 +132,30 @@ for(let i=0;i<=60;i++){
   const v=loop.matrixWorld.elements;
   assert.ok(v.every(Number.isFinite)&&v[5]>0&&Math.hypot(v[4],v[6])<.001);
 }
+// The named dockworker is distinct from the anonymous sack carriers.  He
+// steadies a transport amphora at rest and grounds it before speaking.
+const porterWindow={};
+vm.runInNewContext(engine.replace('window.Mihr3D={',`{
+  const It={id:'alexandria_polis',parentCity:'alexandria',theme:'alexandria'};
+  const ee={id:'town_alexandria_dockworker',look:{sex:'m'},key:'palmyra_noble'};
+  const Me=mhDressSpec(P0(ee.key,ee,'egypt'),It,ee,false);
+  mhBearingSpec(Me,It,ee,ee.key,false);
+  ${costume}
+  window.porter=new Vc(Me,new on(),{x:402,z:297});
+}window.Mihr3D={`),{window:porterWindow,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const porter=porterWindow.porter,amphora=porter.rig.torso.userData.amphoraLoad;
+assert.equal(porter.spec.amphoraPorter,true);
+assert.equal(porter.spec.len,'knee');
+assert.equal(amphora.name,'dockworker-amphora');
+porter.talk=0;porter.update(.05,1);porter.root.updateMatrixWorld(true);
+const shoulderY=amphora.position.y;
+assert.ok(shoulderY>.2&&Math.abs(amphora.rotation.z)>1);
+porter.talk=1;porter.update(.05,2);porter.root.updateMatrixWorld(true);
+assert.ok(amphora.position.y<-.3&&amphora.position.y>-.33);
+assert.ok(shoulderY-amphora.position.y>.5);
+assert.ok(Math.abs(amphora.rotation.z)<1e-6);
+assert.ok(amphora.matrixWorld.elements.every(Number.isFinite));
+assert.ok(engine.includes('Me.id==="town_alexandria_dockworker"'));
 const merchant={kind:'merchant',len:.92,sail:'furled',col:'#226063'};
 const east=mhShipMesh({...merchant,boarding:true});
 assert.ok(east.p.length>mhShipMesh(merchant).p.length);

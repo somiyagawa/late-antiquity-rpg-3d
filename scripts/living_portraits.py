@@ -110,7 +110,7 @@ def portraits(name, body, restore=False):
         (old_ear,new_ear),
         (tag,"""if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_dockworker"){
           // Match the greying curls, weathered brow and dark wool trim in his dialogue portrait.
-          Object.assign(Me,{seniorPorter:true,hair:"#504037",beardCol:"#6e5c50",beard:"short",tunic:"#b29a7a"});
+          Object.assign(Me,{seniorPorter:true,hair:"#504037",beardCol:"#6e5c50",beard:"short",tunic:"#b29a7a",trim:"#59483d"});
         }"""+'Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));'+tag),
     ]
     for old,new in reversed(edits) if restore else edits:

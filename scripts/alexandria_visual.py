@@ -49,6 +49,11 @@ def visual(name, body, restore=False):
           Object.assign(Me,{quayHand:true,len:"knee",tunic:"#d9c9a5",belt:"#6d412c",mantle:null,sling:false,props:[],head:"none",beard:"short"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
         }''')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_dockworker"){
+          Object.assign(Me,{amphoraPorter:true,len:"knee",belt:"#5f3827",mantle:null,sling:false,props:[],head:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
+        }''')
+        before('  const arms = [], legs = [];',snippet('amphora_porter'))
         before('      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);', '''      if(spec.quayHand||spec.deckHand){
         const coil=G(),line=bn();
         coil.position.set(.003,-.205,.016);
@@ -66,6 +71,21 @@ def visual(name, body, restore=False):
           if(loop)loop.quaternion.copy(o.body.quaternion).multiply(o.torso.quaternion)
             .multiply(arm.shoulder.quaternion).multiply(arm.elbow.quaternion).invert();
         }''')
+        before('if(this.spec.alexWalk)mhAlexPose(this,s,t)', '''if(this.spec.amphoraPorter){
+          const k=M*M*(3-2*M),carry=1-k,load=o.torso.userData.amphoraLoad;
+          if(load){
+            // Body pivot is .52 above ground; y=-.315 leaves the foot ring
+            // just above the pavement rather than sinking the vessel.
+            load.position.set(-.125-.095*k,.225-.540*k,.025+.095*k);
+            load.rotation.set(-.13*carry,0,-1.08*carry);
+          }
+          const arm=o.arms[0];
+          arm.shoulder.rotation.x=arm.shoulder.rotation.x*k-.72*carry;
+          arm.shoulder.rotation.z=arm.shoulder.rotation.z*k-.10*carry;
+          arm.elbow.rotation.x=arm.elbow.rotation.x*k-2.06*carry;
+          o.torso.rotation.x=o.torso.rotation.x*k+.115*carry;
+          o.torso.rotation.z=o.torso.rotation.z*k+.052*carry;
+        }''')
         before('}/*mh-crowd*/Re.__mhAt=Q;', ''';if((it.spec.quayHand||it.spec.deckHand)&&ge.talkingId===ve.id&&ji>.01)
           mhPamounFace(gt,it);''')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
@@ -80,6 +100,13 @@ def visual(name, body, restore=False):
           me.pitch=Math.atan2(.62,me.dist);
           // From the land side whenever possible, keeping the water behind.
           me.yaw=Math.abs(He)<.1?Math.sign(ge)*1.21:Math.atan2(ge*Math.sign(He),Math.abs(He))-.25*Math.sign(He);
+        }''')
+        before('if(ee.id==="alexandria_caesareum"&&Me.id===', '''if(ee.id==="alexandria_polis"&&Me.id==="town_alexandria_dockworker"){
+          // Keep the grounded amphora, hands and face together above the text.
+          me.dist=Math.max(1.62,(Re+.61)/(.92*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.05,Me.z);
+          me.pitch=Math.atan2(.58,me.dist);
+          me.yaw=Math.atan2(He,-ge)+.42;
         }''')
         before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))
         before('if (hc) col = mix(col, hair, hc);', '''if(spec.polisPortrait && hc){
