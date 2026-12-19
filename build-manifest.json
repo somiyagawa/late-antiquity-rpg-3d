@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 827062989,
-  "standalone_sha256": "5126d716bfaed13f4e6d20f531ac225fca0baf23c24f165b2f14c98106419cdc",
+  "standalone_bytes": 827065563,
+  "standalone_sha256": "4b81eae1d57daa7a992d211e9cf7abe006b32e06b5da82727d238a144b9b7717",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -88,9 +88,9 @@
       "hosted_bytes": 22643
     },
     "monument-sites.js": {
-      "standalone_sha256": "80fd7f7b8d55844c8b2a4f35fa966ed5dd18bcfa2e114dee6be5978a6c92fe2c",
-      "hosted_sha256": "ad14517ce72701db061c1348ff7081df1f1aa078856680553a2871238b637b6e",
-      "hosted_bytes": 1790668
+      "standalone_sha256": "1bdea78da31bed2a1dbae73f848abdd29d440bd137e91cbaa67d95611f7e1f10",
+      "hosted_sha256": "f708493453a8ba161e32f459fd79511f1879bab5e6fcc0305dc7bce20684ed0a",
+      "hosted_bytes": 1793242
     },
     "city-quarters.js": {
       "standalone_sha256": "cb5007b3687ad3eba456495d16ede225cd9d5c920d918d1c17992524e5efa7c4",
@@ -276,5 +276,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "7d8d3248a5df38e02e31affefffedc6f6541484df20407e72c894225d4e87e52"
+  "index_sha256": "2478b2573630a5b658a86e98aad1489d0a5b11e9cc50accc8e2d2c0813d2079c"
 }

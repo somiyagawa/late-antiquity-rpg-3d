@@ -266,15 +266,45 @@
             const a = i / 18 * Math.PI * 2, x = 81 + Math.cos(a) * (5.6 + hash(i, 2) * 1.2), z = 35 + Math.sin(a) * (6.7 + hash(i, 3));
             e.prism(xi(x, z, .08 + hash(i, 4) * .15, 5 + i % 3), .01, .05 + hash(i, 5) * .07, i % 4 ? dust : lime3, EA);
           }
-          // the stall of Apis with its window on the court, and its door
-          span(STALL.x0 - .5, STALL.x1 + .5, STALL.y0 - .5, STALL.y1 + .5, 0, 3.6, lime); span(STALL.x0 - .7, STALL.x1 + .5, STALL.y0 - .7, STALL.y1 + .7, 3.6, .3, lime2);
-          e.quad([STALL.x0 - .52, 1.3, 34.4], [STALL.x0 - .52, 1.3, 35.6], [STALL.x0 - .52, 2.3, 35.6], [STALL.x0 - .52, 2.3, 34.4], dark, PL, [86, 2, 35]);
-          box(STALL.x0 - .55, 1.2, 35, .12, .1, 1.5, lime2); box(STALL.x0 - .55, 2.3, 35, .12, .12, 1.5, lime2);
-          for (const z of [34.7, 35, 35.3]) box(STALL.x0 - .54, 1.3, z, .05, 1.0, .05, St('#6a4c30'), WD);   // the grille
-          e.quad([STALL.x0 - .52, .02, 38.2], [STALL.x0 - .52, .02, 39.6], [STALL.x0 - .52, 2.4, 39.6], [STALL.x0 - .52, 2.4, 38.2], St('#5a4028'), WD, [86, 1, 39]);   // the door
-          // the shrine of the dam
-          span(DAM.x0 - .5, DAM.x1 + .5, DAM.y0 - .5, DAM.y1 + .5, 0, 2.4, lime); span(DAM.x0 - .7, DAM.x1 + .7, DAM.y0 - .7, DAM.y1 + .7, 2.4, .25, lime2);
-          e.quad([77.5, .02, DAM.y1 + .52], [78.5, .02, DAM.y1 + .52], [78.5, 1.6, DAM.y1 + .52], [77.5, 1.6, DAM.y1 + .52], dark, PL, [78, 1, 32]);
+          // The stall of the living Apis. Strabo 17.1.31 records a sanctuary, a viewing opening and the return to a familiar
+          // stall; Markovic (2016), pp. 64-68, reconstructs the stall between an eastern open-air Pavilion of Appearances and the
+          // western Place of Embalmment, with an east and west doorway. No excavated plan of the stall is known. The hollow room,
+          // deep west-facing opening, second closed doorway, roof survival, drainage groove and manger below are legibility and
+          // husbandry conjectures. They replace the former solid block without changing the collision grid or the court route.
+          e.quad([STALL.x0 - .5, .025, STALL.y0 - .5], [STALL.x1 + .5, .025, STALL.y0 - .5], [STALL.x1 + .5, .025, STALL.y1 + .5], [STALL.x0 - .5, .025, STALL.y1 + .5], lime3, PL, [90, -5, 35]);
+          const SW = .46, SH = 3.35, SXW = STALL.x0 - .5, SXE = STALL.x1 + .5, SZN = STALL.y0 - .5, SZS = STALL.y1 + .5;
+          span(STALL.x0 - .5, STALL.x1 + .5, SZN, SZN + SW, 0, SH, lime);
+          span(STALL.x0 - .5, STALL.x1 + .5, SZS - SW, SZS, 0, SH, lime2);
+          span(SXE - SW, SXE, SZN, 32.0, 0, SH, lime);
+          span(SXE - SW, SXE, 33.8, SZS, 0, SH, lime);
+          span(SXE - SW, SXE, 32.0, 33.8, 2.32, SH - 2.32, lime2);
+          e.quad([SXE - .47, .08, 32.05], [SXE - .47, .08, 33.75], [SXE - .47, 2.26, 33.75], [SXE - .47, 2.26, 32.05], St('#5a4028'), WD, [91, 1, 33]);
+          for (const z of [32.13, 32.92, 33.67]) box(SXE - .49, .08, z, .035, 2.18, .055, St('#6b4d31'), WD);
+          for (const [a, b] of [[SZN, 34.25], [35.75, 38.05], [39.75, SZS]]) span(SXW, SXW + SW, a, b, 0, SH, a < 35 ? lime : lime2);
+          span(SXW, SXW + SW, 34.25, 35.75, 0, 1.16, lime3);
+          span(SXW, SXW + SW, 34.25, 35.75, 2.34, SH - 2.34, lime2);
+          box(SXW - .05, 1.10, 35, .62, .16, 1.72, lime3);
+          box(SXW - .05, 2.32, 35, .62, .20, 1.72, lime2);
+          span(SXW, SXW + SW, 38.05, 39.75, 2.44, SH - 2.44, lime);
+          box(SXW - .22, 0, 38.9, .82, .15, 2.15, lime3);
+          e.quad([SXW + .48, .08, 38.12], [SXW + .48, .08, 39.68], [SXW + .48, 2.35, 39.68], [SXW + .48, 2.35, 38.12], dark, PL, [89, 1, 39]);
+          // Partial roof survival is a 3rd-century inference, not an excavated stall plan.
+          for (const [x0, x1, z0, z1] of [[88.1, 90.0, 30.0, 35.1], [90.45, 92.0, 30.0, 35.1], [88.1, 90.7, 36.0, 40.0]])
+            span(x0, x1, z0, z1, SH, .24, (x0 < 89 ? lime3 : lime2));
+          box(91.35, .02, 35.15, .72, .52, 2.35, lime3);
+          box(90.98, .36, 35.15, .10, .16, 1.88, dark);
+          e.quad([88.0, .04, 38.9], [92.0, .04, 38.9], [92.0, .04, 39.08], [88.0, .04, 39.08], dark, PL, [90, -5, 39]);
+          for (let i = 0; i < 8; i++) e.prism(xi(89 + hash(i, 31) * 2.5, 34 + hash(i, 32) * 5.2, .10, 5 + i % 3), .035, .035, straw, EA);
+          // The separate sanctuary of the dam inside the court is recorded by Strabo, but its plan and 3rd-century condition are
+          // unknown. It is therefore an empty, roof-damaged cell with a court-facing doorway; no living cow or invented cult image.
+          const DX0 = DAM.x0 - .5, DX1 = DAM.x1 + .5, DZN = DAM.y0 - .5, DZS = DAM.y1 + .5, DH = 2.65;
+          e.quad([DX0, .03, DZN], [DX1, .03, DZN], [DX1, .03, DZS], [DX0, .03, DZS], lime3, PL, [78, -5, 30]);
+          span(DX0, DX1, DZN, DZN + .38, 0, DH, lime); span(DX0, DX0 + .38, DZN, DZS, 0, DH, lime2); span(DX1 - .38, DX1, DZN, DZS, 0, DH, lime);
+          span(DX0, 77.45, DZS - .38, DZS, 0, DH, lime2); span(78.55, DX1, DZS - .38, DZS, 0, DH, lime2);
+          span(77.45, 78.55, DZS - .38, DZS, 1.78, DH - 1.78, lime3);
+          box(78, 0, DZS + .18, 1.45, .13, .80, lime3);
+          span(DX0 + .18, 78.0, DZN + .18, DZS - .30, DH, .20, lime2);
+          e.prism(xi(78.75, DZS + .48, .34, 7), .01, .16, lime3, ASH);
           // the bull: black, with a white forehead and a small white mark on the flank, facing west towards the visitors
           {
             const [bx, bz] = [BULL[0] + .5, BULL[1]], hide = St('#2a221c'), hide2 = St('#3a3028');
@@ -297,7 +327,6 @@
             }
             box(bx + .73, .43, bz, .045, .44, .045, hide); box(bx + .75, .20, bz, .09, .10, .09, hide2); // tail and tuft
             for (let i = 0; i < 9; i++) e.quad([79 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], [79 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], straw, EA, [82, -5, 38]);
-            box(84.6, 0, 40.6, 1.2, .35, .4, lime3);                                                      // a trough
           }
           // The Apis building in the later 3rd century: a roofless, partially robbed stone ruin. Excavation found four long parallel
           // rooms and five lion beds; two calcite beds are in situ in the final phase. The latest levels indicate dismantling for stone
