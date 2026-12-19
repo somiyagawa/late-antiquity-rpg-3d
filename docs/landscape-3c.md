@@ -311,6 +311,15 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - **石と堆積**　F. Welc et al., [“Preliminary remarks on enigmatic ‘white casing limestone’ from Saqqara archaeological site in Egypt,”](https://doi.org/10.2478/squa-2013-0012) *Studia Quaternaria* 30.2 (2013), 115–123, 特に p.115 と figs. 2–5。王墓の泥灰質・砂質の芯とクリーム色の緻密な化粧石を描き分けた。周壁は奥まで同系の白色石灰岩。産地は断定しない。A. Ćwiek, [“The Stratigraphy of West Saqqara. Preliminary Remarks,”](https://www.pcma.uw.edu.pl/wp-content/uploads/pam/PAM_1999_XI/11.pdf#page=7) *PAM* XI (2000), 109–117, pp.115–116, fig.4。西側の風成砂・石灰岩片・石粉の観察を南庭の吹きだまりの類例とした。南庭の3世紀の堆積深には換算していない。
 - **復元の限界**　J.-P. Lauer, [« Travaux récents à Saqqarah et dans la région memphite »,](https://doi.org/10.3406/bsfe.1962.1389) *BSFE* 33 (1962), 9–16, p.9 は1956年に外面の再組立てを終えた経緯を記す。現代の補強材を除外。既存の周壁寸法278 × 545 mを保ち、南辺をウナス王墓から離した。王墓中心からの入口・標石の位置、標石の段数、各柱の残高、屋根を部分的に残す案、目地、剝落、砂の分布は模型上の仮定。列柱廊の近景は見学用で、本編の通路や出口の追加はない。
 
+### 2026-12-19　サッカラのセラペウム地下大回廊（`saqqara_serapeum_vaults`）
+
+既存の地上参道 `saqqara_serapeum` の西端から、盗掘で崩れたと仮定した脇口を通り、アピス牛墓所の地下大回廊へ下りる。本編の歩行用区画は1マス2 m、主回廊106マス（約212 m）、南北に14室ずつ。地上の正門は閉鎖状態を保ち、中央の扉板に狭い破口だけを加えた。
+
+- **平面・規模（記録）**　M. El Gohary et al., [“30 Years of Cultural Heritage Landslides and Block Movements Risk Assessment: Case Studies from Egypt,” §4, fig. 6](https://doi.org/10.1007/978-3-031-18471-0_14) は主回廊を長さ211 m、幅3 m、高さ4 m、交互に開く墓室28、硬石の石棺が残る室24とする。ゲームはこの数と長さを採用し、狭い回廊を操作可能な2マス幅にした。墓室の正確な間隔・幅は図面をマス目へ合わせた近似。現代の鉄骨補強・照明・観光通路は除外した。
+- **石棺（一次発掘記録）**　A. Mariette, *Le Sérapéum de Memphis*, ed. G. Maspero (1882), [英訳 scans 64–65](https://www.petrieproject.com/book/the-serapeum-of-memphis-english-translation#scan-64) と [Appendix F, scan 92](https://www.petrieproject.com/book/the-serapeum-of-memphis-english-translation#scan-92)。リナン＝ベイ実測の一基は外寸3.85 × 2.32 × 2.32 m、内法3.17 × 1.46 × 1.73 m、蓋高約0.92 m、総重量約62 t。墓室床は回廊より2〜3 m低く、砂を満たして石棺を運び入れ、砂を抜いて降ろしたとマリエットは説明する。ゲームでは外寸、低い室床、閾の段差を示す。個別の銘文を創作しない。
+- **岩窟の見え方（一次図版）**　Mariette, [*Le Sérapéum de Memphis* (1856), Greater Vaults plate](https://digi.ub.uni-heidelberg.de/diglit/mariette1856/0017) に見える粗い岩壁、低い水平回廊、側室の巨大な蓋を造形の比較にした。図版は発掘時の灯火による記録で、3世紀の照明を示すものではない。
+- **年代と推測**　大回廊の埋葬はプサメティコス1世治世末に始まり、末期プトレマイオス朝まで続く。ローマ支配開始後は使われず、のちに盗掘された。アッダーの240〜270年代に入口がどこまで破られ、どの石棺の蓋が動き、砂・瓦礫がどれほどあったかを示す同時代資料はない。通行可能な破口、蓋のずれ、岩肌の色と堆積は探索用の仮説であり、埋葬儀礼や稼働中の神官を置かない。
+
 ### 2026-12-17　バビロンの係船石、曲がる護岸と荷舟
 
 [係船石](../public/landscape.html#mooring) ／ [岸壁の隅](../public/landscape.html#quaysteps) ／ [荷舟](../public/landscape.html#nileboat)。前項の推定による小さな船着きとは別に、南側に発掘記録のある隅部の形を表現した。

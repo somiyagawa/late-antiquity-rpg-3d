@@ -52,6 +52,62 @@
           hint: '東の端（耕地の縁からの砂の道）から入ります。西へ、砂に埋もれかけたスフィンクスの参道を進むと、詩人と哲学者の像の半円に出て、その先のドロモスがセラペイオンの閉ざされた門へ続きます。東の端から砂漠の縁へ戻れます。',
           siteScope: sScope, historyNote: sScope, loreKind: '史料の記録', siteArtwork: null};
         INTERIOR_ZONES[SZ] = SZD;
+        // The surface avenue used to end at a shut gate.  Add the Greater
+        // Vaults as a separate, rock-cut visit: 1 tile represents 2 m, so the
+        // 211 m main gallery occupies 106 tiles.  The 28 alternating chambers
+        // and 24 hard-stone sarcophagi follow the surveyed summary cited below;
+        // their individual sequence and the third-century condition are not
+        // documented and remain an explicit reconstruction.
+        const VZ = 'saqqara_serapeum_vaults', VW = 110, VH = 28, VC = [];
+        const vGrid = (() => {
+          const g = Array.from({length: VH}, () => Array(VW).fill('#'));
+          for (let x = 2; x < VW - 2; x++) for (let y = 13; y <= 14; y++) g[y][x] = '.';
+          for (let n = 0; n < 14; n++) {
+            const cx = 7 + n * 7;
+            for (const side of [-1, 1]) {
+              const y0 = side < 0 ? 5 : 15, y1 = side < 0 ? 12 : 22;
+              for (let y = y0; y <= y1; y++) for (let x = cx - 2; x <= cx + 2; x++) g[y][x] = '.';
+              VC.push([cx, side, VC.length]);
+            }
+          }
+          for (let x = VW - 3; x < VW; x++) for (let y = 13; y <= 14; y++) g[y][x] = '.';
+          return g.map(r => r.join(''));
+        })();
+        const vScope = 'サッカラのセラペウム地下大回廊を、主回廊211 m・幅約3 m・高さ約4 m、交互に開く28室、現存する硬石の石棺24基という近年の岩盤工学報告と、マリエットの発掘記録・図版から1マス2 mで復元しました。回廊と室の大枠、室床が回廊より低いこと、石棺の外寸3.85×2.32×2.32 mは史料に基づきます。各室の間隔、石棺の石種・蓋のずれ・破損、岩肌の色、灯火、砂と瓦礫の量、3世紀に通れた裂け目は推定です。前30年以後に埋葬が止まり、その後に盗掘されたとみられますが、アッダーの旅する240〜270年代の各室の状態は確認できません。現代の鉄骨補強・照明・観光通路は描いていません。';
+        const VZD = {id: VZ, parentZone: SZ, parentCity: 'memphis', cityNodeId: 'memphis', indoor: true, isDistrictRoom: true, interiorKind: 'tomb', siteFloor: true, trueScale: true,
+          mergeWalls: true, noCut: true, openAir: false, title: 'サッカラ — セラペウム地下大回廊', shortTitle: 'セラペウム地下大回廊', sub: '閉鎖後のアピス牛墓所（1マス2 m）', badgeType: 'アピス牛の大回廊', theme: 'egypt_temple',
+          grid: vGrid, spawn: {x: 106, y: 13}, landmarks: [], furniture: [], npcs: [], exits: {}, wildEncounters: [], arch3d: 'hall', archStyle: 'tomb', columnH: 4, wallH: 4, camPitch: .72, camDist: 13,
+          archOverrides: {wall: '#8d7a61', wall2: '#75634e', band: '#514538', floor: '#6d5c48', floor2: '#5f503f'}, districtDoors: [], crowdR: 0, crowdMax: 0,
+          hint: '東端の崩れた入口から、暗い主回廊を西へ進みます。南北に交互に開く低い墓室へ下りると、アピス牛の硬石の石棺があります。東端から地上参道へ戻れます。',
+          siteScope: vScope, historyNote: vScope, loreKind: '発掘記録と復元', siteArtwork: null};
+        INTERIOR_ZONES[VZ] = VZD;
+        SZD.districtDoors.push({x: 12, y: 20, target: VZ, title: VZD.title, label: '盗掘で崩れた脇口から地下大回廊へ下る', spawn: {x: 106, y: 13}});
+        for (const y of [13, 14]) VZD.districtDoors.push({x: 109, y, target: SZ, title: SZD.title, label: '崩れた入口を上り、セラペイオンの参道へ戻る', spawn: {x: 13, y: 20}});
+        const VSR = {
+          mariette: {url: 'https://www.petrieproject.com/book/the-serapeum-of-memphis-english-translation#scan-64', title: 'A. Mariette, The Serapeum of Memphis, ed. G. Maspero (1882), scans 64–65'},
+          plate: {url: 'https://digi.ub.uni-heidelberg.de/diglit/mariette1856/0017', title: 'A. Mariette, Le Sérapéum de Memphis (1856), Greater Vaults plate'},
+          rock: {url: 'https://doi.org/10.1007/978-3-031-18471-0_14', title: 'M. El Gohary et al., 30 Years of Cultural Heritage Landslides and Block Movements Risk Assessment (2023), §4'}
+        };
+        lore(VZD, 'layout', 75, 13, 'stoneblock', '211メートルの主回廊と28の墓室', '近年の岩盤工学報告は、主回廊を長さ211 m、幅3 m、高さ4 mとし、両側に交互に28の墓室が開き、そのうち24室に花崗岩など硬石の石棺があると記す。ゲームでは1マス2 mに縮約し、回廊を106マス、墓室を南北14室ずつ置いた。各室の正確な幅と間隔は図面をマス目に合わせた近似である。', VSR.rock, '発掘平面と現代の岩盤調査');
+        lore(VZD, 'sarcophagus', 54, 18, 'stoneblock', '3.85×2.32×2.32メートルの石棺', 'マリエットが掲げたリナン＝ベイの実測では、石棺本体は長さ3.85 m、幅と高さ2.32 m、内法3.17×1.46×1.73 m。蓋は高さ約0.92 mで、総重量は約62 tと計算された。ゲームの石棺はこの外寸を1マス2 mへ換算した。個々の石棺の石種と銘文は一括して再現していない。', VSR.mariette, '前6〜前1世紀の石棺');
+        lore(VZD, 'lowering', 33, 9, 'basket', '砂を抜いて石棺を下ろす', 'マリエットは、墓室の床が回廊より2〜3 m低いため、まず室を砂で回廊と同じ高さまで満たし、石棺を横木と巻揚げ機で運び入れ、下の砂を少しずつ抜いて沈めたと説明する。床には横木の痕跡があり、木製巻揚げ機二基も見つかったという。ここでは低い室床と段差だけを示し、作業中の砂や機械は置いていない。', VSR.mariette, 'マリエットの発掘観察');
+        lore(VZD, 'thirdcentury', 12, 13, 'pottery', '3世紀には閉ざされた墓所', '大回廊の埋葬はプサメティコス1世治世末に始まり、末期プトレマイオス朝まで続いた。ローマ支配の始まり以後は埋葬に使われず、のちに盗掘された。240〜270年代に入口がどこまで破られ、どの蓋が動いていたかを示す同時代資料はない。ゲームの狭い侵入口、ずれた蓋、瓦礫は探索用の仮説である。', VSR.mariette, '記録された埋葬年代／3世紀の状態は推定');
+        (window.MH_TRUE_SCALE = window.MH_TRUE_SCALE || {})[VZ] = (e, zz, h) => {
+          const St = h.St, rock = St('#7a6852'), rock2 = St('#6b5946'), granite = St('#4a3b34'), red = St('#69453d'), dark = St('#211b17'), dust = St('#927d60');
+          const box = (x, y, z, w, ht, d, c, m = h.we.ashlar || h.we.stone) => e.box(x, y, z, w, ht, d, c, m);
+          e.quad([-.5,.015,-.5],[VW-.5,.015,-.5],[VW-.5,.015,VH-.5],[-.5,.015,VH-.5],rock2,h.we.earth,[VW/2,-4,VH/2]);
+          for (const [cx, side, n] of VC) {
+            const z = side < 0 ? 8.5 : 19.5, lower = -.18;
+            if ([0, 3, 24, 27].includes(n)) { box(cx, .01, z, 1.4, .12, 2.2, dust, h.we.earth); continue; }
+            box(cx, lower, z, 1.16, 1.16, 1.93, n % 3 ? granite : red);
+            const open = n % 5 === 1 || n % 7 === 0;
+            box(cx + (open ? .38 : 0), lower + 1.16, z + (open ? side * .22 : 0), 1.22, .46, 2.02, n % 3 ? dark : red);
+            box(cx, -.17, side < 0 ? 11.5 : 15.5, 4.5, .18, 1.0, rock);
+            if (n % 4 === 0) box(cx + 1.5, .01, z + side * 2.0, .5, .18 + (n % 3) * .08, .4, dust, h.we.earth);
+          }
+          for (let x = 5; x < VW - 4; x += 11) box(x, .01, 13.5, .35, .06, 1.5, dust, h.we.earth);
+        };
+        if (typeof report !== 'undefined' && report.zones) report.zones.push(VZ);
         for (const y of [RY0, RY0 + 1, RY1 - 1, RY1]) SZD.districtDoors.push({x: SW - 1, y, target: MQID, title: 'メンフィス — 西の砂漠の縁', label: '砂の道を東へ、砂漠の縁へ戻る', spawn: {x: 7, y: 1}});
         const used = new Set(SZD.districtDoors.map(d => d.x + ',' + d.y));
         for (let x = WALLX + 1; x <= 33; x++) for (let y = RY0; y <= RY1; y++) if (x < 14) used.add(x + ',' + y);   // the space before the gate stays open
@@ -78,7 +134,7 @@
         talker(SZD, 'sweeper', '砂を払う老人 ホル（創作）', 'pattig', spot(53, 24),
           '風が一晩吹けば、スフィンクスは首まで砂の中だ。わしは朝ごとに、顔だけでも払ってやっている。',
           [['どうして払うの？', '父も祖父も、この道を守る家だった。頼まれた仕事ではないがね。'],
-           ['門の奥へ行ける？', '門は閉ざされている。地の下の長い廊下に、昔の王たちの石の大きな柩が並んでいると聞くが、わしも見たことはない。']],
+           ['門の奥へ行ける？', '正門は閉ざされている。だが北寄りの石が崩れ、盗掘人が通ったような狭い穴がある。中の状態はわしにも分からん。入るなら灯りを切らすな。']],
           {sex: 'm', skin: '#8f6446', hair: '#d8d0c0', hairStyle: 'short', beard: 'full', tunic: '#cbb89a', len: 'knee', belt: '#5a3e26', mantle: null, head: 'none', props: ['basket']});
         // the hook: sand over everything, dunes, the half-buried sphinxes, the paved dromos with its walls and animals, the
         // hemicycle, the enclosure wall with its closed gate, the temple behind it and the Step Pyramid far to the south-east
@@ -138,8 +194,8 @@
           box(WALLX - 1, 0, 9, 3, 4.5, 18, mud); box(WALLX - 1, 0, 31, 3, 4.5, 18, mud2);
           box(WALLX - 1, 0, -30, 3, 4.5, 60, mud2); box(WALLX - 1, 0, 70, 3, 4.5, 60, mud);
           box(WALLX - .6, 0, 19.5, 2.2, 6.0, 4.6, stone); box(WALLX - .6, 6.0, 19.5, 2.4, .4, 5.0, lime);   // the gate
-          box(WALLX + .55, 0, 19.5, .1, 3.6, 2.4, St('#6a4c30'), h.we.wood);                                // the shut leaves
-          for (const z of [18.6, 20.4]) box(WALLX + .62, 1.8, z, .04, .1, .4, St('#9a8a6a'), h.we.wood);
+          box(WALLX + .55, 0, 18.45, .1, 3.6, .72, St('#6a4c30'), h.we.wood); box(WALLX + .55, 0, 20.55, .1, 3.6, .72, St('#6a4c30'), h.we.wood); // closed leaves, breached at the centre (reconstruction)
+          for (const z of [18.45, 20.55]) box(WALLX + .62, 1.8, z, .04, .1, .4, St('#9a8a6a'), h.we.wood);
           e.quad([WALLX + .5, .04, 21.6], [WALLX + 3.5, .04, 22.4], [WALLX + 3.5, .9, 21.9], [WALLX + .5, 1.4, 21.4], sand3, EA, [WALLX + 2, 5, 23]);   // sand against the gate
           box(-8, 0, 19.5, 12, 5.5, 14, lime2); box(-8, 5.5, 19.5, 12.4, .5, 14.4, lime);                     // the temple (estimate)
           for (let i = 0; i < 4; i++) box(-1.8, 0, 14.5 + i * 3.3, .6, 4.6, .6, lime);                         // its columns
