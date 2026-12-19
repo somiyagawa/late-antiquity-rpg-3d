@@ -14,8 +14,8 @@
     },
     "mihr3d-engine.js": {
       "standalone_sha256": "9ae00644c3c85b5f55e81f7583681608f3c552b8b777dbdb089375d85584770a",
-      "hosted_sha256": "45aa947f58be528cc66469613855b50830eccb942246597db4b4f1dc792ef0bf",
-      "hosted_bytes": 2464335
+      "hosted_sha256": "c21c30f526fbe410882387406f871b646b7c79247262a6d8d8b49b07ac7773df",
+      "hosted_bytes": 2469357
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -139,8 +139,8 @@
     },
     "people-portraits.js": {
       "standalone_sha256": "3121463228196fdff89e196b9faec76491f4282efcef39f667a9af2b6862310c",
-      "hosted_sha256": "2dfaedd9bbe7ab2a6c886b9e45989659a1fdd16d6f61f50018fa0ea67e8cdfad",
-      "hosted_bytes": 6576
+      "hosted_sha256": "713c0e0b63aae45e3a821abd04979b3f91ebf448c70b637d27f410355d3b7a85",
+      "hosted_bytes": 6581
     },
     "cultural-conversations.js": {
       "standalone_sha256": "7115488cd5466a0723d20cd4aad46107f38850d45b53f28b11a1a34424602efd",
@@ -276,5 +276,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "77af55ac086517c245b0dd0432117543514a08f9f4ddc12b032b074d514a44b7"
+  "index_sha256": "f66b07e7058da734aafb56e48a94614a4a8f0d228b8bf37fd5314fd5e8fc4925"
 }

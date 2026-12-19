@@ -25,6 +25,10 @@ def visual(name, body, restore=False):
                       'floorY: .065,    // the height of the paving'))
         before('          z.fleet = fleet; z.fleetWater = -.05;',snippet('coasters'))
         before('            if (shop) for (const u of half > .3 ? [-.5, .5] : [0]) {', snippet('facades'))
+    elif name == 'people-portraits.js':
+        # The dialogue and voice already identify this resident as a woman;
+        # replace the stock male miller portrait with the household portrait.
+        edits.append(("town_alexandria_neighbour:'miller'", "town_alexandria_neighbour:'householder'"))
     elif name == 'mihr3d-engine.js':
         before('    facia(16.71,7.69,.23,.55,sand);',snippet('arcade'))
         before('  if (set) {   // the square sail',snippet('sails')+'  else ')
@@ -67,9 +71,19 @@ def visual(name, body, restore=False):
             hair:"#2c2119",hairStyle:"bun",beard:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
         }''')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_neighbour"){
+          // Existing voice and text describe a woman returning with an evening
+          // meal. Keep the ID and item gift, but remove the stock male miller.
+          Object.assign(Me,{alexNeighbour:true,sex:"f",len:"ankle",tunic:"#c9b58f",belt:"#765039",
+            mantle:{style:"palla",color:"#765c4a"},sling:false,props:[],head:"veil",headCol:"#b7a27e",
+            hair:"#30231c",hairStyle:"bun",beard:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
+        }''')
+        before('  const arms = [], legs = [];',snippet('neighbour'))
         before('  const arms = [], legs = [];',snippet('amphora_porter'))
         before('  const arms = [], legs = [];',snippet('book_apprentice'))
         before('  const arms = [], legs = [];',snippet('letter_passenger'))
+        before('  for (const [k, s] of [[0, -1], [1, 1]]) {\n    const hp = G();',snippet('neighbour_load'))
         before('      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);', '''      if(spec.quayHand||spec.deckHand){
         const coil=G(),line=bn();
         coil.position.set(.003,-.205,.016);
@@ -131,6 +145,20 @@ def visual(name, body, restore=False):
           o.torso.rotation.x*=1-.64*M;
           o.torso.rotation.z*=1-.72*M;
         }''')
+        before('if(this.spec.alexWalk)mhAlexPose(this,s,t)', '''if(this.spec.alexNeighbour){
+          const left=o.arms[0],right=o.arms[1],basket=o.torso.userData.mealBasket,gift=o.torso.userData.giftMelon;
+          // The carried basket stays supported. During speech the gift hand
+          // opens towards Adda without breaking wrist contact with the fruit.
+          left.shoulder.rotation.set(-.47,0,-.23);
+          left.elbow.rotation.set(-1.72,0,.10);
+          right.shoulder.rotation.set(-.38-.22*M,0,.18+.08*M);
+          right.elbow.rotation.set(-1.46+.22*M,0,-.06);
+          if(basket){basket.position.y=-.196-.008*M;basket.rotation.z=-.10+.025*M;}
+          if(gift){gift.position.z=.025+.012*M;gift.rotation.z=.08-.04*M;}
+          o.torso.rotation.x*=1-.58*M;
+          o.torso.rotation.z*=1-.72*M;
+          o.head.rotation.y*=1-.65*M;
+        }''')
         before('}/*mh-crowd*/Re.__mhAt=Q;', ''';if((it.spec.quayHand||it.spec.deckHand)&&ge.talkingId===ve.id&&ji>.01)
           mhPamounFace(gt,it);''')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
@@ -168,6 +196,14 @@ def visual(name, body, restore=False):
           me.focus.set(Me.x,H(Me.x,Me.z)+.20,Me.z);
           me.pitch=Math.atan2(.50,me.dist);
           me.yaw=Math.atan2(He,-ge)-.28;
+        }''')
+        before('if(ee.id==="alexandria_caesareum"&&Me.id===', '''if(ee.id==="alexandria_polis"&&Me.id==="town_alexandria_neighbour"){
+          // Keep her face, the offered fruit, basket and residential threshold
+          // above both Japanese and English dialogue panels.
+          me.dist=Math.max(1.52,(Re+.58)/(.94*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.16,Me.z);
+          me.pitch=Math.atan2(.53,me.dist);
+          me.yaw=Math.atan2(He,-ge)-.38;
         }''')
         before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))
         before('if (hc) col = mix(col, hair, hc);', '''if(spec.polisPortrait && hc){
@@ -213,6 +249,7 @@ def visual(name, body, restore=False):
         before(' function wheel(){',snippet('quay'))
         before(' function wheel(){',snippet('landing'))
         before(' function wheel(){',snippet('bookstall'))
+        before(' function wheel(){',snippet('neighbour_frontage'))
         before('for(const obj of streetDetails)obj.visible=', 'fly(v,time);illuminate(v,time);loadGrain(v,time);')
         a='let dd = c > 0 ? mhLivingFace(X, Y, !f) * hu * w * faceK : 0;'
         edits.append((a,a+'''

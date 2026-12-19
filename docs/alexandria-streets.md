@@ -95,6 +95,12 @@ On the eastern Mediterranean crossing, look aft for the raised cabin and forward
 
 Approach Anna at (5,4) on `v15_med_ship`. Her long tunic and arm-draped mantle are based only on a late second- or early third-century Egyptian comparison. Roman Egyptian letter folding, fibre ties, exterior addresses and seals are documented; Anna, the cloth weather wrap, basket, colours, route and carrying pose are reconstruction. Dialogue and saves are unchanged.
 
+### アゴリオンの近隣住民（2026-12-19）
+
+全市図 (347,382) の `town_alexandria_neighbour` は、夕食へ戻るという既存台詞と `melon` の取引を保ったまま個別化した。左腕の浅いヤシ葉風籠には細長い家用の `Cucumis melo`、右手には譲る小さい実を持つ。会話中も籠を支え、右前腕だけを相手へ開く。背後の住宅縁に、褪せた彩色基壇、漆喰、暗い見込み、敷居、部分的に開く木戸を追加した。戸口は視覚背景だけで、室内・衝突・出入口を増やさない。人物の性別・衣・籠・果実・戸口は創作または比較復元。根拠と確度は[街路と河岸の復元記録](landscape-3c.md)に記録した。
+
+Approach the resident at (347,382). Her face, offered fruit, supported basket and residential threshold remain above either language’s dialogue panel. The long household fruit follows comparative evidence for ancient `Cucumis melo`; the woman, meal, basket contents, doorway and hand-over are reconstruction. Dialogue, item state and saves are unchanged.
+
 ## 人と動物 / People and animals
 
 港では波止場の荷運び人（402, 297）の近くで **F** を押します。通常時は双耳の運搬壺を左肩に載せ、短い上衣と帯、肩荷を支える左腕、重心を前に置く立ち方が見えます。会話に入ると壺を足元へ立て、相手へ顔と視線を向けます。徒歩視点の会話カメラは、表情だけでなく手と接地した壺を同時に収めます。大港の船頭との会話は船と岸も見える構図を保ちます。**R** で乗れる荷車のロバと、籠を背負うロバでは馬具が違います。人物の容貌、表情、衣のひだ、毛色や動物のしぐさは演出です。

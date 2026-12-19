@@ -212,7 +212,18 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - **史料に基づく要素**　3世紀初頭の書簡現物 [Met 25.8](https://www.metmuseum.org/art/collection/search/251788)、ローマ期私信の折畳み・繊維紐・封印・外面宛名を解説する [Oxyrhynchus Papyri, “Daily Life”](https://oxyrhynchus.site.ox.ac.uk/daily-life)、外面の宛名をもつ3世紀書簡 [SB XIV 12107 / TM 30916](https://papyri.info/current/30916)。衣服の比較はアンティノオポリス出土2〜3世紀頃の女性像 [ISAW](https://isaw.nyu.edu/exhibitions/design-identity/highlights/images/shroud-of-a-woman-wearing-a-fringed-tunic/view)。
 - **推定・創作**　布を防湿外装とすること、包みの寸法・色・抱え方、封印の位置、籠と固定綱、船上の位置は創作。葬送像の装身具や身分を移植せず、封印文様と宛名も描かない。アンナの航海を伝える史料はない。
 
-次回はアンナを反復せず、アレクサンドリアの既存会話 `town_alexandria_neighbour` を街区背景、相互の向き、表情・身振り、日英の可読性から改修する。
+## 2026-12-19　アゴリオン街区の夕食へ戻る住民
+
+既存ID `town_alexandria_neighbour`（全市図 `alexandria_polis` のアゴリオン、347,382）を、汎用の男性製粉人から、夕食の買物を持って帰る住民へ個別化した。足首丈のチュニカ、腕掛けのマント、ヴェール、サンダルを着け、左前腕に浅い編籠を支え、右手で既存取引の小さなメロンを差し出す。籠には家用の細長い果実を残した。会話時は顔と肩をアッダーへ向け、顔・右手の果実・左の籠・背後の戸口を日英字幕の上に残す専用画角にした。既存の日本語・英語、三選択肢、`melon` 取得、人物・場所ID、衝突、保存形式は変えていない。
+
+- **アレクサンドリアの街区**　Grzegorz Majcherek, [“Streets and houses of Roman Alexandria revisited,” *Antiquity* 95 (2021), e4, pp. 1–8](https://doi.org/10.15184/aqy.2020.242), esp. pp. 2–6 はコム・エル＝ディッカで知られるローマ期住宅約13棟中10棟を整理し、街路網、狭い都市区画、プロスタス＝オイコス型と疑似ペリスタイルを組み合わせた住宅、彩色漆喰を論じる。[同論文PDF p. 6](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/71B9F539334D3FCA6A222D43FF0219D2/S0003598X20002422a.pdf/streets_and_houses_of_roman_alexandria_revisited.pdf#page=6) の単色基壇と石積みを模した漆喰を、戸口脇の褪せた基壇色の比較根拠にした。発掘家屋は主に1〜2世紀建設で、個々の3世紀立面を保存しない。
+- **2〜3世紀の居住継続**　Grzegorz Majcherek, [“Excavations at Kom el-Dikka in Alexandria in the 1989 Season,” *PAM* I (1990), pp. 32–43](https://www.pcma.uw.edu.pl/wp-content/uploads/pam/PAM_1989_I/483.pdf) は調査区を私的・居住建築が占め、初期〜中期ローマ期を1〜3世紀と区分する。戸口の位置、寸法、片開きの木戸、敷居摩耗と剥落は、この既存地点を住宅前と読ませるための推定で、発掘平面の複製ではない。
+- **籠の比較資料**　Kelsey Museum, [*Karanis: An Egyptian Town in Roman Times*, 2nd ed. (2004), p. 40](https://prod.lsa.umich.edu/content/dam/kelsey-assets/kelsey-publications/pdfs/Karanis_an_Egyptian_Town.pdf#page=40) はローマ期カラニスの二把手の大型籠、浅い丸籠、小型籠を図示する。[Investigating Color in Roman Egypt, “Textile & Basketry Case Studies”](https://sites.lsa.umich.edu/color-roman-egypt/textiles-baskets/) はカラニスから数百点の編組・コイル状ヤシ葉籠が出土し、色模様もあることを示す。アレクサンドリア固有の籠ではないため、無文の浅い籠というエジプト内比較に限った。
+- **果実の形と年代**　Harry S. Paris, Marie-Christine Daunay & Jules Janick, [“The Cucurbits of Mediterranean Antiquity,” *Annals of Botany* 100 (2007), 1441–1457](https://pmc.ncbi.nlm.nih.gov/articles/PMC2759226/) はエジプト図像とローマ期文献を再検討し、`Cucumis melo`、とくにチャテ群・細長い形が古代からローマ期に一般的で、丸い甘味メロンは相対的に少ないと結論する。現代の網目メロンを避け、細長い黄緑の実にした。品種、熟度、アレクサンドリアでの購入季節は未確認。
+
+**記録に基づく範囲**は、ローマ期アレクサンドリアの街路沿い住宅と彩色漆喰、ローマ領エジプトの編籠、古代・ローマ期の `Cucumis melo` である。**妥当な再構成**は、街区の壁際に浅い戸口を設け、住民が籠を前腕で支えること。**創作**は、住民の性別・容貌・衣色、夕食と知人関係、二個の果実、籠と戸口の寸法・配置、片開き木戸、譲渡姿勢、表情、光、専用カメラである。後代の聖堂、ビザンツ期の列柱路、現代コム・エル＝ディッカの保存壁・足場を混入させていない。
+
+次回はこの住民を反復せず、アレクサンドリア既存会話の未改修範囲を記録順に進める。第一候補は全市図の `town_alexandria_dockworker` 以外の港湾話者、または `pharos_f2` の既存水夫・窓番について、相互の向き、接地、身振りと日英画角を点検する。
 
 ## アレクサンドリア、カイサレイオンの船乗り（2026-12-17）
 

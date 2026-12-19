@@ -19,7 +19,7 @@
     victor:'scribe',horion:null,tapis:'basketweaver',paulos:null,v13_ardashir:'sailor',
     v13_athanasia:'inkmaker',v13_apion:'sailor',v13_thermouthis:'gardener',
     town_kirkuk_host:'householder',town_dura_neighbour:'householder',town_aila_household:'householder',
-    town_palmyra_banquet:'miller',town_alexandria_neighbour:'miller',
+    town_palmyra_banquet:'miller',town_alexandria_neighbour:'householder',
     town_memphis_potter:'potter',town_aila_kiln:'potter',
     town_palmyra_stoneworker:'stoneworker',town_wadi_hammamat_stone:'stoneworker',
     temple_medinet_habu_person_neighbor:'householder',

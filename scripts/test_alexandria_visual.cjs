@@ -4,6 +4,7 @@ const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
 const engine=read('public/assets/modules/mihr3d-engine.js');
 const sites=read('public/assets/modules/monument-sites.js');
+const portraits=read('public/assets/modules/people-portraits.js');
 const window={};
 const source=engine.replace('window.Mihr3D={','{const Xe={y:.72},te={b:0};'+read('scripts/alexandria_light.js')+
   '\nwindow.test={mhShipMesh,mhPolisFinish,mhPharosTerraceDetails,mhPharosLanternDetails,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In};}window.Mihr3D={');
@@ -211,6 +212,36 @@ for(let i=0;i<=60;i++){
 }
 assert.ok(engine.includes('Me.id==="v15_med_ship_passenger"'));
 assert.ok(engine.includes('Anna')||engine.includes('anna-wrapped-letter'));
+// The returning Alexandrian resident is no longer the stock male miller.
+// She carries one long household melon and presents the smaller gift while
+// the residential threshold remains behind the dedicated dialogue camera.
+const neighbourWindow={};
+vm.runInNewContext(engine.replace('window.Mihr3D={',`{
+  const It={id:'alexandria_polis',parentCity:'alexandria',theme:'alexandria'};
+  const ee={id:'town_alexandria_neighbour',name:'夕食の支度に戻る住人',townsfolk:true,look:{sex:'f'},key:'oasis_healer'};
+  const Me=mhDressSpec(P0(ee.key,ee,'egypt'),It,ee,false);
+  mhBearingSpec(Me,It,ee,ee.key,false);
+  ${costume}
+  window.neighbour=new Vc(Me,new on(),{x:347,z:382});
+}window.Mihr3D={`),{window:neighbourWindow,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const neighbour=neighbourWindow.neighbour,meal=neighbour.rig.torso.userData.mealBasket,gift=neighbour.rig.torso.userData.giftMelon;
+assert.equal(neighbour.spec.alexNeighbour,true);
+assert.equal(neighbour.spec.sex,'f');
+assert.equal(neighbour.spec.len,'ankle');
+assert.deepEqual(Array.from(neighbour.spec.props),[]);
+assert.equal(meal.name,'neighbour-evening-basket');
+assert.equal(gift.name,'neighbour-small-melon');
+for(let i=0;i<=60;i++){
+  neighbour.talk=i/60;neighbour.targetHeading=i*.028;neighbour.update(.05,i/20);
+  neighbour.root.updateMatrixWorld(true);
+  assert.ok(meal.matrixWorld.elements.every(Number.isFinite));
+  assert.ok(gift.matrixWorld.elements.every(Number.isFinite));
+  assert.ok(neighbour.rig.arms[0].elbow.rotation.x<-1.6);
+  assert.ok(neighbour.rig.arms[1].elbow.rotation.x<-1.1);
+}
+assert.ok(engine.includes('Me.id==="town_alexandria_neighbour"'));
+assert.ok(engine.includes('function neighbourFrontage()'));
+assert.match(portraits,/town_alexandria_neighbour:'householder'/);
 const merchant={kind:'merchant',len:.92,sail:'furled',col:'#226063'};
 const east=mhShipMesh({...merchant,boarding:true});
 assert.ok(east.p.length>mhShipMesh(merchant).p.length);

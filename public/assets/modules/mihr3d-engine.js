@@ -20355,6 +20355,13 @@ if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso); toMesh(skir
     torso.userData.grainBag=meshes[meshes.length-1];
   }
   else if (props.includes('sack')) { const b = bn(); b.add(_i(.075, 10, 8), '#a8946a', {p: [0, .22, -.13], s: [1.2, 1.1, .8]}); addBn(torso, b); }
+// The existing Alexandrian neighbour is returning with provisions for the
+// evening meal.  Roman Egyptian palm-leaf baskets and Cucumis melo are
+// documented, but this woman, the contents and the hand-over are fictional.
+if(spec.alexNeighbour){
+  spec.props=[];
+}
+
 // A named quay porter carries a transport amphora over the left shoulder.
 // The load is set upright before conversation so the established dialogue
 // never asks him to speak while bearing it.  The vessel type and exact pose
@@ -20466,6 +20473,40 @@ if(spec.letterPassenger){
     addBn(el, b);
     sh.rotation.z = s * .05; arms.push({shoulder: sh, elbow: el, side: s});
   }
+// Add the load only after the two arm joints exist. The left forearm carries
+// a shallow plaited basket; the right hand presents the smaller chate/snake
+// melon described by the unchanged item-gift dialogue.
+if(spec.alexNeighbour){
+  const weave='#aa824d',dark='#6d4d2f',rim='#c39b62',fruit='#a9a54f',stem='#61713c';
+  const basket=G(),b=bn();
+  basket.name='neighbour-evening-basket';
+  basket.position.set(-.005,-.196,.032);
+  basket.rotation.set(.03,0,-.10);
+  arms[0].elbow.add(basket);
+  b.add(En([[0,0],[.086,.004],[.105,.055],[.112,.105],[.107,.119]],14),weave,{p:[0,-.015,0]});
+  for(let i=0;i<5;i++)b.add(Ki(.0024,.0024,.205,5),i%2?dark:rim,
+    {p:[0,.028+i*.018,0],r:[0,0,Math.PI/2]});
+  for(const x of [-.088,.088]){
+    b.add(Ki(.006,.006,.145,6),dark,{p:[x,.118,0]});
+  }
+  b.add(Ki(.006,.006,.178,6),dark,{p:[0,.186,0],r:[0,0,Math.PI/2]});
+  // One longer household fruit remains in the basket. Long-fruited forms of
+  // C. melo are safer than a modern netted cantaloupe silhouette.
+  b.add(Ki(.033,.040,.142,12),fruit,{p:[-.014,.123,.018],r:[0,0,Math.PI/2]});
+  b.add(Ki(.006,.006,.021,6),stem,{p:[-.087,.123,.018],r:[0,0,Math.PI/2]});
+  addBn(basket,b);
+  const gift=G(),g=bn();
+  gift.name='neighbour-small-melon';
+  gift.position.set(.001,-.206,.025);
+  gift.rotation.set(.05,0,.08);
+  arms[1].elbow.add(gift);
+  g.add(Ki(.029,.035,.112,12),'#b6ad52',{r:[0,0,Math.PI/2]});
+  g.add(Ki(.005,.005,.018,6),stem,{p:[-.064,0,0],r:[0,0,Math.PI/2]});
+  addBn(gift,g);
+  torso.userData.mealBasket=basket;
+  torso.userData.giftMelon=gift;
+}
+
   for (const [k, s] of [[0, -1], [1, 1]]) {
     const hp = G(); hp.position.set(s * hipX, 0, 0); body.add(hp);
     const kn = G(); kn.position.set(0, -.241, 0); hp.add(kn);
@@ -20649,6 +20690,19 @@ B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.
           }
           o.torso.rotation.x*=1-.64*M;
           o.torso.rotation.z*=1-.72*M;
+        }if(this.spec.alexNeighbour){
+          const left=o.arms[0],right=o.arms[1],basket=o.torso.userData.mealBasket,gift=o.torso.userData.giftMelon;
+          // The carried basket stays supported. During speech the gift hand
+          // opens towards Adda without breaking wrist contact with the fruit.
+          left.shoulder.rotation.set(-.47,0,-.23);
+          left.elbow.rotation.set(-1.72,0,.10);
+          right.shoulder.rotation.set(-.38-.22*M,0,.18+.08*M);
+          right.elbow.rotation.set(-1.46+.22*M,0,-.06);
+          if(basket){basket.position.y=-.196-.008*M;basket.rotation.z=-.10+.025*M;}
+          if(gift){gift.position.z=.025+.012*M;gift.rotation.z=.08-.04*M;}
+          o.torso.rotation.x*=1-.58*M;
+          o.torso.rotation.z*=1-.72*M;
+          o.head.rotation.y*=1-.65*M;
         }if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),n.fragmentShader=n.fragmentShader.replace("#include <common>",`#include <common>
 uniform float uRim;
 uniform vec3 uRimColor;`+(!e&&i.uCut?`
@@ -21243,6 +21297,35 @@ function bookCorner(){
   streetDetails.push(prop);
 }
 bookCorner();
+// A legible residential threshold behind town_alexandria_neighbour at
+// up(69),up(76)=(347,382). Kom el-Dikka supports Roman domestic frontage and
+// painted plaster in Alexandria; this exact doorway, colours and fittings are
+// reconstruction and add no collision or room.
+function neighbourFrontage(){
+  const m=mhRegMesh(),plaster=Ee('#d8c8a7'),worn=Ee('#b59f7c'),socle=Ee('#855846');
+  const wood=Ee('#62412d'),shadow=Ee('#211c18'),stone=Ee('#b9aa8d'),iron=Ee('#4d4740');
+  plank(m,0,1.44,.12,4.10,2.88,.18,plaster);
+  plank(m,0,.36,.225,4.12,.72,.035,socle);
+  // Recessed opening, sill and two jambs. The left leaf is left partly open.
+  plank(m,0,1.20,.222,1.33,2.36,.045,shadow);
+  plank(m,-.82,1.20,.25,.26,2.46,.22,worn);
+  plank(m,.82,1.20,.25,.26,2.46,.22,worn);
+  plank(m,0,2.46,.25,1.90,.22,.22,worn);
+  plank(m,0,.085,.55,1.88,.17,.72,stone);
+  plank(m,-.44,1.19,.29,.54,2.18,.075,wood);
+  for(let y=.28;y<2.15;y+=.31)plank(m,-.44,y,.334,.51,.025,.025,iron);
+  // A shallow plaster loss and wear along the step; no invented inscription.
+  plank(m,1.43,1.83,.224,.76,.47,.024,worn);
+  plank(m,-1.46,.76,.224,.63,.31,.024,worn);
+  const prop=mesh(root,m.geo());
+  prop.name='alexandria-neighbour-frontage';
+  prop.position.set(344.53,H(344.53,382),382);
+  prop.rotation.y=Math.PI/2;
+  prop.scale.setScalar(.242);
+  streetDetails.push(prop);
+}
+neighbourFrontage();
+
  function wheel(){
    const a=mhRegMesh();
    for(const s of [-1,1]){
@@ -21601,6 +21684,13 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
             mantle:{style:"palla",color:"#76575b"},sling:false,props:[],head:"veil",headCol:"#76575b",
             hair:"#2c2119",hairStyle:"bun",beard:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
+        }if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_neighbour"){
+          // Existing voice and text describe a woman returning with an evening
+          // meal. Keep the ID and item gift, but remove the stock male miller.
+          Object.assign(Me,{alexNeighbour:true,sex:"f",len:"ankle",tunic:"#c9b58f",belt:"#765039",
+            mantle:{style:"palla",color:"#765c4a"},sling:false,props:[],head:"veil",headCol:"#b7a27e",
+            hair:"#30231c",hairStyle:"bun",beard:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
         }if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
           Object.assign(Me,{deckHand:true,len:"knee",tunic:"#b35437",belt:"#673823",mantle:null,sling:false,props:[],head:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
@@ -21643,6 +21733,13 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
           me.focus.set(Me.x,H(Me.x,Me.z)+.20,Me.z);
           me.pitch=Math.atan2(.50,me.dist);
           me.yaw=Math.atan2(He,-ge)-.28;
+        }if(ee.id==="alexandria_polis"&&Me.id==="town_alexandria_neighbour"){
+          // Keep her face, the offered fruit, basket and residential threshold
+          // above both Japanese and English dialogue panels.
+          me.dist=Math.max(1.52,(Re+.58)/(.94*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.16,Me.z);
+          me.pitch=Math.atan2(.53,me.dist);
+          me.yaw=Math.atan2(He,-ge)-.38;
         }if(ee.id==="alexandria_caesareum"&&Me.id==="alexandria_caesareum_sailor")mhPamounFrame(me,He,ge,Re,Ae/J)}Me||(me.id=null),me.t+=((Me?1:0)-me.t)*(1-Math.exp(-F*3.4)),!Me&&me.t<.002&&(me.t=0),me.e=me.t*me.t*(3-2*me.t)}// Third-person camera: fixed at character height, independent of the diorama's
 // site-specific sightseeing offsets. Shorten toward the player at obstructions.
 function mhWalkCamera(dt, pos, width, height) {
