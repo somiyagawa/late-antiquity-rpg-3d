@@ -7112,8 +7112,11 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
             box(x0 + 11.6, 0, zc, 1.5, .7, .9, lime3);                                                       // the crown, broken
             for (let i = 0; i < 7; i++) e.prism(xi(x0 + 1 + i * 1.7, zc + (i % 2 ? 1.25 : -1.25), .55, 14), 0, .16, dust, EA);   // earth against it
           }
-          // the court of Apis: the wall covered with figures, the door to the dromos, the statues bearing the beams of the roof,
-          // the stall with its window, the shrine of the dam, the bull in the court, straw (all forms: estimates)
+          // The court of Apis. Herodotus 2.153 supplies the figured court and the twelve-cubit load-bearing statues; Strabo
+          // 17.1.31 supplies the stall, viewing door, dam's shrine and the bull's black coat with small white areas. Neither source
+          // describes the court in AD 240–270. Markovic (2016, 2018) stresses that its plan is unknown and that the coherent history
+          // of the cult is hard to trace after the first decades of the 3rd century. The uneven masonry, lost architraves, abraded
+          // reliefs, silt and two fallen statues below are therefore a deliberately legible, conservative reconstruction, not finds.
           e.quad([AC.x0 - .5, .03, AC.y0 - .5], [AC.x1 + .5, .03, AC.y0 - .5], [AC.x1 + .5, .03, AC.y1 + .5], [AC.x0 - .5, .03, AC.y1 + .5], lime2, PL, [83, -5, 35]);
           const CWH = 3.9;
           span(AC.x0 - .5, AC.x1 + .5, AC.y0 - .5, AC.y0 + .5, 0, CWH, lime2); span(AC.x0 - .5, AC.x1 + .5, AC.y1 - .5, AC.y1 + .5, 0, CWH, lime2);
@@ -7121,19 +7124,46 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
           span(AC.x0 - .5, AC.x0 + .5, AC.y0 - .5, AC.door[0] - .5, 0, CWH, lime2); span(AC.x0 - .5, AC.x0 + .5, AC.door[1] + .5, AC.y1 + .5, 0, CWH, lime2);
           span(AC.x0 - .9, AC.x0 + .9, AC.door[0] - 1.2, AC.door[0] - .5, 0, 4.8, lime); span(AC.x0 - .9, AC.x0 + .9, AC.door[1] + .5, AC.door[1] + 1.2, 0, 4.8, lime);   // the gateway
           span(AC.x0 - .9, AC.x0 + .9, AC.door[0] - 1.2, AC.door[1] + 1.2, 3.9, .9, lime); span(AC.x0 - 1.0, AC.x0 + 1.0, AC.door[0] - 1.3, AC.door[1] + 1.3, 4.8, .25, lime2);
-          for (const [x0, z0, x1, z1] of [[AC.x0 + .52, 26, AC.x0 + .52, 32], [AC.x0 + .52, 38, AC.x0 + .52, 44], [74, AC.y0 + .52, 90, AC.y0 + .52], [74, AC.y1 - .52, 90, AC.y1 - .52]])   // the figures on the inner faces
-            for (let k = 0; k < 6; k++) { const t0 = k / 6, t1 = (k + .8) / 6; e.quad([x0 + (x1 - x0) * t0, .6, z0 + (z1 - z0) * t0], [x0 + (x1 - x0) * t1, .6, z0 + (z1 - z0) * t1], [x0 + (x1 - x0) * t1, 2.6, z0 + (z1 - z0) * t1], [x0 + (x1 - x0) * t0, 2.6, z0 + (z1 - z0) * t0], k % 2 ? lime3 : paint, PL, [83, 2, 35]); }
-          const statue = (x, z) => {                                           // an Osiride figure, about 6 m with its abacus
-            box(x, 0, z, .8, .3, .8, lime3); box(x, .3, z, .52, 2.3, .44, lime); box(x, 2.6, z, .32, .38, .32, lime);
-            box(x, 2.98, z, .46, .22, .4, lime2); box(x, 3.2, z, .74, .25, .74, lime2);
-            for (const s of [-1, 1]) box(x + s * .05, 1.7, z + .2, .2, .2, .12, lime2);   // the crossed arms
+          for (const [x0, z0, x1, z1, worn] of [[AC.x0 + .52, 26, AC.x0 + .52, 32, 1], [AC.x0 + .52, 38, AC.x0 + .52, 44, 2], [74, AC.y0 + .52, 90, AC.y0 + .52, 0], [74, AC.y1 - .52, 90, AC.y1 - .52, 3]])
+            for (let k = 0; k < 6; k++) {                                      // surviving islands of painted figures, not restored scenes
+              if ((k + worn) % 5 === 0) continue;
+              const t0 = k / 6, t1 = (k + .66 + hash(k, worn) * .16) / 6, y0 = .55 + hash(k, worn + 7) * .18, y1 = 2.25 + hash(k, worn + 9) * .35;
+              e.quad([x0 + (x1 - x0) * t0, y0, z0 + (z1 - z0) * t0], [x0 + (x1 - x0) * t1, y0, z0 + (z1 - z0) * t1], [x0 + (x1 - x0) * t1, y1, z0 + (z1 - z0) * t1], [x0 + (x1 - x0) * t0, y1, z0 + (z1 - z0) * t0], (k + worn) % 3 ? lime3 : paint, PL, [83, 2, 35]);
+            }
+          const fallen = new Set([2, 13]);
+          const statue = (x, z, i) => {                                        // anthropomorphic support, c. 12 cubits / 6 m including abacus
+            const chip = i % 4 === 1 ? lime3 : lime, back = i % 3 === 0 ? lime2 : lime3;
+            box(x, 0, z, .92, .22, .88, lime3);
+            if (fallen.has(i)) {                                                // a visible hypothesis for later-3rd-century damage
+              box(x, .22, z - .12, .52, .72, .42, back); box(x + .28, .05, z + .35, .74, .30, .38, chip);
+              box(x - .34, .03, z - .32, .40, .24, .34, lime2); e.prism(xi(x + .38, z - .28, .20, 8), .04, .27, chip, ASH);
+              return;
+            }
+            box(x, .22, z - .17, .48, 2.66, .30, back);                         // the back pillar carrying the abacus
+            box(x - .15, .22, z + .10, .22, .86, .25, chip); box(x + .15, .22, z + .10, .22, .86, .25, chip); // legs
+            box(x, 1.08, z + .08, .60, .48, .40, lime2);                        // short kilt
+            box(x, 1.56, z + .05, .58, .74, .38, chip);                         // torso
+            box(x, 2.24, z + .03, .72, .17, .38, chip);                         // shoulders
+            box(x - .36, 1.54, z + .05, .15, .72, .22, chip);
+            if (i % 6 !== 4) box(x + .36, 1.54, z + .05, .15, .72, .22, chip);  // one weathered-away arm
+            box(x, 2.41, z + .04, .34, .36, .31, chip);                         // head
+            box(x, 2.38, z - .02, .50, .42, .28, back);                         // wig against the back pillar
+            box(x, 2.77, z - .10, .50, .16, .34, back);                         // load pad
+            box(x, 2.93, z, .78, .27, .76, lime2);                              // abacus, total c. 3.2 scene units
+            box(x, 1.42, z + .27, .12, .30, .07, lime3);                        // worn apron fold
           };
-          for (const [x, y] of RING) statue(x, y);
-          const RB = 3.45;                                                     // the beams of the roof over the walk round the court (slabs left out to show the court)
-          span(74.6, 87.4, 26.6, 27.4, RB, .35, lime2); span(74.6, 87.4, 42.6, 43.4, RB, .35, lime2);
-          span(74.6, 75.4, 27.4, 42.6, RB, .35, lime2); span(86.6, 87.4, 27.4, 42.6, RB, .35, lime2);
-          for (const x of [75, 78, 81, 84, 87]) { span(x - .2, x + .2, AC.y0 + .5, 26.6, RB, .3, lime3); span(x - .2, x + .2, 43.4, AC.y1 - .5, RB, .3, lime3); }
-          for (const z of [30, 33, 37, 40]) span(AC.x0 + .5, 74.6, z - .2, z + .2, RB, .3, lime3);
+          RING.forEach(([x, y], i) => statue(x, y, i));
+          const RB = 3.20;                                                       // broken architraves; roof slabs omitted so the court stays readable
+          for (const [a, b, z] of [[74.6, 80.4, 27], [81.0, 86.5, 27], [74.6, 77.4, 43], [78.1, 86.5, 43]]) span(a, b, z - .4, z + .4, RB, .34, lime2);
+          for (const [a, b, x] of [[27.4, 33.0, 75], [33.6, 39.8, 75], [40.4, 42.6, 75], [27.4, 36.5, 87], [37.2, 42.6, 87]]) span(x - .4, x + .4, a, b, RB, .34, lime2);
+          for (const [x, z, rot] of [[81.0, 27.7, 0], [77.3, 42.2, 1], [75.8, 33.2, 2], [86.2, 37.0, 3]]) {
+            box(x, .02, z, 1.25, .22, .42, rot % 2 ? lime3 : lime2);             // fallen architrave pieces
+            e.prism(xi(x + .55, z + .28, .16, 6), .02, .20, lime3, ASH);
+          }
+          for (let i = 0; i < 18; i++) {                                        // sand, lime chips and traffic wear along the ambulatory
+            const a = i / 18 * Math.PI * 2, x = 81 + Math.cos(a) * (5.6 + hash(i, 2) * 1.2), z = 35 + Math.sin(a) * (6.7 + hash(i, 3));
+            e.prism(xi(x, z, .08 + hash(i, 4) * .15, 5 + i % 3), .01, .05 + hash(i, 5) * .07, i % 4 ? dust : lime3, EA);
+          }
           // the stall of Apis with its window on the court, and its door
           span(STALL.x0 - .5, STALL.x1 + .5, STALL.y0 - .5, STALL.y1 + .5, 0, 3.6, lime); span(STALL.x0 - .7, STALL.x1 + .5, STALL.y0 - .7, STALL.y1 + .7, 3.6, .3, lime2);
           e.quad([STALL.x0 - .52, 1.3, 34.4], [STALL.x0 - .52, 1.3, 35.6], [STALL.x0 - .52, 2.3, 35.6], [STALL.x0 - .52, 2.3, 34.4], dark, PL, [86, 2, 35]);
@@ -7146,16 +7176,24 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
           // the bull: black, with a white forehead and a small white mark on the flank, facing west towards the visitors
           {
             const [bx, bz] = [BULL[0] + .5, BULL[1]], hide = St('#2a221c'), hide2 = St('#3a3028');
-            box(bx + .05, .5, bz, .8, .42, .44, hide);                                                   // the barrel of the body
-            box(bx + .5, .52, bz, .3, .4, .4, hide); box(bx + .62, .62, bz, .14, .28, .34, hide2);      // the hindquarters, narrowing
-            box(bx - .42, .5, bz, .26, .46, .42, hide); box(bx - .38, .96, bz, .22, .1, .3, hide2);      // the chest and the hump
-            box(bx - .5, .36, bz, .16, .2, .14, hide);                                                   // the dewlap
-            box(bx - .68, .62, bz, .22, .22, .24, hide); box(bx - .86, .5, bz, .22, .24, .2, hide); box(bx - .98, .48, bz, .06, .14, .16, hide2);   // neck, head and muzzle, a little lowered
-            box(bx - .95, .64, bz, .06, .1, .12, white);                                                  // the white forehead
-            for (const s of [-1, 1]) { box(bx - .8, .76, bz + s * .14, .05, .05, .12, St('#d8ccb0')); box(bx - .82, .8, bz + s * .22, .05, .1, .05, St('#d8ccb0')); }   // horns
-            box(bx + .05, .66, bz - .23, .26, .12, .02, white);                                           // a mark on the flank (estimate)
-            for (const [dx, dz] of [[-.42, -.14], [-.42, .14], [.52, -.14], [.52, .14]]) { box(bx + dx, .14, bz + dz, .09, .38, .09, hide); box(bx + dx, 0, bz + dz, .1, .14, .1, St('#1a1410')); }
-            box(bx + .72, .4, bz, .04, .5, .04, hide);                                                 // the tail
+            box(bx + .02, .50, bz, .82, .38, .48, hide); box(bx + .06, .78, bz, .68, .24, .43, hide2); // deep barrel and rounded back
+            box(bx + .47, .48, bz, .32, .42, .43, hide); box(bx + .64, .55, bz, .16, .32, .34, hide2); // pelvis narrowing to the rump
+            box(bx - .40, .48, bz, .27, .50, .44, hide); box(bx - .37, .94, bz, .30, .13, .34, hide2); // shoulder and withers
+            box(bx - .52, .36, bz, .18, .33, .18, hide); box(bx - .58, .25, bz, .12, .25, .12, hide2); // dewlap, free of the forelegs
+            box(bx - .62, .61, bz, .30, .30, .31, hide); box(bx - .79, .53, bz, .22, .27, .24, hide);  // sloping neck and poll
+            box(bx - .93, .46, bz, .26, .24, .22, hide); box(bx - 1.08, .43, bz, .13, .14, .18, hide2); // lowered head and broad muzzle
+            box(bx - .99, .59, bz, .08, .13, .13, white);                                               // Strabo's white forehead
+            for (const s of [-1, 1]) {
+              box(bx - .89, .55, bz + s * .14, .12, .07, .12, hide2);                                  // ears
+              e.tri([bx - .83, .72, bz + s * .10], [bx - .78, .84, bz + s * .18], [bx - .86, .76, bz + s * .28], St('#d8ccb0'), [bx - 1, .7, bz], ASH); // short curved horn silhouette
+              box(bx - 1.13, .46, bz + s * .07, .018, .018, .018, St('#14100d'));                       // nostrils
+            }
+            box(bx + .04, .65, bz - .245, .24, .11, .025, white);                                       // a small flank patch; no 362 crescent
+            for (const [dx, dz, bend] of [[-.37, -.16, -.03], [-.37, .16, .03], [.48, -.16, .04], [.48, .16, -.04]]) {
+              box(bx + dx, .20, bz + dz, .105, .36, .11, hide); box(bx + dx + bend, .06, bz + dz, .09, .18, .09, hide2);
+              box(bx + dx + bend - .025, 0, bz + dz, .14, .075, .16, St('#17120f'));                      // cloven hoof mass and ground contact
+            }
+            box(bx + .73, .43, bz, .045, .44, .045, hide); box(bx + .75, .20, bz, .09, .10, .09, hide2); // tail and tuft
             for (let i = 0; i < 9; i++) e.quad([79 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], [79 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], straw, EA, [82, -5, 38]);
             box(84.6, 0, 40.6, 1.2, .35, .4, lime3);                                                      // a trough
           }

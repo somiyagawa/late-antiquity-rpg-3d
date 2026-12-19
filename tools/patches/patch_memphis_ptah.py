@@ -10,17 +10,41 @@ from the city of Memphis (a door at (10, 4), between the temple of Ptah and the 
 Running it on its own output changes nothing.
 Translations: memphis-ptah-i18n.json (add_dict_entries.py).
 """
-import os, sys
+import mmap, os, sys
 src, dst = sys.argv[1:]
 here = os.path.dirname(os.path.abspath(__file__))
-d = open(src, 'rb').read()
-tag = b'<script data-offline-module="monument-sites.js">'; assert d.count(tag) == 1
-a = d.index(tag) + len(tag); b = d.index(b'</script>', a); js = d[a:b].decode('utf-8')
-block = open(os.path.join(here, 'memphis-ptah.template.js'), encoding='utf-8').read()
-start, end = '    /*mh-memphis-ptah*/', '    /*mh-memphis-ptah-end*/\n'
-if start in js:
-    i = js.index(start); j = js.index(end, i) + len(end); js = js[:i] + block + js[j:]
-else:
-    anchor = '    /*mh-saqqara-serapeum-end*/\n'; assert js.count(anchor) == 1, 'run patch_saqqara_serapeum.py first'
-    k = js.index(anchor) + len(anchor); js = js[:k] + block + js[k:]
-open(dst, 'wb').write(d[:a] + js.encode('utf-8') + d[b:])
+tag = b'<script data-offline-module="monument-sites.js">'
+block = open(os.path.join(here, 'memphis-ptah.template.js'), 'rb').read()
+start, end = b'    /*mh-memphis-ptah*/', b'    /*mh-memphis-ptah-end*/\n'
+anchor = b'    /*mh-saqqara-serapeum-end*/\n'
+
+def copy_range(source, target, begin, stop, chunk=8 * 1024 * 1024):
+    source.seek(begin)
+    remaining = stop - begin
+    while remaining:
+        data = source.read(min(chunk, remaining))
+        if not data:
+            raise EOFError('unexpected end of standalone HTML')
+        target.write(data)
+        remaining -= len(data)
+
+with open(src, 'rb') as source, mmap.mmap(source.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+    tag_at = mm.find(tag)
+    assert tag_at >= 0 and mm.find(tag, tag_at + 1) < 0, 'expected one monument-sites.js module'
+    module_at = tag_at + len(tag)
+    module_end = mm.find(b'</script>', module_at)
+    assert module_end >= 0
+    i = mm.find(start, module_at, module_end)
+    if i >= 0:
+        assert mm.find(start, i + 1, module_end) < 0, 'duplicate Memphis patch block'
+        j = mm.find(end, i, module_end)
+        assert j >= 0
+        j += len(end)
+    else:
+        k = mm.find(anchor, module_at, module_end)
+        assert k >= 0 and mm.find(anchor, k + 1, module_end) < 0, 'run patch_saqqara_serapeum.py first'
+        i = j = k + len(anchor)
+    with open(dst, 'xb') as target:
+        copy_range(source, target, 0, i)
+        target.write(block)
+        copy_range(source, target, j, mm.size())
