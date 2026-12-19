@@ -37,6 +37,8 @@ The ship uses the existing grain vessel's hull, deck and painted panels. Cabin f
 
 The most useful checks are the stalls around (432, 401) by day and night, the grain ship at (406, 282), and a view across the harbour towards the west at dusk. Drag and zoom while moving and check the footing, ropes, water and horizon. The previous city grid, period, texts and routes are unchanged.
 
+At the Mouseion-side booksellers' corner (about 407,352), the existing fictional apprentice now cradles three closed papyrus rolls instead of the generic bound-book prop. Blank hanging title tags and a low roll rack make his task of locating stock visible. One hand remains free for speech, and the close camera keeps the speaker, gesture and rolls above the Japanese or English dialogue panel. The rack, individual, stock and exact corner are reconstruction; no title or ancient shop sign is invented.
+
 ## Returning to Alexandria
 
 The hosted field resolves the original Alexandria, Great Harbour, Brucheion and book market entries onto one street grid. The original boards remain the source of conversation and discovery IDs. Their thirteen people and fourteen records retain those IDs on the streets. Exits from the inn, letter house, lighthouse and ship now lead back near their street entrances. Individual rooms, sanctuaries, lighthouse approaches and voyages still have their own maps. The city exit menu offers four directional routes plus the voyage to Maiuma. The local plan only draws tiles in the camera viewport.

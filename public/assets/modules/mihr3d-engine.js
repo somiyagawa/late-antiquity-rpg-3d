@@ -20382,6 +20382,31 @@ if(spec.amphoraPorter){
   handle(-1);handle(1);addBn(carrier,b);
   torso.userData.amphoraLoad=carrier;
 }
+// The fictional apprentice at the Mouseion corner carries a small group of
+// papyrus book-rolls. Their hanging labels are intentionally blank: title
+// tags are documented in Roman Egypt, but no title can be assigned to this
+// invented Alexandrian stock. The right arm remains free for conversation.
+if(spec.bookApprentice){
+  const bundle=G(),b=bn();
+  bundle.name='bookseller-labelled-rolls';
+  bundle.position.set(.006,.006,.092);
+  bundle.rotation.set(.10,0,-.045);
+  torso.add(bundle);
+  const papyrus=['#dfc998','#ead8a9','#d4b982'],edge='#8c6842',ink='#5b4030';
+  for(let i=0;i<3;i++){
+    const y=.052-i*.051,z=(i===1?.021:-.004),len=.176-i*.008;
+    b.add(Ki(.018,.018,len,14),papyrus[i],{p:[-.006,y,z],r:[0,0,Math.PI/2]});
+    for(const x of [-len/2,len/2])
+      b.add(Ki(.021,.021,.006,14),edge,{p:[x-.006,y,z],r:[0,0,Math.PI/2]});
+    // A cord and a hanging sillybos/pittakion. No simulated script.
+    b.add(ms(.021,.0026,4,12),ink,{p:[.042,y,z],r:[Math.PI/2,0,0]});
+    const tagX=.056+i*.014;
+    b.add(nn(.018,.027,.0025),papyrus[(i+1)%3],{p:[tagX,y-.033,z+.004],r:[0,0,.08*(i-1)]});
+    b.add(Ki(.0018,.0018,.026,5),ink,{p:[tagX,y-.014,z+.003]});
+  }
+  addBn(bundle,b);
+  torso.userData.bookBundle=bundle;
+}
   const arms = [], legs = [];
   for (const [k, s] of [[0, -1], [1, 1]]) {
     const sh = G(); sh.position.set(s * shX, .262, -.006); torso.add(sh);
@@ -20575,6 +20600,19 @@ B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.
           arm.elbow.rotation.x=arm.elbow.rotation.x*k-2.06*carry;
           o.torso.rotation.x=o.torso.rotation.x*k+.115*carry;
           o.torso.rotation.z=o.torso.rotation.z*k+.052*carry;
+        }if(this.spec.bookApprentice){
+          const arm=o.arms[1],bundle=o.torso.userData.bookBundle;
+          // Cradle the rolls with one forearm; the other retains the normal
+          // speaking gesture. Reduce the sway while he is being addressed.
+          arm.shoulder.rotation.x=-.52+.05*Math.sin(t*1.1)*(1-M);
+          arm.shoulder.rotation.z=.18;
+          arm.elbow.rotation.x=-1.86+.07*Math.sin(t*.9)*(1-M);
+          arm.elbow.rotation.z=-.12;
+          if(bundle){
+            bundle.position.y=.006-.012*M;
+            bundle.rotation.x=.10-.04*M;
+          }
+          o.torso.rotation.x*=1-.55*M;
         }if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),n.fragmentShader=n.fragmentShader.replace("#include <common>",`#include <common>
 uniform float uRim;
 uniform vec3 uRimColor;`+(!e&&i.uCut?`
@@ -21137,6 +21175,38 @@ function eastLanding(){
   streetDetails.push(stage);
 }
 eastLanding();
+// Low street-side stock beside the fictional apprentice. The rack and the
+// exact corner are reconstruction; closed rolls, containers and blank title
+// tags make the activity legible without inventing a Greek inscription.
+function bookCorner(){
+  const m=mhRegMesh(),wood=Ee('#795033'),edge=Ee('#3f2d22');
+  const paper=[Ee('#ddc58f'),Ee('#ecd9a8'),Ee('#cdb27b')];
+  plank(m,0,.54,0,2.86,.16,.92,wood);
+  plank(m,0,.98,.38,2.96,.72,.12,edge);
+  for(const x of [-1.33,1.33])plank(m,x,.58,0,.12,.92,1.02,edge);
+  const roll=(x,y,z,len,k)=>{
+    m.seg([x-len/2,y,z],[x+len/2,y,z],.082,.082,paper[k%3],0,0,12);
+    m.seg([x-len/2-.012,y,z],[x-len/2+.008,y,z],.087,.087,edge,0,0,12);
+    const tx=x+len/2+.09;
+    plank(m,tx,y-.18,z+.015,.18,.29,.025,paper[(k+1)%3]);
+    m.seg([x+len/2,y,z],[tx,y-.03,z+.012],.009,.006,edge,0,0,5);
+  };
+  for(let row=0;row<3;row++)for(let col=0;col<4;col++)
+    roll(-.88+col*.58,.71+row*.21,.22,row%2?.39:.43,row*4+col);
+  // Two cylindrical capsae, shown closed; their exact material and fittings
+  // are not asserted for third-century Alexandria.
+  for(const [x,c] of [[-1.77,0],[1.74,1]]){
+    m.seg([x,.08,-.09],[x,.74,-.09],.31,.33,paper[c],0,0,16);
+    m.seg([x,.75,-.09],[x,.79,-.09],.35,.35,edge,0,0,16);
+    m.seg([x,.21,-.09],[x,.24,-.09],.34,.34,edge,0,0,16);
+  }
+  const prop=mesh(root,m.geo());
+  prop.position.set(407.12,H(407.12,352.38),352.38);
+  prop.rotation.y=Math.PI/2;
+  prop.scale.setScalar(.242);
+  streetDetails.push(prop);
+}
+bookCorner();
  function wheel(){
    const a=mhRegMesh();
    for(const s of [-1,1]){
@@ -21483,6 +21553,11 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
         }if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_dockworker"){
           Object.assign(Me,{amphoraPorter:true,len:"knee",belt:"#5f3827",mantle:null,sling:false,props:[],head:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
+        }if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_bookseller"){
+          // A working apprentice, distinct from the stock elderly philosopher.
+          Object.assign(Me,{bookApprentice:true,len:"knee",tunic:"#d5c39e",belt:"#705036",mantle:null,
+            sling:false,props:[],head:"none",hair:"#3a291f",hairStyle:"curly",beard:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
         }if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
           Object.assign(Me,{deckHand:true,len:"knee",tunic:"#b35437",belt:"#673823",mantle:null,sling:false,props:[],head:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
@@ -21511,6 +21586,13 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
           me.focus.set(Me.x,H(Me.x,Me.z)+.05,Me.z);
           me.pitch=Math.atan2(.58,me.dist);
           me.yaw=Math.atan2(He,-ge)+.42;
+        }if(ee.id==="alexandria_polis"&&Me.id==="town_alexandria_bookseller"){
+          // Keep his face, free speaking hand, roll labels and the low stock
+          // at the Mouseion corner legible above either language's text box.
+          me.dist=Math.max(1.46,(Re+.54)/(.95*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.20,Me.z);
+          me.pitch=Math.atan2(.50,me.dist);
+          me.yaw=Math.atan2(He,-ge)+.34;
         }if(ee.id==="alexandria_caesareum"&&Me.id==="alexandria_caesareum_sailor")mhPamounFrame(me,He,ge,Re,Ae/J)}Me||(me.id=null),me.t+=((Me?1:0)-me.t)*(1-Math.exp(-F*3.4)),!Me&&me.t<.002&&(me.t=0),me.e=me.t*me.t*(3-2*me.t)}// Third-person camera: fixed at character height, independent of the diorama's
 // site-specific sightseeing offsets. Shorten toward the player at obstructions.
 function mhWalkCamera(dt, pos, width, height) {

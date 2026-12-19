@@ -156,6 +156,34 @@ assert.ok(shoulderY-amphora.position.y>.5);
 assert.ok(Math.abs(amphora.rotation.z)<1e-6);
 assert.ok(amphora.matrixWorld.elements.every(Number.isFinite));
 assert.ok(engine.includes('Me.id==="town_alexandria_dockworker"'));
+// The apprentice no longer presents a modern-looking bound volume. He
+// cradles three closed rolls with blank hanging labels, leaving one hand free.
+const bookWindow={};
+vm.runInNewContext(engine.replace('window.Mihr3D={',`{
+  const It={id:'alexandria_polis',parentCity:'alexandria',theme:'alexandria'};
+  const ee={id:'town_alexandria_bookseller',name:'書物を扱う見習い',townsfolk:true,look:{sex:'m'},key:'greek_philosopher'};
+  const Me=mhDressSpec(P0(ee.key,ee,'egypt'),It,ee,false);
+  mhBearingSpec(Me,It,ee,ee.key,false);
+  ${costume}
+  window.apprentice=new Vc(Me,new on(),{x:407,z:352});
+}window.Mihr3D={`),{window:bookWindow,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const apprentice=bookWindow.apprentice,bundle=apprentice.rig.torso.userData.bookBundle;
+assert.equal(apprentice.spec.bookApprentice,true);
+assert.equal(apprentice.spec.beard,'none');
+assert.equal(apprentice.spec.len,'knee');
+assert.deepEqual(Array.from(apprentice.spec.props),[]);
+assert.equal(bundle.name,'bookseller-labelled-rolls');
+assert.equal(bundle.children.length,1);
+for(let i=0;i<=60;i++){
+  apprentice.talk=i/60;
+  apprentice.targetHeading=i*.035;
+  apprentice.update(.05,i/20);
+  apprentice.root.updateMatrixWorld(true);
+  assert.ok(bundle.matrixWorld.elements.every(Number.isFinite));
+  assert.ok(apprentice.rig.arms[1].elbow.rotation.x<-1.7);
+}
+assert.ok(engine.includes('Me.id==="town_alexandria_bookseller"'));
+assert.ok(engine.includes('function bookCorner()'));
 const merchant={kind:'merchant',len:.92,sail:'furled',col:'#226063'};
 const east=mhShipMesh({...merchant,boarding:true});
 assert.ok(east.p.length>mhShipMesh(merchant).p.length);

@@ -53,7 +53,14 @@ def visual(name, body, restore=False):
           Object.assign(Me,{amphoraPorter:true,len:"knee",belt:"#5f3827",mantle:null,sling:false,props:[],head:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
         }''')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_bookseller"){
+          // A working apprentice, distinct from the stock elderly philosopher.
+          Object.assign(Me,{bookApprentice:true,len:"knee",tunic:"#d5c39e",belt:"#705036",mantle:null,
+            sling:false,props:[],head:"none",hair:"#3a291f",hairStyle:"curly",beard:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
+        }''')
         before('  const arms = [], legs = [];',snippet('amphora_porter'))
+        before('  const arms = [], legs = [];',snippet('book_apprentice'))
         before('      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);', '''      if(spec.quayHand||spec.deckHand){
         const coil=G(),line=bn();
         coil.position.set(.003,-.205,.016);
@@ -86,6 +93,20 @@ def visual(name, body, restore=False):
           o.torso.rotation.x=o.torso.rotation.x*k+.115*carry;
           o.torso.rotation.z=o.torso.rotation.z*k+.052*carry;
         }''')
+        before('if(this.spec.alexWalk)mhAlexPose(this,s,t)', '''if(this.spec.bookApprentice){
+          const arm=o.arms[1],bundle=o.torso.userData.bookBundle;
+          // Cradle the rolls with one forearm; the other retains the normal
+          // speaking gesture. Reduce the sway while he is being addressed.
+          arm.shoulder.rotation.x=-.52+.05*Math.sin(t*1.1)*(1-M);
+          arm.shoulder.rotation.z=.18;
+          arm.elbow.rotation.x=-1.86+.07*Math.sin(t*.9)*(1-M);
+          arm.elbow.rotation.z=-.12;
+          if(bundle){
+            bundle.position.y=.006-.012*M;
+            bundle.rotation.x=.10-.04*M;
+          }
+          o.torso.rotation.x*=1-.55*M;
+        }''')
         before('}/*mh-crowd*/Re.__mhAt=Q;', ''';if((it.spec.quayHand||it.spec.deckHand)&&ge.talkingId===ve.id&&ji>.01)
           mhPamounFace(gt,it);''')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
@@ -107,6 +128,14 @@ def visual(name, body, restore=False):
           me.focus.set(Me.x,H(Me.x,Me.z)+.05,Me.z);
           me.pitch=Math.atan2(.58,me.dist);
           me.yaw=Math.atan2(He,-ge)+.42;
+        }''')
+        before('if(ee.id==="alexandria_caesareum"&&Me.id===', '''if(ee.id==="alexandria_polis"&&Me.id==="town_alexandria_bookseller"){
+          // Keep his face, free speaking hand, roll labels and the low stock
+          // at the Mouseion corner legible above either language's text box.
+          me.dist=Math.max(1.46,(Re+.54)/(.95*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.20,Me.z);
+          me.pitch=Math.atan2(.50,me.dist);
+          me.yaw=Math.atan2(He,-ge)+.34;
         }''')
         before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))
         before('if (hc) col = mix(col, hair, hc);', '''if(spec.polisPortrait && hc){
@@ -151,6 +180,7 @@ def visual(name, body, restore=False):
         before('streetDetails.push(prop);','if(k%3!==2)lampAt(prop);')
         before(' function wheel(){',snippet('quay'))
         before(' function wheel(){',snippet('landing'))
+        before(' function wheel(){',snippet('bookstall'))
         before('for(const obj of streetDetails)obj.visible=', 'fly(v,time);illuminate(v,time);loadGrain(v,time);')
         a='let dd = c > 0 ? mhLivingFace(X, Y, !f) * hu * w * faceK : 0;'
         edits.append((a,a+'''
