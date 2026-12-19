@@ -85,6 +85,10 @@ CHANGES = {
          '"研究復元／3世紀の細部は未確認":"Research reconstruction; third-century details unverified",'
          '"中央の石組は何？":"What is the central masonry?",'
          '"壁とアーチが上の階を受け、斜路がその周囲を上るという復元だ。だが、三世紀の中央部がこの形だったと断言できる実測図はない。":"The reconstruction has walls and arches carrying the upper floors, with the ramp rising around them. But no surveyed plan proves that the centre had exactly this form in the third century.",'
+         '"ローマ期のアレクサンドリア鋳造貨には方形層の壁面を区切る窓が表され、CEAlexの現行復元も外壁の開口を恒常的な構成要素とみなす。ただし小さな図像が窓の実数を写す保証はない。この階では厚い組積壁を貫く末広がりの開口として表したが、数・位置・内法は推定である。":"Roman-period coins minted at Alexandria show windows dividing the faces of the square stage, and the current CEAlex reconstruction treats wall openings as a persistent architectural component. Small images cannot, however, guarantee the actual number of windows. This floor renders them as splayed openings through thick masonry, but their number, position and reveals are conjectural.",'
+         '"ローマ期図像／現行研究復元":"Roman-period imagery / current research reconstruction",'
+         '"1165〜1166年に塔を実見したユースフ・イブン・アル＝シャイフ（アル＝バラウィー）は、縄尺を用いて階ごとに測り、方形層の斜路と室内を記録した。斜路は四つの階を時計回りに巡り、第二〜第四階に18・14・17室を数え、二騎が通れる幅だったという。ゲームの斜路勾配、二本の低い縁石、踊り場と部屋配置は操作性を保つ研究復元で、3世紀の実測平面ではない。":"Yusuf ibn al-Shaykh (al-Balawi), who inspected the tower in 1165–1166, used a measuring cord to survey it level by level and recorded the ramp and rooms inside the square stage. He described a clockwise ramp linking four storeys, with 18, 14 and 17 rooms on the second through fourth storeys, wide enough for two horsemen. The game’s ramp gradients, paired low copings, landings and room layout are a playable research reconstruction, not a surveyed third-century plan.",'
+         '"1165〜1166年の実見記録／研究復元":"Eyewitness account of 1165–1166 / research reconstruction",'
          '"CEAlex, « Le phare d’Alexandrie » — programme scientifique et restitution 3D":"CEAlex, The Lighthouse of Alexandria — scientific programme and 3D reconstruction",'),
         ('壁画は記録の図版を使わず、無地にしています。',
          '壁画はラメセス4世墓の第一通廊左壁にレプシウスの図版（III 222 g）、ラメセス9世墓の埋葬室奥壁にギルマンの図版（XCIII）を用いました。大きさと位置は推定です。'),

@@ -2075,13 +2075,61 @@ function mhPharosShell(m,x,y,z,base,top,h,c,cap,sill){
   mhPharosGate(m,Ee,x,sill,z+a,l(1));
 }
 
+// A window is a hole through nearly a metre of dressed masonry, not a pale
+// panel pasted on a solid wall.  Ancient coins and the current CEAlex study
+// support openings in the square stage, but do not fix their number or bays.
+// The splay is therefore deliberately restrained and remains visual only:
+// the grid cell is still solid for collision and save compatibility.
+function mhPharosWindow(m,x,z,level=2){
+  const stone=St('#c8b99b'),pale=St('#ded2b9'),shade=St('#776b5a');
+  const out=x===0?[-1,0]:x===15?[1,0]:z===10?[0,1]:[0,-1];
+  const along=[-out[1],out[0]],dims=out[0]?[1,.18]:[.18,1];
+  m.box(x,0,z,1,.48,1,stone,we.ashlar,pale);
+  m.box(x,1.82,z,1,.3,1,stone,we.ashlar,pale);
+  for(const s of [-1,1])m.box(x+along[0]*s*.41,.48,z+along[1]*s*.41,
+    dims[0],1.34,dims[1],stone,we.ashlar,pale);
+  const pt=(a,y,d)=>[x+along[0]*a+out[0]*d,y,z+along[1]*a+out[1]*d];
+  const outer={a:.29,lo:.58,hi:1.77,d:.505},inner={a:.39,lo:.49,hi:1.84,d:-.505};
+  m.quad(pt(-outer.a,outer.lo,outer.d),pt(-inner.a,inner.lo,inner.d),
+    pt(-inner.a,inner.hi,inner.d),pt(-outer.a,outer.hi,outer.d),shade,we.ashlar,[x,1,z]);
+  m.quad(pt(outer.a,outer.lo,outer.d),pt(outer.a,outer.hi,outer.d),
+    pt(inner.a,inner.hi,inner.d),pt(inner.a,inner.lo,inner.d),shade,we.ashlar,[x,1,z]);
+  m.quad(pt(-outer.a,outer.lo,outer.d),pt(outer.a,outer.lo,outer.d),
+    pt(inner.a,inner.lo,inner.d),pt(-inner.a,inner.lo,inner.d),pale,we.ashlar,[x,-1,z]);
+  m.quad(pt(-outer.a,outer.hi,outer.d),pt(-inner.a,inner.hi,inner.d),
+    pt(inner.a,inner.hi,inner.d),pt(outer.a,outer.hi,outer.d),shade,we.ashlar,[x,3,z]);
+}
+function mhPharosWindowSky(level){
+  return St(level===2?'#88a8b1':'#a9b9b8');
+}
+
 // Interior evidence is much poorer than the doorway evidence. CEAlex's
 // current research model and the medieval descriptions support vaulted rooms
 // and an internal ramp, but not this exact third-century bay arrangement.
 // Keep the playable grid and collisions untouched; these are visual readings.
 function mhPharosInterior(m,zone){
-  if(zone?.id!=='pharos_f1')return;
   const stone=St('#c8b99b'),pale=St('#ded2b9'),joint=St('#81735f');
+  if(zone?.id==='pharos_f2'){
+    // The playable central bearing mass receives alternating joints so that
+    // it reads as coursed masonry rather than a single generic stone block.
+    for(let y=.34;y<2.25;y+=.37){
+      const off=(Math.round(y/.37)&1)?.24:0;
+      for(let x=5.52+off;x<9.5;x+=.78){
+        m.box(x,y,6.49,.72,.025,.045,joint,we.ashlar);
+        m.box(x,y,-.49,.72,.025,.045,joint,we.ashlar);
+      }
+      for(let z=.02+off;z<6.45;z+=.78){
+        m.box(5.49,y,z,.045,.025,.72,joint,we.ashlar);
+        m.box(9.51,y,z,.045,.025,.72,joint,we.ashlar);
+      }
+    }
+    // Low stone copings follow both playable ramp flights.  Their slopes are
+    // game circulation choices; no exact third-century section is claimed.
+    for(const [xs,end] of [[[3.45,6.55],1.71],[[9.45,12.55],-1.25]])for(const x of xs)
+      m.quad([x,0,-.5],[x,end,-4.5],[x,end+.31,-4.5],[x,.31,-.5],stone,we.ashlar,[7,1,-2.5]);
+    return;
+  }
+  if(zone?.id!=='pharos_f1')return;
   const wet=St('#665f51'),water=St('#526b6b');
   // Alternating courses make the four-cell bearing mass legible as masonry,
   // rather than claiming that a solid monolithic core has survived.

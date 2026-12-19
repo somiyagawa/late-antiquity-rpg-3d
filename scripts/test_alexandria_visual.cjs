@@ -74,6 +74,11 @@ assert.equal(constants.uRim.value,.32);
 assert.ok(sites.includes('floorY: .065,'));
 assert.ok(sites.includes('renderScale: 5, fieldFigureScale: .45'));
 assert.ok(engine.includes('e.box(x,S-.012,p,1.002,.025,1.002,A,we.paving)'));
+assert.ok(engine.includes('function mhPharosWindow(m,x,z,level=2)'));
+assert.ok(engine.includes('mhPharosWindow(e,g,u,s)'));
+assert.ok(engine.includes('mhPharosWindowSky(s)'));
+assert.ok(engine.includes('[[[3.45,6.55],1.71],[[9.45,12.55],-1.25]]'));
+assert.ok(!engine.includes('else if(m==="W"){a(g,u);let M='));
 assert.equal((.025-.012)*5,.065);
 console.log('Alexandria ship',detail.p.length/9,'triangles, field shader hooks and pavement height OK');
 // Run the actual dock builder and the porter's rig without mounting a city.

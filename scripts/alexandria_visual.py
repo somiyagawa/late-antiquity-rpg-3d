@@ -94,6 +94,12 @@ def visual(name, body, restore=False):
   }'''))
         traffic=snippet('traffic')
         before('return i.arch3d==="pharos-level"?dM(i,e)',snippet('buffer'))
+        edits.append(('else if(m==="W"){a(g,u);let M=',
+                      'else if(m==="W"){mhPharosWindow(e,g,u,s);let M='))
+        edits.append(('[v-x*.2,.55,p-b*.2],[v+x*.2,.55,p+b*.2],[v+x*.2,1.85,p+b*.2],[v-x*.2,1.85,p-b*.2]',
+                      '[v-x*.31,.55,p-b*.31],[v+x*.31,.55,p+b*.31],[v+x*.31,1.85,p+b*.31],[v-x*.31,1.85,p-b*.31]'))
+        edits.append(('],M0,we.plaster,[g,1,u])',
+                      '],mhPharosWindowSky(s),we.plaster,[g,1,u])'))
         edits.append(('return i.arch3d==="pharos-level"?dM(i,e):',
                       'return i.arch3d==="pharos-level"?(dM(i,e),mhPharosInterior(e,i)):'))
         # Alexandria has a constant floor. y0 returns without changing any

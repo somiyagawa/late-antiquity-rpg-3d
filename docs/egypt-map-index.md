@@ -177,7 +177,7 @@
 | `library_lecture` | アレクサンドリア大図書館・講義室 | 室内 | `library_court` | 要照合 |
 | `library_vault` | アレクサンドリア大図書館・保管室 | 室内 | `library_court` | 要照合 |
 | `pharos_f1` | ファロス大灯台 — 方形層・入口の階 | 室内 | `pharos_court` `pharos_f2` | [入口ヴォールト・中央支持体・内斜路](landscape-3c.md#2026-12-19ファロス大灯台方形層の入口階)。上階・全側室・会話カメラは残る |
-| `pharos_f2` | ファロス大灯台 — 方形層・窓の階 | 室内 | `pharos_court` `pharos_f1` `pharos_terrace` | 要照合 |
+| `pharos_f2` | ファロス大灯台 — 方形層・窓の階 | 室内 | `pharos_court` `pharos_f1` `pharos_terrace` | [壁厚のある開口・内法・採光・上下斜路の縁石](landscape-3c.md#2026-12-19ファロス大灯台方形層の窓の階)。窓数・3世紀平面・会話カメラは残る |
 | `pharos_terrace` | ファロス大灯台 — 方形層の屋上 | 室内 | `pharos_court` `pharos_f2` `pharos_lantern` | 要照合 |
 | `pharos_lantern` | ファロス大灯台 — 灯室の回廊 | 室内 | `pharos_court` `pharos_terrace` | 要照合 |
 | `mouseion_oikos` | ムーセイオン — 会食の大広間 | 室内 | `alexandria_mouseion` `alexandria_mouseion_court` `mouseion_stacks` | 要照合 |
