@@ -59,8 +59,17 @@ def visual(name, body, restore=False):
             sling:false,props:[],head:"none",hair:"#3a291f",hairStyle:"curly",beard:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
         }''')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_passenger"){
+          // Tunic and mantle follow late 2nd/early 3rd-c. Egyptian portraits;
+          // the fictional passenger and the colours remain reconstruction.
+          Object.assign(Me,{letterPassenger:true,len:"ankle",tunic:"#d7c5a2",belt:"#76513a",
+            mantle:{style:"palla",color:"#76575b"},sling:false,props:[],head:"veil",headCol:"#76575b",
+            hair:"#2c2119",hairStyle:"bun",beard:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
+        }''')
         before('  const arms = [], legs = [];',snippet('amphora_porter'))
         before('  const arms = [], legs = [];',snippet('book_apprentice'))
+        before('  const arms = [], legs = [];',snippet('letter_passenger'))
         before('      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);', '''      if(spec.quayHand||spec.deckHand){
         const coil=G(),line=bn();
         coil.position.set(.003,-.205,.016);
@@ -107,6 +116,21 @@ def visual(name, body, restore=False):
           }
           o.torso.rotation.x*=1-.55*M;
         }''')
+        before('if(this.spec.alexWalk)mhAlexPose(this,s,t)', '''if(this.spec.letterPassenger){
+          const left=o.arms[0],right=o.arms[1],packet=o.torso.userData.letterPacket;
+          // The left forearm continuously cradles the letter. The right hand
+          // opens only slightly during speech, retaining contact with the wrap.
+          left.shoulder.rotation.set(-.48,0,-.20);
+          left.elbow.rotation.set(-1.77,0,.08);
+          right.shoulder.rotation.set(-.43+.11*M,0,.19+.05*M);
+          right.elbow.rotation.set(-1.84+.22*M,0,-.08);
+          if(packet){
+            packet.position.y=.008-.006*M;
+            packet.rotation.z=.018+.018*M;
+          }
+          o.torso.rotation.x*=1-.64*M;
+          o.torso.rotation.z*=1-.72*M;
+        }''')
         before('}/*mh-crowd*/Re.__mhAt=Q;', ''';if((it.spec.quayHand||it.spec.deckHand)&&ge.talkingId===ve.id&&ji>.01)
           mhPamounFace(gt,it);''')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
@@ -136,6 +160,14 @@ def visual(name, body, restore=False):
           me.focus.set(Me.x,H(Me.x,Me.z)+.20,Me.z);
           me.pitch=Math.atan2(.50,me.dist);
           me.yaw=Math.atan2(He,-ge)+.34;
+        }''')
+        before('if(ee.id==="alexandria_caesareum"&&Me.id===', '''if(ee.id==="v15_med_ship"&&Me.id==="v15_med_ship_passenger"){
+          // Keep Anna's face, both hands and wrapped letter above either text
+          // panel while retaining a strip of rail and sea behind her.
+          me.dist=Math.max(1.50,(Re+.55)/(.95*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.20,Me.z);
+          me.pitch=Math.atan2(.50,me.dist);
+          me.yaw=Math.atan2(He,-ge)-.28;
         }''')
         before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))
         before('if (hc) col = mix(col, hair, hc);', '''if(spec.polisPortrait && hc){

@@ -50,3 +50,17 @@ for(const [Ae,J] of [[1024,650],[390,844]]){
     assert.deepEqual(context.me,{});
   }
 }
+// Anna's portrait lens keeps the wrapped letter in frame in landscape and
+// narrow portrait layouts, regardless of the direction of approach.
+for(const [Ae,J] of [[1024,650],[390,844]]){
+  for(let i=0;i<8;i++){
+    const He=Math.sin(i*Math.PI/4),ge=Math.cos(i*Math.PI/4);
+    const me={focus:{set(x,y,z){this.x=x;this.y=y;this.z=z;}}};
+    const Me={id:'v15_med_ship_passenger',x:5,z:4};
+    const context={He,ge,Ae,J,Re:1,me,Me,ee:{id:'v15_med_ship'},H:()=>0};
+    lens.runInNewContext(context);
+    assert.ok(Number.isFinite(me.focus.y)&&Number.isFinite(me.pitch));
+    assert.ok(me.dist>=1.5&&me.dist<3.6);
+    assert.ok(Number.isFinite(me.yaw));
+  }
+}

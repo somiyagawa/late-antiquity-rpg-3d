@@ -51,5 +51,21 @@ function eastMedDeck(F){
             [ax-1,floor(ax)+1.03,edge+.2],[ax-1,floor(ax)+1.02,edge-.16],
             [ax-1,floor(ax)+.68,edge-.16]],.03,flax);
     });
+    // A low wicker travel basket is lashed against the port rail beside the
+    // aft cabin. Its presence and position are a functional reconstruction;
+    // it is scenery only and does not add an inventory or collision volume.
+    const bx=-12.75,bz=1.88,by=floor(bx)+.08,reed='#b89158',darkReed='#82603e';
+    for(let i=0;i<5;i++){
+      const y0=by+i*.055,y1=y0+.035;
+      slab(bx-.33,bx+.33,y0,y1,bz-.22,bz-.19,i%2?darkReed:reed);
+      slab(bx-.33,bx+.33,y0,y1,bz+.19,bz+.22,i%2?darkReed:reed);
+      slab(bx-.33,bx-.30,y0,y1,bz-.19,bz+.19,i%2?reed:darkReed);
+      slab(bx+.30,bx+.33,y0,y1,bz-.19,bz+.19,i%2?reed:darkReed);
+    }
+    for(let i=-3;i<=3;i++)slab(bx+i*.09-.035,bx+i*.09+.035,by+.29,by+.32,bz-.21,bz+.21,i%2?reed:darkReed);
+    withMaterial(K_ROPE,()=>{
+      tube([[bx-.35,by+.34,bz],[bx+.35,by+.34,bz]],.012,'#7e5b39',{n:5});
+      tube([[bx,by+.34,bz-.23],[bx,by+.34,bz+.23]],.012,'#7e5b39',{n:5});
+    });
   });
 }

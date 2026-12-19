@@ -80,9 +80,20 @@ In the main walk view, look north from (416,281) east of the grain ship. The new
 - **装備の存在は確度高、組合せは推定。** ルキアノス『船または願い』[第5節、サミッポスの描写（Fowler 英訳）](https://corpus.arkhaion.art/en/thesauros/literature/satire/724/read?bolum=3&sayfa=1&version=1461)。2世紀の文学作品で、大型穀物船イシス号の反り上がる船尾、船尾の小室、錨、巻き上げ装置に言及する。装備の種類のみを比較し、3世紀の本船をイシス号と同定せず、同じ規模・航路・配置も想定しない。
 - **模型上の補間。** 船尾甲板の反りに合わせた段床に、奥行1.71 m、幅約3 mの小室一つ。暗い戸口、梁、横板、赤い帯、板葺きの平屋根を設けた。船首左舷の支柱に横軸を通し、十巻きの綱から既存の錨へ綱を渡した。寸法、巻数、色、錨との接続、運用状態は創作。1マス1.85 mの既存換算。海路の他船には加えない。
 - **衣装の比較に限る。** [Museo Torlonia, MT 431, Relief with merchant ship](https://www.museotorlonia.org/torlonia-collection/relief-merchant-ship)、船尾の舵手と年代欄。ポルトゥスの浮彫は比較編年で3世紀前半の可能性。舵手は片肩のチュニカを着け、帆を扱う二人とは異なる。レオンは舵手と特定せず、半袖・膝丈の赤褐色の作業着、帯、手に下げる綱は演出。会話時の顔の向きも既存の人物表現を利用。
-- **会話。** 岸辺の船頭のみ、全市の縮尺に合わせ、横幅・二人の距離と接近方向から画角を決める。対角線を含む8方向と縦横2画面比で数値検査。日英の文面は不変。旅客アンナの手紙の包み、船上の会話画角、端末ごとの改行は未完。
+- **会話。** 岸辺の船頭は全市の縮尺に合わせ、横幅・二人の距離と接近方向から画角を決める。船客アンナは顔、両手、包み、舷側と海が字幕上に残る専用画角にした。日英の文面は不変。端末ごとの改行と実機速度は継続確認。
 
 On the eastern Mediterranean crossing, look aft for the raised cabin and forward to port for the windlass. Lucian, *Navigium* 5, attests the equipment on a different vessel. Placement, scale, colours and the sailor’s clothes are conjectural.
+
+### 船客アンナの手紙と手荷物（2026-12-19）
+
+`v15_med_ship` の既存話者 `v15_med_ship_passenger`（甲板 5,4）を、汎用の籠を持つ治療者から船客として区別した。踝丈のチュニカ、腕に掛けるパッラ型マント、まとめ髪、サンダルを与え、折畳んだ手紙を想定した小包を両前腕で胸に抱える。発話時も左腕は包みを支え、右手だけをわずかに開く。船尾小室脇の左舷には低い編籠を綱で固定し、専用画角には顔、両手、包み、舷側と海を残す。既存の日本語・英語、三選択肢、人物・場面ID、経路、衝突、保存形式は変えていない。
+
+- **同時代の一次資料**　[Metropolitan Museum of Art, 25.8](https://www.metmuseum.org/art/collection/search/251788) はエジプト出土の3世紀初頭のギリシア語パピルス書簡。日常の購入品を兄弟へ頼む内容で、3世紀エジプトにおける小型パピルス手紙の現物例。アンナ本人・海上運搬・アレクサンドリア宛の証拠ではない。
+- **折畳み・宛名・封緘**　Oxford の [Oxyrhynchus Papyri, “Daily Life”](https://oxyrhynchus.site.ox.ac.uk/daily-life) は、ローマ期の私信を細長く折畳み、パピルス繊維で結び、小さな粘土封印を置き、外に宛名を書く通常形を解説する。西暦217/218年頃の実例では外面の宛名、紐、封印と受渡人の指示を説明する。[papyri.info, SB XIV 12107 / TM 30916](https://papyri.info/current/30916) は3世紀のオクシュリュンコス書簡で、外面に直交して書かれた宛名を保存する。
+- **衣服の比較**　[ISAW, *Shroud of a Woman Wearing a Fringed Tunic*](https://isaw.nyu.edu/exhibitions/design-identity/highlights/images/shroud-of-a-woman-wearing-a-fringed-tunic/view) はアンティノオポリス出土、2〜3世紀頃の女性像で、広い袖のチュニカと腕に掛けたマントを描く。富裕な葬送像を日常の船客の身分表示として移植せず、衣服の組合せだけを比較した。
+- **復元と創作**　アンナ、台詞、アレクサンドリアの家族、海路、布の防湿包み、服色、両腕の位置、編籠の形・固定位置は創作または機能的復元。封印の模様、宛名、差出人名は描かない。布包みは既存台詞「潮で濡らさないよう」に合わせた外装で、パピルス文書そのものの出土状態とは断定しない。籠は背景小物で取得・衝突できない。
+
+Approach Anna at (5,4) on `v15_med_ship`. Her long tunic and arm-draped mantle are based only on a late second- or early third-century Egyptian comparison. Roman Egyptian letter folding, fibre ties, exterior addresses and seals are documented; Anna, the cloth weather wrap, basket, colours, route and carrying pose are reconstruction. Dialogue and saves are unchanged.
 
 ## 人と動物 / People and animals
 

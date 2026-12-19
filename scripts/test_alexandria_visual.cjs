@@ -184,6 +184,33 @@ for(let i=0;i<=60;i++){
 }
 assert.ok(engine.includes('Me.id==="town_alexandria_bookseller"'));
 assert.ok(engine.includes('function bookCorner()'));
+// Anna's existing ship dialogue now has a distinct, historically bounded
+// parcel instead of the stock basket/scroll props. Both hands retain it.
+const annaWindow={};
+vm.runInNewContext(engine.replace('window.Mihr3D={',`{
+  const It={id:'v15_med_ship',parentCity:'alexandria',theme:'egypt'};
+  const ee={id:'v15_med_ship_passenger',name:'手紙を携えた アンナ',role:'talk',look:{sex:'f'},key:'oasis_healer'};
+  const Me=mhDressSpec(P0(ee.key,ee,'egypt'),It,ee,false);
+  mhBearingSpec(Me,It,ee,ee.key,false);
+  ${costume}
+  window.anna=new Vc(Me,new on(),{x:5,z:4});
+}window.Mihr3D={`),{window:annaWindow,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const anna=annaWindow.anna,letter=anna.rig.torso.userData.letterPacket;
+assert.equal(anna.spec.letterPassenger,true);
+assert.equal(anna.spec.len,'ankle');
+assert.equal(anna.spec.hairStyle,'bun');
+assert.deepEqual(Array.from(anna.spec.props),[]);
+assert.equal(letter.name,'anna-wrapped-letter');
+assert.equal(letter.children.length,1);
+for(let i=0;i<=60;i++){
+  anna.talk=i/60;anna.targetHeading=i*.03;anna.update(.05,i/20);
+  anna.root.updateMatrixWorld(true);
+  assert.ok(letter.matrixWorld.elements.every(Number.isFinite));
+  assert.ok(anna.rig.arms[0].elbow.rotation.x<-1.7);
+  assert.ok(anna.rig.arms[1].elbow.rotation.x<-1.5);
+}
+assert.ok(engine.includes('Me.id==="v15_med_ship_passenger"'));
+assert.ok(engine.includes('Anna')||engine.includes('anna-wrapped-letter'));
 const merchant={kind:'merchant',len:.92,sail:'furled',col:'#226063'};
 const east=mhShipMesh({...merchant,boarding:true});
 assert.ok(east.p.length>mhShipMesh(merchant).p.length);

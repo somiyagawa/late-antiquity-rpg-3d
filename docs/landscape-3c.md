@@ -205,7 +205,14 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 - **アレクサンドリアとの接点**　UCL Digital Egypt, [“Groups of books in Hellenistic Greek and Roman Egypt,” lines 22–30](https://www.ucl.ac.uk/museums-static/digitalegypt/writing/library/greek.html) は、2世紀の P.Oxy. VIII 1153 が、アレクサンドリアの息子から船長を介して書物の箱が届くことに触れるとまとめる。これは都市間輸送の根拠であり、3世紀のムセイオン脇に路上市場があった証拠ではない。
 - **復元・創作**　人物、服色、三本という数、束ね方、札の長さ、低い棚、円筒容器、位置と在庫は創作。札には読めない疑似文字も実在書名も描かない。3世紀には巻子とコデックスが併存するためコデックス自体を時代錯誤とはしないが、この人物は既存の巻物配達と「置いた場所の覚え書き」という台詞に合わせ巻子整理に限定した。大図書館の建物・蔵書が当時この角に存続したとは断定しない。
 
-次回はこの人物を反復せず、同じ街路の既存会話 `town_alexandria_neighbour` または船上の旅客アンナについて、背景、相互の向き、手荷物、日英の可読性を進める。
+## 2026-12-19　東地中海船上の旅客アンナ
+
+既存の `v15_med_ship_passenger`（5,4）に、折畳み書簡を想定した布包み、交差する繊維紐、小さな粘土封印、両腕で抱える姿勢を実装した。汎用の籠・巻子小道具を外し、2〜3世紀エジプトの女性像に比較した踝丈チュニカ、腕掛けマント、まとめ髪へ変更。船尾小室脇の左舷には低い編籠を綱で留め、会話画角には顔・両手・包み・舷側・海を同時に残す。人物・選択肢・接続・衝突・保存形式は不変。
+
+- **史料に基づく要素**　3世紀初頭の書簡現物 [Met 25.8](https://www.metmuseum.org/art/collection/search/251788)、ローマ期私信の折畳み・繊維紐・封印・外面宛名を解説する [Oxyrhynchus Papyri, “Daily Life”](https://oxyrhynchus.site.ox.ac.uk/daily-life)、外面の宛名をもつ3世紀書簡 [SB XIV 12107 / TM 30916](https://papyri.info/current/30916)。衣服の比較はアンティノオポリス出土2〜3世紀頃の女性像 [ISAW](https://isaw.nyu.edu/exhibitions/design-identity/highlights/images/shroud-of-a-woman-wearing-a-fringed-tunic/view)。
+- **推定・創作**　布を防湿外装とすること、包みの寸法・色・抱え方、封印の位置、籠と固定綱、船上の位置は創作。葬送像の装身具や身分を移植せず、封印文様と宛名も描かない。アンナの航海を伝える史料はない。
+
+次回はアンナを反復せず、アレクサンドリアの既存会話 `town_alexandria_neighbour` を街区背景、相互の向き、表情・身振り、日英の可読性から改修する。
 
 ## アレクサンドリア、カイサレイオンの船乗り（2026-12-17）
 
