@@ -104,6 +104,8 @@ def visual(name, body, restore=False):
                       'return i.arch3d==="pharos-level"?(dM(i,e),mhPharosInterior(e,i)):'))
         edits.append(('i.arch3d==="pharos-terrace"?pM(i,e):',
                       'i.arch3d==="pharos-terrace"?(pM(i,e),mhPharosTerraceDetails(e,i)):'))
+        edits.append(('i.arch3d==="pharos-gallery"?mM(i,e):',
+                      'i.arch3d==="pharos-gallery"?(mM(i,e),mhPharosLanternDetails(e,i)):'))
         # Alexandria has a constant floor. y0 returns without changing any
         # vertices here, so the raster and render passes can share one array.
         before('ae&&(Me=ne.slice(),y0(F,ne,Ae))',"(F.id!=='alexandria_polis'||F.siteHeights)&&")

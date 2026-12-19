@@ -6,9 +6,9 @@ const engine=read('public/assets/modules/mihr3d-engine.js');
 const sites=read('public/assets/modules/monument-sites.js');
 const window={};
 const source=engine.replace('window.Mihr3D={','{const Xe={y:.72},te={b:0};'+read('scripts/alexandria_light.js')+
-  '\nwindow.test={mhShipMesh,mhPolisFinish,mhPharosTerraceDetails,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In};}window.Mihr3D={');
+  '\nwindow.test={mhShipMesh,mhPolisFinish,mhPharosTerraceDetails,mhPharosLanternDetails,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In};}window.Mihr3D={');
 vm.runInNewContext(source,{window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
-const {mhShipMesh,mhPolisFinish,mhPharosTerraceDetails,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In}=window.test;
+const {mhShipMesh,mhPolisFinish,mhPharosTerraceDetails,mhPharosLanternDetails,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In}=window.test;
 const ship={len:1.36,sail:'furled',kind:'grain',col:'#2f4a66'};
 const base=mhShipMesh(ship),detail=mhShipMesh({...ship,isis:true});
 assert.ok(detail.p.length>base.p.length*2);
@@ -80,6 +80,7 @@ assert.ok(engine.includes('mhPharosWindowSky(s)'));
 assert.ok(engine.includes('[[[3.45,6.55],1.71],[[9.45,12.55],-1.25]]'));
 assert.ok(!engine.includes('else if(m==="W"){a(g,u);let M='));
 assert.ok(engine.includes('i.arch3d==="pharos-terrace"?(pM(i,e),mhPharosTerraceDetails(e,i)):'));
+assert.ok(engine.includes('i.arch3d==="pharos-gallery"?(mM(i,e),mhPharosLanternDetails(e,i)):'));
 const terraceCalls=[];
 const terraceMesh={};
 for(const kind of ['box','cylinder','quad','tri','prism'])terraceMesh[kind]=(...args)=>terraceCalls.push([kind,args]);
@@ -89,6 +90,17 @@ assert.equal(terraceCalls.filter(([k])=>k==='cylinder').length,8);
 assert.equal(terraceCalls.filter(([k])=>k==='tri').length,40);
 assert.ok(terraceCalls.filter(([k])=>k==='quad').length>=36);
 for(const [,args] of terraceCalls)for(const value of args){
+  if(typeof value==='number')assert.ok(Number.isFinite(value));
+  if(Array.isArray(value)&&value.every(v=>typeof v==='number'))assert.ok(value.every(Number.isFinite));
+}
+const lanternCalls=[],lanternMesh={};
+for(const kind of ['box','cylinder','quad','tri','prism'])lanternMesh[kind]=(...args)=>lanternCalls.push([kind,args]);
+mhPharosLanternDetails(lanternMesh,{id:'pharos_lantern'});
+assert.equal(lanternCalls.filter(([k])=>k==='prism').length,3);
+assert.equal(lanternCalls.filter(([k])=>k==='tri').length,10);
+assert.equal(lanternCalls.filter(([k])=>k==='box').length,4);
+assert.equal(lanternCalls.filter(([k])=>k==='quad').length,106);
+for(const [,args] of lanternCalls)for(const value of args){
   if(typeof value==='number')assert.ok(Number.isFinite(value));
   if(Array.isArray(value)&&value.every(v=>typeof v==='number'))assert.ok(value.every(Number.isFinite));
 }

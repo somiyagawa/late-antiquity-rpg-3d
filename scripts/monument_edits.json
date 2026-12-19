@@ -193,7 +193,7 @@
   ],
   [
     "    balawi: {title: 'D. Behrens-Abouseif, “The Islamic History of the Lighthouse of Alexandria”, Muqarnas 23 (2006) 1–14', url: 'https://doi.org/10.1163/22118993_02301002'},\n",
-    "    balawi: {title: 'D. Behrens-Abouseif, “The Islamic History of the Lighthouse of Alexandria”, Muqarnas 23 (2006) 1–14', url: 'https://doi.org/10.1163/22118993_02301002'},\n    pharosProject: {title: 'CEAlex, « Le phare d’Alexandrie » — programme scientifique et restitution 3D', url: 'https://pharos.cealex.org/le-phare-dalexandrie/'},\n    pharosOverview: {title: 'CEAlex Pharos Project, “The Lighthouse of Alexandria” (Isabelle Hairy)', url: 'https://pharos.cealex.org/the-lighthouse-of-alexandria/'},\n    pharosCoins: {title: 'CEAlex Pharos Project, “The coins”', url: 'https://pharos.cealex.org/the-coins/'},\n    pharosTritons: {title: 'C. Boulinguez, “Une sirène dans le phare d’Alexandrie ?”, Kentron 34 (2018), 259–290', url: 'https://doi.org/10.4000/kentron.2914'},\n"
+    "    balawi: {title: 'D. Behrens-Abouseif, “The Islamic History of the Lighthouse of Alexandria”, Muqarnas 23 (2006) 1–14', url: 'https://doi.org/10.1163/22118993_02301002'},\n    pharosProject: {title: 'CEAlex, « Le phare d’Alexandrie » — programme scientifique et restitution 3D', url: 'https://pharos.cealex.org/le-phare-dalexandrie/'},\n    pharosOverview: {title: 'CEAlex Pharos Project, “The Lighthouse of Alexandria” (Isabelle Hairy)', url: 'https://pharos.cealex.org/the-lighthouse-of-alexandria/'},\n    pharosCoins: {title: 'CEAlex Pharos Project, “The coins”', url: 'https://pharos.cealex.org/the-coins/'},\n    pharosTritons: {title: 'C. Boulinguez, “Une sirène dans le phare d’Alexandrie ?”, Kentron 34 (2018), 259–290', url: 'https://doi.org/10.4000/kentron.2914'},\n    pharosAncientLights: {title: 'CEAlex Pharos Project, “Ancient lighthouses” — comparative hearth remains at Phanari', url: 'https://pharos.cealex.org/ancient-lighthouses/'},\n"
   ],
   [
     "    const f1 = interiorZone('pharos_f1', 'ファロス大灯台 — 方形層・入口の階', '中心の芯柱を囲む斜路と小部屋', [\n",
@@ -222,5 +222,9 @@
   [
     "    lore(terrace, 'tritons', 2, 8, 'columnbase', '四隅のトリトン', 'アレクサンドリアの硬貨では、灯台に法螺貝を吹くトリトンが添えられる。近代の復元（ティールシュ 1909年など）はこれを方形層上端の四隅に置き、ゲームもそれに従った。像の素材と大きさは不明で、ここでは高さ約3 mの像として表した。', SRC.coin, '硬貨図像と近代の復元');\n",
     "    lore(terrace, 'tritons', 2, 8, 'columnbase', '四隅のトリトン', 'ローマ期にアレクサンドリアで鋳造された灯台図像は、方形層上端の張り出した四隅に、法螺貝を口に当てる海のトリトンを反復して表す。CEAlexの貨幣資料とBoulinguezの図像研究を根拠に四体を実装した。ただし硬貨は模式図で、単尾か双尾か、像の向き・材質・正確な高さ、法螺貝が実際に音を発する装置だったかは確定できない。本作の双尾、外向き、青銅色、高さ約2.7 mは視認性のための復元慣例である。', SRC.pharosCoins, 'ローマ期貨幣図像／形状・材質・機構は未確認');\n"
+  ],
+  [
+    "    lore(lantern, 'fire', 4, 6, 'stoneblock', '火の守り方', 'プリニウスとヨセフスは夜の火を伝えるが、3世紀に何を燃料とし、どのように灯室まで運び、どう火を保ったかを具体的に記す同時代の史料は確認できない。灯室の炉と火はゲーム上の表現で、のちに語られた「鏡」の伝承も採っていない。', SRC.pliny, '1世紀の記述／燃料と方法は不詳');\n",
+    "    lore(lantern, 'fire', 4, 6, 'stoneblock', '火床の位置と比較遺構', 'プリニウス『博物誌』36.83は夜間に絶えず燃える複数の火を記すが、円筒層のどこに火床があり、3世紀に何を燃やし、どう運び上げたかは伝えない。CEAlexも頂像と火が同じ場所を占める難点から、火の正確な位置を未決着とする。中央の砂岩板と灰床は、前6世紀ファナリ灯台の円塔中央で確認された耐火性砂岩の炉床を比較例にした限定的復元で、ファロス自体の出土遺構ではない。黒い燃料片は材質を特定せず、鏡・滑車・燃料運搬路も表していない。', SRC.pharosAncientLights, '古代文献＋比較遺構／位置・燃料・運搬は未確認');\n"
   ]
 ]

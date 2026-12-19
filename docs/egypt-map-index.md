@@ -179,7 +179,7 @@
 | `pharos_f1` | ファロス大灯台 — 方形層・入口の階 | 室内 | `pharos_court` `pharos_f2` | [入口ヴォールト・中央支持体・内斜路](landscape-3c.md#2026-12-19ファロス大灯台方形層の入口階)。上階・全側室・会話カメラは残る |
 | `pharos_f2` | ファロス大灯台 — 方形層・窓の階 | 室内 | `pharos_court` `pharos_f1` `pharos_terrace` | [壁厚のある開口・内法・採光・上下斜路の縁石](landscape-3c.md#2026-12-19ファロス大灯台方形層の窓の階)。窓数・3世紀平面・会話カメラは残る |
 | `pharos_terrace` | ファロス大灯台 — 方形層の屋上 | 室内 | `pharos_court` `pharos_f2` `pharos_lantern` | [四隅の法螺貝トリトン・八角層基壇・屋上排水](landscape-3c.md#2026-12-19ファロス大灯台方形層の屋上)。像の尾数・向き・材質・寸法、排水位置、会話カメラは推定または未確認 |
-| `pharos_lantern` | ファロス大灯台 — 灯室の回廊 | 室内 | `pharos_court` `pharos_terrace` | 要照合 |
+| `pharos_lantern` | ファロス大灯台 — 灯室の回廊 | 室内 | `pharos_court` `pharos_terrace` | [厚壁開口・円筒組積・比較復元の砂岩火床](landscape-3c.md#2026-12-19ファロス大灯台の円筒灯室)。火の位置・燃料・運搬、開口寸法、頂像との関係は未確認 |
 | `mouseion_oikos` | ムーセイオン — 会食の大広間 | 室内 | `alexandria_mouseion` `alexandria_mouseion_court` `mouseion_stacks` | 要照合 |
 | `mouseion_stacks` | ムーセイオン — 書架の回廊 | 室内 | `alexandria_mouseion_court` `mouseion_oikos` `mouseion_scriptorium` | 要照合 |
 | `mouseion_scriptorium` | ムーセイオン — 写字と校訂の間 | 室内 | `alexandria_mouseion_court` `mouseion_hall` `mouseion_stacks` | 要照合 |

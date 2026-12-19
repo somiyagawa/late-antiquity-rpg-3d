@@ -219,6 +219,7 @@ for(const key of ['alexandria','alexmarket']){
 // recessed passage. Test at several heights including the former windows.
 assert.ok(html.includes('data-key="pharosgate"') && html.includes("pharosgate:['pharos'"));
 assert.ok(html.includes('data-key="pharosterrace"') && html.includes("pharosterrace:['pharosterrace'"));
+assert.ok(html.includes('data-key="pharoslantern"') && html.includes("pharoslantern:['pharoslantern'"));
 for(const court of [true,false]){
   const m=new Nc(),u=court?1/1.85:1,sill=court?11.1:11;
   if(court)window.test.zy(m,0,0,0,{}, {door:true,parts:{ramp:false}});

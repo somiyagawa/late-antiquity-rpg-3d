@@ -571,6 +571,13 @@ function mhLandscapeView(canvas,software=false) {
         data.prism=(points,y0,y1,col,mat,cap)=>data.ring(0,y0,0,points,points,y1-y0,col,{capCol:cap,mat});
         pM(zone,data);mhPharosTerraceDetails(data,zone);
       }
+      else if(id==='pharoslantern'){
+        const zone={id:'pharos_lantern',arch3d:'pharos-gallery',stairHead:[8,9]};
+        // The field builder exposes prism(); the read-only study builder uses
+        // the equivalent ring() primitive. Keep both versions on one source.
+        data.prism=(points,y0,y1,col,mat,cap)=>data.ring(0,y0,0,points,points,y1-y0,col,{capCol:cap,mat});
+        mM(zone,data);mhPharosLanternDetails(data,zone);
+      }
       else if(id==='sphinx')mhGizaSphinxView(data);
       else if(id==='giza'||id==='saqqara')mhPyramidStudy(data,id);
       else if(id==='memphis')mhMemphisStudy(data);
@@ -2247,6 +2254,67 @@ function mhPharosTerraceDetails(m,zone){
     }
   }
   for(const x of [n-edge+.42,n+edge-.42])for(const z of [s-edge+.42,s+edge-.42])triton(x,z);
+}
+
+// Ancient texts establish a large navigational fire but do not locate its
+// hearth within the summit architecture. CEAlex explicitly treats the
+// position as debated. The low refractory platform below is therefore a
+// comparative reconstruction: the sixth-century BCE Phanari lighthouse has
+// sandstone slabs supporting an open hearth at the centre of its circular
+// tower. It is not copied as direct evidence for Pharos. Fuel, hoist and mirror
+// are deliberately left unspecified. The reveals and masonry joints make the
+// existing cylindrical stage readable without changing its collision shell.
+function mhPharosLanternDetails(m,zone){
+  if(zone?.id!=='pharos_lantern')return;
+  const n=7.5,s=5,a=ds(Ot.cyl)/2,o=ds(Ot.h3),f=24;
+  const lime=St('#d7cdb6'),pale=St('#e7ddc7'),joint=St('#81745f');
+  const sand=St('#b99467'),sandHi=St('#d2b787'),ash=St('#3c3630'),char=St('#211d19');
+  const outer=xi(n,s,a*1.003,f),inner=xi(n,s,a*.84,f);
+  const ref=[n,1.4,s];
+  // Eight openings are already reserved by the gallery builder. Give them
+  // deep sills, jambs and lintels so the wall reads as thick masonry rather
+  // than a row of missing polygons. Their number and dimensions are inferred.
+  for(let j=0;j<f;j++){
+    if(j%3!==1)continue;
+    const k=(j+1)%f;
+    m.quad([inner[j][0],.55,inner[j][1]],[outer[j][0],.55,outer[j][1]],
+      [outer[j][0],2.45,outer[j][1]],[inner[j][0],2.45,inner[j][1]],lime,we.ashlar,ref);
+    m.quad([outer[k][0],.55,outer[k][1]],[inner[k][0],.55,inner[k][1]],
+      [inner[k][0],2.45,inner[k][1]],[outer[k][0],2.45,outer[k][1]],lime,we.ashlar,ref);
+    m.quad([inner[j][0],.55,inner[j][1]],[inner[k][0],.55,inner[k][1]],
+      [outer[k][0],.55,outer[k][1]],[outer[j][0],.55,outer[j][1]],pale,we.ashlar,[n,-1,s]);
+    m.quad([outer[j][0],2.45,outer[j][1]],[outer[k][0],2.45,outer[k][1]],
+      [inner[k][0],2.45,inner[k][1]],[inner[j][0],2.45,inner[j][1]],pale,we.ashlar,[n,4,s]);
+  }
+  // Horizontal bedding courses stop at every opening; they describe the
+  // cylindrical construction without claiming a measured ancient bond.
+  for(const y of [.58,1.16,1.74,2.32])for(let j=0;j<f;j++){
+    if(j%3===1)continue;
+    const k=(j+1)%f;
+    m.quad([outer[j][0],y-.012,outer[j][1]],[outer[k][0],y-.012,outer[k][1]],
+      [outer[k][0],y+.012,outer[k][1]],[outer[j][0],y+.012,outer[j][1]],joint,we.ashlar,[n,y,s]);
+  }
+  // Comparative refractory hearth: ten sandstone sectors over a low curb.
+  // Their radial joints keep the fire support distinct from the limestone
+  // lantern wall. The actual Pharos fuel and exact fire position are unknown.
+  const hr=1.18,h0=.555,h1=.625,ring=xi(n,s,hr,10,Math.PI/10);
+  m.prism(ring,h0,h1,sand,we.rock,sandHi);
+  for(let j=0;j<10;j++){
+    const k=(j+1)%10;
+    m.tri([n,h1+.002,s],[ring[j][0],h1+.002,ring[j][1]],[ring[k][0],h1+.002,ring[k][1]],
+      j%2?sand:sandHi,[n,-1,s],we.rock);
+    m.quad([n,h1+.003,s],[ring[j][0],h1+.003,ring[j][1]],
+      [ring[j][0],h1+.014,ring[j][1]],[n,h1+.014,s],joint,we.rock,[n,-1,s]);
+  }
+  // A shallow ash bed and a few unidentifiable carbonised pieces. These make
+  // tending the flame legible but do not assert wood, oil or papyrus as fuel.
+  const ar=xi(n,s,.88,12,Math.PI/12);
+  m.prism(ar,h1+.014,h1+.055,ash,we.rock,char);
+  for(const [x,z,w,d] of [[7.15,4.82,.52,.16],[7.73,4.91,.44,.14],[7.48,5.25,.58,.15],[7.82,5.28,.31,.13]])
+    m.box(x,h1+.056,z,w,.055,d,char,we.rock,ash);
+  // Separate the circular stage from the summit drum with a restrained drip
+  // course. The later Islamic dome and mosque are intentionally absent.
+  m.prism(xi(n,s,a*1.035,f),o-.08,o+.035,pale,we.ashlar,lime);
 }
 
 function mhPharosExterior(m,C){
