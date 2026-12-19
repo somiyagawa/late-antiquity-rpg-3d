@@ -14,7 +14,7 @@ archaeologically grounded 3D realism upgrades for Ctesiphon and Egypt:
   6. Per-site archaeological surroundings via mhRealSiteDetails() in Oc() for Philae,
      Saqqara, Giza, Karnak, Kom Ombo, Dendera, Taq Kasra, and Alexandria/Pharos.
 """
-import os, sys
+import mmap, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HELPERS = open(os.path.join(HERE, "real-sites-3d.js"), "r", encoding="utf-8").read()
@@ -27,8 +27,26 @@ def replace_once(src, old, new, label):
 
 def patch_engine(src):
     if "function mhRealSiteDetails(" in src:
-        print("patch_real_sites_3d: already applied, skipping")
-        return src
+        # Keep the helper source refreshable.  Earlier releases only had an
+        # “already applied” guard, which made archaeological corrections to a
+        # site model impossible to carry back into the reversible standalone
+        # without replacing the whole engine.  The injected helper has a
+        # unique opening comment and ends immediately before the equally
+        # unique Mihr3D export anchor, so replace that bounded block only.
+        begin = "// Archaeological & historically grounded 3D realism enhancements for Ctesiphon and Egypt."
+        # Site-model support may have been injected after this helper.  Keep
+        # it byte-for-byte by stopping at its marker; older engines without
+        # that optional block stop at the Mihr3D export instead.
+        end = "// ---- Site models (Sketchfab CC BY / CC0 scans and reconstructions) ----"
+        if end not in src:
+            end = "window.Mihr3D={appendPetraFacade,"
+        if src.count(begin) != 1 or src.count(end) != 1:
+            raise RuntimeError("[refresh helpers] expected unique bounded helper block")
+        a, b = src.index(begin), src.index(end)
+        if a >= b:
+            raise RuntimeError("[refresh helpers] invalid helper bounds")
+        print("patch_real_sites_3d: refreshing applied helper block")
+        return src[:a] + HELPERS + "\n" + src[b:]
 
     # 1. Inject helpers right before window.Mihr3D={appendPetraFacade,
     src = replace_once(
@@ -241,6 +259,32 @@ def main():
         print("Usage: patch_real_sites_3d.py <in_file> <out_file>")
         sys.exit(1)
     inp, outp = sys.argv[1], sys.argv[2]
+    # Applied standalone archives are hundreds of megabytes.  Refresh their
+    # bounded helper block by streaming, so two full Unicode strings are not
+    # resident at once.  The ordinary in-memory path below remains useful for
+    # the small engine module and for the first application to pristine code.
+    begin = b"// Archaeological & historically grounded 3D realism enhancements for Ctesiphon and Egypt."
+    optional_end = b"// ---- Site models (Sketchfab CC BY / CC0 scans and reconstructions) ----"
+    export_end = b"window.Mihr3D={appendPetraFacade,"
+    with open(inp, "rb") as src:
+        with mmap.mmap(src.fileno(), 0, access=mmap.ACCESS_READ) as mm:
+            a, b = mm.find(begin), mm.find(optional_end)
+            end = optional_end
+            if b < 0:
+                b, end = mm.find(export_end), export_end
+            if a >= 0:
+                if mm.find(begin, a + 1) >= 0 or b < 0 or mm.find(end, b + 1) >= 0 or a >= b:
+                    raise RuntimeError("[refresh helpers] expected unique bounded helper block")
+                helper = (HELPERS + "\n").encode("utf-8")
+                with open(outp, "wb") as dst:
+                    for lo, hi in ((0, a),):
+                        for p in range(lo, hi, 16 * 1024 * 1024):
+                            dst.write(mm[p:min(hi, p + 16 * 1024 * 1024)])
+                    dst.write(helper)
+                    for p in range(b, len(mm), 16 * 1024 * 1024):
+                        dst.write(mm[p:min(len(mm), p + 16 * 1024 * 1024)])
+                print(f"Refreshed {inp} -> {outp} ({len(helper) - (b - a):+d} bytes)")
+                return
     data = open(inp, "r", encoding="utf-8").read()
     patched = patch_engine(data)
     with open(outp, "w", encoding="utf-8") as f:

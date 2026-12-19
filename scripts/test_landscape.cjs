@@ -875,12 +875,13 @@ if(global.gc)global.gc();
   const check=(build,args,maxTriangles,visit)=>{
     const mesh=new Nc();
     assert.equal(build(mesh,...args)?.prim,undefined);
-    assert.ok(mesh.k.length>0&&mesh.k.length/3<maxTriangles,build.name);
+    assert.ok(mesh.k.length>0&&mesh.k.length/3<maxTriangles,
+      `${build.name}: ${mesh.k.length/3} triangles (budget ${maxTriangles})`);
     for(const k of ['p','n','c','k'])assert.ok(mesh[k].every(Number.isFinite));
     for(let i=0;i<mesh.p.length;i+=3)visit(mesh.p[i],mesh.p[i+1],mesh.p[i+2]);
   };
   const markers=[0,0],pairs=new Set();
-  check(mhDjoserPrecinct,[0,0,0],31000,(x,y,z)=>{
+  check(mhDjoserPrecinct,[0,0,0],32000,(x,y,z)=>{
     assert.ok(Math.abs(x)>8||z<54.5/1.85+.75||z>54.5/1.85+10.45,'court walk');
     const u=x*1.85,v=z*1.85;
     if(Math.abs(u)<3.7&&y>.32){

@@ -15965,13 +15965,25 @@ function mhDjoserPrecinct(m,cx,base,cz,sample){
   run(-east,south,0,-545,70);
 
   // South Tomb and its adjacent recessed chapel. Only a few courses survive
-  // in this interpretation. No modern reconstruction of the cobra frieze.
+  // in this interpretation. The niched facade and protective cobra frieze
+  // are documented; their exact third-century survival is not, so the frieze
+  // is incomplete and never uses the modern shelter, lamps, stairs or rails.
   const sy=floor(-62,213);
   m.frustum(X(-62),sy-l(2),Z(213),l(78),l(14),l(75),l(11),l(6.1),core,U.core,lime,U.rubble);
   for(let i=0;i<25;i++){
     const x=-97+2.91*i,h=2.9+R()*1.42;
     slab(x,205.8,sy-l(1),2.95,1.8,h+1,lime);
     slab(x-.57,204.68,sy-l(1),1.15,.85,h+1.02,pale);
+  }
+  // Uraeus bodies, hoods and projecting heads. The count and gaps are a
+  // legible estimate based on Lauer's facade drawings, not an assertion that
+  // these individual blocks were standing in AD 240–270.
+  for(let i=0;i<28;i++){
+    if([2,7,8,14,19,23,24].includes(i))continue;
+    const x=-96.7+i*2.54, y=sy+l(3.55+(i%4)*.035), z=204.26;
+    m.cylinder(X(x),y,Z(z),l(.18),l(.105),l(.58),7,tint(core,.91+R()*.12),i,15);
+    slab(x,z-.11,y+l(.2),.44,.18,.34,tint(lime,.9+R()*.11),15);
+    slab(x,z-.25,y+l(.45),.2,.32,.16,pale,15);
   }
   bank(-99,204,77,-.06,4,2.6,38);
   bank(-125,78,4,106,12,3.4,45);
@@ -16027,6 +16039,19 @@ function mhDjoserPrecinct(m,cx,base,cz,sample){
       }
       box(u,0,6.55,.428,5.08,.29,lime);
     }
+  }
+  // Eight attached bundle columns turn across the west end of the long hall.
+  // Their group is documented in Lauer's plan; this spacing and damage state
+  // are conservative visual estimates for the Roman-period visit.
+  for(let j=0;j<4;j++)for(const side of [-1,1]){
+    const x=75.3+side*1.42,z=gate-4.65+j*3.1,h=(j===0&&side<0)?2.75:4.6+R()*1.05;
+    slab(x+side*.38,z,deck-l(.24),.62,1.18,h+.24,tint(core,.98+R()*.08),15);
+    const ribs=17,profile=r=>Array.from({length:ribs*2},(_,i)=>{
+      const a=i*Math.PI/ribs,d=l(r*(i%2?.93:1));return[Math.cos(a)*d,Math.sin(a)*d];
+    });
+    m.ring(X(x),deck+l(.08),Z(z),profile(.51),profile(.46),l(h-.08),
+      tint(lime,.89+R()*.12),{mat:15,shade:i=>i%2?.89:1,capCol:core});
+    if(h<3)spall(x-.72,z+.5,.63);
   }
   for(let j=0;j<78;j++)spall(140.7+R()*4,gate+(R()<.5?1:-1)*(1.1+R()*16),.17+R()*.7);
 }
@@ -22790,7 +22815,6 @@ function mhRealSiteDetails(zoneId, addMon) {
     });
   }
 
-  // 2. SAQQARA SOUTH COURT: Djoser's niched limestone enclosure wall & B-shaped Heb-Sed cairns
   // The south court is part of the single Djoser enclosure at full scale.
 
   // 3. GIZA PLATEAU: Basalt Mortuary Temple pavement, Khufu boat-pit megaliths, causeway curbs

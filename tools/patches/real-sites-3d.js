@@ -132,10 +132,24 @@ function mhRealSiteDetails(zoneId, addMon) {
     });
   }
 
-  // 2. SAQQARA SOUTH COURT: Djoser's niched limestone enclosure wall & B-shaped Heb-Sed cairns
+  // 2. SAQQARA SOUTH COURT: Djoser's south-east entrance, entrance colonnade and South Tomb.
+  // Evidence: J.-P. Lauer, La pyramide à degrés I–II (1936), preserved in the IFAO Lauer archive
+  // (EG-IFAO-FJPL-2-1-ArchLauer_0080/0083); Ministry of Tourism and Antiquities, “The Southern
+  // Tomb” (south-west corner, rectangular upper building, niched facade and protective cobra
+  // frieze; the 7.5 x 7.5 m, c.31 m shaft belongs below ground and is not drawn here).
+  // Lauer's plan gives the entrance colonnade forty attached ribbed columns over c.54 m, followed
+  // by a transverse group of eight.  Their exact survival in the later third century AD is not
+  // documented: the varying heights, missing roof, fallen blocks and sand here are deliberately
+  // marked as a conservative reconstruction, not the restored modern monument.  Modern roofing,
+  // lamps, stairs and railings are excluded.
   if (zoneId === 'saqqara_court') {
     addMon({
       build: (i, t) => {
+        const pale = Ee('#ddd0b4'), oldLime = Ee('#c7b58f'), breakCol = Ee('#aa9774');
+        const sand = Ee('#cbb184'), shadow = Ee('#51483d');
+        // The two visible stretches of the niched limestone enclosure.  The enclosure as a whole
+        // is already drawn at true scale by zp(); these close pieces give the player the actual
+        // palace-facade articulation instead of an unbroken generic wall.
         for (const sx of [-1, 1]) {
           const wx = sx < 0 ? -2.4 : 17.4;
           i.box(wx, t, 5.2, l(3.0), 14.0, l(9.2), lime, U.ashlar, stone);
@@ -145,6 +159,87 @@ function mhRealSiteDetails(zoneId, addMon) {
             if (k % 2 === 0) i.box(wx - sx * l(1.8), t + l(7.8), bz, l(.9), l(1.4), l(.65), lime, U.ashlar);
           }
         }
+        // South-east real entrance and the 54 m colonnade extending east of the playable court.
+        // One opening is functional; the flanking “doors” are stone simulacra.  The real passage
+        // was narrow (about 1 m); it is widened to 1.25 m here so the opening remains legible.
+        const ex = 49.0, ez = 6.8;
+        i.box(ex, t, ez - 3.35, l(4.7), l(5.1), l(9.2), oldLime, U.ashlar, pale);
+        i.box(ex, t, ez + 3.35, l(4.7), l(5.1), l(9.2), oldLime, U.ashlar, pale);
+        i.box(ex, t + l(6.5), ez, l(4.7), l(1.25), l(2.7), pale, U.ashlar, oldLime);
+        i.quad([ex - l(2.36), t, ez - l(.62)], [ex - l(2.36), t, ez + l(.62)],
+          [ex - l(2.36), t + l(6.5), ez + l(.62)], [ex - l(2.36), t + l(6.5), ez - l(.62)], shadow, [ex - 5, t + 2, ez], U.dark);
+        for (const s of [-1, 1]) { // dummy stone leaves beside the true opening
+          const z = ez + s * l(2.05);
+          i.box(ex - l(2.39), t + l(.35), z, l(.22), l(1.15), l(5.2), breakCol, U.ashlar);
+          i.box(ex - l(2.42), t + l(2.7), z, l(.16), l(.72), l(.22), oldLime, U.ashlar);
+        }
+
+        // Forty attached, ribbed limestone columns: first 12 pairs, a thick cross-wall, then 8.
+        // The columns imitate bound plant bundles in stone; they are not freestanding classical
+        // shafts.  Several upper parts and architraves are missing to express an uncertain Roman-
+        // period state without importing Lauer's twentieth-century concrete shelter.
+        const x0 = 20.0, x1 = 47.9, step = (x1 - x0) / 19;
+        for (let k = 0; k < 20; k++) {
+          const x = x0 + k * step;
+          for (const side of [-1, 1]) {
+            const z = ez + side * l(2.45), full = ![2, 7, 15, 18].includes(k);
+            const h = l(full ? 6.05 : (k % 2 ? 3.7 : 4.55));
+            i.box(x, t, z + side * l(.43), l(.62), l(.68), h, oldLime, U.ashlar, pale); // attached pier
+            i.cylinder(x, t + l(.18), z, l(.52), l(.43), h - l(.18), 12, pale, k + side, U.ashlar);
+            i.cylinder(x, t + h - l(.42), z, l(.44), l(.67), l(.42), 12, oldLime, k, U.ashlar);
+            // Four shallow ribs make the bundle-column silhouette legible at walking distance.
+            for (let q = 0; q < 4; q++) {
+              const a = q * Math.PI / 2;
+              i.cylinder(x + Math.cos(a) * l(.42), t + l(.28), z + Math.sin(a) * l(.42), l(.075), l(.06), Math.max(l(.4), h - l(.72)), 6, oldLime, q, U.ashlar);
+            }
+          }
+          if (k === 11) i.box(x + step * .45, t, ez, l(1.15), l(5.7), l(6.4), oldLime, U.ashlar, pale);
+          if (![2, 7, 15, 18].includes(k) && k % 3 !== 1)
+            i.box(x, t + l(6.08), ez, step * .92, l(5.55), l(.5), oldLime, U.ashlar, pale);
+        }
+        // The transverse eight-column vestibule at the west end.
+        for (let k = 0; k < 4; k++) for (const side of [-1, 1]) {
+          const x = x0 - l(1.4) - side * l(1.25), z = ez - l(2.4) + k * l(1.6);
+          const h = l(k === 3 && side > 0 ? 3.6 : 5.9);
+          i.box(x + side * l(.38), t, z, l(.62), l(.62), h, oldLime, U.ashlar);
+          i.cylinder(x, t + l(.18), z, l(.5), l(.42), h - l(.18), 12, pale, k, U.ashlar);
+        }
+
+        // Sand tongues and fallen architrave fragments in the roofless sections.  These are a
+        // plausible third-century weathering state, not an excavated stratum assigned to AD 240–270.
+        for (let k = 0; k < 13; k++) {
+          const x = 20.5 + k * 2.2, z = ez + (k % 2 ? 1 : -1) * l(1.15);
+          i.box(x, t - l(.08), z, l(1.6 + (k % 3) * .5), l(.9), l(.18 + (k % 2) * .12), sand, U.rubble);
+        }
+        for (const [x, z, rot] of [[23.2, 5.1, .08], [31.4, 8.4, -.13], [42.8, 5.3, .11]])
+          i.box(x, t + l(.05), z, l(2.6), l(.58), l(.55), breakCol, U.ashlar, pale);
+
+        // South Tomb upper building in the south-west corner.  Length, wall height and the amount
+        // standing in the third century are estimates; the rectangular superstructure, niched
+        // facade and cobra frieze are documented.  Its underground shaft/corridors remain sealed.
+        const sx0 = -35.0, sx1 = -4.6, sz0 = 12.6, sz1 = 19.4, sh = l(3.9);
+        i.box((sx0 + sx1) / 2, t, (sz0 + sz1) / 2, sx1 - sx0, sz1 - sz0, l(.35), oldLime, U.ashlar);
+        i.box((sx0 + sx1) / 2, t, sz0, sx1 - sx0, l(.7), sh, pale, U.ashlar, oldLime);
+        i.box((sx0 + sx1) / 2, t, sz1, sx1 - sx0, l(.7), sh, oldLime, U.ashlar, pale);
+        i.box(sx0, t, (sz0 + sz1) / 2, l(.7), sz1 - sz0, sh, oldLime, U.ashlar);
+        i.box(sx1, t, (sz0 + sz1) / 2, l(.7), sz1 - sz0, sh, oldLime, U.ashlar);
+        for (let k = 0; k < 22; k++) { // alternating recessed palace-facade niches on north face
+          const x = sx0 + 1.15 + k * (sx1 - sx0 - 2.3) / 21;
+          const inset = k % 2 ? l(.28) : l(.12);
+          i.box(x, t + l(.35), sz0 - l(.38) - inset, l(.52), l(.18), l(2.8), k % 2 ? breakCol : oldLime, U.ashlar);
+        }
+        // Protective cobra frieze above the chapel facade: upright hood, head and short projecting snout.
+        for (let k = 0; k < 28; k++) {
+          const x = sx0 + .8 + k * (sx1 - sx0 - 1.6) / 27, z = sz0 - l(.48);
+          i.cylinder(x, t + sh, z, l(.16), l(.11), l(.55), 7, oldLime, k, U.ashlar);
+          i.box(x, t + sh + l(.24), z - l(.08), l(.34), l(.12), l(.32), pale, U.ashlar);
+          i.box(x, t + sh + l(.49), z - l(.18), l(.17), l(.28), l(.14), pale, U.ashlar);
+        }
+        // A low drift hides the south edge rather than displaying the modern cleared trench.
+        i.box((sx0 + sx1) / 2, t - l(.12), sz1 + l(.8), sx1 - sx0 + l(3), l(2.2), l(.35), sand, U.rubble);
+
+        // B-shaped stone boundary markers retained from the earlier close-up, now beside the
+        // south-court route rather than standing in for the whole complex.
         for (const cx of [-.9, 15.9]) {
           for (const dz of [-.55, .55]) {
             i.cylinder(cx, t, 6.8 + dz, l(.95), l(.72), l(1.55), 10, lime, cx, U.ashlar);
@@ -153,7 +248,7 @@ function mhRealSiteDetails(zoneId, addMon) {
         }
         return { height: l(10), prim: null };
       },
-      x: 7.5, z: 5, r: 22, ground: !0
+      x: 7.5, z: 5, r: 58, ground: !0
     });
   }
 

@@ -150,11 +150,21 @@ ALEXANDRIA = (
 )
 
 
+# The close-detail helper is also embedded in the archival standalone.  Read
+# the complete Saqqara block from its maintained source so archaeological
+# corrections remain reversible without duplicating hundreds of lines here.
+def _saqqara_close_detail():
+    source = (Path(__file__).parents[1] / 'tools' / 'patches' / 'real-sites-3d.js').read_text()
+    start = source.index('  // 2. SAQQARA SOUTH COURT:')
+    end = source.index('  // 3. GIZA PLATEAU:', start)
+    return source[start:end]
+
+
 # No new terrain masks, walkable tiles, picks or collision primitives.
 SAQQARA_EDITS = (
     ('function zp(i,e,t,n,s,r,a){let o=[[e-s/2,n-r/2],[e+s/2,n-r/2],[e+s/2,n+r/2],[e-s/2,n+r/2]],c=Ee("#c2ad88"),h=Ee("#d6c8a6");for(let f=0;f<4;f++){let[d,u]=o[f],[g,m]=o[(f+1)%4],M=Math.hypot(g-d,m-u),v=Math.ceil(M/l(14)),p=(g-d)/M,x=(m-u)/M,b=-x,S=p;for(let A=0;A<v;A++){let E=A/v*M,y=(A+1)/v*M,w=d+p*(E+y)/2,R=u+x*(E+y)/2,T=Di(w*.05+f,R*.05,3),_=a?a(w,R):t,L=T>.72,B=l(L?4.5+2*T:2.2+3.2*T),I=l(L?5:13),G=l(L?3.6:4),W=(y-E)*.52,V=[[-W*p-I/2*b,-W*x-I/2*S],[W*p-I/2*b,W*x-I/2*S],[W*p+I/2*b,W*x+I/2*S],[-W*p+I/2*b,-W*x+I/2*S]],Y=V.map(([z,k])=>{let X=G/I,K=z*p+k*x,ce=z*b+k*S;return[K*p+ce*X*b,K*x+ce*X*S]});i.ring(w,_-l(1),R,V,Y,B+l(1),L?h:c,{mat:L?U.casing:U.rubble,capMat:U.rubble})}}}',
      'function zp(m,x,t,z,w,d,sample){mhDjoserPrecinct(m,x,t,z-l(18),sample)}'),
-    ("  if (zoneId === 'saqqara_court') {\n    addMon({\n      build: (i, t) => {\n        for (const sx of [-1, 1]) {\n          const wx = sx < 0 ? -2.4 : 17.4;\n          i.box(wx, t, 5.2, l(3.0), 14.0, l(9.2), lime, U.ashlar, stone);\n          for (let k = 0; k < 9; k++) {\n            const bz = -1.0 + k * 1.55;\n            i.box(wx - sx * l(1.65), t, bz, l(.75), l(1.2), l(9.4), stone, U.ashlar, lime);\n            if (k % 2 === 0) i.box(wx - sx * l(1.8), t + l(7.8), bz, l(.9), l(1.4), l(.65), lime, U.ashlar);\n          }\n        }\n        for (const cx of [-.9, 15.9]) {\n          for (const dz of [-.55, .55]) {\n            i.cylinder(cx, t, 6.8 + dz, l(.95), l(.72), l(1.55), 10, lime, cx, U.ashlar);\n          }\n          i.box(cx, t, 6.8, l(1.2), l(1.2), l(.35), stone2, U.ashlar);\n        }\n        return { height: l(10), prim: null };\n      },\n      x: 7.5, z: 5, r: 22, ground: !0\n    });\n  }\n\n",
+    (_saqqara_close_detail(),
      '  // The south court is part of the single Djoser enclosure at full scale.\n\n'),
     ('        } else if (kind == 4) { // mud brick',
      '        } else if (kind == 15) { // small, closely fitted Djoser casing\n          ms = mhMasonry(uv,.265,.58,.007,7.);\n          float buff = mh_noise(uv * 1.64);\n          float chips = mh_noise(uv * 12.1);\n          float sand = .5 * wnoise + .34 * buff + .16 * chips;\n          diffuseColor.rgb *= (.86 + .22 * sand + .14 * ms.y) * (1. - .23 * ms.x);\n          mhH = ms.z * .72 + chips * .15; mhR = .88; mhB = .009;\n        } else if (kind == 4) { // mud brick'),
