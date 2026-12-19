@@ -20355,13 +20355,18 @@ if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso); toMesh(skir
     torso.userData.grainBag=meshes[meshes.length-1];
   }
   else if (props.includes('sack')) { const b = bn(); b.add(_i(.075, 10, 8), '#a8946a', {p: [0, .22, -.13], s: [1.2, 1.1, .8]}); addBn(torso, b); }
+// Neilos and Isidora are fictional attendants in the already documented
+// Pharos scene.  Keep the existing dialogue and trial, but do not let stock
+// Palmyrene/oasis costumes imply evidence for a lighthouse uniform.
+if(spec.pharosWindowLookout||spec.pharosNightRecorder){
+  spec.props=[];
+}
 // The existing Alexandrian neighbour is returning with provisions for the
 // evening meal.  Roman Egyptian palm-leaf baskets and Cucumis melo are
 // documented, but this woman, the contents and the hand-over are fictional.
 if(spec.alexNeighbour){
   spec.props=[];
 }
-
 // A named quay porter carries a transport amphora over the left shoulder.
 // The load is set upright before conversation so the established dialogue
 // never asks him to speak while bearing it.  The vessel type and exact pose
@@ -20506,7 +20511,36 @@ if(spec.alexNeighbour){
   torso.userData.mealBasket=basket;
   torso.userData.giftMelon=gift;
 }
+// Roman-Egyptian wooden writing tablets are well attested in the 2nd–3rd c.
+// The particular diptych, wax colour and Isidora's use of it are a plausible
+// visualization of her unchanged fictional role as a night recorder.
+if(spec.pharosNightRecorder){
+  const wood='#6f4a2f',edge='#3f2b20',wax='#4b4135',cord='#9b774d';
+  const tablet=G(),b=bn();
+  tablet.name='pharos-night-diptych';
+  tablet.position.set(.004,-.192,.026);
+  tablet.rotation.set(.02,0,-.11);
+  arms[0].elbow.add(tablet);
+  for(const x of [-.044,.044]){
+    b.add(nn(.078,.122,.008),wood,{p:[x,0,0]});
+    b.add(nn(.062,.102,.003),wax,{p:[x,0,.006]});
+    for(const y of [-.054,.054])b.add(nn(.078,.005,.004),edge,{p:[x,y,.010]});
+  }
+  for(const y of [-.043,.043])b.add(Ki(.0023,.0023,.025,6),cord,
+    {p:[0,y,.004],r:[Math.PI/2,0,0]});
+  addBn(tablet,b);
 
+  const stylus=G(),s=bn();
+  stylus.name='pharos-night-stylus';
+  stylus.position.set(.006,-.204,.018);
+  stylus.rotation.set(0,0,-.17);
+  arms[1].elbow.add(stylus);
+  s.add(Ki(.0032,.0020,.108,6),'#756b5e',{r:[0,0,Math.PI/2]});
+  s.add(Ki(.0045,.0032,.018,6),'#8c8275',{p:[-.060,0,0],r:[0,0,Math.PI/2]});
+  addBn(stylus,s);
+  torso.userData.nightTablet=tablet;
+  torso.userData.nightStylus=stylus;
+}
   for (const [k, s] of [[0, -1], [1, 1]]) {
     const hp = G(); hp.position.set(s * hipX, 0, 0); body.add(hp);
     const kn = G(); kn.position.set(0, -.241, 0); hp.add(kn);
@@ -20703,6 +20737,28 @@ B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.
           o.torso.rotation.x*=1-.58*M;
           o.torso.rotation.z*=1-.72*M;
           o.head.rotation.y*=1-.65*M;
+        }if(this.spec.pharosWindowLookout){
+          const right=o.arms[1];
+          // When idle he shields his eyes toward the opening.  Addressing
+          // Adda lowers the elbow into a compact speaking gesture, while the
+          // ordinary look target keeps eye contact with the player.
+          right.shoulder.rotation.set(-1.12+.55*M,0,.18+.05*M);
+          right.elbow.rotation.set(-1.42+.58*M,0,-.09);
+          o.torso.rotation.x=-.055*(1-M)+o.torso.rotation.x*.35*M;
+          o.torso.rotation.z*=.42;
+        }if(this.spec.pharosNightRecorder){
+          const left=o.arms[0],right=o.arms[1],tablet=o.torso.userData.nightTablet,stylus=o.torso.userData.nightStylus;
+          // Keep the diptych supported through the conversation.  The stylus
+          // rises slightly when she speaks rather than becoming a broad wave.
+          left.shoulder.rotation.set(-.49,0,-.22);
+          left.elbow.rotation.set(-1.78,0,.09);
+          right.shoulder.rotation.set(-.52-.10*M,0,.18+.04*M);
+          right.elbow.rotation.set(-1.63+.14*M,0,-.07);
+          if(tablet){tablet.position.y=-.192-.005*M;tablet.rotation.z=-.11+.018*M;}
+          if(stylus){stylus.position.z=.018+.009*M;stylus.rotation.z=-.17-.08*M;}
+          o.torso.rotation.x*=1-.62*M;
+          o.torso.rotation.z*=1-.74*M;
+          o.head.rotation.y*=1-.60*M;
         }if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),n.fragmentShader=n.fragmentShader.replace("#include <common>",`#include <common>
 uniform float uRim;
 uniform vec3 uRimColor;`+(!e&&i.uCut?`
@@ -21325,7 +21381,6 @@ function neighbourFrontage(){
   streetDetails.push(prop);
 }
 neighbourFrontage();
-
  function wheel(){
    const a=mhRegMesh();
    for(const s of [-1,1]){
@@ -21691,6 +21746,21 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
             mantle:{style:"palla",color:"#765c4a"},sling:false,props:[],head:"veil",headCol:"#b7a27e",
             hair:"#30231c",hairStyle:"bun",beard:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
+        }if(It?.id==="pharos_f2"&&ee?.id==="pharos_f2_sailor"){
+          // Neilos is a fictional lookout, not evidence for an official
+          // lighthouse uniform.  Give him a practical Egyptian dockside
+          // silhouette and reserve one arm for shielding his eyes.
+          Object.assign(Me,{pharosWindowLookout:true,len:"knee",tunic:"#b9aa8e",belt:"#654331",
+            mantle:null,sling:false,props:[],head:"none",hair:"#35271f",hairStyle:"curly",beard:"short"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
+        }if(It?.id==="pharos_f2"&&ee?.id==="npc_site_isidora"){
+          // Isidora and her clothing colours are fictional.  The dark red
+          // tunic and narrow trim use Roman-Egyptian portrait comparanda;
+          // the wooden diptych below is based on 2nd–3rd-c. Egyptian finds.
+          Object.assign(Me,{pharosNightRecorder:true,sex:"f",len:"ankle",tunic:"#7d4652",trim:"#3f2f45",
+            belt:"#68453c",mantle:{style:"palla",color:"#9d8069"},sling:false,props:[],head:"none",
+            hair:"#30231d",hairStyle:"bun",beard:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
         }if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
           Object.assign(Me,{deckHand:true,len:"knee",tunic:"#b35437",belt:"#673823",mantle:null,sling:false,props:[],head:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
@@ -21740,6 +21810,14 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
           me.focus.set(Me.x,H(Me.x,Me.z)+.16,Me.z);
           me.pitch=Math.atan2(.53,me.dist);
           me.yaw=Math.atan2(He,-ge)-.38;
+        }if(ee.id==="pharos_f2"&&(Me.id==="pharos_f2_sailor"||Me.id==="npc_site_isidora")){
+          // Keep face, hands, feet and the splayed window/light band above
+          // either language's text panel.  The two offsets avoid shooting
+          // through the central bearing mass.
+          me.dist=Math.max(1.58,(Re+.62)/(.93*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.16,Me.z);
+          me.pitch=Math.atan2(.55,me.dist);
+          me.yaw=Math.atan2(He,-ge)+(Me.id==="pharos_f2_sailor"?.34:-.32);
         }if(ee.id==="alexandria_caesareum"&&Me.id==="alexandria_caesareum_sailor")mhPamounFrame(me,He,ge,Re,Ae/J)}Me||(me.id=null),me.t+=((Me?1:0)-me.t)*(1-Math.exp(-F*3.4)),!Me&&me.t<.002&&(me.t=0),me.e=me.t*me.t*(3-2*me.t)}// Third-person camera: fixed at character height, independent of the diorama's
 // site-specific sightseeing offsets. Shorten toward the player at obstructions.
 function mhWalkCamera(dt, pos, width, height) {

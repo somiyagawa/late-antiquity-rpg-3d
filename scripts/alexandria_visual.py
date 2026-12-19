@@ -79,11 +79,29 @@ def visual(name, body, restore=False):
             hair:"#30231c",hairStyle:"bun",beard:"none"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
         }''')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="pharos_f2"&&ee?.id==="pharos_f2_sailor"){
+          // Neilos is a fictional lookout, not evidence for an official
+          // lighthouse uniform.  Give him a practical Egyptian dockside
+          // silhouette and reserve one arm for shielding his eyes.
+          Object.assign(Me,{pharosWindowLookout:true,len:"knee",tunic:"#b9aa8e",belt:"#654331",
+            mantle:null,sling:false,props:[],head:"none",hair:"#35271f",hairStyle:"curly",beard:"short"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
+        }if(It?.id==="pharos_f2"&&ee?.id==="npc_site_isidora"){
+          // Isidora and her clothing colours are fictional.  The dark red
+          // tunic and narrow trim use Roman-Egyptian portrait comparanda;
+          // the wooden diptych below is based on 2nd–3rd-c. Egyptian finds.
+          Object.assign(Me,{pharosNightRecorder:true,sex:"f",len:"ankle",tunic:"#7d4652",trim:"#3f2f45",
+            belt:"#68453c",mantle:{style:"palla",color:"#9d8069"},sling:false,props:[],head:"none",
+            hair:"#30231d",hairStyle:"bun",beard:"none"});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"elbow",foot:"sandal",belt:true});
+        }''')
+        before('  const arms = [], legs = [];',snippet('pharos_pair'))
         before('  const arms = [], legs = [];',snippet('neighbour'))
         before('  const arms = [], legs = [];',snippet('amphora_porter'))
         before('  const arms = [], legs = [];',snippet('book_apprentice'))
         before('  const arms = [], legs = [];',snippet('letter_passenger'))
         before('  for (const [k, s] of [[0, -1], [1, 1]]) {\n    const hp = G();',snippet('neighbour_load'))
+        before('  for (const [k, s] of [[0, -1], [1, 1]]) {\n    const hp = G();',snippet('pharos_pair_load'))
         before('      if (spec.alexWalk?.load) mhAlexLoad(el,bn(),spec.alexWalk.load,addBn);', '''      if(spec.quayHand||spec.deckHand){
         const coil=G(),line=bn();
         coil.position.set(.003,-.205,.016);
@@ -159,6 +177,29 @@ def visual(name, body, restore=False):
           o.torso.rotation.z*=1-.72*M;
           o.head.rotation.y*=1-.65*M;
         }''')
+        before('if(this.spec.alexWalk)mhAlexPose(this,s,t)', '''if(this.spec.pharosWindowLookout){
+          const right=o.arms[1];
+          // When idle he shields his eyes toward the opening.  Addressing
+          // Adda lowers the elbow into a compact speaking gesture, while the
+          // ordinary look target keeps eye contact with the player.
+          right.shoulder.rotation.set(-1.12+.55*M,0,.18+.05*M);
+          right.elbow.rotation.set(-1.42+.58*M,0,-.09);
+          o.torso.rotation.x=-.055*(1-M)+o.torso.rotation.x*.35*M;
+          o.torso.rotation.z*=.42;
+        }if(this.spec.pharosNightRecorder){
+          const left=o.arms[0],right=o.arms[1],tablet=o.torso.userData.nightTablet,stylus=o.torso.userData.nightStylus;
+          // Keep the diptych supported through the conversation.  The stylus
+          // rises slightly when she speaks rather than becoming a broad wave.
+          left.shoulder.rotation.set(-.49,0,-.22);
+          left.elbow.rotation.set(-1.78,0,.09);
+          right.shoulder.rotation.set(-.52-.10*M,0,.18+.04*M);
+          right.elbow.rotation.set(-1.63+.14*M,0,-.07);
+          if(tablet){tablet.position.y=-.192-.005*M;tablet.rotation.z=-.11+.018*M;}
+          if(stylus){stylus.position.z=.018+.009*M;stylus.rotation.z=-.17-.08*M;}
+          o.torso.rotation.x*=1-.62*M;
+          o.torso.rotation.z*=1-.74*M;
+          o.head.rotation.y*=1-.60*M;
+        }''')
         before('}/*mh-crowd*/Re.__mhAt=Q;', ''';if((it.spec.quayHand||it.spec.deckHand)&&ge.talkingId===ve.id&&ji>.01)
           mhPamounFace(gt,it);''')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="v15_med_ship"&&ee?.id==="v15_med_ship_sailor"){
@@ -204,6 +245,15 @@ def visual(name, body, restore=False):
           me.focus.set(Me.x,H(Me.x,Me.z)+.16,Me.z);
           me.pitch=Math.atan2(.53,me.dist);
           me.yaw=Math.atan2(He,-ge)-.38;
+        }''')
+        before('if(ee.id==="alexandria_caesareum"&&Me.id===', '''if(ee.id==="pharos_f2"&&(Me.id==="pharos_f2_sailor"||Me.id==="npc_site_isidora")){
+          // Keep face, hands, feet and the splayed window/light band above
+          // either language's text panel.  The two offsets avoid shooting
+          // through the central bearing mass.
+          me.dist=Math.max(1.58,(Re+.62)/(.93*Math.max(.42,Ae/J)));
+          me.focus.set(Me.x,H(Me.x,Me.z)+.16,Me.z);
+          me.pitch=Math.atan2(.55,me.dist);
+          me.yaw=Math.atan2(He,-ge)+(Me.id==="pharos_f2_sailor"?.34:-.32);
         }''')
         before('if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso);',snippet('people'))
         before('if (hc) col = mix(col, hair, hc);', '''if(spec.polisPortrait && hc){

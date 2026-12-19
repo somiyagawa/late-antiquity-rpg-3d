@@ -890,3 +890,25 @@ The reconstructed doorway uses the CEAlex opening dimensions and Hairy’s three
 比較的確かな要素は、3世紀にも存続する三層の灯台、上部の円筒層、夜間の航海火、頂の立像である。限定的復元は八開口、厚壁内法、水平目地、水切り、中央の十枚の砂岩板、低い灰床である。炭化片は燃料作業を読ませる創作だが、木、油、瀝青、パピルスなどに同定できる形を避けた。燃料荷、滑車、畜力運搬、鏡、煙突、反射器は根拠が足りないため追加していない。
 
 後代のモスク・木造ドーム、イスラーム期の補修、カーイトベイ要塞、敵船を焼く鏡の伝説を3世紀へ混入させなかった。現行の頂像表現も救済者ゼウス、ポセイドンその他のいずれかに断定しない。灯台長アポロニオスと会話は創作のまま明示する。次回は灯室を反復せず、アレクサンドリア大港で働く人々の3Dへ戻り、既存の荷扱い、足の接地、視線と会話カメラの未改修範囲を記録に沿って進める。
+
+## 2026-12-19　ファロス大灯台・窓の階の水夫と記録係
+
+[Vercel本編](https://late-antiquity-rpg-3d.vercel.app/) ／ [GitHub Pages本編](https://somiyagawa.github.io/late-antiquity-rpg-3d/) ／ [窓をもつ方形層の外観](https://late-antiquity-rpg-3d.vercel.app/landscape.html?check=1#pharos)
+
+本編の `pharos_f2` で、(8,7) の既存話者 `pharos_f2_sailor`（水夫ネイロス）と、(5,2) の既存試問者 `npc_site_isidora`（窓の番人イシドラ）を対象とした。アレクサンドリア全市図からファロス南斜路、`pharos_f1` の北西内斜路を通る既存経路、16×11格子、当たり判定、日英会話、三問の試問、屋上への条件と保存IDは変更していない。
+
+### 史料と造形判断
+
+- **木製書字板**　Elizabeth R. O’Connell, [“Wooden writing tablets from Graeco-Roman and Byzantine Egypt,” *British Museum Egypt and Sudan Newsletter* 9 (2022), pp. 22–23](https://www.britishmuseum.org/sites/default/files/2022-10/egypt_sudan_newsletter_issue_9_2022.pdf#page=13) は、エジプト出土の木製書字板約3,500点を整理し、その大多数を2〜3世紀、文字をギリシア語・デモティック（後代例ではコプト語）とする。インク書字板とスタイラス書字板の双方がある。この同時代比較を根拠に、イシドラへ蝶番状の二枚板、暗色の凹面、紐、先端と平たい消字端をもつスタイラスを与えた。ただし、ファロスからの出土品ではなく、イシドラの夜番記録そのものも創作である。板の寸法、木種、蝋、色、綴じ方、記入内容は確定しないため、読める文字を描かなかった。
+- **女性の衣服の比較**　Petrie Museum [UC19611（ハワラ出土、ローマ初期のイサロウス肖像）](https://collections.ucl.ac.uk/Details/petrie/28664) に見える深い赤紫のチュニカと濃紫のクラウスを、イシドラの長衣と細い縁取りの色調比較に限って参照した。肖像の女性を灯台勤務者とみなさず、衣色・腕掛け布・髪型・履物は復元上の選択である。
+- **航路を監視する場面**　大プリニウス『博物誌』36.83はファロスの夜火が浅瀬と港口を示すこと、遠方から星と取り違える危険を記す（[章節と英訳](https://plinys.org/book-36/chapter-18/)）。CEAlex [“The Lighthouse of Alexandria”](https://pharos.cealex.org/the-lighthouse-of-alexandria/) はローマ期貨幣と現行研究復元で方形層の窓を扱う。これらは塔と航海の関係、開口の存在を支えるが、3世紀に水夫がこの窓で見張ったこと、勤務組織、合図の手順を証明しない。ネイロスが窓へ上体を寄せ、片腕で眩しさを避ける姿勢は、既存台詞を視覚化した創作である。
+
+### 目に見える変更と確度
+
+ネイロスを従来のパルミュラ名士の既製像から、膝丈の無漂白色チュニカ、帯、サンダル、短髪・短い髭の個別像へ変更した。待機時には右前腕を額へ上げて開口の外を見て、会話に入ると腕を下げてアッダーに向く。イシドラは従来のオアシス治療者の既製像から、足首丈の赤紫チュニカ、細い濃色縁、腕掛け布、まとめ髪、サンダルの個別像へ変更した。左前腕で二枚書字板を支え、右手のスタイラスを大振りな手振りに変えず、発話中だけわずかに上げる。双方とも既存地表高で足裏を固定し、会話時の上体揺れを抑え、頭部をアッダーへ戻す。
+
+専用会話カメラは、顔、両手、足元、背後の末広がりの開口と床の光帯を、日英どちらの下部パネルでも残す。中央支持体を透過せず、水夫と記録係で左右のオフセットを変えた。人物名、役職、容貌、勤務、服色、書字板の携行、姿勢、二人とアッダーの対面は創作であり、ファロス職員の男女構成・制服・記録制度の証拠とは扱わない。後代のモスク、カーイトベイ要塞、近代灯台員の制服、望遠鏡、紙帳簿、金属ペンを混入させていない。
+
+The wooden diptych is a third-century-compatible Egyptian writing tool, not an artefact excavated from Pharos. Isidora, her record-keeping office, both costumes, colours and gestures are fictional. Neilos’s lookout pose visualizes his existing line; it is not evidence for a documented lighthouse watch. Dialogue, trial, routes, collision and save identifiers remain unchanged.
+
+次回はこの二人を反復せず、アレクサンドリア港湾部で `town_alexandria_dockworker` 以外の未改修話者を記録順に確認する。該当者が完了済みなら、現行エジプト主要経路の未改修地点へ移り、メンフィスまたはサッカラの本編個別遺構を、見学模型ではなく残存状態・規模・動線から一件ずつ仕上げる。

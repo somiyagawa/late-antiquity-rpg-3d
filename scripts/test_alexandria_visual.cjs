@@ -242,6 +242,44 @@ for(let i=0;i<=60;i++){
 assert.ok(engine.includes('Me.id==="town_alexandria_neighbour"'));
 assert.ok(engine.includes('function neighbourFrontage()'));
 assert.match(portraits,/town_alexandria_neighbour:'householder'/);
+// The two remaining Pharos second-storey speakers have separate working
+// poses. Neilos shades his eyes at the opening; Isidora keeps a reusable
+// diptych and stylus in hand without changing either dialogue or trial ID.
+const pharosWindow={};
+vm.runInNewContext(engine.replace('window.Mihr3D={',`{
+  const make=(id,key,sex)=>{
+    const It={id:'pharos_f2',parentCity:'alexandria',theme:'alexandria',indoor:true};
+    const ee={id,name:id,role:id==='npc_site_isidora'?'trainer':'talk',look:{sex},key};
+    let Me=mhDressSpec(P0(key,ee,'egypt'),It,ee,false);
+    mhBearingSpec(Me,It,ee,key,false);
+    ${costume}
+    return new Vc(Me,new on(),{x:id==='npc_site_isidora'?5:8,z:id==='npc_site_isidora'?2:7});
+  };
+  window.neilos=make('pharos_f2_sailor','palmyra_noble','m');
+  window.isidora=make('npc_site_isidora','oasis_healer','f');
+}window.Mihr3D={`),{window:pharosWindow,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
+const neilos=pharosWindow.neilos,isidora=pharosWindow.isidora;
+assert.equal(neilos.spec.pharosWindowLookout,true);
+assert.equal(neilos.spec.len,'knee');
+assert.equal(isidora.spec.pharosNightRecorder,true);
+assert.equal(isidora.spec.sex,'f');
+assert.equal(isidora.spec.len,'ankle');
+assert.deepEqual(Array.from(isidora.spec.props),[]);
+const nightTablet=isidora.rig.torso.userData.nightTablet;
+const nightStylus=isidora.rig.torso.userData.nightStylus;
+assert.equal(nightTablet.name,'pharos-night-diptych');
+assert.equal(nightStylus.name,'pharos-night-stylus');
+for(let i=0;i<=60;i++){
+  const k=i/60;
+  neilos.talk=k;neilos.targetHeading=i*.025;neilos.update(.05,i/20);
+  isidora.talk=k;isidora.targetHeading=-i*.022;isidora.update(.05,i/20);
+  neilos.root.updateMatrixWorld(true);isidora.root.updateMatrixWorld(true);
+  assert.ok(neilos.root.matrixWorld.elements.every(Number.isFinite));
+  assert.ok(nightTablet.matrixWorld.elements.every(Number.isFinite));
+  assert.ok(nightStylus.matrixWorld.elements.every(Number.isFinite));
+  assert.ok(isidora.rig.arms[0].elbow.rotation.x<-1.7);
+}
+assert.ok(engine.includes('Me.id==="pharos_f2_sailor"||Me.id==="npc_site_isidora"'));
 const merchant={kind:'merchant',len:.92,sail:'furled',col:'#226063'};
 const east=mhShipMesh({...merchant,boarding:true});
 assert.ok(east.p.length>mhShipMesh(merchant).p.length);
