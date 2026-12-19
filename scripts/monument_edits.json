@@ -193,7 +193,7 @@
   ],
   [
     "    balawi: {title: 'D. Behrens-Abouseif, “The Islamic History of the Lighthouse of Alexandria”, Muqarnas 23 (2006) 1–14', url: 'https://doi.org/10.1163/22118993_02301002'},\n",
-    "    balawi: {title: 'D. Behrens-Abouseif, “The Islamic History of the Lighthouse of Alexandria”, Muqarnas 23 (2006) 1–14', url: 'https://doi.org/10.1163/22118993_02301002'},\n    pharosProject: {title: 'CEAlex, « Le phare d’Alexandrie » — programme scientifique et restitution 3D', url: 'https://pharos.cealex.org/le-phare-dalexandrie/'},\n    pharosOverview: {title: 'CEAlex Pharos Project, “The Lighthouse of Alexandria” (Isabelle Hairy)', url: 'https://pharos.cealex.org/the-lighthouse-of-alexandria/'},\n"
+    "    balawi: {title: 'D. Behrens-Abouseif, “The Islamic History of the Lighthouse of Alexandria”, Muqarnas 23 (2006) 1–14', url: 'https://doi.org/10.1163/22118993_02301002'},\n    pharosProject: {title: 'CEAlex, « Le phare d’Alexandrie » — programme scientifique et restitution 3D', url: 'https://pharos.cealex.org/le-phare-dalexandrie/'},\n    pharosOverview: {title: 'CEAlex Pharos Project, “The Lighthouse of Alexandria” (Isabelle Hairy)', url: 'https://pharos.cealex.org/the-lighthouse-of-alexandria/'},\n    pharosCoins: {title: 'CEAlex Pharos Project, “The coins”', url: 'https://pharos.cealex.org/the-coins/'},\n    pharosTritons: {title: 'C. Boulinguez, “Une sirène dans le phare d’Alexandrie ?”, Kentron 34 (2018), 259–290', url: 'https://doi.org/10.4000/kentron.2914'},\n"
   ],
   [
     "    const f1 = interiorZone('pharos_f1', 'ファロス大灯台 — 方形層・入口の階', '中心の芯柱を囲む斜路と小部屋', [\n",
@@ -218,5 +218,9 @@
   [
     "    lore(f2, 'ramp', 14, 9, 'columnbase', '芯を回る斜路と部屋', 'バラウィーは方形の塔身の内部を計測し、斜路が時計回りに巡って四つの階を結び、第二〜第四階にそれぞれ18・14・17の部屋があったと記録した。斜路は石で覆われ、二騎が同時に通れたという。ゲームでは各階を一巡の平らな踊り場として表し、部屋の数を減らしている。', SRC.summary, '12世紀の記述');\n",
     "    lore(f2, 'ramp', 14, 9, 'columnbase', '芯を回る斜路と部屋', '1165〜1166年に塔を実見したユースフ・イブン・アル＝シャイフ（アル＝バラウィー）は、縄尺を用いて階ごとに測り、方形層の斜路と室内を記録した。斜路は四つの階を時計回りに巡り、第二〜第四階に18・14・17室を数え、二騎が通れる幅だったという。ゲームの斜路勾配、二本の低い縁石、踊り場と部屋配置は操作性を保つ研究復元で、3世紀の実測平面ではない。', SRC.balawi, '1165〜1166年の実見記録／研究復元');\n"
+  ],
+  [
+    "    lore(terrace, 'tritons', 2, 8, 'columnbase', '四隅のトリトン', 'アレクサンドリアの硬貨では、灯台に法螺貝を吹くトリトンが添えられる。近代の復元（ティールシュ 1909年など）はこれを方形層上端の四隅に置き、ゲームもそれに従った。像の素材と大きさは不明で、ここでは高さ約3 mの像として表した。', SRC.coin, '硬貨図像と近代の復元');\n",
+    "    lore(terrace, 'tritons', 2, 8, 'columnbase', '四隅のトリトン', 'ローマ期にアレクサンドリアで鋳造された灯台図像は、方形層上端の張り出した四隅に、法螺貝を口に当てる海のトリトンを反復して表す。CEAlexの貨幣資料とBoulinguezの図像研究を根拠に四体を実装した。ただし硬貨は模式図で、単尾か双尾か、像の向き・材質・正確な高さ、法螺貝が実際に音を発する装置だったかは確定できない。本作の双尾、外向き、青銅色、高さ約2.7 mは視認性のための復元慣例である。', SRC.pharosCoins, 'ローマ期貨幣図像／形状・材質・機構は未確認');\n"
   ]
 ]

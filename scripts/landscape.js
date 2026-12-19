@@ -564,6 +564,13 @@ function mhLandscapeView(canvas,software=false) {
       else if(id==='karanis') mhKaranisSite(data,0);
       else if(id==='alexandria'||id==='alexwalk')mhCanopic(data);
       else if(id==='pharos'||id==='emporium'||id==='porters'||id==='pamoun')mhHarbourStudy(data,id);
+      else if(id==='pharosterrace'){
+        const zone={id:'pharos_terrace',arch3d:'pharos-terrace',octDoorFace:1,stairHead:[2,2]};
+        // The field builder exposes prism(); the read-only study builder uses
+        // the equivalent ring() primitive. Keep the scene geometry identical.
+        data.prism=(points,y0,y1,col,mat,cap)=>data.ring(0,y0,0,points,points,y1-y0,col,{capCol:cap,mat});
+        pM(zone,data);mhPharosTerraceDetails(data,zone);
+      }
       else if(id==='sphinx')mhGizaSphinxView(data);
       else if(id==='giza'||id==='saqqara')mhPyramidStudy(data,id);
       else if(id==='memphis')mhMemphisStudy(data);
@@ -2169,6 +2176,77 @@ function mhPharosInterior(m,zone){
   for(const x of [3.45,6.55]){
     m.quad([x,0,-.5],[x,1.71,-4.5],[x,2.02,-4.5],[x,.31,-.5],stone,we.ashlar,[7,1,-2.5]);
   }
+}
+
+// Roman Alexandrian coin types consistently place conch-blowing marine
+// figures at the corners of the first terrace.  Their precise material,
+// orientation, tail count and scale are not fixed by the tiny images.  These
+// four readable silhouettes therefore follow the secure motif while keeping
+// every uncertain detail conventional.  The drainage and stair copings are
+// functional reconstructions and do not alter the playable grid.
+function mhPharosTerraceDetails(m,zone){
+  if(zone?.id!=='pharos_terrace')return;
+  const stone=St('#c8b99b'),pale=St('#ded2b9'),joint=St('#81735f');
+  const bronze=St('#6f674f'),bronzeHi=St('#918466'),conch=St('#d8c9a9');
+  const wet=St('#67685d'),dark=St('#403c35'),n=7.5,s=5;
+  const base=ds(Ot.oct0)/2/Math.cos(Math.PI/8),rot=Math.PI/8;
+  // Two shallow offsets make the octagonal stage rise from a constructed
+  // plinth rather than a single generic mass. Their exact profiles are not
+  // preserved and are intentionally low enough to leave the south door clear.
+  m.prism(xi(n,s,base*1.035,8,rot),.014,.12,stone,we.ashlar,pale);
+  m.prism(xi(n,s,base*1.018,8,rot),.12,.235,pale,we.ashlar,stone);
+  for(const y of [.38,.76,1.14]){
+    const r=base*(1-y/ds(Ot.h2)*.08),a=xi(n,s,r+.012,8,rot);
+    for(let j=0;j<8;j++)m.quad([a[j][0],y-.012,a[j][1]],
+      [a[(j+1)%8][0],y-.012,a[(j+1)%8][1]],
+      [a[(j+1)%8][0],y+.012,a[(j+1)%8][1]],
+      [a[j][0],y+.012,a[j][1]],joint,we.ashlar,[n,y,s]);
+  }
+  // Shallow runnels and parapet scuppers. They are plausible maintenance
+  // details for an exposed roof, not archaeologically documented fittings.
+  const edge=ds(Ot.w1)/2-.18,reach=Math.max(.9,edge-base-.34),mid=base+reach/2;
+  for(const sign of [-1,1]){
+    m.box(n,.013,s+sign*mid,.11,.018,reach,wet,we.rock);
+    m.box(n,.14,s+sign*edge,.23,.18,.1,dark,we.rock);
+    m.box(n+sign*mid,.013,s,reach,.018,.11,wet,we.rock);
+    m.box(n+sign*edge,.14,s,.1,.18,.23,dark,we.rock);
+  }
+  // Cap the three surviving sides of the ramp head without closing its
+  // playable south opening.
+  m.box(1.2,.5,2,.24,.12,1.82,pale,we.ashlar);
+  m.box(2.8,.5,2,.24,.12,1.82,pale,we.ashlar);
+  m.box(2,.5,1.2,1.82,.12,.24,pale,we.ashlar);
+  function triton(x,z){
+    let ox=x-n,oz=z-s,L=Math.hypot(ox,oz);ox/=L;oz/=L;
+    const ax=-oz,az=ox,pt=(a,y,b=0)=>[x+ax*a+ox*b,y,z+az*a+oz*b];
+    const ref=pt(0,1.55,1),y=.91;
+    m.box(x,.62,z,.7,.29,.7,stone,we.ashlar,pale);
+    m.box(x,.91,z,.56,.12,.56,pale,we.ashlar);
+    // Paired curling tails are a deliberately legible convention: coins
+    // vary between one and two tails and cannot establish the back view.
+    for(const q of [-1,1]){
+      m.quad(pt(q*.08,y+.43,-.02),pt(q*.12,y+.11,.01),pt(q*.39,y+.04,.08),
+        pt(q*.26,y+.28,.06),bronze,we.rock,ref);
+      m.tri(pt(q*.38,y+.04,.08),pt(q*.61,y+.01,.14),pt(q*.47,y+.25,.12),
+        bronzeHi,ref,we.rock);
+    }
+    m.cylinder(x,y+.37,z,.205,.16,.48,9,bronze,0,we.rock);
+    m.cylinder(x,y+.84,z,.145,.13,.25,10,bronzeHi,0,we.rock);
+    const mouth=pt(0,y+1.02,.12),bell=pt(0,y+1.01,.49);
+    for(const q of [-1,1]){
+      m.quad(pt(q*.17,y+.73,.01),pt(q*.31,y+.55,.12),
+        pt(q*.23,y+.62,.28),pt(q*.07,y+.86,.23),bronze,we.rock,ref);
+      m.quad(pt(q*.07,y+.86,.23),pt(q*.23,y+.62,.28),bell,mouth,bronzeHi,we.rock,ref);
+    }
+    // The conch mouth is widened in the outward plane so it remains readable
+    // against the sea; this does not assert an automatic acoustic mechanism.
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4,b=(k+1)*Math.PI/4;
+      m.tri(mouth,pt(Math.cos(a)*.19,y+1.01+Math.sin(a)*.19,.53),
+        pt(Math.cos(b)*.19,y+1.01+Math.sin(b)*.19,.53),conch,ref,we.rock);
+    }
+  }
+  for(const x of [n-edge+.42,n+edge-.42])for(const z of [s-edge+.42,s+edge-.42])triton(x,z);
 }
 
 function mhPharosExterior(m,C){
