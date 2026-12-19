@@ -772,6 +772,23 @@ Node.js で node scripts/test_landscape.cjs を実行すると、公開版のハ
 
 - **遺物と復元値**　[CEAlex「Antiquité」末尾の水中調査・写真測量の段落](https://www.cealex.org/valorisation/expositions/ports-dalexandrie/antiquite/) は北西区の断片からドリス式の門を図上復元し、開口を高さ11.5 m、幅4.9 m、奥行き2.1 mとする。[Isabelle Hairy, « Le phare d’Alexandrie, concentré de géométrie », *La Recherche* 394 (février 2006), pp. 47–49, « Sept fragments immergés », « Culte dynastique » と図1](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/Alexandria/AlexPharos-Hairy2006.pdf#page=4) では7断片、全高12.7 m、アスワン産桃色花崗岩の巨石3点。石材と規模の確度は高い。開口と全高の差1.2 mをまぐさに配したのは模型上の判断。縦枠の幅、縁の刳形断面は略案。破片の割れ目を当時の石の継ぎ目にしない。
 - **年代**　[Strabo XVII.1.6](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/17A1%2A.html#1.6) の東端の白い塔と [RPC III 5368 裏面](https://rpc.ashmus.ox.ac.uk/coins/3/5368) の帝政期の塔を参照。アッダーの旅（240〜270年代）までヘレニズム期の門が残ったと仮定。3世紀の戸口の姿は不明。[CEAlex の発掘概要](https://pharos.cealex.org/archaeological-excavations/) は複数時期の建物と別種の門材も報告する。海底の別建物や王像を門脇に一括配置せず、後代の修復・崩落・要塞も描かなかった。
-- **本編**　alexandria_polis の縮尺と pharos_court の斜路で同じ門を生成。従来の斜路側の幅2.6 m・高さ4.4 mの黒い面と、全図側の閉じた板戸を更新。南面の石積みと窓を開口から外し、見込み、敷居、暗い通路と内開きの扉を作った。木戸の枚数、開き角、金具、色、奥の陰影は演出。入口の方位・高さ（全図11 m、斜路11.1 m）と斜路の勾配は既存の推定を保つ。通行は従来の2マス (7,0)・(8,0) から pharos_f1 へ。水甕のヘロ (8,3) と見習い (7,6) の脇を通る。斜路を上る徒歩視点だけ見上げて画角を広げ、振り向くか敷居へ近づくと元に戻す。門内の歩行は既存の別マップに切り替わる。内側の側室・斜路、運搬姿勢、会話の演出は未改修。
+- **本編**　alexandria_polis の縮尺と pharos_court の斜路で同じ門を生成。従来の斜路側の幅2.6 m・高さ4.4 mの黒い面と、全図側の閉じた板戸を更新。南面の石積みと窓を開口から外し、見込み、敷居、暗い通路と内開きの扉を作った。木戸の枚数、開き角、金具、色、奥の陰影は演出。入口の方位・高さ（全図11 m、斜路11.1 m）と斜路の勾配は既存の推定を保つ。通行は従来の2マス (7,0)・(8,0) から pharos_f1 へ。水甕のヘロ (8,3) と見習い (7,6) の脇を通る。斜路を上る徒歩視点だけ見上げて画角を広げ、振り向くか敷居へ近づくと元に戻す。門内の入口ヴォールト・内斜路・水甕運搬姿勢は次節で個別に改修した。上階と側室、既存会話のカメラは残る。
 
 The reconstructed doorway uses the CEAlex opening dimensions and Hairy’s three rose granite blocks. Its survival in Addā’s day is inferred. The southern position, moulding profiles, wooden leaves, fittings and lighting of the passage are conjectural. The playable ramp and the city model retain their existing sill elevations.
+
+## 2026-12-19　ファロス大灯台方形層の入口階
+
+本編の `pharos_court` から既存の二マスの扉を通って入る `pharos_f1` を対象とした。保存ID、当たり判定、上下階への条件と16×11格子は変えず、入口から内斜路までの見え方と水甕運搬人を改修した。
+
+### 根拠と確度
+
+- **研究復元**　[CEAlex「Le phare d’Alexandrie」](https://pharos.cealex.org/le-phare-dalexandrie/) は、水中遺構、史料、建築構造の研究を統合した現行復元として、方形層の九層・67室、二騎がすれ違える内斜路、連絡室・補助階段、積層するアーチと大きなヴォールトを示す。これは入口階の発掘実測図ではなく、複数資料を統合した研究案である。
+- **文献の限界**　[CEAlex「Les textes médiévaux」](https://pharos.cealex.org/ressources-documentaires/les-textes-medievaux/) が掲げるユースフ・イブン・アル＝シャイフらの記録は、斜路、窓・開口、室内の構成を伝えるが、創建から約千年後の観察である。Doris Behrens-Abouseif, [“The Islamic History of the Lighthouse of Alexandria,” *Muqarnas* 23 (2006), 1–14](https://doi.org/10.1163/22118993_02301002) も中世段階と改造を整理する。これらを西暦240〜270年代の完全な姿として扱わない。
+- **ゲーム内の限定復元**　南門内に八帯の石造ヴォールト、二本の支柱、摩耗した敷居、細い排水溝、水甕近くの濡れ跡を追加し、中央部を単一の「芯柱」と断定せず、目地をずらした壁・アーチの支持体として表した。北西内斜路には低い笠石を置いた。帯数、寸法、目地、排水と濡れ、笠石の断面は判読用の推定・創作である。鮮明な全面彩色、後代のモスク・要塞、現代の発掘景観は入れていない。
+- **人物**　`pharos_court_carrier`（ヘロ）に、足首丈の衣、肩掛け、両把手の大型水甕を与えた。右手で荷重を取り、左手で胴を支え、上体を前へ傾け、視線を足元へ向ける。人物名・水運搬の個別場面・甕の文様は創作。水を塔上へ運ぶ会話は従来のゲーム設定を保持し、専用姿勢だけを造形した。
+
+### 検証と残作業
+
+斜路上の `pharos_court` (8,5) から運搬人 (8,3) の脇を通り、(7,0)／(8,0) の既存扉から `pharos_f1` (8,9) へ入れることを検査する。塔内では南の入口、中央支持体、北西斜路を同じ歩行グリッドで見られる。WebGL 2 の本編検査と CPU 見学検査は別に記録し、SwiftShader の検査値を実機速度としない。
+
+上階 `pharos_f2`、入口階の全67室との対応、個々の側室の機能、石材の厳密な組積、既存の番人・石工との会話カメラは未改修。次は `pharos_f2` の開口と斜路を同じ確度区分で照合する。

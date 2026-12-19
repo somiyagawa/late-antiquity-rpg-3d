@@ -1838,6 +1838,18 @@ function mhAlexLoad(elbow,b,kind,add){
       b.add(En([[.071,-.142],[.083,-.111],[.091,-.091]],1,a,.31),i%2?'#905234':'#67432c');
     }
     curve([[0,-.096,-.085],[0,-.024,-.058],[0,0,0],[0,-.024,.058],[0,-.096,.085]],.006,reed);
+  }else if(kind==='waterjar'){
+    // A large two-handled hydria. The carrying pose below braces the body
+    // with the free hand; the exact vessel and bearer are interpretive.
+    const clay='#a85f3f', slip='#d28a62', dark='#5b3025';
+    b.add(En([[0,-.31],[.056,-.31],[.078,-.286],[.105,-.216],[.108,-.145],
+      [.096,-.088],[.058,-.035],[.034,.018],[.034,.078],[.049,.083],
+      [.049,.096],[.016,.099],[.014,-.022]],18),clay,{p:[.041,0,0]});
+    b.add(Ki(.032,.032,.004,14),dark,{p:[.041,.099,0]});
+    for(const [y,r] of [[-.286,.059],[-.205,.104],[-.132,.108],[-.048,.063]])
+      b.add(ms(r,.0035,5,18),y===-.205?'#d99a70':slip,{p:[.041,y,0],r:[Math.PI/2,0,0]});
+    curve([[-.005,.062,-.028],[-.042,.025,-.058],[-.047,-.035,-.062],[-.012,-.075,-.042]],.007,clay);
+    curve([[.087,.062,-.028],[.124,.025,-.058],[.129,-.035,-.062],[.094,-.075,-.042]],.007,clay);
   }else{
     // A loop through the fingers, hollow neck and a defined foot ring.
     const clay='#af6040';
@@ -1909,6 +1921,23 @@ function mhAlexPose(fig,travel,time){
       o.arms[1].shoulder.rotation.set(.23*beat,0,.17);
       o.head.rotation.y=.095+.116*sway;
     }
+  }
+  if(w.load==='waterjar'){
+    const left=o.arms[0],right=o.arms[1],grip=right.elbow.userData.grip;
+    right.shoulder.rotation.set(-.34,0,.38);
+    right.elbow.rotation.set(-1.05,0,.05);
+    left.shoulder.rotation.set(-.46,0,-.34);
+    left.elbow.rotation.set(-1.22,0,-.04);
+    o.torso.rotation.x=.12+(moving?.018*beat*beat:.008*sway);
+    o.torso.rotation.z=-.055;
+    o.head.rotation.x=-.08+.025*sway;
+    o.head.rotation.y=-.12+.06*sway;
+    if(grip){
+      grip.quaternion.copy(o.body.quaternion).multiply(o.torso.quaternion)
+        .multiply(right.shoulder.quaternion).multiply(right.elbow.quaternion).invert();
+      grip.rotateX(-.05);grip.rotateZ(.09);
+    }
+    return;
   }
   if(w.load){
     const arm=o.arms[1],grip=arm.elbow.userData.grip;
@@ -2044,6 +2073,54 @@ function mhPharosShell(m,x,y,z,base,top,h,c,cap,sill){
   for(const s of [-1,1])q(point(s,1,low),inner(s,low),inner(s,high),point(s,1,high));
   for(const [i,j] of [[0,low],[high,h]])q(point(-1,1,i),point(1,1,i),point(1,1,j),point(-1,1,j));
   mhPharosGate(m,Ee,x,sill,z+a,l(1));
+}
+
+// Interior evidence is much poorer than the doorway evidence. CEAlex's
+// current research model and the medieval descriptions support vaulted rooms
+// and an internal ramp, but not this exact third-century bay arrangement.
+// Keep the playable grid and collisions untouched; these are visual readings.
+function mhPharosInterior(m,zone){
+  if(zone?.id!=='pharos_f1')return;
+  const stone=St('#c8b99b'),pale=St('#ded2b9'),joint=St('#81735f');
+  const wet=St('#665f51'),water=St('#526b6b');
+  // Alternating courses make the four-cell bearing mass legible as masonry,
+  // rather than claiming that a solid monolithic core has survived.
+  for(let y=.34;y<2.25;y+=.37){
+    const off=(Math.round(y/.37)&1)?.24:0;
+    for(let x=5.52+off;x<9.5;x+=.78){
+      m.box(x,y,6.49,.72,.025,.045,joint,we.ashlar);
+      m.box(x,y,-.49,.72,.025,.045,joint,we.ashlar);
+    }
+    for(let z=.02+off;z<6.45;z+=.78){
+      m.box(5.49,y,z,.045,.025,.72,joint,we.ashlar);
+      m.box(9.51,y,z,.045,.025,.72,joint,we.ashlar);
+    }
+  }
+  // Southern entrance bay: a shallow barrel vault represented by eight
+  // voussoir bands. Its span, springing and depth are reconstruction choices.
+  const cx=7.5,z0=8.36,z1=10.47,ri=1.64,ro=1.88,spring=.72;
+  const pt=(a,r,z)=>[cx+Math.cos(a)*r,spring+Math.sin(a)*r,z];
+  for(let j=0;j<8;j++){
+    const a=j*Math.PI/8,b=(j+1)*Math.PI/8,mid=(a+b)/2;
+    const col=j%2?pale:stone,ref=[cx+Math.cos(mid)*2.4,spring+Math.sin(mid)*2.4,(z0+z1)/2];
+    m.quad(pt(a,ri,z0),pt(b,ri,z0),pt(b,ri,z1),pt(a,ri,z1),col,we.ashlar,ref);
+    m.quad(pt(a,ro,z0),pt(a,ri,z0),pt(a,ri,z1),pt(a,ro,z1),joint,we.ashlar,ref);
+    m.quad(pt(a,ro,z0),pt(b,ro,z0),pt(b,ri,z0),pt(a,ri,z0),col,we.ashlar,ref);
+  }
+  for(const x of [5.72,9.28]){
+    m.box(x,0,9.42,.42,1.28,2.18,stone,we.ashlar,pale);
+    m.box(x,1.28,9.42,.58,.17,2.24,pale,we.ashlar);
+  }
+  // Worn sill, a narrow drain and restrained damp traces by the water jars.
+  m.box(7.5,.004,10.18,3.15,.035,.52,pale,we.paving);
+  m.box(7.5,.012,9.56,.16,.018,1.28,joint,we.rock);
+  m.quad([5.74,.018,8.78],[6.82,.018,8.78],[6.62,.019,9.32],[5.62,.019,9.32],wet,we.paving,[6,-1,9]);
+  m.quad([5.82,.019,8.96],[6.54,.019,8.94],[6.32,.02,9.18],[5.7,.02,9.19],water,we.paving,[6,-1,9]);
+  // Low copings follow the extant game ramp. They clarify circulation but do
+  // not alter its walkable surface or the stair-gate conditions.
+  for(const x of [3.45,6.55]){
+    m.quad([x,0,-.5],[x,1.71,-4.5],[x,2.02,-4.5],[x,.31,-.5],stone,we.ashlar,[7,1,-2.5]);
+  }
 }
 
 function mhPharosExterior(m,C){

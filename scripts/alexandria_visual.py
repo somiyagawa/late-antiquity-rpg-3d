@@ -40,6 +40,11 @@ def visual(name, body, restore=False):
         before('if(Te&&(Te.enabled=', 'axLighting.reflect(It,jt?.group,o,r,ut.shadow);')
         before('c.uSunDir.value.copy(Xe);let J=te.b>.5','axLighting(It,a,g,f,d,ne,C.walk);')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', 'if(It?.id==="alexandria_polis")Me.polisPortrait=true;')
+        before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="pharos_court"&&ee?.id==="pharos_court_carrier"){
+          Object.assign(Me,{len:"ankle",tunic:"#a86c49",belt:"#65402d",mantle:"#d7bd91",sling:false,props:[],head:"veil",
+            alexWalk:{moving:false,load:"waterjar",porter:false,ankles:false,phase:.17,step:.25}});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:"mid",foot:"sandal",belt:true});
+        }''')
         before('J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae)', '''if(It?.id==="alexandria_polis"&&ee?.id==="district_alexandria_resident"){
           Object.assign(Me,{quayHand:true,len:"knee",tunic:"#d9c9a5",belt:"#6d412c",mantle:null,sling:false,props:[],head:"none",beard:"short"});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:"short",foot:"sandal",belt:true});
@@ -89,6 +94,8 @@ def visual(name, body, restore=False):
   }'''))
         traffic=snippet('traffic')
         before('return i.arch3d==="pharos-level"?dM(i,e)',snippet('buffer'))
+        edits.append(('return i.arch3d==="pharos-level"?dM(i,e):',
+                      'return i.arch3d==="pharos-level"?(dM(i,e),mhPharosInterior(e,i)):'))
         # Alexandria has a constant floor. y0 returns without changing any
         # vertices here, so the raster and render passes can share one array.
         before('ae&&(Me=ne.slice(),y0(F,ne,Ae))',"(F.id!=='alexandria_polis'||F.siteHeights)&&")
@@ -119,6 +126,10 @@ def visual(name, body, restore=False):
         return body
     for a,b in (reversed(edits) if restore else edits):
         old,new=(b,a) if restore else (a,b)
+        # Older hosted releases do not yet contain newly introduced visual
+        # hooks. In restore mode their untouched source anchor is valid.
+        if restore and old.encode() not in body and new.encode() in body:
+            continue
         if body.count(old.encode())!=1:
             raise ValueError((name,old[:105],body.count(old.encode())))
         body=body.replace(old.encode(),new.encode())

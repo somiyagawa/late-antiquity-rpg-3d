@@ -14,6 +14,7 @@ const MONUMENT_SITES = (() => {
     josephus: {title: 'ヨセフス『ユダヤ戦記』4.10.5（Whiston訳）', url: 'https://penelope.uchicago.edu/josephus/war-4.html'},
     coin: {title: 'Harvard Art Museums 2002.282.8, Hemidrachm of Alexandria under Hadrian (132–133年)', url: 'https://harvardartmuseums.org/collections/object/97605'},
     balawi: {title: 'D. Behrens-Abouseif, “The Islamic History of the Lighthouse of Alexandria”, Muqarnas 23 (2006) 1–14', url: 'https://doi.org/10.1163/22118993_02301002'},
+    pharosProject: {title: 'CEAlex, « Le phare d’Alexandrie » — programme scientifique et restitution 3D', url: 'https://pharos.cealex.org/le-phare-dalexandrie/'},
     summary: {title: 'Wikipedia, Lighthouse of Alexandria（中世の計測値の要約）', url: 'https://en.wikipedia.org/wiki/Lighthouse_of_Alexandria'},
     underwater: {title: 'フランス文化省 水中考古学：Alexandria (Egypt)（CEAlexの1994年以降の調査）', url: 'https://archeologie.culture.gouv.fr/archeo-sous-marine/en/alexandria-egypt'},
     hdt124: {title: 'ヘロドトス『歴史』2.124（Godley訳, Perseids）', url: 'https://cts.perseids.org/read/greekLit/tlg0016/tlg001/perseus-eng2/2.124.1-2.124.5'},
@@ -125,7 +126,7 @@ const MONUMENT_SITES = (() => {
        ['灯台の火は誰が守るの？', '交代で夜を見張る人たちがいる。でも、どうやって火を保ったのか、古い本にはあまり書いてないの。']]);
 
     // 2. First storey of the square stage: entrance hall, ramp arms round the core, store rooms.
-    const f1 = interiorZone('pharos_f1', 'ファロス大灯台 — 方形層・入口の階', '中心の芯柱を囲む斜路と小部屋', [
+    const f1 = interiorZone('pharos_f1', 'ファロス大灯台 — 方形層・入口の階', '大きなヴォールトと内斜路を読む研究復元', [
       '#R.#^^CCCC.R#..#',
       '#..#..CCCC..#.R#',
       'W.....CCCC.....W',
@@ -137,16 +138,16 @@ const MONUMENT_SITES = (() => {
       '####........####',
       '#..............#',
       '#######vv#######'], {arch3d: 'pharos-level', pharosLevel: 1, rampUp: [4, 5], rampDown: null, entrance: [7.5, 10], siteEntrance: true});
-    f1.hint = '北西の斜路を上ると次の階へ。南の扉から斜路へ戻れます。各階の番人の試問に答えると上へ進めます。';
+    f1.hint = '南門内のヴォールトを抜け、北西の内斜路を上ると次の階へ。石組と斜路は研究復元で、3世紀の厳密な平面は未確認です。';
     f1.exits.up = {target: 'pharos_f2', x: 10, y: 1};
     lore(f1, 'lucian', 1, 2, 'stoneblock', '王の名と建築家の名', 'ルキアノス『歴史はいかに書くべきか』62によれば、建築家は塔に自分の名を刻み、その上を漆喰で覆って当時の王の名を書いた。漆喰が年月で剥がれると「クニドスのデクシファネスの子ソストラトスが、救済の神々に、航海者のために」という文が現れた、という逸話である。プリニウス『博物誌』36.83は逆に、建築家の名を刻ませた王の度量を称える。二つの伝え方を比べよう。', SRC.lucian, '2世紀の逸話（ルキアノス）');
     lore(f1, 'pliny', 14, 2, 'columnbase', '八百タラントンの塔', 'プリニウス『博物誌』36.83は、ファロスの塔の費用を800タラントンとし、夜に火を見せて浅瀬を知らせ、港口を示すためのものと述べる。同様の火はオスティアやラヴェンナにもあり、火が絶えず燃えると遠くから星と見誤られる危険がある、とも書く。', SRC.pliny, '1世紀の記述');
-    lore(f1, 'measure', 14, 9, 'stoneblock', '測られた三つの層', '12世紀のバラウィーは、方形の基部を一辺45バーウ（約30 m）、八角層の幅を24バーウ（約16.4 m）、円筒層の直径を12.73バーウ（約8.7 m）と測った。ゲームの塔はこの値を用いる。ただし956年などの地震の後に修復を重ねた建物の計測であり、3世紀の姿をそのまま測ったものではない。', SRC.balawi, '12世紀の計測値');
+    lore(f1, 'measure', 14, 9, 'stoneblock', 'ヴォールトと内斜路の研究復元', 'CEAlexの現行研究復元は、方形層内部に九層・67室、連続する内斜路、積み重なるアーチと大きなヴォールトを想定する。中世の旅行記にも斜路と室内開口の記述がある。ただし、これは水中遺構・文献・構造解析を統合した研究案で、3世紀入口階の完全な実測平面ではない。ゲームの八帯ヴォールト、石積みの目地、排水溝、濡れ跡と欄干の細部は判読用の創作である。', SRC.pharosProject, '研究復元／3世紀の細部は未確認');
     prop(f1, 1, 9, 'jars', '水甕の列'); prop(f1, 10, 9, 'lamp', '壁際の灯明'); prop(f1, 5, 9, 'lamp', '入口の灯明'); prop(f1, 14, 6, 'amphora', '運び込まれた壺');
     prop(f1, 1, 6, 'crate', '木箱'); prop(f1, 14, 3, 'lamp', '小部屋の灯明');
     talker(f1, 'mason', '石工 パムン', 'egyptian_priest', [10, 7], '目地の鉛を見ていたところだ。大きな石ほど、合わせ目の手入れがものを言う。',
       [['どんな石で造られている？', '明るい色の大きな石だ。のちの旅人は、石灰岩や花崗岩の大きな塊を見たと書いている。'],
-       ['中心の太い柱は何？', '塔の芯だ。斜路はこれを回って上っていく。芯が太いから、上の階の重さを受け止められる。'],
+       ['中央の石組は何？', '壁とアーチが上の階を受け、斜路がその周囲を上るという復元だ。だが、三世紀の中央部がこの形だったと断言できる実測図はない。'],
        ['番人はどこに？', '北西の斜路の手前に立っている。テオンという記録係だ。問いに答えるまでは、上へ通さないぞ。']]);
     challenger({
       id: 'site_theon', name: '入口の番人 テオン', role: '灯台の記録係（創作の人物）', city: 'alexandria', sprite: 'greek_philosopher', portrait: 'philosopher', rank: 'I', level: 16,

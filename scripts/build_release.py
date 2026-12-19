@@ -76,6 +76,16 @@ CHANGES = {
          "const wallPlate = (zone, key) => byRecord.get(zone + '_plate_' + key)?.image;\n  return {addGuide, showDiscovery, showSiteContext, wallPlate, records:()=>sites};"),
     ],
     'i18n-en.js': [
+        ('window.I18N_EN_DICT = {',
+         'window.I18N_EN_DICT = {'
+         '"大きなヴォールトと内斜路を読む研究復元":"Research reconstruction of the great vaults and internal ramp",'
+         '"南門内のヴォールトを抜け、北西の内斜路を上ると次の階へ。石組と斜路は研究復元で、3世紀の厳密な平面は未確認です。":"Pass through the vault inside the south gate and ascend the north-west internal ramp. The masonry and ramp are a research reconstruction; the exact third-century plan is unverified.",'
+         '"ヴォールトと内斜路の研究復元":"Research reconstruction of the vaults and internal ramp",'
+         '"CEAlexの現行研究復元は、方形層内部に九層・67室、連続する内斜路、積み重なるアーチと大きなヴォールトを想定する。中世の旅行記にも斜路と室内開口の記述がある。ただし、これは水中遺構・文献・構造解析を統合した研究案で、3世紀入口階の完全な実測平面ではない。ゲームの八帯ヴォールト、石積みの目地、排水溝、濡れ跡と欄干の細部は判読用の創作である。":"The current CEAlex research reconstruction proposes nine levels and 67 rooms within the square stage, a continuous internal ramp, stacked arches, and large vaults. Medieval travellers also describe the ramp and interior openings. This is a research proposal combining underwater remains, texts, and structural analysis, not a complete surveyed plan of the third-century entrance floor. The game’s eight-band vault, masonry joints, drain, damp traces, and parapet details are interpretive additions.",'
+         '"研究復元／3世紀の細部は未確認":"Research reconstruction; third-century details unverified",'
+         '"中央の石組は何？":"What is the central masonry?",'
+         '"壁とアーチが上の階を受け、斜路がその周囲を上るという復元だ。だが、三世紀の中央部がこの形だったと断言できる実測図はない。":"The reconstruction has walls and arches carrying the upper floors, with the ramp rising around them. But no surveyed plan proves that the centre had exactly this form in the third century.",'
+         '"CEAlex, « Le phare d’Alexandrie » — programme scientifique et restitution 3D":"CEAlex, The Lighthouse of Alexandria — scientific programme and 3D reconstruction",'),
         ('壁画は記録の図版を使わず、無地にしています。',
          '壁画はラメセス4世墓の第一通廊左壁にレプシウスの図版（III 222 g）、ラメセス9世墓の埋葬室奥壁にギルマンの図版（XCIII）を用いました。大きさと位置は推定です。'),
         ('The wall paintings are left plain rather than drawn without a published record.',
