@@ -121,15 +121,77 @@ function mhQueenColossus(i, x, t, z, hm) {
 
 // Memphis: the temple of Ptah seen from the town. The West Hall (pylon and hypostyle of Ramesses II) looks west;
 // the south gate with its colossi and the alabaster sphinx face the town. World coordinates.
+// Petrie, Memphis I (1909), pp. 5–6 and pl. II, excavated the south half of the West Hall: the west front and its
+// passages do not share the hall's alignment, the wall basements include re-used pyramid casing, and inverted red-
+// granite casing blocks served as column bases. Smith, Jeffreys and Malek, JEA 69 (1983), pp. 37–39, measure the
+// hall axis about 6 degrees east of the west enclosure wall. The 2015–16 MSCD survey (Final Report, pp. 23–25,
+// plate 8) confirms a dense "forest" of columns and records red-granite pylons, basalt door/hall casing and re-used
+// Fifth–Eighteenth Dynasty stone. How high the West Hall still stood, and whether it was serving cult in Adda's
+// mid-third century, are not recorded. The standing superstructure remains a conservative visual reconstruction;
+// the skew, material changes, re-used bases and worn floor are the archaeologically controlled details.
 const MH_PTAH_TEMPLE = {name: 'メンフィスのプタハ神殿', stone: '#d9c9a4', stone2: '#c3b088', capital: '#dfcda6',
   pylon: {w: 74, h: 21, t: 10, gate: 8, batter: 4.5},
   hall: {W: 62, D: 44, H: 12.5, nx: 8, nz: 4, colH: 10.5, colR: 1.25, kind: 'bud', nave: {w: 8, n: 4, adj: 5, colH: 15, colR: 1.6, H: 17.5}},
   inner: [{W: 54, D: 34, H: 10.5}, {W: 44, D: 40, H: 9.5}]};
+
+// Archaeological detail over the generic standing reconstruction. Local front is +z;
+// all dimensions other than the measured 6-degree skew and the excavated material changes are estimates.
+function mhMemphisWestHallEvidence(i, t) {
+  const granite=Ee('#9b665b'), granite2=Ee('#b17b6c'), basalt=Ee('#4d4b48');
+  const limestone=Ee('#d3c5a9'), pale=Ee('#e0d6bf'), silt=Ee('#8a7659');
+  let seed=1909;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+
+  // The excavated approach and hall floor: offset courses, worn centre and darker flood/silt seams.
+  for(let row=0;row<16;row++){
+    const za=l(8-row*4), zb=za-l(3.94), shift=row%2?l(2.25):0;
+    for(let x=-34+shift;x<34;x+=4.5){
+      const xa=Math.max(-34,x), xb=Math.min(34,x+4.42);
+      if(xb<=xa)continue;
+      const y=t+.018+.018*rand(), col=(row>2&&Math.abs(xa+xb)<10?silt:limestone).map(v=>v*(.91+.13*rand()));
+      i.quad([l(xa),y,za],[l(xb),y,za],[l(xb),y,zb],[l(xa),y,zb],col,[0,t-3,za],U.ashlar);
+    }
+  }
+
+  // A thin visible skin distinguishes Petrie's red-granite pylon from the limestone temple model.
+  // The central basalt pieces are door casing, not an invented black-granite monument.
+  for(const s of [-1,1]){
+    const x0=l(s<0?-37:-4), x1=l(s<0?-4:37), z=.018;
+    i.quad([x0,t,z],[x1,t,z],[x1-s*l(3.6),t+l(20.7),z-l(2.7)],[x0+s*l(3.6),t+l(20.7),z-l(2.7)],
+      granite,[0,t+l(8),l(10)],U.granite);
+    i.box(s*l(5.05),t+.02,.035,l(1.55),l(.24),l(12.8),basalt,U.bedrock,granite2);
+    i.box(s*l(18.5),t+.02,-l(10.25),l(24.3),l(.42),l(1.55),basalt,U.bedrock,granite2);
+  }
+  i.box(0,t+l(12.62),.04,l(11.7),l(.3),l(1.08),basalt,U.bedrock,granite2);
+
+  // Petrie found inverted red-granite pyramid casing blocks used as column bases. Their exact assignment is
+  // disputed, so repeat the constructional fact without inscriptions or a claimed quarry/king.
+  const xs=[-26,-18,-10,-4,4,10,18,26], zs=[-15,-25,-35,-45];
+  for(let rz=0;rz<zs.length;rz++)for(let cx=0;cx<xs.length;cx++){
+    const central=Math.abs(xs[cx])===4, w=l(central?3.7:3.05), h=l(.5);
+    i.frustum(l(xs[cx]),t+.015,l(zs[rz]),w,w,w+l(.42),w+l(.42),h,
+      (cx+rz)%3?granite:granite2,U.granite);
+    i.box(l(xs[cx]),t+h,l(zs[rz]),w+l(.22),w+l(.22),l(.16),basalt,U.bedrock,granite);
+  }
+
+  // A small cut at the southern pylon foot makes the documented re-use legible: red casing below, pale pyramid
+  // casing inside the rubble core. These exposed positions and the chipped profiles are a third-century estimate.
+  for(let r=0;r<3;r++)for(let k=0;k<5-r;k++){
+    const x=l(-33.8+k*1.75+r*.82), y=t+l(.14+r*.72), z=l(-.18-r*.21);
+    const c=(r===0&&k<3)?granite2:(k+r)%2?pale:limestone;
+    i.frustum(x,y,z,l(1.68),l(1.18),l(1.54),l(1.04),l(.67),c,r?U.ashlar:U.granite);
+  }
+}
 function mhMemphisPtah(i, t) {
   const D = MH_LANDMARK_DIMS4.memphis, st = Ee('#d9c9a4'), st2 = Ee('#c3b088'), gx = l(14), gz = -l(43);
   mhXf(i, -l(72), -l(105), Math.PI / 2, q => {
-    Jy(q, 0, t, 0, MH_PTAH_TEMPLE);
-    for (const s of [-1, 1]) carveLuxorColossus(q, s * l(11), t, l(6.5), l(D.colossus), true);
+    // Rotate the West Hall against the enclosure, following Petrie's taped-offset plan. The colossi share the
+    // reconstructed entrance axis; their original relation to the skew and their third-century survival are unknown.
+    mhXf(q,0,0,Math.PI/30,r=>{
+      Jy(r, 0, t, 0, MH_PTAH_TEMPLE);
+      mhMemphisWestHallEvidence(r,t);
+      for (const s of [-1, 1]) carveLuxorColossus(r, s * l(11), t, l(6.5), l(D.colossus), true);
+    });
   });
   mhMudEnclosure(i, 0, t, -l(105), 230, 124, 9, 8, [{side: 's', at: (14 + 115) / 230, w: 13}, {side: 'w', at: .5, w: 16}], '#8f7a5c');
   mhEgyptGate(i, gx, t, gz, 15, 12.5, 8, 4.6, 8.6, st, st2, true);
