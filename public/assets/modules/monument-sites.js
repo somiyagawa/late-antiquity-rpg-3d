@@ -6918,9 +6918,14 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
       // decades of the 3rd century at the latest; after that the history of the cults can hardly be traced (Marković 2018, abstract).
       // Under Julian a new Apis was found after a long search; it has twenty-nine marks, a crescent on its right side, lives a fixed
       // span and is then drowned; the successor is brought to Memphis (Ammianus 22.14.6–7).
-      // The distance between the gate and the corner, the thickness and height of the walls, the shape and size of the gate, the
-      // court and the house of embalming, the number and places of the colossi and whether they still stood, the form and number
-      // of the tables, the houses, the people, and whether an Apis was still kept in the later 3rd century are estimates.
+      // The excavated stone building has four long parallel rooms. Five lion beds were found (two limestone, three calcite); two
+      // calcite beds belong to the final phase, and Table 4 measures 5.40 × 3.07 × 1.20 m with channels and spouts. Its latest
+      // levels show partial stone-robbing in the 1st–2nd centuries AD (Jones 1990; Chapman 2017; MSCD 2017; Marković 2016).
+      // Therefore the later-3rd-century scene below shows roofless low walls, robbed masonry and the two final-phase calcite beds,
+      // not a complete operating workshop. The precise ruin heights, damage and visibility of the beds are reconstructions.
+      // The distance between the gate and the corner, the thickness and height of the other walls, the shape and size of the gate,
+      // the court, the number and places of the colossi and whether they still stood, the houses, the people, and whether an Apis
+      // was still kept in the later 3rd century are estimates.
       const PZ = 'memphis_ptah_south', MCID = 'memphis';    // the city is looked up in the late hook
       if (!INTERIOR_ZONES[PZ]) {
         const S5 = {
@@ -6928,6 +6933,8 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
           strabo: {url: 'https://textbase.scriptorium.ro/strabo/the_geography_of_strabo/book_xvii/chapter_i/31', title: 'Strabo, Geography 17.1.31 (tr. H. C. Hamilton and W. Falconer)'},
           petrie: {url: 'https://digi.ub.uni-heidelberg.de/diglit/petrie1909bd1/0010', title: 'W. M. Flinders Petrie, Memphis I (1909), § 3–4, “The recorded temples of Memphis”'},
           jaea: {url: 'https://web.ujaen.es/investiga/egiptologia/journalarchitecture/downloads/JAEA1-2016.pdf', title: 'N. Marković, “A look through his window: the sanctuary of the divine Apis Bull at Memphis”, Journal of Ancient Egyptian Architecture 1 (2016)'},
+          jones: {url: 'https://doi.org/10.1177/030751339007600111', title: 'M. Jones, “The Temple of Apis in Memphis”, Journal of Egyptian Archaeology 76 (1990), 141–147'},
+          mscd: {url: 'https://pdf.usaid.gov/pdf_docs/PA00T8X3.pdf#page=128', title: 'Memphis Site and Community Development, Final Report (2017), pp. 43–45'},
           jea: {url: 'https://www.relbib.de/Record/1812464908/Details', title: 'N. Marković, “Changes in Urban and Sacred Landscapes of Memphis in the Third to the Fourth Centuries AD and the Eclipse of the Divine Apis Bulls”, JEA 104.2 (2018) (abstract)'},
           nect: {url: 'https://www.attalus.org/egypt/apis_stela.html', title: 'Stela of Nectanebo II on the Place of Apis, Cairo JE 40002 (tr. W. Spiegelberg, attalus.org)'},
           ram: {url: 'https://www.egyptianhistorypodcast.com/229-the-first-egyptologist-khaemwaset-the-apis-bulls/', title: 'The Egyptian History Podcast 229 (the Serapeum stela of Ramesses II, year 30)'},
@@ -6938,8 +6945,8 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
         const WW1 = 10, WS0 = 14, WS1 = 16;                 // the enclosure wall: west side x ≤ 10, south side rows 14–16 (6 m thick; estimate)
         const GX0 = 61, GX1 = 65;                            // the gate passage and the dromos south of it (10 m; estimate)
         const TWR = [[53, 60], [66, 73]], TY0 = 12, TY1 = 18; // the two towers of the gate (estimates)
-        const EH = {x0: 12, x1: 38, y0: 2, y1: 12};          // the house of embalming, in the south-west corner of the enclosure (form: estimate)
-        const TAB = [[16, 6], [23, 6]];                      // two alabaster tables, 3 × 2 tiles each (estimates)
+        const EH = {x0: 12, x1: 38, y0: 2, y1: 12};          // simplified footprint of the excavated stone building in the south-west corner
+        const TAB = [[16, 5, 'intact'], [23, 8, 'broken']];  // two final-phase calcite lion beds; damage/visibility in the 3rd century are inferred
         const COL = [[58, 20, 'lime'], [67, 20, 'granite']]; // the standing colossi before the gate, 2 × 2 tiles (estimates)
         const FAL = {x0: 42, x1: 53, y0: 25, y1: 26};        // the colossus lying on its back (75 ft ≈ 23 m; place: estimate)
         const AC = {x0: 72, x1: 93, y0: 24, y1: 46, door: [34, 36]};   // the court of Apis, facing the gate across the dromos (estimate)
@@ -6956,11 +6963,10 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
           for (let x = GX0; x <= GX1; x++) set(x, PH - 1, '.');                                 // the way back to the town
           for (let y = WS0; y <= WS1; y++) for (let x = WW1 + 1; x < PW; x++) if (x < GX0 || x > GX1) set(x, y, 'L');
           for (const [a, b] of TWR) fill(a, b, TY0, TY1, 'L');
-          // the house of embalming: walls, the door on the east, the hall, the north and south rooms
+          // the excavated building: four long parallel rooms, each approached from the east; wall thickness is simplified
           for (let x = EH.x0; x <= EH.x1; x++) { set(x, EH.y0, 'L'); set(x, EH.y1, 'L'); }
-          for (let y = EH.y0; y <= EH.y1; y++) { set(EH.x0, y, 'L'); if (y < 6 || y > 8) set(EH.x1, y, 'L'); }
-          for (let y = EH.y0; y <= EH.y1; y++) if (y !== 7) set(30, y, 'L');
-          for (let x = 31; x <= 37; x++) if (x !== 34) { set(x, 5, 'L'); set(x, 9, 'L'); }
+          for (let y = EH.y0; y <= EH.y1; y++) { set(EH.x0, y, 'L'); if (![3, 6, 9, 11].includes(y)) set(EH.x1, y, 'L'); }
+          for (const y of [4, 7, 10]) for (let x = EH.x0; x <= EH.x1; x++) set(x, y, 'L');
           for (const [x, y] of TAB) fill(x, x + 2, y, y + 1, 'L');
           for (const [x, y] of COL) fill(x, x + 1, y, y + 1, 'L');
           fill(FAL.x0, FAL.x1, FAL.y0, FAL.y1, 'L');
@@ -6987,7 +6993,7 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
         for (let x = GX0 - 1; x <= GX1 + 1; x++) for (let y = 11; y <= 19; y++) used.add(x + ',' + y);          // the gate stays open
         for (let x = GX0; x <= GX1; x++) for (let y = 19; y < PH; y++) used.add(x + ',' + y);                   // and the dromos
         for (let y = AC.door[0] - 1; y <= AC.door[1] + 1; y++) for (let x = AC.x0 - 2; x <= AC.x0 + 2; x++) used.add(x + ',' + y);   // the door of the court
-        for (const k of ['38,6', '38,7', '38,8', '39,7', '37,7', '30,7', '29,7', '31,7', '34,5', '34,9', '34,4', '34,6', '34,8', '34,10']) used.add(k);
+        for (const k of ['38,3', '38,6', '38,9', '38,11', '39,3', '39,6', '39,9', '39,11', '37,3', '37,6', '37,9', '37,11']) used.add(k);
         const spot = (px, py) => { let best = null, bd = 1e9;
           for (let y = 1; y < PH - 1; y++) for (let x = 1; x < PW - 1; x++) {
             if (!pFree(x, y) || used.has(x + ',' + y)) continue;
@@ -7011,11 +7017,6 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
           [['どうやって選ぶの？', '黒い体に白い額、ほかにも決まった印がいくつもある。印のそろった子牛が見つかるまで、何年も捜すこともあるそうだ。'],
            ['あの窓は？', '聖所の窓だ。牡牛が中にいるときは、あそこからお姿を拝む。']],
           {sex: 'm', skin: '#9a6a48', hair: '#1a120c', hairStyle: 'bald', beard: 'none', tunic: '#ece6d6', len: 'ankle', belt: '#c8b890', mantle: null, head: 'none', props: []});
-        talker(PZD, 'embalmer', 'ミイラ作りの家の番人 ペテオシリス（創作）', 'egyptian_priest', spot(21, 4),
-          'この台の上で、亡くなった牡牛を整える。わしが若いころに一度だけ手伝った。それからずっと、台は乾いたままだ。',
-          [['どれくらいかかるの？', '何十日もかかる。油に樹脂にナトロン、それに山のような亜麻布が要る。'],
-           ['横の部屋は？', '布をしまう部屋だ。北と南に一つずつある。']],
-          {sex: 'm', skin: '#8f6446', hair: '#d8d0c0', hairStyle: 'bald', beard: 'none', tunic: '#e6dcc6', len: 'ankle', belt: '#a89070', mantle: null, head: 'none', props: ['staff']});
         talker(PZD, 'visitor', '牡牛を見に来た旅人 ゼノン（創作）', 'pattig', spot(68, 32),
           'アレクサンドリアから来たんだ。祖父は、ここでアピスが中庭を跳ね回るのを見たと言っていた。',
           [['見られた？', 'いま中庭にいるよ。思っていたより小さかったけれどね。'],
@@ -7158,29 +7159,43 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
             for (let i = 0; i < 9; i++) e.quad([79 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], [79 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], straw, EA, [82, -5, 38]);
             box(84.6, 0, 40.6, 1.2, .35, .4, lime3);                                                      // a trough
           }
-          // the house of embalming: mud-brick walls, a limestone doorway, a paved hall with two alabaster tables carved with lions,
-          // basins, jars of oil, resin and natron, and the north and south rooms with linen (all forms: estimates)
+          // The Apis building in the later 3rd century: a roofless, partially robbed stone ruin. Excavation found four long parallel
+          // rooms and five lion beds; two calcite beds are in situ in the final phase. The latest levels indicate dismantling for stone
+          // in the 1st–2nd centuries AD, so no jars, linen stores or working embalmer are reconstructed here (Jones 1990; Chapman 2017).
           e.quad([EH.x0 + .5, .035, EH.y0 + .5], [EH.x1 - .5, .035, EH.y0 + .5], [EH.x1 - .5, .035, EH.y1 - .5], [EH.x0 + .5, .035, EH.y1 - .5], lime2, PL, [25, -5, 7]);
-          const EWH = 2.6;
-          span(EH.x0 - .5, EH.x1 + .5, EH.y0 - .5, EH.y0 + .5, 0, EWH, mud, MB); span(EH.x0 - .5, EH.x1 + .5, EH.y1 - .5, EH.y1 + .5, 0, EWH, mud, MB);
-          span(EH.x0 - .5, EH.x0 + .5, EH.y0 - .5, EH.y1 + .5, 0, EWH, mud, MB);
-          span(EH.x1 - .5, EH.x1 + .5, EH.y0 - .5, 5.5, 0, EWH, mud, MB); span(EH.x1 - .5, EH.x1 + .5, 8.5, EH.y1 + .5, 0, EWH, mud, MB);
-          span(EH.x1 - .7, EH.x1 + .7, 5.2, 5.6, 0, 3.0, lime); span(EH.x1 - .7, EH.x1 + .7, 8.4, 8.8, 0, 3.0, lime); span(EH.x1 - .7, EH.x1 + .7, 5.2, 8.8, 2.6, .5, lime);   // the doorway
-          for (const [z0, z1] of [[EH.y0 + .5, 6.5], [7.5, EH.y1 - .5]]) span(29.5, 30.5, z0, z1, 0, EWH, mud2, MB);
-          for (const zw of [5, 9]) { span(30.5, 33.5, zw - .5, zw + .5, 0, EWH, mud2, MB); span(34.5, 37.5, zw - .5, zw + .5, 0, EWH, mud2, MB); }
-          const table = (tx, ty) => {
+          span(EH.x0 - .5, EH.x1 + .5, EH.y0 - .5, EH.y0 + .5, 0, .75, lime3, MB);
+          span(EH.x0 - .5, EH.x1 + .5, EH.y1 - .5, EH.y1 + .5, 0, 1.05, lime2, MB);
+          span(EH.x0 - .5, EH.x0 + .5, EH.y0 - .5, EH.y1 + .5, 0, 1.35, lime, MB);
+          for (const [z0, z1] of [[2, 2.55], [3.45, 5.55], [6.45, 8.55], [9.45, 10.55], [11.45, 12]])
+            span(EH.x1 - .5, EH.x1 + .5, z0, z1, 0, .85 + hash(z0, z1) * .35, lime2, MB);
+          for (const [i, zw] of [4, 7, 10].entries()) {
+            span(EH.x0 - .5, 20 + i * 1.3, zw - .5, zw + .5, 0, .55 + i * .12, lime3, MB);
+            span(21.1 + i * 1.3, EH.x1 + .5, zw - .5, zw + .5, 0, .78 - i * .08, lime2, MB);
+          }
+          for (const z of [3, 6, 9, 11]) box(EH.x1 - .3, 0, z, 1.6, .12, 1.15, lime);   // surviving thresholds at the east entrances
+          const table = (tx, ty, state) => {
             const cx = tx + 1, cz = ty + .5;
-            box(cx, 0, cz, 2.9, .2, 1.85, calc2);
-            box(cx, .2, cz, 2.7, .5, 1.62, calc);
-            for (const s of [-1, 1]) { box(cx - .1, .28, cz + s * .82, 2.2, .3, .04, calc2); box(cx + 1.3, .25, cz + s * .55, .3, .52, .32, calc2); }   // the lions along the sides, their heads at the east end
-            box(cx - 1.32, .25, cz, .12, .5, .3, calc2);                                                   // the tails
-            e.quad([cx - 1.2, .705, cz - .06], [cx + 1.2, .705, cz - .06], [cx + 1.2, .705, cz + .06], [cx - 1.2, .705, cz + .06], calc2, PL, [cx, .7, cz]);   // the channel
-            e.prism(xi(cx - 1.75, cz, .28, 10), 0, .34, calc2, ASH); e.prism(xi(cx - 1.75, cz, .2, 10), .34, .35, dark, ASH);   // the basin at its foot
+            // Table 4 is 5.40 × 3.07 × 1.20 m: at 2 m per tile this is 2.70 × 1.535 × .60 scene units.
+            if (state === 'broken') {
+              box(cx - .45, 0, cz, 1.72, .18, 1.54, calc2); box(cx - .45, .18, cz, 1.62, .42, 1.42, calc);
+              box(cx + .83, .03, cz + .06, .62, .16, 1.38, calc2); box(cx + .83, .19, cz + .06, .55, .28, 1.28, calc);
+            } else { box(cx, 0, cz, 2.70, .18, 1.535, calc2); box(cx, .18, cz, 2.56, .42, 1.42, calc); }
+            for (const s of [-1, 1]) {
+              box(cx - .05, .27, cz + s * .69, 2.18, .22, .055, calc2);                                  // lion-bed side reliefs
+              box(cx + 1.24, .2, cz + s * .49, .34, .38, .34, calc2); box(cx + 1.41, .28, cz + s * .49, .16, .16, .22, calc);  // heads and muzzles
+              box(cx - 1.06, .08, cz + s * .55, .25, .32, .18, calc2); box(cx + .92, .08, cz + s * .55, .25, .32, .18, calc2); // paws
+            }
+            box(cx - 1.25, .24, cz, .10, .34, .34, calc2);                                                // tail end
+            e.quad([cx - 1.10, .607, cz - .055], [cx + 1.12, .607, cz - .055], [cx + 1.12, .607, cz + .055], [cx - 1.10, .607, cz + .055], dark, PL, [cx, .7, cz]);
+            box(cx + 1.42, .44, cz, .34, .08, .12, calc2);                                                // outlet from the top channel
+            e.prism(xi(cx + 1.70, cz, .28, 10), 0, .26, lime3, ASH); e.prism(xi(cx + 1.70, cz, .17, 10), .26, .275, dark, ASH); // catch vessel
           };
-          for (const [x, y] of TAB) table(x, y);
-          for (let i = 0; i < 9; i++) { const x = 14 + i * 1.7, z = EH.y1 - .85; e.prism(xi(x, z, .2, 9), 0, .45, i % 3 ? mud3 : St('#8a6a4a'), EA); e.prism(xi(x, z, .12, 9), .45, .55, mud3, EA); }   // jars along the south wall
-          for (let i = 0; i < 6; i++) { const x = 14.5 + i * 2.4, z = EH.y0 + .8; box(x, 0, z, .7, .55, .45, St('#7a5a3a'), WD); }                                // chests of resin and natron
-          for (const [z0, n] of [[3.4, 0], [10.2, 1]]) for (let i = 0; i < 6; i++) for (let j = 0; j < 2 + (i + n) % 2; j++) box(31.5 + i, j * .26, z0 + (j % 2) * .1, .7, .24, .5, linen);   // linen in the north and south rooms
+          for (const [x, y, state] of TAB) table(x, y, state);
+          for (let i = 0; i < 34; i++) {                                                                 // chips and robbed pits of the Roman dismantling phase
+            const x = 13 + hash(i, 31) * 24, z = 2.6 + hash(i, 32) * 8.8;
+            if (Math.abs(z - 4) < .55 || Math.abs(z - 7) < .55 || Math.abs(z - 10) < .55) continue;
+            e.prism(xi(x, z, .10 + hash(i, 33) * .18, 5 + (i % 3)), 0, .05 + hash(i, 34) * .13, i % 4 ? lime3 : calc2, EA);
+          }
           // the houses of the town: blocks of two and three storeys, whitewash on some, windows, parapets, a dovecote or two
           HOUSES.forEach(([x0, x1, y0, y1], i) => {
             const w = x1 - x0 + 1, d = y1 - y0 + 1, n = w > 9 ? 2 : 1;
