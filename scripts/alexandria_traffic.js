@@ -169,11 +169,17 @@ function mhTrafficRig(){
    ring.visible=!!v.goal&&v.route.length<35;
    if(ring.visible)ring.position.set(v.goal.x,H(v.goal.x,v.goal.y)+.048+.018*Math.sin(time*3),v.goal.y);
  }
+ // Remove the vehicle translation before the character animation samples
+ // it as a footstep. The arms still need their driving pose after the update.
+ function steady(fig,h){
+   fig.prev.copy(fig.pos);fig.heading=fig.targetHeading=h;
+   fig.blend=fig.speed=0;
+ }
  function driverPose(fig,h){
    fig.root.rotation.y=h;fig.root.position.y=H(fig.pos.x,fig.pos.z)+.145;
-   fig.blend=0;fig.speed=0;
    for(const arm of fig.rig.arms){arm.shoulder.rotation.x=-.74;arm.elbow.rotation.x=-.34}
  }
- return {update,seat(v,gt){if(v?.cart)driverPose(gt,v.heading);for(const [a,b] of rides)driverPose(a,b)},
+ return {update,prepare(v,gt){if(v?.cart)steady(gt,v.heading);for(const [a,b] of rides)steady(a,b)},
+   seat(v,gt){if(v?.cart)driverPose(gt,v.heading);for(const [a,b] of rides)driverPose(a,b)},
    dispose(){Y.remove(root);for(const q of new Set(resources))q.dispose();lit.dispose();gold.dispose();scarlet.dispose()}};
 }

@@ -4,9 +4,30 @@ function mhStreetNetwork(zone){
   const rows=zone.grid,H=rows.length,W=rows[0].length,N=W*H;
   const road=new Uint8Array(N),queue=new Int32Array(N);
   for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++,k++)road[k]=+(rows[y][x]==='.');
-  for(const p of [...zone.furniture,...zone.npcs])road[p.y*W+p.x]=0;
-  const key=(x,y)=>Math.round(y)*W+Math.round(x);
-  const open=(x,y)=>x>=-.49&&y>=-.49&&x<W-.51&&y<H-.51&&road[key(x,y)]===1;
+  // Keep tile routes and story saves off occupied squares. For physical
+  // movement only, a speaker has a small circular footprint inside the tile.
+  const people=new Set(),doors=new Set(),cell=(x,y)=>Math.round(y)*W+Math.round(x);
+  for(const q of zone.furniture)road[cell(q.x,q.y)]=0;
+  for(const q of zone.npcs){
+    const k=cell(q.x,q.y);
+    if(q.role!=='chest'&&road[k])people.add(k);
+    road[k]=0;
+  }
+  for(const q of [...(zone.districtDoors||[]),...(zone.specialDoors||[])])doors.add(cell(q.x,q.y));
+  const inside=(x,y)=>x>=-.49&&y>=-.49&&x<W-.51&&y<H-.51;
+  const open=(x,y)=>inside(x,y)&&road[cell(x,y)]===1;
+  const floor=(x,y)=>inside(x,y)&&(road[cell(x,y)]===1||people.has(cell(x,y)));
+  function key(x,y){
+    const k=cell(x,y);
+    if(!people.has(k))return k;
+    const a=Math.round(x),b=Math.round(y);
+    let best=k,d=Infinity;
+    for(const [u,v] of [[a-1,b],[a+1,b],[a,b-1],[a,b+1]]){
+      const cost=(x-u)**2+(y-v)**2;
+      if(cost<d&&open(u,v)){best=cell(u,v);d=cost}
+    }
+    return best;
+  }
   function nearest(x,y,field){
     x=Math.round(x);y=Math.round(y);
     for(let d=0;d<=40;d++)for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){
@@ -17,7 +38,7 @@ function mhStreetNetwork(zone){
     return null;
   }
   const dirs=[-W,W,-1,1];
-  function flood(p,limit=Infinity,dist=new Int32Array(N)){
+  function flood(p,limit=Infinity,dist=new Int32Array(N),avoidDoors=false){
     dist.fill(0);let end=1;
     const start=key(p.x,p.y);dist[start]=1;queue[0]=start;
     for(let i=0;i<end;i++){
@@ -25,7 +46,7 @@ function mhStreetNetwork(zone){
       if(v>limit+1)break;
       for(let d=0;d<4;d++){
         const m=n+dirs[d];
-        if(!road[m]||dist[m]||(d===2&&n%W===0)||(d===3&&m%W===0))continue;
+        if(!road[m]||dist[m]||(d===2&&n%W===0)||(d===3&&m%W===0)||(avoidDoors&&doors.has(m)))continue;
         dist[m]=v;queue[end++]=m;
       }
     }
@@ -36,31 +57,57 @@ function mhStreetNetwork(zone){
     while(field[n]&&out.length<cap){
       out.push({x:n%W,y:Math.floor(n/W)});
       if(field[n]===1)break;
-      const d=prev&&field[n+prev]===field[n]-1?prev:dirs.find(a=>field[n+a]===field[n]-1);
+      const down=a=>field[n+a]===field[n]-1&&!(a===-1&&n%W===0||a===1&&(n+1)%W===0);
+      const d=prev&&down(prev)?prev:dirs.find(down);
       if(!d)break;n+=d;prev=d;
     }
     return out;
   }
   function clear(x,y,r=.085){
-    return open(x-r,y-r)&&open(x+r,y-r)&&open(x-r,y+r)&&open(x+r,y+r);
+    if(!floor(x-r,y-r)||!floor(x+r,y-r)||!floor(x-r,y+r)||!floor(x+r,y+r))return false;
+    const stall=zone.bookStall;
+    if(stall&&Math.abs(x-stall.x)<r+stall.scale*.51&&Math.abs(y-stall.y)<r+stall.scale*2.12)return false;
+    if(!people.has(cell(x,y)))return true;
+    return (x-Math.round(x))**2+(y-Math.round(y))**2>=(.105+r)**2 && key(x,y)!==cell(x,y);
   }
   function sight(a,b){
     const count=Math.ceil(Math.hypot(a.x-b.x,a.y-b.y)*4);
-    for(let i=1;i<count;i++)if(!open(a.x+(b.x-a.x)*i/count,a.y+(b.y-a.y)*i/count))return false;
+    for(let i=1;i<count;i++)if(!floor(a.x+(b.x-a.x)*i/count,a.y+(b.y-a.y)*i/count))return false;
     return true;
   }
   // Small substeps keep running and steering out of buildings even at low fps.
-  function slide(p,dx,dy,r=.085,extra=()=>true){
+  function slide(p,dx,dy,r=.085){
     const num=Math.ceil(Math.hypot(dx,dy)/.075);
     const x0=p.x,y0=p.y;
     for(let i=0;i<num;i++){
       const a=p.x+dx/num,b=p.y+dy/num;
-      if(clear(a,p.y,r)&&extra(a,p.y))p.x=a;
-      if(clear(p.x,b,r)&&extra(p.x,b))p.y=b;
+      if(clear(a,b,r)){p.x=a;p.y=b;continue}
+      // A glancing approach keeps the tangential part of the step. Head-on
+      // contact still stops, so it remains easy to stand and talk.
+      if(people.has(cell(a,b))){
+        const x=p.x-Math.round(a),y=p.y-Math.round(b),d=x*x+y*y;
+        const tangent=(dy*x-dx*y)/(num*d);
+        if(d>0&&Math.abs(tangent)>.00001&&clear(p.x-y*tangent,p.y+x*tangent,r)){
+          p.x-=y*tangent;p.y+=x*tangent;continue;
+        }
+      }
+      if(clear(a,p.y,r))p.x=a;
+      if(clear(p.x,b,r))p.y=b;
     }
     return Math.hypot(p.x-x0,p.y-y0);
   }
-  return {W,H,road,key,open,nearest,flood,path,clear,sight,slide};
+  function approach(p,x,y,inspect){
+    if(!inside(x,y))return null;
+    const distances=flood(p,Infinity,undefined,true);
+    const options=inspect?[[x,y],[x-1,y],[x+1,y],[x,y-1],[x,y+1]]:[[x,y]];
+    let best=null,min=Infinity;
+    for(const [u,v] of options){
+      const d=distances[cell(u,v)];
+      if(open(u,v)&&d&&d<min){best={x:u,y:v};min=d}
+    }
+    return best?path(distances,best,N).reverse():null;
+  }
+  return {W,H,road,key,open,nearest,flood,path,clear,sight,slide,approach};
 }
 
 const mhAlex=(()=>{
@@ -79,6 +126,7 @@ const mhAlex=(()=>{
    {ja:'大通りの荷車競走',en:'Avenue circuit',desc:['荷車でパン屋、パネイオン、ラコティスを回り、大通りに戻る。','Drive past the bakery, Paneion and Rhakotis, then return to the avenue.'],places:[bakery,hill,west,square],prize:90,pace:3.65}
  ];
  const keys=new Set(),pressed=new Map(),p={x:0,y:0};
+ let walk=null,padFW=0,padSide=0;
  let net,city,active=false,cart=false,heading=0,velocity=0,last=0,clock=0,job=null,goal=null,field=null,route=[],guards=[],hunted=false,hidden=0,spotted=false;
  let refresh=0,jobTime=0,limit=0,index=0,stage=0,trailKey=-1,pursuit=0,huntMap,paused=false;
  let hud,bar,board,readout,arrow,status,atlas,profile={cash:0,best:[],paint:0},toast='',until=0,latestYaw=0,traffic=[],motion=0;
@@ -146,13 +194,13 @@ const mhAlex=(()=>{
    return data;
  }
  function restoreTrip(s){
-   if(!s)return false;
-   const same=Math.round(s.x)===state.px&&Math.round(s.y)===state.py;
+   const same=s&&net.key(s.x,s.y)===state.py*net.W+state.px;
    if(same&&net.clear(s.x,s.y)){p.x=s.x;p.y=s.y}
-   if(!net.open(p.x,p.y)){
+   if(!net.clear(p.x,p.y)){
      const near=net.nearest(p.x,p.y);if(!near)return false;
      Object.assign(p,near);state.px=p.x;state.py=p.y;
    }
+   if(!s)return false;
    heading=s.heading;velocity=0;
    if(s.cart||s.job===2){
      const h=[heading,0,Math.PI,Math.PI/2,-Math.PI/2].find(h=>fits(p.x,p.y,h));
@@ -172,7 +220,8 @@ const mhAlex=(()=>{
    return true;
  }
  function reset(){job=null;field=goal=null;route=[];guards=[];hunted=spotted=false;hidden=0;trailKey=-1}
- function stop(){keys.clear();pressed.clear();velocity=0;mhWalkView.manual(false)}
+ function cancelWalk(){if(walk){walk=null;updateSimpleFieldAction()}}
+ function stop(){keys.clear();pressed.clear();velocity=padSide=padFW=0;mhWalkView.manual(false);cancelWalk()}
  function enter(z,yaw){
    active=true;last=performance.now();p.x=state.px;p.y=state.py;
    heading=Math.PI-yaw;motion=0;refresh=0;
@@ -276,7 +325,11 @@ const mhAlex=(()=>{
    }
    cart=!cart;beep(true);note(cart?tr('荷車　W 加速　S 制動・後退　A D 操舵','Cart · W accelerate · S brake / reverse · A D steer'):tr('荷車から降りた','On foot'),3);
  }
- const fits=(x,y,h)=>net.clear(x,y,.185)&&net.clear(x+Math.sin(h)*.46,y+Math.cos(h)*.46,.14)&&net.clear(x+Math.sin(h)*.76,y+Math.cos(h)*.76,.09);
+ function fits(x,y,h){
+   const dx=Math.sin(h),dy=Math.cos(h);
+   return net.clear(x,y,.19)&&net.clear(x+dx*.23,y+dy*.23,.13)&&
+     net.clear(x+dx*.46,y+dy*.46,.14)&&net.clear(x+dx*.76,y+dy*.76,.09);
+ }
  function makeTraffic(){
    const list=[];
    for(const y of [402,422,382,352,302,287,442,467,327,417,397]){
@@ -309,29 +362,95 @@ const mhAlex=(()=>{
  function flush(){
    if(!dirty)return;
    dirty=false;refresh=clock+.32;
-   updateFieldWayfinding();updateProximityPromptUI();saveState();
+   updateFieldWayfinding();saveState();
+ }
+ // While mounted, a tap marks a destination. Never start a second, tile-based
+ // movement loop or replace an active contract. On foot follow the street mesh.
+ function direct(x,y,pointId){
+   if(board.open||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=net.W||y>=net.H)return false;
+   const here=q=>q.x===x&&q.y===y;
+   const inspect=pointId||city.npcs.some(here)||city.landmarks?.some(here)||
+     city.furniture.some(q=>here(q)&&q.lore)||city.districtDoors?.some(here)||city.specialDoors?.some(here);
+   const range=Math.abs(x-state.px)+Math.abs(y-state.py);
+   if(inspect&&range<=1){
+     stop();interactWithTile(x,y,pointId);return true;
+   }
+   if(!range){stop();return true}
+   if(cart){
+     if(job)note(tr('依頼の道順を表示中','Following the job route'));
+     else{
+       const dest=inspect?net.approach(p,x,y,true)?.at(-1):{x,y};
+       if(dest&&target(pt(dest.x,dest.y,'指定地点','Waypoint'))){
+         note(tr('目的地を設定。荷車は手動で操作','Waypoint set · steer the cart manually'));saveState();
+       }else return false;
+     }
+     return true;
+   }
+   stop();
+   const path=net.approach(p,x,y,inspect);
+   if(!path){note(tr('そこまで通れる道がありません','No open street to this point'));return false}
+   // Do not pull a walker backwards to the start of a block on every tap.
+   const next=path[1],first=path[0];
+   const skip=next&&(p.x-first.x)*(next.x-first.x)+(p.y-first.y)*(next.y-first.y)>=0&&
+     Math.abs(p.x-first.x)<.5&&Math.abs(p.y-first.y)<.5;
+   walk={path,i:skip?1:0,x,y,pointId,inspect};
+   updateSimpleFieldAction();return true;
+ }
+ function advanceWalk(distance){
+   while(walk&&distance>0){
+     const q=walk.path[walk.i],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+     if(d>1e-6){
+       const k=Math.min(1,distance/d);heading=Math.atan2(dx,dy);
+       if(net.slide(p,dx*k,dy*k)<1e-7){cancelWalk();return}
+       if(dist(p,q)>1e-6)return;
+       distance-=d;
+     }
+     if(++walk.i===walk.path.length){
+       const {x,y,pointId,inspect}=walk;
+       walk=null;dirty=true;
+       if(inspect&&dist(p,{x,y})>.01)heading=Math.atan2(x-p.x,y-p.y);
+       // Finish the frame (including the story coordinates) before changing rooms.
+       if(inspect)queueMicrotask(()=>{
+         if(active&&usable()&&!board.open&&!fieldPaused()&&!encounterPending&&
+            Math.abs(x-state.px)+Math.abs(y-state.py)<=1)interactWithTile(x,y,pointId);
+       });
+     }
+   }
+ }
+ function driveCart(dt,fw,side){
+   if(!velocity&&!fw&&!side)return;
+   const want=fw>0?(fieldStepMs()<=112?7:5.5):fw<0?-2.25:0;
+   // Integrate steering and acceleration together, even on a slow frame.
+   // Test the entire rig at each pose. Sliding one axis at a time lets a
+   // cart drive sideways down a wall, or slip through a person at a corner.
+   const count=Math.max(1,Math.ceil(dt*120)),h=dt/count;
+   for(let j=0;j<count;j++){
+     const next=heading-side*h*(2.35-.11*Math.abs(velocity))*(velocity<-.2?-1:1);
+     if(side&&fits(p.x,p.y,next))heading=next;
+     const rate=velocity*want<0?30:Math.abs(want)<Math.abs(velocity)?24:9;
+     const v=velocity+Math.max(-rate*h,Math.min(rate*h,want-velocity));
+     const ds=(v+velocity)*.5*h;
+     velocity=v;
+     if(!ds)continue;
+     const x=p.x+Math.sin(heading)*ds,y=p.y+Math.cos(heading)*ds;
+     if(fits(x,y,heading)){p.x=x;p.y=y;motion+=ds}
+     else velocity=0;
+   }
  }
  function drive(dt,yaw){
-   const fw=+keys.has('up')-keys.has('down'),side=+keys.has('right')-keys.has('left');
+   const fw=(+keys.has('up')-keys.has('down'))||padFW,side=(+keys.has('right')-keys.has('left'))||padSide;
    const oldX=p.x,oldY=p.y;
-   if(cart){
-     const next=heading-side*dt*(Math.abs(velocity)>5?1.72:2.55)*(velocity<-.2?-1:1);
-     if(fits(p.x,p.y,next))heading=next;
-     const want=fw>0?(fieldStepMs()<=112?11:8.5):fw<0?-3.6:0;
-     velocity+=Math.max(-dt*15,Math.min(dt*8,want-velocity));
-     const dx=Math.sin(heading)*velocity*dt,dy=Math.cos(heading)*velocity*dt;
-     const moved=net.slide(p,dx,dy,.185,(a,b)=>fits(a,b,heading));
-     if(moved<Math.abs(velocity*dt)*.25)velocity=0;
-     motion+=Math.sign(velocity)*moved;
-   }else if(fw||side){
+   if(cart)driveCart(dt,fw,side);
+   else if(walk)advanceWalk(dt*(fieldStepMs()<=112?5.65:2.95));
+   else if(fw||side){
      const dx=Math.sin(yaw)*fw+Math.cos(yaw)*side,dy=-Math.cos(yaw)*fw+Math.sin(yaw)*side;
-     const speed=fieldStepMs()<=112?5.65:2.95,k=dt*speed/Math.hypot(dx,dy);
+     const speed=fieldStepMs()<=112?5.65:2.25,k=dt*speed/Math.hypot(dx,dy);
      heading=Math.atan2(dx,dy);
      net.slide(p,dx*k,dy*k);
    }else return;
    const dx=Math.sin(heading),dy=Math.cos(heading);
    state.pDir=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';
-   const x=Math.round(p.x),y=Math.round(p.y);
+   const k=net.key(p.x,p.y),x=k%net.W,y=Math.floor(k/net.W);
    const moved=Math.hypot(p.x-oldX,p.y-oldY);
    if(moved>0){
      gait+=moved;
@@ -351,34 +470,48 @@ const mhAlex=(()=>{
    const dt=Math.max(0,Math.min(.125,(now-last)/1000));last=now;
    const blocked=board.open||fieldPaused()||document.hidden||encounterPending;
    if(blocked)stop();
-   if(queuedWalkTimer||Math.round(p.x)!==state.px||Math.round(p.y)!==state.py){
-     p.x=state.px;p.y=state.py;
-     if(cart){cart=false;if(job===jobs[2])reset()}
+   if(queuedWalkTimer){clearInterval(queuedWalkTimer);queuedWalkTimer=null}
+   if(net.key(p.x,p.y)!==state.py*net.W+state.px){
+     stop();p.x=state.px;p.y=state.py;
+     if(!net.clear(p.x,p.y))restoreTrip(null);
    }
    if(!blocked){
      clock+=dt;
-     if(!queuedWalkTimer){drive(dt,yaw);pressed.clear()}
+     drive(dt,yaw);pressed.clear();
      const prevJob=job,prevStage=stage,prevHunt=hunted,prevGoal=goal;
      progress(dt);
-     if(job!==prevJob||stage!==prevStage||hunted!==prevHunt||goal!==prevGoal||dirty&&(clock>refresh||(!keys.size&&!velocity))){
+     if(job!==prevJob||stage!==prevStage||hunted!==prevHunt||goal!==prevGoal||dirty&&(clock>refresh||(!keys.size&&!velocity&&!walk&&!padSide&&!padFW))){
        dirty=true;flush();
      }
    }
    const wagons=onRoad(blocked?0:dt);
    if(stamp<=clock||paused!==blocked){paused=blocked;stamp=clock+.08;paintHud()}
-   return {x:p.x,y:p.y,cart,heading,follow:cart&&(keys.size>0||Math.abs(velocity)>.1),motion,guards,wagons,route,goal,paint:profile.paint,manual:!queuedWalkTimer};
+   return {x:p.x,y:p.y,cart,heading,follow:cart&&!!(keys.size||padFW||padSide||Math.abs(velocity)>.1),motion,guards,wagons,route,goal,paint:profile.paint,manual:true};
+ }
+ function pad(horizontal=0,vertical=0,buttons=[]){
+   if(!active||!usable())return false;
+   if(board.open||fieldPaused()){padFW=padSide=0;return true}
+   const axis=v=>Math.abs(v)>.35?Math.sign(v):0;
+   padFW=buttons[12]?1:buttons[13]?-1:axis(-vertical);
+   padSide=buttons[15]?1:buttons[14]?-1:axis(horizontal);
+   if(padFW||padSide)cancelWalk();
+   mhWalkView.manual(!!(keys.size||padFW||padSide));
+   return true;
  }
  function hold(dir){
    if(!active||!usable())return false;
-   if(!board.open){keys.add(dir);pressed.set(dir,performance.now());mhWalkView.manual(true)}
+   if(!board.open){cancelWalk();keys.add(dir);pressed.set(dir,performance.now());mhWalkView.manual(true)}
    return true;
  }
- function release(dir){
-   if(pressed.has(dir)&&usable()&&!board.open&&!fieldPaused()&&!document.hidden){
+ function release(dir,cancelled=false){
+   if(!cancelled&&pressed.has(dir)&&usable()&&!board.open&&!fieldPaused()&&!document.hidden){
      drive(Math.min(.12,Math.max(.055,(performance.now()-pressed.get(dir))/1000)),latestYaw);
      pressed.clear();
    }
-   keys.delete(dir);if(!keys.size)mhWalkView.manual(false)}
+   const used=keys.delete(dir);pressed.delete(dir);
+   if(used&&!keys.size&&!padFW&&!padSide)mhWalkView.manual(false);
+   return used;
+ }
  function dismiss(){
    document.getElementById('fieldDialogueBoxWrap')?.classList.add('hidden');
    haltNavigation();stop();updateSimpleFieldAction();
@@ -495,6 +628,7 @@ const mhAlex=(()=>{
    for(const q of guards){ctx.beginPath();ctx.arc(X(q.x),Y(q.y),7,0,Math.PI*2);ctx.fillStyle='#e9513a';ctx.fill();ctx.strokeStyle='#fff';ctx.stroke()}
  }
  return {step,hold,release,stop,command,draw,leave,trip,readTrip,readProfile,profileFrom(s){profile=readProfile(s)||profile},profileData:()=>readProfile(profile),get guiding(){return active&&!!(goal||hunted)},get open(){return !!board?.open},
+ direct,pad,get controlling(){return active&&usable()},get walking(){return !!walk},
  get info(){return {active,cart,heading,x:p.x,y:p.y,job:job?index:null,stage,time:jobTime,limit,target:goal,route:route.length,guards:guards.length,hidden,spotted,cash:profile.cash}}};
 })();
 const MH_ALEX_CSS=`

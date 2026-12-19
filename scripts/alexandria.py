@@ -17,7 +17,31 @@ EDITS = {
   ("player: { x: state.px, z: state.py, dir: state.pDir, key: 'adda' }", "player: { x: street?.x??state.px, z: street?.y??state.py, dir: state.pDir, key: 'adda' }"),
   ('releaseFieldControls=()=>{mhWalkView.manual(false);','releaseFieldControls=()=>{mhAlex.stop();mhWalkView.manual(false);'),
   before('if (!activeMoveDirs.includes(dir)) activeMoveDirs.unshift(dir);','if(mhAlex.hold(dir))return;'),
-  ('function stopHoldMove(dir) {','function stopHoldMove(dir) {mhAlex.release(dir);'),
+  ('function stopHoldMove(dir) {','function stopHoldMove(dir,cancelled=false) {if(mhAlex.release(dir,cancelled))return;'),
+  before('const path = guideWalkPath(zone, tx, ty);','if(mhAlex.controlling)return mhAlex.direct(tx,ty,pointId);'),
+  ("if(queuedWalkTimer)return {verb:'立ち止まる'", "if(queuedWalkTimer||mhAlex.walking)return {verb:'立ち止まる'"),
+  ("if(!e.repeat)interactInFront();", """if(!e.repeat&&!mhAlex.open){
+              if(mhAlex.controlling&&e.key.toLowerCase()==='f'&&
+                 !['interact','close','stop'].includes(fieldPrimaryDescriptor().kind))return;
+              interactInFront();
+            }"""),
+  ("if(!pad){previous=[];", "if(!pad){if(previous.length)mhAlex.pad();previous=[];"),
+  ("if(step)movePlayer(diorama.direction(dir));", """const streetPad=mhAlex.pad(horizontal,vertical,pressed);
+      if(mhAlex.open){previous=pressed;return}
+      if(!streetPad&&step)movePlayer(diorama.direction(dir));"""),
+  ('if(ev.isPrimary===false)return;', 'if(ev.isPrimary===false&&!mhAlex.controlling)return;'),
+  ('const dir = dBtn.dataset.dir;', 'const dir = dBtn.dataset.dir;let heldPointer=null;'),
+  ('dBtn.setPointerCapture?.(ev.pointerId);', 'if(heldPointer!==null)return;heldPointer=ev.pointerId;dBtn.setPointerCapture?.(ev.pointerId);'),
+  ('dBtn.addEventListener(evName, () => stopHoldMove(dir));', '''dBtn.addEventListener(evName, ev => {
+            if(heldPointer!==ev.pointerId)return;
+            heldPointer=null;stopHoldMove(dir,ev.type!=='pointerup');
+          });'''),
+  ("if(e.isPrimary===false||e.button>0||state.currentTab!=='field'", "if(e.isPrimary===false){pointer=null;return}if(e.button>0||state.currentTab!=='field'"),
+  ('Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>12)', 'Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>10)'),
+  ('start.id!==e.pointerId||start.moved)return;const p=point(e);','start.id!==e.pointerId||start.moved||Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)return;const p=point(e);'),
+  # The polis uses district doors and has no tile exits. Avoid scanning half a
+  # million cells for each objective and interaction prompt while in motion.
+  before('for(let y=0;y<GRID_H;y++)for(let x=0;x<GRID_W;x++){\n  const e=gateDestination(zone,x,y);if(!e)continue;', 'if(Object.keys(zone.exits||{}).length)'),
   before("if(e.key==='Shift'){if(!fieldPaused())mhWalkView.sprint(true);return;}", """if(!e.repeat&&mhAlex.command(e.key.toLowerCase())){e.preventDefault();return;}"""),
   ('if(objective){\n      const dx=X(objective.x)', 'mhAlex.draw(ctx,X,Y);\n    if(objective&&!mhAlex.guiding){\n      const dx=X(objective.x)'),
   ('const k=Math.max(1,Math.min(4,Math.ceil((zone.renderScale||1)/2))), cells=15*k, unit=240/cells;', "const polis=zone.id==='alexandria_polis',k=polis?1:Math.max(1,Math.min(4,Math.ceil((zone.renderScale||1)/2))), cells=polis?39:15*k, unit=240/cells;"),
@@ -28,7 +52,10 @@ EDITS = {
   ('let it=tt("crowd:"+p.id,p.key,p,x,z);it.animK=p.k||1;', '''if(ge.street&&mhWalkOccludes({x,z},Q))continue;let it=tt("crowd:"+p.id,p.key,p,x,z);it.animK=p.k||1;'''),
   ('return along>0 && along<length && side<.36*(It?.fieldFigureScale||1);','return (It?.id==="alexandria_polis"?along>-.14:along>0) && along<length && side<(C.cart?.69:.47)*(It?.fieldFigureScale||1);'),
   ('const dy=Math.sin(pitch)*desired+scale*.42;', 'const dy=Math.sin(pitch)*desired+scale*.42+(C.cart?.30:0);'),
-  ('o.position.set(targetX+dx*d,headY+dy*d,targetZ+dz*d);','const shoulder=C.cart?.31:0;o.position.set(targetX+(dx+shoulder*Math.cos(yaw))*d,headY+dy*d,targetZ+(dz+shoulder*Math.sin(yaw))*d);'),
+  ('let Oe=gs(Re.pos.x,Re.pos.y+.1,Re.pos.z),Se=gs(Re.pos.x,Re.pos.y+.95,Re.pos.z);',
+   '''const size=It?.id==="alexandria_polis"?(It.fieldFigureScale||1):1;
+   let Oe=gs(Re.pos.x,Re.pos.y+.1*size,Re.pos.z),Se=gs(Re.pos.x,Re.pos.y+.95*size,Re.pos.z);'''),
+  ('let ct=Math.max(14,Math.abs(Oe[1]-Se[1])*.32)', 'let ct=Math.max(size<1?10:14,Math.abs(Oe[1]-Se[1])*.32)'),
   ('u=d0(t,f.main),g=new Gt(u,s.world);if(g.castShadow=!0,g.receiveShadow=!0,g.name="architecture",c.add(g),h.push(u),f.foliage.length)', '''u=e.id==='alexandria_polis'?null:d0(t,f.main),g=u?new Gt(u,s.world):null;
  if(!g){
    // Block-sized batches let the main camera and shadow pass cull different
@@ -59,7 +86,7 @@ EDITS = {
     near(Q.x,Q.z);for(const wagon of ge.street.wagons)near(wagon.x,wagon.y);
    }let it=tt("crowd:"+p.id,p.key,p,x,z);"""),
   before('for(let[ve,it]of Ct)it.seen||','if(ge.street&&!polisFleet)polisFleet=mhTrafficRig();polisFleet?.update(ge.street,De);'),
-  ('for(let ve of Ct.values())ve.update(ee,De,o.position);','for(let ve of Ct.values())ve.update(ee,De,o.position);polisFleet?.seat(ge.street,gt);'),
+  ('for(let ve of Ct.values())ve.update(ee,De,o.position);','polisFleet?.prepare(ge.street,gt);for(let ve of Ct.values())ve.update(ee,De,o.position);polisFleet?.seat(ge.street,gt);'),
   ('for(let ve of ge.markers){let it=','for(let ve of ge.markers){if(ge.street&&Math.hypot(ve.x-Q.x,ve.z-Q.z)>6)continue;let it='),
   ('if(!ge.paused){let ve=gs(Q.x,Q.y+gt.rig.height','if(!ge.paused&&!ge.street){let ve=gs(Q.x,Q.y+gt.rig.height'),
   ('const desired=scale*yt(C.walkDist||3.6,1.9,5.8)*factor;', 'const desired=scale*yt(C.walkDist||3.6,1.9,5.8)*factor*(C.cart?1.32:1);'),

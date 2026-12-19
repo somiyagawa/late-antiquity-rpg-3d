@@ -15,6 +15,9 @@ const mhCityLinks=(()=>{
     if(source===z)return view;
     const city=Object.defineProperties({},Object.getOwnPropertyDescriptors(z));
     city.npcs=z.npcs.slice();city.landmarks=z.landmarks.slice();
+    // Rack and capsae against the east frontage, off the bookseller's tile.
+    // Both the renderer and street collision use this same placement.
+    city.bookStall={x:409.34,y:352.38,scale:.242};
     city.districtDoors=z.districtDoors.filter(d=>!districts.has(d.target));
     const key=(x,y)=>x+','+y;
     const used=new Set([...city.npcs,...city.landmarks,...city.districtDoors,...z.furniture,z.spawn].filter(Boolean).map(q=>key(q.x,q.y)));

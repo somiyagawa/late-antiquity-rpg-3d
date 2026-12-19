@@ -71,3 +71,69 @@ t.reset();assert.ok(t.restoreTrip(a.readTrip(chase)));
 assert.equal(a.info.guards,chase.guards.length);
 assert.equal(a.trip().time,chase.time);
 console.log('Alexandria · persistent cart, delivery, pursuit and invalid checkpoints OK.');
+
+// Check the physical footprint independently from the integer route graph.
+const block=c.mhStreetNetwork({grid:Array(7).fill('.......'),furniture:[{x:5,y:4}],
+ npcs:[{x:3,y:3},{x:1,y:1,role:'chest'}],districtDoors:[{x:3,y:5}]});
+assert.ok(!block.open(3,3)&&!block.clear(3,3)&&block.clear(3,3.4));
+assert.ok(!block.clear(5,4.4)&&!block.clear(1,1.4));
+const headOn={x:2,y:3},glancing={x:2,y:3.12};
+block.slide(headOn,2,0);block.slide(glancing,2,0);
+assert.ok(headOn.x<2.82&&headOn.x>2.7&&glancing.x>3.7);
+assert.ok(!block.approach({x:1,y:5},5,5,false).some(q=>q.x===3&&q.y===5));
+assert.equal(block.approach({x:1,y:3},3,3,true).at(-1).x,2);
+for(const {x,y,role} of city.npcs){
+ if(role==='chest')continue;
+ for(const side of [-.4,.4])for(const vertical of [true,false]){
+   const q=vertical?{x:x+side,y:y-1}:{x:x-1,y:y+side};
+   assert.ok(t.road.slide(q,vertical?0:2,vertical?2:0)>1.99,'pass '+x+','+y);
+ }
+}
+
+// Same test fixture with or without the exported map, including a nearby
+// person and an unobstructed avenue for comparing frame rates.
+const fixture={grid:Array(585).fill('.'.repeat(870)),furniture:[],npcs:[{x:407,y:352}],
+ bookStall:{x:409.34,y:352.38,scale:.242}};
+const interactions=[],afterFrame=[];
+Object.assign(c,{interactWithTile:(...args)=>interactions.push(args),updateSimpleFieldAction(){},
+ queueMicrotask:fn=>afterFrame.push(fn)});
+t.reset();a.stop();if(a.info.cart)t.toggleCart();
+t.enterMap(fixture);t.move(406,352);
+assert.ok(t.road.clear(407.12,352.38)&&t.road.clear(409,352,.19));
+assert.ok(!t.road.clear(409.23,352.38));
+assert.ok(t.restoreTrip({x:406.68,y:352,heading:0}));
+assert.equal(a.info.x,406.68);assert.equal(state.px,406);
+a.pad(0,-1);t.drive(.125,Math.PI/2);a.pad();
+assert.ok(a.info.x<406.82&&a.info.x>406.72);
+assert.equal(state.px,406);
+const near=a.trip();t.move(406,352);t.restoreTrip(a.readTrip(near));
+assert.equal(a.info.x,near.x);
+t.move(403,352);a.direct(407,352,'person:books');
+t.drive(.05,0);assert.ok(a.walking&&a.info.x>403&&a.info.x<403.2);
+a.hold('left');assert.ok(!a.walking);a.release('left',true);assert.equal(a.info.y,352);
+a.direct(407,352,'person:books');
+for(let i=0;i<60;i++)t.drive(.05,0);
+assert.ok(!a.walking);assert.equal(state.px,406);assert.equal(afterFrame.length,1);
+afterFrame.pop()();assert.deepEqual(interactions,[[407,352,'person:books']]);
+t.move(437,402);t.toggleCart();a.direct(407,352);
+assert.ok(a.info.cart&&!a.walking&&a.info.route>0);
+assert.equal(Math.abs(a.info.target.x-407)+Math.abs(a.info.target.y-352),1);
+t.begin(2);
+const first=a.info.target;a.direct(425,402);
+assert.ok(a.info.cart&&a.info.job===2&&a.info.target===first&&!a.walking);
+t.reset();t.move(409,352);a.pad(0,-1);
+for(let i=0;i<20;i++)t.drive(.125,0);
+assert.ok(a.info.x>407.94&&a.info.x<408.05,'the animal stops before the speaker');
+a.pad(0,1);t.drive(.125,0);assert.ok(a.info.x>408);
+a.stop();
+function steer(fps){
+ t.move(437,402);t.restoreTrip({cart:true,x:437,y:402,heading:-Math.PI/2});
+ a.pad(0,-1);for(let i=0;i<fps;i++)t.drive(1/fps,0);
+ const x=a.info.x;a.pad();for(let i=0;i<fps;i++)t.drive(1/fps,0);
+ assert.ok(x-a.info.x>.6&&x-a.info.x<.66);
+ a.pad(1,-1);for(let i=0;i<fps;i++)t.drive(1/fps,0);a.stop();
+ return a.info;
+}
+const fast=steer(60),slow=steer(8);
+assert.ok(Math.hypot(fast.x-slow.x,fast.y-slow.y)<.01&&Math.abs(fast.heading-slow.heading)<.01);
+console.log('Alexandria · physical clearance, saves, tap approach, race, cart braking, reversing and 8/60 Hz steering OK.');

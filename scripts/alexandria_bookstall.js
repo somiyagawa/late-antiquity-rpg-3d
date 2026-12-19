@@ -2,6 +2,8 @@
 // exact corner are reconstruction; closed rolls, containers and blank title
 // tags make the activity legible without inventing a Greek inscription.
 function bookCorner(){
+  const stall=It.bookStall;
+  if(!stall)return;
   const m=mhRegMesh(),wood=Ee('#795033'),edge=Ee('#3f2d22');
   const paper=[Ee('#ddc58f'),Ee('#ecd9a8'),Ee('#cdb27b')];
   plank(m,0,.54,0,2.86,.16,.92,wood);
@@ -24,9 +26,9 @@ function bookCorner(){
     m.seg([x,.21,-.09],[x,.24,-.09],.34,.34,edge,0,0,16);
   }
   const prop=mesh(root,m.geo());
-  prop.position.set(407.12,H(407.12,352.38),352.38);
+  prop.position.set(stall.x,H(stall.x,stall.y),stall.y);
   prop.rotation.y=Math.PI/2;
-  prop.scale.setScalar(.242);
+  prop.scale.setScalar(stall.scale);
   streetDetails.push(prop);
 }
 bookCorner();
