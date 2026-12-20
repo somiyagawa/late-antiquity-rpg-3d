@@ -2995,8 +2995,26 @@ function mhWallCoordinates(geometry, panels, surface=we.ashlar) {
   return {uv,hits};
 }
 
-// Remove the printed paper, keeping the line work and the engraved modelling.
-// One linear mask with mipmaps per visited hall, irrespective of panel count.
+// Use a soft limestone-coloured bounce in the closed halls. The view
+// remains lit by the scene, including the moving lamp and local shadows.
+function mhInscribedInterior(zone){
+  return zone?.id==='dendera_hall' || zone?.id==='karnak_hypostyle' ||
+         zone?.id==='temple_medinet_habu';
+}
+function mhStoneBounce(hemi){
+  hemi.color.setRGB(.54,.49,.42);
+  hemi.groundColor.setRGB(.24,.181,.124);
+  hemi.intensity=1.025;
+}
+
+// Median paper measured on the existing crops, including the engraved
+// midtone of the Description. Fill the unused atlas and padding with that
+// tone too, so the mip chain never introduces a white rectangular fringe.
+const MH_WALL_GROUND = {
+  dendera_hall: ['#dfc499',196],
+  karnak_hypostyle: ['#a08a69',138]
+};
+
 function mhWallAtlas(zoneId, panels) {
   const canvas = document.createElement('canvas');
   // Keep narrow screens on the old budget. A 384px cell gives 1.5x
@@ -3007,7 +3025,7 @@ function mhWallAtlas(zoneId, panels) {
   canvas.width = (zoneId==='kv2_rameses_iv'?4:8)*cell;
   canvas.height = 4*cell + (zoneId === 'dendera_hall' ? 4*band : 0);
   const ctx = canvas.getContext('2d', {willReadFrequently:true});
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = MH_WALL_GROUND[zoneId]?.[0] || '#fff';
   ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.imageSmoothingQuality = 'high';
   const rects = new Float32Array(4*panels.length);
@@ -3032,6 +3050,33 @@ function mhWallAtlas(zoneId, panels) {
                (cw*cell-12)/canvas.width, (cellH-12)/canvas.height],i*4);
   }
   return {canvas,rects,draw};
+}
+
+// The line is a guide to the cut, not a measured cross-section. Work in the
+// world material before its existing normal and light passes. Let the original
+// courses, pits, foot shade and grain run through the picture without a break.
+function mhWallFinish(zoneId) {
+  const paper = MH_WALL_GROUND[zoneId];
+  if (!paper) return 'diffuseColor.rgb *= mix(vec3(1.), record, cover);'; // tombs
+  // The sRGB atlas is sampled in linear light. Mariette uses thin dark
+  // strokes; the Karnak engraving models both lit and shaded faces.
+  const neutral = ((paper[1]/255+.055)/1.055)**2.4;
+  const shaded = zoneId==='karnak_hypostyle';
+  return `
+          float traceDelta = ${neutral.toFixed(6)} - record.g;
+          float reliefCut = clamp(traceDelta * ${shaded?'4.4':'2.85'},0.,1.);
+          float reliefLight = ${shaded?'clamp(-traceDelta * 3.4,0.,1.)':'0.'};
+          float reliefSize = max(length(plateDx),length(plateDy));
+          float reliefWeight = cover * (1.-smoothstep(.012,.05,reliefSize));
+          // A grazing highlight at the cut. Clamp the offset to this
+          // panel, even on composite walls with very narrow margins.
+          vec2 inset = clamp(vPlate.xy + vec2(-.00076,.00115),0.,1.);
+          float flank = textureGrad(mhWallInk,rect.xy + inset*rect.zw,
+                                   plateDx*rect.zw,plateDy*rect.zw).g;
+          float lip = clamp((record.g-flank)*2.1,0.,1.);
+          diffuseColor.rgb *= 1. + reliefWeight * (.19*reliefLight + .46*lip - .67*reliefCut);
+          mhHeight += reliefWeight * (.12*reliefLight - .32*reliefCut);
+          mhRough += .08 * reliefWeight * reliefCut;`;
 }
 
 function mhMountRecordedWalls(zone, ground) {
@@ -3109,7 +3154,7 @@ function mhMountRecordedWalls(zone, ground) {
           float cover = smoothstep(0.,.005,min(edge.x,edge.y));
           vec2 st = rect.xy + clamp(vPlate.xy,0.,1.) * rect.zw;
           vec3 record = textureGrad(mhWallInk, st, plateDx*rect.zw, plateDy*rect.zw).rgb;
-          diffuseColor.rgb *= mix(vec3(1.), record, cover);
+          ${mhWallFinish(zone.id)}
         }
         #include <roughnessmap_fragment>`);
     };
@@ -4920,6 +4965,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       material.emissiveMap=map;
       material.emissive.setRGB(.185,.185,.185);
     }
+    if(!redraw&&!cpu&&/^(amun|habu|ramesseum)/.test(id)){
+      const line=copy?'paper':id==='amunsouth'||id==='amunnorth'?'ink':'paint';
+      mhTemplePlateFinish(material,line,MH_THEBES[id].ld);
+    }
     plane=new Gt(geometry,material);
     if(cpu)plane.userData.studyPixels=pixels;
     plane.name='thebes-'+id;
@@ -4933,6 +4982,51 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     if(active)redraw?.();
   };
   image.src=mhWestURL(id);
+}
+
+// In the field the first pylon on Philae and the battered walls on the
+// west bank have separate UV meshes. Keep the archive textures byte-for-byte.
+// Fade their supports into the lit masonry in the fragment stage alone.
+function mhTemplePlateFinish(material,medium,ld) {
+  const paper=medium==='paper';
+  const paint=medium==='paint';
+  if(paper){
+    material.transparent=true;
+    material.depthWrite=false;
+  }
+  // Pigment follows the local light rather than glowing under a lintel.
+  if(paint)material.emissive.multiplyScalar(.22);
+  // Green-channel paper values in linear light for LD III 211–213 and
+  // monochrome copies. Keep the coloured pigment in the harvest scenes.
+  const neutral=ld===212?'.74':ld?'.81':'.985';
+  material.customProgramCacheKey=()=>`temple-stone-${medium}-${neutral}`;
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+      varying vec3 vPlatePos;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+      vPlatePos = (modelMatrix * vec4(transformed,1.)).xyz;`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vPlatePos;
+      ${wn}`).replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 stonePoint = vec2(vPlatePos.x + vPlatePos.z, vPlatePos.y);
+      float stonePore = mh_noise(stonePoint * 47.) - .5;
+      float stoneWear = mh_noise(stonePoint * 5.1) - .5;
+      ${paper?`
+      float traceInk = clamp((${neutral}-diffuseColor.g)*1.26,0.,1.);
+      vec2 cropEdge = min(vMapUv,1.-vMapUv);
+      diffuseColor.a *= traceInk * smoothstep(0.,.003,min(cropEdge.x,cropEdge.y));
+      diffuseColor.rgb = mix(vec3(.127,.074,.040),diffuseColor.rgb,.22);`
+      :paint?`
+      float traceInk = clamp(.51-diffuseColor.g,0.,.51) * diffuseColor.a;
+      diffuseColor.rgb = mix(diffuseColor.rgb,
+        dot(diffuseColor.rgb,vec3(.21,.72,.07))*vec3(1.29,.96,.65),.16);`
+      :`
+      float traceInk = diffuseColor.a;
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.16,.09,.045),.50);`}
+      diffuseColor.rgb *= 1. + .14*stonePore + .11*stoneWear;
+      float plateHeight = .18*stonePore + .09*stoneWear - traceInk;
+      `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      normal = mh_bump(-vViewPosition, normal, plateHeight, .0032);`);
+  };
 }
 
 function mhTempleStudy(data,id) {

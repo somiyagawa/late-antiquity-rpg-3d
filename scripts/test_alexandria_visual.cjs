@@ -7,7 +7,7 @@ const sites=read('public/assets/modules/monument-sites.js');
 const portraits=read('public/assets/modules/people-portraits.js');
 const window={};
 const source=engine.replace('window.Mihr3D={','{const Xe={y:.72},te={b:0};'+read('scripts/alexandria_light.js')+
-  '\nwindow.test={mhShipMesh,mhPolisFinish,mhPharosTerraceDetails,mhPharosLanternDetails,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In};}window.Mihr3D={');
+  '\nwindow.test={mhMoleBed,mhHasMole,mhMoleCell,mhMoleX,Xh,mhPharosCourse,mhPharosDistance,mhShipMesh,mhPolisFinish,mhPharosTerraceDetails,mhPharosLanternDetails,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In};}window.Mihr3D={');
 vm.runInNewContext(source,{window,atob,btoa,console,TextEncoder,TextDecoder,URL,performance});
 const {mhShipMesh,mhPolisFinish,mhPharosTerraceDetails,mhPharosLanternDetails,jp,$p,i0,Zh,Vh,e0,je,a0,n0,o0,O,ei,Gt,Vt,In}=window.test;
 const ship={len:1.36,sail:'furled',kind:'grain',col:'#2f4a66'};
@@ -352,3 +352,34 @@ assert.ok(geo.attributes.position.count/3<5500);
 quay.loadGrain({x:437,y:402},0);
 assert.equal(quay.getFig(),null);
 assert.equal(quay.pour.visible,false);
+
+// Check the release geometry, the shared route, and the real texture under
+// the full path, including the two landing bends and the last yard.
+const {mhMoleBed,mhHasMole,mhMoleCell,mhMoleX,Xh,mhPharosCourse,mhPharosDistance}=window.test;
+const bed=new Xh();
+mhMoleBed(bed);
+const packed=bed.data();
+assert.ok(packed.length/30<6500&&packed.every(Number.isFinite));
+assert.deepEqual(Array.from(packed.slice(0,60)).filter((_,i)=>i%10===4),[1,1,1,1,1,1]);
+const dry=JSON.parse(read('tools/alexandria/polis.json')).rows;
+assert.ok(mhHasMole(dry));
+assert.ok(!mhHasMole(dry.slice(0,55)));
+let cells=0;
+for(let z=32;z<56;z++)for(let x=54;x<67;x++){
+  if(dry[z][x]!=='.'||(x===54&&z===55))continue; // western mainland corner
+  assert.ok(mhMoleCell(x,z));
+  for(const dx of [-.5,4.5])for(const dz of [-.5,4.5])
+    assert.ok(Math.abs(5*x+dx-mhMoleX(5*z+dz))<=10.94);
+  cells++;
+}
+assert.equal(cells,72);
+const distanceMap=mhPharosDistance();
+const {width,height,data}=distanceMap.image;
+assert.equal(data.length,width*height);
+assert.ok(shaders.world.fragmentShader.includes('texture2D(axRoad'));
+for(const {x,y} of mhPharosCourse()){
+  const u=Math.floor((x-272)*4),v=Math.floor((y-16)*4);
+  assert.ok(data[v*width+u]<16,'road adjacent to every guide point');
+}
+distanceMap.dispose();
+console.log('Pharos',cells,'cells covered by one deck,',packed.length/30,'triangles, course OK');

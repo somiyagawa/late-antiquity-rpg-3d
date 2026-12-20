@@ -13,25 +13,26 @@ for(const [x,z] of [[435,403.6],[413,400.44],[404,403.54],[441,400.52],[405.42,3
 // Rock aprons follow actual land/water boundaries, never bridging a channel.
 // The middle remains clear for walkers, animals and carts.
 for(let z=161;z<280;z+=3){
-  const row=It.grid[z],mid=277+(z-160)/3;
+  const row=It.grid[z],mid=279.5+(z-164.5)*4/11;
   if(row?.[Math.round(mid)]!=='.')continue;
   for(const d of [-1,1]){
     let x=Math.round(mid);
     while(row[x+d]==='.'&&Math.abs(x-mid)<18)x+=d;
     if(row[x+d]!=='~')continue;
     const a=-d*Math.PI/2;
-    placeCoast('reef',x+.71*d,z,a,1.16);
+    placeCoast('reef',mid+11.16*d,z,a,.92+.27*Math.sin(z));
+    x=mid+4.1*d;
     if(z%5!==0)placeCoast('strand',x+.19*d,z+.43,a,1.1+(z%4)*.28);
     if(z%15===2)placeCoast('nets',x+.13*d,z-.18,a);
   }
 }
-for(const [x,z,a] of [[320,269,0],[310,243,1],[299,213,0],[290,183,2],[279,161,0],
+for(const [x,z,a] of [[320,269,0],[310,243,1],[299,213,0],[290,183,2],[275,161,0],
                        [282,145,1],[288,106,0],[301,78,0],[317,55,3],[335,41,0],[362,38,2]]){
   if(It.grid[z]?.[x]==='.')market(x,z,a*Math.PI/2,a%2?4:3);
 }
 // Irregular groups, taller on the sheltered side of the island. Give the
 // bends in the route a different silhouette from either direction.
-for(const [x,z] of [[322,280],[313,285],[319,255],[303,211],[291,181],
+for(const [x,z] of [[326,280],[313,285],[319,255],[303,211],[291,181],
   [278,155],[287,150],[282,138],[291,134],[276,125],[288,118],[282,105],[296,104],
   [280,97],[286,90],[291,81],[299,72],[306,79],[315,73],[317,64],[311,59],
   [317,52],[324,46],[323,41],[333,43],[343,38],[351,33],[366,33],[379,33],[405,32]]){

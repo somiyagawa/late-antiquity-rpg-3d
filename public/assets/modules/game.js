@@ -7849,6 +7849,35 @@ if(!city){
     const cloth=['#985034','#bb8f52','#3e7a77','#966046','#707e65'];
     const plaster=['#fff1d4','#f7e0af','#f8ecd4','#efd1ab','#e6c090'];
     const wood='#80502e',cream='#ffedbd',dark='#432e20';
+    // Match the main field's diagonal mole. The grid still defines travel,
+    // but both visible banks run continuously between the two landings.
+    const moleX=z=>279.5+(z-164.5)*4/11;
+    const bank=11.25;
+    for(let z=Math.max(160,z0-radius);z<=Math.min(279,z0+radius);z++){
+      const center=moleX(z);
+      if(Math.abs(center-x0)>radius+bank+1)continue;
+      for(const side of [-1,1]){
+        // Adjacent cross sections share their vertices, including where
+        // the small patches are rebuilt on either side of a camera step.
+        const k=mix(z,side);
+        const strip=(a,b,y0,y1,c,shade=1)=>{
+          if(Math.abs(center+side*(a+b)/2-x0)>radius+1+(b-a)/2)return;
+          const p=(u,y,d)=>[moleX(z+d)+side*u,y,z+d];
+          quad(p(a,y0,.5*side),p(b,y1,.5*side),p(b,y1,-.5*side),p(a,y0,-.5*side),c,shade);
+        };
+        material=2;
+        strip(0,.95,.005,.002,'#b59770',.99+k%4*.008);
+        if(!wide)strip(.083,.123,.0056,.0056,'#a88861',.98+k%6*.014);
+        strip(.95,1.16,.002,.005,marble[k%6]);
+        strip(1.16,3.4,.005,.004,'#d1b487',.98+k%5*.01);
+        strip(3.4,6,.004,.002,'#ceb38e',.97+k%6*.012);
+        material=4;
+        strip(6,8.7,.002,-.018,'#b59874',.95+k%7*.017);
+        strip(8.7,10.7,-.018,-.055,'#a48d72',.92+k%9*.02);
+        strip(10.7,bank,-.055,-.105,'#716e61',.9+k%8*.026);
+        if(k%4!==0)strip(bank,bank+.05+(k%8)*.016,-.102,-.104,'#a7cec0');
+      }
+    }
     function frontage(x,z,dx,dz,h,k){
       // Work in a local street front facing the adjacent open cell.
       const p=(u,v,d=0)=>[x+dz*u+dx*(.5+d),v,z-dx*u+dz*(.5+d)];
@@ -7907,6 +7936,7 @@ if(!city){
     }
     for(let z=z0-radius;z<=z0+radius;z++)for(let x=x0-radius;x<=x0+radius;x++){
       const ch=at(x,z),k=mix(x,z);
+      if(z>=160&&z<280&&ch==='.'&&Math.abs(x-moleX(z))<bank)continue;
       if(ch==='~'){
         material=1;
         top(x,z,1.002,1.002,-.105,['#377b85','#3d858c','#408990','#40818b'][k%4]);
@@ -7948,6 +7978,7 @@ if(!city){
         }
       }
       for(const [dx,dz] of dirs)if(at(x+dx,z+dz)==='~'){
+        if((z===159&&dz===1||z===280&&dz===-1)&&Math.abs(x-moleX(z+dz*.5))<bank)continue;
         material=4;
         box(x+dx*.434,-.155,z+dz*.434,dx ? .134 : 1,.182,dz ? .134 : 1,cream);
         if(k%4===0)cone(x+dx*.475,-.144,z+dz*.475,.057,.064,.28,wood,7);
@@ -8384,6 +8415,37 @@ function mhBathVisitors(zone){
   zone.crowdR=12;zone.crowdMax=12;
 }
 
+// Shared by the rendered roadway, the walking route and its direction markers.
+function mhPharosCourse(){
+  const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+  const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+  // Round the landings and the bends between the island yards. The
+  // long straight passes through the midpoints of the two narrow joins.
+  let bends=[[324.8,289],[319.5,274.5],[282.5,172.75],[277.5,159],[284.5,150],
+    [284,132],[284,92],[284,79],[289,75],[300,75],[305,71],[307,61],[308,57],
+    [317,54.3],[334,47.5],[339,35],[348,35.5],[381,35.5],[391,35.5],
+    [402.5,36.7],[402,25],[402,22]].map(([x,y])=>({x,y}));
+  for(let pass=0;pass<3;pass++){
+    const rounded=[bends[0]];
+    for(let k=1;k<bends.length;k++){
+      const u=bends[k-1],v=bends[k];
+      rounded.push(mix(u,v,.25),mix(u,v,.75));
+    }
+    rounded.push(bends.at(-1));bends=rounded;
+  }
+  // Markers are spaced a tile apart, including around the bends.
+  const spine=[bends[0]];
+  let remainder=1;
+  for(let k=1;k<bends.length;k++){
+    const u=bends[k-1],v=bends[k],d=distance(u,v);
+    for(;remainder<d;remainder++)spine.push(mix(u,v,remainder/d));
+    remainder-=d;
+  }
+  if(distance(spine.at(-1),bends.at(-1))<.5)spine.pop();
+  spine.push(bends.at(-1));
+  return spine;
+}
+
 // Alexandria. The story keeps integer addresses. The street layer owns the
 // continuous position, route fields, traffic and optional fictional jobs.
 function mhStreetNetwork(zone){
@@ -8504,7 +8566,73 @@ function mhStreetNetwork(zone){
     }
     return best?path(distances,best,N).reverse():null;
   }
-  return {W,H,road,key,open,nearest,flood,path,clear,sight,slide,approach};
+  // The two shortest tile routes hug opposite shoulders of the causeway.
+  // Keep that graph for reachability. Use the same centre line in either
+  // direction for the arrows, the map and walking to the chosen tile.
+  let spine;
+  function pharos(tiles,p){
+    if(tiles.length<4)return tiles;
+    const first=tiles[0],last=tiles.at(-1);
+    const tower=q=>Math.abs(q.x-402)+Math.abs(q.y-22)<=1;
+    const lighthouse=tower(first)||tower(last);
+    if(!lighthouse&&(Math.min(first.y,last.y)>279||Math.max(first.y,last.y)<160))return tiles;
+    const reverse=tower(first)||(!tower(last)&&first.y<last.y);
+    const points=reverse?tiles.slice().reverse():tiles;
+    // The Great Harbour is at the same latitude as the south landing.
+    // Leave the streets leading to it, including the quay, untouched.
+    let i=points.findIndex(q=>q.y<280||(q.y<=289&&q.x>=313&&q.x<=331));
+    if(i<0)return tiles;
+    const at=q=>q===first?{x:p.x,y:p.y}:q;
+    const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+    const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+    if(!spine)spine=mhPharosCourse();
+    function station(q){
+      let n=-1,best=11;
+      for(let k=0;k<spine.length;k++){
+        const d=distance(q,spine[k]);
+        if(d<best){best=d;n=k}
+      }
+      return n;
+    }
+    let j=points.length-1;
+    // A walk to the far side of the island can share the crossing, then
+    // leave the spine at the north landing for its original street.
+    if(!lighthouse&&points[j].y<=159&&station(points[j])<0)j=points.findIndex(q=>q.y===159);
+    // A tap on the very lip of a step must clear that corner before
+    // turning towards the middle. Keep those first or last grid steps.
+    while(i<j&&points[i].y>=160&&!open(points[i].x,points[i].y-1))i++;
+    while(i<j&&points[j].y>=159&&!open(points[j].x,points[j].y+1))j--;
+    if(j-i<3)return tiles;
+    const a=at(points[i]),b=at(points[j]),start=station(a),end=station(b);
+    if(start<0||end-start<4)return tiles;
+    const segment=[a],ease=t=>t>=1?0:(1-t)*(1-t);
+    const span=Math.min(17,(end-start)/2);
+    for(let k=start+1;k<end;k++){
+      const s=spine[k],u=ease((k-start)/span),v=ease((end-k)/span);
+      segment.push({x:s.x+u*(a.x-spine[start].x)+v*(b.x-spine[end].x),
+                    y:s.y+u*(a.y-spine[start].y)+v*(b.y-spine[end].y)});
+    }
+    segment.push(b);
+    // Sample the whole footprint. A centre-only test can miss a door when
+    // the diagonal clips just a corner of its tile between two samples.
+    const entry=cell(first.x,first.y),exit=cell(last.x,last.y);
+    function free(x,y){
+      const k=cell(x,y);
+      return road[k]&&(!doors.has(k)||k===entry||k===exit);
+    }
+    for(let k=i+1;k<j;k++)if(doors.has(cell(points[k].x,points[k].y)))return tiles;
+    for(let k=1;k<segment.length;k++){
+      const u=segment[k-1],v=segment[k],count=Math.ceil(distance(u,v)*8);
+      if(!count)return tiles;
+      for(let n=0;n<=count;n++){
+        const {x,y}=mix(u,v,n/count),r=.18;
+        if(!clear(x,y,r)||!free(x-r,y-r)||!free(x+r,y-r)||!free(x-r,y+r)||!free(x+r,y+r))return tiles;
+      }
+    }
+    const result=points.slice(0,i).concat(segment,points.slice(j+1));
+    return reverse?result.reverse():result;
+  }
+  return {W,H,road,key,open,nearest,flood,path,clear,sight,slide,approach,pharos};
 }
 
 const mhAlex=(()=>{
@@ -8637,7 +8765,10 @@ const mhAlex=(()=>{
  function pathRefresh(){
    if(!field)return;
    const k=net.key(p.x,p.y);
-   if(k!==trailKey){route=net.path(field,p);trailKey=k}
+   if(k!==trailKey){
+     const tiles=net.path(field,p);
+     route=job?tiles:net.pharos(tiles,p);trailKey=k;
+   }
  }
  function target(q){
    const a=net.nearest(q.x,q.y,net.flood(p));
@@ -8787,8 +8918,9 @@ const mhAlex=(()=>{
      return true;
    }
    stop();
-   const path=net.approach(p,x,y,inspect);
-   if(!path){note(tr('そこまで通れる道がありません','No open street to this point'));return false}
+   const tiles=net.approach(p,x,y,inspect);
+   if(!tiles){note(tr('そこまで通れる道がありません','No open street to this point'));return false}
+   const path=job?tiles:net.pharos(tiles,p);
    // Do not pull a walker backwards to the start of a block on every tap.
    const next=path[1],first=path[0];
    const skip=next&&(p.x-first.x)*(next.x-first.x)+(p.y-first.y)*(next.y-first.y)>=0&&

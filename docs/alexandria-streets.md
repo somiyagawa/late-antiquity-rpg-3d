@@ -126,3 +126,21 @@ Press **J** on Canopic Street or at the Great Harbour and select **Pharos**. Fol
 The shoreline follows the existing game grid derived from Botti’s reconstructed plan. Plant species and locations, rocks, nets, awnings and 25 work buildings are imagined landmarks for navigation. Their placements are conjectural.
 
 Run `node scripts/test_alexandria_shore.cjs` to check geometry, buffer boundaries, building plots and routes. Pass a field grid export with its `lots` array from `z.pharosYards` for both approaches including the city walls.
+
+## 2026年12月20日　大通りの路面からファロスの堤道へ
+
+`alexandria_polis` の本編。カノポス大通り (437,402) では、車道の暗い多角形の石、轍に沿う磨き、路肩の小さな補修石と明るい矩形の歩道を描き分けた。大港の波止場 (407,287) では潮をかぶる縁と砂のたまる継ぎ目が続く。道ごとの向きと縁からの距離は起動時に一枚の単チャンネル画像にまとめ、石一個ごとの描画は行わない。以下は市内の比較例で、3世紀の特定の交差点の実測復元ではない。
+
+- Maḥmūd Bey el-Falaki, [*Mémoire sur l'antique Alexandrie* (1872), pp. 18–23](https://bdd.cealex.org/diffusion/etud_anc_alex/LVR_000021_w.pdf#page=19)。大通りの試掘と約14 mという幅を路面の広がりの参考にした。
+- A. Adriani, [*Annuario del Museo Greco-Romano* I (1934), p. 93, nos 114, 116](https://bdd.cealex.org/diffusion/etud_anc_alex/LVR_000089_w.pdf#page=89)。南北街路の多角形玄武岩舗装と2世紀の改修説。これを東西大通りと同一視せず、車道の質感の参考にした。
+- G. Majcherek, [“Excavations in Alexandria in 1990–91”, *PAM* III (1992), pp. 8–10, fig. 1, sector U](https://pcma.uw.edu.pl/wp-content/uploads/pam/PAM_1991_III/444.pdf#page=5)。中央が高い車道、ドロマイトの敷石、端部の小石、溝、矩形石灰岩の歩道を参照。補修の全段階や後期の舗装をアッダーの時代に固定しない。
+
+### ヘプタスタディオン
+
+[ストラボン『地理誌』17.1.6](https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0099.tlg001.perseus-eng4/section%3A17.1.6/)は島西寄りの堤道と橋を架けた二つの通水部を記す。S. Feuser, [“Triumph over Nature? Ecological Dependencies and Landscape Modifications in Mediterranean Port Cities”, fig. 1 と注14–16](https://doi.org/10.1515/9783112217764-008) の浅瀬・盛土とその上の道を参照。3世紀の護岸断面や通水部の正確な位置・存続は未確定。今回は現行地図の経路を維持し、橋の位置や列柱廊は創作していない。
+
+- 市側から J で灯台を指定。従来は40 m単位の陸地が階段状に突き出していた。中央部の72区画を連続する路面と両側の斜面に置換。低い岩棚、濡れた石積み、砕ける水際を沿わせた。直線の方位、両端の曲がり、断面、幅、路面の摩耗と潮位はゲーム上の推定。係留船11隻は新しい護岸にかからない沖へ移した。
+- 既存の通行判定内に案内・タップ移動を収め、島の作業場から灯台前 (402,22) までの曲がり角を丸めた。粗い地図の陸地が不足する場合は元の地形を使う。見た目の斜面全体が通行範囲ではない。馬車・会話・保存・イベント用の判定は維持。
+- `node scripts/test_alexandria_pharos_walk.cjs` で両方向・両起点・低頻度と通常頻度の歩行、扉と案内を検査。`test_alexandria_visual.cjs` は本編の堤道、`test_alexandria_compat.cjs` は軽量表示の接続を検査する。
+
+On the playable map the road across the shoal and its sloping stone banks follow one axis. Guidance bends through the yards within the old walking grid. The street surfaces draw on different Alexandrian excavations. The third-century width, wear, quay profile and survival of Strabo’s two passages are uncertain.

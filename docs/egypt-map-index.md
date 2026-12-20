@@ -1,10 +1,16 @@
 # エジプトと接続路の地図索引
 
-2026年12月19日、ef435f9 の起動時に取得した `OVERWORLD_ZONES` と `INTERIOR_ZONES` を索引と再照合。今回のナオス室東壁は地図定義を変更しない。全450 IDから地上側101、室内側131の計232 IDを抽出。分類はゲームの登録先による。室内側には街路や中庭も入る。地域別の見出しは検索用の `cityNodeId` であり、実際の所在地や3世紀の行政区画とは一致しない。沿岸・島嶼と周辺への接続確認のため、マルマリカ、下ヌビア、紅海と東地中海の航路も含む。新道沿いの `w_philadelphia` はファイユームの同名地から除外した。
+2026年12月20日、c3394482 の起動時に取得した `OVERWORLD_ZONES` と `INTERIOR_ZONES` を索引と再照合。全451 IDから地上側101、室内側132の計233 IDを抽出。分類はゲームの登録先による。室内側には街路や中庭も入る。地域別の見出しは検索用の `cityNodeId` であり、実際の所在地や3世紀の行政区画とは一致しない。沿岸・島嶼と周辺への接続確認のため、マルマリカ、下ヌビア、紅海と東地中海の航路も含む。新道沿いの `w_philadelphia` はファイユームの同名地から除外した。
 
-隣接先は `exits`、`districtDoors`、`specialDoors`、`doors` の target および `parentZone` の両端を重複なく列挙。逆方向からの参照や表外への出口を含む。解禁・一方通行・船便の条件や実歩行は個別検証が必要。記録欄は既存4文書の本文にIDが独立して出る場合の参照先。「要照合」には別名での改修もあり得る。表示名は現行データのままで、年代考証の根拠には用いない。
+隣接先は `exits`、`districtDoors`、`specialDoors`、`doors` の target および `parentZone` の両端を重複なく列挙。逆方向からの参照や表外への出口を含む。解禁・一方通行・船便の条件や実歩行は個別検証が必要。記録欄は改修や考証を記した文書の参照先。「要照合」には別名での改修もあり得る。表示名は現行データのままで、年代考証の根拠には用いない。
 
 ## 今回確認した範囲
+
+- 12月20日に全233件の隣接先を再照合。前回の索引に欠けていたセラペウム地下大回廊を参道の先に追記。ゲーム内の接続は変更なし。
+- `alexandria_polis` の[大通り・港・ファロス堤道](alexandria-streets.md)。前回の露店・通行人に続き、路面と護岸、案内の経路、係留位置を改修。49の対話・調査・扉への接近を検証。人物と会話は既存のまま。島の斜路と水路の時期別の姿は要検討。
+- [デンデラとカルナク](temple-walls.md)の本編壁面、フィラエとテーベ西岸の既設図版の光と石肌を調整。神殿ごとの未比定の壁、残存色・欠損範囲の判定、人物と会話の演出は引き続き要照合。
+
+## これまでの確認記録
 
 - `alexandria_polis` の大港。[穀船と荷役人の往復に続き、東側の商船・桟橋と岸辺の船頭](alexandria-streets.md) を追加。旧 `district_alexandria_harbour` は登録を保存し、本編では全市上に人物2人と史料3件を配置。`v15_med_ship` へ直接つながる (416,283) が乗船口。戻りは旧波止場を経由して全市に復帰する。下表は登録時の接続。前回と今回で全450 ID の抽出結果は一致。
 - 船頭の服・綱・注視に続き、会話画角を調整。乗船先の船尾小室と船首巻揚機、船員レオンの作業着・綱・対話姿勢を改修。旅客アンナには封緘した手紙を収めた布包み、抱える両腕、長衣・マント、専用会話画角を追加し、近くの舷側に低い籠を固定した。日英本文・選択肢・ID・保存状態は不変。実機ごとの改行と速度、ガザ側の新規改修は保留。
@@ -137,7 +143,8 @@
 | `memphis_q_west` | メンフィス — 西の砂漠の縁 | 地上 | `memphis` `road_fayum` `saqqara_court` `saqqara_serapeum` | 要照合 |
 | `inn_memphis` | 2. メンフィス／サッカラ・旅人の宿 | 室内 | `memphis` | 要照合 |
 | `house_memphis` | 2. メンフィス／サッカラ・書簡を預かる家 | 室内 | `memphis` | 要照合 |
-| `saqqara_serapeum` | サッカラ — セラペイオンの参道 | 室内 | `memphis_q_west` | 要照合 |
+| `saqqara_serapeum` | サッカラ — セラペイオンの参道 | 室内 | `memphis_q_west` `saqqara_serapeum_vaults` | 要照合 |
+| `saqqara_serapeum_vaults` | サッカラ — セラペウム地下大回廊 | 室内 | `saqqara_serapeum` | [景観](landscape-3c.md) |
 | `memphis_ptah_south` | メンフィス — プタハ神殿の南の門 | 室内 | `memphis` | [景観](landscape-3c.md) |
 
 ## `pelusium`
@@ -228,10 +235,10 @@
 | `temple_thebes` | テーベ／ルクソール・神域の読解室 | 室内 | `thebes_q_karnak` | 要照合 |
 | `temple_karnak_khonsu` | カルナク・コンス神殿 | 室内 | `thebes_q_karnak` | 要照合 |
 | `temple_medinet_habu` | メディネト・ハブのアメン小神殿 | 室内 | `v13_thebes_west` | [西岸](thebes-walls.md) |
-| `dendera_hall` | デンデラのハトホル神殿 — 神殿の内部 | 室内 | `dendera_appearances` `dendera_roof_kiosk` `dendera_temple` | 要照合 |
+| `dendera_hall` | デンデラのハトホル神殿 — 神殿の内部 | 室内 | `dendera_appearances` `dendera_roof_kiosk` `dendera_temple` | [壁面](temple-walls.md) |
 | `dendera_appearances` | デンデラ — 顕現の間と供物の間 | 室内 | `dendera_hall` `dendera_sanctuary` | 要照合 |
 | `dendera_sanctuary` | デンデラ — 中央の間と至聖所 | 室内 | `dendera_appearances` | 要照合 |
-| `karnak_hypostyle` | カルナク — 第一中庭と大列柱室 | 室内 | `karnak_amun` `karnak_inner` | 要照合 |
+| `karnak_hypostyle` | カルナク — 第一中庭と大列柱室 | 室内 | `karnak_amun` `karnak_inner` | [壁面](temple-walls.md) |
 | `luxor_colonnade` | ルクソール神殿 — 神殿の内部 | 室内 | `luxor_temple` | [景観](landscape-3c.md) |
 | `abydos_osireion` | オシレイオン — セティ1世の記念墓 | 室内 | `abydos_seti` | 要照合 |
 | `dendera_roof_kiosk` | デンデラ — 神殿の屋上 | 室内 | `dendera_hall` | 要照合 |

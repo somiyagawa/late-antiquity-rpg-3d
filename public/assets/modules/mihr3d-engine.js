@@ -13621,8 +13621,26 @@ function mhWallCoordinates(geometry, panels, surface=we.ashlar) {
   return {uv,hits};
 }
 
-// Remove the printed paper, keeping the line work and the engraved modelling.
-// One linear mask with mipmaps per visited hall, irrespective of panel count.
+// Use a soft limestone-coloured bounce in the closed halls. The view
+// remains lit by the scene, including the moving lamp and local shadows.
+function mhInscribedInterior(zone){
+  return zone?.id==='dendera_hall' || zone?.id==='karnak_hypostyle' ||
+         zone?.id==='temple_medinet_habu';
+}
+function mhStoneBounce(hemi){
+  hemi.color.setRGB(.54,.49,.42);
+  hemi.groundColor.setRGB(.24,.181,.124);
+  hemi.intensity=1.025;
+}
+
+// Median paper measured on the existing crops, including the engraved
+// midtone of the Description. Fill the unused atlas and padding with that
+// tone too, so the mip chain never introduces a white rectangular fringe.
+const MH_WALL_GROUND = {
+  dendera_hall: ['#dfc499',196],
+  karnak_hypostyle: ['#a08a69',138]
+};
+
 function mhWallAtlas(zoneId, panels) {
   const canvas = document.createElement('canvas');
   // Keep narrow screens on the old budget. A 384px cell gives 1.5x
@@ -13633,7 +13651,7 @@ function mhWallAtlas(zoneId, panels) {
   canvas.width = (zoneId==='kv2_rameses_iv'?4:8)*cell;
   canvas.height = 4*cell + (zoneId === 'dendera_hall' ? 4*band : 0);
   const ctx = canvas.getContext('2d', {willReadFrequently:true});
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = MH_WALL_GROUND[zoneId]?.[0] || '#fff';
   ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.imageSmoothingQuality = 'high';
   const rects = new Float32Array(4*panels.length);
@@ -13658,6 +13676,33 @@ function mhWallAtlas(zoneId, panels) {
                (cw*cell-12)/canvas.width, (cellH-12)/canvas.height],i*4);
   }
   return {canvas,rects,draw};
+}
+
+// The line is a guide to the cut, not a measured cross-section. Work in the
+// world material before its existing normal and light passes. Let the original
+// courses, pits, foot shade and grain run through the picture without a break.
+function mhWallFinish(zoneId) {
+  const paper = MH_WALL_GROUND[zoneId];
+  if (!paper) return 'diffuseColor.rgb *= mix(vec3(1.), record, cover);'; // tombs
+  // The sRGB atlas is sampled in linear light. Mariette uses thin dark
+  // strokes; the Karnak engraving models both lit and shaded faces.
+  const neutral = ((paper[1]/255+.055)/1.055)**2.4;
+  const shaded = zoneId==='karnak_hypostyle';
+  return `
+          float traceDelta = ${neutral.toFixed(6)} - record.g;
+          float reliefCut = clamp(traceDelta * ${shaded?'4.4':'2.85'},0.,1.);
+          float reliefLight = ${shaded?'clamp(-traceDelta * 3.4,0.,1.)':'0.'};
+          float reliefSize = max(length(plateDx),length(plateDy));
+          float reliefWeight = cover * (1.-smoothstep(.012,.05,reliefSize));
+          // A grazing highlight at the cut. Clamp the offset to this
+          // panel, even on composite walls with very narrow margins.
+          vec2 inset = clamp(vPlate.xy + vec2(-.00076,.00115),0.,1.);
+          float flank = textureGrad(mhWallInk,rect.xy + inset*rect.zw,
+                                   plateDx*rect.zw,plateDy*rect.zw).g;
+          float lip = clamp((record.g-flank)*2.1,0.,1.);
+          diffuseColor.rgb *= 1. + reliefWeight * (.19*reliefLight + .46*lip - .67*reliefCut);
+          mhHeight += reliefWeight * (.12*reliefLight - .32*reliefCut);
+          mhRough += .08 * reliefWeight * reliefCut;`;
 }
 
 function mhMountRecordedWalls(zone, ground) {
@@ -13735,7 +13780,7 @@ function mhMountRecordedWalls(zone, ground) {
           float cover = smoothstep(0.,.005,min(edge.x,edge.y));
           vec2 st = rect.xy + clamp(vPlate.xy,0.,1.) * rect.zw;
           vec3 record = textureGrad(mhWallInk, st, plateDx*rect.zw, plateDy*rect.zw).rgb;
-          diffuseColor.rgb *= mix(vec3(1.), record, cover);
+          ${mhWallFinish(zone.id)}
         }
         #include <roughnessmap_fragment>`);
     };
@@ -15546,6 +15591,10 @@ function mhWestImage(panel,ground,redraw,cpu=false){
       material.emissiveMap=map;
       material.emissive.setRGB(.185,.185,.185);
     }
+    if(!redraw&&!cpu&&/^(amun|habu|ramesseum)/.test(id)){
+      const line=copy?'paper':id==='amunsouth'||id==='amunnorth'?'ink':'paint';
+      mhTemplePlateFinish(material,line,MH_THEBES[id].ld);
+    }
     plane=new Gt(geometry,material);
     if(cpu)plane.userData.studyPixels=pixels;
     plane.name='thebes-'+id;
@@ -15559,6 +15608,51 @@ function mhWestImage(panel,ground,redraw,cpu=false){
     if(active)redraw?.();
   };
   image.src=mhWestURL(id);
+}
+
+// In the field the first pylon on Philae and the battered walls on the
+// west bank have separate UV meshes. Keep the archive textures byte-for-byte.
+// Fade their supports into the lit masonry in the fragment stage alone.
+function mhTemplePlateFinish(material,medium,ld) {
+  const paper=medium==='paper';
+  const paint=medium==='paint';
+  if(paper){
+    material.transparent=true;
+    material.depthWrite=false;
+  }
+  // Pigment follows the local light rather than glowing under a lintel.
+  if(paint)material.emissive.multiplyScalar(.22);
+  // Green-channel paper values in linear light for LD III 211–213 and
+  // monochrome copies. Keep the coloured pigment in the harvest scenes.
+  const neutral=ld===212?'.74':ld?'.81':'.985';
+  material.customProgramCacheKey=()=>`temple-stone-${medium}-${neutral}`;
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+      varying vec3 vPlatePos;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+      vPlatePos = (modelMatrix * vec4(transformed,1.)).xyz;`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vPlatePos;
+      ${wn}`).replace('#include <map_fragment>',`#include <map_fragment>
+      vec2 stonePoint = vec2(vPlatePos.x + vPlatePos.z, vPlatePos.y);
+      float stonePore = mh_noise(stonePoint * 47.) - .5;
+      float stoneWear = mh_noise(stonePoint * 5.1) - .5;
+      ${paper?`
+      float traceInk = clamp((${neutral}-diffuseColor.g)*1.26,0.,1.);
+      vec2 cropEdge = min(vMapUv,1.-vMapUv);
+      diffuseColor.a *= traceInk * smoothstep(0.,.003,min(cropEdge.x,cropEdge.y));
+      diffuseColor.rgb = mix(vec3(.127,.074,.040),diffuseColor.rgb,.22);`
+      :paint?`
+      float traceInk = clamp(.51-diffuseColor.g,0.,.51) * diffuseColor.a;
+      diffuseColor.rgb = mix(diffuseColor.rgb,
+        dot(diffuseColor.rgb,vec3(.21,.72,.07))*vec3(1.29,.96,.65),.16);`
+      :`
+      float traceInk = diffuseColor.a;
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.16,.09,.045),.50);`}
+      diffuseColor.rgb *= 1. + .14*stonePore + .11*stoneWear;
+      float plateHeight = .18*stonePore + .09*stoneWear - traceInk;
+      `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      normal = mh_bump(-vViewPosition, normal, plateHeight, .0032);`);
+  };
 }
 
 function mhTempleStudy(data,id) {
@@ -18917,6 +19011,7 @@ function mhMountPlate(r, ground, made) {
   g.setAttribute('position', new pt([...a, ...b, ...c, ...a, ...c, ...d], 3));
   g.setAttribute('uv', new pt([0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1], 2)); g.computeVertexNormals();
   const mat = new on({transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4});
+  mhTemplePlateFinish(mat,'ink');
   const mesh = new Gt(g, mat); mesh.name = 'plate-' + r.opt.key; mesh.receiveShadow = true; mesh.renderOrder = 1; mesh.visible = false;
   ground.group.add(mesh); made.push(mesh);
   const show = tex => { mat.map = tex; mat.needsUpdate = true; mesh.visible = true; };
@@ -19613,7 +19708,137 @@ void main(){
      piece.castShadow=piece.receiveShadow=true;c.add(piece);h.push(geo);
    }
  }else{g.castShadow=g.receiveShadow=true;g.name='architecture';c.add(g);h.push(u)}
- if(f.foliage.length){let se=d0(t,f.foliage),me=new Gt(se,s.foliage);me.castShadow=!0,me.receiveShadow=!0,me.name="foliage",c.add(me),h.push(se)}if(o){if(d.groundY=0,e.openAir){let se=Oc(e);d.monuments=[],d.beacons=[],d.monPrims=[];let me=kh(se,()=>0);if(me){let C=new Gt(me.geometry,s.monument);C.name="monuments",C.receiveShadow=!0,C.castShadow=!0,c.add(C),h.push(me.geometry),d.monuments=me.items,d.beacons=me.beacons,d.monPrims=me.prims}if(se.below.length){let C=Kp(se.below),te=new Gt(C,s.monument);te.name="below",te.receiveShadow=!0,c.add(te),h.push(C)}d.terrainR=1400,d.openAir=!0}e.seaSheet&&mhSeaSheet(e,c,d,h,s);try{let HZ=e.__src||e;HZ.herd&&mhHerdAttach(c,HZ,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt},e.__rs||1,h);HZ.fleet&&mhFleetAttach(c,HZ,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt},h)}catch(mhE){console.warn("[herd]",mhE)}return{group:c,info:d,height:()=>0,dispose:()=>h.forEach(se=>se.dispose())}}let m=l0(e,n);d.biome=m;let M=uM(a,f.waterFaces,f.groundFaces),v=f.waterFaces.length?hM(t,f.waterFaces):Oc(e).sea.length?-.09:null;d.waterLevel=v,d.hasWater=v!==null;let p=p0(M.type,2),x=p0(M.type,1),b=0,S=0,A=0;for(let se=0;se<M.type.length;se++)M.type[se]===2&&(b++,S+=se%Ye.w,A+=se/Ye.w|0);let E=b/M.type.length;if(d.isSea=!!e.isSeaVoyage||E>.3,b){S/=b,A/=b;let se=0,me=0,C=0;for(let ue=0;ue<M.type.length;ue++)if(M.type[ue]===2){let De=ue%Ye.w-S,We=(ue/Ye.w|0)-A;se+=De*De,me+=We*We,C+=De*We}let te=.5*Math.atan2(2*C,se-me),Ke=new pe(Math.cos(te),Math.sin(te)),ze=c0(e);(ze&&Ke.y>0||!ze&&Ke.y<0)&&Ke.multiplyScalar(-1),d.flowDir.copy(Ke)}let y=(se,me)=>{let C=yt(Math.floor((se-Ye.x0)/Ye.res),0,Ye.w-1);return yt(Math.floor((me-Ye.z0)/Ye.res),0,Ye.h-1)*Ye.w+C},w=(se,me)=>{let C=yt(se,Ye.x0,Ye.x1),te=yt(me,Ye.z0,Ye.z1);return Math.hypot(se-C,me-te)},R=(se,me)=>{let C=Math.max(mo.x0-se,0,se-mo.x1),te=Math.max(mo.z0-me,0,me-mo.z1);return Math.hypot(C,te)},T=(()=>{let se=[y(-3,5),y(18.5,5),y(7.5,-3),y(7.5,13.5)].filter(me=>M.type[me]===1).map(me=>M.top[me]);return se.length?se.reduce((me,C)=>me+C,0)/se.length:-.04})(),_=Bc(e.id||"zone"),L=_%997*.37,B=(_>>10)%991*.41,I=v??-10,G=Oc(e),W=G.land.map(se=>({...se})),V=[],Y=G.lifts.map(se=>({...se}));if(e.id==="babylon"&&Number.isFinite(v))for(const item of G.items)if(item.build===mhBabylonQuay)item.fixedY=v;for(let se of G.items)se.foot &&V.push({kind:"rect",x:se.footAt?se.footAt[0]:se.x,z:se.footAt?se.footAt[1]:se.z,rx:se.foot[0],rz:se.foot[1],margin:9,target:null,sink:se.sink||0,fixed:se.footY});let z=G.sea||[],k=(se,me,C)=>{if(se.kind==="ellipse")return(Math.hypot((me-se.x)/se.rx,(C-se.z)/se.rz)-1)*Math.min(se.rx,se.rz);if(se.kind==="halfx"||se.kind==="west")return me-se.x0;if(se.kind==="east")return se.x0-me;if(se.kind==="north")return C-se.z0;if(se.kind==="south")return se.z0-C;let te=Math.abs(me-se.x)-se.rx,Ke=Math.abs(C-se.z)-se.rz;return te>0||Ke>0?Math.hypot(Math.max(te,0),Math.max(Ke,0)):Math.max(te,Ke)},X=Y.length>0,K=(se,me)=>{let C=0;for(let te of Y){let Ke=k(te,se,me);Ke<te.soft&&(C=Math.max(C,wt(te.soft,-te.soft*.3,Ke)))}return C};d.plateauAt=X?K:null,d.reserved=(se,me,C=2)=>V.some(te=>k(te,se,me)<C)||W.some(te=>k(te,se,me)<C*.5&&te.kind==="rect");let ce=e.id==="elephantine"?{axis:"x",r:18.5,n:5}:e.id==="alexandria"?{axis:"z+",r:21,n:5}:null;function q(se,me){let C=y(se,me),te=w(se,me),Ke=p[C],ze=x[C],ue=M.type[C]===2;if(ue?ze+=te*(d.isSea?1:0):Ke+=te,ce&&ue){let We=ce.axis==="x"?me:se,ke=(Di(We*.045+L,3.7,3)-.5)*2*ce.n,N=ce.axis==="x"?Math.abs(se-Zi.x)-(ce.r+ke):me-Zi.z-(ce.r+ke);N>0?(ue=!1,Ke=N):ze=Math.min(ze,-N)}for(let We of W){let ke=k(We,se,me);ke<0?ue?(ue=!1,Ke=-ke):Ke=Math.max(Ke,-ke):ue&&(ze=Math.min(ze,ke))}for(let We of z){let ke=k(We,se,me)+(Di(se*.03+L,me*.03+B,3)-.5)*9;ke<0?ue?ze=Math.max(ze,-ke):(ue=!0,ze=-ke):ue||(Ke=Math.min(Ke,ke))}let De=R(se,me);return{c:C,water:ue,dw:Ke,dl:ze,po:De,top:M.top[C]}}function ye(se,me,C){let te=m,Ke=wt(1.2,14,C.po),ze=0,ue=se+L,De=me+B;if(te.dunes){let We=Di(ue*.02,De*.02,3)*18,ke=Uc((ue+We)*.045,(De-We*.5)*.07,3);ze+=(ke*1.25+Di(ue*.05,De*.05,3)*.5)*te.relief}else ze+=(Di(ue*.035,De*.035,4)-.35)*te.relief;if(ze*=Ke*wt(1.5,9,C.dw),te.ridge>0&&!X){let We=te.ridgeBy==="water"&&d.hasWater?C.dw:Math.hypot(se-Zi.x,me-Zi.z),ke=wt(te.ridgeR,te.ridgeR+te.ridgeW,We),N=te.ridge>=15?.25+1.05*Uc(ue*.022,De*.022,5)+.2*Di(ue*.08,De*.08,3):.55+.45*Di(ue*.03,De*.03,4)+Uc(ue*.06,De*.06,3)*.35;ze+=ke*te.ridge*N*wt(4,18,C.po)}return te.plateau&&(ze+=wt(2,9,C.dw)*1.4*wt(1,6,C.po)),Math.max(0,ze)}function de(se,me,C=q(se,me),te=!1){if(C.water){let ue=d.isSea?yt(.22+C.dl*.55,.22,7):yt(.16+C.dl*.5,.16,1.35);return I-ue}let Ke;if(C.po<=0)Ke=C.top-.035;else{let rb=y(yt(se,mo.x0+.05,mo.x1-.05),yt(me,mo.z0+.05,mo.z1-.05)),rh=M.type[rb]===2?T-.02:Math.min(M.top[rb],T+.25);Ke=zs(rh-.006,T-.02,wt(0,1.3+1.7*Di((se+L)*.23,(me+B)*.23,2),C.po))}d.hasWater&&(Ke=Math.max(Ke,I+.045));let ze=Ke;if(d.hasWater&&(ze=zs(I-.13,Ke,wt(0,1.5,C.dw))),C.po>0?ze+=ye(se,me,C):ze=Math.min(ze,C.top-.03),te)return ze;for(let ue of W){if(ue.y===void 0)continue;let De=k(ue,se,me),We=wt(4,-1.5,De);We>0&&!C.water&&(ze=zs(ze,I+ue.y,We))}if(!C.water&&X){let ue=wt(6,30,C.po);for(let De of Y){let We=k(De,se,me);if(We<De.soft){let ke=wt(De.soft,-De.soft*.3,We)*ue;ze+=ke*(De.lift+(Di((se+L)*.011,(me+B)*.011,4)-.35)*5+(Di((se+L)*.05,(me+B)*.05,3)-.5)*1.2)}}}for(let ue of V){if(ue.target===null)continue;let De=wt(ue.margin,0,k(ue,se,me));De>0&&(ze=zs(ze,ue.target,De))}return ze}for(let se of V)se.target=(se.fixed!==void 0?se.fixed:de(se.x,se.z,q(se.x,se.z)))-se.sink;d.sample=q,d.heightAt=de,d.groundY=0;/*mh-animals*/try{h.push(...mhAnimalsAttach(c,e,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt}))}catch(mhE){console.warn("[animals]",mhE)}/*mh-animals-end*/let Te=G.items.reduce((se,me)=>Math.max(se,Math.hypot(me.x-Zi.x,me.z-Zi.z)+(me.r||0)),0),be=G.items.length?Math.max(400,Te+300):210,$e=Math.round((r==="low"?150:r==="medium"?210:270)*(be>600?1.3:1));d.terrainR=be;let ut=new yn(2,2,$e,$e);ut.rotateX(-Math.PI/2);let Ze=ut.attributes.position,vt=new Float32Array(Ze.count*3),_t=se=>Math.sign(se)*(.11*Math.abs(se)+.89*Math.pow(Math.abs(se),3)),mt=Nt(n?.earth||"#b6a385"),li=Math.atan2(d.flowDir.y,d.flowDir.x),$t=Math.cos(li),jt=Math.sin(li);for(let se=0;se<Ze.count;se++){let me=Zi.x+_t(Ze.getX(se))*be,C=Zi.z+_t(Ze.getZ(se))*be,te=q(me,C),Ke=de(me,C,te);Ze.setXYZ(se,me,Ke,C);let ze=me+L,ue=C+B,De=m.sandL.slice(),We=Di(ze*.08,ue*.08,3);De=vi(De,m.soilL,(We-.45)*.35+.05);let ke=0;if(m.fertile>0&&d.hasWater&&(ke=wt(m.fertile,m.fertile*.3,te.dw)),m.oasisR&&(ke=Math.max(ke,wt(m.oasisR,m.oasisR*.35,Math.hypot(me-Zi.x,C-Zi.z)))),m.marsh&&(ke=Math.max(ke,.75)),X&&d.hasWater&&!te.water&&(ke=Math.max(ke,wt(.45,.08,K(me,C))*wt(1,8,te.dw)*wt(-2,4,te.po))),ke*=.6+.4*Di(ze*.05,ue*.05,3),ke>.02&&m.fields>0){let D=me*$t+C*jt,Q=-me*jt+C*$t,xe=5.2,fe=2.6+1.4*Jt(Math.floor(D/5.2),7),Le=Math.floor(D/xe),Be=Math.floor(Q/fe),le=Jt(Le+31,Be-17),ae=le<.55?m.greensL[Math.floor(le*99)%m.greensL.length]:le<.75?m.wheatL:le<.9?m.fallowL:m.soilL,Ie=Math.min(D/xe-Le,1-(D/xe-Le)),H=Math.min(Q/fe-Be,1-(Q/fe-Be)),he=wt(.07,0,Math.min(Ie*xe,H*fe)/1.2);ae=vi(ae,m.soilL,he*.55),De=vi(De,ae,ke*m.fields)}else ke>.02&&(De=vi(De,m.greensL[0],ke*.6));d.hasWater&&te.dw<1.6&&!te.water&&(De=vi(De,vi(m.soilL,m.greensL[0],.3),wt(1.6,.2,te.dw)*.55)),te.water&&(De=vi(m.soilL,m.sandL,.35));let N=wt(1.2,5.5,Ke-Math.max(I,T))*.85;De=vi(De,m.rockL,N),te.po<4.6&&(De=vi(mt,De,wt(-.3,3.4,te.po+(Di(ze*.21,ue*.21,3)-.5)*2.4))),vt[se*3]=De[0],vt[se*3+1]=De[1],vt[se*3+2]=De[2]}ut.setAttribute("color",new zt(vt,3)),ut.computeVertexNormals(),ut.computeBoundingSphere();let qe=new Gt(ut,s.terrain);qe.receiveShadow=!0,qe.castShadow=r!=="low",qe.name="terrain",c.add(qe),h.push(ut);let It=null;if(d.hasWater){let se=new Uint8Array(Ye.w*Ye.h*4);for(let Ke=0;Ke<Ye.h;Ke++)for(let ze=0;ze<Ye.w;ze++){let ue=Ke*Ye.w+ze,De=Ye.x0+(ze+.5)*Ye.res,We=Ye.z0+(Ke+.5)*Ye.res,ke=I-de(De,We);se[ue*4]=yt(Math.round(yt(ke,0,2.4)/2.4*255),0,255),se[ue*4+1]=yt(Math.round(yt(x[ue],0,8)/8*255),0,255),se[ue*4+3]=255}let me=new os(se,Ye.w,Ye.h,gi);me.magFilter=Ft,me.minFilter=Ft,me.wrapS=me.wrapT=gn,me.needsUpdate=!0,h.push(me),d.terrainTex=me;let C=d.isSea?r==="low"?80:150:2,te=new yn(2*be,2*be,C,C);if(te.rotateX(-Math.PI/2),d.isSea){let Ke=te.attributes.position;for(let ze=0;ze<Ke.count;ze++){let ue=Ke.getX(ze)/be,De=Ke.getZ(ze)/be;Ke.setXYZ(ze,Zi.x+_t(ue)*be,0,Zi.z+_t(De)*be)}}else te.translate(Zi.x,0,Zi.z);te.computeBoundingSphere(),It=new Gt(te,s.water),It.position.y=I,It.receiveShadow=!0,It.name="water",It.renderOrder=2,c.add(It),h.push(te)}d.bounds=new Ut(Ye.x0,Ye.z0,Ye.x1,Ye.z1),d.monuments=[],d.beacons=[],d.monPrims=[];if(e.id==="elephantine_q_syene"&&Number.isFinite(v))for(const item of G.items)if(item.build===mhSyeneBank)item.fixedY=v;let Ct=kh(G,(se,me)=>de(se,me));if(Ct){let se=new Gt(Ct.geometry,s.monument);se.name="monuments",se.receiveShadow=!0,se.castShadow=!0,c.add(se),h.push(Ct.geometry),d.monuments=Ct.items,d.beacons=Ct.beacons,d.monPrims=Ct.prims}let ci=f0({zone:e,profile:n,biome:e.monumentSite&&!e.pharosSite?{...m,houses:0}:m,info:d,sample:q,heightAt:de,quality:r,mats:s,seed:_,PLAY:mo,CENTER:Zi});return ci&&(c.add(ci.group),h.push(...ci.disposables)),{group:c,info:d,water:It,terrain:qe,dispose(){h.forEach(se=>se.dispose&&se.dispose())}}}var ds=i=>i/1.85,pi=10,we={pottery:0,water:1,paving:2,mudbrick:3,ashlar:4,wood:5,plaster:6,earth:7,foliage:8,rock:9},St=i=>{let e=parseInt(i.slice(1),16);return[(e>>16&255)/255,(e>>8&255)/255,(e&255)/255]},Xh=class{constructor(){this.a=[]}tri(e,t,n,s,r,a){let[o,c,h]=e,[f,d,u]=t,[g,m,M]=n,v=f-o,p=d-c,x=u-h,b=g-o,S=m-c,A=M-h,E=p*A-x*S,y=x*b-v*A,w=v*S-p*b,R=Math.hypot(E,y,w);if(!(R<1e-9)){if(E/=R,y/=R,w/=R,a){let T=(o+f+g)/3-a[0],_=(c+d+m)/3-a[1],L=(h+u+M)/3-a[2];T*E+_*y+L*w<0&&([f,d,u,g,m,M]=[g,m,M,f,d,u],E=-E,y=-y,w=-w)}for(let[T,_,L]of[[o,c,h],[f,d,u],[g,m,M]])this.a.push(T,_,L,E,y,w,s[0],s[1],s[2],r)}}quad(e,t,n,s,r,a,o){this.tri(e,t,n,r,a,o),this.tri(e,n,s,r,a,o)}box(e,t,n,s,r,a,o,c=we.ashlar,h=null){let f=e-s/2,d=e+s/2,u=n-a/2,g=n+a/2,m=t+r,M=[e,t+r/2,n],v=(p,x,b)=>[p,x,b];this.quad(v(f,m,u),v(d,m,u),v(d,m,g),v(f,m,g),h||o,c,M),this.quad(v(f,t,g),v(d,t,g),v(d,m,g),v(f,m,g),o,c,M),this.quad(v(f,t,u),v(d,t,u),v(d,m,u),v(f,m,u),o,c,M),this.quad(v(d,t,u),v(d,t,g),v(d,m,g),v(d,m,u),o,c,M),this.quad(v(f,t,u),v(f,t,g),v(f,m,g),v(f,m,u),o,c,M)}prism(e,t,n,s,r,a=null,o=!0){let c=e.length,h=e.reduce((u,g)=>u+g[0],0)/c,f=e.reduce((u,g)=>u+g[1],0)/c,d=[h,(t+n)/2,f];for(let u=0;u<c;u++){let g=e[u],m=e[(u+1)%c];this.quad([g[0],t,g[1]],[m[0],t,m[1]],[m[0],n,m[1]],[g[0],n,g[1]],s,r,d)}if(o)for(let u=1;u<c-1;u++)this.tri([e[0][0],n,e[0][1]],[e[u][0],n,e[u][1]],[e[u+1][0],n,e[u+1][1]],a||s,r,[h,n-1,f])}data(){return new Float32Array(this.a)}},xi=(i,e,t,n,s=0)=>Array.from({length:n},(r,a)=>[i+Math.cos(s+a/n*Math.PI*2)*t,e+Math.sin(s+a/n*Math.PI*2)*t]),Yh=(i,e)=>{let t=Math.sin(i*127.1+e*311.7)*43758.5453;return t-Math.floor(t)},go={x0:4.5,x1:10.5,zFace:-.5},g0=i=>zh(0,go.zFace,i);function v0(i,e,t){let n=i.siteHeights;if(!n)return null;let s=Math.round(e),r=Math.round(t);if(r<0||r>=n.length||s<0||s>=n[r].length)return null;let a=n[r][s];return a??null}function x0(i){/*mh-floor-y*/if(i.floorY!=null)return()=>i.floorY;if(i.acropolisHeight)return (x,z)=>i.acropolisHeight(x,z)+.030;return i.siteHeights?(e,t)=>{let n=v0(i,e,t);return n===null?null:n+.013}:i.id==="pharos_court"?(e,t)=>e>=go.x0&&e<=go.x1&&t>=-.6&&t<=10.6?g0(Math.max(-.5,Math.min(10.5,t)))+.013:null:null}function y0(i,e,t=e.length){if(i.siteHeights){let s=t/(pi*3);for(let r=0;r<s;r++){let a=r*pi*3,o=(e[a]+e[a+pi]+e[a+2*pi])/3,c=(e[a+2]+e[a+pi+2]+e[a+2*pi+2])/3,h=v0(i,o,c);if(h)for(let f=0;f<3;f++)e[a+f*pi+1]+=h}return!0}if(i.id!=="pharos_court")return!1;let n=t/(pi*3);for(let s=0;s<n;s++){let r=s*pi*3,a=(e[r]+e[r+pi]+e[r+2*pi])/3,o=(e[r+2]+e[r+pi+2]+e[r+2*pi+2])/3;if(a<go.x0+.02||a>go.x1-.02||o<-.52||o>10.52)continue;for(let E=0;E<3;E++){let y=r+E*pi;e[y+1]+=g0(Math.max(-.5,Math.min(10.5,e[y+2])))}let c=e[r],h=e[r+1],f=e[r+2],d=e[r+pi]-c,u=e[r+pi+1]-h,g=e[r+pi+2]-f,m=e[r+2*pi]-c,M=e[r+2*pi+1]-h,v=e[r+2*pi+2]-f,p=u*v-g*M,x=g*m-d*v,b=d*M-u*m,S=Math.hypot(p,x,b)||1;p/=S,x/=S,b/=S;let A=[e[r+3],e[r+4],e[r+5]];p*A[0]+x*A[1]+b*A[2]<0&&(p=-p,x=-x,b=-b);for(let E=0;E<3;E++){let y=r+E*pi;e[y+3]=p,e[y+4]=x,e[y+5]=b}}return!0}var fs=1.8,Ti=St("#d7cdb6"),ti=St("#c9bd9f"),Kn=St("#c3b595"),ps=St("#2d2823"),M0=St("#e9eef0"),fM=St("#ffb35a");function dM(i,e){let t=i.grid,n=(u,g)=>g>=0&&g<11&&u>=0&&u<16?t[g][u]:null,s=i.pharosLevel||1,r=[...i.rampUp||[],...i.rampDown||[]];for(let u=-5;u<=10;u++)for(let g=0;g<=15;g++){let m=n(g,u);if(m==="#"||m==="W"||u<0&&(r.includes(g)||u===-5||g===0||g===15))continue;let M=(g+u)%2?Kn:Kn.map(v=>v*.965);e.box(g,-.012,u,1.002,.025,1.002,M,we.paving)}for(let u=-5;u<=10;u++)for(let g=0;g<=15;g++)u<0&&(i.rampDown||[]).includes(g)||e.box(g,-.6,u,1.002,.585,1.002,ti,we.ashlar);let a=(u,g,m=fs)=>{let M=Yh(u,g)*.04;e.box(u,0,g,1,m+M,1,Ti.map(v=>v*(.97+M)),we.ashlar,ti)};for(let u=0;u<=10;u++)for(let g=0;g<=15;g++){let m=n(g,u);if(m==="#")a(g,u);else if(m==="W"){mhPharosWindow(e,g,u,s);let M=g===0?[-1,0]:g===15?[1,0]:u===10?[0,1]:[0,-1],v=g-M[0]*.505,p=u-M[1]*.505,x=-M[1],b=M[0];e.quad([v-x*.31,.55,p-b*.31],[v+x*.31,.55,p+b*.31],[v+x*.31,1.85,p+b*.31],[v-x*.31,1.85,p-b*.31],mhPharosWindowSky(s),we.plaster,[g,1,u]),e.quad([v-x*.35,.015,p-b*.35],[v+x*.35,.015,p+b*.35],[v+x*.55-M[0]*1.4,.015,p+b*.55-M[1]*1.4],[v-x*.55-M[0]*1.4,.015,p-b*.55-M[1]*1.4],St("#ece0c2"),we.paving,[g,-1,u])}else m==="C"?e.box(g,0,u,1,fs+.35,1,ti.map(M=>M*.97),we.ashlar,ti):m==="R"&&(e.box(g-.12,0,u+.05,.62,.42,.78,ti,we.rock),e.box(g+.22,0,u-.14,.5,.32,.5,Ti.map(M=>M*.95),we.rock),e.box(g-.05,.42,u+.02,.44,.3,.52,Ti,we.rock))}let o=t[0],c=[...o].map((u,g)=>u==="C"?g:-1).filter(u=>u>=0);for(let u=0;u<=15;u++)a(u,-5);for(let u=-4;u<=-1;u++)a(0,u),a(15,u),a(3,u,fs*.9),a(12,u,fs*.9);for(let u of c)for(let g=-3;g<=-1;g++)e.box(u,0,g,1,fs+.35,1,ti.map(m=>m*.97),we.ashlar,ti);for(let u of[1,2,13,14])a(u,-2,fs*.55);for(let u=4;u<=11;u++)!c.includes(u)&&!r.includes(u)&&e.box(u,-.012,-4,1.002,.025,1.002,Kn.map(g=>g*.94),we.paving);for(let u of c)e.box(u,0,-4,1,fs*.2,1,ti,we.ashlar,Ti);let h=i.rampUp,f=i.rampDown,d=(u,g,m,M,v,p)=>{for(let b=0;b<10;b++){let S=b/10,A=(b+1)/10,E=m+(M-m)*S,y=m+(M-m)*A,w=v+(p-v)*S,R=v+(p-v)*A;e.quad([u,w,E],[g,w,E],[g,R,y],[u,R,y],b%2?Kn:Kn.map(T=>T*.95),we.paving,[(u+g)/2,Math.min(w,R)-2,(E+y)/2]);for(let T of[u,g]){let _=Math.min(w,0),L=Math.max(w,0),B=Math.min(R,0),I=Math.max(R,0);(L-_>.01||I-B>.01)&&e.quad([T,_,E],[T,B,y],[T,I,y],[T,L,E],ti,we.ashlar,[(u+g)/2,(_+L)/2,(E+y)/2])}}};h&&d(h[0]-.5,h[1]+.5,-.5,-4.5,0,fs*.95),f&&(d(f[0]-.5,f[1]+.5,-.5,-4.5,0,-1.25),e.box((f[0]+f[1])/2,-1.6,-4.6,f[1]-f[0]+1,.3,.9,ps,we.ashlar));for(let u of[h,f])u&&e.box((u[0]+u[1])/2,fs+.02,-3.6,u[1]-u[0]+1.1,.22,1.8,ti,we.ashlar,Ti);i.entrance&&e.box(i.entrance[0],0,10.42,1.9,.05,.2,ti,we.paving);for(let u of i.furniture||[])u.type==="lamp"&&e.box(u.x,0,u.y,.5,.02,.5,St("#8f7f62"),we.paving)}function pM(i,e){let t=ds(Ot.w1)/2,n=7.5,s=5;e.box(n,-.6,s,2*t,.6,2*t,ti,we.ashlar);for(let m=-2;m<=12;m++)for(let M=0;M<=15;M++){let v=Math.min(t-.02,Math.abs(M-n)),p=Math.min(t-.02,Math.abs(m-s));Math.abs(M-n)>t||Math.abs(m-s)>t||e.box(M,-.012,m,1.002,.025,1.002,(M+m)%2?Kn:Kn.map(x=>x*.965),we.paving)}let r=.62,a=.3,o=t-a/2;e.box(n,0,s-o,2*t,r,a,Ti,we.ashlar,ti),e.box(n,0,s+o,2*t,r,a,Ti,we.ashlar,ti),e.box(n-o,0,s,a,r,2*t,Ti,we.ashlar,ti),e.box(n+o,0,s,a,r,2*t,Ti,we.ashlar,ti);let c=ds(Ot.oct0)/2/Math.cos(Math.PI/8),h=ds(Ot.oct1)/2/Math.cos(Math.PI/8),f=ds(Ot.h2),d=Math.PI/8,u=8,g=6;for(let m=0;m<g;m++){let M=m/g,v=(m+1)/g,p=c+(h-c)*M,x=c+(h-c)*v,b=xi(n,s,p,u,d),S=xi(n,s,x,u,d);for(let A=0;A<u;A++){let E=(A+1)%u,y=Ti.map(w=>w*(.97+.03*((A+m)%2)));e.quad([b[A][0],f*M,b[A][1]],[b[E][0],f*M,b[E][1]],[S[E][0],f*v,S[E][1]],[S[A][0],f*v,S[A][1]],y,we.ashlar,[n,f*(M+v)/2,s])}}e.prism(xi(n,s,h*1.06,u,d),f,f+ds(Ot.gallery),ti,we.ashlar,Ti);for(let m=0;m<u;m++){let M=d+(m+.5)/u*Math.PI*2,v=Math.cos(M),p=Math.sin(M);for(let x of[.22,.45,.68,.88]){if(i.octDoorFace===m&&x<.3)continue;let b=(c+(h-c)*x)*Math.cos(Math.PI/8)+.015,S=n+v*b,A=s+p*b,E=-p,y=v,w=f*x;e.quad([S-E*.25,w,A-y*.25],[S+E*.25,w,A+y*.25],[S+E*.25,w+.95,A+y*.25],[S-E*.25,w+.95,A-y*.25],ps,we.ashlar,[n,w,s])}}{let m=d+(i.octDoorFace+.5)/u*Math.PI*2,M=Math.cos(m),v=Math.sin(m),p=c*Math.cos(Math.PI/8)+.02,x=n+M*p,b=s+v*p,S=-v,A=M;e.quad([x-S*.62,0,b-A*.62],[x+S*.62,0,b+A*.62],[x+S*.62,2.1,b+A*.62],[x-S*.62,2.1,b-A*.62],ps,we.ashlar,[n,1,s]),e.box(x-S*.82+M*.12,0,b-A*.82+v*.12,.32,2.3,.32,ti,we.ashlar),e.box(x+S*.82+M*.12,0,b+A*.82+v*.12,.32,2.3,.32,ti,we.ashlar),e.box(x+M*.14,2.1,b+v*.14,2,.34,.4,ti,we.ashlar,Ti)}if(i.stairHead){let[m,M]=i.stairHead;e.box(m,-.02,M,1.5,.03,1.5,ps,we.ashlar),e.box(m-.8,0,M,.14,.5,1.6,ti,we.ashlar),e.box(m+.8,0,M,.14,.5,1.6,ti,we.ashlar),e.box(m,0,M-.8,1.6,.5,.14,ti,we.ashlar)}}function mM(i,e){let s=Math.PI/8,r=ds(Ot.oct1)/2/Math.cos(Math.PI/8)*1.06,a=ds(Ot.cyl)/2,o=ds(Ot.h3);e.prism(xi(7.5,5,r,8,s),-.6,-.012,ti,we.ashlar,Kn);for(let m=0;m<=10;m++)for(let M=0;M<=15;M++){let v=Math.hypot(M-7.5,m-5);v>r*.93||v<a-.2||e.box(M,-.012,m,1.002,.026,1.002,(M+m)%2?Kn:Kn.map(p=>p*.965),we.paving)}let c=xi(7.5,5,r,8,s),h=xi(7.5,5,r-.28,8,s);for(let m=0;m<8;m++){let M=(m+1)%8;e.quad([c[m][0],0,c[m][1]],[c[M][0],0,c[M][1]],[c[M][0],.6,c[M][1]],[c[m][0],.6,c[m][1]],Ti,we.ashlar,[7.5,.3,5]),e.quad([h[m][0],0,h[m][1]],[h[M][0],0,h[M][1]],[h[M][0],.6,h[M][1]],[h[m][0],.6,h[m][1]],Ti,we.ashlar,[7.5+(c[m][0]-7.5)*3,.3,5+(c[m][1]-5)*3]),e.quad([c[m][0],.6,c[m][1]],[c[M][0],.6,c[M][1]],[h[M][0],.6,h[M][1]],[h[m][0],.6,h[m][1]],ti,we.ashlar,[7.5,-5,5])}let f=24,d=xi(7.5,5,a,f),u=xi(7.5,5,a*.97,f),g=m=>m%3===1;for(let m=0;m<f;m++){let M=(m+1)%f;if(g(m)){e.quad([d[m][0],0,d[m][1]],[d[M][0],0,d[M][1]],[d[M][0],.55,d[M][1]],[d[m][0],.55,d[m][1]],Ti,we.ashlar,[7.5,.3,5]),e.quad([d[m][0],2.45,d[m][1]],[d[M][0],2.45,d[M][1]],[u[M][0],o,u[M][1]],[u[m][0],o,u[m][1]],Ti,we.ashlar,[7.5,3,5]);continue}e.quad([d[m][0],0,d[m][1]],[d[M][0],0,d[M][1]],[u[M][0],o,u[M][1]],[u[m][0],o,u[m][1]],Ti.map(v=>v*(.97+.03*(m%2))),we.ashlar,[7.5,o/2,5])}e.prism(xi(7.5,5,a*.99,f),.02,.55,ps,we.ashlar,St("#3b2e22")),e.prism(xi(7.5,5,1.05,10),.55,.95,St("#6b5a48"),we.ashlar,St("#e88a3a"));for(let m=0;m<9;m++){let M=m*2.39,v=.25+m%3*.22;e.prism(xi(7.5+Math.cos(M)*v,5+Math.sin(M)*v,.1,5,M),.95,1.25+m%2*.2,fM,we.pottery,St("#fff0c0"))}if(e.prism(xi(7.5,5,a*1.08,f),o,o+ds(Ot.drum),ti,we.ashlar,Ti),i.stairHead){let[m,M]=i.stairHead;e.box(m,-.02,M,1,.03,.8,ps,we.ashlar);for(let v of[-.55,.55])e.box(m+v,0,M,.12,.42,.8,ti,we.ashlar)}}var gM={sasanian:{wall:"#b39270",wall2:"#9f8061",band:"#dccfb6",floor:"#cdbfa5",floor2:"#c2b397",col:"#d6c8ad",wallH:2.3,kind:we.mudbrick},palmyra:{wall:"#dcc79f",wall2:"#c9b285",band:"#e8d9b8",floor:"#cbb790",floor2:"#bea883",col:"#e0cda6",wallH:7.6,kind:we.ashlar},egypt:{wall:"#d3b78d",wall2:"#bea078",band:"#7d9aa0",floor:"#c5ab84",floor2:"#b99e77",col:"#d8bf96",wallH:3.6,kind:we.ashlar},mouseion:{wall:"#e9e0cf",wall2:"#9a4c34",band:"#4f6a6e",floor:"#ddd6c8",floor2:"#bdb19b",col:"#efe9de",wallH:2.6,kind:we.plaster},tomb:{wall:"#bfae8e",wall2:"#a8977a",band:"#8a7a62",floor:"#b5a385",floor2:"#a69478",col:"#c4b393",wallH:2.6,kind:we.rock},rock:{wall:"#c58a6c",wall2:"#ad7458",band:"#d8a385",floor:"#c99474",floor2:"#b5806a",col:"#d29b7b",wallH:5,kind:we.rock},nilometer:{wall:"#c4a57c",wall2:"#ae8f68",band:"#8c6f63",floor:"#b99d78",floor2:"#ad916c",col:"#c9ab82",wallH:3.2,kind:we.ashlar}};function vM(i,e){if(window.MH_TRUE_SCALE&&window.MH_TRUE_SCALE[i.id])window.MH_TRUE_SCALE[i.id](e,i,{xi,St,we,carveDenderaCapital,templeStoneCarver,portFront:mhPortFront});if(i.id==="alexandria_polis")mhCanopicField(e,i);if(i.id==="edfu_court")edfuCourt(e,i,i.columnH||3.7);if(i.id==="edfu_barque_sanctuary")buildEdfuBarque(e);let t={...gM[i.archStyle||"sasanian"],...i.archOverrides||{}},n=i.grid,mhGW=n[0].length,mhGH=n.length,s=(p,x)=>x>=0&&x<mhGH&&p>=0&&p<mhGW?n[x][p]:"#",r=(p,x)=>i.siteHeights&&i.siteHeights[x]&&i.siteHeights[x][p]!==null&&i.siteHeights[x][p]!==void 0?i.siteHeights[x][p]:0,a=St(t.wall),o=St(t.wall2),c=St(t.band),h=St(t.floor),f=St(t.floor2),d=St(t.col),u=i.wallH||t.wallH,g=Math.min(0,...(i.siteHeights||[[0]]).flat().filter(p=>typeof p=="number")),m="#WCRSNAOPZ";for(let p=0;p<mhGH;p++)for(let x=0;x<mhGW;x++){let b=s(x,p),S=r(x,p);if(!(b===" "||b==="M")){if(b==="~"){e.box(x,S-.5,p,1.002,.02,1.002,St("#3f6f73"),we.plaster),e.box(x,S-1.2,p,1.002,.68,1.002,f,we.ashlar);continue}if(b!=="#"&&b!=="W"){let A=i.archStyle==="mouseion"?(x+p)%2?h:f:(x+p)%2?h:h.map(E=>E*.965);e.box(x,S-.012,p,1.002,.025,1.002,A,we.paving)}i.wallTops&&i.wallTops[p]&&typeof i.wallTops[p][x]=="number"||e.box(x,g-.9,p,1.002,Math.max(.05,S-g+.9-.015),1.002,f,we.ashlar)}}let M=(p,x,b=u,S=a)=>{let A=i.wallTops&&i.wallTops[x]&&typeof i.wallTops[x][p]=="number"?i.wallTops[x][p]:null;if(A!==null){let w=Yh(p,x)*.03,R=g-1;e.box(p,R,x,1,A-R+w,1,S.map(T=>T*(.98+w)),t.kind,o);return}let E=Yh(p,x)*.03,y=r(p,x)-(i.siteHeights?1.5:0);e.box(p,y,x,1,b+E+(r(p,x)-y),1,S.map(w=>w*(.98+E)),t.kind,o),i.archStyle==="egypt"&&e.box(p,r(p,x)+b-.32,x,1.06,.3,1.06,c,we.plaster,St("#e2cba3")),i.archStyle==="sasanian"&&e.box(p,r(p,x)+b*.55,x,1.03,.18,1.03,c,we.plaster),i.archStyle==="mouseion"&&e.box(p,r(p,x),x,1.02,.55,1.02,o,we.plaster)},v=(p,x,b,S=d)=>{let A=r(p,x);
+ if(f.foliage.length){let se=d0(t,f.foliage),me=new Gt(se,s.foliage);me.castShadow=!0,me.receiveShadow=!0,me.name="foliage",c.add(me),h.push(se)}if(o){if(d.groundY=0,e.openAir){let se=Oc(e);d.monuments=[],d.beacons=[],d.monPrims=[];let me=kh(se,()=>0);if(me){let C=new Gt(me.geometry,s.monument);C.name="monuments",C.receiveShadow=!0,C.castShadow=!0,c.add(C),h.push(me.geometry),d.monuments=me.items,d.beacons=me.beacons,d.monPrims=me.prims}if(se.below.length){let C=Kp(se.below),te=new Gt(C,s.monument);te.name="below",te.receiveShadow=!0,c.add(te),h.push(C)}d.terrainR=1400,d.openAir=!0}e.seaSheet&&mhSeaSheet(e,c,d,h,s);try{let HZ=e.__src||e;HZ.herd&&mhHerdAttach(c,HZ,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt},e.__rs||1,h);HZ.fleet&&mhFleetAttach(c,HZ,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt},h)}catch(mhE){console.warn("[herd]",mhE)}return{group:c,info:d,height:()=>0,dispose:()=>h.forEach(se=>se.dispose())}}let m=l0(e,n);d.biome=m;let M=uM(a,f.waterFaces,f.groundFaces),v=f.waterFaces.length?hM(t,f.waterFaces):Oc(e).sea.length?-.09:null;d.waterLevel=v,d.hasWater=v!==null;let p=p0(M.type,2),x=p0(M.type,1),b=0,S=0,A=0;for(let se=0;se<M.type.length;se++)M.type[se]===2&&(b++,S+=se%Ye.w,A+=se/Ye.w|0);let E=b/M.type.length;if(d.isSea=!!e.isSeaVoyage||E>.3,b){S/=b,A/=b;let se=0,me=0,C=0;for(let ue=0;ue<M.type.length;ue++)if(M.type[ue]===2){let De=ue%Ye.w-S,We=(ue/Ye.w|0)-A;se+=De*De,me+=We*We,C+=De*We}let te=.5*Math.atan2(2*C,se-me),Ke=new pe(Math.cos(te),Math.sin(te)),ze=c0(e);(ze&&Ke.y>0||!ze&&Ke.y<0)&&Ke.multiplyScalar(-1),d.flowDir.copy(Ke)}let y=(se,me)=>{let C=yt(Math.floor((se-Ye.x0)/Ye.res),0,Ye.w-1);return yt(Math.floor((me-Ye.z0)/Ye.res),0,Ye.h-1)*Ye.w+C},w=(se,me)=>{let C=yt(se,Ye.x0,Ye.x1),te=yt(me,Ye.z0,Ye.z1);return Math.hypot(se-C,me-te)},R=(se,me)=>{let C=Math.max(mo.x0-se,0,se-mo.x1),te=Math.max(mo.z0-me,0,me-mo.z1);return Math.hypot(C,te)},T=(()=>{let se=[y(-3,5),y(18.5,5),y(7.5,-3),y(7.5,13.5)].filter(me=>M.type[me]===1).map(me=>M.top[me]);return se.length?se.reduce((me,C)=>me+C,0)/se.length:-.04})(),_=Bc(e.id||"zone"),L=_%997*.37,B=(_>>10)%991*.41,I=v??-10,G=Oc(e),W=G.land.map(se=>({...se})),V=[],Y=G.lifts.map(se=>({...se}));if(e.id==="babylon"&&Number.isFinite(v))for(const item of G.items)if(item.build===mhBabylonQuay)item.fixedY=v;for(let se of G.items)se.foot &&V.push({kind:"rect",x:se.footAt?se.footAt[0]:se.x,z:se.footAt?se.footAt[1]:se.z,rx:se.foot[0],rz:se.foot[1],margin:9,target:null,sink:se.sink||0,fixed:se.footY});let z=G.sea||[],k=(se,me,C)=>{if(se.kind==="ellipse")return(Math.hypot((me-se.x)/se.rx,(C-se.z)/se.rz)-1)*Math.min(se.rx,se.rz);if(se.kind==="halfx"||se.kind==="west")return me-se.x0;if(se.kind==="east")return se.x0-me;if(se.kind==="north")return C-se.z0;if(se.kind==="south")return se.z0-C;let te=Math.abs(me-se.x)-se.rx,Ke=Math.abs(C-se.z)-se.rz;return te>0||Ke>0?Math.hypot(Math.max(te,0),Math.max(Ke,0)):Math.max(te,Ke)},X=Y.length>0,K=(se,me)=>{let C=0;for(let te of Y){let Ke=k(te,se,me);Ke<te.soft&&(C=Math.max(C,wt(te.soft,-te.soft*.3,Ke)))}return C};d.plateauAt=X?K:null,d.reserved=(se,me,C=2)=>V.some(te=>k(te,se,me)<C)||W.some(te=>k(te,se,me)<C*.5&&te.kind==="rect");let ce=e.id==="elephantine"?{axis:"x",r:18.5,n:5}:e.id==="alexandria"?{axis:"z+",r:21,n:5}:null;function q(se,me){let C=y(se,me),te=w(se,me),Ke=p[C],ze=x[C],ue=M.type[C]===2;if(ue?ze+=te*(d.isSea?1:0):Ke+=te,ce&&ue){let We=ce.axis==="x"?me:se,ke=(Di(We*.045+L,3.7,3)-.5)*2*ce.n,N=ce.axis==="x"?Math.abs(se-Zi.x)-(ce.r+ke):me-Zi.z-(ce.r+ke);N>0?(ue=!1,Ke=N):ze=Math.min(ze,-N)}for(let We of W){let ke=k(We,se,me);ke<0?ue?(ue=!1,Ke=-ke):Ke=Math.max(Ke,-ke):ue&&(ze=Math.min(ze,ke))}for(let We of z){let ke=k(We,se,me)+(Di(se*.03+L,me*.03+B,3)-.5)*9;ke<0?ue?ze=Math.max(ze,-ke):(ue=!0,ze=-ke):ue||(Ke=Math.min(Ke,ke))}let De=R(se,me);return{c:C,water:ue,dw:Ke,dl:ze,po:De,top:M.top[C]}}function ye(se,me,C){let te=m,Ke=wt(1.2,14,C.po),ze=0,ue=se+L,De=me+B;if(te.dunes){let We=Di(ue*.02,De*.02,3)*18,ke=Uc((ue+We)*.045,(De-We*.5)*.07,3);ze+=(ke*1.25+Di(ue*.05,De*.05,3)*.5)*te.relief}else ze+=(Di(ue*.035,De*.035,4)-.35)*te.relief;if(ze*=Ke*wt(1.5,9,C.dw),te.ridge>0&&!X){let We=te.ridgeBy==="water"&&d.hasWater?C.dw:Math.hypot(se-Zi.x,me-Zi.z),ke=wt(te.ridgeR,te.ridgeR+te.ridgeW,We),N=te.ridge>=15?.25+1.05*Uc(ue*.022,De*.022,5)+.2*Di(ue*.08,De*.08,3):.55+.45*Di(ue*.03,De*.03,4)+Uc(ue*.06,De*.06,3)*.35;ze+=ke*te.ridge*N*wt(4,18,C.po)}return te.plateau&&(ze+=wt(2,9,C.dw)*1.4*wt(1,6,C.po)),Math.max(0,ze)}function de(se,me,C=q(se,me),te=!1){if(C.water){let ue=d.isSea?yt(.22+C.dl*.55,.22,7):yt(.16+C.dl*.5,.16,1.35);return I-ue}let Ke;if(C.po<=0)Ke=C.top-.035;else{let rb=y(yt(se,mo.x0+.05,mo.x1-.05),yt(me,mo.z0+.05,mo.z1-.05)),rh=M.type[rb]===2?T-.02:Math.min(M.top[rb],T+.25);Ke=zs(rh-.006,T-.02,wt(0,1.3+1.7*Di((se+L)*.23,(me+B)*.23,2),C.po))}d.hasWater&&(Ke=Math.max(Ke,I+.045));let ze=Ke;if(d.hasWater&&(ze=zs(I-.13,Ke,wt(0,1.5,C.dw))),C.po>0?ze+=ye(se,me,C):ze=Math.min(ze,C.top-.03),te)return ze;for(let ue of W){if(ue.y===void 0)continue;let De=k(ue,se,me),We=wt(4,-1.5,De);We>0&&!C.water&&(ze=zs(ze,I+ue.y,We))}if(!C.water&&X){let ue=wt(6,30,C.po);for(let De of Y){let We=k(De,se,me);if(We<De.soft){let ke=wt(De.soft,-De.soft*.3,We)*ue;ze+=ke*(De.lift+(Di((se+L)*.011,(me+B)*.011,4)-.35)*5+(Di((se+L)*.05,(me+B)*.05,3)-.5)*1.2)}}}for(let ue of V){if(ue.target===null)continue;let De=wt(ue.margin,0,k(ue,se,me));De>0&&(ze=zs(ze,ue.target,De))}return ze}for(let se of V)se.target=(se.fixed!==void 0?se.fixed:de(se.x,se.z,q(se.x,se.z)))-se.sink;d.sample=q,d.heightAt=de,d.groundY=0;/*mh-animals*/try{h.push(...mhAnimalsAttach(c,e,s.scatter,{Group:ei,Mesh:Gt,Geometry:Vt,Attribute:pt}))}catch(mhE){console.warn("[animals]",mhE)}/*mh-animals-end*/let Te=G.items.reduce((se,me)=>Math.max(se,Math.hypot(me.x-Zi.x,me.z-Zi.z)+(me.r||0)),0),be=G.items.length?Math.max(400,Te+300):210,$e=Math.round((r==="low"?150:r==="medium"?210:270)*(be>600?1.3:1));d.terrainR=be;let ut=new yn(2,2,$e,$e);ut.rotateX(-Math.PI/2);let Ze=ut.attributes.position,vt=new Float32Array(Ze.count*3),_t=se=>Math.sign(se)*(.11*Math.abs(se)+.89*Math.pow(Math.abs(se),3)),mt=Nt(n?.earth||"#b6a385"),li=Math.atan2(d.flowDir.y,d.flowDir.x),$t=Math.cos(li),jt=Math.sin(li);for(let se=0;se<Ze.count;se++){let me=Zi.x+_t(Ze.getX(se))*be,C=Zi.z+_t(Ze.getZ(se))*be,te=q(me,C),Ke=de(me,C,te);Ze.setXYZ(se,me,Ke,C);let ze=me+L,ue=C+B,De=m.sandL.slice(),We=Di(ze*.08,ue*.08,3);De=vi(De,m.soilL,(We-.45)*.35+.05);let ke=0;if(m.fertile>0&&d.hasWater&&(ke=wt(m.fertile,m.fertile*.3,te.dw)),m.oasisR&&(ke=Math.max(ke,wt(m.oasisR,m.oasisR*.35,Math.hypot(me-Zi.x,C-Zi.z)))),m.marsh&&(ke=Math.max(ke,.75)),X&&d.hasWater&&!te.water&&(ke=Math.max(ke,wt(.45,.08,K(me,C))*wt(1,8,te.dw)*wt(-2,4,te.po))),ke*=.6+.4*Di(ze*.05,ue*.05,3),ke>.02&&m.fields>0){let D=me*$t+C*jt,Q=-me*jt+C*$t,xe=5.2,fe=2.6+1.4*Jt(Math.floor(D/5.2),7),Le=Math.floor(D/xe),Be=Math.floor(Q/fe),le=Jt(Le+31,Be-17),ae=le<.55?m.greensL[Math.floor(le*99)%m.greensL.length]:le<.75?m.wheatL:le<.9?m.fallowL:m.soilL,Ie=Math.min(D/xe-Le,1-(D/xe-Le)),H=Math.min(Q/fe-Be,1-(Q/fe-Be)),he=wt(.07,0,Math.min(Ie*xe,H*fe)/1.2);ae=vi(ae,m.soilL,he*.55),De=vi(De,ae,ke*m.fields)}else ke>.02&&(De=vi(De,m.greensL[0],ke*.6));d.hasWater&&te.dw<1.6&&!te.water&&(De=vi(De,vi(m.soilL,m.greensL[0],.3),wt(1.6,.2,te.dw)*.55)),te.water&&(De=vi(m.soilL,m.sandL,.35));let N=wt(1.2,5.5,Ke-Math.max(I,T))*.85;De=vi(De,m.rockL,N),te.po<4.6&&(De=vi(mt,De,wt(-.3,3.4,te.po+(Di(ze*.21,ue*.21,3)-.5)*2.4))),vt[se*3]=De[0],vt[se*3+1]=De[1],vt[se*3+2]=De[2]}ut.setAttribute("color",new zt(vt,3)),ut.computeVertexNormals(),ut.computeBoundingSphere();let qe=new Gt(ut,s.terrain);qe.receiveShadow=!0,qe.castShadow=r!=="low",qe.name="terrain",c.add(qe),h.push(ut);let It=null;if(d.hasWater){let se=new Uint8Array(Ye.w*Ye.h*4);for(let Ke=0;Ke<Ye.h;Ke++)for(let ze=0;ze<Ye.w;ze++){let ue=Ke*Ye.w+ze,De=Ye.x0+(ze+.5)*Ye.res,We=Ye.z0+(Ke+.5)*Ye.res,ke=I-de(De,We);se[ue*4]=yt(Math.round(yt(ke,0,2.4)/2.4*255),0,255),se[ue*4+1]=yt(Math.round(yt(x[ue],0,8)/8*255),0,255),se[ue*4+3]=255}let me=new os(se,Ye.w,Ye.h,gi);me.magFilter=Ft,me.minFilter=Ft,me.wrapS=me.wrapT=gn,me.needsUpdate=!0,h.push(me),d.terrainTex=me;let C=d.isSea?r==="low"?80:150:2,te=new yn(2*be,2*be,C,C);if(te.rotateX(-Math.PI/2),d.isSea){let Ke=te.attributes.position;for(let ze=0;ze<Ke.count;ze++){let ue=Ke.getX(ze)/be,De=Ke.getZ(ze)/be;Ke.setXYZ(ze,Zi.x+_t(ue)*be,0,Zi.z+_t(De)*be)}}else te.translate(Zi.x,0,Zi.z);te.computeBoundingSphere(),It=new Gt(te,s.water),It.position.y=I,It.receiveShadow=!0,It.name="water",It.renderOrder=2,c.add(It),h.push(te)}d.bounds=new Ut(Ye.x0,Ye.z0,Ye.x1,Ye.z1),d.monuments=[],d.beacons=[],d.monPrims=[];if(e.id==="elephantine_q_syene"&&Number.isFinite(v))for(const item of G.items)if(item.build===mhSyeneBank)item.fixedY=v;let Ct=kh(G,(se,me)=>de(se,me));if(Ct){let se=new Gt(Ct.geometry,s.monument);se.name="monuments",se.receiveShadow=!0,se.castShadow=!0,c.add(se),h.push(Ct.geometry),d.monuments=Ct.items,d.beacons=Ct.beacons,d.monPrims=Ct.prims}let ci=f0({zone:e,profile:n,biome:e.monumentSite&&!e.pharosSite?{...m,houses:0}:m,info:d,sample:q,heightAt:de,quality:r,mats:s,seed:_,PLAY:mo,CENTER:Zi});return ci&&(c.add(ci.group),h.push(...ci.disposables)),{group:c,info:d,water:It,terrain:qe,dispose(){h.forEach(se=>se.dispose&&se.dispose())}}}var ds=i=>i/1.85,pi=10,we={pottery:0,water:1,paving:2,mudbrick:3,ashlar:4,wood:5,plaster:6,earth:7,foliage:8,rock:9},St=i=>{let e=parseInt(i.slice(1),16);return[(e>>16&255)/255,(e>>8&255)/255,(e&255)/255]},Xh=class{constructor(){this.a=[]}tri(e,t,n,s,r,a){let[o,c,h]=e,[f,d,u]=t,[g,m,M]=n,v=f-o,p=d-c,x=u-h,b=g-o,S=m-c,A=M-h,E=p*A-x*S,y=x*b-v*A,w=v*S-p*b,R=Math.hypot(E,y,w);if(!(R<1e-9)){if(E/=R,y/=R,w/=R,a){let T=(o+f+g)/3-a[0],_=(c+d+m)/3-a[1],L=(h+u+M)/3-a[2];T*E+_*y+L*w<0&&([f,d,u,g,m,M]=[g,m,M,f,d,u],E=-E,y=-y,w=-w)}for(let[T,_,L]of[[o,c,h],[f,d,u],[g,m,M]])this.a.push(T,_,L,E,y,w,s[0],s[1],s[2],r)}}quad(e,t,n,s,r,a,o){this.tri(e,t,n,r,a,o),this.tri(e,n,s,r,a,o)}box(e,t,n,s,r,a,o,c=we.ashlar,h=null){let f=e-s/2,d=e+s/2,u=n-a/2,g=n+a/2,m=t+r,M=[e,t+r/2,n],v=(p,x,b)=>[p,x,b];this.quad(v(f,m,u),v(d,m,u),v(d,m,g),v(f,m,g),h||o,c,M),this.quad(v(f,t,g),v(d,t,g),v(d,m,g),v(f,m,g),o,c,M),this.quad(v(f,t,u),v(d,t,u),v(d,m,u),v(f,m,u),o,c,M),this.quad(v(d,t,u),v(d,t,g),v(d,m,g),v(d,m,u),o,c,M),this.quad(v(f,t,u),v(f,t,g),v(f,m,g),v(f,m,u),o,c,M)}prism(e,t,n,s,r,a=null,o=!0){let c=e.length,h=e.reduce((u,g)=>u+g[0],0)/c,f=e.reduce((u,g)=>u+g[1],0)/c,d=[h,(t+n)/2,f];for(let u=0;u<c;u++){let g=e[u],m=e[(u+1)%c];this.quad([g[0],t,g[1]],[m[0],t,m[1]],[m[0],n,m[1]],[g[0],n,g[1]],s,r,d)}if(o)for(let u=1;u<c-1;u++)this.tri([e[0][0],n,e[0][1]],[e[u][0],n,e[u][1]],[e[u+1][0],n,e[u+1][1]],a||s,r,[h,n-1,f])}data(){return new Float32Array(this.a)}},xi=(i,e,t,n,s=0)=>Array.from({length:n},(r,a)=>[i+Math.cos(s+a/n*Math.PI*2)*t,e+Math.sin(s+a/n*Math.PI*2)*t]),Yh=(i,e)=>{let t=Math.sin(i*127.1+e*311.7)*43758.5453;return t-Math.floor(t)},go={x0:4.5,x1:10.5,zFace:-.5},g0=i=>zh(0,go.zFace,i);function v0(i,e,t){let n=i.siteHeights;if(!n)return null;let s=Math.round(e),r=Math.round(t);if(r<0||r>=n.length||s<0||s>=n[r].length)return null;let a=n[r][s];return a??null}function x0(i){/*mh-floor-y*/if(i.floorY!=null)return()=>i.floorY;if(i.acropolisHeight)return (x,z)=>i.acropolisHeight(x,z)+.030;return i.siteHeights?(e,t)=>{let n=v0(i,e,t);return n===null?null:n+.013}:i.id==="pharos_court"?(e,t)=>e>=go.x0&&e<=go.x1&&t>=-.6&&t<=10.6?g0(Math.max(-.5,Math.min(10.5,t)))+.013:null:null}function y0(i,e,t=e.length){if(i.siteHeights){let s=t/(pi*3);for(let r=0;r<s;r++){let a=r*pi*3,o=(e[a]+e[a+pi]+e[a+2*pi])/3,c=(e[a+2]+e[a+pi+2]+e[a+2*pi+2])/3,h=v0(i,o,c);if(h)for(let f=0;f<3;f++)e[a+f*pi+1]+=h}return!0}if(i.id!=="pharos_court")return!1;let n=t/(pi*3);for(let s=0;s<n;s++){let r=s*pi*3,a=(e[r]+e[r+pi]+e[r+2*pi])/3,o=(e[r+2]+e[r+pi+2]+e[r+2*pi+2])/3;if(a<go.x0+.02||a>go.x1-.02||o<-.52||o>10.52)continue;for(let E=0;E<3;E++){let y=r+E*pi;e[y+1]+=g0(Math.max(-.5,Math.min(10.5,e[y+2])))}let c=e[r],h=e[r+1],f=e[r+2],d=e[r+pi]-c,u=e[r+pi+1]-h,g=e[r+pi+2]-f,m=e[r+2*pi]-c,M=e[r+2*pi+1]-h,v=e[r+2*pi+2]-f,p=u*v-g*M,x=g*m-d*v,b=d*M-u*m,S=Math.hypot(p,x,b)||1;p/=S,x/=S,b/=S;let A=[e[r+3],e[r+4],e[r+5]];p*A[0]+x*A[1]+b*A[2]<0&&(p=-p,x=-x,b=-b);for(let E=0;E<3;E++){let y=r+E*pi;e[y+3]=p,e[y+4]=x,e[y+5]=b}}return!0}var fs=1.8,Ti=St("#d7cdb6"),ti=St("#c9bd9f"),Kn=St("#c3b595"),ps=St("#2d2823"),M0=St("#e9eef0"),fM=St("#ffb35a");function dM(i,e){let t=i.grid,n=(u,g)=>g>=0&&g<11&&u>=0&&u<16?t[g][u]:null,s=i.pharosLevel||1,r=[...i.rampUp||[],...i.rampDown||[]];for(let u=-5;u<=10;u++)for(let g=0;g<=15;g++){let m=n(g,u);if(m==="#"||m==="W"||u<0&&(r.includes(g)||u===-5||g===0||g===15))continue;let M=(g+u)%2?Kn:Kn.map(v=>v*.965);e.box(g,-.012,u,1.002,.025,1.002,M,we.paving)}for(let u=-5;u<=10;u++)for(let g=0;g<=15;g++)u<0&&(i.rampDown||[]).includes(g)||e.box(g,-.6,u,1.002,.585,1.002,ti,we.ashlar);let a=(u,g,m=fs)=>{let M=Yh(u,g)*.04;e.box(u,0,g,1,m+M,1,Ti.map(v=>v*(.97+M)),we.ashlar,ti)};for(let u=0;u<=10;u++)for(let g=0;g<=15;g++){let m=n(g,u);if(m==="#")a(g,u);else if(m==="W"){mhPharosWindow(e,g,u,s);let M=g===0?[-1,0]:g===15?[1,0]:u===10?[0,1]:[0,-1],v=g-M[0]*.505,p=u-M[1]*.505,x=-M[1],b=M[0];e.quad([v-x*.31,.55,p-b*.31],[v+x*.31,.55,p+b*.31],[v+x*.31,1.85,p+b*.31],[v-x*.31,1.85,p-b*.31],mhPharosWindowSky(s),we.plaster,[g,1,u]),e.quad([v-x*.35,.015,p-b*.35],[v+x*.35,.015,p+b*.35],[v+x*.55-M[0]*1.4,.015,p+b*.55-M[1]*1.4],[v-x*.55-M[0]*1.4,.015,p-b*.55-M[1]*1.4],St("#ece0c2"),we.paving,[g,-1,u])}else m==="C"?e.box(g,0,u,1,fs+.35,1,ti.map(M=>M*.97),we.ashlar,ti):m==="R"&&(e.box(g-.12,0,u+.05,.62,.42,.78,ti,we.rock),e.box(g+.22,0,u-.14,.5,.32,.5,Ti.map(M=>M*.95),we.rock),e.box(g-.05,.42,u+.02,.44,.3,.52,Ti,we.rock))}let o=t[0],c=[...o].map((u,g)=>u==="C"?g:-1).filter(u=>u>=0);for(let u=0;u<=15;u++)a(u,-5);for(let u=-4;u<=-1;u++)a(0,u),a(15,u),a(3,u,fs*.9),a(12,u,fs*.9);for(let u of c)for(let g=-3;g<=-1;g++)e.box(u,0,g,1,fs+.35,1,ti.map(m=>m*.97),we.ashlar,ti);for(let u of[1,2,13,14])a(u,-2,fs*.55);for(let u=4;u<=11;u++)!c.includes(u)&&!r.includes(u)&&e.box(u,-.012,-4,1.002,.025,1.002,Kn.map(g=>g*.94),we.paving);for(let u of c)e.box(u,0,-4,1,fs*.2,1,ti,we.ashlar,Ti);let h=i.rampUp,f=i.rampDown,d=(u,g,m,M,v,p)=>{for(let b=0;b<10;b++){let S=b/10,A=(b+1)/10,E=m+(M-m)*S,y=m+(M-m)*A,w=v+(p-v)*S,R=v+(p-v)*A;e.quad([u,w,E],[g,w,E],[g,R,y],[u,R,y],b%2?Kn:Kn.map(T=>T*.95),we.paving,[(u+g)/2,Math.min(w,R)-2,(E+y)/2]);for(let T of[u,g]){let _=Math.min(w,0),L=Math.max(w,0),B=Math.min(R,0),I=Math.max(R,0);(L-_>.01||I-B>.01)&&e.quad([T,_,E],[T,B,y],[T,I,y],[T,L,E],ti,we.ashlar,[(u+g)/2,(_+L)/2,(E+y)/2])}}};h&&d(h[0]-.5,h[1]+.5,-.5,-4.5,0,fs*.95),f&&(d(f[0]-.5,f[1]+.5,-.5,-4.5,0,-1.25),e.box((f[0]+f[1])/2,-1.6,-4.6,f[1]-f[0]+1,.3,.9,ps,we.ashlar));for(let u of[h,f])u&&e.box((u[0]+u[1])/2,fs+.02,-3.6,u[1]-u[0]+1.1,.22,1.8,ti,we.ashlar,Ti);i.entrance&&e.box(i.entrance[0],0,10.42,1.9,.05,.2,ti,we.paving);for(let u of i.furniture||[])u.type==="lamp"&&e.box(u.x,0,u.y,.5,.02,.5,St("#8f7f62"),we.paving)}function pM(i,e){let t=ds(Ot.w1)/2,n=7.5,s=5;e.box(n,-.6,s,2*t,.6,2*t,ti,we.ashlar);for(let m=-2;m<=12;m++)for(let M=0;M<=15;M++){let v=Math.min(t-.02,Math.abs(M-n)),p=Math.min(t-.02,Math.abs(m-s));Math.abs(M-n)>t||Math.abs(m-s)>t||e.box(M,-.012,m,1.002,.025,1.002,(M+m)%2?Kn:Kn.map(x=>x*.965),we.paving)}let r=.62,a=.3,o=t-a/2;e.box(n,0,s-o,2*t,r,a,Ti,we.ashlar,ti),e.box(n,0,s+o,2*t,r,a,Ti,we.ashlar,ti),e.box(n-o,0,s,a,r,2*t,Ti,we.ashlar,ti),e.box(n+o,0,s,a,r,2*t,Ti,we.ashlar,ti);let c=ds(Ot.oct0)/2/Math.cos(Math.PI/8),h=ds(Ot.oct1)/2/Math.cos(Math.PI/8),f=ds(Ot.h2),d=Math.PI/8,u=8,g=6;for(let m=0;m<g;m++){let M=m/g,v=(m+1)/g,p=c+(h-c)*M,x=c+(h-c)*v,b=xi(n,s,p,u,d),S=xi(n,s,x,u,d);for(let A=0;A<u;A++){let E=(A+1)%u,y=Ti.map(w=>w*(.97+.03*((A+m)%2)));e.quad([b[A][0],f*M,b[A][1]],[b[E][0],f*M,b[E][1]],[S[E][0],f*v,S[E][1]],[S[A][0],f*v,S[A][1]],y,we.ashlar,[n,f*(M+v)/2,s])}}e.prism(xi(n,s,h*1.06,u,d),f,f+ds(Ot.gallery),ti,we.ashlar,Ti);for(let m=0;m<u;m++){let M=d+(m+.5)/u*Math.PI*2,v=Math.cos(M),p=Math.sin(M);for(let x of[.22,.45,.68,.88]){if(i.octDoorFace===m&&x<.3)continue;let b=(c+(h-c)*x)*Math.cos(Math.PI/8)+.015,S=n+v*b,A=s+p*b,E=-p,y=v,w=f*x;e.quad([S-E*.25,w,A-y*.25],[S+E*.25,w,A+y*.25],[S+E*.25,w+.95,A+y*.25],[S-E*.25,w+.95,A-y*.25],ps,we.ashlar,[n,w,s])}}{let m=d+(i.octDoorFace+.5)/u*Math.PI*2,M=Math.cos(m),v=Math.sin(m),p=c*Math.cos(Math.PI/8)+.02,x=n+M*p,b=s+v*p,S=-v,A=M;e.quad([x-S*.62,0,b-A*.62],[x+S*.62,0,b+A*.62],[x+S*.62,2.1,b+A*.62],[x-S*.62,2.1,b-A*.62],ps,we.ashlar,[n,1,s]),e.box(x-S*.82+M*.12,0,b-A*.82+v*.12,.32,2.3,.32,ti,we.ashlar),e.box(x+S*.82+M*.12,0,b+A*.82+v*.12,.32,2.3,.32,ti,we.ashlar),e.box(x+M*.14,2.1,b+v*.14,2,.34,.4,ti,we.ashlar,Ti)}if(i.stairHead){let[m,M]=i.stairHead;e.box(m,-.02,M,1.5,.03,1.5,ps,we.ashlar),e.box(m-.8,0,M,.14,.5,1.6,ti,we.ashlar),e.box(m+.8,0,M,.14,.5,1.6,ti,we.ashlar),e.box(m,0,M-.8,1.6,.5,.14,ti,we.ashlar)}}function mM(i,e){let s=Math.PI/8,r=ds(Ot.oct1)/2/Math.cos(Math.PI/8)*1.06,a=ds(Ot.cyl)/2,o=ds(Ot.h3);e.prism(xi(7.5,5,r,8,s),-.6,-.012,ti,we.ashlar,Kn);for(let m=0;m<=10;m++)for(let M=0;M<=15;M++){let v=Math.hypot(M-7.5,m-5);v>r*.93||v<a-.2||e.box(M,-.012,m,1.002,.026,1.002,(M+m)%2?Kn:Kn.map(p=>p*.965),we.paving)}let c=xi(7.5,5,r,8,s),h=xi(7.5,5,r-.28,8,s);for(let m=0;m<8;m++){let M=(m+1)%8;e.quad([c[m][0],0,c[m][1]],[c[M][0],0,c[M][1]],[c[M][0],.6,c[M][1]],[c[m][0],.6,c[m][1]],Ti,we.ashlar,[7.5,.3,5]),e.quad([h[m][0],0,h[m][1]],[h[M][0],0,h[M][1]],[h[M][0],.6,h[M][1]],[h[m][0],.6,h[m][1]],Ti,we.ashlar,[7.5+(c[m][0]-7.5)*3,.3,5+(c[m][1]-5)*3]),e.quad([c[m][0],.6,c[m][1]],[c[M][0],.6,c[M][1]],[h[M][0],.6,h[M][1]],[h[m][0],.6,h[m][1]],ti,we.ashlar,[7.5,-5,5])}let f=24,d=xi(7.5,5,a,f),u=xi(7.5,5,a*.97,f),g=m=>m%3===1;for(let m=0;m<f;m++){let M=(m+1)%f;if(g(m)){e.quad([d[m][0],0,d[m][1]],[d[M][0],0,d[M][1]],[d[M][0],.55,d[M][1]],[d[m][0],.55,d[m][1]],Ti,we.ashlar,[7.5,.3,5]),e.quad([d[m][0],2.45,d[m][1]],[d[M][0],2.45,d[M][1]],[u[M][0],o,u[M][1]],[u[m][0],o,u[m][1]],Ti,we.ashlar,[7.5,3,5]);continue}e.quad([d[m][0],0,d[m][1]],[d[M][0],0,d[M][1]],[u[M][0],o,u[M][1]],[u[m][0],o,u[m][1]],Ti.map(v=>v*(.97+.03*(m%2))),we.ashlar,[7.5,o/2,5])}e.prism(xi(7.5,5,a*.99,f),.02,.55,ps,we.ashlar,St("#3b2e22")),e.prism(xi(7.5,5,1.05,10),.55,.95,St("#6b5a48"),we.ashlar,St("#e88a3a"));for(let m=0;m<9;m++){let M=m*2.39,v=.25+m%3*.22;e.prism(xi(7.5+Math.cos(M)*v,5+Math.sin(M)*v,.1,5,M),.95,1.25+m%2*.2,fM,we.pottery,St("#fff0c0"))}if(e.prism(xi(7.5,5,a*1.08,f),o,o+ds(Ot.drum),ti,we.ashlar,Ti),i.stairHead){let[m,M]=i.stairHead;e.box(m,-.02,M,1,.03,.8,ps,we.ashlar);for(let v of[-.55,.55])e.box(m+v,0,M,.12,.42,.8,ti,we.ashlar)}}var gM={sasanian:{wall:"#b39270",wall2:"#9f8061",band:"#dccfb6",floor:"#cdbfa5",floor2:"#c2b397",col:"#d6c8ad",wallH:2.3,kind:we.mudbrick},palmyra:{wall:"#dcc79f",wall2:"#c9b285",band:"#e8d9b8",floor:"#cbb790",floor2:"#bea883",col:"#e0cda6",wallH:7.6,kind:we.ashlar},egypt:{wall:"#d3b78d",wall2:"#bea078",band:"#7d9aa0",floor:"#c5ab84",floor2:"#b99e77",col:"#d8bf96",wallH:3.6,kind:we.ashlar},mouseion:{wall:"#e9e0cf",wall2:"#9a4c34",band:"#4f6a6e",floor:"#ddd6c8",floor2:"#bdb19b",col:"#efe9de",wallH:2.6,kind:we.plaster},tomb:{wall:"#bfae8e",wall2:"#a8977a",band:"#8a7a62",floor:"#b5a385",floor2:"#a69478",col:"#c4b393",wallH:2.6,kind:we.rock},rock:{wall:"#c58a6c",wall2:"#ad7458",band:"#d8a385",floor:"#c99474",floor2:"#b5806a",col:"#d29b7b",wallH:5,kind:we.rock},nilometer:{wall:"#c4a57c",wall2:"#ae8f68",band:"#8c6f63",floor:"#b99d78",floor2:"#ad916c",col:"#c9ab82",wallH:3.2,kind:we.ashlar}};// Shared by the rendered roadway, the walking route and its direction markers.
+function mhPharosCourse(){
+  const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+  const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+  // Round the landings and the bends between the island yards. The
+  // long straight passes through the midpoints of the two narrow joins.
+  let bends=[[324.8,289],[319.5,274.5],[282.5,172.75],[277.5,159],[284.5,150],
+    [284,132],[284,92],[284,79],[289,75],[300,75],[305,71],[307,61],[308,57],
+    [317,54.3],[334,47.5],[339,35],[348,35.5],[381,35.5],[391,35.5],
+    [402.5,36.7],[402,25],[402,22]].map(([x,y])=>({x,y}));
+  for(let pass=0;pass<3;pass++){
+    const rounded=[bends[0]];
+    for(let k=1;k<bends.length;k++){
+      const u=bends[k-1],v=bends[k];
+      rounded.push(mix(u,v,.25),mix(u,v,.75));
+    }
+    rounded.push(bends.at(-1));bends=rounded;
+  }
+  // Markers are spaced a tile apart, including around the bends.
+  const spine=[bends[0]];
+  let remainder=1;
+  for(let k=1;k<bends.length;k++){
+    const u=bends[k-1],v=bends[k],d=distance(u,v);
+    for(;remainder<d;remainder++)spine.push(mix(u,v,remainder/d));
+    remainder-=d;
+  }
+  if(distance(spine.at(-1),bends.at(-1))<.5)spine.pop();
+  spine.push(bends.at(-1));
+  return spine;
+}
+
+// Alexandria. The story keeps integer addresses. The street layer owns the
+// continuous position, route fields, traffic and optional fictional jobs.
+// The 40 m navigation cells on the Heptastadion share one uninterrupted
+// surface. Keep the collision grid and the stone foundations at both ends.
+function mhMoleX(z){return 279.5+(z-164.5)*4/11}
+function mhMoleCell(x,z){
+  return z>=32&&z<56&&Math.abs(x*5+2-mhMoleX(z*5+2))<9;
+}
+function mhHasMole(grid){
+  // Don't span open water on partial maps or after a future map change.
+  for(let z=32;z<56;z++){
+    let land=0;
+    for(let x=54;x<=65;x++)if(mhMoleCell(x,z)&&grid[z]?.[x]==='.')land++;
+    if(land!==3)return false;
+  }
+  return true;
+}
+function mhMoleBed(e){
+  // Field batch coordinates have origin at the centre of coarse cell 0.
+  const point=(x,y,z)=>[(x-2)/5,y/5,(z-2)/5],below=[60,-4,44];
+  const face=(a,b,c,d,col,k)=>e.quad(a,b,c,d,col,k,below);
+  const bed=St('#d0b88b'),crest=St('#ae9a75'),wash=St('#8f8063'),toe=St('#514f44');
+  const rng=mhRng(26107);
+  function profile(z,side){
+    const at=(r,h)=>point(mhMoleX(z)+side*r,h,z);
+    return [at(10.94,.065),at(11.04,.081+.035*rng()),
+            at(11.12+.04*rng(),.051),at(11.22+.08*rng(),-.19),at(11.42+.18*rng(),-.46)];
+  }
+  // Split the ruled surface at culling boundaries. All strips share
+  // the exact same edge vertices, including the joints between batches.
+  const edge=(z,side)=>point(mhMoleX(z)+side*10.94,.065,z);
+  for(let z=159.5;z<279.5;z+=5)
+    face(edge(z,-1),edge(z,1),edge(z+5,1),edge(z+5,-1),bed,we.paving);
+  for(const side of [-1,1]){
+    let a=profile(159.5,side);
+    for(let z=159.5;z<279.5;){
+      z=Math.min(279.5,z+.44+.57*rng());
+      const b=profile(z,side);
+      // Salt-bleached upper strip, battered apron and dark submerged foot.
+      for(const [j,col] of [crest,crest,wash,toe].entries()){
+        const light=.74+.27*rng();
+        face(a[j],a[j+1],b[j+1],b[j],col.map(c=>c*light),we.rock);
+      }
+      a=b;
+    }
+  }
+  // Washed stones and shell ridges on the two flanks. Flat, weathered
+  // fragments in the walking band, larger rocks at the lip of the breakwater.
+  for(const side of [-1,1]){
+    for(let z=161;z<279;z+=1.6+3.8*rng()){
+      const shore=rng()>.43,r=shore?10.57+rng()*.34:4.6+4.85*rng();
+      const count=4+Math.floor(7*rng());
+      for(let j=0;j<count;j++){
+        const t=z+(rng()-.5)*1.44,x=mhMoleX(t)+side*(r+.56*(rng()-.5));
+        const big=shore && Math.abs(x-mhMoleX(t))>10.86;
+        const w=big?.093+.17*rng():.023+.079*rng(),h=big?.04+.14*rng():.007+.017*rng();
+        const top=point(x,.065+h,t),under=point(x,-.12,t),tone=.58+.4*rng();
+        const col=crest.map(c=>c*tone),ring=[];
+        for(let k=0;k<5;k++){
+          const theta=k*1.25664+.31*rng();
+          ring.push(point(x+w*Math.sin(theta),.061,t+w*1.34*Math.cos(theta)));
+        }
+        for(let k=0;k<5;k++)e.tri(ring[k],ring[(k+1)%5],top,col,we.rock,under);
+      }
+    }
+  }
+  // Low rock shelves soften the stepped bites in the island shore below
+  // the yards. The outer corners are dry-cell corners, the tips under water.
+  for(const [x,z,dx,dz] of [[319.5,54.5,10,13],[329.5,49.5,10,5],[339.5,44.5,10,5]]){
+    const a=point(x,.065,z),b=point(x+dx,.065,z),c=point(x,.065,z+dz);
+    e.tri(a,b,c,wash,we.rock,below);
+    face(b,c,point(x+.49,-.38,z+dz),point(x+dx,-.38,z+.49),toe,we.rock);
+  }
+}
+
+// Distance in walking units to the very same rounded course used by tap
+// travel and J. Bake once as a single linear R8 field, rather than searching
+// hundreds of segments per fragment. Keep distances saturated at 3 units.
+function mhPharosDistance(){
+  const points=mhPharosCourse(),w=560,h=1104,bytes=new Uint8Array(w*h).fill(255);
+  for(let j=1;j<points.length;j++){
+    const a=points[j-1],b=points[j],dx=b.x-a.x,dz=b.y-a.y;
+    const d2=dx*dx+dz*dz;
+    if(d2<1e-10)continue;
+    const x0=Math.floor((a.x-272)*4),z0=Math.floor((a.y-16)*4);
+    for(let z=Math.max(0,z0-16);z<=Math.min(h-1,z0+16);z++){
+      const q=16+(z+.5)*.25-a.y;
+      for(let x=Math.max(0,x0-16);x<=Math.min(w-1,x0+16);x++){
+        const p=272+(x+.5)*.25-a.x,t=Math.max(0,Math.min(1,(p*dx+q*dz)/d2));
+        const u=p-dx*t,v=q-dz*t,i=z*w+x;
+        bytes[i]=Math.min(bytes[i],Math.round(Math.sqrt(u*u+v*v)*85));
+      }
+    }
+  }
+  const tex=new os(bytes,w,h,$s);
+  tex.magFilter=tex.minFilter=Ft;
+  tex.needsUpdate=true;
+  return tex;
+}
+function vM(i,e){if(window.MH_TRUE_SCALE&&window.MH_TRUE_SCALE[i.id])window.MH_TRUE_SCALE[i.id](e,i,{xi,St,we,carveDenderaCapital,templeStoneCarver,portFront:mhPortFront});const mole=i.id==="alexandria_polis"&&mhHasMole(i.grid);if(mole)mhMoleBed(e);if(i.id==="alexandria_polis")mhCanopicField(e,i);if(i.id==="edfu_court")edfuCourt(e,i,i.columnH||3.7);if(i.id==="edfu_barque_sanctuary")buildEdfuBarque(e);let t={...gM[i.archStyle||"sasanian"],...i.archOverrides||{}},n=i.grid,mhGW=n[0].length,mhGH=n.length,s=(p,x)=>x>=0&&x<mhGH&&p>=0&&p<mhGW?n[x][p]:"#",r=(p,x)=>i.siteHeights&&i.siteHeights[x]&&i.siteHeights[x][p]!==null&&i.siteHeights[x][p]!==void 0?i.siteHeights[x][p]:0,a=St(t.wall),o=St(t.wall2),c=St(t.band),h=St(t.floor),f=St(t.floor2),d=St(t.col),u=i.wallH||t.wallH,g=Math.min(0,...(i.siteHeights||[[0]]).flat().filter(p=>typeof p=="number")),m="#WCRSNAOPZ";for(let p=0;p<mhGH;p++)for(let x=0;x<mhGW;x++){if(mole&&mhMoleCell(x,p)&&s(x,p)===".")continue;let b=s(x,p),S=r(x,p);if(!(b===" "||b==="M")){if(b==="~"){e.box(x,S-.5,p,1.002,.02,1.002,St("#3f6f73"),we.plaster),e.box(x,S-1.2,p,1.002,.68,1.002,f,we.ashlar);continue}if(b!=="#"&&b!=="W"){let A=i.archStyle==="mouseion"?(x+p)%2?h:f:(x+p)%2?h:h.map(E=>E*.965);e.box(x,S-.012,p,1.002,.025,1.002,A,we.paving)}i.wallTops&&i.wallTops[p]&&typeof i.wallTops[p][x]=="number"||e.box(x,g-.9,p,1.002,Math.max(.05,S-g+.9-.015),1.002,f,we.ashlar)}}let M=(p,x,b=u,S=a)=>{let A=i.wallTops&&i.wallTops[x]&&typeof i.wallTops[x][p]=="number"?i.wallTops[x][p]:null;if(A!==null){let w=Yh(p,x)*.03,R=g-1;e.box(p,R,x,1,A-R+w,1,S.map(T=>T*(.98+w)),t.kind,o);return}let E=Yh(p,x)*.03,y=r(p,x)-(i.siteHeights?1.5:0);e.box(p,y,x,1,b+E+(r(p,x)-y),1,S.map(w=>w*(.98+E)),t.kind,o),i.archStyle==="egypt"&&e.box(p,r(p,x)+b-.32,x,1.06,.3,1.06,c,we.plaster,St("#e2cba3")),i.archStyle==="sasanian"&&e.box(p,r(p,x)+b*.55,x,1.03,.18,1.03,c,we.plaster),i.archStyle==="mouseion"&&e.box(p,r(p,x),x,1.02,.55,1.02,o,we.plaster)},v=(p,x,b,S=d)=>{let A=r(p,x);
 if(i.id==='karnak_hypostyle'){paintKarnakColumn(e,p,A,x,b,S);return;}
 if(i.id==='esna_hypostyle'){nativeEsnaColumn(e,false,p,A,x,.33,b,S,p+Math.floor(x/2));return;}
 if(i.id==='edfu_inner_hall'||i.id==='luxor_colonnade'){innerFloralCapital(e,p,A,x,b,i.id==='luxor_colonnade');return;}
@@ -21371,25 +21596,26 @@ for(const [x,z] of [[435,403.6],[413,400.44],[404,403.54],[441,400.52],[405.42,3
 // Rock aprons follow actual land/water boundaries, never bridging a channel.
 // The middle remains clear for walkers, animals and carts.
 for(let z=161;z<280;z+=3){
-  const row=It.grid[z],mid=277+(z-160)/3;
+  const row=It.grid[z],mid=279.5+(z-164.5)*4/11;
   if(row?.[Math.round(mid)]!=='.')continue;
   for(const d of [-1,1]){
     let x=Math.round(mid);
     while(row[x+d]==='.'&&Math.abs(x-mid)<18)x+=d;
     if(row[x+d]!=='~')continue;
     const a=-d*Math.PI/2;
-    placeCoast('reef',x+.71*d,z,a,1.16);
+    placeCoast('reef',mid+11.16*d,z,a,.92+.27*Math.sin(z));
+    x=mid+4.1*d;
     if(z%5!==0)placeCoast('strand',x+.19*d,z+.43,a,1.1+(z%4)*.28);
     if(z%15===2)placeCoast('nets',x+.13*d,z-.18,a);
   }
 }
-for(const [x,z,a] of [[320,269,0],[310,243,1],[299,213,0],[290,183,2],[279,161,0],
+for(const [x,z,a] of [[320,269,0],[310,243,1],[299,213,0],[290,183,2],[275,161,0],
                        [282,145,1],[288,106,0],[301,78,0],[317,55,3],[335,41,0],[362,38,2]]){
   if(It.grid[z]?.[x]==='.')market(x,z,a*Math.PI/2,a%2?4:3);
 }
 // Irregular groups, taller on the sheltered side of the island. Give the
 // bends in the route a different silhouette from either direction.
-for(const [x,z] of [[322,280],[313,285],[319,255],[303,211],[291,181],
+for(const [x,z] of [[326,280],[313,285],[319,255],[303,211],[291,181],
   [278,155],[287,150],[282,138],[291,134],[276,125],[288,118],[282,105],[296,104],
   [280,97],[286,90],[291,81],[299,72],[306,79],[315,73],[317,64],[311,59],
   [317,52],[324,46],[323,41],[333,43],[343,38],[351,33],[366,33],[379,33],[405,32]]){
@@ -21835,7 +22061,10 @@ function mhPolisFinish(materials,constants){
     material.customProgramCacheKey=()=>key+'-polis-'+id;
   }
   for(const k of ['scatter','scatterDouble','foliage'])wrap(materials[k],k,()=>{});
+  const route={value:null};
   wrap(materials.world,'lime',s=>{
+    s.uniforms.axRoad=route;
+    s.fragmentShader='uniform highp sampler2D axRoad;\n'+s.fragmentShader;
     // Only fabric vertices (plaster + .25). The top edge stays pinned.
     // The small displacement is local to the 40 m city batch.
     s.vertexShader=s.vertexShader.replace('#include <common>',
@@ -21857,74 +22086,138 @@ function mhPolisFinish(materials,constants){
       float coarse=mh_noise(plane*8.3);
       float patina=mh_noise(plane*1.25+coarse*.13);
       if(top && vWPos.y<.19 && k>1.5 && k<4.5){
-        // Irregular, worn limestone flags. Avoid repeating the old square
-        // paver grid underneath the joints, especially at grazing angles.
-        vec2 road=plane-vec2(437.,402.);
-        bool avenue=abs(road.y)<2.51 && abs(road.x)<17.5 && k<2.5;
-        bool verge=avenue && abs(road.y)>1.71875 && abs(road.x)<12.5;
-        vec2 t=avenue?road*vec2(4.35,6.4):plane*vec2(2.8,4.5);
-        if(avenue)t.x+=.20*sin(2.7*t.x+.9*floor(t.y));
-        t+=.071*(vec2(coarse,mh_noise(plane.yx*10.))-.5);
-        t.x+=mh_hash12(vec2(floor(t.y),6.8))*4.;
-        vec2 block=floor(t),f=fract(t);
-        float lod=1.-smoothstep(.045,.26,px);
-        vec2 edge=min(f,1.-f)*vec2(1.6,1.);
-        float corner=length(max(vec2(.09)-edge,vec2(0.)));
-        float seam=1.-smoothstep(.006,.037+px*1.5,min(edge.x,edge.y)-max(0.,corner-.08)*.5);
-        float stone=mh_hash12(block);
-        float pores=smoothstep(.68,.9,grain)*nearTex;
-        vec3 tone=mix(vec3(.88,.93,.96),vec3(1.10,1.,.86),stone);
-        base=diffuseColor.rgb*mix(vec3(.91,.90,.87),tone*(.84+.16*stone),lod);
-        base*=1.+.26*(patina-.5)+.19*(coarse-.5)+.23*(grain-.5)*nearTex;
-        base*=1.-.45*seam*lod-.18*pores;
-        mhHeight=(1.-seam)*lod*.42+nearTex*(.14*grain+.24*coarse-.21*pores);
-        mhBump=.0045;mhRough=.71+.17*patina;
-        if(avenue){
-          // The colonnade is interrupted by the cross street at cell 86.
-          float lateral=abs(road.y), station=abs(mod(road.x,1.25)-.625);
-          float arcade=smoothstep(2.52,2.95,abs(road.x+5.));
-          float shaft=length(vec2(station,lateral-2.2));
-          float shade=arcade*(.26*smoothstep(1.61,2.49,lateral)
-                      +.47*(1.-smoothstep(.11,.32,shaft)));
-          // The verge has real individual slabs over a shadowed mortar bed.
-          if(verge){
-            float flag=smoothstep(.066,.068,vWPos.y);
-            base=diffuseColor.rgb*(.57+.39*flag+.17*(coarse-.5)+.14*(patina-.5));
-            mhHeight=.24*coarse+.15*grain*nearTex;
+        // Field coordinates in 8 m cells. Only the street surface receives
+        // a second network of joints. Copings and cut slabs have real edges.
+        vec2 p=plane;
+        bool deck=abs(vWPos.y-.065)<.0015 && k<2.5;
+        bool pharos=p.y<279.5 && p.x<448.;
+        bool wharf=abs(p.x-407.)<14.1 && p.y<281. && p.y>279.31;
+        bool avenue=abs(p.y-402.)<2.51 && abs(p.x-437.)<37.5;
+        bool quayRoad=p.y>285. && p.y<399.5 && abs(p.x-407.)<2.5;
+        bool alongX=avenue || wharf || abs(p.y-297.)<2.5 || abs(p.y-332.)<2.5;
+        vec2 road=alongX?p-vec2(437.,avenue?402.:wharf?280.:p.y<310.?297.:332.)
+                         :p.yx-vec2(352.,407.);
+        float lane=3.;
+        if(p.y>16. && p.y<292. && p.x>272. && p.x<412.)
+          lane=texture2D(axRoad,(p-vec2(272.,16.))/vec2(140.,276.)).r*3.;
+        bool mole=pharos && p.y>=159.5 && abs(p.x-279.5-(p.y-164.5)*4./11.)<11.;
+        float fromRoad=pharos?lane:abs(road.y);
+        float axis=pharos?1.02:avenue?.875:quayRoad?.63:.81;
+        // Wind carries sand over the shoulders at different rates. Keep the
+        // centreline steady through the curves instead of painting stripes.
+        float tooth=mh_noise(p*31.7+.28*coarse);
+        float drift=mh_noise(p*vec2(.42,.28)+.095*tooth);
+        float crown=fromRoad-axis;
+        if(pharos)crown+=.135*(patina-.5)+.18*(drift-.5)+.055*(tooth-.5);
+        float transition=max(.012,min(.16,px*.68));
+        float paved=1.-smoothstep(-transition,transition,crown);
+        if(!(avenue||quayRoad||pharos||alongX))paved=.48;
+        if(wharf)paved=0.;
+        float lod=1.-smoothstep(.023,.115,px);
+        float fine=1.-smoothstep(.002,.012,px);
+        float grit=mh_noise((p-vec2(340.,246.))*311.)*fine+.5*(1.-fine);
+        float fines=mix(.5,grain,nearTex);
+        float dune=mh_noise(p*.51+.17*patina);
+        float gritBed=.45*patina+.27*coarse+.19*tooth+.09*fines;
+        float chips=smoothstep(.66,.92,.58*fines+.42*grit)*nearTex;
+        float flecks=smoothstep(.67,.85,.45*tooth+.33*fines+.22*grit);
+        // Dark polygonal street blocks, rectangular limestone on pedestrian
+        // margins. Use the second nearest stone to soften each broken arris.
+        float joint=1.,tone=.5,split=0.,relief=1.;
+        if(lod>0. && deck && (!pharos || lane<1.46)){
+          vec2 q=road*vec2(5.4,7.35);
+          if(paved>.01 || pharos){
+            q=(pharos?p-vec2(315.,148.):road)*vec2(10.8,12.4);
+            q+=vec2(.16*sin(q.y*.72),.18*sin(q.x*.83))+.083*(tooth-.5);
+            vec2 cell=floor(q),f=fract(q),local=vec2(0.);
+            float first=8.,second=8.;
+            for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+              vec2 offset=vec2(float(i),float(j)),id=offset+cell;
+              float seed=mh_hash12(id);
+              vec2 delta=offset+.16+.68*vec2(seed,mh_hash12(id.yx+31.16))-f;
+              float d=dot(delta,delta);
+              if(d<first){
+                second=first;first=d;tone=seed;local=delta;
+              }else second=min(second,d);
+            }
+            joint=.48*(second-first);
+            // Occasional smaller replacement pieces and hairline fractures.
+            float line=abs(dot(local,vec2(.81,tone*2.-1.))+.069*(tooth-.5)+.14);
+            split=step(.88,tone)*(1.-smoothstep(.003,.018+px*6.,line))*nearTex;
+          }else{
+            q+=.075*vec2(tooth-.5,coarse-.5);
+            q.x+=2.8*mh_hash12(vec2(floor(q.y),6.8))+.16*sin(q.x*1.9);
+            vec2 g=min(fract(q),1.-fract(q))*vec2(1.36,1.);
+            joint=min(g.x,g.y)-.34*max(0.,.13-g.x-g.y);
+            tone=mh_hash12(floor(q));
           }
-          // Passing wheels polish interrupted strips, while wind and feet
-          // scatter soft ochre-coloured dust into cracks and around bases.
-          float sweep=mh_noise(road*vec2(.68,3.4)+.12*coarse);
-          float track=abs(abs(lateral-.78-.085*sin(.79*road.x)-.13*(sweep-.5))-.096);
-          float worn=(1.-smoothstep(.009,.048+px,track))*smoothstep(.27,.72,sweep+.18*patina);
-          float grit=smoothstep(.46,.76,.47*patina+.32*sweep+.21*coarse);
-          float dust=grit*(.24+.46*smoothstep(.92,1.98,lateral))+.14*seam*lod;
-          vec3 silt=vec3(.52,.348,.187)*(.80+.34*coarse+.26*(grain-.5)*nearTex);
-          base=mix(base,silt,dust)*(1.-shade)*(.98+.18*(sweep-.5)-.17*worn);
-          mhRough=clamp(.79+.11*dust-.26*worn-.12*sweep,.49,.98);
-          mhHeight*=1.-.62*dust-.23*worn;
-          mhBump=.0029;
+          joint-=.023*(fines-.44)+.027*(tooth-.5)+.039*chips;
+          relief=smoothstep(.004,.107,joint);
         }
-        // Wind-blown shell sand outside the travelled lane. Distances
-        // are in field tiles, including the two bends towards the tower.
-        if(vWPos.z<281. && vWPos.x<448. && abs(vWPos.y-.065)<.012){
-          vec2 p=vWPos.xz;
-          float north=abs(p.x-284.)+max(0.,75.-p.y);
-          float bend=abs(p.y-75.)+max(0.,max(284.-p.x,p.x-319.));
-          float east=abs(p.x-319.)+max(0.,max(40.-p.y,p.y-75.));
-          float lane=abs(p.y-(40.-5.*smoothstep(346.,352.,p.x)))+max(0.,319.-p.x);
-          float way=min(min(north,bend),min(east,lane));
-          float shore=abs(p.x-277.-(p.y-160.)*.333);
-          float dune=mh_noise(p*.38+patina*.21);
-          float sand=smoothstep(.57,2.15,way+1.23*(patina-.52)+.8*(dune-.49));
-          sand=mix(sand,.67*smoothstep(2.6,6.1,shore+patina),smoothstep(156.,166.,p.y));
-          sand*=1.-smoothstep(272.,281.,p.y);
-          float chip=smoothstep(.66,.86,coarse*.56+grain*.44)*nearTex;
-          vec3 soil=mix(vec3(.32,.225,.126),vec3(.68,.545,.327),.66*dune+.34*patina);
-          soil*=.85+.28*coarse+.28*(grain-.5)*nearTex-.39*chip;
-          base=mix(base,soil,clamp(sand+.19*(patina-.35),0.,1.));
-          mhHeight=mix(mhHeight,nearTex*(grain*.28+.38*coarse+.32*chip),sand);
-          mhRough+=.09*sand;
+        float aa=min(.17,px*mix(3.2,5.5,paved));
+        float seam=(1.-smoothstep(.002,.032+aa,joint))*.035/(.035+aa)*lod;
+        float bevel=(1.-relief)*lod;
+        float stone=(tone-.5)*lod;
+        float pale=smoothstep(.19,.85,patina*.68+dune*.32);
+        vec3 flags=vec3(.57,.478,.341)+stone*vec3(.14,.143,.148);
+        vec3 basalt=mix(vec3(.164,.163,.16),vec3(.337,.302,.246),pale)
+                   +stone*vec3(.164,.152,.134);
+        vec3 dust=mix(vec3(.33,.23,.142),vec3(.71,.55,.34),dune*.56+gritBed*.44);
+        float wind=mh_noise(p*vec2(1.95,.71)+patina*.77);
+        float silt=smoothstep(.43,.72,.41*gritBed+.36*wind+.23*dune);
+        float runoff=1.-smoothstep(.003,.041+transition,abs(crown-.021));
+        float lip=1.-smoothstep(.045,.089+transition,abs(crown-.139));
+        float margin=smoothstep(.015,.37,crown);
+        float scrub=smoothstep(-.34,.26,crown+.18*(coarse-.5));
+        float sand=clamp(.09+silt*(.49+.31*scrub)+.12*seam+.16*scrub,0.,1.);
+        float sweep=mh_noise(road*vec2(.7,4.1)+.11*coarse);
+        float laneCentre=pharos?.47:axis*.54+.049*sin(road.x*.86)+.067*(sweep-.5);
+        float line=abs(abs(fromRoad-laneCentre)-.094);
+        float polished=(1.-smoothstep(.006,.038+transition,line))*smoothstep(.25,.71,sweep+.12*patina)*paved;
+        vec3 rock=mix(flags,basalt,paved);
+        if(pharos){
+          // A scuffed, compacted crossing with pale battered shoulders.
+          rock=mix(flags,vec3(.341,.278,.186)+stone*.16,paved);
+          float scuff=smoothstep(.30,.66,.61*wind+.39*drift);
+          lip*=.47*scuff;
+          float seaEdge=mole?smoothstep(5.4,10.6,abs(p.x-279.5-(p.y-164.5)*4./11.)+1.6*(drift-.52)):0.;
+          float swale=mh_noise(vec2((p.x-.364*p.y)*1.41,p.y*.39)+.33*patina);
+          float scree=smoothstep(.34,.73,.41*swale+.24*coarse+.35*tooth)*seaEdge;
+          dust*=.92+.22*drift+.23*(swale-.5)-.14*seaEdge;
+          dust=mix(dust,vec3(.235,.191,.145)+.21*fines,scree*.8);
+          chips+=.34*scree;
+          sand=max(sand,.22+.27*wind+.58*margin);
+          sand*=1.-.23*lip;
+          runoff*=.47;
+        }else if(!(avenue||quayRoad||alongX)){
+          lip=0.;runoff=0.;sand*=.67;
+        }
+        if(wharf){lip=0.;runoff=0.;sand*=.64;}
+        float masonry=deck?1.:0.;
+        rock=mix(diffuseColor.rgb*.81,rock,masonry);
+        float kerb=lip*masonry;
+        float cut=runoff*masonry;
+        float value=1.+.29*(coarse-.5)+.16*(tooth-.5)+.28*(fines-.5)+.29*(grit-.5);
+        dust*=value-.27*chips+.28*flecks;
+        base=mix(rock,vec3(.565,.479,.324)+stone*.12,kerb);
+        base*=value*(1.-.52*seam-.22*bevel-.36*split-.21*chips+.15*flecks);
+        base=mix(base,dust,min(1.,sand))*(1.-.43*cut-.17*polished+.06*kerb);
+        mhHeight=(.51*relief-.19*split+.176*stone)*(1.-sand)+.23*kerb-.36*cut
+                 +.19*coarse+.16*tooth+.096*fines+.05*grit-.115*chips+.074*flecks;
+        mhBump=.0036;mhRough=.72+.15*sand-.21*polished+.09*(patina-.5);
+        if(avenue && abs(road.x)<12.5){
+          float shaft=length(vec2(abs(mod(road.x,1.25)-.625),abs(road.y)-2.2));
+          float arcade=smoothstep(2.52,2.95,abs(road.x+5.));
+          base*=1.-arcade*(.23*smoothstep(1.61,2.49,abs(road.y))
+                     +.46*(1.-smoothstep(.11,.33,shaft)));
+          if(abs(road.y)>1.71875 && k<2.5)
+            base*=.62+.38*smoothstep(.066,.068,vWPos.y);
+        }
+        if(mole || wharf){
+          float waterline=mole?10.98-abs(p.x-279.5-(p.y-164.5)*4./11.):p.y-279.37;
+          float wet=1.-smoothstep(.01,.65,waterline+.32*(tooth-.45)+.52*(patina-.45));
+          float salt=1.-smoothstep(.0,.133,abs(waterline-.46+.26*(coarse-.4)));
+          base*=1.-.37*wet+.13*salt;mhRough-=.23*wet;
         }
       }else if(abs(k-6.25)<.01){
         float fibre=sin(plane.x*327.)*sin(plane.y*295.)*nearTex;
@@ -21948,6 +22241,7 @@ function mhPolisFinish(materials,constants){
   let boats=null;
   lights.release=()=>{
     weight.value=0;reflection.value=null;
+    route.value?.dispose();route.value=null;
     if(!boats)return;
     boats.target.dispose();boats.paint.dispose();boats=null;
   };
@@ -22007,6 +22301,10 @@ function mhPolisFinish(materials,constants){
       float shortWave=mh_noise(fp*vec2(11.,32.)+drift*3.);
       float ripple=(roll-.5)*.73+((crossWave-.5)*.5+(shortWave-.5)*.25)*lod;
       float crest=smoothstep(.53,.81,roll*.42+crossWave*.39+shortWave*.19);
+      float toe=abs(fp.x-279.5-(fp.y-164.5)*4./11.)-11.29;
+      float bank=smoothstep(159.5,162.,fp.y)*(1.-smoothstep(277.,279.5,fp.y))*(1.-smoothstep(1.,6.,toe));
+      shore=mix(shore,1.-smoothstep(-.15,1.6,toe+.14*ripple),bank);
+      float froth=bank*(1.-smoothstep(.06,.27,abs(toe+.24*ripple)));
       float facing=clamp(eye.y+.26*ripple,0.,1.);
       float fresnel=pow(1.-facing,4.);
       float patches=mh_noise(fp*.34+vec2(3.,5.));
@@ -22019,7 +22317,7 @@ function mhPolisFinish(materials,constants){
       hull*=1.-smoothstep(.9,1.95,abs(q.y+.45*ripple));
       sea=mix(sea,vec3(.006,.044,.056),hull*.68);
       float edge=1.-smoothstep(.00,.21,abs(q.y-1.7+.084*ripple));
-      sea=mix(sea,vec3(.74,.92,.87),crest*lod*(.12+.57*edge+.13*shore));
+      sea=mix(sea,vec3(.74,.92,.87),crest*lod*(.12+.57*edge+.13*shore+.63*froth));
       diffuseColor.rgb=sea;diffuseColor.a=.985;
     }else diffuseColor.a = clamp(mix(.58`).replace('roughnessFactor = mix(.045, .75, foam);',`
     roughnessFactor=axEnabled>.5?mix(.143,.48,smoothstep(5.,48.,length(cameraPosition-vWPos))):mix(.045,.75,foam);`)
@@ -22074,6 +22372,7 @@ function mhPolisFinish(materials,constants){
   function lights(zone,scene,sky,sun,hemi,hour,walk){
     const active=zone?.id==='alexandria_polis';
     enabled.value=active?1:0;
+    if(active&&!route.value)route.value=mhPharosDistance();
     if(!active){constants.uRim.value=.32;return;}
     const day=1-hour.night,warmth=1-Math.min(1,Math.max(0,(Xe.y-.03)*1.8));
     const u=sky.uniforms;
@@ -22312,7 +22611,7 @@ C.dist+=(Me-C.dist)*Ae,C.focus.lerp(ge,1-Math.exp(-F*(C.close?8:4)));let Re=C.ya
   C.look.set(centreAt(ahead)+(Q.x-centreAt(Q.z))*.10,Q.y+1.80+Math.max(0,5.5-Q.z)*.44,ahead);
   Pt=63*Math.sqrt(zoom);
 }
-let Wt=te.b>.6?.5:It&&It.trueScale&&It.openAir?Math.max(.08,C.dist*.012):.08;(o.fov!==Pt||o.near!==Wt)&&(o.fov=Pt,o.near=Wt,o.updateProjectionMatrix()),o.lookAt(C.look)}function Dt(F){let ie=Q.x,ee=Q.z,ne=H(ie,ee),Ae=F.x-ie,J=F.z-ee,Me=Math.max(1,Math.hypot(Ae,J)),He=Ae/Me,ge=J/Me,Re=Math.max((F.height*.7+2)/Math.tan(Xn.degToRad(15)),F.r*1.35/Math.tan(Xn.degToRad(15))/Math.max(.6,Math.min(1.8,o.aspect||1.6))),Oe=Math.max(.9,Re-Me);It&&It.landMax&&(Oe=Math.min(Oe,Math.max(.9,It.landMax-Me)));let Se=ie-He*Oe,ct=ee-ge*Oe;It&&It.landEye&&(Se=It.landEye[0],ct=It.landEye[1]);let Ce=F.y+F.height*.03,gt=qe&&qe.heightAt,st=ne+3.2;if(gt)for(let nt=1;nt<60;nt++){let ht=nt/60;if(ht>.94)break;let Je=Se+(F.x-Se)*ht,ft=ct+(F.z-ct)*ht,ve=(gt(Je,ft)+.8-Ce*ht)/(1-ht);ve>st&&(st=ve)}st=yt(st,ne+3.2,ne+70),It&&It.landEye&&It.landEye[2]&&(st=Math.max(st,ne+It.landEye[2])),It&&It.landEye&&It.landEye[3]&&(st=Math.min(st,ne+It.landEye[3])),te.eyeBase.set(Se,st,ct);let Pt=Math.hypot(F.x-Se,F.z-ct),Wt=o.aspect||1.6,rt=2*Math.atan((F.height*.7+2)/Pt),Ue=2*Math.atan(Math.tan(Math.atan(F.r*1.3/Pt))/Wt);te.fovT=yt(Xn.radToDeg(Math.max(rt,Ue))*1.12,2.2,It&&It.landFovMax||34),te.active||(te.fov=34),te.active=!0,te.mon=F,te.yawOff=0,te.pitchOff=0}let Xe=new O,Yt=new O,hi=new je,Un=new je(723207);function ca(F,ie){let ee=It&&It.indoor&&!It.openAir;Ke==="auto"?ze=(ze+F*(24/1440))%24:/*mh-daylight*/Ke==="day"?ze=mhDayHour(ze,F):/*mh-daylight-end*/ze+=({morning:8.4,noon:12.6,evening:17.7,night:22.3}[Ke]-ze)*(1-Math.exp(-F*2));let ne=n0(ze);s0(ze,Xe),r0(ze,Yt);let Ae=qe?.biome?qe.biome.cloud:.25;if(o0(g,ne,Yt,De,Ae),g.uniforms.uMoonDir.value.set(-.42,.62,-.66).normalize(),c.uNight.value=ee?0:ne.night,ee)f.color.setRGB(1,.82,.6),f.intensity=1.35,Xe.set(.35,.62,.95).normalize(),d.color.setRGB(.42,.36,.3),d.groundColor.setRGB(.12,.09,.06),d.intensity=.55,a.fog=null,a.background=Un,M.visible=!1,_.update(De,1,o.position);else{let Je=qe?.biome?.haze??1;f.color.setRGB(...ne.sun),f.intensity=ne.sunIntensity*.8,d.color.setRGB(...ne.hemiSky),d.groundColor.setRGB(...ne.hemiGround),d.intensity=ne.hemiIntensity*.72,hi.setRGB(...ne.horizon),a.fog||(a.fog=new Nr(hi,40,220)),a.fog.color.copy(hi),/*mh-fog-scale*/a.fog.near=(C.close?26/Je:40/Je)*(It&&It.trueScale&&It.openAir?Math.max(1,C.dist/10)*(It.fogScale||1):1),a.fog.far=(C.close?175:230)/Math.sqrt(Je)*(It&&It.trueScale&&It.openAir?Math.max(1,C.dist/10)*(It.fogScale||1):1),a.background=null,M.visible=!0,It&&It.trueScale&&It.openAir&&M.position.copy(o.position),_.update(De,It&&It.alwaysLit?1:wt(.15,.7,ne.night),o.position)}if(!ee&&qe?.monuments?.length){let Je=qe?.biome?.haze??1,ft=qe.terrainR||400,ve=1+1.8*te.b;a.fog.near=60/Je*ve,a.fog.far=Math.min(ft*.9,1500)/Math.sqrt(Je)*ve}axLighting(It,a,g,f,d,ne,C.walk);c.uSunDir.value.copy(Xe);let J=te.b>.5&&te.mon&&!ee,Me=J?yt(te.mon.r*1.7+10,30,280):C.walk&&It?.id==='alexandria_polis'?(ut.shadow<=1024?6.5:10):C.close?15:24,He=f.shadow.camera,ge=J?Me*6+200:120;(He.right!==Me||He.far!==ge)&&(He.left=-Me,He.right=Me,He.top=Me,He.bottom=-Me,He.far=ge,He.updateProjectionMatrix()),f.shadow.normalBias=J?Math.min(.35,.018*Me/15):C.walk&&It?.id==='alexandria_polis'?.005:.018,J&&(ie=new O(te.mon.x,te.mon.y+te.mon.height*.3,te.mon.z));let Re=2*Me/ut.shadow,Oe=Xe.clone(),Se=Math.abs(Oe.y)>.99?new O(1,0,0):new O(0,1,0),ct=new O().crossVectors(Se,Oe).normalize(),Ce=new O().crossVectors(Oe,ct),gt=ie.x,st=ie.z,Pt=ie.y,Wt=Math.round((gt*ct.x+Pt*ct.y+st*ct.z)/Re)*Re,rt=Math.round((gt*Ce.x+Pt*Ce.y+st*Ce.z)/Re)*Re,Ue=gt*Oe.x+Pt*Oe.y+st*Oe.z,nt=new O().addScaledVector(ct,Wt).addScaledVector(Ce,rt).addScaledVector(Oe,Ue);f.target.position.copy(nt),f.position.copy(nt).addScaledVector(Oe,J?Me*3+80:55),f.target.updateMatrixWorld();let ht=ee?"in":Math.round(ze*4)/4;if(ke||ht!==A||E!==ee){let Je=b.fromScene(ee?x:v,0,.1,200);S&&S.dispose(),S=Je,a.environment=Je.texture,A=ht,E=ee,ke=!1}return a.environmentIntensity=ee?.55:ne.env*.7,ne}let lr=new Za,xo=new pe,ua=new an(new O(0,1,0),0),cr=new O;function pickFieldPainting(clientX, clientY) {
+let Wt=te.b>.6?.5:It&&It.trueScale&&It.openAir?Math.max(.08,C.dist*.012):.08;(o.fov!==Pt||o.near!==Wt)&&(o.fov=Pt,o.near=Wt,o.updateProjectionMatrix()),o.lookAt(C.look)}function Dt(F){let ie=Q.x,ee=Q.z,ne=H(ie,ee),Ae=F.x-ie,J=F.z-ee,Me=Math.max(1,Math.hypot(Ae,J)),He=Ae/Me,ge=J/Me,Re=Math.max((F.height*.7+2)/Math.tan(Xn.degToRad(15)),F.r*1.35/Math.tan(Xn.degToRad(15))/Math.max(.6,Math.min(1.8,o.aspect||1.6))),Oe=Math.max(.9,Re-Me);It&&It.landMax&&(Oe=Math.min(Oe,Math.max(.9,It.landMax-Me)));let Se=ie-He*Oe,ct=ee-ge*Oe;It&&It.landEye&&(Se=It.landEye[0],ct=It.landEye[1]);let Ce=F.y+F.height*.03,gt=qe&&qe.heightAt,st=ne+3.2;if(gt)for(let nt=1;nt<60;nt++){let ht=nt/60;if(ht>.94)break;let Je=Se+(F.x-Se)*ht,ft=ct+(F.z-ct)*ht,ve=(gt(Je,ft)+.8-Ce*ht)/(1-ht);ve>st&&(st=ve)}st=yt(st,ne+3.2,ne+70),It&&It.landEye&&It.landEye[2]&&(st=Math.max(st,ne+It.landEye[2])),It&&It.landEye&&It.landEye[3]&&(st=Math.min(st,ne+It.landEye[3])),te.eyeBase.set(Se,st,ct);let Pt=Math.hypot(F.x-Se,F.z-ct),Wt=o.aspect||1.6,rt=2*Math.atan((F.height*.7+2)/Pt),Ue=2*Math.atan(Math.tan(Math.atan(F.r*1.3/Pt))/Wt);te.fovT=yt(Xn.radToDeg(Math.max(rt,Ue))*1.12,2.2,It&&It.landFovMax||34),te.active||(te.fov=34),te.active=!0,te.mon=F,te.yawOff=0,te.pitchOff=0}let Xe=new O,Yt=new O,hi=new je,Un=new je(723207);function ca(F,ie){let ee=It&&It.indoor&&!It.openAir;Ke==="auto"?ze=(ze+F*(24/1440))%24:/*mh-daylight*/Ke==="day"?ze=mhDayHour(ze,F):/*mh-daylight-end*/ze+=({morning:8.4,noon:12.6,evening:17.7,night:22.3}[Ke]-ze)*(1-Math.exp(-F*2));let ne=n0(ze);s0(ze,Xe),r0(ze,Yt);let Ae=qe?.biome?qe.biome.cloud:.25;if(o0(g,ne,Yt,De,Ae),g.uniforms.uMoonDir.value.set(-.42,.62,-.66).normalize(),c.uNight.value=ee?0:ne.night,ee)f.color.setRGB(1,.82,.6),f.intensity=1.35,Xe.set(.35,.62,.95).normalize(),d.color.setRGB(.42,.36,.3),d.groundColor.setRGB(.12,.09,.06),d.intensity=.55,mhInscribedInterior(It)&&mhStoneBounce(d),a.fog=null,a.background=Un,M.visible=!1,_.update(De,1,o.position);else{let Je=qe?.biome?.haze??1;f.color.setRGB(...ne.sun),f.intensity=ne.sunIntensity*.8,d.color.setRGB(...ne.hemiSky),d.groundColor.setRGB(...ne.hemiGround),d.intensity=ne.hemiIntensity*.72,hi.setRGB(...ne.horizon),a.fog||(a.fog=new Nr(hi,40,220)),a.fog.color.copy(hi),/*mh-fog-scale*/a.fog.near=(C.close?26/Je:40/Je)*(It&&It.trueScale&&It.openAir?Math.max(1,C.dist/10)*(It.fogScale||1):1),a.fog.far=(C.close?175:230)/Math.sqrt(Je)*(It&&It.trueScale&&It.openAir?Math.max(1,C.dist/10)*(It.fogScale||1):1),a.background=null,M.visible=!0,It&&It.trueScale&&It.openAir&&M.position.copy(o.position),_.update(De,It&&It.alwaysLit?1:wt(.15,.7,ne.night),o.position)}if(!ee&&qe?.monuments?.length){let Je=qe?.biome?.haze??1,ft=qe.terrainR||400,ve=1+1.8*te.b;a.fog.near=60/Je*ve,a.fog.far=Math.min(ft*.9,1500)/Math.sqrt(Je)*ve}axLighting(It,a,g,f,d,ne,C.walk);c.uSunDir.value.copy(Xe);let J=te.b>.5&&te.mon&&!ee,Me=J?yt(te.mon.r*1.7+10,30,280):C.walk&&It?.id==='alexandria_polis'?(ut.shadow<=1024?6.5:10):C.close?15:24,He=f.shadow.camera,ge=J?Me*6+200:120;(He.right!==Me||He.far!==ge)&&(He.left=-Me,He.right=Me,He.top=Me,He.bottom=-Me,He.far=ge,He.updateProjectionMatrix()),f.shadow.normalBias=J?Math.min(.35,.018*Me/15):C.walk&&It?.id==='alexandria_polis'?.005:.018,J&&(ie=new O(te.mon.x,te.mon.y+te.mon.height*.3,te.mon.z));let Re=2*Me/ut.shadow,Oe=Xe.clone(),Se=Math.abs(Oe.y)>.99?new O(1,0,0):new O(0,1,0),ct=new O().crossVectors(Se,Oe).normalize(),Ce=new O().crossVectors(Oe,ct),gt=ie.x,st=ie.z,Pt=ie.y,Wt=Math.round((gt*ct.x+Pt*ct.y+st*ct.z)/Re)*Re,rt=Math.round((gt*Ce.x+Pt*Ce.y+st*Ce.z)/Re)*Re,Ue=gt*Oe.x+Pt*Oe.y+st*Oe.z,nt=new O().addScaledVector(ct,Wt).addScaledVector(Ce,rt).addScaledVector(Oe,Ue);f.target.position.copy(nt),f.position.copy(nt).addScaledVector(Oe,J?Me*3+80:55),f.target.updateMatrixWorld();let ht=ee?"in":Math.round(ze*4)/4;if(ke||ht!==A||E!==ee){let Je=b.fromScene(ee?x:v,0,.1,200);S&&S.dispose(),S=Je,a.environment=Je.texture,A=ht,E=ee,ke=!1}return a.environmentIntensity=ee?.55:ne.env*.7,ne}let lr=new Za,xo=new pe,ua=new an(new O(0,1,0),0),cr=new O;function pickFieldPainting(clientX, clientY) {
   const exhibit = jt && jt.fieldPainting;
   if (!exhibit || !exhibit.panel.visible || ri) return null;
   const rect = e.getBoundingClientRect();
@@ -22360,7 +22659,7 @@ if(!!ge.walkCamera!==!!C.walk||(mhChanged&&ge.walkCamera)){
       if(l<r&&l>.001){const m=(r-l)/l;if(Re.grid[Math.round(z+dz*m)]?.[Math.round(x+dx*m)]==='.') {x+=dx*m;z+=dz*m}}};
     near(Q.x,Q.z);for(const wagon of ge.street.wagons)near(wagon.x,wagon.y);
    }let it=tt("crowd:"+p.id,p.key,p,x,z);it.animK=p.k||1;it.setPosition(x,H(x,z),z);p.len>0||(it.targetHeading=p.h);it.lookTarget=null}}if(ge.street&&!polisFleet)polisFleet=mhTrafficRig();polisFleet?.update(ge.street,De);
-for(let[ve,it]of Ct)it.seen||(X.remove(it.root),it.dispose(),Ct.delete(ve));let st=new Set;for(let ve of ge.chests){let it=ci.get(ve.id);it||(it=L0(h.figure),it.position.set(ve.x,H(ve.x,ve.z),ve.z),it.rotation.y=.3,X.add(it),ci.set(ve.id,it)),st.add(ve.id)}for(let[ve,it]of ci)st.has(ve)||(X.remove(it),it.traverse(qt=>qt.geometry&&qt.geometry.dispose()),ci.delete(ve));const pamoun=Re.id==="alexandria_caesareum"&&Ct.get("npc:alexandria_caesareum_sailor"),atQuay=pamoun&&!te.active&&ge.talkingId==="alexandria_caesareum_sailor";if(atQuay)mhPamounFace(gt,pamoun);polisFleet?.prepare(ge.street,gt);for(let ve of Ct.values())ve.update(ee,De,o.position);polisFleet?.seat(ge.street,gt);if(pamoun)mhPamounPose(pamoun,atQuay?gt:null,De);if(ct&&!Oe&&(fe+=ee,fe>.14)){fe=0;let ve=qe?.biome?qe.biome.sandL:[.6,.5,.4];R.emit(Q.x+(Math.random()-.5)*.1,Q.y+.04,Q.z+(Math.random()-.5)*.1,{vx:(Math.random()-.5)*.3,vy:.25,vz:(Math.random()-.5)*.3,size:.12,grow:.45,life:.75,alpha:.3,color:ve.map(it=>it*1.2)})}for(let ve of oe)Math.random()<ee*5&&T.emit(ve.x+(Math.random()-.5)*.08,ve.y??.55,ve.z+(Math.random()-.5)*.08,{vx:.06+Math.random()*.05,vy:.35+Math.random()*.15,vz:(Math.random()-.5)*.05,size:.16,grow:.5,life:3.6,alpha:.2,color:[.62,.6,.58]});_e(ee,ge,Re,Oe,ne,Ae),vs.set(Q.x,Q.y,Q.z),at(ee,vs,ne,Ae),Re.isSeaVoyage?(Y.rotation.z=Math.sin(De*.55)*.018,Y.rotation.x=Math.sin(De*.41+1)*.012,Y.position.y=Math.sin(De*.7)*.03):(Y.rotation.set(0,0,0),Y.position.y=0),Y.updateMatrixWorld(!0),o.updateMatrixWorld();let Pt=ca(ee,C.focus);for(let ve of k){let it=.9+Math.sin(De*7)*.06+Math.sin(De*13.3)*.04;ve.scale.setScalar((2.4+4.2*Pt.night)*it),ve.material.opacity=.45+.55*Pt.night}let Wt=new O(Q.x,Q.y+.5,Q.z);Re.isSeaVoyage&&Wt.applyMatrix4(Y.matrixWorld);let rt=Wt.clone().applyMatrix4(o.matrixWorldInverse),Ue=Wt.clone().project(o),nt=-rt.z,ht=.98/(nt*Math.tan(Xn.degToRad(o.fov/2)));c.uFocus.value.set(Ue.x,Ue.y,nt),c.uCut.value.set(Re.cutR?yt(ht*Re.cutR,.04,.4):Re.trueScale?Math.max(.4,yt(ht*1.2,.05,.78)):yt(ht*.62,.05,.5),.55,Q.y+.2,C.walk||Oe&&!Re.arch3d||Re.noCut||C.liftT>0||te.b>.05?0:1);{let ve=te.b>.25,it=Ct.get("__player");it&&(it.root.visible=!ve);for(let[qt,ui]of Ct)qt.startsWith("__follower")&&(ui.root.visible=!ve&&!(C.walk&&mhWalkOccludes(ui.root.position,Q)))}if(c.uNearS.value.set(nt*.34,nt*.62),ge.street?c.uNear.value.set(.045,.17):c.uNear.value.set(.8,2.2),Re.indoor){let ve=o.position.x-7.5,it=o.position.z-5,qt=Math.hypot(ve,it)||1;c.uCamXZ.value.set(ve/qt,it/qt)}c.uGroundY.value=0,c.uWind.value=Re.isSeaVoyage?1.6:1;let Je=Oe?.6:(1-Pt.night)*.9;y.points.visible=ut!==qc.low;let ft=Ae*r.getPixelRatio()/(2*Math.tan(Xn.degToRad(o.fov/2)));if(y.update(De,{x:C.focus.x,y:C.focus.y-.2,z:C.focus.z},Oe?6:14,Je*(Oe?.55:.75),ft,Oe?[1,.82,.55]:Pt.sun.map(ve=>Math.min(1,ve*.9+.1))),w.mesh.visible=!Oe&&Pt.night<.5,w.mesh.visible&&w.update(De,7.5,5),R.update(ee,ft),T.update(ee,ft),L.visible=!1,B.visible=!1,I.visible=!1,G.visible=!1,ge.hover&&!ge.paused&&(L.visible=!0,L.position.set(ge.hover.x,H(ge.hover.x,ge.hover.z)+.02,ge.hover.z),L.material.color.set(ge.hover.kind==="walk"?10479824:ge.hover.kind==="blocked"?7829367:16765562),L.material.opacity=.55+.2*Math.sin(De*5)),ge.walkTarget){B.visible=!0,G.visible=!0;let ve=H(ge.walkTarget.x,ge.walkTarget.z)+.025;B.position.set(ge.walkTarget.x,ve,ge.walkTarget.z),G.position.set(ge.walkTarget.x,ve,ge.walkTarget.z);let it=1+.12*Math.sin(De*6);B.scale.setScalar(it)}if(ge.front&&(I.visible=!0,I.position.set(ge.front.x,H(ge.front.x,ge.front.z)+.022,ge.front.z),I.material.opacity=.45+.3*Math.sin(De*4)),Re.isSeaVoyage)for(let ve of[L,B,I,G])ve.visible&&ve.position.applyMatrix4(Y.matrixWorld);axLighting.reflect(It,jt?.group,o,r,ut.shadow);if(Te&&(Te.enabled=!(C.walk&&It?.id==='alexandria_polis')&&C.close&&C.swoop<.05&&te.b<.05&&!(It&&It.id===It.cityNodeId&&!It.indoor)&&It?.id!=='w_tuna_galleries'&&It?.id!=='w_tuna_el_gebel'&&It?.id!=='palmyra'&&It?.id!=='w_rome'&&It?.id!=='w_athens'&&It?.id!=='w_athens_cella'),q.render(ee),fieldMeter?.frame(),K.resize(ne,Ae,Math.min(2,devicePixelRatio||1)),te.b>.2)return!0;for(let ve of ge.markers){if(ge.street&&Math.hypot(ve.x-Q.x,ve.z-Q.z)>6)continue;let it=ve.y*(It?.fieldFigureScale||1)+(ae?ae(ve.x,ve.z)??0:0);if(ve.npcId){let Ii=Ct.get("npc:"+ve.npcId);it=Ii?Ii.pos.y+(Ii.rig.height*Ii.spec.height+.3)*(It?.fieldFigureScale||1):1.25}let qt=gs(ve.x,it,ve.z);if(!qt)continue;let ui=o.position.distanceTo(fn.set(ve.x,it,ve.z)),ji=yt(9/ui,.62,1.05);K.badge(qt[0],qt[1],ve.symbol,ve.color,{scale:ji,kind:ve.kind,pulse:ve.pulse?1:0,t:De,alpha:ve.done?.78:1,hit:{tx:ve.x,tz:ve.z}})}if(!ge.paused&&!ge.street){let ve=gs(Q.x,Q.y+gt.rig.height*gt.spec.height+.26,Q.z);ve&&K.chevron(ve[0],ve[1],De)}if(ge.hover&&ge.hover.label){let ve=gs(ge.hover.x,ge.hover.labelY??1.5,ge.hover.z);ve&&K.label(ve[0],ve[1]-6,ge.hover.label)}if(Ke==="auto"&&Math.floor(De)%10===0)try{localStorage.setItem("mihr3d.hour",ze.toFixed(2))}catch{}return!0}let ri=null,Jn=new la(600,{additive:!0});a.add(Jn.points);let dn=vo(16769696,.25,.33);a.add(dn);let yo=Zh(c,!0),On=new Zs(16767120,0,5,1.5);On.userData.t=-9,a.add(On);function Mo(F){Be(),Jn.clear(),F?ri={...F,start:De,fx:[],arena:null,shake:0,flash:{ally:0,enemy:0},rec:{ally:0,enemy:0}}:(ri=null,Q.init=!1,xe.init=!1,C.swoop=0,We="")}function P(F,ie){ri&&ri.fx.push({kind:F,t:De,isSuper:!!ie,hit:!1})}function Z(F,ie,ee){let ne=(Ue,nt)=>t.isBlocked?t.isBlocked(F,Ue,nt):!1,Ae=(F.npcs||[]).find(Ue=>Ue.id===ie),J=7,Me=5;if(Ae)J=Ae.x,Me=Ae.y;else{let Ue=null,nt=1e9;for(let ht=1;ht<10;ht++)for(let Je=1;Je<15;Je++)if(!ne(Je,ht)){let ft=Math.hypot(Je-7.5,ht-5);ft<nt&&(nt=ft,Ue=[Je,ht])}Ue&&([J,Me]=Ue)}let He=ee?[ee.x-J,ee.z-Me]:[0,1],ge=[[0,1],[1,0],[-1,0],[0,-1]].sort((Ue,nt)=>nt[0]*He[0]+nt[1]*He[1]-(Ue[0]*He[0]+Ue[1]*He[1])),Re=null;for(let[Ue,nt]of ge){let ht=J+Ue,Je=Me+nt,ft=J+2*Ue,ve=Me+2*nt,it=(qt,ui)=>qt>=0&&qt<16&&ui>=0&&ui<11&&(!ne(qt,ui)||ee&&qt===ee.x&&ui===ee.z);if(it(ht,Je)&&it(ft,ve)){Re=[Ue,nt];break}}Re||(Re=ge[0]);let Oe=1.75,Se=J+Re[0]*Oe,ct=Me+Re[1]*Oe,Ce=-Re[0],gt=-Re[1],st=(Ue,nt)=>{let ht=0;for(let Je=1;Je<=3;Je++)for(let ft of[.25,.75]){let ve=Math.round(Se+Ce*Oe*ft+Ue*Je),it=Math.round(ct+gt*Oe*ft+nt*Je);ve>=0&&ve<16&&it>=0&&it<11&&!ne(ve,it)&&ht++}return ht},Pt=-gt,Wt=Ce,rt=(Ue,nt)=>{let ht=0;for(let Je of[1.6,2.4,3.2]){let ft=Math.round((J+Se)/2+Ue*Je),ve=Math.round((Me+ct)/2+nt*Je);(ft<0||ft>15||ve<0||ve>10||!ne(ft,ve))&&(ht+=2)}return ht};return st(gt,-Ce)+rt(gt,-Ce)>st(Pt,Wt)+rt(Pt,Wt)&&(Pt=gt,Wt=-Ce),{ex:J,ez:Me,ax:Se,az:ct,vx:Ce,vz:gt,px:Pt,pz:Wt,len:Oe,mx:(J+Se)/2,mz:(Me+ct)/2,cx:Se-Ce*.9-Pt*.65,cz:ct-gt*.9-Wt*.65}}let re=new O;function j(F,ie,ee){let ne=t.battleFrame&&t.battleFrame();if(!ne)return!1;o.clearViewOffset(),o.updateProjectionMatrix(),ne.zoneKey!==$t&&(he(ne.zone,ne.zoneKey),C.swoop=0,ce.classList.remove("out"));let Ae=ne.zone;ri.arena||(ri.arena=Z(Ae,ne.enemyNpcId,ne.playerTile));let J=ri.arena,Me=De;for(let lt of Ct.values())lt.seen=!1;let He=tt("bat:ally",ne.allyKey||"adda",null,J.ax,J.az),ge=tt("bat:enemy",ne.enemyKey||"greek_philosopher",ne.enemyNpc||{id:"bat-enemy-"+(ne.enemyKey||""),name:ne.enemyName||""},J.ex,J.ez),Re=ne.companionKey?tt("bat:comp",ne.companionKey,{id:"__follower_"+ne.companionKey},J.cx,J.cz):null;for(let lt of Ae.npcs||[]){if(lt.role==="chest"||lt.id===ne.enemyNpcId||Math.hypot(lt.x-J.mx,lt.y-J.mz)<1.4||Math.hypot(lt.x-J.ax,lt.y-J.az)<1||Math.hypot(lt.x-J.cx,lt.y-J.cz)<.8)continue;{let Tn=lt.x-J.mx,fa=lt.y-J.mz,zn=Tn*J.px+fa*J.pz,So=Math.abs(Tn*J.vx+fa*J.vz);if(zn>.4&&So<2.6)continue}let Pi=tt("npc:"+lt.id,lt.sprite||"oasis_healer",lt,lt.x,lt.y);Pi.setPosition(lt.x,H(lt.x,lt.y),lt.y),Pi.targetHeading=Math.atan2(J.mx-lt.x,J.mz-lt.y),Pi.lookTarget={x:J.mx,y:.85,z:J.mz},Pi.talk=0}for(let[lt,Pi]of Ct)Pi.seen||(X.remove(Pi.root),Pi.dispose(),Ct.delete(lt));let Oe=0,Se=0;for(let lt of ri.fx){let Pi=Me-lt.t,Tn=lt.kind==="allyAttack",fa=Tn?He:ge,zn=Tn?ge:He,So=Math.sin(yt(Pi/.55,0,1)*Math.PI);Tn?Oe=Math.max(Oe,So):Se=Math.max(Se,So);let z0=.42,bo=yt((Pi-.08)/z0,0,1);if(Pi>.08&&bo<1){let da=N0(bo),Ao=zs(fa.pos.x,zn.pos.x,da),wo=zs(fa.pos.z,zn.pos.z,da),Kc=.62+Math.sin(bo*Math.PI)*.32,pa=lt.isSuper?9:6;for(let jh=0;jh<pa*2;jh++)Jn.emit(Ao+(Math.random()-.5)*.1,Kc+(Math.random()-.5)*.1,wo+(Math.random()-.5)*.1,{vx:(Math.random()-.5)*.35,vy:(Math.random()-.3)*.35,vz:(Math.random()-.5)*.35,size:.06+Math.random()*.08,grow:-.06,life:.4+Math.random()*.4,alpha:1,color:Tn?lt.isSuper?[.95,.7,.3]:[.85,.55,.2]:[.85,.22,.14]})}else if(bo>=1&&!lt.hit){lt.hit=!0,ri.shake=lt.isSuper?.5:.32;let da=Tn?"enemy":"ally";ri.flash[da]=Me+.22,ri.rec[da]=Me;for(let Ao=0;Ao<(lt.isSuper?70:44);Ao++){let wo=Math.random()*Xt,Kc=(Math.random()-.3)*1.4,pa=.8+Math.random()*1.6;Jn.emit(zn.pos.x,.68,zn.pos.z,{vx:Math.cos(wo)*pa,vy:Kc*pa,vz:Math.sin(wo)*pa,size:.045+Math.random()*.07,grow:-.02,life:.4+Math.random()*.5,alpha:1,color:Tn?[.9,.62,.26]:[.9,.26,.16]})}dn.userData={t:Me,x:zn.pos.x,z:zn.pos.z,col:Tn?16769696:16747120},On.position.set(zn.pos.x,.9,zn.pos.z),On.color.set(Tn?16767120:16743002),On.userData.t=Me}}ri.fx=ri.fx.filter(lt=>Me-lt.t<2.5);let ct=lt=>{let Pi=Me-ri.rec[lt];return Pi>=0&&Pi<.6?Math.sin(Pi/.6*Math.PI):0},Ce=ct("ally"),gt=ct("enemy"),st=N0(yt((Me-ri.start)/1.4,0,1)),Pt=(1-st)*.9;He.setPosition(J.ax-J.vx*Pt+J.vx*(Oe*.3-Ce*.2),H(J.ax,J.az),J.az-J.vz*Pt+J.vz*(Oe*.3-Ce*.2)),ge.setPosition(J.ex+J.vx*Pt-J.vx*(Se*.3-gt*.2),H(J.ex,J.ez),J.ez+J.vz*Pt-J.vz*(Se*.3-gt*.2)),He.targetHeading=Math.atan2(J.vx,J.vz),ge.targetHeading=Math.atan2(-J.vx,-J.vz),He.lookTarget={x:ge.pos.x,y:ge.pos.y+.86,z:ge.pos.z},ge.lookTarget={x:He.pos.x,y:He.pos.y+.86,z:He.pos.z};let Wt=ne.answered&&!ne.finished?1:0,rt=!ne.answered&&!ne.finished?.7:0;He.talk+=(Wt-He.talk)*(1-Math.exp(-F*4)),ge.talk+=(rt-ge.talk)*(1-Math.exp(-F*4)),He.setFlash(Me<ri.flash.ally?yo:null),ge.setFlash(Me<ri.flash.enemy?yo:null),Re&&(Re.setPosition(J.cx,H(J.cx,J.cz),J.cz),Re.targetHeading=Math.atan2(J.ex-J.cx,J.ez-J.cz),Re.lookTarget={x:ge.pos.x,y:ge.pos.y+.86,z:ge.pos.z});for(let lt of Ct.values())lt.update(F,De,o.position);let Ue=ie/ee,nt=Math.tan(Xn.degToRad(o.fov/2)),ht=yt(Math.max(2.35,J.len*1.75/(2*nt*Ue),1.25/(2*nt)),2.2,8)*(1+(1-st)*.7),Je=Math.sin(Me*.21)*.16+(Oe-Se)*.06,ft=(He.pos.x+ge.pos.x)/2,ve=(He.pos.z+ge.pos.z)/2,it=ft+J.px*ht*Math.cos(Je)+J.vx*ht*Math.sin(Je),qt=ve+J.pz*ht*Math.cos(Je)+J.vz*ht*Math.sin(Je);ri.shake*=Math.exp(-F*7);let ui=ri.shake;o.position.set(it+(Math.random()-.5)*ui*.06,1.02+ht*.13+(1-st)*.8+(Math.random()-.5)*ui*.05,qt+(Math.random()-.5)*ui*.06),o.lookAt(ft,.64+(1-st)*.1,ve),o.updateMatrixWorld(),Y.rotation.set(0,0,0),Y.position.y=0,Y.updateMatrixWorld(!0),C.focus.set(ft,0,ve);let ji=ca(F,C.focus);c.uCut.value.w=0,c.uNearS.value.set(.3,.8),c.uNear.value.set(.05,.3);let Ii=ee*r.getPixelRatio()/(2*nt);y.update(De,{x:ft,y:0,z:ve},7,(1-ji.night)*.7,Ii,ji.sun.map(lt=>Math.min(1,lt*.9+.1))),w.mesh.visible=!1,L.visible=B.visible=I.visible=G.visible=!1,Jn.update(F,Ii),R.update(F,Ii),T.update(F,Ii);let pn=dn.userData;if(pn&&pn.t!==void 0&&Me-pn.t<.55){let lt=(Me-pn.t)/.55;dn.visible=!0,dn.position.set(pn.x,H(pn.x,pn.z)+.03,pn.z),dn.scale.setScalar(1+lt*3.2),dn.material.opacity=(1-lt)*.9,dn.material.color.set(pn.col)}else dn.visible=!1;{let lt=Me-On.userData.t;On.intensity=lt<.5?(1-lt/.5)*9:0}return Te&&(Te.enabled=!1),q.render(F),!0}function $(F){if(C.walk&&!te.active&&(F==="zoom-in"||F==="zoom-out")){C.walkDist=yt((C.walkDist||3.6)*(F==="zoom-in"?.8:1.25),1.9,5.8);return}if(F==="lens-left"&&(C.yawT-=Math.PI/2,C.close=C.close||!0),F==="lens-right"&&(C.yawT+=Math.PI/2),F==="lens-zoom"&&(C.close=!C.close,C.close&&(C.distT=10)),F==="zoom-in"&&(C.close=!0,C.distT=yt(C.distT*.8,4.2,20)),F==="zoom-out"&&(C.close&&C.distT>=19.5?C.close=!1:C.distT=yt(C.distT*1.25,4.2,20)),F==="landmark-view"){let ie=qe&&qe.monuments||[];if(ie.length){let ee=ie.slice().sort((Ae,J)=>(J.main?1:0)-(Ae.main?1:0));C.monIndex=((C.monIndex??-1)+1)%ee.length;let ne=ee[C.monIndex];return C.close=!0,C.yawT=Math.atan2(ne.x-Q.x,-(ne.z-Q.z)),Dt(ne),ne.name}return null}if(F==="landmark-exit")return te.active=!1,C.monIndex=-1,null;if(F==="zoom-in"&&te.active)return te.fovT=yt(te.fovT*.7,1.5,40),null;if(F==="zoom-out"&&te.active)return te.fovT>=30?te.active=!1:te.fovT=yt(te.fovT*1.4,1.5,40),null;F!=="landmark-view"&&(C.liftT=0,C.monIndex=-1,te.active=!1),F==="reset-view"&&(C.yawT=Math.round(C.yawT/(Math.PI/2))*(Math.PI/2)-.5,C.pitchT=.56,C.distT=9.5,C.close=!0)}function Ge(F){let ie=["up","right","down","left"],ee=Math.round((C.yawT+(C.walk?0:.28))/(Math.PI/2));return ie[(ie.indexOf(F)+(ee%4+4)%4)%4]}function et(){D=!0,Be(),jt&&(jt.dispose(),Y.remove(jt.group)),q&&q.dispose(),S&&S.dispose(),b.dispose(),y.dispose(),w.dispose(),R.dispose(),T.dispose(),_.dispose(),Object.values(h).forEach(F=>F.dispose()),fieldMeter?.dispose(),r.dispose(),ce.remove()}return{render:Zc,control:$,direction:Ge,dispose:et,pick:Fn,pickFieldPainting,setQuality:F=>li(F),getQuality:()=>$e,setTimeMode:F=>{Ke=F},getTimeMode:()=>Ke,getHour:()=>ze,isClose:()=>C.close,monuments:()=>(qe&&qe.monuments||[]).map(F=>F.name),orbit:(F,ie)=>{C.yawT-=F*.06,C.pitchT=yt(C.pitchT+ie*.035,.04,1.3),C.close||(C.close=!0)},setBattle:Mo,battleFx:P,inBattle:()=>!!ri,yaw:()=>C.yaw,walkPose:()=>C.walk&&!te.active&&!ri&&me.e<.01?{
+for(let[ve,it]of Ct)it.seen||(X.remove(it.root),it.dispose(),Ct.delete(ve));let st=new Set;for(let ve of ge.chests){let it=ci.get(ve.id);it||(it=L0(h.figure),it.position.set(ve.x,H(ve.x,ve.z),ve.z),it.rotation.y=.3,X.add(it),ci.set(ve.id,it)),st.add(ve.id)}for(let[ve,it]of ci)st.has(ve)||(X.remove(it),it.traverse(qt=>qt.geometry&&qt.geometry.dispose()),ci.delete(ve));const pamoun=Re.id==="alexandria_caesareum"&&Ct.get("npc:alexandria_caesareum_sailor"),atQuay=pamoun&&!te.active&&ge.talkingId==="alexandria_caesareum_sailor";if(atQuay)mhPamounFace(gt,pamoun);polisFleet?.prepare(ge.street,gt);for(let ve of Ct.values())ve.update(ee,De,o.position);polisFleet?.seat(ge.street,gt);if(pamoun)mhPamounPose(pamoun,atQuay?gt:null,De);if(ct&&!Oe&&(fe+=ee,fe>.14)){fe=0;let ve=qe?.biome?qe.biome.sandL:[.6,.5,.4];R.emit(Q.x+(Math.random()-.5)*.1,Q.y+.04,Q.z+(Math.random()-.5)*.1,{vx:(Math.random()-.5)*.3,vy:.25,vz:(Math.random()-.5)*.3,size:.12,grow:.45,life:.75,alpha:.3,color:ve.map(it=>it*1.2)})}for(let ve of oe)Math.random()<ee*5&&T.emit(ve.x+(Math.random()-.5)*.08,ve.y??.55,ve.z+(Math.random()-.5)*.08,{vx:.06+Math.random()*.05,vy:.35+Math.random()*.15,vz:(Math.random()-.5)*.05,size:.16,grow:.5,life:3.6,alpha:.2,color:[.62,.6,.58]});_e(ee,ge,Re,Oe,ne,Ae),vs.set(Q.x,Q.y,Q.z),at(ee,vs,ne,Ae),Re.isSeaVoyage?(Y.rotation.z=Math.sin(De*.55)*.018,Y.rotation.x=Math.sin(De*.41+1)*.012,Y.position.y=Math.sin(De*.7)*.03):(Y.rotation.set(0,0,0),Y.position.y=0),Y.updateMatrixWorld(!0),o.updateMatrixWorld();let Pt=ca(ee,C.focus);for(let ve of k){let it=.9+Math.sin(De*7)*.06+Math.sin(De*13.3)*.04;ve.scale.setScalar((2.4+4.2*Pt.night)*it),ve.material.opacity=.45+.55*Pt.night}let Wt=new O(Q.x,Q.y+.5,Q.z);Re.isSeaVoyage&&Wt.applyMatrix4(Y.matrixWorld);let rt=Wt.clone().applyMatrix4(o.matrixWorldInverse),Ue=Wt.clone().project(o),nt=-rt.z,ht=.98/(nt*Math.tan(Xn.degToRad(o.fov/2)));c.uFocus.value.set(Ue.x,Ue.y,nt),c.uCut.value.set(Re.cutR?yt(ht*Re.cutR,.04,.4):Re.trueScale?Math.max(.4,yt(ht*1.2,.05,.78)):yt(ht*.62,.05,.5),.55,Q.y+.2,C.walk||Oe&&!Re.arch3d||Re.noCut||C.liftT>0||te.b>.05?0:1);{let ve=te.b>.25,it=Ct.get("__player");it&&(it.root.visible=!ve);for(let[qt,ui]of Ct)qt.startsWith("__follower")&&(ui.root.visible=!ve&&!(C.walk&&mhWalkOccludes(ui.root.position,Q)))}if(c.uNearS.value.set(nt*.34,nt*.62),ge.street?c.uNear.value.set(.045,.17):c.uNear.value.set(.8,2.2),Re.indoor){if(mhInscribedInterior(Re)){c.uInterior.value=C.walk||Re.noCut?0:1;if(C.walk)c.uNear.value.set(.14,.46)}let ve=o.position.x-7.5,it=o.position.z-5,qt=Math.hypot(ve,it)||1;c.uCamXZ.value.set(ve/qt,it/qt)}c.uGroundY.value=0,c.uWind.value=Re.isSeaVoyage?1.6:1;let Je=Oe?.6:(1-Pt.night)*.9;y.points.visible=ut!==qc.low;let ft=Ae*r.getPixelRatio()/(2*Math.tan(Xn.degToRad(o.fov/2)));if(y.update(De,{x:C.focus.x,y:C.focus.y-.2,z:C.focus.z},Oe?6:14,Je*(Oe?.55:.75),ft,Oe?[1,.82,.55]:Pt.sun.map(ve=>Math.min(1,ve*.9+.1))),w.mesh.visible=!Oe&&Pt.night<.5,w.mesh.visible&&w.update(De,7.5,5),R.update(ee,ft),T.update(ee,ft),L.visible=!1,B.visible=!1,I.visible=!1,G.visible=!1,ge.hover&&!ge.paused&&(L.visible=!0,L.position.set(ge.hover.x,H(ge.hover.x,ge.hover.z)+.02,ge.hover.z),L.material.color.set(ge.hover.kind==="walk"?10479824:ge.hover.kind==="blocked"?7829367:16765562),L.material.opacity=.55+.2*Math.sin(De*5)),ge.walkTarget){B.visible=!0,G.visible=!0;let ve=H(ge.walkTarget.x,ge.walkTarget.z)+.025;B.position.set(ge.walkTarget.x,ve,ge.walkTarget.z),G.position.set(ge.walkTarget.x,ve,ge.walkTarget.z);let it=1+.12*Math.sin(De*6);B.scale.setScalar(it)}if(ge.front&&(I.visible=!0,I.position.set(ge.front.x,H(ge.front.x,ge.front.z)+.022,ge.front.z),I.material.opacity=.45+.3*Math.sin(De*4)),Re.isSeaVoyage)for(let ve of[L,B,I,G])ve.visible&&ve.position.applyMatrix4(Y.matrixWorld);axLighting.reflect(It,jt?.group,o,r,ut.shadow);if(Te&&(Te.enabled=!(C.walk&&It?.id==='alexandria_polis')&&C.close&&C.swoop<.05&&te.b<.05&&!mhInscribedInterior(It)&&!(It&&It.id===It.cityNodeId&&!It.indoor)&&It?.id!=='w_tuna_galleries'&&It?.id!=='w_tuna_el_gebel'&&It?.id!=='palmyra'&&It?.id!=='w_rome'&&It?.id!=='w_athens'&&It?.id!=='w_athens_cella'),q.render(ee),fieldMeter?.frame(),K.resize(ne,Ae,Math.min(2,devicePixelRatio||1)),te.b>.2)return!0;for(let ve of ge.markers){if(ge.street&&Math.hypot(ve.x-Q.x,ve.z-Q.z)>6)continue;let it=ve.y*(It?.fieldFigureScale||1)+(ae?ae(ve.x,ve.z)??0:0);if(ve.npcId){let Ii=Ct.get("npc:"+ve.npcId);it=Ii?Ii.pos.y+(Ii.rig.height*Ii.spec.height+.3)*(It?.fieldFigureScale||1):1.25}let qt=gs(ve.x,it,ve.z);if(!qt)continue;let ui=o.position.distanceTo(fn.set(ve.x,it,ve.z)),ji=yt(9/ui,.62,1.05);K.badge(qt[0],qt[1],ve.symbol,ve.color,{scale:ji,kind:ve.kind,pulse:ve.pulse?1:0,t:De,alpha:ve.done?.78:1,hit:{tx:ve.x,tz:ve.z}})}if(!ge.paused&&!ge.street){let ve=gs(Q.x,Q.y+gt.rig.height*gt.spec.height+.26,Q.z);ve&&K.chevron(ve[0],ve[1],De)}if(ge.hover&&ge.hover.label){let ve=gs(ge.hover.x,ge.hover.labelY??1.5,ge.hover.z);ve&&K.label(ve[0],ve[1]-6,ge.hover.label)}if(Ke==="auto"&&Math.floor(De)%10===0)try{localStorage.setItem("mihr3d.hour",ze.toFixed(2))}catch{}return!0}let ri=null,Jn=new la(600,{additive:!0});a.add(Jn.points);let dn=vo(16769696,.25,.33);a.add(dn);let yo=Zh(c,!0),On=new Zs(16767120,0,5,1.5);On.userData.t=-9,a.add(On);function Mo(F){Be(),Jn.clear(),F?ri={...F,start:De,fx:[],arena:null,shake:0,flash:{ally:0,enemy:0},rec:{ally:0,enemy:0}}:(ri=null,Q.init=!1,xe.init=!1,C.swoop=0,We="")}function P(F,ie){ri&&ri.fx.push({kind:F,t:De,isSuper:!!ie,hit:!1})}function Z(F,ie,ee){let ne=(Ue,nt)=>t.isBlocked?t.isBlocked(F,Ue,nt):!1,Ae=(F.npcs||[]).find(Ue=>Ue.id===ie),J=7,Me=5;if(Ae)J=Ae.x,Me=Ae.y;else{let Ue=null,nt=1e9;for(let ht=1;ht<10;ht++)for(let Je=1;Je<15;Je++)if(!ne(Je,ht)){let ft=Math.hypot(Je-7.5,ht-5);ft<nt&&(nt=ft,Ue=[Je,ht])}Ue&&([J,Me]=Ue)}let He=ee?[ee.x-J,ee.z-Me]:[0,1],ge=[[0,1],[1,0],[-1,0],[0,-1]].sort((Ue,nt)=>nt[0]*He[0]+nt[1]*He[1]-(Ue[0]*He[0]+Ue[1]*He[1])),Re=null;for(let[Ue,nt]of ge){let ht=J+Ue,Je=Me+nt,ft=J+2*Ue,ve=Me+2*nt,it=(qt,ui)=>qt>=0&&qt<16&&ui>=0&&ui<11&&(!ne(qt,ui)||ee&&qt===ee.x&&ui===ee.z);if(it(ht,Je)&&it(ft,ve)){Re=[Ue,nt];break}}Re||(Re=ge[0]);let Oe=1.75,Se=J+Re[0]*Oe,ct=Me+Re[1]*Oe,Ce=-Re[0],gt=-Re[1],st=(Ue,nt)=>{let ht=0;for(let Je=1;Je<=3;Je++)for(let ft of[.25,.75]){let ve=Math.round(Se+Ce*Oe*ft+Ue*Je),it=Math.round(ct+gt*Oe*ft+nt*Je);ve>=0&&ve<16&&it>=0&&it<11&&!ne(ve,it)&&ht++}return ht},Pt=-gt,Wt=Ce,rt=(Ue,nt)=>{let ht=0;for(let Je of[1.6,2.4,3.2]){let ft=Math.round((J+Se)/2+Ue*Je),ve=Math.round((Me+ct)/2+nt*Je);(ft<0||ft>15||ve<0||ve>10||!ne(ft,ve))&&(ht+=2)}return ht};return st(gt,-Ce)+rt(gt,-Ce)>st(Pt,Wt)+rt(Pt,Wt)&&(Pt=gt,Wt=-Ce),{ex:J,ez:Me,ax:Se,az:ct,vx:Ce,vz:gt,px:Pt,pz:Wt,len:Oe,mx:(J+Se)/2,mz:(Me+ct)/2,cx:Se-Ce*.9-Pt*.65,cz:ct-gt*.9-Wt*.65}}let re=new O;function j(F,ie,ee){let ne=t.battleFrame&&t.battleFrame();if(!ne)return!1;o.clearViewOffset(),o.updateProjectionMatrix(),ne.zoneKey!==$t&&(he(ne.zone,ne.zoneKey),C.swoop=0,ce.classList.remove("out"));let Ae=ne.zone;ri.arena||(ri.arena=Z(Ae,ne.enemyNpcId,ne.playerTile));let J=ri.arena,Me=De;for(let lt of Ct.values())lt.seen=!1;let He=tt("bat:ally",ne.allyKey||"adda",null,J.ax,J.az),ge=tt("bat:enemy",ne.enemyKey||"greek_philosopher",ne.enemyNpc||{id:"bat-enemy-"+(ne.enemyKey||""),name:ne.enemyName||""},J.ex,J.ez),Re=ne.companionKey?tt("bat:comp",ne.companionKey,{id:"__follower_"+ne.companionKey},J.cx,J.cz):null;for(let lt of Ae.npcs||[]){if(lt.role==="chest"||lt.id===ne.enemyNpcId||Math.hypot(lt.x-J.mx,lt.y-J.mz)<1.4||Math.hypot(lt.x-J.ax,lt.y-J.az)<1||Math.hypot(lt.x-J.cx,lt.y-J.cz)<.8)continue;{let Tn=lt.x-J.mx,fa=lt.y-J.mz,zn=Tn*J.px+fa*J.pz,So=Math.abs(Tn*J.vx+fa*J.vz);if(zn>.4&&So<2.6)continue}let Pi=tt("npc:"+lt.id,lt.sprite||"oasis_healer",lt,lt.x,lt.y);Pi.setPosition(lt.x,H(lt.x,lt.y),lt.y),Pi.targetHeading=Math.atan2(J.mx-lt.x,J.mz-lt.y),Pi.lookTarget={x:J.mx,y:.85,z:J.mz},Pi.talk=0}for(let[lt,Pi]of Ct)Pi.seen||(X.remove(Pi.root),Pi.dispose(),Ct.delete(lt));let Oe=0,Se=0;for(let lt of ri.fx){let Pi=Me-lt.t,Tn=lt.kind==="allyAttack",fa=Tn?He:ge,zn=Tn?ge:He,So=Math.sin(yt(Pi/.55,0,1)*Math.PI);Tn?Oe=Math.max(Oe,So):Se=Math.max(Se,So);let z0=.42,bo=yt((Pi-.08)/z0,0,1);if(Pi>.08&&bo<1){let da=N0(bo),Ao=zs(fa.pos.x,zn.pos.x,da),wo=zs(fa.pos.z,zn.pos.z,da),Kc=.62+Math.sin(bo*Math.PI)*.32,pa=lt.isSuper?9:6;for(let jh=0;jh<pa*2;jh++)Jn.emit(Ao+(Math.random()-.5)*.1,Kc+(Math.random()-.5)*.1,wo+(Math.random()-.5)*.1,{vx:(Math.random()-.5)*.35,vy:(Math.random()-.3)*.35,vz:(Math.random()-.5)*.35,size:.06+Math.random()*.08,grow:-.06,life:.4+Math.random()*.4,alpha:1,color:Tn?lt.isSuper?[.95,.7,.3]:[.85,.55,.2]:[.85,.22,.14]})}else if(bo>=1&&!lt.hit){lt.hit=!0,ri.shake=lt.isSuper?.5:.32;let da=Tn?"enemy":"ally";ri.flash[da]=Me+.22,ri.rec[da]=Me;for(let Ao=0;Ao<(lt.isSuper?70:44);Ao++){let wo=Math.random()*Xt,Kc=(Math.random()-.3)*1.4,pa=.8+Math.random()*1.6;Jn.emit(zn.pos.x,.68,zn.pos.z,{vx:Math.cos(wo)*pa,vy:Kc*pa,vz:Math.sin(wo)*pa,size:.045+Math.random()*.07,grow:-.02,life:.4+Math.random()*.5,alpha:1,color:Tn?[.9,.62,.26]:[.9,.26,.16]})}dn.userData={t:Me,x:zn.pos.x,z:zn.pos.z,col:Tn?16769696:16747120},On.position.set(zn.pos.x,.9,zn.pos.z),On.color.set(Tn?16767120:16743002),On.userData.t=Me}}ri.fx=ri.fx.filter(lt=>Me-lt.t<2.5);let ct=lt=>{let Pi=Me-ri.rec[lt];return Pi>=0&&Pi<.6?Math.sin(Pi/.6*Math.PI):0},Ce=ct("ally"),gt=ct("enemy"),st=N0(yt((Me-ri.start)/1.4,0,1)),Pt=(1-st)*.9;He.setPosition(J.ax-J.vx*Pt+J.vx*(Oe*.3-Ce*.2),H(J.ax,J.az),J.az-J.vz*Pt+J.vz*(Oe*.3-Ce*.2)),ge.setPosition(J.ex+J.vx*Pt-J.vx*(Se*.3-gt*.2),H(J.ex,J.ez),J.ez+J.vz*Pt-J.vz*(Se*.3-gt*.2)),He.targetHeading=Math.atan2(J.vx,J.vz),ge.targetHeading=Math.atan2(-J.vx,-J.vz),He.lookTarget={x:ge.pos.x,y:ge.pos.y+.86,z:ge.pos.z},ge.lookTarget={x:He.pos.x,y:He.pos.y+.86,z:He.pos.z};let Wt=ne.answered&&!ne.finished?1:0,rt=!ne.answered&&!ne.finished?.7:0;He.talk+=(Wt-He.talk)*(1-Math.exp(-F*4)),ge.talk+=(rt-ge.talk)*(1-Math.exp(-F*4)),He.setFlash(Me<ri.flash.ally?yo:null),ge.setFlash(Me<ri.flash.enemy?yo:null),Re&&(Re.setPosition(J.cx,H(J.cx,J.cz),J.cz),Re.targetHeading=Math.atan2(J.ex-J.cx,J.ez-J.cz),Re.lookTarget={x:ge.pos.x,y:ge.pos.y+.86,z:ge.pos.z});for(let lt of Ct.values())lt.update(F,De,o.position);let Ue=ie/ee,nt=Math.tan(Xn.degToRad(o.fov/2)),ht=yt(Math.max(2.35,J.len*1.75/(2*nt*Ue),1.25/(2*nt)),2.2,8)*(1+(1-st)*.7),Je=Math.sin(Me*.21)*.16+(Oe-Se)*.06,ft=(He.pos.x+ge.pos.x)/2,ve=(He.pos.z+ge.pos.z)/2,it=ft+J.px*ht*Math.cos(Je)+J.vx*ht*Math.sin(Je),qt=ve+J.pz*ht*Math.cos(Je)+J.vz*ht*Math.sin(Je);ri.shake*=Math.exp(-F*7);let ui=ri.shake;o.position.set(it+(Math.random()-.5)*ui*.06,1.02+ht*.13+(1-st)*.8+(Math.random()-.5)*ui*.05,qt+(Math.random()-.5)*ui*.06),o.lookAt(ft,.64+(1-st)*.1,ve),o.updateMatrixWorld(),Y.rotation.set(0,0,0),Y.position.y=0,Y.updateMatrixWorld(!0),C.focus.set(ft,0,ve);let ji=ca(F,C.focus);c.uCut.value.w=0,c.uNearS.value.set(.3,.8),c.uNear.value.set(.05,.3);let Ii=ee*r.getPixelRatio()/(2*nt);y.update(De,{x:ft,y:0,z:ve},7,(1-ji.night)*.7,Ii,ji.sun.map(lt=>Math.min(1,lt*.9+.1))),w.mesh.visible=!1,L.visible=B.visible=I.visible=G.visible=!1,Jn.update(F,Ii),R.update(F,Ii),T.update(F,Ii);let pn=dn.userData;if(pn&&pn.t!==void 0&&Me-pn.t<.55){let lt=(Me-pn.t)/.55;dn.visible=!0,dn.position.set(pn.x,H(pn.x,pn.z)+.03,pn.z),dn.scale.setScalar(1+lt*3.2),dn.material.opacity=(1-lt)*.9,dn.material.color.set(pn.col)}else dn.visible=!1;{let lt=Me-On.userData.t;On.intensity=lt<.5?(1-lt/.5)*9:0}return Te&&(Te.enabled=!1),q.render(F),!0}function $(F){if(C.walk&&!te.active&&(F==="zoom-in"||F==="zoom-out")){C.walkDist=yt((C.walkDist||3.6)*(F==="zoom-in"?.8:1.25),1.9,5.8);return}if(F==="lens-left"&&(C.yawT-=Math.PI/2,C.close=C.close||!0),F==="lens-right"&&(C.yawT+=Math.PI/2),F==="lens-zoom"&&(C.close=!C.close,C.close&&(C.distT=10)),F==="zoom-in"&&(C.close=!0,C.distT=yt(C.distT*.8,4.2,20)),F==="zoom-out"&&(C.close&&C.distT>=19.5?C.close=!1:C.distT=yt(C.distT*1.25,4.2,20)),F==="landmark-view"){let ie=qe&&qe.monuments||[];if(ie.length){let ee=ie.slice().sort((Ae,J)=>(J.main?1:0)-(Ae.main?1:0));C.monIndex=((C.monIndex??-1)+1)%ee.length;let ne=ee[C.monIndex];return C.close=!0,C.yawT=Math.atan2(ne.x-Q.x,-(ne.z-Q.z)),Dt(ne),ne.name}return null}if(F==="landmark-exit")return te.active=!1,C.monIndex=-1,null;if(F==="zoom-in"&&te.active)return te.fovT=yt(te.fovT*.7,1.5,40),null;if(F==="zoom-out"&&te.active)return te.fovT>=30?te.active=!1:te.fovT=yt(te.fovT*1.4,1.5,40),null;F!=="landmark-view"&&(C.liftT=0,C.monIndex=-1,te.active=!1),F==="reset-view"&&(C.yawT=Math.round(C.yawT/(Math.PI/2))*(Math.PI/2)-.5,C.pitchT=.56,C.distT=9.5,C.close=!0)}function Ge(F){let ie=["up","right","down","left"],ee=Math.round((C.yawT+(C.walk?0:.28))/(Math.PI/2));return ie[(ie.indexOf(F)+(ee%4+4)%4)%4]}function et(){D=!0,Be(),jt&&(jt.dispose(),Y.remove(jt.group)),q&&q.dispose(),S&&S.dispose(),b.dispose(),y.dispose(),w.dispose(),R.dispose(),T.dispose(),_.dispose(),Object.values(h).forEach(F=>F.dispose()),fieldMeter?.dispose(),r.dispose(),ce.remove()}return{render:Zc,control:$,direction:Ge,dispose:et,pick:Fn,pickFieldPainting,setQuality:F=>li(F),getQuality:()=>$e,setTimeMode:F=>{Ke=F},getTimeMode:()=>Ke,getHour:()=>ze,isClose:()=>C.close,monuments:()=>(qe&&qe.monuments||[]).map(F=>F.name),orbit:(F,ie)=>{C.yawT-=F*.06,C.pitchT=yt(C.pitchT+ie*.035,.04,1.3),C.close||(C.close=!0)},setBattle:Mo,battleFx:P,inBattle:()=>!!ri,yaw:()=>C.yaw,walkPose:()=>C.walk&&!te.active&&!ri&&me.e<.01?{
             zone:It?.id,yaw:Math.atan2(Math.sin(C.yawT),Math.cos(C.yawT)),pitch:yt(C.pitchT,.04,.63),distance:yt(C.walkDist||3.6,1.9,5.8)
           }:null,probe:(F,ie)=>({h:qe&&qe.heightAt?qe.heightAt(F,ie):null,g:H(F,ie),mons:(qe&&qe.monuments||[]).map(ee=>[ee.name,+ee.x.toFixed(1),+ee.z.toFixed(1),+ee.y.toFixed(2),+ee.height.toFixed(1)]).slice(0,4)}),info:()=>({painting:jt?.fieldPainting?.panel.visible?jt.fieldPainting.key:null,quality:$e,dynScale:Ze,frameAvg:vt,land:{active:te.active,b:+te.b.toFixed(2),fov:+te.fov.toFixed(1),fovT:+te.fovT.toFixed(1),mon:te.mon&&te.mon.name,eye:te.eyeBase.toArray().map(F=>+F.toFixed(1))},talk:{e:+me.e.toFixed(2),id:me.id,yaw:+me.yaw.toFixed(2),focus:me.focus.toArray().map(F=>+F.toFixed(2))},player:[Q.x,Q.y,Q.z].map(F=>+F.toFixed(2)),cam:{dist:+C.dist.toFixed(2),distT:C.distT,close:C.close,yaw:+C.yaw.toFixed(2),pitch:+C.pitch.toFixed(2),swoop:C.swoop},camPos:o.position.toArray().map(F=>+F.toFixed(2)),triangles:r.info.render.triangles,calls:r.info.render.calls,hour:ze}),renderer:r}}// Each position uses the existing street edge, quay, or raised masonry in the city model.
 // x, z, surface height, yaw (radians), and the width of the image in map tiles.

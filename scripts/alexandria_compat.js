@@ -20,6 +20,35 @@
     const cloth=['#985034','#bb8f52','#3e7a77','#966046','#707e65'];
     const plaster=['#fff1d4','#f7e0af','#f8ecd4','#efd1ab','#e6c090'];
     const wood='#80502e',cream='#ffedbd',dark='#432e20';
+    // Match the main field's diagonal mole. The grid still defines travel,
+    // but both visible banks run continuously between the two landings.
+    const moleX=z=>279.5+(z-164.5)*4/11;
+    const bank=11.25;
+    for(let z=Math.max(160,z0-radius);z<=Math.min(279,z0+radius);z++){
+      const center=moleX(z);
+      if(Math.abs(center-x0)>radius+bank+1)continue;
+      for(const side of [-1,1]){
+        // Adjacent cross sections share their vertices, including where
+        // the small patches are rebuilt on either side of a camera step.
+        const k=mix(z,side);
+        const strip=(a,b,y0,y1,c,shade=1)=>{
+          if(Math.abs(center+side*(a+b)/2-x0)>radius+1+(b-a)/2)return;
+          const p=(u,y,d)=>[moleX(z+d)+side*u,y,z+d];
+          quad(p(a,y0,.5*side),p(b,y1,.5*side),p(b,y1,-.5*side),p(a,y0,-.5*side),c,shade);
+        };
+        material=2;
+        strip(0,.95,.005,.002,'#b59770',.99+k%4*.008);
+        if(!wide)strip(.083,.123,.0056,.0056,'#a88861',.98+k%6*.014);
+        strip(.95,1.16,.002,.005,marble[k%6]);
+        strip(1.16,3.4,.005,.004,'#d1b487',.98+k%5*.01);
+        strip(3.4,6,.004,.002,'#ceb38e',.97+k%6*.012);
+        material=4;
+        strip(6,8.7,.002,-.018,'#b59874',.95+k%7*.017);
+        strip(8.7,10.7,-.018,-.055,'#a48d72',.92+k%9*.02);
+        strip(10.7,bank,-.055,-.105,'#716e61',.9+k%8*.026);
+        if(k%4!==0)strip(bank,bank+.05+(k%8)*.016,-.102,-.104,'#a7cec0');
+      }
+    }
     function frontage(x,z,dx,dz,h,k){
       // Work in a local street front facing the adjacent open cell.
       const p=(u,v,d=0)=>[x+dz*u+dx*(.5+d),v,z-dx*u+dz*(.5+d)];
@@ -78,6 +107,7 @@
     }
     for(let z=z0-radius;z<=z0+radius;z++)for(let x=x0-radius;x<=x0+radius;x++){
       const ch=at(x,z),k=mix(x,z);
+      if(z>=160&&z<280&&ch==='.'&&Math.abs(x-moleX(z))<bank)continue;
       if(ch==='~'){
         material=1;
         top(x,z,1.002,1.002,-.105,['#377b85','#3d858c','#408990','#40818b'][k%4]);
@@ -119,6 +149,7 @@
         }
       }
       for(const [dx,dz] of dirs)if(at(x+dx,z+dz)==='~'){
+        if((z===159&&dz===1||z===280&&dz===-1)&&Math.abs(x-moleX(z+dz*.5))<bank)continue;
         material=4;
         box(x+dx*.434,-.155,z+dz*.434,dx ? .134 : 1,.182,dz ? .134 : 1,cream);
         if(k%4===0)cone(x+dx*.475,-.144,z+dz*.475,.057,.064,.28,wood,7);

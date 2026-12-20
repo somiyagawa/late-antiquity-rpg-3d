@@ -26,7 +26,10 @@ function mhPolisFinish(materials,constants){
     material.customProgramCacheKey=()=>key+'-polis-'+id;
   }
   for(const k of ['scatter','scatterDouble','foliage'])wrap(materials[k],k,()=>{});
+  const route={value:null};
   wrap(materials.world,'lime',s=>{
+    s.uniforms.axRoad=route;
+    s.fragmentShader='uniform highp sampler2D axRoad;\n'+s.fragmentShader;
     // Only fabric vertices (plaster + .25). The top edge stays pinned.
     // The small displacement is local to the 40 m city batch.
     s.vertexShader=s.vertexShader.replace('#include <common>',
@@ -48,74 +51,138 @@ function mhPolisFinish(materials,constants){
       float coarse=mh_noise(plane*8.3);
       float patina=mh_noise(plane*1.25+coarse*.13);
       if(top && vWPos.y<.19 && k>1.5 && k<4.5){
-        // Irregular, worn limestone flags. Avoid repeating the old square
-        // paver grid underneath the joints, especially at grazing angles.
-        vec2 road=plane-vec2(437.,402.);
-        bool avenue=abs(road.y)<2.51 && abs(road.x)<17.5 && k<2.5;
-        bool verge=avenue && abs(road.y)>1.71875 && abs(road.x)<12.5;
-        vec2 t=avenue?road*vec2(4.35,6.4):plane*vec2(2.8,4.5);
-        if(avenue)t.x+=.20*sin(2.7*t.x+.9*floor(t.y));
-        t+=.071*(vec2(coarse,mh_noise(plane.yx*10.))-.5);
-        t.x+=mh_hash12(vec2(floor(t.y),6.8))*4.;
-        vec2 block=floor(t),f=fract(t);
-        float lod=1.-smoothstep(.045,.26,px);
-        vec2 edge=min(f,1.-f)*vec2(1.6,1.);
-        float corner=length(max(vec2(.09)-edge,vec2(0.)));
-        float seam=1.-smoothstep(.006,.037+px*1.5,min(edge.x,edge.y)-max(0.,corner-.08)*.5);
-        float stone=mh_hash12(block);
-        float pores=smoothstep(.68,.9,grain)*nearTex;
-        vec3 tone=mix(vec3(.88,.93,.96),vec3(1.10,1.,.86),stone);
-        base=diffuseColor.rgb*mix(vec3(.91,.90,.87),tone*(.84+.16*stone),lod);
-        base*=1.+.26*(patina-.5)+.19*(coarse-.5)+.23*(grain-.5)*nearTex;
-        base*=1.-.45*seam*lod-.18*pores;
-        mhHeight=(1.-seam)*lod*.42+nearTex*(.14*grain+.24*coarse-.21*pores);
-        mhBump=.0045;mhRough=.71+.17*patina;
-        if(avenue){
-          // The colonnade is interrupted by the cross street at cell 86.
-          float lateral=abs(road.y), station=abs(mod(road.x,1.25)-.625);
-          float arcade=smoothstep(2.52,2.95,abs(road.x+5.));
-          float shaft=length(vec2(station,lateral-2.2));
-          float shade=arcade*(.26*smoothstep(1.61,2.49,lateral)
-                      +.47*(1.-smoothstep(.11,.32,shaft)));
-          // The verge has real individual slabs over a shadowed mortar bed.
-          if(verge){
-            float flag=smoothstep(.066,.068,vWPos.y);
-            base=diffuseColor.rgb*(.57+.39*flag+.17*(coarse-.5)+.14*(patina-.5));
-            mhHeight=.24*coarse+.15*grain*nearTex;
+        // Field coordinates in 8 m cells. Only the street surface receives
+        // a second network of joints. Copings and cut slabs have real edges.
+        vec2 p=plane;
+        bool deck=abs(vWPos.y-.065)<.0015 && k<2.5;
+        bool pharos=p.y<279.5 && p.x<448.;
+        bool wharf=abs(p.x-407.)<14.1 && p.y<281. && p.y>279.31;
+        bool avenue=abs(p.y-402.)<2.51 && abs(p.x-437.)<37.5;
+        bool quayRoad=p.y>285. && p.y<399.5 && abs(p.x-407.)<2.5;
+        bool alongX=avenue || wharf || abs(p.y-297.)<2.5 || abs(p.y-332.)<2.5;
+        vec2 road=alongX?p-vec2(437.,avenue?402.:wharf?280.:p.y<310.?297.:332.)
+                         :p.yx-vec2(352.,407.);
+        float lane=3.;
+        if(p.y>16. && p.y<292. && p.x>272. && p.x<412.)
+          lane=texture2D(axRoad,(p-vec2(272.,16.))/vec2(140.,276.)).r*3.;
+        bool mole=pharos && p.y>=159.5 && abs(p.x-279.5-(p.y-164.5)*4./11.)<11.;
+        float fromRoad=pharos?lane:abs(road.y);
+        float axis=pharos?1.02:avenue?.875:quayRoad?.63:.81;
+        // Wind carries sand over the shoulders at different rates. Keep the
+        // centreline steady through the curves instead of painting stripes.
+        float tooth=mh_noise(p*31.7+.28*coarse);
+        float drift=mh_noise(p*vec2(.42,.28)+.095*tooth);
+        float crown=fromRoad-axis;
+        if(pharos)crown+=.135*(patina-.5)+.18*(drift-.5)+.055*(tooth-.5);
+        float transition=max(.012,min(.16,px*.68));
+        float paved=1.-smoothstep(-transition,transition,crown);
+        if(!(avenue||quayRoad||pharos||alongX))paved=.48;
+        if(wharf)paved=0.;
+        float lod=1.-smoothstep(.023,.115,px);
+        float fine=1.-smoothstep(.002,.012,px);
+        float grit=mh_noise((p-vec2(340.,246.))*311.)*fine+.5*(1.-fine);
+        float fines=mix(.5,grain,nearTex);
+        float dune=mh_noise(p*.51+.17*patina);
+        float gritBed=.45*patina+.27*coarse+.19*tooth+.09*fines;
+        float chips=smoothstep(.66,.92,.58*fines+.42*grit)*nearTex;
+        float flecks=smoothstep(.67,.85,.45*tooth+.33*fines+.22*grit);
+        // Dark polygonal street blocks, rectangular limestone on pedestrian
+        // margins. Use the second nearest stone to soften each broken arris.
+        float joint=1.,tone=.5,split=0.,relief=1.;
+        if(lod>0. && deck && (!pharos || lane<1.46)){
+          vec2 q=road*vec2(5.4,7.35);
+          if(paved>.01 || pharos){
+            q=(pharos?p-vec2(315.,148.):road)*vec2(10.8,12.4);
+            q+=vec2(.16*sin(q.y*.72),.18*sin(q.x*.83))+.083*(tooth-.5);
+            vec2 cell=floor(q),f=fract(q),local=vec2(0.);
+            float first=8.,second=8.;
+            for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){
+              vec2 offset=vec2(float(i),float(j)),id=offset+cell;
+              float seed=mh_hash12(id);
+              vec2 delta=offset+.16+.68*vec2(seed,mh_hash12(id.yx+31.16))-f;
+              float d=dot(delta,delta);
+              if(d<first){
+                second=first;first=d;tone=seed;local=delta;
+              }else second=min(second,d);
+            }
+            joint=.48*(second-first);
+            // Occasional smaller replacement pieces and hairline fractures.
+            float line=abs(dot(local,vec2(.81,tone*2.-1.))+.069*(tooth-.5)+.14);
+            split=step(.88,tone)*(1.-smoothstep(.003,.018+px*6.,line))*nearTex;
+          }else{
+            q+=.075*vec2(tooth-.5,coarse-.5);
+            q.x+=2.8*mh_hash12(vec2(floor(q.y),6.8))+.16*sin(q.x*1.9);
+            vec2 g=min(fract(q),1.-fract(q))*vec2(1.36,1.);
+            joint=min(g.x,g.y)-.34*max(0.,.13-g.x-g.y);
+            tone=mh_hash12(floor(q));
           }
-          // Passing wheels polish interrupted strips, while wind and feet
-          // scatter soft ochre-coloured dust into cracks and around bases.
-          float sweep=mh_noise(road*vec2(.68,3.4)+.12*coarse);
-          float track=abs(abs(lateral-.78-.085*sin(.79*road.x)-.13*(sweep-.5))-.096);
-          float worn=(1.-smoothstep(.009,.048+px,track))*smoothstep(.27,.72,sweep+.18*patina);
-          float grit=smoothstep(.46,.76,.47*patina+.32*sweep+.21*coarse);
-          float dust=grit*(.24+.46*smoothstep(.92,1.98,lateral))+.14*seam*lod;
-          vec3 silt=vec3(.52,.348,.187)*(.80+.34*coarse+.26*(grain-.5)*nearTex);
-          base=mix(base,silt,dust)*(1.-shade)*(.98+.18*(sweep-.5)-.17*worn);
-          mhRough=clamp(.79+.11*dust-.26*worn-.12*sweep,.49,.98);
-          mhHeight*=1.-.62*dust-.23*worn;
-          mhBump=.0029;
+          joint-=.023*(fines-.44)+.027*(tooth-.5)+.039*chips;
+          relief=smoothstep(.004,.107,joint);
         }
-        // Wind-blown shell sand outside the travelled lane. Distances
-        // are in field tiles, including the two bends towards the tower.
-        if(vWPos.z<281. && vWPos.x<448. && abs(vWPos.y-.065)<.012){
-          vec2 p=vWPos.xz;
-          float north=abs(p.x-284.)+max(0.,75.-p.y);
-          float bend=abs(p.y-75.)+max(0.,max(284.-p.x,p.x-319.));
-          float east=abs(p.x-319.)+max(0.,max(40.-p.y,p.y-75.));
-          float lane=abs(p.y-(40.-5.*smoothstep(346.,352.,p.x)))+max(0.,319.-p.x);
-          float way=min(min(north,bend),min(east,lane));
-          float shore=abs(p.x-277.-(p.y-160.)*.333);
-          float dune=mh_noise(p*.38+patina*.21);
-          float sand=smoothstep(.57,2.15,way+1.23*(patina-.52)+.8*(dune-.49));
-          sand=mix(sand,.67*smoothstep(2.6,6.1,shore+patina),smoothstep(156.,166.,p.y));
-          sand*=1.-smoothstep(272.,281.,p.y);
-          float chip=smoothstep(.66,.86,coarse*.56+grain*.44)*nearTex;
-          vec3 soil=mix(vec3(.32,.225,.126),vec3(.68,.545,.327),.66*dune+.34*patina);
-          soil*=.85+.28*coarse+.28*(grain-.5)*nearTex-.39*chip;
-          base=mix(base,soil,clamp(sand+.19*(patina-.35),0.,1.));
-          mhHeight=mix(mhHeight,nearTex*(grain*.28+.38*coarse+.32*chip),sand);
-          mhRough+=.09*sand;
+        float aa=min(.17,px*mix(3.2,5.5,paved));
+        float seam=(1.-smoothstep(.002,.032+aa,joint))*.035/(.035+aa)*lod;
+        float bevel=(1.-relief)*lod;
+        float stone=(tone-.5)*lod;
+        float pale=smoothstep(.19,.85,patina*.68+dune*.32);
+        vec3 flags=vec3(.57,.478,.341)+stone*vec3(.14,.143,.148);
+        vec3 basalt=mix(vec3(.164,.163,.16),vec3(.337,.302,.246),pale)
+                   +stone*vec3(.164,.152,.134);
+        vec3 dust=mix(vec3(.33,.23,.142),vec3(.71,.55,.34),dune*.56+gritBed*.44);
+        float wind=mh_noise(p*vec2(1.95,.71)+patina*.77);
+        float silt=smoothstep(.43,.72,.41*gritBed+.36*wind+.23*dune);
+        float runoff=1.-smoothstep(.003,.041+transition,abs(crown-.021));
+        float lip=1.-smoothstep(.045,.089+transition,abs(crown-.139));
+        float margin=smoothstep(.015,.37,crown);
+        float scrub=smoothstep(-.34,.26,crown+.18*(coarse-.5));
+        float sand=clamp(.09+silt*(.49+.31*scrub)+.12*seam+.16*scrub,0.,1.);
+        float sweep=mh_noise(road*vec2(.7,4.1)+.11*coarse);
+        float laneCentre=pharos?.47:axis*.54+.049*sin(road.x*.86)+.067*(sweep-.5);
+        float line=abs(abs(fromRoad-laneCentre)-.094);
+        float polished=(1.-smoothstep(.006,.038+transition,line))*smoothstep(.25,.71,sweep+.12*patina)*paved;
+        vec3 rock=mix(flags,basalt,paved);
+        if(pharos){
+          // A scuffed, compacted crossing with pale battered shoulders.
+          rock=mix(flags,vec3(.341,.278,.186)+stone*.16,paved);
+          float scuff=smoothstep(.30,.66,.61*wind+.39*drift);
+          lip*=.47*scuff;
+          float seaEdge=mole?smoothstep(5.4,10.6,abs(p.x-279.5-(p.y-164.5)*4./11.)+1.6*(drift-.52)):0.;
+          float swale=mh_noise(vec2((p.x-.364*p.y)*1.41,p.y*.39)+.33*patina);
+          float scree=smoothstep(.34,.73,.41*swale+.24*coarse+.35*tooth)*seaEdge;
+          dust*=.92+.22*drift+.23*(swale-.5)-.14*seaEdge;
+          dust=mix(dust,vec3(.235,.191,.145)+.21*fines,scree*.8);
+          chips+=.34*scree;
+          sand=max(sand,.22+.27*wind+.58*margin);
+          sand*=1.-.23*lip;
+          runoff*=.47;
+        }else if(!(avenue||quayRoad||alongX)){
+          lip=0.;runoff=0.;sand*=.67;
+        }
+        if(wharf){lip=0.;runoff=0.;sand*=.64;}
+        float masonry=deck?1.:0.;
+        rock=mix(diffuseColor.rgb*.81,rock,masonry);
+        float kerb=lip*masonry;
+        float cut=runoff*masonry;
+        float value=1.+.29*(coarse-.5)+.16*(tooth-.5)+.28*(fines-.5)+.29*(grit-.5);
+        dust*=value-.27*chips+.28*flecks;
+        base=mix(rock,vec3(.565,.479,.324)+stone*.12,kerb);
+        base*=value*(1.-.52*seam-.22*bevel-.36*split-.21*chips+.15*flecks);
+        base=mix(base,dust,min(1.,sand))*(1.-.43*cut-.17*polished+.06*kerb);
+        mhHeight=(.51*relief-.19*split+.176*stone)*(1.-sand)+.23*kerb-.36*cut
+                 +.19*coarse+.16*tooth+.096*fines+.05*grit-.115*chips+.074*flecks;
+        mhBump=.0036;mhRough=.72+.15*sand-.21*polished+.09*(patina-.5);
+        if(avenue && abs(road.x)<12.5){
+          float shaft=length(vec2(abs(mod(road.x,1.25)-.625),abs(road.y)-2.2));
+          float arcade=smoothstep(2.52,2.95,abs(road.x+5.));
+          base*=1.-arcade*(.23*smoothstep(1.61,2.49,abs(road.y))
+                     +.46*(1.-smoothstep(.11,.33,shaft)));
+          if(abs(road.y)>1.71875 && k<2.5)
+            base*=.62+.38*smoothstep(.066,.068,vWPos.y);
+        }
+        if(mole || wharf){
+          float waterline=mole?10.98-abs(p.x-279.5-(p.y-164.5)*4./11.):p.y-279.37;
+          float wet=1.-smoothstep(.01,.65,waterline+.32*(tooth-.45)+.52*(patina-.45));
+          float salt=1.-smoothstep(.0,.133,abs(waterline-.46+.26*(coarse-.4)));
+          base*=1.-.37*wet+.13*salt;mhRough-=.23*wet;
         }
       }else if(abs(k-6.25)<.01){
         float fibre=sin(plane.x*327.)*sin(plane.y*295.)*nearTex;
@@ -139,6 +206,7 @@ function mhPolisFinish(materials,constants){
   let boats=null;
   lights.release=()=>{
     weight.value=0;reflection.value=null;
+    route.value?.dispose();route.value=null;
     if(!boats)return;
     boats.target.dispose();boats.paint.dispose();boats=null;
   };
@@ -198,6 +266,10 @@ function mhPolisFinish(materials,constants){
       float shortWave=mh_noise(fp*vec2(11.,32.)+drift*3.);
       float ripple=(roll-.5)*.73+((crossWave-.5)*.5+(shortWave-.5)*.25)*lod;
       float crest=smoothstep(.53,.81,roll*.42+crossWave*.39+shortWave*.19);
+      float toe=abs(fp.x-279.5-(fp.y-164.5)*4./11.)-11.29;
+      float bank=smoothstep(159.5,162.,fp.y)*(1.-smoothstep(277.,279.5,fp.y))*(1.-smoothstep(1.,6.,toe));
+      shore=mix(shore,1.-smoothstep(-.15,1.6,toe+.14*ripple),bank);
+      float froth=bank*(1.-smoothstep(.06,.27,abs(toe+.24*ripple)));
       float facing=clamp(eye.y+.26*ripple,0.,1.);
       float fresnel=pow(1.-facing,4.);
       float patches=mh_noise(fp*.34+vec2(3.,5.));
@@ -210,7 +282,7 @@ function mhPolisFinish(materials,constants){
       hull*=1.-smoothstep(.9,1.95,abs(q.y+.45*ripple));
       sea=mix(sea,vec3(.006,.044,.056),hull*.68);
       float edge=1.-smoothstep(.00,.21,abs(q.y-1.7+.084*ripple));
-      sea=mix(sea,vec3(.74,.92,.87),crest*lod*(.12+.57*edge+.13*shore));
+      sea=mix(sea,vec3(.74,.92,.87),crest*lod*(.12+.57*edge+.13*shore+.63*froth));
       diffuseColor.rgb=sea;diffuseColor.a=.985;
     }else diffuseColor.a = clamp(mix(.58`).replace('roughnessFactor = mix(.045, .75, foam);',`
     roughnessFactor=axEnabled>.5?mix(.143,.48,smoothstep(5.,48.,length(cameraPosition-vWPos))):mix(.045,.75,foam);`)
@@ -265,6 +337,7 @@ function mhPolisFinish(materials,constants){
   function lights(zone,scene,sky,sun,hemi,hour,walk){
     const active=zone?.id==='alexandria_polis';
     enabled.value=active?1:0;
+    if(active&&!route.value)route.value=mhPharosDistance();
     if(!active){constants.uRim.value=.32;return;}
     const day=1-hour.night,warmth=1-Math.min(1,Math.max(0,(Xe.y-.03)*1.8));
     const u=sky.uniforms;

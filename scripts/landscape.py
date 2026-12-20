@@ -171,6 +171,17 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    # In narrow chambers the old 2.2-unit camera fade perforated slabs
+    # at arm's length. Keep the player cutaway and the overhead view.
+    ('Re.indoor){let ve=o.position.x-7.5,it=o.position.z-5,',
+     'Re.indoor){if(mhInscribedInterior(Re)){c.uInterior.value=C.walk||Re.noCut?0:1;if(C.walk)c.uNear.value.set(.14,.46)}let ve=o.position.x-7.5,it=o.position.z-5,'),
+    # The close-view tilt blur used to hide the upper registers and captions.
+    ('C.swoop<.05&&te.b<.05&&!(It&&It.id===It.cityNodeId',
+     'C.swoop<.05&&te.b<.05&&!mhInscribedInterior(It)&&!(It&&It.id===It.cityNodeId'),
+    ('d.groundColor.setRGB(.12,.09,.06),d.intensity=.55,a.fog=null',
+     'd.groundColor.setRGB(.12,.09,.06),d.intensity=.55,mhInscribedInterior(It)&&mhStoneBounce(d),a.fog=null'),
+    ("  const mesh = new Gt(g, mat); mesh.name = 'plate-' + r.opt.key;",
+     "  mhTemplePlateFinish(mat,'ink');\n  const mesh = new Gt(g, mat); mesh.name = 'plate-' + r.opt.key;"),
     ('if(!i.indoor)mhRealSiteDetails(e,c);let RB=[]',
      'if(!i.indoor){mhRealSiteDetails(e,c);if(e==="v13_thebes_west")mhQurnaField(c)}let RB=[]'),
     ('        } else if (kind == 3) { // rubble, sand and debris',

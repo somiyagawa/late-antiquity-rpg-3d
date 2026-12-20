@@ -9,7 +9,7 @@ const moduleText = name => read('public/assets/modules/'+name+'.js');
 const tag = 'window.Mihr3D={';
 const window = {};
 const ctx = {window,console,performance,URL,atob,btoa,TextEncoder,TextDecoder,AbortController};
-const testExports = 'window.qa={we,mhWestURL,Nc,mhDreamStela,mhReliefSiteOf,mhInteriorSurfaces,mhReliefLabel,MH_THEBES,S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS};';
+const testExports = 'window.qa={we,mhWestURL,Nc,mhDreamStela,mhReliefSiteOf,mhInteriorSurfaces,mhReliefLabel,MH_THEBES,S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS,Tt,on,mhTemplePlateFinish};';
 vm.runInNewContext(moduleText('mihr3d-engine').replace(tag,testExports+tag),ctx);
 const {S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS} = window.qa;
 // The two terrain scales share the east-facing, unmirrored plate.
@@ -71,6 +71,26 @@ const shared = {arch3d:'hall', archStyle:'egypt', indoor:true, interiorKind:'tem
 const dendera = {...shared, id:'dendera_hall', grid:naos, wallH:3.4, columnH:4.2,
   colR:.48, colRByRow:{33:.6,36:.6,39:.6,42:.6}, nileScreens:true};
 const north = {...shared, id:'karnak_hypostyle', grid:karnak.rows, wallH:4.6, columnH:4.4, mergeWalls:true};
+
+function compile(material){
+  const {Tt}=window.qa;
+  const shader={vertexShader:Tt.meshphysical_vert,fragmentShader:Tt.meshphysical_frag,uniforms:{}};
+  material.onBeforeCompile(shader);
+  return shader;
+}
+for(const [medium,ld] of [['paper',211],['paper',212],['paper'],['ink'],['paint']]){
+  const material=new window.qa.on();
+  window.qa.mhTemplePlateFinish(material,medium,ld);
+  const {fragmentShader:frag,vertexShader:vert}=compile(material);
+  assert.match(vert,/vPlatePos =/);
+  assert.ok(frag.indexOf('float plateHeight')>frag.indexOf('#include <map_fragment>'));
+  assert.match(frag,/mh_bump\(-vViewPosition, normal, plateHeight/);
+  if(medium==='paper'){
+    assert.ok(material.transparent && !material.depthWrite);
+    assert.match(frag,/diffuseColor.a \*= traceInk/);
+  }
+  material.dispose();
+}
 
 function check(zone, expected) {
   const original = JSON.stringify(zone);
@@ -139,3 +159,30 @@ for(const [id,data,hits] of [['kv2_rameses_iv',tombData.kv2,4],['kv6_rameses_ix'
   check({...shared,id,interiorKind:'tomb',archStyle:'tomb',siteFloor:true,isDistrictRoom:true,
     parentZone:'kings_valley',grid:data.rows,siteHeights:data.heights,wallH:2.4,columnH:1.9},[hits]);
 }
+
+// Also finish loading and compile both variants against the shipped shader.
+// A neutral patch of the engraved paper must leave the original stone alone.
+async function finish(zone,green){
+  const packed=S0(zone);
+  const geometry=d0(packed,Array.from({length:packed.length/30},(_,i)=>i*30));
+  const mesh=new Gt(geometry,$p(jp())), group=new Gn();
+  mesh.name='architecture';
+  group.add(mesh);
+  const ground={group,dispose:()=>geometry.dispose()};
+  const draw={fillRect(){},drawImage(){}};
+  ctx.document={createElement:()=>({getContext:()=>draw})};
+  ctx.createImageBitmap=async()=>({width:1300,height:1800});
+  ctx.fetch=async()=>({ok:true,blob:async()=>null});
+  mhTempleInside(zone,ground);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(mesh.material.name,'recorded-temple-reliefs');
+  assert.equal(parseInt(draw.fillStyle.slice(3,5),16),green);
+  const {fragmentShader:frag}=compile(mesh.material);
+  assert.match(frag,/mhHeight \+= reliefWeight/);
+  assert.ok(frag.indexOf('mhHeight += reliefWeight')<frag.indexOf('mh_bump(-vViewPosition'));
+  const neutral=Number(frag.match(/traceDelta = ([\d.]+) - record\.g/)[1]);
+  assert.ok(Math.abs(neutral-((green/255+.055)/1.055)**2.4)<.000001);
+  assert.doesNotMatch(frag,/diffuseColor.rgb \*= mix\(vec3\(1.\), record/);
+  ground.dispose();
+}
+finish(dendera,196).then(()=>finish(north,138)).catch(error=>{console.error(error);process.exitCode=1;});

@@ -64,6 +64,12 @@ def visual(name, body, restore=False):
         # replace the stock male miller portrait with the household portrait.
         edits.append(("town_alexandria_neighbour:'miller'", "town_alexandria_neighbour:'householder'"))
     elif name == 'mihr3d-engine.js':
+        course = snippet('streets').split('function mhStreetNetwork', 1)[0]
+        before('function vM(i,e){', course + snippet('mole'))
+        before('if(i.id==="alexandria_polis")mhCanopicField(e,i);',
+               'const mole=i.id==="alexandria_polis"&&mhHasMole(i.grid);if(mole)mhMoleBed(e);')
+        before('let b=s(x,p),S=r(x,p);if(!(b===" "||b==="M"))',
+               'if(mole&&mhMoleCell(x,p)&&s(x,p)===".")continue;')
         before('function mhAlexPose(fig,travel,time){',snippet('stride')+snippet('vendor'))
         before('  spec.alexWalk={moving,load,porter,ankles:moving,phase:',"  const streetWalker=moving && /^c[0-9]+$/.test(p.id);\n")
         before("    step:(spec.len==='knee'?.334:", '    streetWalker,trade:p.trade,\n')

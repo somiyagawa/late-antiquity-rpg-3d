@@ -9,3 +9,18 @@
           // seeded fleet so the routes and appearance of other ships survive.
           fleet.push({id:'emporionEast',kind:'merchant',x:82.86,z:55.13,h:0,
                       len:.92,sail:'furled',col:'#226063',boarding:true});
+          // The straight facing covers the old saw-tooth berths. Move only
+          // moored boats outward, after seeding, preserving every sailing path.
+          for(const boat of fleet){
+            if(boat.path)continue;
+            const z=boat.z*5+2;
+            if(z>159.5 && z<279.5){
+              const mid=279.5+(z-164.5)*4/11;
+              const side=boat.x*5+2-mid, clearance=12.45+3.25*boat.len;
+              if(Math.abs(side)<clearance)
+                boat.x=(mid+Math.sign(side)*clearance-2)/5;
+            }else if(z>=54.5 && z<68 && boat.x>63.5 && boat.x<64.3){
+              // Off the low shelf below the island yards.
+              boat.x=64.3;
+            }
+          }
