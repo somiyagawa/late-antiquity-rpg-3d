@@ -17,6 +17,7 @@ from landscape import adapt_landscape
 from open_world import adapt_open_world
 from alexandria import streets
 from alexandria_visual import visual
+from alexandria_compat import compat
 from alexandria_links import continuity
 from persistent_mode import persistent
 from living_portraits import portraits
@@ -165,7 +166,7 @@ def tag(name, version='', *, lazy=True):
 
 
 def adapt(name, body, restore=False):
-    layers = (adapt_open_world, streets, visual, continuity, persistent, portraits, figures, animals, saqqara_vaults)
+    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults)
     if restore:
         for layer in reversed(layers):
             body = layer(name, body, True)

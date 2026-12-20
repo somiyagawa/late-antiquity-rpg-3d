@@ -1641,7 +1641,11 @@ function mhCanopic(m,zone){
   }
   // Offset courses. Break the joints and vary the tone at individual slab scale.
   // No solid curbs or replacements of the walkable surface in the collision grid.
+  // In the field the travelled lane has its own joint and bump shader.
+  // Retain individually chipped flags on the two verges. Never place a
+  // second paving pattern over the road under the player's feet.
   for(let row=-16;row<16;row++){
+    const verge=!zone||row<-11||row>=11;
     const z=row*1.25, h=.033, ref=[0,-1,z];
     let a=-100,b=a;
     while(a<100){
@@ -1652,8 +1656,15 @@ function mhCanopic(m,zone){
       const r=[d-.021,h,z+1.231], s=[b+.021,h,z+1.231];
       if(end-a>.38 && R()<.18){
         const cut=.07+.21*R(), u=[d-cut,h,r[2]], v=[d-.021,h,r[2]-cut];
-        m.quad(p,q,v,u,buff,ref,U.rubble);m.tri(p,u,s,buff,ref,U.rubble);
-      }else m.quad(p,q,r,s,buff,ref,U.rubble);
+        if(verge){m.quad(p,q,v,u,buff,ref,U.rubble);m.tri(p,u,s,buff,ref,U.rubble);}
+      }else if(verge)m.quad(p,q,r,s,buff,ref,U.rubble);
+      // Close the two exposed arrises against the bedding. A single open
+      // plane at grazing angles left long hairline gaps along the verge.
+      if(zone&&verge){
+        const down=t=>[t[0],.0001,t[2]], inside=[(a+end)*.5,0,z+.625];
+        m.quad(p,q,down(q),down(p),joint,inside,U.rubble);
+        m.quad(p,s,down(s),down(p),joint,inside,U.rubble);
+      }
       a=end;b=d;
     }
   }
@@ -1770,6 +1781,19 @@ function mhAlexPedestrian(spec,p){
       if(seed%3===0){
         spec.tunic='#e7deca';
         d.clavi.color='#aa5857';
+        if(d.cuff)d.cuff=d.clavi.color;
+      }
+    }
+  }
+  // Break up repeats on the avenue without consuming the route RNG or
+  // changing the colours of the soldiers, elect, guides or speaking NPCs.
+  if(p.townsfolk&&/^c[0-9]+$/.test(p.id)){
+    const n=Math.imul(Number(p.id.slice(1)),2654435761)>>>0;
+    if((n&3)!==0){
+      const linen=['#ecdcb8','#c3a986','#e2d4bb','#a56848','#b9afa2','#dfc396','#c8b897','#e6e0d0'];
+      spec.tunic=linen[(n>>>14)&7];
+      if(d.clavi){
+        d.clavi.color=['#684337','#3d4b56','#8d453c','#71404a'][(n>>>28)&3];
         if(d.cuff)d.cuff=d.clavi.color;
       }
     }
@@ -1920,6 +1944,18 @@ function mhAlexPose(fig,travel,time){
   }else{
     o.head.rotation.x+=.045*Math.sin(time*2.24+fig.idleSeed);
     o.torso.rotation.y=.06*sway;
+    // A brief reply with a free forearm, between longer periods listening.
+    // Never lift an arm carrying anything, or drive the player's rig.
+    if(!s.props?.length&&!s.sling&&!s.mantle&&!w.load&&!w.porter){
+      const t=time*(.76+(s.seed%11)*.029)+fig.idleSeed*5.;
+      const reply=mhStep(.48,.96,Math.sin(t));
+      const arm=o.arms[(s.seed>>>3)&1];
+      o.head.rotation.y=.23*sway;
+      o.head.rotation.x+=reply*.083*Math.cos(4*t);
+      o.torso.rotation.y+=arm.side*.108*reply;
+      arm.shoulder.rotation.set(-.12-.24*reply,0,arm.side*(.14+.11*reply));
+      arm.elbow.rotation.x=-.16-reply*(.89+.14*Math.sin(4.3*t));
+    }
   }
   if(w.porter){
     const arm=o.arms[0];

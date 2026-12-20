@@ -27,6 +27,18 @@ function mhPolisFinish(materials,constants){
   }
   for(const k of ['scatter','scatterDouble','foliage'])wrap(materials[k],k,()=>{});
   wrap(materials.world,'lime',s=>{
+    // Only fabric vertices (plaster + .25). The top edge stays pinned.
+    // The small displacement is local to the 40 m city batch.
+    s.vertexShader=s.vertexShader.replace('#include <common>',
+      '#include <common>\nuniform float axEnabled, axSeconds;\n')
+    .replace('#include <begin_vertex>',`#include <begin_vertex>
+      if(axEnabled>.5 && abs(kind-6.25)<.01){
+        vec3 wp=(modelMatrix*vec4(position,1.)).xyz;
+        float tip=1.-smoothstep(.39,.495,wp.y);
+        float phase=dot(wp.xz,vec2(8.,6.))-axSeconds*2.2;
+        transformed.y+=.00135*tip*(sin(phase)+.55*sin(2.13*phase+.82*axSeconds));
+      }`);
+    s.uniforms.axSeconds=constants.uTime;
     s.fragmentShader=s.fragmentShader.replace('diffuseColor.rgb = base;',`
     if(axEnabled>.5){
       // World-locked surface grain. High frequencies fade before subpixel scale.
@@ -38,7 +50,11 @@ function mhPolisFinish(materials,constants){
       if(top && vWPos.y<.19 && k>1.5 && k<4.5){
         // Irregular, worn limestone flags. Avoid repeating the old square
         // paver grid underneath the joints, especially at grazing angles.
-        vec2 t=plane*vec2(2.8,4.5);
+        vec2 road=plane-vec2(437.,402.);
+        bool avenue=abs(road.y)<2.51 && abs(road.x)<17.5 && k<2.5;
+        bool verge=avenue && abs(road.y)>1.71875 && abs(road.x)<12.5;
+        vec2 t=avenue?road*vec2(4.35,6.4):plane*vec2(2.8,4.5);
+        if(avenue)t.x+=.20*sin(2.7*t.x+.9*floor(t.y));
         t+=.071*(vec2(coarse,mh_noise(plane.yx*10.))-.5);
         t.x+=mh_hash12(vec2(floor(t.y),6.8))*4.;
         vec2 block=floor(t),f=fract(t);
@@ -54,6 +70,32 @@ function mhPolisFinish(materials,constants){
         base*=1.-.45*seam*lod-.18*pores;
         mhHeight=(1.-seam)*lod*.42+nearTex*(.14*grain+.24*coarse-.21*pores);
         mhBump=.0045;mhRough=.71+.17*patina;
+        if(avenue){
+          // The colonnade is interrupted by the cross street at cell 86.
+          float lateral=abs(road.y), station=abs(mod(road.x,1.25)-.625);
+          float arcade=smoothstep(2.52,2.95,abs(road.x+5.));
+          float shaft=length(vec2(station,lateral-2.2));
+          float shade=arcade*(.26*smoothstep(1.61,2.49,lateral)
+                      +.47*(1.-smoothstep(.11,.32,shaft)));
+          // The verge has real individual slabs over a shadowed mortar bed.
+          if(verge){
+            float flag=smoothstep(.066,.068,vWPos.y);
+            base=diffuseColor.rgb*(.57+.39*flag+.17*(coarse-.5)+.14*(patina-.5));
+            mhHeight=.24*coarse+.15*grain*nearTex;
+          }
+          // Passing wheels polish interrupted strips, while wind and feet
+          // scatter soft ochre-coloured dust into cracks and around bases.
+          float sweep=mh_noise(road*vec2(.68,3.4)+.12*coarse);
+          float track=abs(abs(lateral-.78-.085*sin(.79*road.x)-.13*(sweep-.5))-.096);
+          float worn=(1.-smoothstep(.009,.048+px,track))*smoothstep(.27,.72,sweep+.18*patina);
+          float grit=smoothstep(.46,.76,.47*patina+.32*sweep+.21*coarse);
+          float dust=grit*(.24+.46*smoothstep(.92,1.98,lateral))+.14*seam*lod;
+          vec3 silt=vec3(.52,.348,.187)*(.80+.34*coarse+.26*(grain-.5)*nearTex);
+          base=mix(base,silt,dust)*(1.-shade)*(.98+.18*(sweep-.5)-.17*worn);
+          mhRough=clamp(.79+.11*dust-.26*worn-.12*sweep,.49,.98);
+          mhHeight*=1.-.62*dust-.23*worn;
+          mhBump=.0029;
+        }
         // Wind-blown shell sand outside the travelled lane. Distances
         // are in field tiles, including the two bends towards the tower.
         if(vWPos.z<281. && vWPos.x<448. && abs(vWPos.y-.065)<.012){
@@ -75,6 +117,10 @@ function mhPolisFinish(materials,constants){
           mhHeight=mix(mhHeight,nearTex*(grain*.28+.38*coarse+.32*chip),sand);
           mhRough+=.09*sand;
         }
+      }else if(abs(k-6.25)<.01){
+        float fibre=sin(plane.x*327.)*sin(plane.y*295.)*nearTex;
+        base=diffuseColor.rgb*(.93+.19*coarse+.16*fibre);
+        mhBump=.00065;mhHeight=.15*fibre+.34*grain;mhRough=.95;
       }else if(abs(n.y)<.56 && ((k>1.5 && k<4.5)||abs(k-6.)<.5)){
         float lift=max(vWPos.y-.04,0.);
         float dirt=1.-smoothstep(.015,.25+patina*.18,lift);

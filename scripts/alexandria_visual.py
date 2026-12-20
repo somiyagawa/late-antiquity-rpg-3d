@@ -24,6 +24,16 @@ def visual(name, body, restore=False):
         edits.append(('floorY: .05,     // the height of the paving',
                       'floorY: .065,    // the height of the paving'))
         before('          z.fleet = fleet; z.fleetWater = -.05;',snippet('coasters'))
+        before('          const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];', snippet('shopfronts'))
+        before("            if (kind === 'garden') { tree(x - .15, y - .1, .9 + r2 * .4);",
+               "            if (!dr && axShopBlock(x,y,kind,k)) continue;\n")
+        before('              const gc = GOODS[s.kind] || GOODS.jars;', '''              if (((Math.abs(s.fx-437)<18&&Math.abs(s.fy-402)<4)||
+                   (Math.abs(s.fx-407)<4&&s.fy>276&&s.fy<398))&&
+                  ['jars','papyrus','glass'].includes(s.kind)){
+                axMarketGoods(s,k,at);
+                continue;
+              }
+''')
         before('            if (shop) for (const u of half > .3 ? [-.5, .5] : [0]) {', snippet('facades'))
     elif name == 'people-portraits.js':
         # The dialogue and voice already identify this resident as a woman;

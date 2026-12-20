@@ -7634,6 +7634,13 @@ if(!city){
   }
 
   function figure(x,z,role,key,moving,t,dir) {
+    if(getCurrentZone().id==='alexandria_polis'&&rendererMode==='software'){
+      // The software path has no shadow map. Anchor each pair of sandals to the paving.
+      for(const [offset,r,y,c] of [[.071,.184,.007,'#a68e6f'],[0,.088,.008,'#75614f']]){
+        const point=a=>[x+offset+r*Math.cos(a),y,z+offset+r*.68*Math.sin(a)];
+        for(let i=0;i<10;i++)face([x+offset,y,z+offset],point((i+1)*Math.PI/5),point(i*Math.PI/5),c);
+      }
+    }
     const originX=x,originZ=z,startVertex=triangles.length;
     x=0;z=0;const heading={down:0,up:Math.PI,right:Math.PI/2,left:-Math.PI/2}[dir]||0;
     const coats={adda:'#d2c7ab',pattig:'#798375',oasis_healer:'#8b8d6d',sasanian_scholar:'#a18768',palmyra_noble:'#956b57',roman_centurion:'#89584a',egyptian_priest:'#d2c8b0',greek_philosopher:'#81908c',alchemist_zosimos:'#8b8171',starter_red:'#a64a3c',starter_blue:'#3d6791',starter_green:'#54794e',boss_longinus:'#86767a',boss_dionysius:'#89634c',boss_anatolius:'#648181'};
@@ -7820,6 +7827,191 @@ if(!city){
     for(const [i,n] of ['pos','norm','col','kind'].entries()){gl.enableVertexAttribArray(loc[n]);gl.vertexAttribPointer(loc[n],n==='kind'?1:3,gl.FLOAT,false,40,i*12);}
     gl.drawArrays(gl.TRIANGLES,0,count);
   }
+  // The grid of the polis is far larger than the old room mesh. Build a small
+  // patch in *walking* coordinates and reuse it across steps and quarter turns.
+  // Only the legacy WebGL 1 and canvas paths call update() here.
+  let polisPatch='',polisRadius=0;
+  function polisGround(zone,key){
+    const x0=Math.round(cx/4)*4,z0=Math.round(cz/4)*4;
+    polisRadius=Math.ceil(Math.hypot(width/2,height/(2*sp))/scale)+2;
+    const radius=polisRadius+2;
+    const wide=!closeView||radius>15;
+    const patch=[x0,z0,radius,wide].join(',');
+    if(zoneKey===key&&patch===polisPatch)return;
+    triangles=[];material=0;
+    const grid=zone.grid,coarse=zone.renderGrid,K=zone.renderScale;
+    const at=(x,z)=>grid[z]?.[x]||'~';
+    const block=(x,z)=>at(x,z)==='L'&&coarse[Math.floor(z/K)]?.[Math.floor(x/K)]==='L';
+    const mix=(x,z)=>((Math.imul(x,73856093)^Math.imul(z,19349663))>>>0)%137;
+    const top=(x,z,w,d,y,c)=>quad([x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2],c);
+    const dirs=[[1,0],[0,1],[-1,0],[0,-1]];
+    const marble=['#d8c4a1','#d2bc97','#dfcaa7','#cfb893','#d7bf99','#d7c5a7'];
+    const cloth=['#985034','#bb8f52','#3e7a77','#966046','#707e65'];
+    const plaster=['#fff1d4','#f7e0af','#f8ecd4','#efd1ab','#e6c090'];
+    const wood='#80502e',cream='#ffedbd',dark='#432e20';
+    function frontage(x,z,dx,dz,h,k){
+      // Work in a local street front facing the adjacent open cell.
+      const p=(u,v,d=0)=>[x+dz*u+dx*(.5+d),v,z-dx*u+dz*(.5+d)];
+      const panel=(a,b,lo,hi,c,d=0)=>quad(p(a,lo,d),p(b,lo,d),p(b,hi,d),p(a,hi,d),c);
+      const rail=(u,v,d,w,t,b,c)=>{
+        const a=u-w/2,end=u+w/2;
+        panel(a,end,v,v+t,c,d+b/2);
+        if(!wide)quad(p(a,v+t,d+b/2),p(end,v+t,d+b/2),p(end,v+t),p(a,v+t),c);
+      };
+      const tone=cloth[k%5],finish=plaster[k%5];
+      const old=material;
+      if(wide){
+        // Avoid modelling window reveals and lintels at overview scale.
+        panel(-.5,-.14,0,.49,finish);
+        panel(.14,.5,0,.49,finish);
+        panel(-.14,.14,0,.49,dark);
+        panel(-.5,.5,.49,h,finish);
+        rail(0,.44,.01,.50,.05,.07,tone);
+        rail(0,h-.033,.01,1,.03,.06,cream);
+        return;
+      }
+      for(const s of [-1,1]){
+        if(rendererMode==='software')material=13;
+        const u=.25*s,door=s===1&&k%3;
+        const sill=door ? .04 : .17,lintel=.45;
+        const a=u-.102,b=u+.102;
+        panel(u-.25,a,0,.09,tone);panel(b,u+.25,0,.09,tone);
+        panel(u-.25,a,.09,.50,finish);
+        panel(b,u+.25,.09,.50,finish);
+        panel(a,b,lintel,.50,finish);
+        panel(a,b,0,sill,door?dark:finish);
+        panel(a,b,sill,lintel,door?wood:dark,.006);
+        rail(u,lintel,.013,.255,.027,.055,cream);
+        rail(u,sill-.023,.027,.246,.023,.076,cream);
+        if(!door)rail(u,.17,.01,.014,.28,.02,wood);
+        material=old;
+        if(h>.74){
+          panel(u-.25,u+.25,.50,.61,finish);
+          panel(u-.25,a,.61,.81,finish);
+          panel(b,u+.25,.61,.81,finish);
+          panel(a,b,.61,.81,dark);
+          panel(u-.25,u+.25,.81,h,finish);
+          panel(a-.074,a,.61,.81,tone,.006);
+          panel(b,b+.074,.61,.81,tone,.006);
+          rail(u,.58,.02,.277,.03,.059,cream);
+        }
+      }
+      rail(0,h-.035,.002,1,.045,.061,cream);
+      if(k%3!==0){
+        for(let i=0;i<8;i++){
+          const u=i*.107-.428,v=u+.107,c=i%4===0?cream:tone;
+          quad(p(u,.417,.26),p(v,.417,.26),p(v,.515),p(u,.515),c);
+          panel(u,v,.38,.417,c,.26);
+        }
+      }
+    }
+    for(let z=z0-radius;z<=z0+radius;z++)for(let x=x0-radius;x<=x0+radius;x++){
+      const ch=at(x,z),k=mix(x,z);
+      if(ch==='~'){
+        material=1;
+        top(x,z,1.002,1.002,-.105,['#377b85','#3d858c','#408990','#40818b'][k%4]);
+        top(x+(k%7-3)*.08,z+(k%5-2)*.13,.14+(k%7)*.038,.014,-.099,'#85b8af');
+        continue;
+      }
+      if(ch==='#'){
+        material=4;box(x,0,z,1,.91,1,'#e2c59c');box(x,.91,z,1.02,.065,1.02,cream);
+        continue;
+      }
+      if(block(x,z)){
+        material=6;
+        const h=(mix(Math.floor(x/2),Math.floor(z/2))%3===0 ? .54 : .91);
+        top(x,z,1,1,h,marble[k%6]);
+        for(const [dx,dz] of dirs){
+          const a=x+dx,b=z+dz;
+          if(!block(a,b))frontage(x,z,dx,dz,h,k);
+          else if(h>.75&&mix(Math.floor(a/2),Math.floor(b/2))%3===0){
+            const X=x+dx*.5,Z=z+dz*.5;
+            quad([X-dz*.5,.54,Z+dx*.5],[X+dz*.5,.54,Z-dx*.5],[X+dz*.5,h,Z-dx*.5],[X-dz*.5,h,Z+dx*.5],cream);
+          }
+        }
+        continue;
+      }
+      material=2;
+      top(x,z,1.003,1.003,-.012,'#957e60');
+      if(wide){
+        top(x,z+.25,.987,.49,.005,marble[k%6]);
+        top(x,z-.25,.987,.49,.005,marble[mix(x,z+1)%6]);
+      }else{
+        for(let i=0;i<3;i++){
+          const w=.4+(mix(x+i,z)%6)*.04;
+          for(const sign of [-1,1]){
+            const len=sign<0?w:1-w;
+            const tone=mix(x*2+sign,z*3+i)%6;
+            const shadow=(i===0&&block(x,z-1))||(sign<0&&block(x-1,z));
+            top(x+sign*(1-len)/2,z+(i-1)/3,len-.008,.325,.005,shadow?['#ac9980','#b8a289','#a6957c'][tone%3]:marble[tone]);
+          }
+        }
+      }
+      for(const [dx,dz] of dirs)if(at(x+dx,z+dz)==='~'){
+        material=4;
+        box(x+dx*.434,-.155,z+dz*.434,dx ? .134 : 1,.182,dz ? .134 : 1,cream);
+        if(k%4===0)cone(x+dx*.475,-.144,z+dz*.475,.057,.064,.28,wood,7);
+      }
+      if(ch==='L'){
+        // One-cell roadside stalls in the finer collision grid.
+        material=5;
+        for(const i of [-1,1])for(const j of [-1,1])box(x+i*.307,0,z+j*.225,.027,.504,.027,wood);
+        box(x,.022,z,.57,.17,.385,wood);box(x,.192,z,.635,.029,.411,'#b58653');
+        if(!wide)for(let i=-1;i<=1;i++)cone(x+i*.16,.22,z,.071,.046,.094,i?cream:'#ab5731',7);
+        for(let i=0;i<7;i++){
+          const X=x-.385+i*.11,c=i%3===0?cream:cloth[k%5];
+          quad([X,.482,z+.29],[X+.11,.482,z+.29],[X+.11,.57,z-.29],[X,.57,z-.29],c);
+        }
+      }
+    }
+    material=4;
+    for(const f of zone.furniture)if(Math.abs(f.x-x0)<=radius&&Math.abs(f.y-z0)<=radius){
+      box(f.x,0,f.y,.48,.067,.35,'#c29869');
+      box(f.x,.067,f.y,.35,.23,.18,cream);
+      box(f.x,.297,f.y,.404,.04,.244,'#ddc6a1');
+    }
+    // Moored hulls share the plan coordinates, headings and lengths of the
+    // main renderer. The low-cost mesh has no moving ships or sail animation.
+    for(const ship of zone.fleet){
+      if(ship.path)continue;
+      const X=ship.x*K+(K-1)/2,Z=ship.z*K+(K-1)/2,L=ship.len*K;
+      if(Math.abs(X-x0)>radius+L||Math.abs(Z-z0)>radius+L)continue;
+      const ca=Math.cos(ship.h||0),sa=Math.sin(ship.h||0);
+      const p=(a,y,b)=>[X+L*(a*ca+b*sa),-.106+L*y,Z+L*(b*ca-a*sa)];
+      material=rendererMode==='software'?13:4;
+      const slice=t=>{
+        const w=.113*Math.sqrt(1-.99*t*t),d=.085+.054*t**4;
+        return sign=>[p(t*.45,-.005,sign*w*.67),p(t*.49,d-.018,sign*w),p(t*.5,d,sign*w),p(t*.5,d,0)];
+      };
+      for(let i=0;i<14;i++){
+        const a=slice(i/7-1),b=slice((i+1)/7-1);
+        for(const sign of [-1,1]){
+          const u=sign>0?a(sign):b(sign),v=sign>0?b(sign):a(sign);
+          for(let k=0;k<3;k++)quad(u[k],v[k],v[k+1],u[k+1],[ship.col||wood,cream,i%2?'#b18255':'#c3996a'][k]);
+        }
+      }
+      if(ship.sail==='none')continue;
+      const beam=(u,v,w,c)=>{
+        const [ax,ay,az]=u,[bx,by,bz]=v;
+        box((ax+bx)/2,ay,(az+bz)/2,Math.abs(ax-bx)+w*L,by-ay+w*L,Math.abs(az-bz)+w*L,c);
+      };
+      if(ship.kind==='grain'||ship.kind==='merchant'){
+        // Low aft shelter, deck hatch and transverse coamings.
+        beam(p(-.36,.093,-.063),p(-.223,.163,.063),.004,wood);
+        beam(p(-.366,.167,-.07),p(-.216,.17,.07),.006,cream);
+        beam(p(.108,.086,-.063),p(.3,.095,.063),.005,dark);
+        for(let i=0;i<5;i++)beam(p(.123+i*.04,.099,-.059),p(.123+i*.04,.10,.059),.013,wood);
+      }
+      beam(p(.015,.082,0),p(.015,.53,0),.013,wood);
+      beam(p(.015,.443,-.244),p(.015,.443,.244),.009,dark);
+      for(let i=-4;i<4;i++)beam(p(.015,.411,i*.058),p(.015,.428,i*.058+.054),.003,i%2?'#fff2cc':'#f0d99c');
+      for(const sign of [-1,1])for(const side of [-1,1]){
+        const a=p(.015,.49,0),b=p(.015,.49,.003),c=p(sign*.39,.104,side*.062),d=p(sign*.39,.104,side*.065);
+        quad(a,b,d,c,dark);quad(b,a,c,d,dark);
+      }
+    }
+    commitGround();zoneKey=key;polisPatch=patch;
+  }
   function update(){
     const zone=getCurrentZone(),t=performance.now();
     if(rendererMode==='software'&&t-lastSoftwareFrame<(smallScreen?50:40)&&zoneKey===zone.id+'|'+(zone.archaeologyRevision||0))return;
@@ -7829,7 +8021,8 @@ if(!city){
     if(w!==width||h!==height){ width=w;height=h;for(const c of [canvas,overlay]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);} }
     ink.setTransform(dpr,0,0,dpr,0,0);ink.clearRect(0,0,w,h);
     const groundKey=zone.id+'|'+(zone.archaeologyRevision||0)+(zone.siqSection?'|'+state.py:'');
-    if(zoneKey!==groundKey){buildGround(zone);zoneKey=groundKey;}
+    const polis=zone.id==='alexandria_polis';
+    if(!polis&&zoneKey!==groundKey){buildGround(zone);zoneKey=groundKey;}
     const ease=(v,end)=>{const f=Math.min(1,(t-v.moveStart)/v.moveDur);return 1-(1-f)*(1-f);};
     const pp=ease(visualPlayer),fp=ease(visualFollower);
     visualPlayer.x=visualPlayer.fromX+(state.px-visualPlayer.fromX)*pp;visualPlayer.y=visualPlayer.fromY+(state.py-visualPlayer.fromY)*pp;
@@ -7841,6 +8034,12 @@ if(!city){
     scale=follow?Math.min(w/(w<660?6.6:9.4),h/5.9):Math.min(w*.93/(16*cs+11*ss),h*.77/((16*ss+11*cs)*sp+1.5));
     const isCella=zone.id==='w_athens_cella';
     let newX=follow?visualPlayer.x:7.5,newZ=follow?visualPlayer.y:5;
+    if(polis){
+      // Both lens positions follow the actual city, not the 16 x 11 room centre.
+      newX=visualPlayer.x;newZ=visualPlayer.y;
+      scale=Math.max(scale,w/28,h/17);
+      if(Math.hypot(lastFocusX-newX,lastFocusZ-newZ)>5){lastFocusX=newX;lastFocusZ=newZ;}
+    }
     if(follow&&zone.templeModel){
       newX+=(7.5-newX)*.20;
       newZ+=((zone.templeModel.zf??3.5)-newZ)*.38;
@@ -7888,11 +8087,16 @@ if(!city){
 
     if(sceneZone!==zone.id || lastFocusX===undefined){lastFocusX=newX;lastFocusZ=newZ;sceneZone=zone.id;}
     const speed=1-Math.exp(-dt*10);cx=lastFocusX+=(newX-lastFocusX)*speed;cz=lastFocusZ+=(newZ-lastFocusZ)*speed;cy=follow?(zone.id==='petra_khazneh'?3.02:zone.siqSection?1.12+Math.max(0,5-visualPlayer.y)*.33:['giza_plateau','saqqara_court'].includes(zone.id)?2.6:isCella?1.47:zone.templeModel?1.55:zone.id==='pharos_court'?1.62:zone.id==='alexandria'||zone.id==='district_alexandria_harbour'?1.20:.42):.38;
+    if(polis){
+      cy=.20;
+      polisGround(zone,groundKey);
+    }
     if(zone.id==='palmyra')cy+=follow?1.50:1.15;
     if(zone.acropolisHeight)cy+=follow?zone.acropolisHeight(visualPlayer.x,visualPlayer.y)+.16:.60;
     triangles=[];material=0;
     const activeNpcs=zone.npcs.filter(n=>n.role!=='chest'||!state.openedChests.includes(n.id));
     for(const n of activeNpcs){
+      if(polis&&(Math.abs(n.x-cx)>polisRadius||Math.abs(n.y-cz)>polisRadius))continue;
       if(n.role==='chest'){box(n.x,.02,n.y,.4,.22,.28,'#8b5337');for(const s of [-1,1])box(n.x+s*.12,.03,n.y,.035,.23,.29,'#dcb566');}
       else figure(n.x,n.y,n.role,n.sprite,false,t,'down');
     }
@@ -7912,6 +8116,10 @@ if(!city){
     }
     markHits=[];
     function marker(x,z,y,symbol,color,r=9){
+      if(polis){
+        if(Math.abs(x-cx)>polisRadius||Math.abs(z-cz)>polisRadius)return;
+        y*=zone.fieldFigureScale;
+      }
       if(smallScreen)r=Math.max(r,10);const p=project(x,z,y);markHits.push({p,x,z,r:smallScreen?23:r+5});
       ink.beginPath();ink.arc(p[0],p[1],r,0,Math.PI*2);ink.fillStyle='#193532';ink.fill();ink.strokeStyle=color;ink.lineWidth=1.3;ink.stroke();
       ink.fillStyle=color;ink.textAlign='center';ink.textBaseline='middle';ink.font='bold '+(r+3)+'px sans-serif';ink.fillText(symbol,p[0],p[1]+.5);
@@ -7924,8 +8132,8 @@ if(!city){
     if(zone.indoor)for(const f of zone.furniture)if(f.lore)marker(f.x,f.y,f.type==='naos'?1.65:f.type==='relief'?1.23:1.05,state.roomFinds.includes(f.id)?'✓':'◇','#e4d6ad',9);
     if(zone.indoor)for(const f of zone.furniture)if(f.task||f.type==='bed')marker(f.x,f.y,f.type==='shelf'?1.26:.9,f.type==='bed'?'寝':f.task==='ledger'?'帳':f.task==='manifest'?'棚':'書','#eee3c4',8);
     for(const n of activeNpcs)marker(n.x,n.y,n.role==='chest'?.6:1.1,n.role==='gym'?(state.clearedNodes.includes(n.nodeId)?'✓':'◆'):n.role==='healer'?'宿':n.role==='innkeeper'?'宿':n.role==='househost'?'話':n.role==='trainer'?'!':'·',n.role==='healer'?'#a9e2b3':'#fff0be',8);
-    for(let z=0;z<GRID_H;z++)for(let x=0;x<GRID_W;x++)if('^<>v'.includes(zone.grid[z][x]))marker(x,z,.10,'旅','#adf1df',10);
-    const [hx,hy]=project(visualPlayer.x,visualPlayer.y,1.09+Math.sin(t*.003)*.035);
+    if(!polis)for(let z=0;z<GRID_H;z++)for(let x=0;x<GRID_W;x++)if('^<>v'.includes(zone.grid[z][x]))marker(x,z,.10,'旅','#adf1df',10);
+    const [hx,hy]=project(visualPlayer.x,visualPlayer.y,(polis ? .48 : 1.09)+Math.sin(t*.003)*.035);
     ink.fillStyle='#fff1a5';ink.strokeStyle='#735e39';ink.beginPath();ink.moveTo(hx,hy+5);ink.lineTo(hx-5,hy-3);ink.lineTo(hx+5,hy-3);ink.closePath();ink.fill();ink.stroke();
     if(hoverTile){
       const {x,y:z}=hoverTile,gate=gateDestination(zone,x,z),ob=interiorTarget(zone,x,z)||zone.landmarks.find(l=>l.x===x&&l.y===z)||activeNpcs.find(n=>n.x===x&&n.y===z)||(gate?{label:'出口 → '+resolveGameZone(gate.target).title}:null);
