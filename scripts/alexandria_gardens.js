@@ -8,6 +8,16 @@ function mhIslandDetail(kind,seed){
   const tri=(a,b,c,col,w=0)=>m.tri(a,b,c,col,0,w*.5,w);
   const quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
   const stem=(a,b,r,s,c,n=5)=>m.seg(a,b,r,s,c,0,0,n);
+  if(kind==='kitchen'||kind==='orchard'){
+    const far=kind==='orchard';
+    mhAlexFig(m,-4.2,-3.9,.98+seed*.044,seed,far);
+    mhAlexFig(m,4.3,-.42,.83+.046*(4-seed),seed+19,far);
+    if(seed===1||seed===3)palm(4,.02,-5.42,6.92+.19*seed,far);
+  }
+  if(kind==='kitchen'||kind==='pergola'||kind==='orchard'||kind==='workshop'){
+    mhPolisPlanting(m,R,kind,seed);
+    return m;
+  }
   function block(x,y,z,w,h,d,c){
     const corner=i=>[x+(i&1?w:-w)*.5,y+(i&2?h:0),z+(i&4?d:-d)*.5];
     for(const ids of [[0,2,3,1],[4,5,7,6],[0,4,6,2],[1,3,7,5],[2,6,7,3]])
@@ -20,14 +30,14 @@ function mhIslandDetail(kind,seed){
     stem(at(.95*h),at(h),r*1.04,r*1.04,red,12);
     stem(at(h),at(h-.018),r,0,dark,12);
   }
-  function palm(x,y,z,H){
+  function palm(x,y,z,H,far=false){
     const a=R()*6.28,lean=(R()*.13+.034)*H;
     const trunk=t=>[x+lean*sin(a)*t*t,y+H*t,z+lean*cos(a)*t*t];
     const r=.039*H;
     for(let i=0;i<13;i++){
       const t=i/13,w=r*(1.2-.38*t+.36*Math.pow(1-t,12));
       stem(trunk(t),trunk(t+1/13),w,w*.93,bark,8);
-      for(let j=0;j<7;j++){
+      for(let j=0;!far&&j<7;j++){
         const base=trunk(t),p=j*.898+i*.42;
         const at=(s,u,v)=>[base[0]+cos(p+s)*w*u,base[1]+v*w,base[2]+sin(p+s)*w*u];
         tri(at(-.45,1,.6),at(0,1.19,.04),at(.45,1,.6),tint(wood,.72+R()*.54));
@@ -44,6 +54,13 @@ function mhIslandDetail(kind,seed){
         const out=L*(u*(1.05-.78*t*t)-.37*u*u*(1-t)),side=v+.06*L*u*u;
         return [top[0]+cos(b)*out-sin(b)*side,top[1]-r*(1-t)+L*u*(.31+.83*t-u*(.98-.56*t)),top[2]+sin(b)*out+cos(b)*side];
       };
+      if(far){
+        for(let i=0;i<4;i++)for(const d of [-1,1]){
+          const t=i/4;
+          tri(at(t),at(t+.25),at(t+.24,d*L*.12),c,.36);
+        }
+        continue;
+      }
       for(let i=0;i<7;i++)stem(at(i/7),at((i+1)/7),r*(.22-.026*i),r*(.19-.026*i),tint(c,1.32),3);
       for(let i=0;i<19;i++)for(const side of [-1,1]){
         const u=.055+i*.046+R()*.016,w=side*L*(.055+.14*sin(u*PI))*(.79+R()*.31);
@@ -53,7 +70,7 @@ function mhIslandDetail(kind,seed){
         m.tri(p,q,k,col,0,0,.13);m.tri(k,q,end,tint(col,1.13),.13,0,.6);
       }
     }
-    for(let j=0;j<4;j++){
+    for(let j=0;!far&&j<4;j++){
       const b=a+j*1.71,p=[top[0]+r*2.2*cos(b),top[1]-r*1.9,top[2]+r*2.2*sin(b)];
       stem(top,p,.028,.016,straw);
       for(let i=0;i<10;i++){
@@ -104,6 +121,12 @@ function mhIslandDetail(kind,seed){
     }
   }
   if(kind==='date'){palm(0,0,0,4.95+R()*1.55);strand(0,0,.84)}
+  if(kind==='fig'){
+    stem([0,0,0],[0,.084,0],.95,.88,salt,12);
+    stem([0,.084,0],[0,.087,0],.82,0,dark,12);
+    mhAlexFig(m,0,0,.90,seed);
+    strand(0,0,.63);
+  }
   if(kind==='olive'){bush(0,0,0,1.85,true);strand(.4,0,.76)}
   if(kind==='planter'){pot(0,0,.47,.62);bush(0,.6,0,.86,false)}
   if(kind==='young'){pot(0,0,.53,.62);palm(0,.59,0,2.57+R()*.9)}

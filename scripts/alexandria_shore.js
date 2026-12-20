@@ -7,7 +7,7 @@ for(const [x,z] of [[435,403.6],[413,400.44],[404,403.54],[441,400.52],[405.42,3
   [358,299.54],[347,295.43],[334,299.51],[321,295.44],[316.6,287],[326.6,279]]){
   if(It.grid[Math.round(z)]?.[Math.round(x)]!=='.')continue;
   const k=Math.floor(x+z);
-  placeCoast(k%3?'young':'olive',x,z,k,.91);
+  placeCoast(x===435||x===413||k%4===1?'fig':k%3?'young':'olive',x,z,k,.91);
   placeCoast('planter',x+.49,z+.49,k*.9,.83);
 }
 // Rock aprons follow actual land/water boundaries, never bridging a channel.

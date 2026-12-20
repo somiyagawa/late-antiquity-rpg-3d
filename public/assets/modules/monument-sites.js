@@ -3698,6 +3698,136 @@ const MONUMENT_SITES = (() => {
         // countries are invited, and tells how Hadrian enrolled Dionysius of Miletus and Polemo among those fed there. No plan
         // of the Museum has been found: the size of the precinct, the places and forms of the walk, the exedra, the house and
         // the shrine of the Muses, the garden, the gates and the buildings of the palace quarter round it are estimates.
+// Alexandria's groves. Species, spacing and hand-watered earth basins are
+// conjectural. Local units are 1.85 m, at the scale of the district maps.
+// Keep the base on the existing paving, with no edits to paths or story RNG.
+function axGroveTree(e,h,x,y,s,isPalm,seed,compact=false){
+  const {sin,cos,PI}=Math, tau=2*PI, {St,we}=h, leaf=we.foliage;
+  let state=(seed^0x4fc17)>>>0;
+  const rand=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
+  const tint=(c,v)=>c.map(n=>n*v);
+  const base=[x,.013,y], below=[x,-6,y];
+  const move=(v,a,r,dy=0)=>[v[0]+cos(a)*r*s,v[1]+dy*s,v[2]+sin(a)*r*s];
+  const lerp=(p,q,t)=>p.map((n,i)=>n+(q[i]-n)*t);
+  const bark=St(isPalm?'#795237':'#726051'), straw=St('#ba8d52');
+  // Tapered branch in its own axial plane, even for near-horizontal wood.
+  function stem(p,q,r,t,c,n=5){
+    const a=Math.atan2(q[2]-p[2],q[0]-p[0]);
+    const tilt=Math.atan2(q[1]-p[1],Math.hypot(q[2]-p[2],q[0]-p[0]));
+    const ring=(v,w,k)=>{
+      const d=tau*k/n, u=w*cos(d);
+      return move(move(v,a,-u*sin(tilt),u*cos(tilt)),a+PI/2,w*sin(d));
+    };
+    const mid=lerp(p,q,.5);
+    for(let i=0;i<n;i++)e.quad(ring(p,r,i),ring(p,r,i+1),ring(q,t,i+1),ring(q,t,i),
+      tint(c,.84+.21*(i%2)),we.wood,mid);
+  }
+  const phase=rand()*tau;
+  // Dark soil inside an uneven tamped lip. Break up the edge with low
+  // tussocks and a few pale chips where the rim has crumbled.
+  const earth=St(rand()<.55?'#765238':'#946343'),lip=St('#b08356'),chip=St('#d5b48b');
+  const middle=move(base,0,0,.017);
+  const ridge=Array.from({length:14},(_,j)=>{
+    const a=phase+j*tau/14, r=.385+.034*rand(), height=.055+.052*rand();
+    return [move(base,a,r-.09,.026),move(base,a,r,height),move(base,a,r+.052,-.003)];
+  });
+  const blades=['#899651','#718243','#b4a556','#4a6634'].map(St);
+  for(let j=0;j<ridge.length;j++){
+    const [a,b,c]=ridge[j],[d,f,g]=ridge[(j+1)%ridge.length];
+    e.tri(middle,a,d,tint(earth,.88+rand()*.14),we.earth,below);
+    e.quad(a,b,f,d,tint(earth,1.18),we.earth,below);
+    e.quad(b,c,g,f,tint(lip,.9+.10*rand()),we.earth,below);
+    if(j%4===1){
+      const p=lerp(b,c,.46), k=move(p,phase,.043,.032);
+      e.tri(b,lerp(b,f,.35),k,chip,we.rock,below);
+      e.tri(k,lerp(b,f,.35),c,tint(chip,.82),we.rock,below);
+    }
+    if(rand()<.55)continue;
+    const foot=lerp(a,d,.52);
+    for(let i=0;i<(compact?3:7);i++){
+      const ang=phase+2.4*i+j,L=.08+.163*rand(),w=.012+.013*rand();
+      const mid=move(foot,ang,L*.20,L*.66), tip=move(foot,ang,L*.54,L*(.6+rand()*.51));
+      const side=move(mid,ang+PI/2,w);
+      e.tri(foot,side,mid,blades[i%4],leaf,below);
+      e.tri(mid,side,tip,tint(blades[i%4],1.13),leaf,below);
+    }
+  }
+
+  if(isPalm){
+    const height=3.24+1.53*rand(),lean=.14+.23*rand();
+    const axis=t=>move(base,phase,lean*t*t,height*t);
+    // Scars of old leaf bases rise in alternating courses on a bowed stem.
+    for(let i=0;i<14;i++){
+      const t=i/14,p=axis(t),q=axis(t+1/14),r=.131+.038*(1-t)**6;
+      stem(p,q,r,r*.98,bark,7);
+      for(let j=0;j<7;j++){
+        const a=phase+j*tau/7+i*.45,m=lerp(p,q,.52);
+        const l=move(m,a-.47,r), right=move(m,a+.47,r);
+        e.tri(l,move(p,a,r*.99),right,tint(bark,1.07),we.wood,m);
+        e.tri(l,right,move(q,a,r*1.17),tint(straw,.65+.30*rand()),we.wood,m);
+      }
+    }
+    // Younger, upright fronds inside the arch of the older leaves.
+    const top=axis(1), greens=['#998048','#536537','#62803e','#85974b'].map(St);
+    for(let i=0;i<19;i++){
+      const u=i/19, angle=i*2.4+phase+.17*rand(),length=1.63+.53*rand();
+      const col=greens[i<2?0:i<8?1:i<15?2:3];
+      const rib=t=>move(top,angle,length*t*(1-.77*u*u-.15*t),
+        -.14*(1-u)+length*t*(.26+.76*u-(.85-.42*u)*t));
+      for(let j=0;j<6;j++){
+        const from=j/6,to=(j+1)/6;
+        const edge=t=>move(rib(t),angle+PI/2,.047-.042*t);
+        e.quad(rib(from),edge(from),edge(to),rib(to),tint(col,1.22),leaf,below);
+      }
+      for(let j=0;j<12;j++)for(const side of [-1,1]){
+        const t=.08+.067*j+.017*rand(), reach=.07+(.19+.075*rand())*sin(t*PI);
+        const start=rib(t), next=rib(t+.071);
+        const fold=move(rib(t+.08),angle+side*PI/2,.58*reach,.045);
+        const tip=move(rib(t+.16),angle+side*PI/2,reach,reach*(-.5+.44*rand()));
+        e.tri(start,next,fold,tint(col,.8+.36*rand()),leaf,below);
+        e.tri(fold,next,tip,tint(col,.92+.31*rand()),leaf,below);
+      }
+    }
+    return;
+  }
+
+  // A divided grey trunk, squat at the base, carrying staggered fans of
+  // boughs. Dark, irregular leaf masses under sprays of sunlit leaves.
+  const knee=move(base,phase,.085,.64),fork=move(knee,phase+1.3,.075,.41+.31*rand());
+  stem(base,knee,.22,.147,bark,9);
+  stem(knee,fork,.16,.128,bark,9);
+  for(let i=0;i<5;i++)stem(move(base,phase+i*1.26,.304),lerp(base,knee,.77),.077,.061,bark,4);
+  const greens=['#4b6a39','#62793a','#819348','#95a656','#6f8844'].map(St);
+  const high=1.34+.55*rand();
+  for(let i=0;i<(compact?6:7);i++){
+    const a=phase+i*2.4+.41*rand(), r=i===(compact?5:6)?.18:1+.63*rand();
+    const elbow=move(fork,a,r*.44,.52+rand()*.21);
+    const tip=move(elbow,a+.38*rand(),r*.54,high*(i===(compact?5:6)?.93:.29+.45*rand()));
+    stem(fork,elbow,.094,.063,bark);
+    stem(elbow,tip,.068,.028,bark);
+    for(let j=0;j<(compact?2:3);j++){
+      const angle=a+(j-(compact?.5:1))*1.8;
+      const end=move(tip,angle,.35+.2*rand(),.28+.28*rand());
+      stem(tip,end,.037,.014,bark,4);
+      const shade=move(end,angle,.018,-.27), sun=move(end,angle,-.09,.38+.2*rand());
+      const rim=Array.from({length:7},(_,k)=>move(end,angle+tau*k/7,.5+.26*rand(),rand()*.29-.13));
+      for(let k=0;k<7;k++){
+        const p=rim[k],q=rim[(k+1)%7];
+        e.tri(shade,p,q,tint(greens[0],.64+.25*rand()),leaf,end);
+        e.tri(sun,p,q,tint(greens[1],.78+.23*rand()),leaf,end);
+        for(let l=0;l<(compact?1:3);l++){
+          const o=lerp(lerp(p,q,rand()),l===0?shade:sun,rand()*.91);
+          const b=angle+tau*(k+rand())/7,L=.16+.20*rand(),w=L*(.23+.21*rand());
+          const mid=move(o,b,.48*L,.10);
+          const outer=move(o,b,L,L*(l===0?-.32:.75*rand()));
+          const col=greens[l===0?k%2:2+(k+j+l)%3];
+          e.tri(o,move(mid,b+PI/2,w),outer,col,leaf,end);
+          e.tri(o,outer,move(mid,b-PI/2,w),tint(col,.84),leaf,end);
+        }
+      }
+    }
+  }
+}
         const MZ = 'alexandria_mouseion_court', MW = 57, MH = 47;
         const museScope = 'ムセイオンの平面は見つかっていません。ストラボン『地理書』17.1.8の散歩道（ペリパトス）・座席のあるエクセドラ・学者たちが食事を共にする大きな家と、ムーサたちの名をもつ神域であることをもとに、王宮地区の中の一画として描いた推定図です（1マス1.85 m）。神域の広さ（約94 × 76 m）、建物の位置と形、庭、門、まわりの王宮の建物はすべて推定です。';
         const muse = (() => {
@@ -3839,10 +3969,86 @@ const MONUMENT_SITES = (() => {
           const [ecx, ecz] = muse.ex, ring = (r0, r1, y0, y1, c) => { const n = 16; for (let i = 0; i < n; i++) { const a0 = -Math.PI / 2 + i * Math.PI / n, a1 = a0 + Math.PI / n, P = (a, r, y) => [ecx + Math.cos(a) * r, y, ecz + Math.sin(a) * r];
             e.quad(P(a0, r0, y1), P(a1, r0, y1), P(a1, r1, y1), P(a0, r1, y1), c, M, [ecx, -5, ecz]); e.quad(P(a0, r0, y0), P(a1, r0, y0), P(a1, r0, y1), P(a0, r0, y1), c, M, P((a0 + a1) / 2, r0 - 3, y0)); } };
           ring(4.6, 5.6, 0, .45, stone); ring(5.6, 6.6, 0, .9, lime2); ring(6.6, 7.4, 0, 3.0, lime); ring(7.4, 7.6, 0, 3.0, lime2);
-          // the garden: paths, the basin with water, trees and palms
-          box(28, .01, 25, 1.6, .012, 30, path, PL); box(28, .01, 25, 32, .012, 1.6, path, PL);
-          box(28, 0, 25, 5.2, .45, 5.2, stone); e.quad([25.7, .46, 22.7], [30.3, .46, 22.7], [30.3, .46, 27.3], [25.7, .46, 27.3], water, PL, [28, -1, 25]);
-          for (let y = 16; y <= 35; y += 4) for (let x = 20; x <= 38; x += 4) if (Math.abs(x - 28) > 2 && Math.abs(y - 25) > 2) ((x + y) % 8 ? tree : palm)(x, y, .9);
+          // The basin and its fittings are conjectural. The four walks end
+          // at the coping. Leave all raised details within the five locked tiles.
+          {
+            const below=[28,-1,25], joint=St('#a6967d'), wash=St('#928b6f');
+            const shade=(c,f)=>c.map(k=>k*f);
+            for(let side=0;side<4;side++){
+              const dx=[0,1,0,-1][side], dz=[-1,0,1,0][side];
+              const pt=(u,r,y)=>[28+dx*r-dz*u,y,25+dz*r+dx*u];
+              const strip=(a,b,r,s,y,c)=>e.quad(pt(a,r,y),pt(b,r,y),pt(b,s,y),pt(a,s,y),c,PL,below);
+              const end=[13.5,16,15,11.05][side];
+              strip(-.8,.8,2.44,end,.017,joint);
+              for(const d of [-1,1]){
+                const u=d*.36;
+                strip(d*.717,d*.786,2.44,end,.021,stone);
+                for(let r=2.44;r<end;){
+                  let s=r+.83+.44*hash(d*13+side,r);
+                  if(end-s<.46)s=end;
+                  strip(u-.351,u+.351,r+.005,s-.005,.022,shade(path,.89+.09*hash(r,d)));
+                  r=s;
+                }
+              }
+              // Damp inner face and a narrow tide mark below the overhang.
+              const mid=pt(0,2.32,.39);
+              const face=(r,lo,hi,c)=>e.quad(pt(-r,r,lo),pt(r,r,lo),pt(r,r,hi),pt(-r,r,hi),c,PL,mid);
+              face(2.46,.072,.32,stone);
+              face(2.46,.013,.072,wash);
+              face(2.19,.27,.35,St('#65796a'));
+              face(2.19,.35,.38,wash);
+              // Mitred corners, alternating slab lengths and worn arrises.
+              for(let j=0;j<7;j++){
+                const bound=i=>2*i/7-1+(i&&i<7?.056*(hash(side,i)-.5):0);
+                const a=bound(j), b=bound(j+1);
+                const colour=shade(lime2,.9+.14*hash(j,side+1));
+                const band=(r,s,y,t,c)=>e.quad(pt(a*r,r,y),pt(b*r,r,y),pt(b*s,s,t),pt(a*s,s,t),c,M,mid);
+                band(2.19,2.49,.32,.32,stone);
+                band(2.49,2.49,.32,.435,shade(colour,.88));
+                band(2.49,2.47,.435,.45,colour);
+                band(2.47,2.17,.45,.45,colour);
+                band(2.17,2.15,.45,.435,colour);
+                band(2.15,2.15,.435,.38,stone);
+                band(2.15,2.19,.38,.38,wash);
+                e.quad(pt(a*2.17,2.17,.452),pt(a*2.17+.008,2.17,.452),
+                  pt(a*2.47+.008,2.47,.452),pt(a*2.47,2.47,.452),joint,PL,below);
+              }
+            }
+            // Shallow facets catch the daylight. The still water is recessed
+            // beneath the stone lip, with a darker band beside the masonry.
+            const surface=(i,j)=>{
+              const x=(i-8)*2.19/8, z=(j-8)*2.19/8;
+              return [28+x,.326+.004*Math.sin(x*7+z*12)+.005*hash(i,j),25+z];
+            };
+            for(let i=0;i<16;i++)for(let j=0;j<16;j++){
+              const edge=Math.min(i,j,15-i,15-j);
+              const c=water.map((v,k)=>v*(.73+.12*Math.min(2,edge)+.06*hash(i,j))+(k===1?.036:0));
+              e.quad(surface(i,j),surface(i+1,j),surface(i+1,j+1),surface(i,j+1),c,PL,below);
+            }
+            for(let j=0;j<57;j++){
+              const x=26.14+3.72*hash(j,3), z=23.04+3.92*hash(j,8);
+              const l=.036+.134*hash(j,11);
+              e.tri([x-l,.338,z],[x,.338,z+.014],[x+l,.338,z-.009],
+                j%5?St('#78a7a4'):St('#b4cfc0'),PL,below);
+            }
+            // An open, two-handled water jar on the south-west corner.
+            const clay=St('#b36843'), dark=St('#693d2b'), pot=h.we.pottery;
+            const centre=[25.72,.58,27.28];
+            const ring=(i,y,r)=>[centre[0]+r*Math.cos(i*Math.PI/6),.45+y,centre[2]+r*Math.sin(i*Math.PI/6)];
+            const profile=[[0,.061],[.026,.062],[.139,.119],[.201,.103],[.252,.054],[.297,.053],[.308,.065],[.326,.062],[.326,.045]];
+            for(let i=0;i<12;i++){
+              for(let j=1;j<profile.length;j++){
+                const a=profile[j-1], b=profile[j];
+                e.quad(ring(i,...a),ring(i+1,...a),ring(i+1,...b),ring(i,...b),j===5?dark:clay,pot,centre);
+              }
+              e.tri(ring(i,.326,.045),ring(i+1,.326,.045),ring(i,.302,0),St('#331f16'),pot,below);
+            }
+            for(const d of [-1,1]){
+              box(25.72+d*.113,.645,27.28,.023,.093,.026,clay,pot);
+              box(25.72+d*.08,.72,27.28,.08,.02,.026,clay,pot);
+            }
+          }
+          for (let y = 16; y <= 35; y += 4) for (let x = 20; x <= 38; x += 4) if (Math.abs(x - 28) > 2 && Math.abs(y - 25) > 2) axGroveTree(e,h,x,y,.9,(x+y)%8===0,x+57*y);
         };
         // The earlier map of the Museum (a colonnade, alexandria_mouseion) is no longer the way in: the doors that led to it
         // now lead to this precinct, and its people and records stand here (with their ids). Done with the Serapeum's.
@@ -4224,7 +4430,7 @@ const MONUMENT_SITES = (() => {
           box(30, 0, 10, 1.6, 1.1, 1.2, marble); box(30, 1.1, 10, 1.8, .16, 1.4, lime2);
           for (const x of [18, 42]) { box(x, 0, 14, 1.2, 1.4, 1.2, stone); box(x, 1.4, 14, .5, 1.8, .4, marble); e.prism(xi(x, 14, .2, 8), 3.2, 3.5, marble, M); }
           // the grove
-          for (let y = 35; y <= 43; y += 4) for (let x = 16; x <= 44; x += 4) if (Math.abs(x - 30) > 2) ((x + y) % 8 ? tree : palm)(x, y, .95);
+          for (let y = 35; y <= 43; y += 4) for (let x = 16; x <= 44; x += 4) if (Math.abs(x - 30) > 2) axGroveTree(e,h,x,y,.88+.11*hash(x,y),hash(y,x)>.67,x+61*y);
         };
         // the crowd of the Caesareum: sailors and porters on the quay, worshippers before the temple, readers in the porticoes
         {
@@ -4394,7 +4600,7 @@ const MONUMENT_SITES = (() => {
           e.prism(xi(52, 53, 1.2, 10), 5.3, 6.4, stone, M);   // the dome of the sweating room (estimate)
           // the planted walks: trees, seats, paths
           box(85, .006, 31.5, 57, .012, 2, track, PL); box(85, .006, 31.5, 2, .012, 51, track, PL);
-          for (let y = 9; y <= 54; y += 5) for (let x = 60; x <= 110; x += 5) if (y !== 29 && y !== 34 && x !== 85) tree(x, y, .95);
+          for (let y = 9; y <= 54; y += 5) for (let x = 60; x <= 110; x += 5) if (y !== 29 && y !== 34 && x !== 85) axGroveTree(e,h,x,y,.83+.17*hash(x,y),false,x+116*y,true);
           for (const [x, y] of [[72, 31], [98, 31], [85, 20], [85, 44]]) { box(x, 0, y, 1, .45, 1, stone); }
           box(85, 0, 31.5, 3, .5, 3, stone); e.quad([83.7, .51, 30.2], [86.3, .51, 30.2], [86.3, .51, 32.8], [83.7, .51, 32.8], water, PL, [85, -1, 31.5]);   // a basin (estimate)
           box(84.5, 0, 57.5, 116, .01, .01, stone);
@@ -5003,10 +5209,7 @@ const MONUMENT_SITES = (() => {
             e.box(x, 0, zq, w, ht, d, walls[Math.floor(hash(i, 56) * walls.length)], PL);
           }
           for (let y = 0; y < PNH; y++) for (let x = 0; x < PNW; x++) if ((x < 2 || x > PNW - 3 || y < 2 || y > PNH - 3) && pnGrid[y][x] === 'L') e.box(x, 0, y, 1, 2.4 + hash(x, y) * 1.2, 1, walls[Math.floor(hash(y, x) * walls.length)], PL);   // the garden wall and the houses on its edge
-          for (const [x, y] of pnTrees) {   // the grove: pines and palms (estimate)
-            if (hash(x, y) < .5) { e.prism(xi(x, y, .16, 6), 0, 1.4, wood, M); e.prism(xi(x, y, 1.1, 8), 1.2, 2.6, greens[0], FO); e.prism(xi(x, y, .8, 8), 2.6, 3.6, greens[1], FO); e.prism(xi(x, y, .4, 8), 3.6, 4.3, greens[2], FO); }
-            else { e.prism(xi(x, y, .14, 6), 0, 3.6, wood, M); for (let k = 0; k < 7; k++) { const a = k * .9; e.quad([x, 3.6, y], [x + Math.cos(a) * 1.8, 3.0, y + Math.sin(a) * 1.8], [x + Math.cos(a + .3) * 1.8, 3.1, y + Math.sin(a + .3) * 1.8], [x, 3.6, y], greens[k % 2], FO, [x, 0, y]); } }
-          }
+          for (const [x, y] of pnTrees) axGroveTree(e,h,x,y,1,hash(x,y)>=.5,x+53*y);
           pnMound(e, h, PCX, PCZ, 0, true);
           e.quad([25.2, 0, 7.6], [26.8, 0, 7.6], [26.8, 1.6, 7.6], [25.2, 1.6, 7.6], St('#8a7a5e'), PL, [26, .8, 9]);   // the opening of the road at the foot
         };
@@ -5754,6 +5957,25 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
   }
   if(!shop&&!enter){
     const u=(hash(k,7)-.5)*half;
+    // Long, low workshop walls. Use the side opposite the wooden door.
+    // Frontage depth is kept within the unused 2 m of the original lot.
+    if(half===.45&&ht===.11){
+      const [gx,,gz]=P0(u<0?.26:-.26,0,0);
+      axPlanted.push(['workshop',5*gx+2,5*gz+2,Math.atan2(nx,nz),.125/.242]);
+      // The workshop has a half-height enclosure on two sides. Carry the
+      // continuous cornice on piers over open bays, and seat the door frame.
+      slab(u,.003,-.011,.088,.094,.024,stone);
+      for(const d of [-1,1]){
+        const width=half-d*u-.044, centre=u+d*(.044+width/2);
+        slab(centre,.042,-.003,width,.009,.028,stone);
+        const bays=Math.ceil(width/.108);
+        for(let j=1;j<bays;j++){
+          const post=u+d*(.044+width*j/bays);
+          slab(post,.05,-.002,.012,.047,.019,fac[k%6]);
+          slab(post,.089,.001,.019,.008,.023,sillC);
+        }
+      }
+    }
     slab(u,.086,.009,.067,.009,.022,stone);
     for(const s of [-1,1])slab(u+.025*s,0,.009,.006,.087,.013,sillC);
     for(let j=0;j<4;j++)q(u-.021+.0106*j,u-.0115+.0106*j,.002,.084,j%2?lintel:doorC,.008);
@@ -5797,6 +6019,17 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
             else if (r < .64) e.quad([x - .05, y + .001, z - .05], [x + .05, y + .001, z - .05], [x + .05, y + .001, z + .05], [x - .05, y + .001, z + .05], shade, PL, [x, -1, z]);
           };
           const lot = (x, z, w, d, ht, k) => { e.box(x, 0, z, w, ht, d, fac[k % 6], M); roofTop(x, z, w, d, ht, k); };
+// Generated during the actual lot pass, including its skipped landmarks
+// and doors. These are positions for the renderer, never a new walk grid.
+const axPlanted=[];
+function axGardenEdge(x,z,key,sides){
+  const open=sides.filter(([a,b])=>street(x+a,z+b));
+  if(!open.length)return false;
+  const [nx,nz]=open[key%open.length];
+  axPlanted.push(['kitchen',5*x+2,5*z+2,Math.atan2(nx,nz),1]);
+  return true;
+}
+
 // A red-brown AE3, set in a socket in a timber rack. Keep the spike
 // below the board. Paired lugs and a separate, dark mouth at the lip.
 function axJar(at,box,u,v,s){
@@ -5870,6 +6103,12 @@ function axShopBlock(x,z,kind,key){
     const stories=kind==='tall'?3+(hash(seed,15)>.51):2+(hash(seed,14)>.55);
     const roof=4.05+(stories-1)*3.35+hash(seed,3)*.55;
     const bay=u+(i%2?1:-1)*(width*.5-4.45), porch=u+(i%2?-1:1)*(width*.5-2.5);
+    // A vine against one entrance, clear of both the door and the stalls.
+    // Match the architecture (40 m in five cells) rather than figure scale.
+    if(i===key%houses || (houses===2 && seed%4===0)){
+      const [gx,,gz]=at(porch,0,0);
+      axPlanted.push(['pergola',5*gx+2,5*gz+2,Math.atan2(nx,nz),.125/.242]);
+    }
     // Keep a courtyard between the front and rear wings. Independently
     // stepped roof lines and a stair head stop the silhouette at each lot.
     box(u,-.52,-30,w,roof-2.4,12,paint);
@@ -6224,6 +6463,7 @@ function axMarketGoods(s,k,origin){
     }
   }
 }
+          window.MH_TRUE_SCALE[ZID].axPlanted=axPlanted;
           const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
             if (rows[y][x] !== 'L' || inMon(x, y) || NECROC.has(x + ',' + y)) continue;
@@ -6232,7 +6472,7 @@ function axMarketGoods(s,k,origin){
             const enterOn = (dx, dy) => dr && dr.sx === dx && dr.sy === dy ? dr.color : null;
             const kind = dr ? (r < .5 ? 'court' : 'tall') : r < .26 ? 'four' : r < .46 ? 'court' : r < .64 ? 'row' : r < .84 ? 'tall' : r < .955 ? 'yard' : 'garden';
             if (!dr && axShopBlock(x,y,kind,k)) continue;
-            if (kind === 'garden') { tree(x - .15, y - .1, .9 + r2 * .4); tree(x + .2, y + .15, .7 + r3 * .4); continue; }
+            if (kind === 'garden') { if(axGardenEdge(x,y,k,SIDES)) continue; tree(x - .15, y - .1, .9 + r2 * .4); tree(x + .2, y + .15, .7 + r3 * .4); continue; }
             if (kind === 'four') {   // four houses of 20 m, each of one to three storeys
               for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
                 const kk = k * 4 + a + 2 * b + 3, hh = st(1 + (hash(kk, 5) > .45) + (hash(kk, 9) > .8)), lx = x + a * .225, lz = y + b * .225;

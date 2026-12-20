@@ -66,6 +66,25 @@ if ((Math.abs(cx-84)<7&&cz>55&&cz<81)||(Math.abs(cz-80)<2.25&&Math.abs(cx-87)<23
   }
   if(!shop&&!enter){
     const u=(hash(k,7)-.5)*half;
+    // Long, low workshop walls. Use the side opposite the wooden door.
+    // Frontage depth is kept within the unused 2 m of the original lot.
+    if(half===.45&&ht===.11){
+      const [gx,,gz]=P0(u<0?.26:-.26,0,0);
+      axPlanted.push(['workshop',5*gx+2,5*gz+2,Math.atan2(nx,nz),.125/.242]);
+      // The workshop has a half-height enclosure on two sides. Carry the
+      // continuous cornice on piers over open bays, and seat the door frame.
+      slab(u,.003,-.011,.088,.094,.024,stone);
+      for(const d of [-1,1]){
+        const width=half-d*u-.044, centre=u+d*(.044+width/2);
+        slab(centre,.042,-.003,width,.009,.028,stone);
+        const bays=Math.ceil(width/.108);
+        for(let j=1;j<bays;j++){
+          const post=u+d*(.044+width*j/bays);
+          slab(post,.05,-.002,.012,.047,.019,fac[k%6]);
+          slab(post,.089,.001,.019,.008,.023,sillC);
+        }
+      }
+    }
     slab(u,.086,.009,.067,.009,.022,stone);
     for(const s of [-1,1])slab(u+.025*s,0,.009,.006,.087,.013,sillC);
     for(let j=0;j<4;j++)q(u-.021+.0106*j,u-.0115+.0106*j,.002,.084,j%2?lintel:doorC,.008);

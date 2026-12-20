@@ -1,5 +1,7 @@
 # エジプトと接続路の地図索引
 
+2026年12月21日、226f42fe の登録地図と全233件の隣接先を再照合。アレクサンドリア5地図の[庭・街路と残る課題](alexandria-gardens.md)を追記。人物と会話は従来の範囲。
+
 2026年12月20日、c3394482 の起動時に取得した `OVERWORLD_ZONES` と `INTERIOR_ZONES` を索引と再照合。全451 IDから地上側101、室内側132の計233 IDを抽出。分類はゲームの登録先による。室内側には街路や中庭も入る。地域別の見出しは検索用の `cityNodeId` であり、実際の所在地や3世紀の行政区画とは一致しない。沿岸・島嶼と周辺への接続確認のため、マルマリカ、下ヌビア、紅海と東地中海の航路も含む。新道沿いの `w_philadelphia` はファイユームの同名地から除外した。
 
 隣接先は `exits`、`districtDoors`、`specialDoors`、`doors` の target および `parentZone` の両端を重複なく列挙。逆方向からの参照や表外への出口を含む。解禁・一方通行・船便の条件や実歩行は個別検証が必要。記録欄は改修や考証を記した文書の参照先。「要照合」には別名での改修もあり得る。表示名は現行データのままで、年代考証の根拠には用いない。
@@ -203,16 +205,16 @@
 | `mouseion_scriptorium` | ムーセイオン — 写字と校訂の間 | 室内 | `alexandria_mouseion_court` `mouseion_hall` `mouseion_stacks` | 要照合 |
 | `mouseion_hall` | ムーセイオン — 祭司の間 | 室内 | `alexandria_mouseion_court` `mouseion_scriptorium` | 要照合 |
 | `alex_shoqafa` | コム・エル＝シュカーファの地下墓 | 室内 | `alexandria_serapeum_court` `v13_alex_serapeum` | 要照合 |
-| `alexandria_polis` | アレクサンドリア — 街の全図 | 室内 | `alexandria` `alexandria_caesareum` `alexandria_gymnasium` `alexandria_house_bakery` `alexandria_house_birds` `alexandria_house_christian` `alexandria_house_fisher` `alexandria_house_glass` `alexandria_house_insula` `alexandria_house_linen` `alexandria_house_school` `alexandria_house_tavern` `alexandria_mouseion_court` `alexandria_paneion` `alexandria_q_brucheion` `alexandria_rhakotis` `alexandria_sema` `alexandria_serapeum_court` `alexandria_theatre` `district_alexandria_harbour` `lake_delta_north` `pharos_court` `road_delta_west` `road_libya_coast` `w_piraeus` | [景観](landscape-3c.md) |
+| `alexandria_polis` | アレクサンドリア — 街の全図 | 室内 | `alexandria` `alexandria_caesareum` `alexandria_gymnasium` `alexandria_house_bakery` `alexandria_house_birds` `alexandria_house_christian` `alexandria_house_fisher` `alexandria_house_glass` `alexandria_house_insula` `alexandria_house_linen` `alexandria_house_school` `alexandria_house_tavern` `alexandria_mouseion_court` `alexandria_paneion` `alexandria_q_brucheion` `alexandria_rhakotis` `alexandria_sema` `alexandria_serapeum_court` `alexandria_theatre` `district_alexandria_harbour` `lake_delta_north` `pharos_court` `road_delta_west` `road_libya_coast` `w_piraeus` | [景観](landscape-3c.md) [庭・街路](alexandria-gardens.md) |
 | `alexandria_serapeum_court` | セラペイオン — セラピスの神域 | 室内 | `alex_shoqafa` `alexandria_polis` `alexandria_rhakotis` `alexandria_serapeum_cella` | 要照合 |
 | `alexandria_serapeum_cella` | セラピスの神殿 — 神室 | 室内 | `alexandria_serapeum_court` | 要照合 |
-| `alexandria_mouseion_court` | ムセイオン — 王宮の中の学びの神域 | 室内 | `alexandria_polis` `alexandria_q_brucheion` `library_alexandria` `mouseion_hall` `mouseion_oikos` `mouseion_scriptorium` `mouseion_stacks` | 要照合 |
+| `alexandria_mouseion_court` | ムセイオン — 王宮の中の学びの神域 | 室内 | `alexandria_polis` `alexandria_q_brucheion` `library_alexandria` `mouseion_hall` `mouseion_oikos` `mouseion_scriptorium` `mouseion_stacks` | [庭・街路](alexandria-gardens.md) |
 | `alexandria_sema` | セーマ — 王たちとアレクサンドロスの墓所 | 室内 | `alexandria_polis` | 要照合 |
-| `alexandria_caesareum` | カイサレイオン — 大港に向かうカエサルの神域 | 室内 | `alexandria_polis` | [景観](landscape-3c.md) |
-| `alexandria_gymnasium` | ギュムナシオン — 1スタディオンを超える柱廊 | 室内 | `alexandria_polis` | 要照合 |
+| `alexandria_caesareum` | カイサレイオン — 大港に向かうカエサルの神域 | 室内 | `alexandria_polis` | [景観](landscape-3c.md) [庭・街路](alexandria-gardens.md) |
+| `alexandria_gymnasium` | ギュムナシオン — 1スタディオンを超える柱廊 | 室内 | `alexandria_polis` | [庭・街路](alexandria-gardens.md) |
 | `alexandria_theatre` | 劇場 — 王の港の上の観客席 | 室内 | `alexandria_polis` | 要照合 |
 | `alexandria_rhakotis` | ラコティス — セラペイオンの丘の下の古い街 | 室内 | `alexandria` `alexandria_polis` `alexandria_serapeum_court` `road_libya_coast` `v13_alex_serapeum` | 要照合 |
-| `alexandria_paneion` | パネイオン — 人の手で築いた松かさの丘 | 室内 | `alexandria_paneion_top` `alexandria_polis` | 要照合 |
+| `alexandria_paneion` | パネイオン — 人の手で築いた松かさの丘 | 室内 | `alexandria_paneion_top` `alexandria_polis` | [庭・街路](alexandria-gardens.md) |
 | `alexandria_paneion_top` | パネイオンの頂 — 街じゅうを見下ろす | 室内 | `alexandria_paneion` | 要照合 |
 | `alexandria_house_birds` | 鳥のモザイクの家 | 室内 | `alexandria_polis` | 要照合 |
 | `alexandria_house_insula` | 三階建ての家の一階 | 室内 | `alexandria_polis` | 要照合 |

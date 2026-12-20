@@ -12,20 +12,34 @@ leaves.onBeforeCompile=shader=>{
     transformed.z+=sway*.031*cos(gust*.92);`);
 };
 function placeCoast(kind,x,z,angle=0,size=1){
-  const seed=Math.abs(Math.round(x*13+z*37))%5,key=kind+seed;
+  // Garden centres are always 2 mod 5. Mix their block indices instead.
+  const seed=kind==='kitchen'?(Math.floor(x/5)*3+Math.floor(z/5)*2)%5:
+    Math.abs(Math.round(x*13+z*37))%5,key=kind+seed;
   if(!coastKit.has(key))coastKit.set(key,mhIslandDetail(kind,seed).geo());
-  const green=['olive','date','strand','planter','young'].includes(kind);
+  const green=['olive','date','strand','planter','young','kitchen','pergola','fig','workshop'].includes(kind);
   const prop=mesh(root,coastKit.get(key),green?leaves:lit,kind!=='reef');
   prop.position.set(x,.065,z);prop.rotation.y=angle;prop.scale.setScalar(.242*size);
-  const range={house:128,date:68,olive:52,reef:46,nets:32,strand:19}[kind]||31;
-  coastObjects.push({prop,range,kind});
+  const range={house:128,date:68,olive:52,reef:46,nets:32,strand:19,kitchen:115,pergola:27,fig:60}[kind]||31;
+  let distant=null;
+  if(kind==='kitchen'){
+    const id='orchard'+seed;
+    if(!coastKit.has(id)){
+      const geo=mhIslandDetail('orchard',seed).geo();
+      coastKit.set(id,geo);resources.push(geo);
+    }
+    distant=coastKit.get(id);
+  }
+  coastObjects.push({prop,range,kind,distant,near:prop.geometry});
 }
 function showCoast(v,time){
   breeze.value=time;
-  for(const {prop,range,kind} of coastObjects){
+  for(const {prop,range,kind,distant,near} of coastObjects){
     const dx=prop.position.x-v.x,dz=prop.position.z-v.y;
     prop.visible=dx*dx+dz*dz<range*range;
+    if(prop.visible&&distant)prop.geometry=dx*dx+dz*dz<42*42?near:distant;
     if(prop.visible&&kind!=='reef')prop.castShadow=dx*dx+dz*dz<144;
   }
 }
 for(const [x,z,f] of It.pharosYards||[])placeCoast('house',x,z,f*Math.PI/2);
+// The static builder and the traffic rig receive different zone snapshots.
+for(const plot of window.MH_TRUE_SCALE?.alexandria_polis?.axPlanted||[])placeCoast(...plot);

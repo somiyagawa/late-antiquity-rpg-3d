@@ -1,3 +1,14 @@
+// Generated during the actual lot pass, including its skipped landmarks
+// and doors. These are positions for the renderer, never a new walk grid.
+const axPlanted=[];
+function axGardenEdge(x,z,key,sides){
+  const open=sides.filter(([a,b])=>street(x+a,z+b));
+  if(!open.length)return false;
+  const [nx,nz]=open[key%open.length];
+  axPlanted.push(['kitchen',5*x+2,5*z+2,Math.atan2(nx,nz),1]);
+  return true;
+}
+
 // A red-brown AE3, set in a socket in a timber rack. Keep the spike
 // below the board. Paired lugs and a separate, dark mouth at the lip.
 function axJar(at,box,u,v,s){
@@ -71,6 +82,12 @@ function axShopBlock(x,z,kind,key){
     const stories=kind==='tall'?3+(hash(seed,15)>.51):2+(hash(seed,14)>.55);
     const roof=4.05+(stories-1)*3.35+hash(seed,3)*.55;
     const bay=u+(i%2?1:-1)*(width*.5-4.45), porch=u+(i%2?-1:1)*(width*.5-2.5);
+    // A vine against one entrance, clear of both the door and the stalls.
+    // Match the architecture (40 m in five cells) rather than figure scale.
+    if(i===key%houses || (houses===2 && seed%4===0)){
+      const [gx,,gz]=at(porch,0,0);
+      axPlanted.push(['pergola',5*gx+2,5*gz+2,Math.atan2(nx,nz),.125/.242]);
+    }
     // Keep a courtyard between the front and rear wings. Independently
     // stepped roof lines and a stair head stop the silhouette at each lot.
     box(u,-.52,-30,w,roof-2.4,12,paint);

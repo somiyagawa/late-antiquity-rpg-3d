@@ -24,9 +24,30 @@ def visual(name, body, restore=False):
         edits.append(('floorY: .05,     // the height of the paving',
                       'floorY: .065,    // the height of the paving'))
         before('          z.fleet = fleet; z.fleetWater = -.05;',snippet('coasters'))
+        # The first district hook and the other three share one lexical scope.
+        before("        const MZ = 'alexandria_mouseion_court',", snippet('paneion'))
+        edits.append(("""          // the garden: paths, the basin with water, trees and palms
+          box(28, .01, 25, 1.6, .012, 30, path, PL); box(28, .01, 25, 32, .012, 1.6, path, PL);
+          box(28, 0, 25, 5.2, .45, 5.2, stone); e.quad([25.7, .46, 22.7], [30.3, .46, 22.7], [30.3, .46, 27.3], [25.7, .46, 27.3], water, PL, [28, -1, 25]);
+""", snippet('basin')))
+        edits.append(('((x + y) % 8 ? tree : palm)(x, y, .9);',
+                      'axGroveTree(e,h,x,y,.9,(x+y)%8===0,x+57*y);'))
+        # x+y is always odd in the harbour grove. Choose the forms explicitly.
+        edits.append(('((x + y) % 8 ? tree : palm)(x, y, .95);',
+                      'axGroveTree(e,h,x,y,.88+.11*hash(x,y),hash(y,x)>.67,x+61*y);'))
+        edits.append(('if (y !== 29 && y !== 34 && x !== 85) tree(x, y, .95);',
+                      'if (y !== 29 && y !== 34 && x !== 85) axGroveTree(e,h,x,y,.83+.17*hash(x,y),false,x+116*y,true);'))
+        edits.append(("""          for (const [x, y] of pnTrees) {   // the grove: pines and palms (estimate)
+            if (hash(x, y) < .5) { e.prism(xi(x, y, .16, 6), 0, 1.4, wood, M); e.prism(xi(x, y, 1.1, 8), 1.2, 2.6, greens[0], FO); e.prism(xi(x, y, .8, 8), 2.6, 3.6, greens[1], FO); e.prism(xi(x, y, .4, 8), 3.6, 4.3, greens[2], FO); }
+            else { e.prism(xi(x, y, .14, 6), 0, 3.6, wood, M); for (let k = 0; k < 7; k++) { const a = k * .9; e.quad([x, 3.6, y], [x + Math.cos(a) * 1.8, 3.0, y + Math.sin(a) * 1.8], [x + Math.cos(a + .3) * 1.8, 3.1, y + Math.sin(a + .3) * 1.8], [x, 3.6, y], greens[k % 2], FO, [x, 0, y]); } }
+          }
+""", "          for (const [x, y] of pnTrees) axGroveTree(e,h,x,y,1,hash(x,y)>=.5,x+53*y);\n"))
         before('          const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];', snippet('shopfronts'))
+        before('          const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];',
+               "          window.MH_TRUE_SCALE[ZID].axPlanted=axPlanted;\n")
         before("            if (kind === 'garden') { tree(x - .15, y - .1, .9 + r2 * .4);",
                "            if (!dr && axShopBlock(x,y,kind,k)) continue;\n")
+        before("tree(x - .15, y - .1, .9 + r2 * .4);","if(axGardenEdge(x,y,k,SIDES)) continue; ")
         # Same criterion in the renderer and the list of anonymous sellers.
         before('        const STALLS = [];', """        const axMarketLane = s =>
           (Math.abs(s.fx-437)<18 && Math.abs(s.fy-402)<4) ||
@@ -340,7 +361,7 @@ def visual(name, body, restore=False):
         before('ae&&(Me=ne.slice(),y0(F,ne,Ae))',"(F.id!=='alexandria_polis'||F.siteHeights)&&")
         before('if(J&&J.length){let Ce=new Float32Array(ne.length+J.length);', "if(F.id==='alexandria_polis'&&!ne.length&&J)ne=J;else ")
         before('le(ne),mhSetGround(c,ne,FR)', 'J=null;')
-        before('function mhPortFront(batch){',snippet('gardens'))
+        before('function mhPortFront(batch){',snippet('vines')+snippet('gardens'))
         before("      else if(id==='pharos'||id==='emporium'", "      else if(id==='pharoswalk')mhPharosGardenStudy(data);\n")
         before('      m.box(x,0,z,11,12,h,lime,11);','      if(m.islandWalk&&i<2)continue;\n')
         before(' function market(x,z,angle,k){',snippet('causeway'))

@@ -33,6 +33,25 @@ const start = game.indexOf('initArchaeologicalUrbanPlans();initInteriorWorld();'
 const end = game.indexOf('initLightMealWorld();', start);
 assert.ok(start >= 0 && end > start);
 vm.runInContext(game.slice(start, end+'initLightMealWorld();'.length), ctx);
+// Capture the true-scale pass without allocating the city mesh. A static
+// garden may replace the old trees only on land outside the walking grid.
+{
+  const polis=vm.runInContext('INTERIOR_ZONES.alexandria_polis',ctx);
+  const hook=ctx.MH_TRUE_SCALE.alexandria_polis;
+  const sink=new Proxy({},{get:()=>()=>{}});
+  hook(sink,{}, {we:{},St:()=>[1,1,1],xi:(x,y,r,n)=>Array(n).fill([x,y])});
+  assert.ok(!Object.hasOwn(polis,'axPlanted'));
+  const counts={};
+  for(const [kind,x,z,angle,size] of hook.axPlanted){
+    counts[kind]=(counts[kind]||0)+1;
+    assert.ok([x,z,angle,size].every(Number.isFinite));
+    assert.ok(polis.districtDoors.every(d=>Math.hypot(x-d.x,z-d.y)>.5));
+    if(kind==='kitchen')for(let j=z-2;j<=z+2;j++)for(let i=x-2;i<=x+2;i++)
+      assert.notEqual(polis.grid[j][i],'.',kind+' '+i+','+j);
+  }
+  assert.deepEqual(counts,{kitchen:107,pergola:28,workshop:64});
+  console.log('Alexandria plantings',counts);
+}
 const api = vm.runInContext(`({
   zones: Object.values({...OVERWORLD_ZONES,...INTERIOR_ZONES}).map(mhCityLinks.field),
   visit(z){state.zoneId=z.id; state.interiorReturn=null; prepareInteriorTransition(z)},
