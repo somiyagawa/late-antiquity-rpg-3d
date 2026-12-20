@@ -61,9 +61,12 @@ The reader preserves the full Halle scans. Five crops are compared with those sc
 
 本編の `dendera_hall` 16面と `karnak_hypostyle` 2面では、転写図の黄ばんだ紙や銅版画の地色が石の上で四角く目立っていた。上表の二つの刊本について、余白と縮小時の縁も含めてそれぞれの地色を基準に取った。描画時に地色との差を連続量として読み、線の陰、縁の照り、表面の凹凸と粗さに振り分ける。図の中でも地の石目と目地、壁脚の陰が続く。遠景で細線がちらつくときは凹凸を弱める。原図・閲覧画像・欠損・左右・壁ごとの対応は保持。文字を補ったり、刊本の紙の色を古代の顔料に読み替えたりしていない。
 
-- デンデラでは Mariette I の上記各図と[スミソニアンの壁面写真](https://www.si.edu/object/archives/components/sova-eepa-1973-001-ref33343)を区別した。線の位置は図版、彫りの縁に光が当たる表現は現存例を参照。[テュービンゲン大学の大前室の調査・展示解説](https://www.unimuseum.uni-tuebingen.de/en/exhibitions/special-exhibitions/the-colours-of-the-cosmos)はティベリウスからトラヤヌス・デキウス（249–251年）までを含む。アッダーのエジプト訪問時には成立し得るが、大前室の年代を個々の図や全室に一括適用しない。
+- デンデラの線の位置は上表の Mariette I に拠る。凹凸の表現には[スミソニアンのハトホル神殿大前室の写真・解説（EEPA 1973-001, ref33351）](https://www.si.edu/es/object/archives/components/sova-eepa-1973-001-ref33351)に記録された浮彫と沈め彫りを参照した。両者が併存するため、各線の陰影から彫法までを判別することはできない。
+- 年代は Sylvie Cauville Colin, [« Dendara (2024). Mission épigraphique et photographique », *Bulletin archéologique des Écoles françaises à l’étranger*, Égypte (2025), § 1](https://doi.org/10.4000/14fwy) に拠る。大前室はハトホル神殿の建設の最終段階で、同報告は神殿造営の下限をネロ治世（54–68年）に置く。3世紀の訪問時に建物と装飾が存在し得た根拠であり、全場面が同時に彫られたことや、各壁の当時の保存状態を示すものではない。
 - カルナクは上記第38・40図を継承。[メンフィス大学のセティ1世戦争浮彫調査](https://www.memphis.edu/hypostyle/reliefs_inscriptions/sety-i_war-scenes.php)により大列柱室北外壁の新王国期の装飾を照合。近代の版画の濃淡だけから刻みの断面を確定できない。明暗を残し、無彩色部分への新規彩色を避けた。
 - フィラエ第一塔門、[テーベ西岸](thebes-walls.md)のメディネト・ハブやラメセウムなど、別の面に投影する既設資料も対象。白黒図の余白を透過し、彩色資料は発光を抑え、石肌と光の向きに応じて陰影が変わるようにした。上の二室と `temple_medinet_habu` は上段の文字にかかるぼかしを外し、室内の反射光と近接時の見切れを調整した。
 - 3世紀の摩耗・煤・彩色残存率、線ごとの彫りの向きと深さは推定。光学的な浅い起伏であり、計測による三次元形状ではない。室内の全壁、隣室、人物と会話の再検討は残る。既存の資料閲覧とCPU簡易表示は別経路。
 
 In the playable halls the stone now carries the lines of the plates. Paper tone is calibrated separately for Dendera and Karnak. The original crops and gaps are preserved. Raking light, cut depth and wear are visual estimates. The field shader also suppresses paper margins or excessive glow on selected Philae and west-bank surfaces. No ancient pigment or missing sign was reconstructed from a printed background.
+
+Cauville Colin (2025), § 1, places the final construction phase of the Dendera temple under the early Roman emperors, through Nero. The Smithsonian record of this hall illustrates both raised and sunk relief. A printed contour alone cannot establish which technique was used on a particular line.
