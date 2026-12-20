@@ -41,7 +41,7 @@ The reader preserves the full Halle scans. Five crops are compared with those sc
 | --- | --- | --- |
 | デンデラ A 大前室 | 9–13 | 右の三つの障壁の内側、そこから続く側壁、左の最初の障壁 |
 | B 顕現の間 | 20–22 | 入口の両側と右壁。第25〜28図は原刊行時に向きが逆になっているため除外 |
-| C 供物の間 | 30–32 | 入口右側の二段と、奥の扉の左右の第二段 |
+| C 供物の間 | 30–32、34 | 入口右側の二段、奥の扉の左右の第二段、入口のまぐさの内面 |
 | D 九柱神の間 | 38 a・b | 至聖所の扉の両脇の腰部。左右を分けて表示 |
 | E 至聖所 | 40–45 | 奥の壁と左右の壁。第42図の a と b は別の壁に属する |
 | カルナク 大列柱室 | 38 図2、40 図5・6 | 北を向く外壁。第40図の上部に集成された別の断片は除外 |
@@ -53,13 +53,13 @@ The reader preserves the full Halle scans. Five crops are compared with those sc
 ## 描画と検証
 
 - [描画処理](../scripts/landscape.js)の `MH_RECORDED_WALLS` が向き、範囲、切り抜きを保持する。座標は実際の壁の三角形に与える。建築本体の遮蔽処理・陰影・衝突判定を使う。大前室の障壁は平面図の `|` の位置に限り、中央の出入口を空ける。
-- 画像は当該の神殿に入ったときだけ、既存の資料 ID から順に読み込む。別の場所へ移ったら読み込みを中止し、テクスチャと専用マテリアルを解放する。元の画像と資料閲覧機能には変更を加えない。
+- 画像は当該の神殿に入ったときだけ、既存の資料 ID から順に読み込む。別の場所へ移ったら読み込みを中止し、テクスチャと専用マテリアルを解放する。閲覧用の画像は原版どおりに保持し、壁への使用区分を添える。
 - [公開版のビルド](../scripts/build_release.py)と[景観の変換](../scripts/landscape.py)で反映する。保存用の単一 HTML はそのまま保持する。
 - リポジトリのルートで `node --max-old-space-size=256 scripts/test_temple_walls.cjs` を実行すると、出典画像の SHA-256、各壁の向き・表示範囲、アトラスの重複、退室時の読み込み中止を検査できる。
 
 ## 2026年12月20日　石の地と刻線を分ける
 
-本編の `dendera_hall` 16面と `karnak_hypostyle` 2面では、転写図の黄ばんだ紙や銅版画の地色が石の上で四角く目立っていた。上表の二つの刊本について、余白と縮小時の縁も含めてそれぞれの地色を基準に取った。描画時に地色との差を連続量として読み、線の陰、縁の照り、表面の凹凸と粗さに振り分ける。図の中でも地の石目と目地、壁脚の陰が続く。遠景で細線がちらつくときは凹凸を弱める。原図・閲覧画像・欠損・左右・壁ごとの対応は保持。文字を補ったり、刊本の紙の色を古代の顔料に読み替えたりしていない。
+初回改修の本編 `dendera_hall` 16面と `karnak_hypostyle` 2面では、転写図の黄ばんだ紙や銅版画の地色が石の上で四角く目立っていた。上表の二つの刊本について、余白と縮小時の縁も含めてそれぞれの地色を基準に取った。描画時に地色との差を連続量として読み、線の陰、縁の照り、表面の凹凸と粗さに振り分ける。図の中でも地の石目と目地、壁脚の陰が続く。遠景で細線がちらつくときは凹凸を弱める。原図・閲覧画像・欠損・左右・壁ごとの対応は保持。文字を補ったり、刊本の紙の色を古代の顔料に読み替えたりしていない。
 
 - デンデラの線の位置は上表の Mariette I に拠る。凹凸の表現には[スミソニアンのハトホル神殿大前室の写真・解説（EEPA 1973-001, ref33351）](https://www.si.edu/es/object/archives/components/sova-eepa-1973-001-ref33351)に記録された浮彫と沈め彫りを参照した。両者が併存するため、各線の陰影から彫法までを判別することはできない。
 - 年代は Sylvie Cauville Colin, [« Dendara (2024). Mission épigraphique et photographique », *Bulletin archéologique des Écoles françaises à l’étranger*, Égypte (2025), § 1](https://doi.org/10.4000/14fwy) に拠る。大前室はハトホル神殿の建設の最終段階で、同報告は神殿造営の下限をネロ治世（54–68年）に置く。3世紀の訪問時に建物と装飾が存在し得た根拠であり、全場面が同時に彫られたことや、各壁の当時の保存状態を示すものではない。
@@ -70,3 +70,30 @@ The reader preserves the full Halle scans. Five crops are compared with those sc
 In the playable halls the stone now carries the lines of the plates. Paper tone is calibrated separately for Dendera and Karnak. The original crops and gaps are preserved. Raking light, cut depth and wear are visual estimates. The field shader also suppresses paper margins or excessive glow on selected Philae and west-bank surfaces. No ancient pigment or missing sign was reconstructed from a printed background.
 
 Cauville Colin (2025), § 1, places the final construction phase of the Dendera temple under the early Roman emperors, through Nero. The Smithsonian record of this hall illustrates both raised and sunk relief. A printed contour alone cannot establish which technique was used on a particular line.
+
+## 2026年12月20日　供物の間のまぐさと神殿の光
+
+### デンデラで入口を振り返る
+
+顕現の間（B）から供物の間（C）へ入り、入口の上を室内側から見る。通路 (11,22) の両脇に掛けたまぐさが `dendera_hall` の17面目。元の右側二段は同じ壁の右寄りに収めた。通路の幅・床・調査地点 (10,21) は従来どおり。
+
+- Auguste Mariette, *Dendérah*, Planches I (1870), [pl. 34](https://digi.ub.uni-heidelberg.de/diglit/mariette1870bd1/0043) と [Texte, p. 145, « Planche I, 34 »](https://ancientegyptfoundation.org/downloads/denderah/auguste_mariette-bey_denderah_Vol6-sml.pdf#page=81)。まぐさ内面の左では上エジプト冠の王が四人の祭司とともに液体と香を捧げ、右では二重冠の王がハトホルに火を捧げる。部位と左右の比定は解説と図が一致する。
+- [ゲームの資料17](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#dendera/17) には印刷時の上下組を残す。本編では接合指示 a・b と上記の記載に従い、既存の図版画像（1300 × 953）の上段 (18,0,1198,425) を向かって左、下段 (19,477,1199,424) を右に置く。座標は左上 x,y と幅,高さ。刊本の見出しや接合指示を石面に転写せず、人物と文字の向き・配列、斜線で示された欠損を保つ。既存のテクスチャの空きに収めた。
+- 前記の Cauville Colin（2025）§ 1 と照合し、3世紀までに成立し得る壁面に限定した。版の欠損が既にアッダーの訪問時にあったかは不明。壁高、実寸への換算、刃跡の断面、色、採光は演出上の仮定。原位置の記録図、壁内の位置が推定の図、[比較専用の図](https://late-antiquity-rpg-3d.vercel.app/inscriptions.html#karnak/3)を資料閲覧と本編の調査欄で日本語・英語の各表示に合わせて説明する。
+
+### カルナク北側と室内の陰影
+
+カルナク大列柱室の[セティ1世の戦闘浮彫](https://www.memphis.edu/hypostyle/reliefs_inscriptions/sety-i_war-scenes.php)がある北外壁脇で、従来は通路の外が黒く切れていた。歩行時に空と土の地面が続くようにし、低い土の段と遠方の囲壁を描いた。Digital Karnak, [Enclosures and Gates, Nectanebo I](https://digitalkarnak.ucsc.edu/enclosures-and-gates/) の周壁は厚さ約12 m、建設時の高さ約21 m。造営はアッダーの訪問より前。ゲームでは厚さ6.5マス、上端に起伏をつけた遠景とした。位置・残存高・土の段は推定で、発掘平面を復元したものではない。歩ける領域は広げていない。
+
+供物の間では開口部に沿って床からまぐさへ、カルナクでは外から門の内側へ光が弱まる。室内27地図では既存の時刻・照明・動く灯火を使う。朝夕の暖色、夜の青い反射、内陣での減光は視認性を保つための演出で、特定の日の太陽方位や古代の照度の再現ではない。光源や画面全体の追加描画を増やさない。対象の内訳は[地図索引](egypt-map-index.md)を参照。
+
+The two halves of Mariette I, pl. 34 meet over the entrance seen from inside room C. The upper half of the printed plate sits on the viewer’s left. The reader retains the printed layout. The setting of the north wall at Karnak and the changing light are estimates. The present condition of the stone cannot be inferred for Addā’s visit from a nineteenth-century facsimile.
+
+### エドフ聖舟聖所の彩色復元図
+
+`edfu_barque_sanctuary` の奥と右壁の二面は、調査資料に基づいて既にゲーム用に描き起こした色の復元図。碑文転写や実物写真とは別に「調べる」で復元図と表示する。閲覧画像はそのまま保持し、本編では二図のクリーム色の下地（sRGB 約241,223,179）を透過、発光を外し、石の目地と起伏が透ける薄い顔料と金色部分の反射を表現した。
+
+- ヴュルツブルク大学 Horus Beḥedety Project とエジプト観光・考古省の修復調査。[2024年9月16日発表](https://www.uni-wuerzburg.de/en/news-and-events/news/detail/news/restoration-edfu/)冒頭の Martin Stadler 撮影の供物盆を持つナイル神、金箔の残る上部壁面の記述、末尾の造営・装飾年代（前237〜57年）。[同発表の転載1頁、Victoria Altmann-Wendling 撮影の王の襟飾り](https://phys.org/news/2024-09-temple-edfu-reveals-inscriptions-gold.pdf#page=1)も参照。3世紀の残存色・金箔の量・壁内位置・輝度は未確定。写真は比較に用い、ゲームには転載していない。
+- Frank Müller-Römer, [*Horus von Edfu – Tempel und Mythos* (2012), « Barkensanktuar », Abb. 14](https://archiv.ub.uni-heidelberg.de/propylaeumdok/2065/1/Edfu%20Tempel%20%20Endfassung.pdf#page=11)。中央の安置台、奥のネクタネボ2世の神祠と天井からの限られた採光を照合。既設の台上面（高さ0.552）から舟底（0.85）までを台石と二本の受けでつないだ。受けの形・材質と舟の姿は演出上の推定。常時ここに舟が置かれたことや、3世紀に儀式が同様に行われたことは前提にしない。室内の平面、天井開口と神祠の再現は別途検討を要する。
+
+The two Edfu panels remain colour studies in the journal. Only the in-game paint layer changes. The gilding, room lighting and supports beneath the portable barque are interpretive.

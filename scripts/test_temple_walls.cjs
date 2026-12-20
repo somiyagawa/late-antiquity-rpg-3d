@@ -10,7 +10,29 @@ const tag = 'window.Mihr3D={';
 const window = {};
 const ctx = {window,console,performance,URL,atob,btoa,TextEncoder,TextDecoder,AbortController};
 const testExports = 'window.qa={we,mhWestURL,Nc,mhDreamStela,mhReliefSiteOf,mhInteriorSurfaces,mhReliefLabel,MH_THEBES,S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS,Tt,on,mhTemplePlateFinish};';
-vm.runInNewContext(moduleText('mihr3d-engine').replace(tag,testExports+tag),ctx);
+const lightExports = 'window.lighting={mhTempleHalls,mhTempleCellae,mhStoneBounce,n0};';
+vm.runInNewContext(moduleText('mihr3d-engine').replace(tag,testExports+lightExports+tag),ctx);
+const {mhTempleHalls,mhTempleCellae,mhStoneBounce,n0}=window.lighting;
+function lights(id,hour){
+  const rgb=()=>({setRGB(r,g,b){this.rgb=[r,g,b]}});
+  const key={color:rgb()},hemi={color:rgb(),groundColor:rgb()};
+  mhStoneBounce({id},n0(hour),key,hemi);
+  return {key,hemi};
+}
+const halls=new Set(['dendera_hall','karnak_hypostyle','temple_medinet_habu',
+                     ...mhTempleHalls,...mhTempleCellae]);
+const egypt=read('docs/egypt-map-index.md');
+assert.equal(halls.size,27);
+for (const id of halls) {
+  assert.ok(egypt.includes('| `'+id+'` |'),id);
+  const day=lights(id,12), dusk=lights(id,17.7), night=lights(id,22.3);
+  assert.ok(day.key.color.rgb[2]>dusk.key.color.rgb[2],id);
+  assert.ok(day.key.intensity>night.key.intensity && night.key.intensity>.65,id);
+  assert.ok(night.hemi.intensity>.45 && night.hemi.color.rgb[2]>night.hemi.color.rgb[0],id);
+}
+assert.ok(lights('edfu_barque_sanctuary',12).key.intensity<lights('edfu_pronaos',12).key.intensity);
+for(const id of ['alexandria_polis','dendera_roof_kiosk','unknown'])
+  assert.equal(lights(id,12).key.intensity,undefined);
 const {S0,d0,jp,$p,Gn,Gt,mhTempleInside,mhWallCoordinates,MH_RECORDED_WALLS} = window.qa;
 // The two terrain scales share the east-facing, unmirrored plate.
 const {Nc,mhDreamStela,mhReliefSiteOf} = window.qa;
@@ -58,7 +80,18 @@ const karnak = JSON.parse(sites.match(/const DATA = (\{"luxor":.*\});/)[1]).karn
 assert.ok(sites.includes('grid: DATA.naos.slice(), trueScale: true, nileScreens: true,'));
 const photoSource = moduleText('temple-photos');
 vm.runInNewContext(photoSource.replace('  addCredits();',''),ctx);
-const {wallPlate} = window.TEMPLE_PHOTOS;
+const {wallPlate,wallSource,records} = window.TEMPLE_PHOTOS;
+for (const {record} of records().flatMap(site=>site.photos)) {
+  if (!record?.includes('_plate_')) continue;
+  const [zone,key]=record.split('_plate_');
+  const inPlace=MH_RECORDED_WALLS[zone]?.some(p=>p[0]===key);
+  assert.match(wallSource(record,false), inPlace ? /記録図/ : /比較資料/,record);
+  assert.match(wallSource(record,true), inPlace ? /Recorded here|North exterior wall/ : /Reference only/,record);
+}
+assert.match(wallSource('dendera_hall_plate_C_lintel',true,true),/Comparison/);
+assert.match(wallSource('dendera_hall_plate_C_lintel',false),/第34図/);
+assert.equal(wallSource('unrelated',false),'');
+assert.ok(reader.includes('wallSource?.(item.record,en)'));
 assert.equal(wallPlate('dendera_hall','K_north_a'),undefined);
 assert.equal(wallPlate('karnak_hypostyle','E_back'),undefined);
 const index = read('public/index.html');
@@ -78,7 +111,7 @@ function compile(material){
   material.onBeforeCompile(shader);
   return shader;
 }
-for(const [medium,ld] of [['paper',211],['paper',212],['paper'],['ink'],['paint']]){
+for(const [medium,ld] of [['paper',211],['paper',212],['paper'],['ink'],['paint'],['edfu']]){
   const material=new window.qa.on();
   window.qa.mhTemplePlateFinish(material,medium,ld);
   const {fragmentShader:frag,vertexShader:vert}=compile(material);
@@ -89,6 +122,12 @@ for(const [medium,ld] of [['paper',211],['paper',212],['paper'],['ink'],['paint'
     assert.ok(material.transparent && !material.depthWrite);
     assert.match(frag,/diffuseColor.a \*= traceInk/);
   }
+  if(medium==='edfu'){
+    assert.ok(material.transparent && !material.depthWrite && !material.emissiveMap);
+    assert.match(frag,/diffuseColor.a \*= ink/);
+    assert.ok(frag.indexOf('float gilding')>0 && frag.indexOf('float gilding')<frag.indexOf('metalnessFactor = .32*gilding'));
+    assert.match(moduleText('mihr3d-engine'),/mhTemplePlateFinish\(mat,'edfu'\)/);
+  }
   material.dispose();
 }
 
@@ -97,6 +136,13 @@ function check(zone, expected) {
   const packed = S0(zone);
   const geometry = d0(packed,Array.from({length:packed.length/30},(_,i) => i*30));
   const panels = MH_RECORDED_WALLS[zone.id];
+  if(zone===dendera){
+    const lintel=panels.find(p=>p[0]==='C_lintel');
+    assert.equal(zone.grid[22][11],'.');
+    assert.ok(lintel[5]>1.5 && lintel[4]===-1);
+    assert.deepEqual(Array.from(lintel[9],r=>[...r]),[[18,0,1198,425],[19,477,1199,424]]);
+    assert.ok(lintel[1]+lintel[6]/2<panels.find(p=>p[0]==='C_entr_r')[1]-2.76/2);
+  }
   const tomb=zone.interiorKind==='tomb';
   const {uv,hits} = mhWallCoordinates(geometry,panels,tomb?window.qa.we.rock:window.qa.we.ashlar);
   assert.deepEqual([...hits],expected);
@@ -152,7 +198,7 @@ function check(zone, expected) {
   assert.equal(JSON.stringify(zone),original);
   console.log(zone.id, panels.length,'panels,',hits.reduce((a,b)=>a+b),'wall triangles OK');
 }
-check(dendera,[2,2,2,2,8,4,6,6,8,8,6,6,4,4,12,12]);
+check(dendera,[2,2,2,2,8,4,6,6,8,8,6,6,4,4,12,12,2]);
 check(north,[2,2]);
 const tombData=JSON.parse(sites.match(/const DATA = (\{"naos":.*\});/)[1]);
 for(const [id,data,hits] of [['kv2_rameses_iv',tombData.kv2,4],['kv6_rameses_ix',tombData.kv6,8]]){
@@ -179,6 +225,7 @@ async function finish(zone,green){
   assert.equal(parseInt(draw.fillStyle.slice(3,5),16),green);
   const {fragmentShader:frag}=compile(mesh.material);
   assert.match(frag,/mhHeight \+= reliefWeight/);
+  assert.match(frag,zone===dendera?/float spill/:/float gateLight/);
   assert.ok(frag.indexOf('mhHeight += reliefWeight')<frag.indexOf('mh_bump(-vViewPosition'));
   const neutral=Number(frag.match(/traceDelta = ([\d.]+) - record\.g/)[1]);
   assert.ok(Math.abs(neutral-((green/255+.055)/1.055)**2.4)<.000001);

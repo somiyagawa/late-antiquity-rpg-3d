@@ -52,7 +52,7 @@ article,.source{order:3;margin:0;padding:13px 16px}.source{order:4}h2{margin:5px
 <button id="fit" data-en="Fit">全体</button><button id="width" data-en="Width">幅に合わせる</button><button id="one">1 : 1</button></nav>
 </div></main>
 <div hidden id="releaseCredits"></div>
-<script src="./assets/modules/temple-photos.js?v=1d4156dd45f2"></script>
+<script src="./assets/modules/temple-photos.js?v=d5c69ae2eb54"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), en=new URLSearchParams(location.search).get('lang')==='en', tr=(j,e)=>en?e:j;
@@ -236,6 +236,8 @@ function show(){
  :item.kind===photo?tr('現地・収蔵資料の写真。ゲーム用に切り抜きや縮小を施した画像です。撮影時の状態と3世紀の状態は異なります。','Site or collection photograph, prepared and resized for the game. It records a modern state of preservation.')
  :tr('公刊図版の切り抜き。刊行時の省略や補写があり得ます。画像の状態から3世紀の残存状況は確定できません。','A crop from the published plate. The copy may include omissions or restorations and does not establish third-century preservation.');
  $('note').textContent=['B_entr_r','B_entr_l'].some(n=>item.record?.endsWith(n))?tr('マリエット第25〜28図は刊行時に左右が反転しています。ここでは掲載方向を保ち、3D壁面への投影は除外しています。','Mariette plates 25–28 were published in reverse. Displayed as printed here and excluded from 3D projection.'):(item.advice||advice);
+ const origin=window.TEMPLE_PHOTOS.wallSource?.(item.record,en);
+ if(origin)$('note').prepend(origin+'　');
  $('jump').replaceChildren();
  for(const [ja,eng,...rect] of item.regions||[]){
    const b=document.createElement('button');b.textContent=tr(ja,eng);b.onclick=()=>frame(...rect);$('jump').append(b);

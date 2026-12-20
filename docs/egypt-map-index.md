@@ -10,6 +10,16 @@
 - `alexandria_polis` の[大通り・港・ファロス堤道](alexandria-streets.md)。前回の露店・通行人に続き、路面と護岸、案内の経路、係留位置を改修。49の対話・調査・扉への接近を検証。人物と会話は既存のまま。島の斜路と水路の時期別の姿は要検討。
 - [デンデラとカルナク](temple-walls.md)の本編壁面、フィラエとテーベ西岸の既設図版の光と石肌を調整。神殿ごとの未比定の壁、残存色・欠損範囲の判定、人物と会話の演出は引き続き要照合。
 
+### 12月20日　神殿の時刻別照明（本編の室内27地図）
+
+[壁面と光の根拠・推定](temple-walls.md)。照明のみの変更は建物・人物・会話の完了に含めない。表の「要照合」も維持した。
+
+- 壁面と反射光を調整した3件　`dendera_hall`、`karnak_hypostyle`、`temple_medinet_habu`。
+- 列柱室・神域などの14件　`dendera_appearances`、`temple_karnak_khonsu`、`karnak_inner`、`mut_temple`、`athribis_hall`、`herakleopolis_hall`、`esna_hypostyle`、`komombo_halls`、`edfu_pronaos`、`edfu_inner_hall`、`temple_elephantine`、`khnum_temple`、`temple_narmouthis`、`temple_kellis`。
+- 内陣・聖所などで光を抑えた10件　`alexandria_serapeum_cella`、`dendera_sanctuary`、`edfu_barque_sanctuary`、`tebtunis_sanctuary`、`croc_sanctuary`、`dime_soknopaiou_sanctuary`、`gebelein_shrine`、`berenike_isis_cella`、`philae_isis_cella`、`philae_isis_sanctuary`。
+
+デンデラの供物の間に第34図のまぐさを追加。カルナクの北外壁脇の地面と空の切れを解消。エドフ聖舟聖所では二つの彩色復元図と聖舟の支持部を調整。次にエドフの前室から内陣へ、開口部、柱間と壁面の比定を個別に照合する。
+
 ## これまでの確認記録
 
 - `alexandria_polis` の大港。[穀船と荷役人の往復に続き、東側の商船・桟橋と岸辺の船頭](alexandria-streets.md) を追加。旧 `district_alexandria_harbour` は登録を保存し、本編では全市上に人物2人と史料3件を配置。`v15_med_ship` へ直接つながる (416,283) が乗船口。戻りは旧波止場を経由して全市に復帰する。下表は登録時の接続。前回と今回で全450 ID の抽出結果は一致。

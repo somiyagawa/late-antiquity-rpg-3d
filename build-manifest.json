@@ -14,8 +14,8 @@
     },
     "mihr3d-engine.js": {
       "standalone_sha256": "0899c69f5316f499aa5cb0f214760af2acd59e67f4181dc63fdd4e852dce5b9a",
-      "hosted_sha256": "ef097e82d5780a97e5a8b0169e65da2a6d506610eee0982aa9120c60d1812527",
-      "hosted_bytes": 2509595
+      "hosted_sha256": "3598a350ef71bb659c7f176df6cbf4a52060b5791ace9cf278d56b2eec0dc483",
+      "hosted_bytes": 2514861
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -74,8 +74,8 @@
     },
     "temple-photos.js": {
       "standalone_sha256": "bede1a61c33c77a6fcbf1b0c79c9cbc4d0a6a427c82c87a5b99e4cd15cad6268",
-      "hosted_sha256": "1d4156dd45f281da3115a1b0cb72bbd689807fd5be1596339b34eb6774eb2d69",
-      "hosted_bytes": 74217
+      "hosted_sha256": "d5c69ae2eb543a282e654c43e98cb56d3056a6252ae449b4c2807bd995fa6a80",
+      "hosted_bytes": 75865
     },
     "temple-expansion.js": {
       "standalone_sha256": "0e3781e3f48cd72a1f02cf646f670bd9313fc3dc762f50d3abcc8703a916ad3e",
@@ -276,5 +276,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "cb8bdfe59baf8f2b17758dc2fae75d8310e4b389e25eeebe5e7fab606fc2b620"
+  "index_sha256": "0a592b596d9ea8d98c678aa822a6e5a1191f03c3935aca5a71124f287794f3fb"
 }

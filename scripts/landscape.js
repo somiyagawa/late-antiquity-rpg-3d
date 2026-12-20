@@ -2910,6 +2910,13 @@ function mhTempleFinish(m,start,base,name) {
 // No generic tiling across temples or opposing walls. Each source below is a
 // specific face in the temple-photos.js records. See docs/temple-walls.md.
 function mhDenderaScreens(mesh, zone) {
+  // The inner face of the doorway from B to C, Mariette I, pl. 34.
+  // Support the lintel on both jambs. The tile under it stays open.
+  if (zone.grid[22]?.slice(10,13) === '#.#') {
+    mesh.box(11,1.67,22,2.63,1.68,1.04,St('#ceb48d'),we.ashlar);
+    mesh.box(11,2.29,22,2.70,.065,1.12,St('#b59a73'),we.ashlar);
+    mesh.box(11,2.355,22,2.70,.13,1.17,St('#ddc49c'),we.ashlar);
+  }
   // On the surveyed plan the | runs stop at the columns. Do not extend them
   // across the visitors' route (x = 10..12) or the side doors.
   const row = zone.grid[42] || '', stone = St('#d3b78d'), rim = St('#c6ad86');
@@ -2917,6 +2924,28 @@ function mhDenderaScreens(mesh, zone) {
     const width = match[0].length, mid = match.index + (width - 1) / 2;
     mesh.box(mid, 0, 42, width, 1.91, .44, stone, we.ashlar);
     mesh.box(mid, 1.91, 42, width, .11, .54, rim, we.ashlar);
+  }
+}
+
+// Beyond the navigable edge facing Sety's reliefs (-x is north).
+// Keep all new terrain below, or outside, the existing path. The distant
+// enclosure is an indication of mass, not a surveyed reconstruction.
+function mhKarnakNorth(mesh) {
+  const sand=St('#be9e74'), foot=St('#9f805f'), brick=St('#ab835b');
+  mesh.box(-48,-.34,42,99.02,.27,226,sand,we.earth);
+  mesh.box(.91,-.24,42,1.20,.19,111,foot,we.earth);
+  for(let j=0;j<26;j++){
+    const z=-50+j*7.4;
+    const h=6.8+.32*Math.cos(j*1.8)+.52*Math.sin(j*.87);
+    mesh.box(-79,-.10,z,6.5,h,7.42,brick.map(v=>v*(.95+.04*Math.cos(j))),we.mudbrick);
+    mesh.box(-78,h-.10,z,4.38,.26,7.41,foot,we.mudbrick);
+  }
+  // Low, interrupted banks of earth, leaving the foreground open.
+  for(let j=0;j<42;j++){
+    const z=-15+j*3.02, x=-6.5-(j*17%31);
+    const drop=.12+.09*(j%4), w=1.5+.5*(j%5);
+    mesh.box(x,-.13,z,w,drop,3.9+(j%6),foot,we.mudbrick);
+    mesh.box(x,-.13+drop,z,w*.84,.10,3.62+(j%6),sand,we.earth);
   }
 }
 
@@ -2938,7 +2967,7 @@ const MH_RECORDED_WALLS = {
     ['A_screen_l1', 7.5,41.78, 0,-1, .16,1.73,1.64, [6,0,2,2]],
     ['A_north_return', 20.5,40.4, -1,0, .23,2.58,2.30, [0,2,2,2]],
     ['B_right', 14.5,27.5, -1,0, .43,1.94,1.52, [2,2,2,2], [[0,26,1300,808]]],
-    ['C_entr_r', 13,21.5, 0,-1, .49,2.76,2.52, [4,2,2,2], [[0,21,1174,1024]]],
+    ['C_entr_r', 14,21.5, 0,-1, .49,2.76,2.52, [4,2,2,2], [[0,21,1174,1024]]],
     ['E_back', 11,7.5, 0,1, .13,2.29,2.87, [6,2,2,2], [[25,1,1249,1671]]],
     // Omit Mariette I, pls 25–28 (reversed jamb inscriptions) and printer's labels.
     ['B_entr_r', 13.5,29.5, 0,-1, .29,3.93,2.62, [0,4,4,1], [[0,23,1005,634]]],
@@ -2952,7 +2981,10 @@ const MH_RECORDED_WALLS = {
     ['E_right', 12.5,10.5, -1,0, .44,5.94,1.57, [4,6,4,1],
       [[0,1588,1300,672], [325,785,650,763], [0,29,1300,706]]],
     ['E_left', 9.5,10.5, 1,0, .44,5.94,1.57, [0,7,4,1],
-      [[325,27,650,768], [0,866,1300,735], [0,1665,1300,674]]]
+      [[325,27,650,768], [0,866,1300,735], [0,1665,1300,674]]],
+    // Match the printed a–b joins. Top half goes on the viewer's left.
+    ['C_lintel', 11,21.48, 0,-1, 1.745,2.53,.45, [4,7,4,1],
+      [[18,0,1198,425], [19,477,1199,424]]]
   ],
   // Plan north is -x. The open doorway at z=23..24 separates the two
   // stretches of exterior masonry. Vertical register heights are illustrative.
@@ -3001,10 +3033,50 @@ function mhInscribedInterior(zone){
   return zone?.id==='dendera_hall' || zone?.id==='karnak_hypostyle' ||
          zone?.id==='temple_medinet_habu';
 }
-function mhStoneBounce(hemi){
-  hemi.color.setRGB(.54,.49,.42);
-  hemi.groundColor.setRGB(.24,.181,.124);
-  hemi.intensity=1.025;
+// The indoor renderer resets both lights before each call. Keep the exterior
+// sky clock but reduce its effect in the inner rooms, where the lamp dominates.
+const mhTempleHalls = new Set([
+  'dendera_appearances','temple_karnak_khonsu','karnak_inner','mut_temple',
+  'athribis_hall','herakleopolis_hall','esna_hypostyle','komombo_halls',
+  'edfu_pronaos','edfu_inner_hall','temple_elephantine','khnum_temple',
+  'temple_narmouthis','temple_kellis'
+]);
+const mhTempleCellae = new Set([
+  'alexandria_serapeum_cella','dendera_sanctuary','edfu_barque_sanctuary',
+  'tebtunis_sanctuary','croc_sanctuary','dime_soknopaiou_sanctuary',
+  'gebelein_shrine','berenike_isis_cella','philae_isis_cella','philae_isis_sanctuary'
+]);
+function mhStoneBounce(zone, sky, key, hemi){
+  const carved=mhInscribedInterior(zone), inner=mhTempleCellae.has(zone.id);
+  if (!carved && !inner && !mhTempleHalls.has(zone.id)) return;
+  const night=sky.night, lowSun=Math.min(1,Math.abs(sky.hour-12.25)/6);
+  const amber=lowSun*lowSun*(1-night);
+  key.color.setRGB(1,.83-.12*amber-.09*night,.63-.18*amber-.09*night);
+  key.intensity=(inner ? 1.04 : 1.35)-.36*night-.08*amber;
+  hemi.color.setRGB(.46-.17*night,.48-.12*night,.55+.08*night);
+  hemi.groundColor.setRGB(.22,.157,.102);
+  hemi.intensity=(carved ? 1.025 : inner ? .60 : .76)-.12*night;
+}
+
+// Broad pools of reflected daylight at the doorways. Retain the existing
+// shadow, lamp and surface normal passes, including on uninscribed stones.
+function mhHallLight(id){
+  if(id==='dendera_hall')return `
+    float recess = 1.-smoothstep(9.,42.,vWPos.z);
+    float shaft = vWPos.x - 11. + (vWPos.y-1.2)*.58;
+    float spill = (1.-smoothstep(.28,1.65,abs(shaft))) *
+                  (1.-smoothstep(.75,5.4,abs(vWPos.z-21.5)));
+    float entrance = (1.-smoothstep(.5,2.8,abs(shaft))) * smoothstep(33.,41.,vWPos.z);
+    diffuseColor.rgb *= mix(vec3(1.),vec3(.83,.86,.96),recess)
+                       + vec3(.67,.47,.22)*(spill+entrance);
+  `;
+  if(id==='karnak_hypostyle')return `
+    float gateLight = 1.-smoothstep(.65,4.8,abs(vWPos.z-23.5+vWPos.y*.45));
+    float openCourt = 1.-smoothstep(2.5,8.,vWPos.x);
+    diffuseColor.rgb *= mix(vec3(.84,.88,.99),vec3(1.14,1.11,1.03),openCourt)
+                       + vec3(.59,.42,.21)*gateLight*(1.-smoothstep(3.,12.,vWPos.x));
+  `;
+  return '';
 }
 
 // Median paper measured on the existing crops, including the engraved
@@ -3148,6 +3220,7 @@ function mhMountRecordedWalls(zone, ground) {
         uniform vec4 mhWallRects[${panels.length}];
         varying vec3 vPlate;`).replace('#include <roughnessmap_fragment>', `
         vec2 plateDx = dFdx(vPlate.xy), plateDy = dFdy(vPlate.xy);
+        ${mhHallLight(zone.id)}
         if (vPlate.z > .5) {
           vec4 rect = mhWallRects[int(vPlate.z+.5)-1];
           vec2 edge = min(vPlate.xy,1.-vPlate.xy);
@@ -4990,7 +5063,8 @@ function mhWestImage(panel,ground,redraw,cpu=false){
 function mhTemplePlateFinish(material,medium,ld) {
   const paper=medium==='paper';
   const paint=medium==='paint';
-  if(paper){
+  const edfu=medium==='edfu';
+  if(paper||edfu){
     material.transparent=true;
     material.depthWrite=false;
   }
@@ -5010,7 +5084,18 @@ function mhTemplePlateFinish(material,medium,ld) {
       vec2 stonePoint = vec2(vPlatePos.x + vPlatePos.z, vPlatePos.y);
       float stonePore = mh_noise(stonePoint * 47.) - .5;
       float stoneWear = mh_noise(stonePoint * 5.1) - .5;
-      ${paper?`
+      ${edfu?`
+      // Both Edfu colour studies have a cream ground (sRGB 241,223,179).
+      // Let the masonry show through. Only the gold-coloured brushwork
+      // catches a small highlight as the view or lamp moves.
+      vec3 pigment = diffuseColor.rgb;
+      float ink = smoothstep(.035,.20,length(pigment-vec3(.88,.738,.451)));
+      float gilding = ink*smoothstep(.19,.48,pigment.r-pigment.b)
+                         *smoothstep(.15,.42,pigment.g);
+      diffuseColor.a *= ink*clamp(.77+.14*stonePore+.20*stoneWear,.53,.91);
+      diffuseColor.rgb = mix(pigment,vec3(.31,.20,.105),.16);
+      float traceInk = ink*(.36-.24*gilding);`
+      :paper?`
       float traceInk = clamp((${neutral}-diffuseColor.g)*1.26,0.,1.);
       vec2 cropEdge = min(vMapUv,1.-vMapUv);
       diffuseColor.a *= traceInk * smoothstep(0.,.003,min(cropEdge.x,cropEdge.y));
@@ -5026,6 +5111,11 @@ function mhTemplePlateFinish(material,medium,ld) {
       float plateHeight = .18*stonePore + .09*stoneWear - traceInk;
       `).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       normal = mh_bump(-vViewPosition, normal, plateHeight, .0032);`);
+    if(edfu)shader.fragmentShader=shader.fragmentShader
+      .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor,.43,gilding);`)
+      .replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
+        metalnessFactor = .32*gilding;`);
   };
 }
 

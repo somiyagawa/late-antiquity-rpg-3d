@@ -74,8 +74,15 @@ CHANGES = {
          "if(!site.mute)mhHieroColumn(c, ['<', ...mhHieroKing(site, 0).T, '>'],"),
     ],
     'temple-photos.js': [
+        ('  function showDiscovery(slot, id, relatedPhoto) {',
+         (ROOT / 'scripts/wall_sources.js').read_text(encoding='utf-8') +
+         '\n  function showDiscovery(slot, id, relatedPhoto) {'),
+        ("    credit.append((relatedPhoto?'同じ神殿の参考図版　':'') + photo.title, document.createElement('br'), attribution(photo));",
+         """    const origin = wallSource(id, document.documentElement.lang === 'en', !!relatedPhoto);
+    if (origin) credit.append(origin, document.createElement('br'));
+    credit.append(photo.title, document.createElement('br'), attribution(photo));"""),
         ('return {addGuide, showDiscovery, showSiteContext};',
-         "const wallPlate = (zone, key) => byRecord.get(zone + '_plate_' + key)?.image;\n  return {addGuide, showDiscovery, showSiteContext, wallPlate, records:()=>sites};"),
+         "const wallPlate = (zone, key) => byRecord.get(zone + '_plate_' + key)?.image;\n  return {addGuide, showDiscovery, showSiteContext, wallPlate, wallSource, records:()=>sites};"),
     ],
     'i18n-en.js': [
         ('window.I18N_EN_DICT = {',

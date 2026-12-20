@@ -8,7 +8,9 @@ START = b'/* landscape-3c:begin */\n'
 END = b'/* landscape-3c:end */\n'
 CHANGES = (
     ("for(let p of i.archExtras||[])",
-     "if(i.id==='dendera_hall'&&i.trueScale)mhDenderaScreens(e,i);for(let p of i.archExtras||[])"),
+     "if(i.id==='dendera_hall'&&i.trueScale)mhDenderaScreens(e,i);if(i.id==='karnak_hypostyle'&&i.trueScale)mhKarnakNorth(e);for(let p of i.archExtras||[])"),
+    ('a.background=Un,M.visible=!1,_.update(De,1,o.position)',
+     "a.background=C.walk&&mhInscribedInterior(It)?hi.setRGB(...ne.horizon).multiplyScalar(.76):Un,M.visible=C.walk&&It.id==='karnak_hypostyle',M.visible&&M.position.copy(o.position),_.update(De,1,o.position)"),
     ('window.Mihr3D={appendPetraFacade,', 'window.Mihr3D={createLandscape:mhLandscapeView,appendPetraFacade,'),
     ("""    i.box(gx + dx, t, gz + dz, w, d, l(3.2), mud2, U.brick, mud);
     const n = Math.round(Math.max(w, d) / l(2.6));
@@ -171,15 +173,28 @@ SAQQARA_EDITS = (
 )
 
 TEMPLE_EDITS = (
+    # Two interpretive paintings in the barque room, not the study images.
+    ("const mat=new on({map,roughness:.96,emissive:0xffffff,emissiveMap:map,emissiveIntensity:.18});",
+     "const mat=new on({map,roughness:.94});\n      mhTemplePlateFinish(mat,'edfu');"),
+    # The existing pedestal ends at .552 and the keel begins at .85.
+    ("  const cx=7,cz=5,base=.85,mid=[cx,base+.21,cz],under=we.wood || we.ashlar;",
+     """  const cx=7,cz=5,base=.85,mid=[cx,base+.21,cz],under=we.wood || we.ashlar;
+  mesh.box(cx,.55,cz,.56,.185,.52,St('#94816a'),we.ashlar);
+  mesh.box(cx,.735,cz,.67,.055,.59,St('#ad9978'),we.ashlar);
+  for (const dz of [-.19,.19]) {
+    mesh.box(cx,.79,cz+dz,.57,.06,.10,wood,under);
+    for (const dx of [-.205,.205])
+      mesh.box(cx+dx,.85,cz+dz,.088,.15,.10,wood,under);
+  }"""),
     # In narrow chambers the old 2.2-unit camera fade perforated slabs
     # at arm's length. Keep the player cutaway and the overhead view.
     ('Re.indoor){let ve=o.position.x-7.5,it=o.position.z-5,',
      'Re.indoor){if(mhInscribedInterior(Re)){c.uInterior.value=C.walk||Re.noCut?0:1;if(C.walk)c.uNear.value.set(.14,.46)}let ve=o.position.x-7.5,it=o.position.z-5,'),
     # The close-view tilt blur used to hide the upper registers and captions.
     ('C.swoop<.05&&te.b<.05&&!(It&&It.id===It.cityNodeId',
-     'C.swoop<.05&&te.b<.05&&!mhInscribedInterior(It)&&!(It&&It.id===It.cityNodeId'),
+     'C.swoop<.05&&te.b<.05&&!mhInscribedInterior(It)&&!It?.sanctuaryPaint&&!(It&&It.id===It.cityNodeId'),
     ('d.groundColor.setRGB(.12,.09,.06),d.intensity=.55,a.fog=null',
-     'd.groundColor.setRGB(.12,.09,.06),d.intensity=.55,mhInscribedInterior(It)&&mhStoneBounce(d),a.fog=null'),
+     'd.groundColor.setRGB(.12,.09,.06),d.intensity=.55,mhStoneBounce(It,ne,f,d),a.fog=null'),
     ("  const mesh = new Gt(g, mat); mesh.name = 'plate-' + r.opt.key;",
      "  mhTemplePlateFinish(mat,'ink');\n  const mesh = new Gt(g, mat); mesh.name = 'plate-' + r.opt.key;"),
     ('if(!i.indoor)mhRealSiteDetails(e,c);let RB=[]',
