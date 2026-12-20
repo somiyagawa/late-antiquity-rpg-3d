@@ -17,7 +17,28 @@ def continuity(name, body, restore=False):
         ("button.setAttribute('aria-label',zone.isDistrictRoom?", "button.setAttribute('aria-label',zone.id==='alexandria_polis'?'街の出口と行き先を選ぶ':zone.isDistrictRoom?"),
         ('const exit=zone.exits[direction],target=exit&&resolveGameZone(exit.target);if(!target)continue;', 'const exit=mhCityLinks.exits(zone)[direction],target=exit&&resolveGameZone(exit.target);if(!target)continue;'),
         ('const exit=getCurrentZone().exits[direction];if(!exit||!resolveGameZone(exit.target))return;', 'const exit=mhCityLinks.exits(getCurrentZone())[direction];if(!exit||!resolveGameZone(exit.target))return;'),
-        ('if(action==="open-exit-menu"){if(getCurrentZone().indoor)', 'if(action==="open-exit-menu"){if(state.zoneId==="alexandria_polis")openTravelMenu();else if(getCurrentZone().indoor)'),
+        ('''if(action==="open-exit-menu"){if(getCurrentZone().indoor)travelThroughExit('down',state.zoneId);else if(getCurrentZone().isDistrict)travelThroughExit('down',state.zoneId);else openTravelMenu();return;}''',
+         '''if(action==="open-exit-menu"){mhCityLinks.returnFromField();return;}'''),
+        ('  b.appendChild(side);b.appendChild(destination);wrap.appendChild(b);\n }',
+         '  b.appendChild(side);b.appendChild(destination);wrap.appendChild(b);\n }\n mhCityLinks.doorChoices(zone,wrap);'),
+        ('if(zone.renderScale&&zone.spawn&&!isBlockedTile(zone,zone.spawn.x,zone.spawn.y))return {x:zone.spawn.x,y:zone.spawn.y};',
+         '''if(zone.renderScale||zone.trueScale){
+        const parent=resolveGameZone(zone.parentZone||zone.parentCity);
+        const p=zone.spawn||parent?.districtDoors?.find(d=>d.target===zone.id&&d.spawn)?.spawn;
+        if(p&&!isBlockedTile(zone,p.x,p.y)&&!gateDestination(zone,p.x,p.y))return {x:p.x,y:p.y};
+      }'''),
+        ('''      return { x: 4, y: 5 };
+    }
+
+    function drawHd2dSprite''',
+         '''      // A large map may have only water or masonry near the old 16x11 origin.
+      for(let y=0;y<GRID_H;y++)for(let x=0;x<GRID_W;x++){
+        if(!isBlockedTile(zone,x,y)&&!gateDestination(zone,x,y))return {x,y};
+      }
+      throw new Error('No walkable spawn: '+zone.id);
+    }
+
+    function drawHd2dSprite'''),
         (init,links+'\n'+init),
         ('if (!mhGridDepth) mhGridFor(z);\n      return z;', 'if (!mhGridDepth) mhGridFor(z);\n      return mhCityLinks.field(z);'),
         (entry,entry+"""

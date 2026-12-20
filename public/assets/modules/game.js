@@ -1419,6 +1419,59 @@ const mhCityLinks=(()=>{
     }
     return routes;
   }
+  // A return may be a ramp, a side exit or a door marked on the ground.
+  // Keep the original transition functions so wardens and entry tiles apply.
+  function returnPath(z){
+    if(z.id===id||(!z.indoor&&!z.isDistrict))return {menu:true};
+    const paths=[];
+    for(const [dir,e] of Object.entries(z.exits||{})){
+      if(e&&resolveGameZone(e.target))paths.push({dir,target:e.target});
+    }
+    const doors=(z.districtDoors||[]).filter(d=>resolveGameZone(d.target));
+    for(const target of [z.siteGateFrom,z.parentZone,z.parentCity]){
+      if(!target||target===z.id)continue;
+      const ramp=paths.find(p=>p.target===target);
+      if(ramp)return ramp;
+      const door=doors.find(d=>d.target===target);
+      if(door)return {door,target};
+    }
+    // Consecutive sections of the Theban avenue share the same distant parent.
+    const back=doors.find(d=>d.target==='thebes_dromos_1'&&z.id==='thebes_dromos_2'||
+                            d.target==='thebes_dromos_2'&&z.id==='thebes_dromos_3');
+    if(back)return {door:back,target:back.target};
+    if(paths.length===1)return paths[0];
+    if(!paths.length&&doors.length&&doors.every(d=>d.target===doors[0].target))
+      return {door:doors[0],target:doors[0].target};
+    return paths.find(p=>p.dir==='down')||{menu:true};
+  }
+  function returnFromField(){
+    const z=getCurrentZone(),path=returnPath(z);
+    if(path.menu)return openTravelMenu();
+    if(path.dir)return travelThroughExit(path.dir,z.id);
+    useDoor(z,path.door);
+  }
+  function useDoor(z,d){
+    if(z.id!==state.zoneId||!z.districtDoors?.includes(d))return;
+    haltNavigation();
+    document.getElementById('campMenuModal').classList.add('hidden');
+    enterDistrictDoor(z,d.x,d.y);
+    document.getElementById('fieldExitBtn').focus();
+  }
+  function doorChoices(z,wrap){
+    // Region links are already appended by regions-expansion.js.
+    if(Object.values(exits(z)||{}).some(Boolean)||!returnPath(z).menu)return;
+    const seen=new Set();
+    for(const d of z.districtDoors||[]){
+      const to=resolveGameZone(d.target);
+      if(!to||d.regionConnection||seen.has(d.target))continue;
+      seen.add(d.target);
+      const button=document.createElement('button');
+      button.type='button';button.className='travelExitChoice';
+      button.textContent=d.title||to.title;
+      button.onclick=()=>useDoor(z,d);
+      wrap.appendChild(button);
+    }
+  }
   // The small-room painter decorates every tile. For the 870-wide city
   // only visit the current viewport, using the same click transform.
   function plan(ctx,city,camera,size){
@@ -1452,7 +1505,7 @@ const mhCityLinks=(()=>{
     }
     ctx.restore();
   }
-  return {field,arrival,exits,plan};
+  return {field,arrival,exits,plan,returnPath,returnFromField,doorChoices};
 })();
 
     function getCurrentZone() {
@@ -1495,6 +1548,7 @@ function renderTravelExits(zone){
   const destination=document.createElement('strong');destination.textContent=target.title;
   b.appendChild(side);b.appendChild(destination);wrap.appendChild(b);
  }
+ mhCityLinks.doorChoices(zone,wrap);
 }
 function openTravelMenu(){
  haltNavigation();stopCurrentSpeech();renderFieldSidebars();
@@ -1509,7 +1563,11 @@ function travelThroughExit(direction,origin){
 }
 
     function findSafeZoneSpawn(zone) {
-      if(zone.renderScale&&zone.spawn&&!isBlockedTile(zone,zone.spawn.x,zone.spawn.y))return {x:zone.spawn.x,y:zone.spawn.y};
+      if(zone.renderScale||zone.trueScale){
+        const parent=resolveGameZone(zone.parentZone||zone.parentCity);
+        const p=zone.spawn||parent?.districtDoors?.find(d=>d.target===zone.id&&d.spawn)?.spawn;
+        if(p&&!isBlockedTile(zone,p.x,p.y)&&!gateDestination(zone,p.x,p.y))return {x:p.x,y:p.y};
+      }
       if(zone.archaeologyRevision){const floor=archaeologicalMainFloor(zone),heal=zone.npcs.find(n=>n.role==='healer');return floor.sort((a,b)=>(Math.abs(a.x-(heal?.x||7))+Math.abs(a.y-(heal?.y||5)))-(Math.abs(b.x-(heal?.x||7))+Math.abs(b.y-(heal?.y||5)))||a.y-b.y||a.x-b.x)[0]||{x:4,y:5};}
       const healNpc = (zone.npcs || []).find((n) => n.role === "healer");
       if (healNpc) {
@@ -1528,7 +1586,11 @@ function travelThroughExit(direction,origin){
           }
         }
       }
-      return { x: 4, y: 5 };
+      // A large map may have only water or masonry near the old 16x11 origin.
+      for(let y=0;y<GRID_H;y++)for(let x=0;x<GRID_W;x++){
+        if(!isBlockedTile(zone,x,y)&&!gateDestination(zone,x,y))return {x,y};
+      }
+      throw new Error('No walkable spawn: '+zone.id);
     }
 
     function drawHd2dSprite(ctx, spriteKey, cx, footY, targetHeight, opts = {}) {
@@ -8056,7 +8118,7 @@ const mhWalkView = (() => {
   }
   let overview=false;
   function set(next,remember=true) {
-    overview=!remember&&(enabled||overview);enabled=!!next; sprint=false;manual=false;
+    overview=!remember&&(enabled||overview);enabled=!!next; sprint=false;manual=false;mhStopViewInput(!enabled);
     if(remember)try {localStorage.setItem('mihr3d.walkView',enabled?'1':'0');} catch {}
     last=-Infinity;
     if(root) { root.hidden=!enabled; toggle.setAttribute('aria-pressed',String(enabled)); }
@@ -8146,6 +8208,17 @@ function mhStreetNetwork(zone){
   }
   function nearest(x,y,field){
     x=Math.round(x);y=Math.round(y);
+    // A person is a destination, not a square to stand on. Approach from the
+    // reachable side with the shortest route, never a diagonal by scan order.
+    if(people.has(cell(x,y))){
+      let best=null,cost=Infinity;
+      for(const [u,v] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){
+        if(!open(u,v))continue;
+        const d=field?field[cell(u,v)]:1;
+        if(d&&d<cost){best={x:u,y:v};cost=d}
+      }
+      if(best)return best;
+    }
     for(let d=0;d<=40;d++)for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){
       if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;
       const a=x+i,b=y+j;
@@ -8425,7 +8498,10 @@ const mhAlex=(()=>{
    if(hunted){chase(dt);return}
    if(!goal)return;
    pathRefresh();
-   if(dist(p,goal)>(cart?1.5:1.18)||!net.sight(p,goal))return;
+   // The route ends on a free tile. For a delivery, measure from the
+   // person or doorway itself, independent of the side we approached from.
+   const arrival=job?job.places[stage]:goal;
+   if(dist(p,arrival)>(cart?1.5:1.18)||!net.sight(p,arrival))return;
    if(!job){note(tr('到着　','Arrived · ')+label(goal));reset();return}
    if(++stage===job.places.length){finish(true);return}
    beep(true);
@@ -8639,7 +8715,11 @@ const mhAlex=(()=>{
  function command(c){
    if(!active||!usable()||fieldPaused())return false;
    if(c==='j')showBoard();
-   else if(c==='r'&&!board.open){dismiss();toggleCart();saveState()}
+   else if(c==='r'&&!board.open){
+     // A refused dismount must not clear the player's held accelerator.
+     if(cart&&job===jobs[2])toggleCart();
+     else{dismiss();toggleCart();saveState()}
+   }
    else return false;
    paintHud();return true;
  }
@@ -8794,8 +8874,20 @@ body:has(#conversationModal:not(.hidden)) #viewField.polis3d :is(.zoneHead,.fiel
  #polisTools{left:10px;gap:4px;bottom:12px}
  #polisTools button{padding:5px 7px;font-size:11px}
  #viewField.polis3d #mhWalkHud{left:12px;bottom:59px}
- #viewField.polis3d.padOpen #polisTools{bottom:46%}
  #viewField.polis3d .zoneHead{visibility:hidden}
+}
+@media(max-width:700px),(hover:none),(pointer:coarse){
+ #viewField.polis3d #polisTools{bottom:calc(74px + env(safe-area-inset-bottom))}
+ #viewField.polis3d #mhWalkHud{bottom:calc(122px + env(safe-area-inset-bottom))}
+ #viewField.polis3d.padOpen #polisTools{bottom:calc(226px + env(safe-area-inset-bottom))}
+}
+@media(max-width:399px){
+ #viewField.polis3d #touchActions.fieldTouchActions{width:min(160px,calc(100% - 176px))}
+ #viewField.polis3d:not(.padOpen) #polisTools{bottom:calc(156px + env(safe-area-inset-bottom))}
+ #viewField.polis3d #mhWalkHud{bottom:calc(202px + env(safe-area-inset-bottom))}
+}
+@media(max-height:480px) and (min-width:560px){
+ #viewField.polis3d.padOpen #polisTools{left:166px;bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 @media(max-width:620px){
  #polisBoard{padding:13px}
@@ -8980,7 +9072,8 @@ const diorama = (() => {
       return ok;
     } catch (err) {
       console.error('3D engine error; switching to compatible renderer', err);
-      try { engine.dispose(); } catch (e) { }
+      mhStopViewInput(true);
+try { engine.dispose(); } catch (e) { }
       engine = null; mode = 'legacy'; failedField=state.zoneId; window.__field3dActive = false; lastStyle = '';
       return legacyDiorama.render();
     }
@@ -8988,7 +9081,7 @@ const diorama = (() => {
   function control(action) {
     if(action==='lens-reset')mhWalkView.set(true);
     if(action==='lens-zoom'||action==='lens-landmark')mhWalkView.set(false,false);
-    if (action === 'lens-style') { legacyDiorama.control(action); lastStyle = ''; return; }
+    if (action === 'lens-style') { mhStopViewInput(true); legacyDiorama.control(action); lastStyle = ''; return; }
     if (mode !== 'three' || !engine) return legacyDiorama.control(action);
     const map = { 'lens-zoomin': 'zoom-in', 'lens-zoomout': 'zoom-out', 'lens-reset': 'reset-view', 'lens-landmark': 'landmark-view' };
     const r = engine.control(map[action] || action);
@@ -12454,7 +12547,7 @@ function startController(){
     const pressed=pad.buttons.map(b=>b.pressed),edge=i=>pressed[i]&&!previous[i];
     const horizontal=pad.axes[0]||0,vertical=pad.axes[1]||0;
     const dir=pressed[12]?'up':pressed[13]?'down':pressed[14]?'left':pressed[15]?'right':Math.max(Math.abs(horizontal),Math.abs(vertical))<.5?'':Math.abs(horizontal)>Math.abs(vertical)?(horizontal<0?'left':'right'):(vertical<0?'up':'down');
-    const modal=['prologueRoot','landmarkGalleryModal','starterChoiceModal','battleDetailModal','readerModal','discoveryModal','conversationModal','innModal','importModal','evidenceModal','prologueModal','voiceSettingsModal','resetConfirmModal','campMenuModal'].map(id=>document.getElementById(id)).find(visible);
+    const modal=mhAlex.open?document.getElementById('polisBoard'):['prologueRoot','landmarkGalleryModal','starterChoiceModal','battleDetailModal','readerModal','discoveryModal','conversationModal','innModal','importModal','evidenceModal','prologueModal','voiceSettingsModal','resetConfirmModal','campMenuModal'].map(id=>document.getElementById(id)).find(visible);
     const screen=modal?.id||state.currentTab,root=modal||document.getElementById({battle:'viewBattle',map:'viewMap',chronicle:'viewChronicle',codex:'viewCodex',field:'viewField'}[state.currentTab]);
     const step=dir&&(dir!==previousDir||time>repeatAt);
     if(screen!==lastScreen&&screen!=='field'&&screen!=='prologueRoot'){const first=screen==='conversationModal'?root.querySelector('#conversationTextButton'):screen==='battle'?root.querySelector('[data-action="answer-choice"]'):root.querySelector('button,summary');if(visible(first))first.focus();}
@@ -12473,7 +12566,6 @@ function startController(){
     }
     else if(screen==='field'){
       const streetPad=mhAlex.pad(horizontal,vertical,pressed);
-      if(mhAlex.open){previous=pressed;return}
       if(!streetPad&&step)movePlayer(diorama.direction(dir));
       if(edge(0))interactInFront();
       if(edge(4))diorama.control('lens-left');
@@ -12488,7 +12580,7 @@ function startController(){
         else moveFocus(root,'right');
       }
       if(edge(1)||edge(9)){
-        if(screen==='conversationModal'){if(activeConversation?.history)conversationHistoryToggle(false);else closeConversation();}else if(modal)tap(root,'#plSkip,[data-gallery-action="close"],[data-action="conversation-close"],[data-action="battle-close-details"],[data-action="reader-close"],[data-action="discovery-close"],[data-action="inn-close"],[data-extra="cancel-import"],[data-action="close-evidence"],[data-action="close-voice-modal"],[data-action="cancel-reset"],[data-action="close-camp-modal"]');
+        if(screen==='polisBoard')root.close();else if(screen==='conversationModal'){if(activeConversation?.history)conversationHistoryToggle(false);else closeConversation();}else if(modal)tap(root,'#plSkip,[data-gallery-action="close"],[data-action="conversation-close"],[data-action="battle-close-details"],[data-action="reader-close"],[data-action="discovery-close"],[data-action="inn-close"],[data-extra="cancel-import"],[data-action="close-evidence"],[data-action="close-voice-modal"],[data-action="cancel-reset"],[data-action="close-camp-modal"]');
         else document.getElementById('navFieldBtn').click();
       }
     }
@@ -13538,6 +13630,13 @@ function currentLearningOrder(){return (NODES.find(n=>!state.clearedNodes.includ
 function questionPool(order=currentLearningOrder()) {return NODES.filter(n=>n.order<=order).flatMap(n=>n.questions);}
 function shuffleArray(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function hintCost(b=state.battle){return (b?.questions[b.currentIndex]?.level||1)===1?0:state.starterCompanion==='blue'?6:12;}
+function mhStopViewInput(park){
+ const refresh=!!queuedWalkTimer||mhAlex.info.active;
+ releaseFieldControls();
+ if(queuedWalkTimer){clearInterval(queuedWalkTimer);queuedWalkTimer=null}
+ if(park)mhAlex.leave();
+ if(refresh)updateSimpleFieldAction();
+}
 function haltNavigation(){releaseFieldControls();if(queuedWalkTimer){clearInterval(queuedWalkTimer);queuedWalkTimer=null;}encounterGeneration++;encounterPending=false;}
 function saveStatus(){
  const el=document.getElementById('saveStatus');if(el)el.textContent=storageFutureGuard?FUTURE_SAVE_MESSAGE:[storageNotice,storageMessage||'進行はこのブラウザに自動保存されます'].filter(Boolean).join(' ');
@@ -14415,7 +14514,7 @@ function initBattleFixedViewport(){
         if(action==="inn-work"){beginInnWork();return;}
         if(action==="replay-prologue"){PROLOGUE.open();return;}
         if(action.startsWith("intro-")){opening.action(action);return;}
-        if(action==="open-exit-menu"){if(state.zoneId==="alexandria_polis")openTravelMenu();else if(getCurrentZone().indoor)travelThroughExit('down',state.zoneId);else if(getCurrentZone().isDistrict)travelThroughExit('down',state.zoneId);else openTravelMenu();return;}
+        if(action==="open-exit-menu"){mhCityLinks.returnFromField();return;}
         if(action==="travel-exit"){travelThroughExit(btn.dataset.exitDirection,btn.dataset.originZone);return;}
         if(action==="open-evidence"){openEvidence();return;}
         if(action==="close-evidence"){closeEvidence();return;}
@@ -14739,7 +14838,8 @@ if (!activeMoveDirs.includes(dir)) activeMoveDirs.unshift(dir);
       };
 
       window.addEventListener("keydown", (e) => {
-        if(e.key==='Escape'&&e.repeat){e.preventDefault();return;}
+        if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;
+if(e.key==='Escape'&&e.repeat){e.preventDefault();return;}
         if(typeof landmarkGalleryKey==='function'&&landmarkGalleryKey(e))return;
         if(starterChoiceKey(e))return;
         if(opening.key(e))return;

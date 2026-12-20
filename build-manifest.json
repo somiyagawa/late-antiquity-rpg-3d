@@ -1,6 +1,6 @@
 {
-  "standalone_bytes": 827065563,
-  "standalone_sha256": "4b81eae1d57daa7a992d211e9cf7abe006b32e06b5da82727d238a144b9b7717",
+  "standalone_bytes": 827065560,
+  "standalone_sha256": "70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7",
   "modules": {
     "field-paintings.js": {
       "standalone_sha256": "d770dbd122cee47ffb5cb4d98649582306e49732cc78265a02d047430e6c54f0",
@@ -14,8 +14,8 @@
     },
     "mihr3d-engine.js": {
       "standalone_sha256": "0899c69f5316f499aa5cb0f214760af2acd59e67f4181dc63fdd4e852dce5b9a",
-      "hosted_sha256": "e822bd17f2cc6a80129fb0be76c5eb5dfafb12293ac1f6e2da9bc93b0cdd001b",
-      "hosted_bytes": 2479756
+      "hosted_sha256": "daf02514a1ac43456b69efd5cfaebe8eb0bb62874218c86834e30d9526feac0b",
+      "hosted_bytes": 2479927
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -24,8 +24,8 @@
     },
     "game.js": {
       "standalone_sha256": "3f7fa541386759667597578bbe22bde1684b79fadde5233bce0c4ca82a4aa844",
-      "hosted_sha256": "51da1f58722801bda105224ee7cf2981bc28cdd21a04a47022ad85a2cc279e2d",
-      "hosted_bytes": 1690653
+      "hosted_sha256": "0b7ec8aeec1cd5ee9ab35c810253d56b1194dd34e2f5f863f74f63c7a9a52674",
+      "hosted_bytes": 1695281
     },
     "regions-expansion.js": {
       "standalone_sha256": "fe80161e3efb9c5183812dedb05e94a396271f60c9028784a7ced35c2bf407b5",
@@ -88,9 +88,9 @@
       "hosted_bytes": 22643
     },
     "monument-sites.js": {
-      "standalone_sha256": "1bdea78da31bed2a1dbae73f848abdd29d440bd137e91cbaa67d95611f7e1f10",
-      "hosted_sha256": "f708493453a8ba161e32f459fd79511f1879bab5e6fcc0305dc7bce20684ed0a",
-      "hosted_bytes": 1793242
+      "standalone_sha256": "686bc36d64f81c922f3c47e56d21aaec9d72ac7034f501a0a6149f0563a42ad4",
+      "hosted_sha256": "fa7fe2490f7d35bb11cb4409b60812bd206f269ddd3f4efd579ef299dadc518f",
+      "hosted_bytes": 1793239
     },
     "city-quarters.js": {
       "standalone_sha256": "cb5007b3687ad3eba456495d16ede225cd9d5c920d918d1c17992524e5efa7c4",
@@ -276,5 +276,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "b5942312898814b0b385f3a0fa6851ec2b1f0245796f5b5913a17411d9a8a530"
+  "index_sha256": "26156fbd17a34e04fdfa20bcc767f300271b31570b3941d586ded497198f74dd"
 }

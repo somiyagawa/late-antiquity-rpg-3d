@@ -26,9 +26,27 @@ EDITS = {
               interactInFront();
             }"""),
   ("if(!pad){previous=[];", "if(!pad){if(previous.length)mhAlex.pad();previous=[];"),
+  # The native street dialog is created lazily. Use the same focus, repeat
+  # and activation logic as the other dialogs, with B / Start to dismiss.
+  ("const modal=['prologueRoot',", "const modal=mhAlex.open?document.getElementById('polisBoard'):['prologueRoot',"),
+  ("if(screen==='conversationModal'){if(activeConversation?.history)", "if(screen==='polisBoard')root.close();else if(screen==='conversationModal'){if(activeConversation?.history)"),
   ("if(step)movePlayer(diorama.direction(dir));", """const streetPad=mhAlex.pad(horizontal,vertical,pressed);
-      if(mhAlex.open){previous=pressed;return}
       if(!streetPad&&step)movePlayer(diorama.direction(dir));"""),
+  # Let system shortcuts and IME input pass. Never suppress keyup: a
+  # movement key held before the modifier still needs to be released.
+  before("if(e.key==='Escape'&&e.repeat){e.preventDefault();return;}", """if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return;"""),
+  # Switching renderers must not cancel a pending battle. Stop both movement
+  # loops, parking the cart before the plan/legacy view bypasses mhAlex.step.
+  before("function haltNavigation(){releaseFieldControls();", """function mhStopViewInput(park){
+ const refresh=!!queuedWalkTimer||mhAlex.info.active;
+ releaseFieldControls();
+ if(queuedWalkTimer){clearInterval(queuedWalkTimer);queuedWalkTimer=null}
+ if(park)mhAlex.leave();
+ if(refresh)updateSimpleFieldAction();
+}"""),
+  ("enabled=!!next; sprint=false;manual=false;", "enabled=!!next; sprint=false;manual=false;mhStopViewInput(!enabled);"),
+  ("if (action === 'lens-style') { legacyDiorama.control(action);", "if (action === 'lens-style') { mhStopViewInput(true); legacyDiorama.control(action);"),
+  before("try { engine.dispose(); } catch (e) { }","mhStopViewInput(true);"),
   ('if(ev.isPrimary===false)return;', 'if(ev.isPrimary===false&&!mhAlex.controlling)return;'),
   ('const dir = dBtn.dataset.dir;', 'const dir = dBtn.dataset.dir;let heldPointer=null;'),
   ('dBtn.setPointerCapture?.(ev.pointerId);', 'if(heldPointer!==null)return;heldPointer=ev.pointerId;dBtn.setPointerCapture?.(ev.pointerId);'),
@@ -48,6 +66,15 @@ EDITS = {
   ("'室内の史料を調べる':zone.isDistrictRoom?", """(zone.id==='alexandria_polis'?(document.documentElement.lang.startsWith('ja')?'街の史料を調べる':'Explore city records'):'室内の史料を調べる'):zone.isDistrictRoom?""")
  ],
  'mihr3d-engine.js': [
+  # Camera drags include right clicks, unlike the primary-button tap
+  # handler. Reconcile missed releases before processing mouse hover.
+  ('e.addEventListener("pointermove",F=>{let ie=Ji.get(F.pointerId);',
+   '''e.addEventListener("pointermove",F=>{
+    if(F.pointerType==="mouse"&&F.buttons===0&&Ji.has(F.pointerId))ha(F);
+    let ie=Ji.get(F.pointerId);'''),
+  ('e.addEventListener("pointercancel",ha),e.addEventListener("pointerleave",()=>{t.onHover&&t.onHover(null)})',
+   '''e.addEventListener("pointercancel",ha),e.addEventListener("lostpointercapture",ha),
+   e.addEventListener("pointerleave",F=>{if(!e.hasPointerCapture?.(F.pointerId))ha(F);t.onHover&&t.onHover(null)})'''),
   ('c.uNear.value.set(.8,2.2),Re.indoor','ge.street?c.uNear.value.set(.045,.17):c.uNear.value.set(.8,2.2),Re.indoor'),
   ('let it=tt("crowd:"+p.id,p.key,p,x,z);it.animK=p.k||1;', '''if(ge.street&&mhWalkOccludes({x,z},Q))continue;let it=tt("crowd:"+p.id,p.key,p,x,z);it.animK=p.k||1;'''),
   ('return along>0 && along<length && side<.36*(It?.fieldFigureScale||1);','return (It?.id==="alexandria_polis"?along>-.14:along>0) && along<length && side<(C.cart?.69:.47)*(It?.fieldFigureScale||1);'),

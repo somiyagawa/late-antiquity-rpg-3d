@@ -58,7 +58,7 @@
         move(roof, roof, 'dendera_roof_kiosk_new_year', 19, 7); move(roof, roof, 'dendera_roof_kiosk_procession', 4, 4);
         move(hall, roof, 'dendera_hall_zodiac', 5, 26);
         lore(roof, 'roofplan', 11, 8, 'stoneblock', '屋上の平面', '屋根の平面は、マリエットの図を地上の平面と同じ縮尺で重ねた。東の階段は南東の隅に、西の階段は北西に出る。南西の隅に新年の祠、中央の屋根は一段高い（この地図では同じ高さにしてある）。', S.roof, 'プトレマイオス朝末〜ローマ時代');
-        lore(roof, 'osiris', 17, 26, 'relief', 'オシリスの礼拝室', '屋上の北の端には、オシリスを祀る礼拝室が東と西に一つずつある。どちらも外の部屋・中央の部屋・奥の部屋の三室が南から北へ並ぶ。東の礼拝室の前には中庭がある。', S.roof, 'プトレマイオス朝末期');
+        lore(roof, 'osiris', 16, 26, 'relief', 'オシリスの礼拝室', '屋上の北の端には、オシリスを祀る礼拝室が東と西に一つずつある。どちらも外の部屋・中央の部屋・奥の部屋の三室が南から北へ並ぶ。東の礼拝室の前には中庭がある。', S.roof, 'プトレマイオス朝末期');
         // the kiosk of the New Year: twelve Hathor columns at their places on the plan, with screen walls between them
         TS.dendera_roof_kiosk = (e, z, h) => {
           const K = z.kioskColumns, at = k => [K[k][0] - .5, K[k][1] - .5], r = .27, H = z.columnH || 2.7, cap = r * 3.15;

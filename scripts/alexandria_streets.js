@@ -30,6 +30,17 @@ function mhStreetNetwork(zone){
   }
   function nearest(x,y,field){
     x=Math.round(x);y=Math.round(y);
+    // A person is a destination, not a square to stand on. Approach from the
+    // reachable side with the shortest route, never a diagonal by scan order.
+    if(people.has(cell(x,y))){
+      let best=null,cost=Infinity;
+      for(const [u,v] of [[x-1,y],[x+1,y],[x,y-1],[x,y+1]]){
+        if(!open(u,v))continue;
+        const d=field?field[cell(u,v)]:1;
+        if(d&&d<cost){best={x:u,y:v};cost=d}
+      }
+      if(best)return best;
+    }
     for(let d=0;d<=40;d++)for(let j=-d;j<=d;j++)for(let i=-d;i<=d;i++){
       if(Math.max(Math.abs(i),Math.abs(j))!==d)continue;
       const a=x+i,b=y+j;
@@ -309,7 +320,10 @@ const mhAlex=(()=>{
    if(hunted){chase(dt);return}
    if(!goal)return;
    pathRefresh();
-   if(dist(p,goal)>(cart?1.5:1.18)||!net.sight(p,goal))return;
+   // The route ends on a free tile. For a delivery, measure from the
+   // person or doorway itself, independent of the side we approached from.
+   const arrival=job?job.places[stage]:goal;
+   if(dist(p,arrival)>(cart?1.5:1.18)||!net.sight(p,arrival))return;
    if(!job){note(tr('到着　','Arrived · ')+label(goal));reset();return}
    if(++stage===job.places.length){finish(true);return}
    beep(true);
@@ -523,7 +537,11 @@ const mhAlex=(()=>{
  function command(c){
    if(!active||!usable()||fieldPaused())return false;
    if(c==='j')showBoard();
-   else if(c==='r'&&!board.open){dismiss();toggleCart();saveState()}
+   else if(c==='r'&&!board.open){
+     // A refused dismount must not clear the player's held accelerator.
+     if(cart&&job===jobs[2])toggleCart();
+     else{dismiss();toggleCart();saveState()}
+   }
    else return false;
    paintHud();return true;
  }
@@ -678,8 +696,20 @@ body:has(#conversationModal:not(.hidden)) #viewField.polis3d :is(.zoneHead,.fiel
  #polisTools{left:10px;gap:4px;bottom:12px}
  #polisTools button{padding:5px 7px;font-size:11px}
  #viewField.polis3d #mhWalkHud{left:12px;bottom:59px}
- #viewField.polis3d.padOpen #polisTools{bottom:46%}
  #viewField.polis3d .zoneHead{visibility:hidden}
+}
+@media(max-width:700px),(hover:none),(pointer:coarse){
+ #viewField.polis3d #polisTools{bottom:calc(74px + env(safe-area-inset-bottom))}
+ #viewField.polis3d #mhWalkHud{bottom:calc(122px + env(safe-area-inset-bottom))}
+ #viewField.polis3d.padOpen #polisTools{bottom:calc(226px + env(safe-area-inset-bottom))}
+}
+@media(max-width:399px){
+ #viewField.polis3d #touchActions.fieldTouchActions{width:min(160px,calc(100% - 176px))}
+ #viewField.polis3d:not(.padOpen) #polisTools{bottom:calc(156px + env(safe-area-inset-bottom))}
+ #viewField.polis3d #mhWalkHud{bottom:calc(202px + env(safe-area-inset-bottom))}
+}
+@media(max-height:480px) and (min-width:560px){
+ #viewField.polis3d.padOpen #polisTools{left:166px;bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 @media(max-width:620px){
  #polisBoard{padding:13px}

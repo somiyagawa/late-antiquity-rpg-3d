@@ -6,7 +6,7 @@ let time=0,saved=null;
 const state={zoneId:'alexandria_polis',px:437,py:402,currentTab:'field',stepsTaken:0};
 const c={state,performance:{now:()=>time},window:{},document:{documentElement:{lang:'ja'},getElementById:()=>null},
  localStorage:{getItem:()=>null,setItem:(k,s)=>saved=JSON.parse(s)},mhWalkView:{active:()=>true,enabled:true,manual(){}},
- fieldPaused:()=>false,encounterPending:false,queuedWalkTimer:null,fieldStepMs:()=>172,updateFieldWayfinding(){},updateProximityPromptUI(){},saveState(){},sfxStep(){},dialogueStepCounter:0,followerPos:{}};
+ fieldPaused:()=>false,haltNavigation:()=>a.stop(),encounterPending:false,queuedWalkTimer:null,fieldStepMs:()=>172,updateFieldWayfinding(){},updateProximityPromptUI(){},saveState(){},sfxStep(){},dialogueStepCounter:0,followerPos:{}};
 vm.createContext(c);
 const extra='return {test:{begin,progress,reset,toggleCart,drive,restoreTrip,enterMap(z){city=z;net=mhStreetNetwork(z);active=true;p.x=437;p.y=402;latestYaw=-Math.PI/2;board={open:false};traffic=makeTraffic()},move(x,y){p.x=x;p.y=y;state.px=Math.round(x);state.py=Math.round(y)},get road(){return net},get path(){return route},get guards(){return guards},get sites(){return sites},get jobs(){return jobs}},step,hold,release';
 vm.runInContext(src.replace('return {step,hold,release',extra)+'\nthis.a=mhAlex',c);
@@ -137,3 +137,29 @@ function steer(fps){
 const fast=steer(60),slow=steer(8);
 assert.ok(Math.hypot(fast.x-slow.x,fast.y-slow.y)<.01&&Math.abs(fast.heading-slow.heading)<.01);
 console.log('Alexandria · physical clearance, saves, tap approach, race, cart braking, reversing and 8/60 Hz steering OK.');
+
+// The express must credit the shop, not a diagonal selected by a ring scan.
+if(a.info.cart)t.toggleCart();
+for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0]]){
+  t.move(407+dx*3,352+dy*3);t.begin(0);
+  assert.equal(a.info.target.x,407+dx);
+  assert.equal(a.info.target.y,352+dy);
+  t.move(407+dx*2,352+dy*2);t.progress(.01);
+  assert.equal(a.info.stage,0,'no pickup two tiles away');
+  t.move(407+dx,352+dy);t.progress(.01);
+  assert.equal(a.info.stage,1,'pickup on the adjacent tile');
+}
+t.move(407,356);t.begin(0);a.direct(407,352,'person:books');
+for(let i=0;i<50;i++){t.drive(.05,0);t.progress(.05)}
+assert.equal(a.info.stage,1);assert.equal(state.py,353);
+afterFrame.pop()();assert.deepEqual(interactions.at(-1),[407,352,'person:books']);
+
+// Rejecting R mid-race must not silently release W or apply the brakes.
+t.move(437,402);t.begin(2);a.hold('up');
+for(let i=0;i<60;i++)t.drive(1/60,0);
+const before=a.info.x;
+a.command('r');
+for(let i=0;i<60;i++)t.drive(1/60,0);
+assert.ok(a.info.cart&&a.info.job===2&&a.info.x<before-5);
+a.stop();
+console.log('Alexandria · four-sided handoff, tapping the bookseller and refused dismount at speed OK.');

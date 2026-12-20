@@ -77,6 +77,59 @@ const mhCityLinks=(()=>{
     }
     return routes;
   }
+  // A return may be a ramp, a side exit or a door marked on the ground.
+  // Keep the original transition functions so wardens and entry tiles apply.
+  function returnPath(z){
+    if(z.id===id||(!z.indoor&&!z.isDistrict))return {menu:true};
+    const paths=[];
+    for(const [dir,e] of Object.entries(z.exits||{})){
+      if(e&&resolveGameZone(e.target))paths.push({dir,target:e.target});
+    }
+    const doors=(z.districtDoors||[]).filter(d=>resolveGameZone(d.target));
+    for(const target of [z.siteGateFrom,z.parentZone,z.parentCity]){
+      if(!target||target===z.id)continue;
+      const ramp=paths.find(p=>p.target===target);
+      if(ramp)return ramp;
+      const door=doors.find(d=>d.target===target);
+      if(door)return {door,target};
+    }
+    // Consecutive sections of the Theban avenue share the same distant parent.
+    const back=doors.find(d=>d.target==='thebes_dromos_1'&&z.id==='thebes_dromos_2'||
+                            d.target==='thebes_dromos_2'&&z.id==='thebes_dromos_3');
+    if(back)return {door:back,target:back.target};
+    if(paths.length===1)return paths[0];
+    if(!paths.length&&doors.length&&doors.every(d=>d.target===doors[0].target))
+      return {door:doors[0],target:doors[0].target};
+    return paths.find(p=>p.dir==='down')||{menu:true};
+  }
+  function returnFromField(){
+    const z=getCurrentZone(),path=returnPath(z);
+    if(path.menu)return openTravelMenu();
+    if(path.dir)return travelThroughExit(path.dir,z.id);
+    useDoor(z,path.door);
+  }
+  function useDoor(z,d){
+    if(z.id!==state.zoneId||!z.districtDoors?.includes(d))return;
+    haltNavigation();
+    document.getElementById('campMenuModal').classList.add('hidden');
+    enterDistrictDoor(z,d.x,d.y);
+    document.getElementById('fieldExitBtn').focus();
+  }
+  function doorChoices(z,wrap){
+    // Region links are already appended by regions-expansion.js.
+    if(Object.values(exits(z)||{}).some(Boolean)||!returnPath(z).menu)return;
+    const seen=new Set();
+    for(const d of z.districtDoors||[]){
+      const to=resolveGameZone(d.target);
+      if(!to||d.regionConnection||seen.has(d.target))continue;
+      seen.add(d.target);
+      const button=document.createElement('button');
+      button.type='button';button.className='travelExitChoice';
+      button.textContent=d.title||to.title;
+      button.onclick=()=>useDoor(z,d);
+      wrap.appendChild(button);
+    }
+  }
   // The small-room painter decorates every tile. For the 870-wide city
   // only visit the current viewport, using the same click transform.
   function plan(ctx,city,camera,size){
@@ -110,5 +163,5 @@ const mhCityLinks=(()=>{
     }
     ctx.restore();
   }
-  return {field,arrival,exits,plan};
+  return {field,arrival,exits,plan,returnPath,returnFromField,doorChoices};
 })();
