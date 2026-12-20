@@ -175,6 +175,42 @@ function axShopBlock(x,z,kind,key){
   return true;
 }
 
+// The Canopic colonnade already carries striped cloth in mhCanopic.
+// Give the port stalls their own sagging panels, crossbars and bindings.
+// This replaces only the taut sheet, above the same four existing uprights.
+function axHarbourCanopy(s,k,at){
+  const trim=St('#e1c38d'), wood=St('#644331');
+  const dye=St(['#2d696a','#954730','#9b712f','#5b4756'][(s.fx+2*s.fy)%4]);
+  const along=!!s.dy;
+  const point=(j,t,drop=0)=>{
+    const f=j/24, ripple=Math.sin(j*.88+k*.79);
+    const [x,z]=at((f-.5)*.173,-.065+.14*t-.002*drop*ripple);
+    // The fabric is taut over the two beams. Sag is deepest between
+    // them and at the hanging edge, never below the timber at a post.
+    const arch=Math.max(0,Math.sin(Math.PI*(.14*t-.02)/.11));
+    const sag=.0045*arch+.002*(1-t)**12;
+    return [x,.124+.009*t-sag*Math.sin(f*Math.PI)
+      +.0007*ripple-drop*(.006+.0012*Math.sin(j*2.6)),z];
+  };
+  for(const [v,y] of [[-.045,.121],[.065,.128]]){
+    const [x,z]=at(0,v);
+    e.box(x,y,z,along?.164:.004,.004,along?.004:.164,wood,h.we.wood);
+    for(const side of [-1,1]){
+      const [x,z]=at(side*.075,v);
+      for(const j of [0,1])e.box(x,y-.004+.002*j,z,.0074,.001,.0074,trim,PL);
+    }
+  }
+  const [x,z]=at(0,0);
+  for(let j=0;j<24;j++){
+    const c=j%8===1||j%8===6?trim:dye;
+    for(let l=0;l<4;l++){
+      const a=l/4,b=a+.25;
+      for(const h of [-1,1])e.quad(point(j,a),point(j+1,a),point(j+1,b),point(j,b),c,PL+.25,[x,h,z]);
+    }
+    e.quad(point(j,0),point(j+1,0),point(j+1,0,1),point(j,0,1),c,PL+.25,[x,.09,z]);
+  }
+}
+
 // Use the stall's registered trade and orientation, without taking extra
 // space in the lane. Plan dimensions are in metres, y above the counter.
 function axMarketGoods(s,k,origin){
@@ -208,7 +244,31 @@ function axMarketGoods(s,k,origin){
       const x=u+.104*i, z=v+.104*j, y=.137+.043*hash(k+i,72+j), p=at(x,y,z);
       e.prism(xi(p[0],p[2],.049/40,8),p[1],p[1]+.28/40,i?St('#d7b37b'):St('#efd498'),PL);
       band(x,y+.15,z,.05,.05,.015,cord);
-      e.prism(xi(p[0],p[2],.027/40,8),p[1]+.28/40,p[1]+.282/40,shadow,PL);
+      e.prism(xi(p[0],p[2],.027/40,6),p[1]+.28/40,p[1]+.282/40,shadow,PL);
+    }
+  }
+  {
+    // The rear ledge takes the load between displays. Split boards and
+    // woven cloth cover the heavy counter without widening its footprint.
+    const front=s.fy>=400?1.64:1.43;
+    const dye=St(s.kind==='papyrus'?'#7c3732':s.kind==='glass'?'#2b656e':'#844531');
+    const stripe=St('#d9b674');
+    box(0,0,1.065,1.49,.343,.61,cord);
+    for(let j=-1;j<=1;j++)box(j*.493,.343,1.065,.487,.075,.624,reed);
+    box(0,.418,1.065,1.49,.012,.63,dye,PL);
+    for(let j=-1;j<=1;j++){
+      if(!j&&s.kind==="papyrus")continue;
+      const x=1.81*j;
+      box(x,.002,-(front+.57)/2,1.12,.012,front-.57,dye,PL);
+      const hem=(u,y,d=0)=>at(x+u,y,-front-d-.022*Math.cos(15*u));
+      for(let i=0;i<10;i++){
+        const a=-.56+i*.112,b=a+.112;
+        const low=u=>-.65+.063*Math.sin(u*5+k)+.024*Math.cos(u*18);
+        const c=i===1||i===8?stripe:dye;
+        e.quad(hem(a,.016),hem(b,.016),hem(b,low(b)),hem(a,low(a)),c,PL,at(x,-.21,0));
+        e.quad(hem(a,low(a)+.066,.006),hem(b,low(b)+.066,.006),hem(b,low(b)+.102,.006),hem(a,low(a)+.102,.006),
+          stripe,PL,at(x,-.21,0));
+      }
     }
   }
   // Racks fit inside the original counter. Leave the area behind it to the seller.
@@ -234,6 +294,119 @@ function axMarketGoods(s,k,origin){
     for(let i=0;i<6;i++)box(.04,.012*i,-.74,.28,.011,1.14,St('#d3ae73'),PL);
     e.quad(at(-.10,.072,-1.31),at(.18,.072,-1.31),at(.18,-.39,-1.61),at(-.10,-.39,-1.61),
            St('#dbc08d'),PL,at(.04,-.1,0));
+  }else if(s.kind==='cloth'){
+    // Show a sample folded over a pile, with a contrasting woven band.
+    // Karanis KM 11567 informs the colour pair, not the layout or width.
+    const flax=St('#e6ce9f'), madder=St('#9d402b'), ochre=St('#d7a449');
+    const dyes=[flax,madder,St('#4e616a'),St('#997451'),ochre];
+    for(let j=0;j<5;j++){
+      const u=(j-2)*1.08, n=3+Math.floor(hash(k,j)*4), height=n*.09;
+      const base=(j+k)%5, dye=dyes[base];
+      for(let i=0;i<n;i++){
+        const x=u+.08*(hash(k+j,i)-.5),width=.88+.06*hash(i,k);
+        box(x,i*.09,-.28,width,.09,.96,dyes[(base+i+1)%5],PL);
+        box(x,i*.09+.027,-.764,width*.98,.019,.01,cord,PL);
+      }
+      // A rounded fold, then gravity draws the free end off the stack.
+      const fold=(i,y,v)=>{
+        const ripple=.032*Math.sin(1.38*i+j);
+        return at(u+.045*(i-9),y+ripple*.31,v+ripple);
+      };
+      const path=[[height+.025,.22],[height+.025,-.76],[height,-.84],
+                  [.176,-.86],[.144,-.86],[.084,-.86],[.032,-.86]];
+      for(let i=0;i<18;i++)for(let q=1;q<path.length;q++){
+        const a=path[q-1],b=path[q];
+        const c=q===5?(i%2?ochre:madder):q===4||i===1||i===16?flax:dye;
+        e.quad(fold(i,...a),fold(i+1,...a),fold(i+1,...b),fold(i,...b),c,PL,at(u,0,0));
+      }
+    }
+  }else if(s.kind==='baskets'||s.kind==='fruit'){
+    // Tapered palm baskets. Dyed diagonal plaits after KM 3364, with
+    // a darker inner wall under the turned rim and a recessed floor.
+    const red=St('#a44231'), pale=St('#ddb276'), dyes=[red,cord,pale,reed];
+    function plait(u,v,r,h,key){
+      const ring=(i,t,inset=0)=>{
+        const a=(i+t*1.8)*Math.PI/6, radius=r*(.62+.38*t)-inset;
+        return at(u+radius*Math.cos(a),h*t,v+radius*Math.sin(a));
+      };
+      const core=at(u,h*.5,v);
+      for(let i=0;i<12;i++){
+        for(let j=0;j<5;j++){
+          const t=j/5,b=(j+1)/5;
+          const c=j===0||j===4?reed:dyes[(i+key+(j>2?1:0))%4];
+          e.quad(ring(i,t),ring(i+1,t),ring(i+1,b),ring(i,b),c,PL,core);
+        }
+        const inner=ring(i,1,.019), next=ring(i+1,1,.019);
+        e.quad(ring(i,1),ring(i+1,1),next,inner,pale,PL,core);
+        // Align the lower ring to the same radial planes as the rim.
+        const base=ring(i+1.62,.1,.019),other=ring(i+2.62,.1,.019);
+        e.quad(inner,next,other,base,cord,PL,ring(i+.5,1,-r));
+        e.tri(base,other,at(u,h*.1,v),shadow,PL,at(u,0,v));
+      }
+    }
+    if(s.kind==='baskets'){
+      for(let i=0;i<6;i++)plait((i-2.5)*.91,-.67,.29+.13*hash(k,i),.24+.28*hash(i,k),i);
+      for(let i=0;i<4;i++)plait((i-1.5)*1.31,.245,.49,.56+.29*hash(k,i+19),i+1);
+    }else{
+      // Seven fruit below, three above. Leave the crown of the calyx
+      // open so the fruit can be read in silhouette from the street.
+      const colours=[St('#a54126'),St('#be5029'),St('#c47332'),St('#a68a39')];
+      for(let j=0;j<5;j++){
+        const u=(j-2)*1.02,v=-.95+.08*hash(k,j);
+        plait(u,v,.25,.178,j);
+        const p=at(u,.136,v);
+        e.prism(xi(p[0],p[2],.205/40,12),p[1]-.001,p[1],shadow,PL);
+        for(let i=0;i<10;i++){
+          const a=i*Math.PI/3+k, r=i===0?0:i<7?.124:.071;
+          const angle=i<7?a:k+Math.PI/6+i*Math.PI*2/3;
+          const x=u+Math.cos(angle)*r,z=v+Math.sin(angle)*r,y=i<7?.19:.287;
+          const c=colours[Math.floor(hash(j+k,i)*4)],o=at(x,y,z);
+          const ring=(b,r,h)=>at(x+r*Math.cos(b),y+h,z+r*Math.sin(b));
+          for(let l=0;l<6;l++){
+            const b=l*Math.PI/3, d=(l+1)*Math.PI/3;
+            const m=ring(b,.061,-.016),n=ring(d,.061,-.016);
+            const f=ring(b,.047,.036),g=ring(d,.047,.036);
+            e.tri(at(x,y-.055,z),m,n,c,PL,o);
+            e.quad(m,n,g,f,c,PL,o);
+            e.tri(f,g,at(x,y+.052,z),c,PL,o);
+            if(l%2)e.tri(ring(b,.013,.047),ring(d,.013,.047),ring(b+.5,.019,.072),red,PL,o);
+          }
+        }
+      }
+      for(const u of [-1.64,1.54])basket(u,.14,.42,.44);
+    }
+  }else if(s.kind==='fish'){
+    // Whole fish lying on one side. The long axis runs down the board,
+    // with a pale belly, darker dorsal edge and a forked, flattened tail.
+    const belly=St('#dbd1b2'),silver=St('#9baead'),back=St('#485b61'),fin=St('#776557');
+    const scales=[back,silver,belly,belly,silver,back];
+    const section=[[-.28,.019,.009],[-.19,.072,.033],[-.06,.093,.045],
+                   [.074,.067,.032],[.18,.019,.013]];
+    for(let j=0;j<4;j++){
+      const u=(j-1.5)*1.30;
+      for(let i=-2;i<=2;i++)box(u+i*.23,0,-.66,.226,.115,1.04,i%2?cord:reed);
+      for(const d of [-1,1])box(u+d*.58,0,-.66,.053,.15,1.08,cord);
+      for(let i=0;i<5;i++){
+        const x=u+(i-2)*.218, v=-.75+.18*hash(k+i,j),size=.78+.22*hash(k+j,i+41);
+        const side=(j+i)%2?1:-1;
+        const p=(z,w,h)=>at(x+size*(w+z*.08),.115+size*(.045*Math.sin(Math.PI/3)+h),v+size*z*side);
+        const ring=([z,w,h],l)=>p(z,w*Math.cos(l*Math.PI/3),h*Math.sin(l*Math.PI/3));
+        for(let l=0;l<6;l++){
+          for(let t=1;t<section.length;t++){
+            const a=section[t-1],b=section[t];
+            e.quad(ring(a,l),ring(a,l+1),ring(b,l+1),ring(b,l),
+                   scales[l],PL,p((a[0]+b[0])*.5,0,0));
+          }
+          e.tri(p(-.30,0,0),ring(section[0],l),ring(section[0],l+1),silver,PL,p(-.19,0,0));
+          e.tri(p(.19,0,0),ring(section[4],l),ring(section[4],l+1),back,PL,p(.14,0,0));
+        }
+        e.tri(p(.17,.02,0),p(.17,-.02,0),p(.23,0,-.026),fin,PL,p(.2,0,-.1));
+        for(const d of [-1,1])
+          e.tri(p(.17,.02*d,0),p(.29,.082*d,-.033),p(.23,0,-.026),fin,PL,p(.2,0,-.1));
+        e.tri(p(-.216,.012,.03),p(-.238,.02,.029),p(-.232,0,.03),shadow,PL,p(-.21,0,0));
+      }
+    }
+    for(const u of [-2.06,1.82])basket(u,.43,.44,.38);
   }else{
     // Rounded green glass, short throat and turned lip. Opaque in the
     // static batch, with small reflected highlights on the raised rim.

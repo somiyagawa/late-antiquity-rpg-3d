@@ -48,7 +48,10 @@ for(const [x,z] of [[87,79],[87,81],[80,76],[82,76]]){
   for(const kind of ['garden','yard'])assert.equal(ctx.axShopBlock(x,z,kind,0),false);
 }
 assert.equal(ctx.axShopBlock(81,80,'court',0),false);
-for(const kind of ['jars','papyrus','glass'])for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+for(const kind of ['jars','papyrus','glass','baskets','fruit','cloth','fish'])for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+  reset(0,0,4);
+  ctx.axHarbourCanopy({dx,dy,fx:410,fy:291},4,(u,v)=>dx?[v*dx,u]:[u,v*dy]);
+  assert.ok(awnings>0&&triangles<600);
   reset(0,0,3);
   ctx.axMarketGoods({kind,dx,dy},4,(u,v)=>dx?[v*dx,u]:[u,v*dy]);
   assert.ok(triangles>0&&triangles<3000);

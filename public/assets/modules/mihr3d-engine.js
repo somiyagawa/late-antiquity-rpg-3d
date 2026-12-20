@@ -12073,6 +12073,10 @@ if(zone){
 function mhAlexPedestrian(spec,p){
   const seed=spec.seed>>>0, d=spec.dress;
   if(!d)return spec;
+  if(p.trade){
+    spec.props=[];spec.mantle=null;spec.sling=false;
+    d.sleeve='short';d.belt=true;
+  }
   const load=spec.props?.find(k=>k==='basket'||k==='jar');
   if(p.townsfolk){
     // Keep undecorated tunics too. Narrow stripes rather than assigning
@@ -12110,7 +12114,9 @@ function mhAlexPedestrian(spec,p){
     d.sleeve='short';d.cuff=null;d.belt=true;
     if(spec.head==='veil')spec.head='none';
   }
+  const streetWalker=moving && /^c[0-9]+$/.test(p.id);
   spec.alexWalk={moving,load,porter,ankles:moving,phase:(seed%997)/997,
+    streetWalker,trade:p.trade,
     step:(spec.len==='knee'?.334:spec.len==='mid'?.30:.255)*(.95+.012*(seed%9))*(porter?.88:load?.93:1)};
   return spec;
 }
@@ -12205,12 +12211,135 @@ function mhAlexLoad(elbow,b,kind,add){
 // Local units: hip to knee .241, knee to ankle .239, ankle to ground .040.
 // Advance by actual distance, independent of frame rate and the legacy animK.
 // During support the foot travels backward by exactly the root's displacement.
+// Main-city walkers only. Keep the route, cadence, bag grip and carrier poses
+// of mhAlexPose. Work in the rig's local units (ankle .040 above the sole).
+function mhAlexStride(fig,phase,beat,transfer,time,sway){
+  const s=fig.spec,w=s.alexWalk,o=fig.rig,seed=s.seed>>>0;
+  const sack=s.props?.includes('sack'), laden=sack||w.load;
+  const swingScale=w.step/.334, short=s.len==='knee';
+  const lean=w.load?.033:sack?.118:.044;
+  const shift=(laden?.014:.019)*transfer+(w.load?-.004:0);
+  // On shorter steps there is less difference in height between passing
+  // over the supporting foot and reaching out at heel strike.
+  const pelvis=(laden?.510:.514)-.034*swingScale*swingScale*beat*beat;
+  o.body.position.set(shift,pelvis,0);
+  o.body.rotation.set(0,0,0);
+  o.torso.rotation.set(lean+.009*transfer*beat,
+    (laden?.061:.091)*(beat+.16*transfer),-.033*transfer+(w.load?.034:0));
+  o.skirt.rotation.set(-(short?.056:.027)+.018*transfer,
+    -.078*beat+.024*transfer,.019*transfer);
+  o.skirt.scale.set(1,1,1+.10*beat*beat);
+  for(const l of o.legs){
+    const u=(phase+(l.side<0?.5:0))%1;
+    // Subtract the actual root advance throughout the cycle. Move one full
+    // stride in world space only while airborne, with no velocity jump.
+    const swing=Math.max(0,2*u-1);
+    const advance=swing*swing*(3-2*swing);
+    const z=w.step*(.5-2*u+2*advance);
+    // The heel rises before the toes leave the paving. Let the toe clear
+    // when the shin comes forward, then show the heel for the next landing.
+    const arc=Math.sin(Math.PI*swing), lift=arc*arc;
+    const tip=lift*(.115+.43*Math.cos(Math.PI*swing));
+    const edge=tip>0?.122:-.038;
+    const ankleY=.04*Math.cos(tip)+edge*Math.sin(tip)+(short?.035:.027)*lift;
+    // Counter the weight shift at the hip and ankle so that both transverse
+    // and longitudinal coordinates of the supporting sandal remain fixed.
+    const down=pelvis-ankleY, across=l.side*.009*lift-shift;
+    const roll=Math.atan2(across,down),h=Math.sqrt(down*down+across*across);
+    const a=.241,b=.239;
+    const bend=Math.acos(yt((h*h+z*z-a*a-b*b)/(2*a*b),-1,1));
+    const pitch=-Math.atan2(z,h)-Math.atan2(b*Math.sin(bend),a+b*Math.cos(bend));
+    l.hip.rotation.set(pitch,0,roll,'ZXY');
+    l.knee.rotation.x=bend;
+    const foot=l.knee.userData.ankle;
+    if(foot){
+      foot.rotation.set(-pitch-bend,0,-roll);
+      if(tip)foot.rotateX(tip);
+    }
+  }
+  for(const a of o.arms){
+    const side=a.side;
+    if(side<0&&(s.sling||mhGait(fig).load||w.porter))continue;
+    if(side>0&&w.load)continue; // grip is posed after this pass
+    if(side<0&&s.props?.includes('staff')){
+      // A long shaft is rigidly attached to the forearm. Carry it on a
+      // diagonal instead of swinging its tip down through the pavement.
+      a.shoulder.rotation.set(.12+.04*beat,0,-.12);
+      a.elbow.rotation.x=-1.14-.035*beat;
+      continue;
+    }
+    const wrap=side>0&&s.mantle;
+    const carrying=s.props?.includes(side<0?'scroll':'codex');
+    const reach=carrying?.085:wrap?.14:(.28+.012*(seed%7))*swingScale;
+    // The upper arm lags behind the weight transfer. Elbows straighten
+    // behind the hip, bend towards the chest; keep books close to the body.
+    const swing=side*(beat+.20*transfer);
+    a.shoulder.rotation.set((carrying?-.17:.098)+reach*swing,
+      carrying?side*.19:0,side*((laden?.15:.115)+.021*swing));
+    a.elbow.rotation.x=carrying?-.94:wrap?-.51:-.30+side*(.122*beat-.086*transfer);
+  }
+  // Occasional glances with stable forward gaze between them. Compensate
+  // for trunk twist and load, without touching speaking characters.
+  const glance=mhStep(.76,.99,Math.sin(time*(.68+.025*(seed%9))+fig.idleSeed));
+  o.head.rotation.set(-.6*lean+.024*sway+.035*transfer*beat+glance*(w.load?.10:.025),
+    .05*sway+((w.load||seed%2) ? .37 : -.37)*glance-.81*o.torso.rotation.y,
+    -.67*o.torso.rotation.z);
+}
+// Display a sample, check it, then place it back between the same goods.
+// The phase comes from the simulation clock, including after crowd culling.
+function mhMarketPose(fig,time){
+  const o=fig.rig,s=fig.spec,kind=s.alexWalk.trade,stock=o.torso.userData.stock;
+  if(!stock)return;
+  const paper=kind==='papyrus',glass=kind==='glass',fish=kind==='fish';
+  const pace=paper?9.6:glass?8.3:fish?10.5:7.1;
+  const cycle=(time/(pace+(s.seed%7)*.17)+fig.idleSeed*.31)%1;
+  const lift=mhStep(.09,.32,cycle)*(1-mhStep(.68,.90,cycle));
+  const scan=mhStep(.31,.56,cycle)*(1-mhStep(.59,.82,cycle));
+  const turn=lift*Math.sin(2*Math.PI*(cycle-.27));
+  // Paving .013, plinth .04 + .43/40, stand .238 fine cells back.
+  // World height is independent of the individual figure's stature.
+  const size=fig.root.scale.x*s.height;
+  const base=(.04+.43/40-.013)*5/size, desk=(.238-1.065/8)/size;
+  const height=paper?.804:glass?.71:fish?.612:kind==='cloth'?.732:.654;
+  stock.position.set((glass?.025:0)+.028*turn,base+lift*(height-base),desk+lift*((paper?.295:.282)-desk));
+  stock.rotation.set(lift*(paper?-.14:glass?-.05:.18)*turn,.32*turn,(glass?.21:fish?.032:.074)*turn);
+  o.body.position.set(0,.52,0);
+  o.body.rotation.set(0,0,0);
+  o.torso.scale.set(1,1,1);
+  o.torso.rotation.set(.187-.151*lift,.052*turn,-.033*turn);
+  o.head.rotation.set(.32-(paper?.35:.19)*lift+.035*scan,.16*turn+.11*(1-lift)*Math.sin(time*1.6),-.057*turn);
+  // Solve the two arm segments in torso space. The elbow points down
+  // and out, away from the vessel. Targets sit just outside its sides.
+  const {down,to,axis,pole,lower,inv}=stock.userData.ik;
+  inv.copy(o.torso.quaternion).invert();
+  const a=.182,b=.193;
+  for(const arm of o.arms){
+    const d=arm.side;
+    const x=paper?.116:glass?(d<0?.065:.031):.116;
+    const y=paper?.080:fish?.031:glass?(d<0?.036:.098):.068;
+    to.set(d*x,y,0).applyQuaternion(stock.quaternion).add(stock.position)
+      .sub(o.body.position).applyQuaternion(inv).sub(arm.shoulder.position);
+    const dist=Math.min(a+b-.0001,to.length());
+    axis.copy(to).normalize();
+    pole.set(d*.49,-1,-.24);
+    pole.addScaledVector(axis,-pole.dot(axis)).normalize();
+    const reach=(a*a+dist*dist-b*b)/(2*dist);
+    pole.multiplyScalar(Math.sqrt(Math.max(0,a*a-reach*reach))).addScaledVector(axis,reach);
+    lower.copy(to).sub(pole).normalize();
+    arm.shoulder.quaternion.setFromUnitVectors(down,pole.normalize());
+    arm.elbow.quaternion.copy(arm.shoulder.quaternion).invert();
+    lower.applyQuaternion(arm.elbow.quaternion);
+    arm.elbow.quaternion.setFromUnitVectors(down,lower);
+  }
+}
 function mhAlexPose(fig,travel,time){
   const s=fig.spec,w=s.alexWalk,o=fig.rig;
   const phase=w.phase=(w.phase+travel/(2*w.step*fig.root.scale.x*s.height))%1;
   const theta=phase*Math.PI*2, beat=Math.cos(theta), transfer=Math.sin(theta);
   const sway=Math.sin(time*.84+fig.idleSeed), moving=w.moving;
-  if(moving){
+  if(s.polisPortrait && w.trade)return mhMarketPose(fig,time);
+  if(s.polisPortrait && w.streetWalker) mhAlexStride(fig,phase,beat,transfer,time,sway);
+  else if(moving){
     o.body.position.y=.516-.028*beat*beat;
     o.body.position.x=.012*transfer;
     o.body.rotation.set(0,0,0);
@@ -20355,7 +20484,7 @@ function mhPersonRig(spec, mat, T) {
     mhSheet(Lw, HL.grid, {axis: HL.axis, color: skin, tone:(j,i)=>.93+.09*s*Math.sin(HL.meta[j][i][0])-.11*mhBell(j,0,1)});
     // The four fingers branch at the knuckles. The medial side is towards
     // the thigh. The loaded hand turns inwards round its existing handle.
-    const held=(spec.props||[]).some(q=>(s<0?
+    const held=!!spec.alexWalk?.trade||(spec.props||[]).some(q=>(s<0?
       ['scroll','staff','pole','vitis','broom','flask','lamp','chisel']:
       ['codex','basket','jar','sprig','cloth','net','rope']).includes(q))||
       (s>0&&(spec.quayHand||spec.deckHand||spec.alexWalk?.load))||
@@ -20478,6 +20607,78 @@ if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso); toMesh(skir
     torso.userData.grainBag=meshes[meshes.length-1];
   }
   else if (props.includes('sack')) { const b = bn(); b.add(_i(.075, 10, 8), '#a8946a', {p: [0, .22, -.13], s: [1.2, 1.1, .8]}); addBn(torso, b); }
+// One batched item per working seller. Use the figure's scale frame, not
+// a wrist, so the base can rest on the same plinth after every cycle.
+if(spec.alexWalk?.trade){
+  const stock=G(), b=bn(), kind=spec.alexWalk.trade;
+  stock.name='market-'+kind;
+  scale.add(stock);
+  torso.userData.stock=stock;
+  const ring=(r,y,t,c)=>b.add(ms(r,t,5,18),c,{p:[0,y,0],r:[Math.PI/2,0,0]});
+  if(kind==='papyrus'){
+    // Uninscribed sheet held between two partly rolled edges. Alternate
+    // fibres and let the centre bow away from the line of tension.
+    for(let i=-7;i<=7;i++){
+      const x=i*.013;
+      b.add(nn(.0135,.159,.0019),['#e4c087','#e6c992','#e8ca96','#e2bf86'][(i+7)%4],
+        {p:[x,.082,.011*(1-(i/7)**2)],r:[0,.24*i/7,0]});
+    }
+    for(const d of [-1,1]){
+      b.add(Ki(.015,.015,.164,12),'#d1a563',{p:[d*.103,.082,0]});
+      b.add(Ki(.009,.009,.165,10),'#775330',{p:[d*.103,.082,0]});
+    }
+  }else if(kind==='cloth'){
+    // A folded length with softly corrugated warp and a band of coloured weft.
+    for(let i=-7;i<=7;i++){
+      const x=i*.014,z=.014*Math.cos(i*.86);
+      const strip=(y,h,c)=>b.add(nn(.0148,h,.006),c,{p:[x,y,z],r:[0,.68*Math.sin(i*.86),0]});
+      strip(.017,.034,'#963b29');
+      strip(.042,.016,i%2?'#e2ae48':'#9e482e');
+      strip(.054,.008,'#eddaae');
+      strip(.099,.082,'#9f4833');
+    }
+  }else if(kind==='fish'){
+    for(let j=-2;j<=2;j++)b.add(nn(.197,.012,.033),'#ac7246',{p:[0,.008,.034*j]});
+    for(const d of [-1,1])b.add(nn(.01,.031,.17),'#855433',{p:[.099*d,.016,0]});
+    for(let j=-1;j<=1;j++){
+      const d=j?-1:1;
+      b.add(_i(.019,10,6),'#8dabae',{p:[d*.011,.031,j*.052],s:[3.53,.87,1.11]});
+      for(const a of [-1,1])b.add(_i(.008,6,4),'#56696c',
+        {p:[-d*.065,.024,j*.052+.008*a],s:[2.47,.42,.88],r:[0,d*a*.49,0]});
+      b.add(_i(.0042,6,4),'#302923',{p:[d*.059,.043,j*.052]});
+    }
+  }else if(kind==='baskets'||kind==='fruit'){
+    b.add(En([[0,0],[.064,0],[.093,.064],[.101,.083],[.094,.083],[.057,.009],[0,.009]],16),'#b98348');
+    for(let j=0;j<4;j++)ring(.068+.01*j,.007+.024*j,.0038,j%2?'#e7b966':'#793320');
+    if(kind==='fruit'){
+      for(let j=0;j<=7;j++){
+        const a=j*Math.PI/3, r=j<6?.058:0, y=j===7?.111:.074;
+        const x=r*Math.cos(a),z=r*Math.sin(a);
+        b.add(_i(.029,8,5),['#98321c','#c34b24','#d48538'][j%3],{p:[x,y,z]});
+        b.add(Ki(.008,.005,.012,5),'#884320',{p:[x,y+.03,z]});
+      }
+    }
+  }else if(kind==='glass'){
+    // A rounded body, kicked base and short neck. Thin green reflections
+    // on opaque glass avoid a separate alpha pass through the crowd.
+    b.add(En([[0,.009],[.026,.001],[.042,.004],[.051,.019],[.054,.046],[.046,.064],
+      [.017,.084],[.016,.118],[.022,.12],[.021,.125],[.013,.125],[.011,.095]],16),'#589d8a');
+    ring(.021,.122,.003,'#c6e1bc');
+    ring(.038,.005,.002,'#83bca7');
+    for(const d of [-1,1])b.add(Ki(.0017,.0028,.029,5),'#b4d7b8',{p:[d*.024,.04,.046]});
+  }else{
+    // Hollow red slipped bowl: foot ring, flared wall and returned rim.
+    b.add(En([[0,.008],[.042,.008],[.042,0],[.05,0],[.05,.009],[.081,.029],
+      [.103,.071],[.108,.079],[.107,.085],[.099,.085],[.093,.070],
+      [.074,.036],[.038,.017],[0,.017]],20),'#bc5631');
+    ring(.105,.082,.004,'#e2a065');
+    ring(.096,.059,.002,'#752f23');
+  }
+  addBn(stock,b);
+  // Reuse scratch vectors. No mesh or material creation in the frame loop.
+  stock.userData.ik={down:new O(0,-1,0),to:new O(),axis:new O(),pole:new O(),lower:new O(),
+    inv:torso.quaternion.clone()};
+}
 // Neilos and Isidora are fictional attendants in the already documented
 // Pharos scene.  Keep the existing dialogue and trial, but do not let stock
 // Palmyrene/oasis costumes imply evidence for a lighthouse uniform.
@@ -21944,7 +22145,7 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
         }if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_dockworker"){
           // Match the greying curls, weathered brow and dark wool trim in his dialogue portrait.
           Object.assign(Me,{seniorPorter:true,hair:"#504037",beardCol:"#6e5c50",beard:"short",tunic:"#b29a7a",trim:"#59483d"});
-        }Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:ee?(Me.seed%7-3)*.12:0}),J.key=ie,J.baseHeading=J.heading;let He=new Gt(W,V);He.position.y=.014,He.renderOrder=3,J.root.add(He),X.add(J.root),Ct.set(F,J)}return J.root.scale.setScalar(It?.fieldFigureScale||1),J.seen=!0,J}function Rt(F,ie,ee,ne,Ae){let J=ie-F.x,Me=ee-F.z,He=Math.hypot(J,Me);if(!F.init||He>2.6)return F.x=ie,F.z=ee,F.init=!0,!1;if(He<1e-4)return!1;let ge=Math.min(He,Ae*ne*(He>1.2?1.6:1));return F.x+=J/He*ge,F.z+=Me/He*ge,!0}function _e(F,ie,ee,ne,Ae,J){let Me=ie.talkingId&&!te.active?ie.npcs.find(He=>He.id===ie.talkingId):null;if(Me&&me.id!==Me.id){let He=Me.x-Q.x,ge=Me.z-Q.z,Re=Math.hypot(He,ge);Re<.05&&(He=0,ge=1,Re=1),He/=Re,ge/=Re;let Oe=null,Se=9;for(let st of[1,-1]){let Pt=st*ge-.55*He,Wt=-st*He-.55*ge,rt=Math.atan2(-Pt,Wt),Ue=Math.abs(Math.atan2(Math.sin(rt-C.yaw),Math.cos(rt-C.yaw)));Ue<Se&&(Se=Ue,Oe=rt)}let ct=(Q.x+Me.x)/2,Ce=(Q.z+Me.z)/2;me.focus.set(ct,(Q.y+H(Me.x,Me.z))/2+.1,Ce);let gt=ee.arch3d==="hall"||ne;me.yaw=Oe,me.pitch=gt?Math.max(.74,Math.min(C.pitchT,.95)):.3,me.dist=((gt?7.4:5.6)+Math.max(0,Re-1.2)*.7)*(Ae/J<.8?1.3:1),me.id=Me.id;if(C.walk&&ee.id==="alexandria_polis"&&Me.id!=="district_alexandria_resident"&&Re>.4){
+        }Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:Me.alexWalk?.trade?ee.h:ee?(Me.seed%7-3)*.12:0}),J.key=ie,J.baseHeading=J.heading;let He=new Gt(W,V);He.position.y=.014,He.renderOrder=3,J.root.add(He),X.add(J.root),Ct.set(F,J)}return J.root.scale.setScalar(It?.fieldFigureScale||1),J.seen=!0,J}function Rt(F,ie,ee,ne,Ae){let J=ie-F.x,Me=ee-F.z,He=Math.hypot(J,Me);if(!F.init||He>2.6)return F.x=ie,F.z=ee,F.init=!0,!1;if(He<1e-4)return!1;let ge=Math.min(He,Ae*ne*(He>1.2?1.6:1));return F.x+=J/He*ge,F.z+=Me/He*ge,!0}function _e(F,ie,ee,ne,Ae,J){let Me=ie.talkingId&&!te.active?ie.npcs.find(He=>He.id===ie.talkingId):null;if(Me&&me.id!==Me.id){let He=Me.x-Q.x,ge=Me.z-Q.z,Re=Math.hypot(He,ge);Re<.05&&(He=0,ge=1,Re=1),He/=Re,ge/=Re;let Oe=null,Se=9;for(let st of[1,-1]){let Pt=st*ge-.55*He,Wt=-st*He-.55*ge,rt=Math.atan2(-Pt,Wt),Ue=Math.abs(Math.atan2(Math.sin(rt-C.yaw),Math.cos(rt-C.yaw)));Ue<Se&&(Se=Ue,Oe=rt)}let ct=(Q.x+Me.x)/2,Ce=(Q.z+Me.z)/2;me.focus.set(ct,(Q.y+H(Me.x,Me.z))/2+.1,Ce);let gt=ee.arch3d==="hall"||ne;me.yaw=Oe,me.pitch=gt?Math.max(.74,Math.min(C.pitchT,.95)):.3,me.dist=((gt?7.4:5.6)+Math.max(0,Re-1.2)*.7)*(Ae/J<.8?1.3:1),me.id=Me.id;if(C.walk&&ee.id==="alexandria_polis"&&Me.id!=="district_alexandria_resident"&&Re>.4){
           // Stay inside the space between speakers. The field lens adds
           // .45 to the look height and reserves the bottom for the text.
           const d=Math.min(.55,Math.max(.4,Re*.65));
@@ -22154,7 +22355,7 @@ if(!!ge.walkCamera!==!!C.walk||(mhChanged&&ge.walkCamera)){
  }
  C.cart=!!ge.street?.cart;if(ge.street?.follow)C.yawT=Math.PI-ge.street.heading;
  let Oe=(!!Re.indoor||Re.id==='w_tuna_galleries')&&!Re.openAir&&!(Re.surveyedCourt&&ge.player.z>=(Re.surveyedCourt==='khonsu'?5:Re.surveyedCourt==='habu'?7:8)),Se=1e3/(ge.stepMs||150)*1.04,ct=Rt(Q,ge.player.x,ge.player.z,ee,ge.street?.manual?1e5:Se);ct&&C.liftT>0&&(C.liftT=0,C.pitchT=Math.max(C.pitchT,.4),C.distT=Math.max(C.distT,8)),ct&&te.active&&(te.active=!1,C.monIndex=-1);let Ce=H(Q.x,Q.z);Q.y+=(Ce-Q.y)*(Q.init?1-Math.exp(-ee*18):1),t.setVisual&&t.setVisual(Q.x,Q.z,xe.x,xe.z);for(let ve of Ct.values())ve.seen=!1;let gt=tt("__player",ge.player.key||"adda",null,Q.x,Q.z);if(gt.setPosition(Q.x,Q.y,Q.z),ct||(gt.targetHeading=PM[ge.player.dir]??gt.targetHeading),gt.lookTarget=null,ge.follower){Rt(xe,ge.follower.x,ge.follower.z,ee,Se*.98);let ve=H(xe.x,xe.z);xe.y+=(ve-xe.y)*(1-Math.exp(-ee*18));let it=tt("__follower",ge.follower.key,{id:"__follower_"+ge.follower.key},xe.x,xe.z);if(it.setPosition(xe.x,xe.y,xe.z),Math.hypot(xe.x-ge.follower.x,xe.z-ge.follower.z)<.02){let qt=Math.atan2(Q.x-xe.x,Q.z-xe.z);Math.hypot(Q.x-xe.x,Q.z-xe.z)>.3&&(it.targetHeading=Zn(it.targetHeading,qt,.05))}it.lookTarget={x:Q.x,y:Q.y+.85,z:Q.z}}for(let ve of ge.npcs){let it=tt("npc:"+ve.id,ve.key||"oasis_healer",ve.npc||ve,ve.x,ve.z);it.npcTile={x:ve.x,z:ve.z},it.setPosition(ve.x,H(ve.x,ve.z),ve.z);let qt=Q.x-ve.x,ui=Q.z-ve.z,ji=Math.hypot(qt,ui);ji<1.6?it.targetHeading=Math.atan2(qt,ui):ji<4.5?it.targetHeading=Zn(it.targetHeading,Math.atan2(qt,ui),.02):it.targetHeading=Zn(it.targetHeading,it.baseHeading,.02),it.lookTarget=ji<5.5?{x:Q.x,y:Q.y+.85,z:Q.z}:null,it.talk+=((ge.talkingId===ve.id?1:0)-it.talk)*(1-Math.exp(-ee*5));if((it.spec.quayHand||it.spec.deckHand||Re.id==="alexandria_polis")&&ge.talkingId===ve.id&&ji>.01)
-          mhPamounFace(gt,it);}/*mh-crowd*/Re.__mhAt=Q;if(Re.crowd&&Re.crowd.length){let cr=Re.crowd,R=Re.crowdR||30,cap=Math.round((Re.crowdMax||40)*($e==="low"?.5:$e==="high"?1.3:1)),cand=[];for(let i=0;i<cr.length;i++){let p=cr[i],d=Math.max(Math.abs(p.cx-Q.x),Math.abs(p.cz-Q.z))*(Ct.has("crowd:"+p.id)?.8:1);d<=R&&cand.push([d,p])}cand.sort((a,b)=>a[0]-b[0]);for(let j=0;j<cand.length&&j<cap;j++){let p=cand[j][1],x=p.x0,z=p.z0;if(p.len>0){let u=(De*p.v/p.len+p.ph)%2;u=u<1?u:2-u;x=p.x0+(p.x1-p.x0)*u;z=p.z0+(p.z1-p.z0)*u}if(ge.street&&mhWalkOccludes({x,z},Q))continue;if(ge.street){
+          mhPamounFace(gt,it);}/*mh-crowd*/Re.__mhAt=Q;if(Re.crowd&&Re.crowd.length){let cr=Re.crowd,R=Re.crowdR||30,cap=Math.round((Re.crowdMax||40)*($e==="low"?.5:$e==="high"?1.3:1)),cand=[];for(let i=0;i<cr.length;i++){let p=cr[i],d=Math.max(Math.abs(p.cx-Q.x),Math.abs(p.cz-Q.z))*(Ct.has("crowd:"+p.id)?.8:1);if(p.trade&&d<4)d*=.33;d<=R&&cand.push([d,p])}cand.sort((a,b)=>a[0]-b[0]);for(let j=0;j<cand.length&&j<cap;j++){let p=cand[j][1],x=p.x0,z=p.z0;if(p.len>0){let u=(De*p.v/p.len+p.ph)%2;u=u<1?u:2-u;x=p.x0+(p.x1-p.x0)*u;z=p.z0+(p.z1-p.z0)*u}if(ge.street&&mhWalkOccludes({x,z},Q))continue;if(ge.street){
     const near=(a,b)=>{const dx=x-a,dz=z-b,l=Math.hypot(dx,dz),r=C.cart?.54:.34;
       if(l<r&&l>.001){const m=(r-l)/l;if(Re.grid[Math.round(z+dz*m)]?.[Math.round(x+dx*m)]==='.') {x+=dx*m;z+=dz*m}}};
     near(Q.x,Q.z);for(const wagon of ge.street.wagons)near(wagon.x,wagon.y);

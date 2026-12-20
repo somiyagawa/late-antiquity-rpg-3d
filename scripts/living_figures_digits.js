@@ -1,6 +1,6 @@
 // The four fingers branch at the knuckles. The medial side is towards
 // the thigh. The loaded hand turns inwards round its existing handle.
-const held=(spec.props||[]).some(q=>(s<0?
+const held=!!spec.alexWalk?.trade||(spec.props||[]).some(q=>(s<0?
   ['scroll','staff','pole','vitis','broom','flask','lamp','chisel']:
   ['codex','basket','jar','sprig','cloth','net','rope']).includes(q))||
   (s>0&&(spec.quayHand||spec.deckHand||spec.alexWalk?.load))||

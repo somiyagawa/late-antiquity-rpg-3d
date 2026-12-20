@@ -27,19 +27,58 @@ def visual(name, body, restore=False):
         before('          const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];', snippet('shopfronts'))
         before("            if (kind === 'garden') { tree(x - .15, y - .1, .9 + r2 * .4);",
                "            if (!dr && axShopBlock(x,y,kind,k)) continue;\n")
-        before('              const gc = GOODS[s.kind] || GOODS.jars;', '''              if (((Math.abs(s.fx-437)<18&&Math.abs(s.fy-402)<4)||
-                   (Math.abs(s.fx-407)<4&&s.fy>276&&s.fy<398))&&
-                  ['jars','papyrus','glass'].includes(s.kind)){
+        # Same criterion in the renderer and the list of anonymous sellers.
+        before('        const STALLS = [];', """        const axMarketLane = s =>
+          (Math.abs(s.fx-437)<18 && Math.abs(s.fy-402)<4) ||
+          (Math.abs(s.fx-407)<4 && s.fy>276 && s.fy<398);
+        const axWorks = s => axMarketLane(s) && ['jars','papyrus','glass','fruit','fish','baskets','cloth'].includes(s.kind);
+""")
+        edits.append(('sx = s.fx + s.dx * .4, sz = s.fy + s.dy * .4;',
+                      'offset = axWorks(s) ? .238 : .4, sx = s.fx + s.dx * offset, sz = s.fy + s.dy * offset;'))
+        # Keep all random draws and the original walkable-cell check, including
+        # rejected customers. Separate pairs at the front of their own plot.
+        before('            const nb = rnd() < .55 ?', """            if (axWorks(s)) {
+              const seller = crowd[crowd.length-1];
+              seller.trade = s.kind;
+              seller.look.props = [];
+            }
+""")
+        edits.append(("if (clear(bx, bz, bx, bz)) add(LOOK.town(rnd() < .6 ? [pick(['basket', 'jar', 'sack'])] : []), bx, bz, bx, bz, Math.atan2(s.dx, s.dy));",
+                      """if (clear(bx, bz, bx, bz)) {
+                const a = nb===2 ? (i ? .259 : -.259) : u*.59;
+                const x = axWorks(s) ? s.fx - s.dx*.365 + ax*a : bx;
+                const y = axWorks(s) ? s.fy - s.dy*.365 + ay*a : bz;
+                add(LOOK.town(rnd() < .6 ? [pick(['basket', 'jar', 'sack'])] : []), x, y, x, y, Math.atan2(s.dx, s.dy));
+              }"""))
+        edits.append(('v > 0 ? .13 : .112, .006, poleC',
+                      'axWorks(s)&&s.fy<400 ? (v>0 ? .132 : .125) : v > 0 ? .13 : .112, .006, poleC'))
+        before('e.quad([a0x, .13, a0z],', 'if(axWorks(s)&&s.fy<400)axHarbourCanopy(s,k,at);\n              else ')
+        before('              const gc = GOODS[s.kind] || GOODS.jars;', """              if (axWorks(s)) {
                 axMarketGoods(s,k,at);
                 continue;
               }
-''')
+""")
         before('            if (shop) for (const u of half > .3 ? [-.5, .5] : [0]) {', snippet('facades'))
     elif name == 'people-portraits.js':
         # The dialogue and voice already identify this resident as a woman;
         # replace the stock male miller portrait with the household portrait.
         edits.append(("town_alexandria_neighbour:'miller'", "town_alexandria_neighbour:'householder'"))
     elif name == 'mihr3d-engine.js':
+        before('function mhAlexPose(fig,travel,time){',snippet('stride')+snippet('vendor'))
+        before('  spec.alexWalk={moving,load,porter,ankles:moving,phase:',"  const streetWalker=moving && /^c[0-9]+$/.test(p.id);\n")
+        before("    step:(spec.len==='knee'?.334:", '    streetWalker,trade:p.trade,\n')
+        before('if(moving){\n    o.body.position.y=.516-.028*beat*beat;',
+               'if(s.polisPortrait && w.trade)return mhMarketPose(fig,time);\n  if(s.polisPortrait && w.streetWalker) mhAlexStride(fig,phase,beat,transfer,time,sway);\n  else ')
+        before("  const load=spec.props?.find(k=>k==='basket'||k==='jar');",'''  if(p.trade){
+    spec.props=[];spec.mantle=null;spec.sling=false;
+    d.sleeve='short';d.belt=true;
+  }
+''')
+        before('  const arms = [], legs = [];',snippet('stock'))
+        edits.append(('heading:ee?(Me.seed%7-3)*.12:0}', 'heading:Me.alexWalk?.trade?ee.h:ee?(Me.seed%7-3)*.12:0}'))
+        # Within four cells give the near seller precedence over walkers
+        # whose *route centre* happens to be close. Keep the same crowd cap.
+        before('d<=R&&cand.push([d,p])','if(p.trade&&d<4)d*=.33;')
         before('    facia(16.71,7.69,.23,.55,sand);',snippet('arcade'))
         before('  if (set) {   // the square sail',snippet('sails')+'  else ')
         edits.append(("s.top || '', s.isis ? 1 : 0].join('|')", "s.top || '', s.isis ? 1 : 0, !!s.empory, !!s.boarding].join('|')"))
