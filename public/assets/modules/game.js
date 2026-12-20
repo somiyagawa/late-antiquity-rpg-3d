@@ -8589,12 +8589,15 @@ const mhAlex=(()=>{
    updateSimpleFieldAction();return true;
  }
  function advanceWalk(distance){
-   while(walk&&distance>0){
+   // A whole number of tiles can leave a few trillionths of a step.
+   // Do not send that residue to slide(), where zero travel means blocked.
+   const epsilon=1e-6;
+   while(walk&&distance>epsilon){
      const q=walk.path[walk.i],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
-     if(d>1e-6){
+     if(d>epsilon){
        const k=Math.min(1,distance/d);heading=Math.atan2(dx,dy);
        if(net.slide(p,dx*k,dy*k)<1e-7){cancelWalk();return}
-       if(dist(p,q)>1e-6)return;
+       if(dist(p,q)>epsilon)return;
        distance-=d;
      }
      if(++walk.i===walk.path.length){

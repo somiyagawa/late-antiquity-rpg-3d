@@ -24,8 +24,8 @@
     },
     "game.js": {
       "standalone_sha256": "3f7fa541386759667597578bbe22bde1684b79fadde5233bce0c4ca82a4aa844",
-      "hosted_sha256": "0b7ec8aeec1cd5ee9ab35c810253d56b1194dd34e2f5f863f74f63c7a9a52674",
-      "hosted_bytes": 1695281
+      "hosted_sha256": "55955b3bdef36d5ab49b2debda88560b9e97e81ce18bef5a671c8e0d60f533ca",
+      "hosted_bytes": 1695461
     },
     "regions-expansion.js": {
       "standalone_sha256": "fe80161e3efb9c5183812dedb05e94a396271f60c9028784a7ced35c2bf407b5",
@@ -276,5 +276,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "26156fbd17a34e04fdfa20bcc767f300271b31570b3941d586ded497198f74dd"
+  "index_sha256": "53df32a3b51efb648d40d70a256ce454ba8b89ae5f4c462da8e0027bf25a9ea5"
 }

@@ -163,3 +163,24 @@ for(let i=0;i<60;i++)t.drive(1/60,0);
 assert.ok(a.info.cart&&a.info.job===2&&a.info.x<before-5);
 a.stop();
 console.log('Alexandria · four-sided handoff, tapping the bookseller and refused dismount at speed OK.');
+
+// A 2.95 tile/s walk covers exactly 59 tiles in 20 s. A tiny positive
+// remainder at the turn must not count as walking into a wall.
+function checkWalk(q,hz){
+  a.stop();t.move(437,402);
+  const id=q.id||q.target;
+  assert.ok(a.direct(q.x,q.y,id),id);
+  for(let i=0;i<1200*hz&&a.walking;i++)t.drive(1/hz,0);
+  assert.equal(afterFrame.length,1,'walk stopped before '+id+' at '+state.px+','+state.py+' ('+hz+' Hz)');
+  afterFrame.pop()();
+  assert.deepEqual(interactions.pop(),[q.x,q.y,id]);
+  assert.ok(Math.abs(state.px-q.x)+Math.abs(state.py-q.y)<=1);
+}
+t.reset();if(a.info.cart)t.toggleCart();
+for(const hz of [8,10,30,60])checkWalk({x:407,y:352,id:'person:books'},hz);
+if(process.argv[2]){
+  t.enterMap(city);
+  const targets=[...city.npcs,...city.landmarks,...city.districtDoors];
+  for(const hz of [8,10,30,60])for(const q of targets)checkWalk(q,hz);
+  console.log('Alexandria · walked from Canopic Street to all',targets.length,'people, records and doors.');
+}
