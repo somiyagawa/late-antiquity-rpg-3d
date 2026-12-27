@@ -540,3 +540,5 @@
 2026-12-28 00:27 Claude 完了: 初回読み込みを短縮（scripts/fast_start*、docs/fast-start.md、vercel.json）。全20試験に合格、451地図のデータは変更前と一致、原本 SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。計測は隔離ChromiumのSwiftShaderのみで、実機は未測定。
 2026-12-28 01:20 Claude 開始: main cc8c91de を確認。写実表現（徒歩視点の空の欠落、日光、布のひだ、葉、壁と地面の質感）を公開版の層として追加（scripts/realism.py）。
 2026-12-28 01:58 Claude 完了: 写実表現を追加（scripts/realism.py、docs/realism.md）。全20試験に合格、9地点でシェーダーの失敗と例外は0件、灯台ページは webgl-ok、原本 SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。描画時間はSwiftShaderで変更前と同程度、実機は未測定。
+2026-12-28 04:11 Claude 開始: main 85a47e06 を確認。人物モデル（顔・手・体形・髪）の改善。
+2026-12-28 04:44 Claude 完了: 人物の顔・髪・耳・首・肩・帯・足・ベールを改善（scripts/lifelike_*、docs/lifelike-people.md）。全20試験に合格、9地点でシェーダーの失敗と例外は0件、灯台ページは webgl-ok、原本 SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。描画時間はSwiftShaderで最大8%増、実機は未測定。

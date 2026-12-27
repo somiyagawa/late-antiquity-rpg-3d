@@ -12172,6 +12172,7 @@ function mhAlexLowerLeg(data,knee,mesh){
   if(!data.footStart){mesh(knee,data);return;}
   const foot={}, ankle=new ei();
   for(const k of ['p','c','n'])foot[k]=data[k].splice(data.footStart);
+  foot.limb=data.limb;
   for(let i=1;i<foot.p.length;i+=3)foot.p[i]+=.239;
   ankle.position.y=-.239;
   knee.add(ankle);knee.userData.ankle=ankle;
@@ -20504,6 +20505,7 @@ function mhDressSpec(c, zone, npc, preset) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Surfaces. A sheet is a grid of points (rows j, columns i) with smooth normals; each cell takes a colour or is left out.
+const MH_PLAIN = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 function mhSheet(M, G, o) {
   const J = G.length, I = G[0].length, wrap = o.wrap !== false, ax = o.axis;
   const at = (j, i) => G[j < 0 ? 0 : j >= J ? J - 1 : j][wrap ? (i + I) % I : i < 0 ? 0 : i >= I ? I - 1 : i];
@@ -20519,7 +20521,7 @@ function mhSheet(M, G, o) {
   }));
   // o.vcol(j, i): a colour for each point instead of each cell, blended across the cells (for faces)
   const VC = o.vcol ? G.map((row, j) => row.map((_, i) => o.vcol(j, i))) : null;
-  const tone = o.tone, put = (j, i, c) => { const p = G[j][i], n = N[j][i], t = tone ? tone(j, i) : 1; if (VC) c = VC[j][i]; M.p.push(p[0], p[1], p[2]); M.n.push(n[0], n[1], n[2]); M.c.push(c[0] * t, c[1] * t, c[2] * t); };
+  const tone = o.tone, put = (j, i, c) => { const p = G[j][i], n = N[j][i], t = tone ? tone(j, i) : 1; if (VC) c = VC[j][i]; M.p.push(p[0], p[1], p[2]); M.n.push(n[0], n[1], n[2]); M.c.push(c[0] * t, c[1] * t, c[2] * t); if (M.f) M.f.push(...(o.face ? o.face(j, i) : o.fur ? [0, 0, 0, 4, 1, 0, 1, 0, ...o.fur] : MH_PLAIN)); };
   for (let j = 0; j < J - 1; j++) for (let i = 0; i < (wrap ? I : I - 1); i++) {
     const k = wrap ? (i + 1) % I : i + 1, col = o.cell ? o.cell(j, i) : o.color || (VC ? 1 : null);
     if (!col) continue;
@@ -20564,6 +20566,7 @@ function mhLoft(keys, rows, cols, o = {}) {
   const axisPt = (j, i) => { const t = meta[j][i][2], v = mhSec(f, clamp(t)); return axis === 'y' ? [v.cx, t, v.cz] : [v.cx, v.cz, t]; };
   return {grid, meta, axis: axisPt, f};
 }
+const variation0 = spec => ((Number(spec.seed) || 0) % 97) * .37;
 const mhRange = (a, b, n) => Array.from({length: n + 1}, (_, k) => a + (b - a) * k / n);
 const mhRing = n => Array.from({length: n}, (_, k) => k * 2 * Math.PI / n);
 // Columns that put given x positions (on the front and on the back) at their true places on every section, so that
@@ -20586,9 +20589,22 @@ function mhGarmentColX(xs, nSide) {
   for (let k = 1; k < nSide; k++) out.push([null, 1]);
   return out;
 }
+// A roundel or square in concentric rings, so that its edges are drawn clean.
+function mhRoundel(M, loft, th0, t0, dth, dt, colour, o) {
+  const rs = [0, .2, .37, .545, .67, .84, 1], n = o.square ? 16 : 20, f = mhCurve(loft.keys), lo = loft.keys[0][0], hi = loft.keys[loft.keys.length - 1][0];
+  const G = rs.map(r => mhRing(n).map(q => {
+    let u = Math.cos(q), v = Math.sin(q); if (o.square) { const k = Math.max(Math.abs(u), Math.abs(v)); u /= k; v /= k; }
+    const th = th0 + u * r * dth, t = Math.max(lo, Math.min(hi, t0 + v * r * dt)), s = mhSec(f, t);
+    let [a, b] = mhSection(s, th); const L = Math.hypot(a, b) || 1, extra = (loft.relief ? loft.relief(th, t, a, b, s) || 0 : 0) + (o.eps || .0032);
+    a += extra * a / L; b += extra * b / L;
+    return [s.cx + a, t, s.cz + b];
+  }));
+  mhSheet(M, G, {axis: (j, i) => { const t = G[j][i][1], s = mhSec(f, Math.max(lo, Math.min(hi, t))); return [s.cx, t, s.cz]; }, cell: j => colour((rs[j] + rs[j + 1]) / 2, 0)});
+}
 // A small patch laid on a surface (a roundel, a square): pt(th, t) is the point of the surface; the patch is drawn
 // where inside(u, v) says, u and v from -1 to 1 across it. colour(u, v) gives the pattern.
 function mhPatch(M, loft, th0, t0, dth, dt, colour, o = {}) {
+  if (o.square !== undefined) return mhRoundel(M, loft, th0, t0, dth, dt, colour, o);
   const n = o.n || 10, us = mhRange(-1, 1, n), keys = loft.keys, f = mhCurve(keys);
   const lo = keys[0][0], hi = keys[keys.length - 1][0];
   const G = us.map(v => us.map(u => {
@@ -20623,7 +20639,7 @@ function mhTubeAlong(M, pts, r, col, sides = 8) {
 // Capture just the skin vertices needed for a conversation the first time
 // this person speaks. The geometry belongs to this rig, never to the crowd.
 function mhExpression(mesh,unit,chin,skin){
-  const {position,color}=mesh.geometry.attributes;
+  const {position,color,mhG}=mesh.geometry.attributes;
   const v=position.array,c=color.array,points=[];
   for(let i=0;i<v.length;i+=3){
     const x=Math.abs(v[i])/unit,y=(v[i+1]-chin)/unit;
@@ -20636,7 +20652,7 @@ function mhExpression(mesh,unit,chin,skin){
     const seam=mhBell(y,.52,.033)*mhStep(.29,.18,x)*front;
     const lash=mhBell(y,1.362,.025);
     points.push({i,eye,jaw,seam,y:v[i+1],z:v[i+2],r:c[i],g:c[i+1],b:c[i+2],
-      lid:eye*(1.298-y)*unit*.83,tone:.82-.62*lash});
+      lid:eye*(1.298-y)*unit*.12,shut:eye?1:0,tone:.82-.62*lash});
   }
   let active=false,last=-1;
   return (t,amount,seed)=>{
@@ -20648,28 +20664,29 @@ function mhExpression(mesh,unit,chin,skin){
     const pause=mhStep(-.85,-.16,Math.sin(phase*2.86)+.22*Math.sin(phase*6.02));
     const open=amount*pause*(.46+.32*Math.sin(phase*19.3)+.21*Math.sin(phase*27.9));
     for(const p of points){
+      if(mhG&&p.shut)mhG.array[p.i/3*4+3]=blink;
       const i=p.i,a=blink*p.eye,b=1-a-.84*p.seam*open,f=p.tone*a;
       v[i+1]=p.y+blink*p.lid-.098*unit*p.jaw*open;
       v[i+2]=p.z-.024*unit*p.jaw*open+.013*unit*a;
       c[i]=p.r*b+skin[0]*f;c[i+1]=p.g*b+skin[1]*f;c[i+2]=p.b*b+skin[2]*f;
     }
-    position.needsUpdate=color.needsUpdate=true;
+    position.needsUpdate=color.needsUpdate=true;if(mhG)mhG.needsUpdate=true;
   };
 }
 
 function mhLivingFace(X, Y, male) {
   const g = mhBell, ss = mhStep, ax = Math.abs(X), eyeY = 1.3, ex = .45;
   const browY = 1.56 + .04 * Math.sin(Math.PI * Math.max(0, Math.min(1, (ax - .1) / .85)));
-  const noseT = Math.max(0, Math.min(1, (1.42 - Y) / .62)), noseOn = ss(.74, .82, Y) * (1 - ss(1.4, 1.52, Y));
+  const noseT = Math.max(0, Math.min(1, (1.42 - Y) / .62)), noseOn = ss(.70, .87, Y) * (1 - ss(1.38, 1.56, Y));
   const my = .52;
   let d = 0;
   d += (male ? .06 : .035) * g(Y, browY, .07) * ss(.04, .14, ax) * (1 - ss(.82, .98, ax));   // brow ridges
   d -= .075 * g(ax, ex, .26) * g(Y, eyeY, .15);                                              // the hollows of the eyes
   d += .06 * g(ax, ex, .17) * g(Y, eyeY, .08);                                               // the eyeballs and lids
-  d += (.05 + .3 * Math.pow(noseT, 1.2)) * g(X, 0, .09 + .1 * noseT) * noseOn;               // the nose
-  d += .08 * g(ax, .17, .08) * g(Y, .82, .07);                                               // its wings
+  d += (.06 + .29 * Math.pow(noseT, 1.15)) * g(X, 0, .085 + .052 * noseT) * noseOn;           // the nose
+  d += .095 * g(ax, .155, .062) * g(Y, .848, .062);                                               // its wings
   d += .045 * g(X, 0, .42) * g(Y, my, .2);                                                   // the mound of the mouth
-  d += .06 * g(Y, my + .07, .04) * (1 - ss(.18, .32, ax)) + .07 * g(Y, my - .07, .05) * (1 - ss(.14, .28, ax)) - .035 * g(Y, my, .016) * (1 - ss(.22, .34, ax));
+  d += .047 * g(Y, my + .058, .045) * (1 - ss(.18, .32, ax)) + .054 * g(Y, my - .062, .055) * (1 - ss(.14, .28, ax)) - .020 * g(Y, my, .022) * (1 - ss(.20, .32, ax));
   d += (male ? .1 : .07) * g(X, 0, .3) * g(Y, .14, .14) - .03 * g(X, 0, .25) * g(Y, .33, .05);   // the chin
   d += .07 * g(ax, .58, .3) * g(Y, .86, .3);                                                 // the cheek bones
   return d;
@@ -20687,6 +20704,7 @@ function mhPersonRig(spec, mat, T) {
   const armor = spec.armor ? lin(spec.armor) : null, beltC = lin(spec.belt || '#5a4632');
   const meshes = [], mk = () => ({p: [], n: [], c: []});
   const parts = {torso: mk(), skirt: mk(), neck: mk(), head: mk()}, armU = [mk(), mk()], armL = [mk(), mk()], legU = [mk(), mk()], legL = [mk(), mk()];
+  parts.head.f = []; for (const M of [...legU, ...legL]) M.limb = true;
   const len = spec.len === 'knee' ? 'knee' : spec.len === 'mid' ? 'mid' : 'ankle';
   const hemY = d.style === 'wrap' ? (len === 'knee' ? -.25 : -.36) : len === 'knee' ? -.262 : len === 'mid' ? -.35 : -.445;
   const shX = (f ? .094 : .106) * bw, hipX = .05 * bw;
@@ -20700,9 +20718,10 @@ function mhPersonRig(spec, mat, T) {
     [.15, 0, .004, W(.104, .092), W(.075, .08), W(.068, .064), .88],
     [.2, 0, .002, W(.102, .092), W(.072, .082), W(.068, .064), .86],
     [.24, 0, -.002, W(.11, .098), W(.064, .066), W(.064, .062), .82],
-    [.272, 0, -.004, W(.12, .108), W(.054, .052), W(.056, .054), .72],
-    [.292, 0, -.006, W(.083, .076), W(.045, .044), W(.047, .046), .8],
-    [.305, 0, -.006, W(.044, .04), W(.036, .034), W(.04, .038), .92]];
+    [.268, 0, -.004, W(.122, .109), W(.054, .052), W(.056, .054), .76],
+    [.283, 0, -.006, W(.100, .089), W(.046, .045), W(.049, .048), .8],
+    [.296, 0, -.006, W(.066, .060), W(.040, .038), W(.044, .042), .88],
+    [.308, 0, -.006, W(.043, .039), W(.034, .032), W(.040, .038), .94]];
   const bandX = d.clavi ? [d.clavi.x - d.clavi.w / 2, d.clavi.x + d.clavi.w / 2] : [.046, .066];
   const cx = d.centre ? .016 : .012;
   const xs = [-.082, -bandX[1], -bandX[0], -.034, -cx, 0, cx, .034, bandX[0], bandX[1], .082].sort((a, b) => a - b);
@@ -20751,7 +20770,7 @@ function mhPersonRig(spec, mat, T) {
     }
     return (j,i)=>tones[j][i];
   }
-  const torsoTs = [-.03, -.005, .02, .045, .062, .07, .078, .088, .1, .12, .145, .17, .195, .22, .24, .256, .272, .284, .294, .305];
+  const torsoTs = [-.03, -.005, .02, .045, .062, .07, .078, .088, .1, .12, .145, .17, .195, .22, .24, .256, .268, .276, .284, .291, .298, .308];
   {
     const L = mhLoft(upper, torsoTs, colsT, {relief: (th, t) => t > .07 && t < .11 ? .003 * Math.sin(th * 13 + 1) * mhBell(t, .09, .012) : t < .25 && t > .1 ? .0015 * Math.sin(th * 7) : 0});
     const I = L.grid[0].length;
@@ -20776,10 +20795,14 @@ function mhPersonRig(spec, mat, T) {
       ring.push(ring[0]); mhTubeAlong(parts.torso, ring, .006, tunic, 6);
     }
   }
+  if (!bare && !armor) {
+    const nf = mhCurve(upper), edge = mhRing(24).map(th => { const v = mhSec(nf, .308), [a, b] = mhSection(v, th); return [a, .3075 - .004 * Math.max(0, Math.cos(th)), v.cz + b]; });
+    edge.push(edge[0]); mhTubeAlong(parts.torso, edge, .0024, dim(d.neckBand ? lin(d.neckBand) : tunic, .93), 6);
+  }
   // the belt over the tunic, with the cloth drawn over it
   if (d.belt !== false && !bare) {
-    const bk = [[.058, 0, 0, W(.09, .083), W(.065, .061), W(.065, .063), .9], [.08, 0, 0, W(.09, .083), W(.065, .061), W(.065, .063), .9]];
-    const L = mhLoft(bk, [.058, .08], mhRing(28));
+    const bk = [.0565, .0585, .069, .0795, .0815].map((t, k) => { const e = [.90, 1, 1.012, 1, .90][k]; return [t, 0, 0, W(.0975, .089) * e, W(.0715, .067) * e, W(.0725, .069) * e, .9]; });
+    const L = mhLoft(bk, bk.map(q => q[0]), mhRing(28));
     mhSheet(parts.torso, L.grid, {axis: L.axis, color: armor ? lin('#6a5236') : beltC});
   }
   // ---------------- the skirt of the tunic (or the wrap), with its folds ----------------
@@ -20789,10 +20812,11 @@ function mhPersonRig(spec, mat, T) {
     [(hemY - .08) / 2 - .04, 0, .004, W(.124, .122), W(.088, .09), W(.098, .102), .9],
     [-.08, 0, 0, W(.118, .12), W(.082, .084), W(.096, .1), .9],
     [0, 0, -.004, W(.108, .112), W(.078, .078), W(.09, .094), .9],
-    [.05, 0, -.002, W(.096, .098), W(.068, .068), W(.074, .078), .9],
-    [.085, 0, 0, W(.09, .084), W(.064, .06), W(.066, .062), .9]].sort((a, b) => a[0] - b[0]);
+    [.05, 0, -.002, W(.0935, .092), W(.067, .066), W(.071, .073), .9],
+    [.066, 0, -.001, W(.0885, .082), W(.063, .06), W(.065, .062), .9],
+    [.085, 0, 0, W(.080, .073), W(.056, .053), W(.056, .054), .9]].sort((a, b) => a[0] - b[0]);
   const foldK = 9 + ((spec.seed || 0) % 3), foldP = (spec.seed || 0) % 7;
-  const fold = (th, t) => { const k = Math.max(0, Math.min(1, (.06 - t) / .45)); return k * k * (.0085 * Math.sin(th * foldK + foldP + 1.4 * Math.sin(th * 3)) + .004 * Math.sin(th * 17 + 2.1)) + .0025 * k; };
+  const fold = (th, t) => { const k = Math.max(0, Math.min(1, (.06 - t) / .45)); return k * k * (.0105 * Math.sin(th * foldK + foldP + 1.4 * Math.sin(th * 3)) + .0045 * Math.sin(th * 17 + 2.1)) + .0025 * k; };
   {
     const skirtTs = [hemY, hemY + .006, hemY + .02, hemY + .026, ...mhRange(hemY + .04, bare ? .055 : .085, 14)];
     const L = mhLoft(lower, skirtTs, colsT, {relief: fold});
@@ -20883,9 +20907,9 @@ function mhPersonRig(spec, mat, T) {
   }
   // ---------------- the neck and the head ----------------
   {
-    const nk = [[-.03, 0, -.008, .038, .032, .036, .95], [.02, 0, -.004, .031, .026, .03, .95], [.06, 0, .002, .028, .024, .027, .95], [.09, 0, .006, .026, .022, .026, .95]];
-    const L = mhLoft(nk, mhRange(-.03, .09, 6), mhRing(14));
-    mhSheet(parts.neck, L.grid, {axis: L.axis, color: skin, tone: (j,i)=>1-.28*mhBell(j,4,1.6)*(.65+.35*Math.cos(L.meta[j][i][0]))-.18*mhBell(j,2,1)});
+    const nk = [[-.03, 0, -.008, .058, .034, .034, .9], [-.008, 0, -.007, .045, .031, .034, .92], [.012, 0, -.004, .034, .027, .032, .95], [.04, 0, 0, .030, .025, .033, .95], [.065, 0, .002, .029, .024, .036, .95], [.09, 0, .004, .029, .022, .040, .95]].map(q => q.map((v, k) => k === 3 ? v * (f ? .90 : 1) : v));
+    const L = mhLoft(nk, mhRange(-.03, .09, 8), mhRing(16));
+    mhSheet(parts.neck, L.grid, {axis: L.axis, color: skin, tone: (j,i)=>{const c=Math.cos(L.meta[j][i][0]),a=Math.abs(L.meta[j][i][1]);return 1-.26*mhBell(j,6.4,2.2)*(.65+.35*c)-.16*mhBell(j,1,1)-(c>0?.12*mhBell(a,.004,.006)*mhBell(j,2.6,1.2)-.07*mhBell(a,.014-.0012*j,.004):0)}});
   }
   const hu = .0475, cy = -.028, zh = -.004, faceK = f ? .82 : 1;
   // Adaptive sampling is selected on the head surface below.
@@ -20893,11 +20917,11 @@ function mhPersonRig(spec, mat, T) {
   const hk = [[cy - hu * .02, 0, zh, hu * .2, hu * .42, hu * .7], [cy + hu * .12, 0, zh, hu * .42, hu * .74, hu * .9], [cy + hu * .35, 0, zh, hu * .62, hu * .86, hu * 1.02],
     [cy + hu * .6, 0, zh, hu * .74, hu * .9, hu * 1.1], [cy + hu * .9, 0, zh, hu * .86, hu * .93, hu * 1.22], [cy + hu * 1.3, 0, zh, hu * .93, hu * .9, hu * 1.36],
     [cy + hu * 1.58, 0, zh, hu * .94, hu * .96, hu * 1.42], [cy + hu * 1.95, 0, zh, hu * .93, hu * .94, hu * 1.42], [cy + hu * 2.35, 0, zh, hu * .84, hu * .82, hu * 1.24],
-    [cy + hu * 2.66, 0, zh, hu * .56, hu * .54, hu * .86], [cy + hu * 2.82, 0, zh, hu * .1, hu * .1, hu * .14]].map(q => [q[0], q[1], q[2], q[3] * (f ? .95 : 1), q[4] * (f ? .97 : 1), q[5] * (f ? .96 : 1), .95]);
+    [cy + hu * 2.6, 0, zh - hu * .04, hu * .60, hu * .60, hu * .93], [cy + hu * 2.74, 0, zh - hu * .08, hu * .36, hu * .38, hu * .58], [cy + hu * 2.805, 0, zh - hu * .1, hu * .16, hu * .17, hu * .25], [cy + hu * 2.82, 0, zh - hu * .1, hu * .02, hu * .02, hu * .03]].map(q => [q[0], q[1], q[2], q[3] * (f ? .95 : 1), q[4] * (f ? .97 : 1), q[5] * (f ? .96 : 1), .95]);
   const hs = spec.hairStyle || 'short', hasHair = hs !== 'bald' && !!spec.hair, beard = f ? 'none' : (spec.beard || 'none');
   // Where the hair grows, by the angle round the head (0 = the middle of the brow, pi = the nape): the forehead, the
   // corners of the temples, the sideburn in front of the ear, over the ear, down to the nape. Heights in head units.
-  const hairKeys = mhCurve([[0, 2.25], [.6, 2.17], [1.0, 2.0], [1.2, 1.55], [1.38, 1.36], [1.6, 1.62], [1.95, 1.4], [2.6, 1.02], [3.1416, .88]]);
+  const hairKeys = mhCurve([[0, 2.25], [.6, 2.17], [1.0, 2.0], [1.2, 1.55], [1.38, 1.36], [1.6, 1.62], [1.95, 1.4], [2.6, .76], [3.1416, .55]]);
   const memo = fn => { const m = new Map(); return x => { let v = m.get(x); if (v === undefined) m.set(x, v = fn(x)); return v; }; };
   const hairline = memo(th => hairKeys(Math.abs(Math.atan2(Math.sin(th), Math.cos(th))))[1] + (f ? .04 : 0));
   // how far a point is in the hair (0 to 1, a soft edge so that the colour and the depth fade in)
@@ -20913,7 +20937,7 @@ function mhPersonRig(spec, mat, T) {
     return mhStep(top + .04, top - .04, Y) * mhStep(1.85, 1.6, ph) * (ax>.29?1:mhStep(lipsH - .01, lipsH + .025, Math.abs(Y - .52)));
   };
   const beardTop = memo(ph => beardKeys(Math.min(1.75, ph))[1]);
-  const beardT = beard === 'short' ? .0045 : beard === 'none' ? 0 : .01;
+  const beardT = beard === 'short' ? .0021 : beard === 'none' ? 0 : .0068;
   {
     // The camera can approach named characters. Keep the sampling cost on
     // walk-by figures comparable to the old rig, with finer rows at the eyes.
@@ -20955,10 +20979,13 @@ function mhPersonRig(spec, mat, T) {
       const bow=.019*g(x,.084,.044)*g(y,.584,.049)+.041*g(x,0,.2)*g(y,.486,.079);
       return hu*ss(.12,.59,c)*(faceK*d+chin+plane-cut+bridgeRise+bulb+slant+philtrum+bow);
     }});
-    const white=lin('#c2afa0'), iris=lin('#54341c'), lash=lin('#27160e');
-    const lipC=mix(skin,lin('#903f37'),.29+.07*lips);
-    const colors=L.grid.map((row,j)=>row.map((p,i)=>{
+    // Plain skin and its broad modelling stay on the vertices. The eyes,
+    // brows, lips, whiskers and strands are drawn per pixel from the bind
+    // coordinates below, so that they stay sharp in conversation.
+    const hairMode=curl?3:2, faceData=[];
+    const colors=L.grid.map((row,j)=>{const line=[];faceData.push(line);return row.map((p,i)=>{
       const [th,a,t]=L.meta[j][i],y=(t-cy)/hu,X=a/hu,x=Math.abs(X),front=ss(.2,.52,Math.cos(th));
+      const bc=whiskers(th,X,y),hc=hairAt(th,y);
       // Jaw angle, temples, width of the cranium and left-right asymmetry.
       p[0]+=a*(.028*breadth+.024*g(y,.52,.29)-.055*g(y,1.46,.287)-.003*g(y,.22,.24));
       const chin=g(y,.056,.18);
@@ -20967,87 +20994,68 @@ function mhPersonRig(spec, mat, T) {
       p[1]+=hu*jaw*(.156*(1-front)+.25*ss(.015,.82,-Math.cos(th)));
       p[2]+=.18*hu*jaw*ss(.32,.82,-Math.cos(th));
       p[0]+=hu*.037*jaw*Math.sin(th);
+      // Hair also has depth over the crown.
+      p[1]+=hc*(curl?.0062:.0042)*ss(2.05,2.72,y);
       let col=skin;
       if(front){
         const fold=g(x,.241+.29*(.78-y),.047)*g(y,.633,.15);
-        const cheek=g(x,.56,.25)*g(y,1.046,.21);
-        const base=g(x,0,.22)*g(y,.768,.042);
-        const shade=.173*fold*maturity+.28*base+.15*g(x,.22,.09)*g(y,1.15,.25)+.125*g(x,0,.27)*g(y,.36,.046);
-        col=skin.map((v,k)=>v*(1+front*([.115,-.056,-.088][k]*cheek-shade+.067*g(x,0,.44)*g(y,1.851,.33))));
-        const nostril=g(x,.126,.055)*g(y,.797,.027);
-        const furrow=g(x,.052,.035)*g(y,1.575,.102);
+        const cheek=g(x,.56,.25)*g(y,1.02,.23);
+        const nose=g(x,0,.15)*g(y,.90,.13);
+        const under=g(x,0,.16)*g(y,.748,.034);
+        const shade=.14*fold*maturity+.20*under+.12*g(x,.22,.09)*g(y,1.17,.22)+.10*g(x,0,.25)*g(y,.36,.05);
+        col=skin.map((v,k)=>v*(1+front*([.10,-.050,-.070][k]*(cheek+.7*nose)-shade+.067*g(x,0,.44)*g(y,1.851,.33))));
+        const furrow=g(x,.052,.035)*g(y,1.575,.102),socket=g(x,.405,.25)*g(y,1.36,.15);
         const crease=g(y,1.828+.027*Math.cos(5*X),.05)*g(x,0,.48);
-        col=dim(col,1-front*(.82*nostril+maturity*(.12*furrow+.093*crease)));
-        const seam=.52+.008*g(x,.085,.05)-.009*g(x,.255,.073)+.009*lips*g(x,.235,.076);
-        const w=ss(.303,.205,x),line=g(y,seam,.013)*w;
-        col=mix(col,lipC,w*g(y,seam,.069)*front);
-        col=dim(col,1-front*(.74*line+.29*g(x,.262,.041)*g(y,.505,.026)));
-        const u=(x-.405)/.188,au=Math.abs(u),k=Math.max(0,1-u*u);
-        const corner=1.295+.018*u+.007*slip*Math.sign(X);
-        const hi=corner+.079*Math.pow(k,.71),lo=corner-.045*Math.pow(k,.88);
-        const socket=g(x,.405,.255)*g(y,1.355,.167);
-        col=dim(col,1-.39*front*socket);
-        if(au<1.4){
-          const h=ss(1.23,.72,au);
-          const lower=g(y,lo-.043,.025),crease=g(y,hi+.058,.022);
-          col=dim(col,1+front*h*(.13*lower-.31*crease-.24*g(y,lo-.082,.026)*maturity));
-          const d=Math.hypot(x-.4,y-1.311);
-          const rim=ss(.084,.067,d),pupil=ss(.046,.027,d);
-          let eye=mix(white,dim(iris,.52+.69*g(d,.055,.022)),rim);
-          eye=dim(eye,(1-.86*pupil)*(.46+.39*ss(0,.069,hi-y)));
-          const glint=g(X,Math.sign(X)*.401+.022,detailed?.014:.023)*g(y,1.33,.013);
-          eye=mix(eye,white,glint*.8);
-          col=mix(col,eye,front*ss(-.003,.01,Math.min(hi-y,y-lo))*ss(1,.88,au));
-          col=mix(col,lash,h*front*(.96*g(y,hi,.016)+.41*g(y,lo,.01)));
-        }
-        const arch=1.498+.068*g(x,.508,.246)-.052*g(x,.775,.114)+.015*slip*Math.sign(X);
-        const brow=g(y,arch,.042+.014*g(x,.24,.16))*ss(.126,.22,x)*ss(.785,.595,x);
-        col=mix(col,hair,brow*front*.93);
+        col=dim(col,1-front*(.27*socket+maturity*(.12*furrow+.093*crease+.10*g(x,.41,.2)*g(y,1.17,.03))));
       }
       if(spec.seniorPorter&&front){
         const browFold=g(y,1.72+.04*Math.cos(4*X),.042)+g(y,1.92+.04*Math.cos(5*X),.056);
         const bag=g(y,1.16+.6*(x-.39)**2,.035)*g(x,.42,.20);
         col=dim(col,1-front*(.18*browFold+.25*bag));
       }
-      const bc=whiskers(th,X,y),hc=hairAt(th,y);
-      if(bc){
-        const tuft=.5+.5*Math.sin(44*th+11*y+2*Math.sin(8*th-y*18));
-        col=mix(col,dim(beardC,.84+.76*tuft),bc*(beard==='short'?.68+.19*tuft:.94));
-      }
-      if(hc){
-        const tuft=strand(th,y);
-        col=mix(col,dim(hair,1+.45*tuft+.24*Math.cos(y*22-th*5)),hc);
-      }
+      let fur=bc>hc?beardC:hair;
       if(spec.seniorPorter&&(hc||bc)){
         const grey=Math.max(0,Math.cos(th*33+Math.sin(11*y)*2));
-        col=mix(col,lin('#ac9d8b'),Math.max(hc,bc)*(.08+.35*grey*grey));
+        fur=mix(fur,lin('#ac9d8b'),.08+.35*grey*grey);
       }
+      line.push([X,y,front,hairMode,hc,bc,f?1.2:beard==='short'?.84:.97,0,...fur]);
       return col;
-    }));
-    mhSheet(parts.head,L.grid,{axis:()=>[0,cy+hu*1.3,zh],vcol:(j,i)=>colors[j][i],
+    })});
+    mhSheet(parts.head,L.grid,{axis:()=>[0,cy+hu*1.3,zh],vcol:(j,i)=>colors[j][i],face:(j,i)=>faceData[j][i],
       tone:(j,i)=>.82+.18*ss(0,.24,(L.meta[j][i][2]-cy)/hu)});
-    // the ears
+    // The ears: a shell with its rolled rim, the hollow and the lobe.
     for (const s of [-1, 1]) {
-      const ek = [[cy + hu * .98, s * hu * .9, zh - hu * .05, hu * .05, hu * .08, hu * .08], [cy + hu * 1.12, s * hu * .95, zh - hu * .06, hu * .08, hu * .16, hu * .16], [cy + hu * 1.38, s * hu * .99, zh - hu * .1, hu * .1, hu * .2, hu * .2], [cy + hu * 1.6, s * hu * .98, zh - hu * .12, hu * .08, hu * .16, hu * .16], [cy + hu * 1.72, s * hu * .93, zh - hu * .12, hu * .03, hu * .06, hu * .06]];
-      const E = mhLoft(ek, mhRange(ek[0][0], ek[4][0], 6), mhRing(10), {relief: (th, t) => -.04 * hu * mhBell(t, cy + hu * 1.36, hu * .18) * Math.max(0, Math.cos(th - s * 1.2))});
       const covered = (spec.head === 'veil' || (hasHair && (hs === 'long' || (f && hs === 'bun'))));
-      if(!covered) mhSheet(parts.head,E.grid,{axis:E.axis,vcol:(j,i)=>{
-        const bowl=mhBell(j,3,1.5)*mhBell(i,s===1?2:8,1.3);
-        return dim(skin,.94-.51*bowl);
-      }});
+      if(!covered){
+        const n=detailed?18:10, vs=detailed?[0,.22,.42,.55,.68,.8,.9,1,1.04]:[0,.42,.62,.8,1,1.04];
+        const G=vs.map((v,j)=>mhRing(n).map(q=>{
+          const c=Math.cos(q),up=Math.sin(q),low=mhStep(-.15,-.95,up);
+          // Egg-shaped outline, broad above, drawn in to the lobe.
+          const back=c*(.205-.095*low)*v, high=up*(.37-.02*low)*v;
+          const end=j===vs.length-1;
+          let out=.035+.15*mhStep(-.22,.24,back);
+          out+=-.085*mhBell(v,.12,.36)*(1-.8*low)+.028*mhBell(v,.62,.12)*(1-low)-.022*mhBell(v,.79,.08)*(1-low)+.045*mhBell(v,.94,.09)*(1-.4*low);
+          if(end)out-=.12;
+          return [s*hu*(.885+out),cy+hu*(1.21+high),zh+hu*(-.20-back-.10*high)];
+        }));
+        mhSheet(parts.head,G,{axis:()=>[s*hu*.6,cy+hu*1.21,zh-hu*.2],vcol:(j,i)=>{
+          const v=vs[j],up=Math.sin(i*2*Math.PI/n);
+          return dim(mix(skin,lin('#a4503e'),.12),1-.50*mhBell(v,.1,.3)*(up<-.5?.4:1)-.26*mhBell(v,.79,.07)-(j===vs.length-1?.3:0));
+        }});
+      }
       if (d.jewel && f) mhTubeAlong(parts.head, [[s * hu * 1.0, cy + hu * .92, zh - hu * .02], [s * hu * 1.02, cy + hu * .7, zh - hu * .02]], k => .0028 + .0035 * mhBell(k, 1, .3), lin('#d3a83c'), 6);
     }
     // long hair to the shoulders, a knot at the nape, a long or forked beard
     const H = parts.head;
-    if (hasHair && hs === 'long') {
+    if (hasHair && hs === 'long' && spec.head !== 'veil') {
       const lk = [[cy - hu * .9, 0, zh - hu * .7, hu * .95, hu * .3, hu * .55, .7], [cy + hu * .3, 0, zh - hu * .65, hu * 1.02, hu * .4, hu * .8, .8], [cy + hu * 1.4, 0, zh - hu * .3, hu * 1.0, hu * .7, hu * 1.25, .9]];
       const LL = mhLoft(lk, mhRange(lk[0][0], lk[2][0], 8), mhRing(20), {relief: (th) => .002 * Math.sin(th * 18)});
-      mhSheet(H, LL.grid, {axis: LL.axis, cell: (j, i) => Math.cos(mhRing(20)[i]) > .2 ? null : hair});
+      mhSheet(H, LL.grid, {axis: LL.axis, fur: hair, cell: (j, i) => Math.cos(mhRing(20)[i]) > .2 ? null : hair});
     }
-    if (hasHair && hs === 'bun' && !(spec.alexWalk && spec.head==='veil')) {
+    if (hasHair && hs === 'bun' && spec.head !== 'veil') {
       const bk = [[cy + hu * 1.2, 0, zh - hu * 1.5, hu * .1, hu * .1, hu * .1], [cy + hu * 1.45, 0, zh - hu * 1.62, hu * .42, hu * .32, hu * .3], [cy + hu * 1.85, 0, zh - hu * 1.6, hu * .42, hu * .32, hu * .3], [cy + hu * 2.05, 0, zh - hu * 1.45, hu * .1, hu * .1, hu * .1]];
       const BL = mhLoft(bk, mhRange(bk[0][0], bk[3][0], 6), mhRing(12), {relief: (th, t) => .002 * Math.sin(th * 6 + t * 900)});
-      mhSheet(H, BL.grid, {axis: BL.axis, color: hair});
+      mhSheet(H, BL.grid, {axis: BL.axis, color: hair, fur: hair});
       // the parting in the middle of the hair
       mhTubeAlong(H, mhRange(.05, 1.4, 8).map(a => [0, cy + hu * (2.78 - .1 * a * a), zh + hu * (1.0 - a)]), .0012, dim(skin, .9), 4);
     }
@@ -21056,7 +21064,7 @@ function mhPersonRig(spec, mat, T) {
       for (const s of beard === 'forked' ? [-1, 1] : [0]) {
         const bk = [[cy - hu * lenB, s * hu * .22, zh + hu * .62, hu * (s ? .12 : .2), hu * .12, hu * .12], [cy - hu * lenB * .4, s * hu * .14, zh + hu * .78, hu * (s ? .22 : .4), hu * .2, hu * .2], [cy + hu * .25, 0, zh + hu * .72, hu * .55, hu * .28, hu * .28]];
         const BL = mhLoft(bk, mhRange(bk[0][0], bk[2][0], 6), mhRing(12), {relief: (th, t) => .0015 * Math.sin(th * 9 + t * 600)});
-        mhSheet(H, BL.grid, {axis: BL.axis, color: beardC});
+        mhSheet(H, BL.grid, {axis: BL.axis, color: beardC, fur: beardC});
       }
     }
     // things worn on the head
@@ -21068,17 +21076,30 @@ function mhPersonRig(spec, mat, T) {
       const DL = mhLoft(dk, ts, mhRing(o.sides || 20), {relief: o.relief});
       mhSheet(H, DL.grid, {axis: DL.axis, color: col});
     };
+    const slipV = variation0(spec);
     if (hd === 'veil') {
       // a veil or the palla drawn over the head: round the head, open at the face, falling onto the shoulders
-      const vk = [[cy - hu * 1.6, 0, zh - hu * .3, hu * 1.75, hu * 1.1, hu * 1.6, .85], [cy - hu * .4, 0, zh - hu * .1, hu * 1.25, hu * 1.12, hu * 1.55, .9], [cy + hu * .9, 0, zh, hu * 1.06, hu * 1.06, hu * 1.52, .92],
-        [cy + hu * 1.9, 0, zh, hu * 1.04, hu * 1.06, hu * 1.52, .92], [cy + hu * 2.5, 0, zh, hu * .9, hu * .92, hu * 1.3, .92], [cy + hu * 2.98, 0, zh, hu * .2, hu * .2, hu * .3, .95]];
-      const ts = mhRange(vk[0][0], vk[5][0], 16), ang = mhRing(36);
-      const VL = mhLoft(vk, ts, ang, {relief: (th, t) => .0025 * Math.sin(th * 11) * Math.max(0, (cy + hu - t) / (hu * 2))});
-      mhSheet(H, VL.grid, {axis: () => [0, cy + hu * 1.2, zh], cell: (j, i) => {
-        const th = ang[i] + Math.PI / 36, Y = ((ts[j] + ts[j + 1]) / 2 - cy) / hu, c = Math.cos(th);
-        if (c > .55 && Y > -.25 && Y < 2.35) return null;    // the face stays open
-        if (c > .72 && Y <= -.25) return null;
-        return (j % 5 === 0 && c > .3) ? dim(hc, .9) : hc;
+      // One continuous cloth. Its edge arches over the brow and falls in
+      // two folds onto the chest, instead of a stepped opening.
+      const vk = [[cy - hu * 1.75, 0, zh - hu * .3, hu * 1.95, hu * 1.25, hu * 1.6, .85], [cy - hu * .5, 0, zh - hu * .12, hu * 1.27, hu * 1.16, hu * 1.55, .9], [cy + hu * .9, 0, zh, hu * 1.09, hu * 1.06, hu * 1.56, .93],
+        [cy + hu * 1.9, 0, zh, hu * 1.08, hu * 1.08, hu * 1.58, .95], [cy + hu * 2.45, 0, zh, hu * .93, hu * .95, hu * 1.36, .97], [cy + hu * 2.78, 0, zh, hu * .60, hu * .62, hu * .90, 1], [cy + hu * 2.94, 0, zh, hu * .10, hu * .10, hu * .14, 1]];
+      const vf = mhCurve(vk), NI = 40;
+      const Ys = [-1.75,-1.6,-1.2,-.8,-.4,0,.4,.8,1.2,1.5,1.75,1.95,2.1,2.22,2.3,2.36,2.42,2.55,2.7,2.82,2.9,2.94];
+      const open = Y => Y > 1.45 ? 1.02 * Math.sqrt(Math.max(0, 1 - ((Y - 1.45) / .93) ** 2)) : 1.02 - .52 * mhStep(.75, -1.5, Y);
+      const VG = Ys.map(Y => {
+        const e = Math.max(.0001, open(Y)), v = mhSec(vf, cy + hu * Y), row = [];
+        for (let i = 0; i <= NI; i++) {
+          const u = i / NI, th = e + (2 * Math.PI - 2 * e) * u, fall = mhStep(1.5, -.9, Y), shut = mhStep(.05, .45, e), rim = shut * mhBell(Math.min(u, 1 - u), 0, .022);
+          let [a, b] = mhSection(v, th); const R = Math.hypot(a, b) || 1;
+          const out = fall * (.0036 * Math.sin(th * 11 + slipV) + .0026 * Math.sin(th * 5 + Y * 1.3)) + .0014 * Math.sin(Y * 5 + th * 3) * mhStep(2.8, 2.2, Y) + .0026 * rim;
+          a += out * a / R; b += out * b / R;
+          row.push([v.cx + a, cy + hu * (Y + (Y < -1.7 ? .22 * Math.cos(th) + .06 * Math.sin(th * 7) : 0)), v.cz + b]);
+        }
+        return row;
+      });
+      mhSheet(H, VG, {wrap: false, axis: () => [0, cy + hu * 1.1, zh], color: hc, tone: (j, i) => {
+        const th = i / NI * 2 * Math.PI, fall = mhStep(1.5, -.9, Ys[j]);
+        return 1 + .15 * fall * Math.sin(th * 11 + slipV) - .22 * mhStep(.05, .45, open(Ys[j])) * mhBell(Math.min(i, NI - i), 1.6, .8);
       }});
     } else if (hd === 'kolah') {
       // a felt cap, rounded and leaning back
@@ -21122,12 +21143,13 @@ function mhPersonRig(spec, mat, T) {
           const outer=s*Math.sin(th),front=Math.cos(th), inward=Math.max(0,-outer);
           let value=1;
           if(upperArm){
+            {const w=mhStep(-.035,.006,t);a[1]+=w*((t>0?-.45*t:0)-.008-.55*s*a[0]);}
             // Deltoid flares at the outside, tapers down the upper arm.
             const cap=mhBell(t,-.017,.034), taper=mhBell(t,-.062,.024);
             const biceps=mhBell(t,-.099,.039), hollow=mhBell(t,-.151,.022);
             a[0]+=s*.0035*cap;
-            a[0]*=1+.084*cap-.056*taper+.046*biceps-.066*hollow;
-            a[2]*=1+.103*cap+.12*biceps-.054*hollow;
+            a[0]*=1+.084*cap-.056*taper+.046*biceps-(cloth?0:.066)*hollow;
+            a[2]*=1+.103*cap+.12*biceps-(cloth?0:.054)*hollow;
             a[2]+=.0025*biceps-.002*hollow;
             // Fall of the shoulder from collar to upper arm.
             a[1]-=.004*outer*mhBell(t,.008,.032);
@@ -21159,7 +21181,7 @@ function mhPersonRig(spec, mat, T) {
     // upper arm: the limb, and the sleeve over it
     const uk = [[-.182, 0, 0, armR * .86, armR * .86, armR * .9], [-.1, 0, 0, armR * 1.02, armR * 1.0, armR * .98], [-.03, 0, -.002, armR * 1.12, armR * 1.08, armR * 1.06], [.004, 0, -.003, armR * 1.04, armR * 1.02, armR * 1.0],
       [.019, 0, -.004, armR * .8, armR * .78, armR * .78], [.028, 0, -.004, armR * .38, armR * .36, armR * .36], [.03, 0, -.004, armR * .05, armR * .05, armR * .05]];
-    const UL = mhLoft(uk, [...mhRange(-.182, .004, 6), .012, .019, .024, .028, .03], mhRing(12));
+    const UL = mhLoft(fabricLong ? uk.map(q => q.map((v, k) => k > 2 ? v * (1.12 + .10 * mhStep(-.03, -.18, q[0])) : v)) : uk, [...mhRange(-.182, .004, 6), .012, .019, .024, .028, .03], mhRing(12));
     mhSheet(U, UL.grid, {axis: UL.axis, color: fabricLong ? sleeveC : skin, tone: shapeArm(UL,true,fabricLong)});
     if (coverU && sleeve !== 'long') {
       const sy = sleeve === 'elbow' ? -.16 : -.08, sk = [[sy, 0, .002, armR * 1.7, armR * 1.75, armR * 1.6], [-.03, 0, 0, armR * 1.45, armR * 1.4, armR * 1.4], [.008, 0, -.003, armR * 1.32, armR * 1.3, armR * 1.3],
@@ -21225,7 +21247,7 @@ function mhPersonRig(spec, mat, T) {
   for (const [k, s] of [[0, -1], [1, 1]]) {
     const U = legU[k], Lw = legL[k], tr = !!trousers;
     const R = (f ? .052 : .056) * bw;
-    const tk2 = [[-.245, 0, .004, R * .64, R * .66, R * .62], [-.17, 0, .004, R * .8, R * .78, R * .8], [-.08, 0, 0, R * .94, R * .94, R * .98], [0, s * .004, -.006, R * 1.04, R, R * 1.12], [.05, s * .006, -.008, R * .96, R * .9, R * 1.05]];
+    const tk2 = [[-.245, 0, .004, R * .64, R * .66, R * .62], [-.17, 0, .004, R * .8, R * .78, R * .8], [-.08, -s * .002, 0, R * .88, R * .90, R * .94], [0, -s * .008, -.006, R * .76, R * .84, R * .92], [.05, -s * .012, -.008, R * .52, R * .6, R * .7]];
     const TL = mhLoft(tr ? tk2.map(q => [q[0], q[1], q[2], q[3] * 1.18, q[4] * 1.18, q[5] * 1.18]) : tk2, mhRange(-.245, .05, 8), mhRing(12), {relief: tr ? (th, t) => .003 * Math.sin(th * 5 + t * 40) : null});
     if(!spec.alexWalk)mhSheet(U,TL.grid,{axis: TL.axis, color: tr ? trousers : skin});
     // shin (knee to ankle), with the calf behind
@@ -21244,9 +21266,18 @@ function mhPersonRig(spec, mat, T) {
     if(spec.alexWalk?.ankles)Lw.footStart=Lw.p.length; // pivot after the shin
     const fy = -.279, fkz = [[-.034, 0, fy + .018, .019, .014, .016, .8], [-.022, 0, fy + .03, .024, .022, .028, .85], [.0, 0, fy + .034, .025, .026, .03, .85], [.035, s * .002, fy + .022, .028, .016, .02, .85], [.075, s * .004, fy + .014, .032, .01, .012, .8], [.1, s * .004, fy + .01, .028, .006, .008, .8], [.116, s * .003, fy + .008, .016, .004, .006, .8]];
     const closed = shoe === 'shoe' || shoe === 'boot';
+    if (!closed) { fkz[5] = [.094, s * .003, fy + .010, .029, .0075, .008, .85]; fkz[6] = [.103, s * .002, fy + .007, .022, .004, .005, .85]; }
     const footKeys = closed ? fkz.map(q => [q[0] + (q[0] > .1 ? .004 : 0), q[1], q[2], q[3] + .004, q[4] + .004, q[5] + .002, q[6]]) : fkz;
-    const FL = mhLoft(footKeys, mhRange(-.034, .116, 12), mhRing(12), {axis: 'z', relief: closed ? null : (th, t) => t > .095 ? .0012 * Math.sin(Math.sin(th) * 14) : 0});
+    const FL = mhLoft(footKeys, mhRange(-.034, closed ? .116 : .103, 12), mhRing(12), {axis: 'z'});
     mhSheet(Lw, FL.grid, {axis: FL.axis, cell: (j, i) => closed ? (Math.cos(mhRing(12)[i]) < -.6 ? dim(bootC, .7) : boots ? bootC : footC) : (Math.cos(mhRing(12)[i]) < -.7 ? dim(skin, .8) : skin)});
+    if (!closed && !(spec.alexWalk && !spec.nearPortrait)) {
+      // Five toes, the great toe on the inner side, with their nails.
+      for (let k = 0; k < 5; k++) {
+        const x = -s * [.0165, .0035, -.0068, -.0160, -.0240][k] + s * .003, z0 = [.090, .092, .090, .085, .078][k], len = [.031, .028, .025, .022, .019][k], r = [.0092, .0060, .0056, .0053, .0052][k];
+        const G = [[0, .85, .0095], [.35, 1, .0095], [.72, 1, .0085], [.92, .74, .0078], [1, .12, .0070]].map(([q, m, y]) => mhRing(8).map(a => [x + r * m * Math.sin(a) - s * .003 * q * (k - 1.2) * .4, fy + y + r * m * (k ? .92 : .86) * Math.cos(a), z0 + len * q]));
+        mhSheet(Lw, G, {axis: j => [x, fy + .0085, z0 + len * [0, .35, .72, .92, 1][j]], cell: (j, i) => (j === 2 && (i === 7 || i === 0)) ? mix(skin, lin('#d9b9a4'), .4) : skin, tone: j => j === 0 ? .82 : j === 1 ? .94 : 1});
+      }
+    }
     if (shoe === 'sandal') {
       // the sole, a strap over the instep and round the heel, the strap between the toes
       const so = [[-.038, 0, fy + .003, .021, .003, .003, .6], [.0, 0, fy + .003, .028, .003, .003, .6], [.06, s * .003, fy + .003, .035, .003, .003, .6], [.104, s * .004, fy + .003, .031, .003, .003, .6], [.122, s * .003, fy + .003, .018, .003, .003, .6]];
@@ -21263,6 +21294,11 @@ function mhPersonRig(spec, mat, T) {
   const toMesh = (group, M) => {
     if (!M.p.length) return;
     const g = new T.Geometry(); g.setAttribute('position', new T.Attribute(M.p, 3)); g.setAttribute('normal', new T.Attribute(M.n, 3)); g.setAttribute('color', new T.Attribute(M.c, 3)); g.computeBoundingSphere();
+    if (M.f) {
+      const n = M.p.length / 3, A = new Float32Array(n * 4), B = new Float32Array(n * 4), H = new Float32Array(n * 3);
+      for (let k = 0; k < n; k++) { const q = k * 11; for (let j = 0; j < 4; j++) { A[k * 4 + j] = M.f[q + j]; B[k * 4 + j] = M.f[q + 4 + j]; } for (let j = 0; j < 3; j++) H[k * 3 + j] = M.f[q + 8 + j]; }
+      g.setAttribute('mhF', new T.Attribute(A, 4)); g.setAttribute('mhG', new T.Attribute(B, 4)); g.setAttribute('mhH', new T.Attribute(H, 3)); M.f = null;
+    } else if (M.limb) g.setAttribute('mhF', new T.Attribute(new Float32Array(M.p.length / 3 * 4), 4));   // not a hanging cloth
     const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; group.add(m); meshes.push(m);
   };
   // head parts were built with the head pivot at the origin: the chin at -.028, so the pivot sits at the jaw joint
@@ -21783,26 +21819,115 @@ B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.
           o.torso.rotation.x*=1-.62*M;
           o.torso.rotation.z*=1-.74*M;
           o.head.rotation.y*=1-.60*M;
-        }if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),!e&&i.uCut&&(n.vertexShader="varying vec3 mhLP;\n"+n.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nmhLP=position;"),n.fragmentShader="varying vec3 mhLP;\n"+n.fragmentShader.replace("#include <color_fragment>",()=>`#include <color_fragment>
+        }if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),!e&&i.uCut&&(n.vertexShader="varying vec3 mhLP;attribute vec4 mhF,mhG;attribute vec3 mhH;varying vec4 mhFv,mhGv;varying vec3 mhHv;\n"+n.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nmhLP=position;mhFv=mhF;mhGv=mhG;mhHv=mhH;"),n.fragmentShader="varying vec3 mhLP;varying vec4 mhFv,mhGv;varying vec3 mhHv;\n"+n.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.10,clamp(mhGloss,0.,1.));").replace("#include <color_fragment>",()=>`#include <color_fragment>
+  float mhGloss = 0., mhFur = 0., mhFurH = 0.;
+  if (mhFv.w > 1.5) {
+    float X = mhFv.x, Y = mhFv.y, x = abs(X), fr = clamp(mhFv.z, 0., 1.);
+    float piece = step(3.5, mhFv.w), curly = step(2.5, mhFv.w) * (1. - piece);
+    if (piece > .5) Y = (mhLP.y + .028) / .0475;
+    float px = max(length(fwidth(mhLP)) / .0475, .0005), aa = .004 + px * .6;
+    float near = 1. - smoothstep(.012, .055, px);
+    vec3 sk = diffuseColor.rgb;
+    if (piece < .5) {
+      float pore = mh_noise(vec2(X, Y) * 58.), mott = mh_fbm(vec2(X + 3., Y) * 4.3);
+      sk *= 1. + (mott - .5) * .15 + (pore - .5) * .09 * near;
+      mhGloss = .20 + .12 * mhG1(x, 0., .2) * fr;
+    }
+    if (piece < .5 && fr > .01) {
+      // Lips
+      float seam = .52 + .010 * mhG1(x, .085, .05) - .014 * mhG1(x, .255, .07);
+      float k = max(0., 1. - x * x / .078);
+      float top = seam + .066 * pow(k, .8) + .012 * mhG1(x, .075, .04) - .010 * mhG1(x, 0., .03);
+      float low = seam - .084 * pow(k, .62);
+      float lip = smoothstep(-aa - .008, aa + .008, min(top - Y, Y - low)) * step(x, .279) * fr;
+      vec3 lc = sk * vec3(.90, .62, .58) * (Y > seam ? .88 : 1.04) * (1. + .16 * (mh_noise(vec2(X * 64., Y * 7.)) - .5) * near);
+      sk = mix(sk, lc, lip * .85);
+      sk *= 1. - .74 * fr * mhLine(Y - seam, .0095, px) * smoothstep(.295, .22, x);
+      sk *= 1. - .16 * fr * mhG1(x, 0., .17) * mhG1(Y, .385, .035);
+      mhGloss = max(mhGloss, lip * .24);
+      // Nostrils
+      float e = length(vec2((x - .098 - (Y - .79) * .5) / .048, (Y - .788) / .020));
+      sk *= 1. - .72 * fr * smoothstep(1.35, .55, e);
+      // Eyes: sclera, iris and pupil behind two lids
+      float u = (x - .405) / .187, w = max(0., 1. - u * u), blink = mhGv.w;
+      float mid = 1.290 + .017 * u, hi0 = mid + .068 * pow(w, .62), lo = mid - .043 * pow(w, .8);
+      float hi = mix(hi0, lo + .004, blink);
+      float inside = smoothstep(-aa * .7, aa * .7, min(hi - Y, Y - lo)) * step(abs(u), 1.) * fr;
+      float d = length(vec2(x - .402, Y - 1.303));
+      float ang = atan(Y - 1.309, x - .402);
+      vec3 eye = vec3(.43, .36, .31) * (1. - .42 * smoothstep(.45, 1., abs(u)));
+      vec3 iris = vec3(.085, .038, .015) * (.55 + 1.1 * mh_noise(vec2(ang * 5., d * 30.))) * (1. - .7 * smoothstep(.060, .083, d));
+      eye = mix(eye, iris, smoothstep(.087 + aa, .087 - aa, d));
+      eye = mix(eye, vec3(.003), smoothstep(.034 + aa, .034 - aa, d));
+      eye *= .42 + .58 * smoothstep(0., .060, hi - Y);
+      float gl = length(vec2(X - sign(X) * .402 + .026, Y - 1.337));
+      eye += .75 * smoothstep(.017 + px * .4, .004, gl) * near;
+      float lidx = smoothstep(1.16, .92, abs(u)) * fr;
+      sk *= 1. - .36 * lidx * mhLine(Y - hi0 - .044 - .012 * w, .013, px) * (1. - .6 * blink);
+      sk = mix(sk, eye, inside);
+      sk = mix(sk, vec3(.012, .007, .005), lidx * .92 * mhLine(Y - hi - .003, .0095 + .005 * smoothstep(-.5, .9, u), px));
+      sk *= 1. - lidx * .36 * mhLine(Y - lo + .002, .007, px);
+      mhGloss = max(mhGloss * (1. - inside), inside * .85);
+      // Brows, hair by hair
+      float arch = 1.522 + .058 * mhG1(x, .52, .24) - .060 * mhG1(x, .82, .13);
+      float bw = mix(.044, .018, smoothstep(.35, .78, x)) * mix(1., .66, step(1.1, mhGv.z));
+      float bn = mh_noise(vec2((x - (Y - arch) * .9) * 46., (Y - arch) * 9. + sign(X) * 7.));
+      float bm = smoothstep(1.5, .25, abs(Y - arch) / bw) * smoothstep(.11, .20, x) * smoothstep(.83, .66, x);
+      float br = mix(bm * .85, smoothstep(.30, .72, bm + (bn - .5) * .75), near) * fr;
+      sk = mix(sk, mhHv * .85 + sk * .06, br * .88);
+    }
+    // Hair and beard: strands, or locks where the hair curls.
+    float hc = max(clamp(mhGv.x, 0., 1.), piece), bc = clamp(mhGv.y, 0., 1.) * (1. - piece);
+    if (hc + bc > .004) {
+      float th = atan(mhLP.x, mhLP.z + .004);
+      vec2 s = vec2(th * 30. + 1.7 * mh_noise(vec2(th * 5., Y * 2.6)), Y * 2.3);
+      float broad = mh_noise(s * vec2(.32, .8) + 3.1), n = broad;
+      if (curly > .5) {
+        vec2 q = vec2(th * 6.8, Y * 5.6); q += .55 * vec2(mh_noise(q * 1.7), mh_noise(q * 1.7 + 8.3));
+        vec2 ce = floor(q), f = q - ce; float md = 9.; vec2 mv = vec2(0.);
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+          vec2 o = vec2(float(i), float(j)), v = o + vec2(mh_hash12(ce + o), mh_hash12(ce + o + 4.7)) * .8 - f; float dd = dot(v, v);
+          if (dd < md) { md = dd; mv = v; }
+        }
+        float r = sqrt(md), ta = atan(mv.y, mv.x);
+        float coil = .5 + .5 * sin(r * 21. + ta);
+        n = mix(broad, clamp(1.08 - r * 1.05, 0., 1.) * (.62 + .38 * coil), .9 * (1. - smoothstep(.03, .10, px)));
+      } else n = mix(broad, broad * .40 + .34 * mh_noise(s) + .26 * mh_noise(s * vec2(2.6, 1.7) + 9.), near);
+      float hb = hc > .985 ? 1. : smoothstep(.36, .64, hc + (n - .5) * 1.1 * hc * (1. - hc) * 4.);
+      vec2 b2 = vec2(X * 44. * (1. + .25 * (.6 - Y)) + th * 6., Y * 8.);
+      float bnn = mix(.5, mh_noise(b2) * .6 + mh_noise(b2 * vec2(2.1, 1.8) + 5.) * .4, near);
+      float dense = min(mhGv.z, 1.);
+      float bb = smoothstep(.30, .70, bc + (bnn - .5) * 1.0 * bc * (1. - bc) * 4.) * mix(dense, 1., (bnn - .3) * step(dense, .9));
+      sk = mix(sk, mhHv * (.50 + 1.05 * bnn), clamp(bb, 0., 1.) * mix(.86, .98, dense));
+      sk = mix(sk, mhHv * (.38 + 1.30 * n), hb);
+      mhFur = max(hb, bb); mhFurH = mix(bnn, n, hb) * mhFur;
+      mhGloss = mix(mhGloss, .26, mhFur);
+    }
+    diffuseColor.rgb = sk;
+  }
   // Hanging cloth: folds run down the body and deepen towards the hem.
-  float mhR = length(mhLP.xz), mhCloth = smoothstep(.084, .108, mhR);
+  float mhR = length(mhLP.xz), mhCloth = smoothstep(.084, .108, mhR) * step(.5, mhFv.w) * step(mhFv.w, 1.5);
   float mhPx = length(fwidth(mhLP));
   float mhDeep = mix(.55, 1., smoothstep(.05, -.34, mhLP.y));
-  vec2 mhF = vec2(mhLP.x * 27. + mhLP.y * 2.1, mhLP.z * 27. - mhLP.y * 1.6);
+  vec2 mhF = mhLP.xz / max(mhR, .001) * 3.4 + .32 * vec2(sin(mhLP.y * 8. + mhLP.x * 9.), cos(mhLP.y * 6.5 - mhLP.z * 8.)) + 7.;
   float mhFold = (mh_noise(mhF) * .66 + mh_noise(mhF * 2.1 + 5.3) * .34) * mhCloth * mhDeep;
-  float mhThread = (sin(mhLP.y * 1500.) * .5 + sin((mhLP.x + mhLP.z) * 1500.) * .5) * (1. - smoothstep(.0004, .0016, mhPx));
-  diffuseColor.rgb *= mix(1., .80 + .40 * mhFold + .045 * mhThread, mhCloth);
+  diffuseColor.rgb *= mix(1., .80 + .40 * mhFold, mhCloth);
   diffuseColor.rgb *= 1. + (mh_noise(mhLP.xy * 9. + mhLP.z * 7.) - .5) * .10;
   // Skin lets a little warm light through. Hair and cloth do not.
   vec3 mhC = diffuseColor.rgb;
-  float mhSkin = (1. - mhCloth) * step(mhC.g * 1.18, mhC.r) * step(mhC.b * 1.10, mhC.g) * smoothstep(.10, .22, mhC.r) * (1. - smoothstep(.62, .8, mhC.r));`).replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
-if(mhCloth>.01)normal=mh_bump(-vViewPosition,normal,mhFold*smoothstep(.02,.004,mhPx),.030);`)),n.fragmentShader=n.fragmentShader.replace("#include <common>",`#include <common>
+  float mhSkin = (1. - mhCloth) * step(mhC.g * 1.18, mhC.r) * step(mhC.b * 1.10, mhC.g) * (1. - mhFur) * smoothstep(.10, .22, mhC.r) * (1. - smoothstep(.62, .8, mhC.r));`).replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+if(mhCloth>.01)normal=mh_bump(-vViewPosition,normal,mhFold*smoothstep(.02,.004,mhPx),.030);
+if(mhFur>.01)normal=mh_bump(-vViewPosition,normal,mhFurH*smoothstep(.0035,.0006,mhPx),.0055);`)),n.fragmentShader=n.fragmentShader.replace("#include <common>",`#include <common>
 uniform float uRim;
 uniform vec3 uRimColor;`+(!e&&i.uCut?`
 uniform vec4 uCut;
 uniform vec3 uFocus;
 uniform vec2 uRes;
-`+wn:"")).replace("#include <clipping_planes_fragment>",`#include <clipping_planes_fragment>
+`+wn+`
+float mhG1(float v, float c, float s) { float q = (v - c) / s; return exp(-q * q); }
+// A drawn line that keeps its weight when it is thinner than a pixel.
+float mhLine(float d, float w, float px) { float e = sqrt(w * w + px * px * .35); return exp(-d * d / (e * e)) * w / e; }
+`:"")).replace("#include <clipping_planes_fragment>",`#include <clipping_planes_fragment>
 `+(!e&&i.uCut?zc:"")).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
         float rimF = pow(1. - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0., 1.), 3.2);
         totalEmissiveRadiance += uRimColor * rimF * uRim * diffuseColor.rgb;${!e&&i.uCut?"totalEmissiveRadiance += diffuseColor.rgb*vec3(.14,.035,.015)*mhSkin*(.35+.65*rimF);":""}`)},t.customProgramCacheKey=()=>"mh-figure"+(e?"-f":""),t}function L0(i){let e=new Bn;e.add(nn(.42,.22,.3),"#7a4a2e",{p:[0,.11,0]}),e.add(Ki(.15,.15,.42,12,!1),"#8a5434",{p:[0,.22,0],r:[0,0,Math.PI/2],s:[1,1,1]});for(let r of[-.15,.15])e.add(nn(.035,.24,.32),"#c9a44a",{p:[r,.12,0]}),e.add(ms(.152,.012,5,14),"#c9a44a",{p:[r,.22,0],r:[0,Math.PI/2,0]});e.add(nn(.06,.07,.02),"#d8b45a",{p:[0,.2,.155]});let t=e.build(),n=new Gt(t,i);n.castShadow=!0,n.receiveShadow=!0;let s=new ei;return s.add(n),s}function Kh(){let i=document.createElement("canvas");i.width=i.height=64;let e=i.getContext("2d"),t=e.createRadialGradient(32,32,0,32,32,32);t.addColorStop(0,"rgba(255,255,255,1)"),t.addColorStop(.35,"rgba(255,255,255,.55)"),t.addColorStop(1,"rgba(255,255,255,0)"),e.fillStyle=t,e.fillRect(0,0,64,64);let n=new Ts(i);return n.colorSpace=Et,n}var B0=`
@@ -22880,12 +23005,12 @@ function mhPolisFinish(materials,constants){
     if(axEnabled>.5){
       vec2 st=vec2(atan(axLocal.x,axLocal.z+.0001),axLocal.y);
       float radius=length(axLocal.xz);
-      float attenuation=1.-smoothstep(.006,.028,length(fwidth(axLocal)));
-      float cloth=smoothstep(.054,.095,radius);
+      float attenuation=1.-smoothstep(.0009,.0024,length(fwidth(axLocal)));
+      float cloth=smoothstep(.054,.095,radius)*step(.5,mhFv.w)*step(mhFv.w,1.5);
       float fold=sin(st.x*19.+st.y*5.+sin(st.x*6.-st.y*17.)*.9);
       float crease=pow(max(0.,.5+fold*.5),4.);
       float fibre=sin(st.x*154.)*sin(st.y*1350.);
-      float weave=1.+(.075*fibre+.055*sin(st.y*268.))*attenuation;
+      float weave=1.+.075*fibre*attenuation;
       diffuseColor.rgb*=mix(1.,weave*(1.035-.25*crease+.04*sin(st.x*9.)),cloth);
       float lower=1.-smoothstep(-.46,-.23,st.y);
       diffuseColor.rgb*=mix(vec3(1.),vec3(.85,.77,.69),lower*cloth);
