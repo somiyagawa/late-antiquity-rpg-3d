@@ -35,6 +35,7 @@ function part(source,a,b){
    document:{getElementById:()=>({classList:{contains:()=>true}})},starterChoiceKey:off,opening:{key:off},
    battlePopupKey:off,readerKey:off,discoveryKey:off,conversationKey:off,fieldPaused:off,
    mhAlex:{command(k){if(k!=='r')return false;events.push(k);return true}},
+   mhMove:{controlling:true,key:()=>false},
    mhWalkView:{sprint:v=>events.push(v),active:()=>true,set:()=>events.push('camera')},
    startHoldMove:d=>events.push(d),stopHoldMove:d=>events.push('-'+d),interactInFront:()=>events.push('talk')};
  vm.runInNewContext(part(game,'const keyToDir = {','window.addEventListener("blur"'),ctx);

@@ -11,3 +11,5 @@ This hosted release adds an original third-person mode to the existing historica
 - The hosted camera and UI edits are reversibly applied by `scripts/open_world.py` from the source snippets; archived standalone source digests are preserved. Run `node scripts/test_open_world.cjs` for camera geometry, source syntax, and build checks.
 
 日本語・英語の操作表示を追加し、コイネーとコプト語の画面では現段階では英語の補助表示を使います。既存の地形・史料の表示やゲーム進行は変えていません。
+
+移動・視点・跳躍の現在の操作は `docs/free-movement.md` を参照してください。
