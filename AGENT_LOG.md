@@ -538,3 +538,5 @@
 2026-12-28 00:10 Claude 完了: 徒歩視点に自由移動、マウス視点、跳躍・乗り越え・登攀、走行姿勢、回転する周辺地図と経路、タッチ用スティックを追加（scripts/free_movement*、docs/free-movement.md）。全20試験に合格。隔離ChromiumのSwiftShaderで計約80地点を無作為に操作し、保存マスの不整合と例外は0件。原本827065560バイト SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。実機の速度とゲームパッド実機は未確認。
 2026-12-28 00:18 Claude 開始: main 2b798ba2 を確認。初回読み込みの短縮（表紙の先出し、3Dの分割準備、配置計算、肖像の軽量化、キャッシュ設定）。
 2026-12-28 00:27 Claude 完了: 初回読み込みを短縮（scripts/fast_start*、docs/fast-start.md、vercel.json）。全20試験に合格、451地図のデータは変更前と一致、原本 SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。計測は隔離ChromiumのSwiftShaderのみで、実機は未測定。
+2026-12-28 01:20 Claude 開始: main cc8c91de を確認。写実表現（徒歩視点の空の欠落、日光、布のひだ、葉、壁と地面の質感）を公開版の層として追加（scripts/realism.py）。
+2026-12-28 01:58 Claude 完了: 写実表現を追加（scripts/realism.py、docs/realism.md）。全20試験に合格、9地点でシェーダーの失敗と例外は0件、灯台ページは webgl-ok、原本 SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。描画時間はSwiftShaderで変更前と同程度、実機は未測定。
