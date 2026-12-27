@@ -10091,6 +10091,7 @@ const diorama = (() => {
         setVisual: (px, pz, fx, fz) => { visualPlayer.x = px; visualPlayer.y = pz; if (Number.isFinite(fx)) { visualFollower.x = fx; visualFollower.y = fz; } },
         onHover: (tile) => { hoverTile = tile; },
         onLook: () => mhMove.touched(),
+        hidden: () => mhStart.hidden,
         isBlocked: (zone, x, y) => isBlockedTile(zone, x, y),
         battleFrame: battleFrameData
       }
@@ -10186,7 +10187,7 @@ try { engine.dispose(); } catch (e) { }
     if (painting) landmarkGallery.open(painting);
     return !!painting;
   }
-  return { look: (x, y) => engine?.look?.(x, y), roof: (x, z) => engine?.roof?.(x, z) ?? null, ground: (x, z) => engine?.ground?.(x, z) ?? 0, pickCentre,
+  return { settled: () => mode === 'legacy' || state.fieldStyle === 'painted' || !!engine?.settled?.(), pending: () => !!engine?.pending?.(), look: (x, y) => engine?.look?.(x, y), roof: (x, z) => engine?.roof?.(x, z) ?? null, ground: (x, z) => engine?.ground?.(x, z) ?? 0, pickCentre,
     render, control, direction, orbit, setQuality, setTimeMode, beginBattle, renderBattle, endBattle, battleFx, setBattleStyle, battleFrameData, retire(){const old=engine;engine=null;try{old?.dispose()}catch{}}, info: () => engine ? engine.info() : { mode }, probe: (x, z) => engine && engine.probe ? engine.probe(x, z) : null, get mode() { return mode; } };
 })();
 window.mihrDiorama = diorama;
@@ -11344,12 +11345,51 @@ function updateFieldPlanCamera(canvas){
       ctx.restore();
     }
 
+// Show the title first. The 3D city is prepared behind it in short steps, and
+// a plain notice covers the field if the player is quicker than the machine.
+const mhStart=(()=>{
+  let veil=null,since=0,warming=false,done=false,n=0;
+  const cover=()=>!document.getElementById('prologueModal').classList.contains('hidden');
+  const behind=()=>cover()||!!document.querySelector('#prologueRoot:not(.hidden),#starterChoiceModal:not(.hidden)');
+  const ready=()=>diorama.settled();
+  function show(){
+    if(veil)return;
+    const ja=document.documentElement.lang.startsWith('ja');
+    veil=document.createElement('div');veil.id='mhStartVeil';veil.setAttribute('role','status');
+    veil.setAttribute('data-no-i18n','');veil.setAttribute('data-no-furigana','');
+    veil.textContent=ja?'街を準備しています…':'Preparing the city…';
+    veil.style.cssText='position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:#0d1b1d;color:#ffe9b8;font:600 18px/1.6 system-ui,sans-serif;letter-spacing:.08em';
+    document.getElementById('viewField').append(veil);
+  }
+  // Called by the field loop. False: let the notice reach the screen first.
+  function tick(){
+    if(done)return true;
+    if(ready()){done=true;veil?.remove();veil=null;return true}
+    show();since=since||performance.now();
+    return ++n>2;
+  }
+  function warm(){
+    if(warming||done)return;warming=true;
+    let count=0;
+    const step=()=>{
+      if(done||!behind()||document.hidden||state.currentTab!=='field'){warming=false;return}
+      try{drawOverworld()}catch(e){console.warn('[start]',e);warming=false;return}
+      if(ready()&&!diorama.pending()||++count>400){window.PEOPLE_PORTRAITS?.prefetch?.();warming=false;return}
+      setTimeout(step,diorama.settled()?40:24);
+    };
+    step();
+  }
+  // Leave the first moments to the title itself.
+  const soon=()=>setTimeout(()=>(window.requestIdleCallback||(f=>f()))(warm,{timeout:1500}),350);
+  if(document.readyState==='complete')soon();else window.addEventListener('load',soon,{once:true});
+  return {tick,cover,get done(){return done},get hidden(){return warming&&behind()}};
+})();
     function startOverworldLoop() {
       if (overworldAnimId) cancelAnimationFrame(overworldAnimId);
       let lastFrame=0;
       function frame() {
         if (lastFieldSpeech.readingKey) recordVisibleFieldReading();
-        if (state.currentTab === "field" && !document.hidden && (!fieldPaused() || (window.__field3dActive && typeof activeConversation!=='undefined' && activeConversation && !['discoveryModal','readerModal','battleDetailModal','campMenuModal'].some(id=>!document.getElementById(id)?.classList.contains('hidden')))) && performance.now()-lastFrame>(window.__field3dActive?5:32)) {lastFrame=performance.now();drawOverworld();}
+        if (state.currentTab === "field" && !document.hidden && (!fieldPaused() || (window.__field3dActive && typeof activeConversation!=='undefined' && activeConversation && !['discoveryModal','readerModal','battleDetailModal','campMenuModal'].some(id=>!document.getElementById(id)?.classList.contains('hidden')))) && performance.now()-lastFrame>(window.__field3dActive?5:32)) {lastFrame=performance.now();if(mhStart.tick())drawOverworld();}
         overworldAnimId = requestAnimationFrame(frame);
       }
       frame();
@@ -13378,7 +13418,7 @@ function loadAndRenderD3VectorMap(){
 
       if (tab === "field") {
         renderFieldSidebars();
-        drawOverworld();
+        if(!mhStart.cover()&&mhStart.done)drawOverworld();
       } else if (tab === "battle") {
         setTimeout(() => initBattleCanvas(), 40);
         renderBattleState();

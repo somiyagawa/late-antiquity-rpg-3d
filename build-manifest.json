@@ -14,8 +14,8 @@
     },
     "mihr3d-engine.js": {
       "standalone_sha256": "0899c69f5316f499aa5cb0f214760af2acd59e67f4181dc63fdd4e852dce5b9a",
-      "hosted_sha256": "2a030327edf2fb8007cade83bce7e1d0ddfb7d364337407dcf84e7e151c76e7b",
-      "hosted_bytes": 2538593
+      "hosted_sha256": "fa8a93730de13c383435e996ef63d935fb1c9da469cc2224eaa74a34a16443cf",
+      "hosted_bytes": 2540543
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -24,8 +24,8 @@
     },
     "game.js": {
       "standalone_sha256": "3f7fa541386759667597578bbe22bde1684b79fadde5233bce0c4ca82a4aa844",
-      "hosted_sha256": "0cdc71c501e4459efe5d5d36c525bb7b1ca74fb374c96a5eec0f4b3b3bca27d4",
-      "hosted_bytes": 1749764
+      "hosted_sha256": "202861d5fb6805c028c7180b376dbb897c21e80fc3e791818d83f9eac39983a2",
+      "hosted_bytes": 1752117
     },
     "regions-expansion.js": {
       "standalone_sha256": "fe80161e3efb9c5183812dedb05e94a396271f60c9028784a7ced35c2bf407b5",
@@ -89,8 +89,8 @@
     },
     "monument-sites.js": {
       "standalone_sha256": "686bc36d64f81c922f3c47e56d21aaec9d72ac7034f501a0a6149f0563a42ad4",
-      "hosted_sha256": "cd5fe4fc966111be5f2b05892ba124bc30bab294296fbbcfc2ab84573682c160",
-      "hosted_bytes": 1826251
+      "hosted_sha256": "fae11bf9a6a0b5a6faf19bedc08f48f0ebc577d6e8e3a158509addc2b1bbd5d1",
+      "hosted_bytes": 1826772
     },
     "city-quarters.js": {
       "standalone_sha256": "cb5007b3687ad3eba456495d16ede225cd9d5c920d918d1c17992524e5efa7c4",
@@ -139,8 +139,8 @@
     },
     "people-portraits.js": {
       "standalone_sha256": "3121463228196fdff89e196b9faec76491f4282efcef39f667a9af2b6862310c",
-      "hosted_sha256": "713c0e0b63aae45e3a821abd04979b3f91ebf448c70b637d27f410355d3b7a85",
-      "hosted_bytes": 6581
+      "hosted_sha256": "0e2c6758ee588092bf45f6f6d93d2bd774678291353fd4ac79547af75fd52549",
+      "hosted_bytes": 6791
     },
     "cultural-conversations.js": {
       "standalone_sha256": "7115488cd5466a0723d20cd4aad46107f38850d45b53f28b11a1a34424602efd",
@@ -276,5 +276,5 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "28ce4ddbffda2fc450517154a1e38687f013ccbdbc9bb5458582b388cd038e0b"
+  "index_sha256": "7e42f3b861bdd0b3412e5c2be662c79ef6d6ad9df66dc06ce4ab7515f36136bd"
 }

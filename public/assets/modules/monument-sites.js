@@ -3148,13 +3148,20 @@ const MONUMENT_SITES = (() => {
         // standing there closes no way (the tiles that can be reached from the crossing are counted before and after)
         const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]], seed = near(rows, P.mesonpedion[0], P.mesonpedion[1]);
         const reach = (extra) => {
-          const blk = new Set([...z.furniture, ...z.npcs].map(f => f.x + ',' + f.y)); if (extra) blk.add(extra);
-          const seen = new Set([seed.join(',')]), q = [seed];
-          for (let i = 0; i < q.length; i++) for (const [a, b] of nb) {
-            const X = q[i][0] + a, Y = q[i][1] + b, k = X + ',' + Y;
-            if (!seen.has(k) && walk(rows, X, Y) && !blk.has(k)) { seen.add(k); q.push([X, Y]); }
+          const at = k => { const [x, y] = k.split(','); return +x >= 0 && +x < W && +y >= 0 && +y < H ? +y * W + +x : -1; };
+          const shut = new Uint8Array(W * H), seen = new Uint8Array(W * H), q = new Int32Array(W * H);
+          for (const f of [...z.furniture, ...z.npcs]) if (f.x >= 0 && f.x < W && f.y >= 0 && f.y < H) shut[f.y * W + f.x] = 1;
+          if (extra) { const k = at(extra); if (k >= 0) shut[k] = 1; }
+          let size = 1; q[0] = seed[1] * W + seed[0]; seen[q[0]] = 1;
+          for (let i = 0; i < size; i++) {
+            const c = q[i], x = c % W, y = (c - x) / W;
+            for (const [a, b] of nb) {
+              const X = x + a, Y = y + b; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+              const k = Y * W + X;
+              if (!seen[k] && !shut[k] && walk(rows, X, Y)) { seen[k] = 1; q[size++] = k; }
+            }
           }
-          return seen;
+          return {size, has: k => { const c = at(k); return c >= 0 && seen[c] === 1; }};
         };
         const spot = (x, y) => {
           const before = reach();

@@ -25,6 +25,7 @@ from living_figures import figures
 from living_animals import animals
 from saqqara_vaults import saqqara_vaults
 from free_movement import free_movement
+from fast_start import fast_start
 from release_art import html_illustrations, illustrations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -174,7 +175,7 @@ def tag(name, version='', *, lazy=True):
 
 
 def adapt(name, body, restore=False):
-    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults, free_movement)
+    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults, free_movement, fast_start)
     if restore:
         for layer in reversed(layers):
             body = layer(name, body, True)
@@ -327,7 +328,7 @@ def restore(public, manifest, output):
 def stage_plate_assets(staged, manifest):
     # Hosted-only images are absent from the standalone source. Preserve them
     # before main swaps the entire assets directory, along with the two readers.
-    for folder in ('thebes', 'inscriptions'):
+    for folder in ('thebes', 'inscriptions', 'portraits'):
         source = PUBLIC / 'assets' / folder
         if source.is_dir():
             shutil.copytree(source, staged / 'assets' / folder)

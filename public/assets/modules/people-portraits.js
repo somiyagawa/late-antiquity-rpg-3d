@@ -71,6 +71,7 @@
     }
     // The two sheets load independently. A missing second sheet never disables
     // the first one, and either sheet safely falls back to the original portrait.
+    if(role)entry?.load();
     if(!entry?.ready||!role||!canvas)return originalDraw.apply(this,arguments);
     const ctx=canvas.getContext('2d');if(!ctx)return originalDraw.apply(this,arguments);
     const atlas=entry.image,frame=FRAMES[role]%8,col=frame%4,row=Math.floor(frame/4);
@@ -85,12 +86,12 @@
   for(const entry of atlases){
     entry.image.onload=()=>{entry.ready=entry.image.naturalWidth>0&&entry.image.naturalHeight>0;refreshActive();};
     entry.image.onerror=()=>{entry.ready=false;refreshActive();};
-    entry.image.src=entry.src;
+    entry.load=()=>{if(entry.asked)return;entry.asked=true;entry.image.src=entry.src.replace(/illustrations\/([0-9a-f]{8})[0-9a-f]+\.png$/,'portraits/$1.webp')};
   }
   // Base character imagery may finish later: redraw through the current role
   // selector so a late event cannot replace an already selected resident portrait.
   document.addEventListener('characters-ready',()=>window.conversationDrawPortrait());
-  window.PEOPLE_PORTRAITS=Object.freeze({atlas:ATLAS,atlases:ATLAS_SOURCES,frames:FRAMES,roleFor,readyFor,
+  window.PEOPLE_PORTRAITS=Object.freeze({prefetch(){for(const entry of atlases)entry.load()},atlas:ATLAS,atlases:ATLAS_SOURCES,frames:FRAMES,roleFor,readyFor,
     atlasFor:role=>ATLAS_SOURCES[atlasIndexFor(role)]||null,get ready(){return atlases[0].ready;}});
 })();
 
