@@ -4,7 +4,7 @@ function mhRoundel(M, loft, th0, t0, dth, dt, colour, o) {
   const G = rs.map(r => mhRing(n).map(q => {
     let u = Math.cos(q), v = Math.sin(q); if (o.square) { const k = Math.max(Math.abs(u), Math.abs(v)); u /= k; v /= k; }
     const th = th0 + u * r * dth, t = Math.max(lo, Math.min(hi, t0 + v * r * dt)), s = mhSec(f, t);
-    let [a, b] = mhSection(s, th); const L = Math.hypot(a, b) || 1, extra = (loft.relief ? loft.relief(th, t, a, b, s) || 0 : 0) + (o.eps || .0032);
+    let [a, b] = mhSection(s, th); const L = Math.hypot(a, b) || 1, extra = (loft.relief ? loft.relief(th, t, a, b, s) || 0 : 0) + (o.eps || .0062);
     a += extra * a / L; b += extra * b / L;
     return [s.cx + a, t, s.cz + b];
   }));

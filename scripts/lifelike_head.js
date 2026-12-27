@@ -14,7 +14,8 @@
       p[2]+=.18*hu*jaw*ss(.32,.82,-Math.cos(th));
       p[0]+=hu*.037*jaw*Math.sin(th);
       // Hair also has depth over the crown.
-      p[1]+=hc*(curl?.0062:.0042)*ss(2.05,2.72,y);
+      p[1]+=hc*under*(curl?.0062:.0042)*ss(2.05,2.72,y);
+      mhFaceShape(p,FT,X,y,front,hu);
       let col=skin;
       if(front){
         const fold=g(x,.241+.29*(.78-y),.047)*g(y,.633,.15);
@@ -25,7 +26,7 @@
         col=skin.map((v,k)=>v*(1+front*([.10,-.050,-.070][k]*(cheek+.7*nose)-shade+.067*g(x,0,.44)*g(y,1.851,.33))));
         const furrow=g(x,.052,.035)*g(y,1.575,.102),socket=g(x,.405,.25)*g(y,1.36,.15);
         const crease=g(y,1.828+.027*Math.cos(5*X),.05)*g(x,0,.48);
-        col=dim(col,1-front*(.27*socket+maturity*(.12*furrow+.093*crease+.10*g(x,.41,.2)*g(y,1.17,.03))));
+        col=dim(col,1-front*(.27*socket+maturity*(.075*furrow+.093*crease+.10*g(x,.41,.2)*g(y,1.17,.03))));
       }
       if(spec.seniorPorter&&front){
         const browFold=g(y,1.72+.04*Math.cos(4*X),.042)+g(y,1.92+.04*Math.cos(5*X),.056);
@@ -37,7 +38,8 @@
         const grey=Math.max(0,Math.cos(th*33+Math.sin(11*y)*2));
         fur=mix(fur,lin('#ac9d8b'),.08+.35*grey*grey);
       }
-      line.push([X,y,front,hairMode,hc,bc,f?1.2:beard==='short'?.84:.97,0,...fur]);
+      if(FT.grey)fur=mix(fur,lin('#a79f93'),FT.grey*(.25+.75*ss(-.2,.9,Math.cos(th*29+Math.sin(9*y)*2.3+slip))));
+      line.push([X,y,front,hairMode,hc,bc,(f?1.2:beard==='short'?.84:.97)+2*Math.floor(FT.age*20),0,...fur]);
       return col;
     })});
     mhSheet(parts.head,L.grid,{axis:()=>[0,cy+hu*1.3,zh],vcol:(j,i)=>colors[j][i],face:(j,i)=>faceData[j][i],

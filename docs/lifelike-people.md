@@ -13,3 +13,16 @@
 Dress, colours and ornament choices are unchanged. Faces, hair and folds are generic rendering, not portraits of historical persons.
 
 描画時間（隔離ChromiumのSwiftShader、中央値、ms）：アレクサンドリア 1119→1184、ケリス 445→481、メンフィス 447→442。実機は未測定です。
+
+## 顔立ちの差 / Variation
+
+`scripts/lifelike_types.js` が人物ごとの既存の種（`spec.seed`）から、顔の幅、顎、頬骨、鼻、目、唇、眉、生え際、年齢を独立に決めます。同じ人物は毎回同じ顔です。
+
+- 地域や民族と顔立ちは結び付けていません。どの土地でも同じ範囲から選びます。
+- 髪が灰色に設定された人は年長として、額・目尻・頬の皺を描きます。街の人の一部には白髪混じりと生え際の後退を加えます。肌・衣の色と、髪の設定色は変えていません。
+- 名前のある人物は差を小さくし、生え際と髪色は変えません。
+- 肩の袖山の面の向きが逆に計算されて黒い縁に見えていた不具合、帽子を髪が突き抜ける不具合、袖がマントから出る不具合を直しました。
+
+Face traits are drawn from one generic range everywhere and are not tied to region or people.
+
+描画時間（同じ環境、ms）：変更前 1160 / 456 / 446、変更後 1166 / 456 / 441。

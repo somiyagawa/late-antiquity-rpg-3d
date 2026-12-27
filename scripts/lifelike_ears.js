@@ -11,7 +11,7 @@
           let out=.035+.15*mhStep(-.22,.24,back);
           out+=-.085*mhBell(v,.12,.36)*(1-.8*low)+.028*mhBell(v,.62,.12)*(1-low)-.022*mhBell(v,.79,.08)*(1-low)+.045*mhBell(v,.94,.09)*(1-.4*low);
           if(end)out-=.12;
-          return [s*hu*(.885+out),cy+hu*(1.21+high),zh+hu*(-.20-back-.10*high)];
+          return [s*hu*(.885+out*(1+.12*FT.age))*(1+.034*FT.wid),cy+hu*(1.21+high*(1+.10*FT.age)),zh+hu*(-.20-back-.10*high)];
         }));
         mhSheet(parts.head,G,{axis:()=>[s*hu*.6,cy+hu*1.21,zh-hu*.2],vcol:(j,i)=>{
           const v=vs[j],up=Math.sin(i*2*Math.PI/n);

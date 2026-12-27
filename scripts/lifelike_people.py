@@ -55,6 +55,17 @@ def edits():
         # Per-vertex data for the face shader, only on the meshes that use it.
         ('M.c.push(c[0] * t, c[1] * t, c[2] * t); };',
          'M.c.push(c[0] * t, c[1] * t, c[2] * t); if (M.f) M.f.push(...(o.face ? o.face(j, i) : o.fur ? [0, 0, 0, 4, 1, 0, 1, 0, ...o.fur] : MH_PLAIN)); };'),
+        ('function mhLivingFace(X, Y, male) {', _read('lifelike_types.js') + 'function mhLivingFace(X, Y, male) {'),
+        ('zh = -.004, faceK = f ? .82 : 1;', 'zh = -.004, faceK = f ? .82 : 1, FT = mhFaceType(spec, lin);'),
+        ('Math.cos(th))))[1] + (f ? .04 : 0));', 'Math.cos(th))))[1] + (f ? .04 : 0) + mhHairline(FT, Math.abs(Math.atan2(Math.sin(th), Math.cos(th))), f && spec.head !== "veil"));'),
+        ("const hairAt=(th,Y)=>", "const under=['cap','helmet','kolah','turban','modius'].includes(spec.head)?.3:1;   // pressed flat by a cap\n    const hairAt=(th,Y)=>"),
+        ('if(h)relief+=(1-b)*h*(curl?', 'if(h)relief+=(1-b)*h*under*(curl?'),
+        ("const dk = hk.filter(q => q[0] > cy + hu * 1.4)", "const dk = hk.filter(q => q[0] > cy + hu * 1.4 && q[0] < cy + hu * 2.5)"),
+        ("dk.push([cy + hu * (2.84 + rise), 0, zh - hu * (o.back || 0), hu * .12, hu * .12, hu * .12, .95]);", "for (const [y, r, b] of [[2.58, .66, 1.02], [2.74, .40, .62], [2.82, .17, .26], [2.84, .02, .03]]) dk.push([cy + hu * (y + rise), 0, zh - hu * (o.back || 0) - hu * .06, hu * r * k, hu * r * k, hu * b * k, .97]);"),
+        ("dome(.06, 1.13, hc, {from: f ? 1.7 : 2.0,", "dome(.10, 1.13, hc, {from: f ? 1.7 : 2.0,"),
+        ("mhTubeAlong(parts.head, [[s * hu * 1.0, cy + hu * .92, zh - hu * .02], [s * hu * 1.02, cy + hu * .7, zh - hu * .02]]", "mhTubeAlong(parts.head, [[s * hu * (.90 + .03 * FT.wid), cy + hu * .90, zh - hu * .10], [s * hu * (.92 + .03 * FT.wid), cy + hu * .69, zh - hu * .10]]"),
+        ("      mhTubeAlong(H, mhRange(.05, 1.4, 8).map(a => [0, cy + hu * (2.78 - .1 * a * a), zh + hu * (1.0 - a)]), .0012, dim(skin, .9), 4);\n", "      // The parting shows in the hairline, not as a raised line.\n"),
+        ("spec.alexWalk&&st==='palla'?2.05:1.3)", "spec.alexWalk&&st==='palla'?2.05:1.75)"),
         ('function mhSheet(M, G, o) {', 'const MH_PLAIN = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];\nfunction mhSheet(M, G, o) {'),
         ("    const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; group.add(m); meshes.push(m);\n  };\n",
          """    if (M.f) {
@@ -98,7 +109,7 @@ def edits():
         # The drawn weave turned into a chequer at some distances.
         ("  float mhThread = (sin(mhLP.y * 1500.) * .5 + sin((mhLP.x + mhLP.z) * 1500.) * .5) * (1. - smoothstep(.0004, .0016, mhPx));\n  diffuseColor.rgb *= mix(1., .80 + .40 * mhFold + .045 * mhThread, mhCloth);",
          "  diffuseColor.rgb *= mix(1., .80 + .40 * mhFold, mhCloth);"),
-        ("mhFold*smoothstep(.02,.004,mhPx),.030);", "mhFold*smoothstep(.02,.004,mhPx),.030);\nif(mhFur>.01)normal=mh_bump(-vViewPosition,normal,mhFurH*smoothstep(.0035,.0006,mhPx),.0055);"),
+        ("mhFold*smoothstep(.02,.004,mhPx),.030);", "mhFold*smoothstep(.02,.004,mhPx),.030);\nif(mhFv.w>1.5)normal=mh_bump(-vViewPosition,normal,mhFurH*smoothstep(.0035,.0006,mhPx),.0055);"),
     ] + body_edits()
 
 
@@ -119,10 +130,15 @@ def body_edits():
         ("tone: (j,i)=>1-.28*mhBell(j,4,1.6)*(.65+.35*Math.cos(L.meta[j][i][0]))-.18*mhBell(j,2,1)});",
          "tone: (j,i)=>{const c=Math.cos(L.meta[j][i][0]),a=Math.abs(L.meta[j][i][1]);return 1-.26*mhBell(j,6.4,2.2)*(.65+.35*c)-.16*mhBell(j,1,1)-(c>0?.12*mhBell(a,.004,.006)*mhBell(j,2.6,1.2)-.07*mhBell(a,.014-.0012*j,.004):0)}});"),
         # ---- shoulders: the caps of the arms sit under the slope of the garment
-        ("          if(upperArm){\n", "          if(upperArm){\n            {const w=mhStep(-.035,.006,t);a[1]+=w*((t>0?-.45*t:0)-.008-.55*s*a[0]);}\n"),
+        ("          if(upperArm){\n", "          if(upperArm){\n            {const w=mhStep(-.035,.006,t);a[1]+=w*((t>0?-.42*t:0)-.0015-.40*s*a[0]);}\n"),
         ("[.272, 0, -.004, W(.12, .108), W(.054, .052), W(.056, .054), .72],\n    [.292, 0, -.006, W(.083, .076), W(.045, .044), W(.047, .046), .8],\n    [.305, 0, -.006, W(.044, .04), W(.036, .034), W(.04, .038), .92]];",
-         "[.268, 0, -.004, W(.122, .109), W(.054, .052), W(.056, .054), .76],\n    [.283, 0, -.006, W(.100, .089), W(.046, .045), W(.049, .048), .8],\n    [.296, 0, -.006, W(.066, .060), W(.040, .038), W(.044, .042), .88],\n    [.308, 0, -.006, W(.043, .039), W(.034, .032), W(.040, .038), .94]];"),
+         "[.268, 0, -.004, W(.103, .092), W(.054, .052), W(.056, .054), .76],\n    [.283, 0, -.006, W(.091, .081), W(.046, .045), W(.049, .048), .8],\n    [.296, 0, -.006, W(.066, .060), W(.040, .038), W(.044, .042), .88],\n    [.308, 0, -.006, W(.043, .039), W(.034, .032), W(.040, .038), .94]];"),
         (".256, .272, .284, .294, .305];", ".256, .268, .276, .284, .291, .298, .308];"),
+        # The tops of the caps face up: measured from inside the shoulder.
+        ("    // upper arm: the limb, and the sleeve over it\n", "    const capAxis = L => (j, i) => { const q = L.axis(j, i); return q[1] > -.04 ? [q[0], q[1] - .04 - q[1] * .6, q[2]] : q; };\n    // upper arm: the limb, and the sleeve over it\n"),
+        ("mhSheet(U, UL.grid, {axis: UL.axis,", "mhSheet(U, UL.grid, {axis: capAxis(UL),"),
+        ("mhSheet(U, SL.grid, {axis: SL.axis,", "mhSheet(U, SL.grid, {axis: capAxis(SL),"),
+        ("mhSheet(U, ML.grid, {axis: ML.axis,", "mhSheet(U, ML.grid, {axis: capAxis(ML),"),
         # a sleeve is wider than the arm in it, down to the elbow
         ("const UL = mhLoft(uk, [", "const UL = mhLoft(fabricLong ? uk.map(q => q.map((v, k) => k > 2 ? v * (1.12 + .10 * mhStep(-.03, -.18, q[0])) : v)) : uk, ["),
         ("a[0]*=1+.084*cap-.056*taper+.046*biceps-.066*hollow;\n            a[2]*=1+.103*cap+.12*biceps-.054*hollow;",

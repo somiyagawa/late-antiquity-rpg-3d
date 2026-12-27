@@ -4,6 +4,7 @@
     float X = mhFv.x, Y = mhFv.y, x = abs(X), fr = clamp(mhFv.z, 0., 1.);
     float piece = step(3.5, mhFv.w), curly = step(2.5, mhFv.w) * (1. - piece);
     if (piece > .5) Y = (mhLP.y + .028) / .0475;
+    float age = floor(mhGv.z * .5 + .01) / 20., trait = mod(mhGv.z + .02, 2.) - .02;
     float px = max(length(fwidth(mhLP)) / .0475, .0005), aa = .004 + px * .6;
     float near = 1. - smoothstep(.012, .055, px);
     vec3 sk = diffuseColor.rgb;
@@ -14,7 +15,7 @@
     }
     if (piece < .5 && fr > .01) {
       // Lips
-      float seam = .52 + .010 * mhG1(x, .085, .05) - .014 * mhG1(x, .255, .07);
+      float seam = .52 + .010 * mhG1(x, .085, .05) + .003 * mhG1(x, .255, .07);
       float k = max(0., 1. - x * x / .078);
       float top = seam + .066 * pow(k, .8) + .012 * mhG1(x, .075, .04) - .010 * mhG1(x, 0., .03);
       float low = seam - .084 * pow(k, .62);
@@ -24,6 +25,18 @@
       sk *= 1. - .74 * fr * mhLine(Y - seam, .0095, px) * smoothstep(.295, .22, x);
       sk *= 1. - .16 * fr * mhG1(x, 0., .17) * mhG1(Y, .385, .035);
       mhGloss = max(mhGloss, lip * .24);
+      // Lines that come with age: brow, corners of the eyes, cheeks.
+      if (age > .3) {
+        float a = smoothstep(.30, 1., age), wr = 0.;
+        for (int i = 0; i < 3; i++) wr += mhLine(Y - 1.80 - .115 * float(i) - .020 * cos(X * 5. + float(i)) - .012 * mh_noise(vec2(X * 9., float(i) * 5.)), .014, px) * smoothstep(.62, .30, x) * (.55 + .7 * mh_noise(vec2(X * 6. + 3., float(i) * 3.)));
+        float an = atan(Y - 1.30, x - .56);
+        wr += .34 * mhLine(sin(an * 7.), .22, px * 6.) * smoothstep(.62, .68, x) * smoothstep(.86, .74, x) * smoothstep(.17, .08, abs(Y - 1.29));
+        wr += 1.15 * mhLine(x - .205 - .42 * (.84 - Y) - .010 * mh_noise(vec2(Y * 14., 2.)), .021, px) * smoothstep(.40, .52, Y) * smoothstep(.88, .78, Y);
+        wr += .8 * mhLine(Y - 1.165 - .6 * (x - .40) * (x - .40), .016, px) * mhG1(x, .39, .16);
+        wr *= a * fr;
+        sk *= 1. - .31 * min(wr, 1.);
+        mhFurH = -.55 * min(wr, 1.);
+      }
       // Nostrils
       float e = length(vec2((x - .098 - (Y - .79) * .5) / .048, (Y - .788) / .020));
       sk *= 1. - .72 * fr * smoothstep(1.35, .55, e);
@@ -48,8 +61,8 @@
       sk *= 1. - lidx * .36 * mhLine(Y - lo + .002, .007, px);
       mhGloss = max(mhGloss * (1. - inside), inside * .85);
       // Brows, hair by hair
-      float arch = 1.522 + .058 * mhG1(x, .52, .24) - .060 * mhG1(x, .82, .13);
-      float bw = mix(.044, .018, smoothstep(.35, .78, x)) * mix(1., .66, step(1.1, mhGv.z));
+      float arch = 1.522 + .058 * mhG1(x, .52, .24) - .060 * mhG1(x, .82, .13) + .012 * mhG1(x, .14, .10);
+      float bw = mix(.044, .018, smoothstep(.35, .78, x)) * mix(1., .66, step(1.1, trait));
       float bn = mh_noise(vec2((x - (Y - arch) * .9) * 46., (Y - arch) * 9. + sign(X) * 7.));
       float bm = smoothstep(1.5, .25, abs(Y - arch) / bw) * smoothstep(.11, .20, x) * smoothstep(.83, .66, x);
       float br = mix(bm * .85, smoothstep(.30, .72, bm + (bn - .5) * .75), near) * fr;
@@ -75,11 +88,11 @@
       float hb = hc > .985 ? 1. : smoothstep(.36, .64, hc + (n - .5) * 1.1 * hc * (1. - hc) * 4.);
       vec2 b2 = vec2(X * 44. * (1. + .25 * (.6 - Y)) + th * 6., Y * 8.);
       float bnn = mix(.5, mh_noise(b2) * .6 + mh_noise(b2 * vec2(2.1, 1.8) + 5.) * .4, near);
-      float dense = min(mhGv.z, 1.);
+      float dense = min(trait, 1.);
       float bb = smoothstep(.30, .70, bc + (bnn - .5) * 1.0 * bc * (1. - bc) * 4.) * mix(dense, 1., (bnn - .3) * step(dense, .9));
       sk = mix(sk, mhHv * (.50 + 1.05 * bnn), clamp(bb, 0., 1.) * mix(.86, .98, dense));
       sk = mix(sk, mhHv * (.38 + 1.30 * n), hb);
-      mhFur = max(hb, bb); mhFurH = mix(bnn, n, hb) * mhFur;
+      mhFur = max(hb, bb); mhFurH = mix(mhFurH, mix(bnn, n, hb), mhFur);
       mhGloss = mix(mhGloss, .26, mhFur);
     }
     diffuseColor.rgb = sk;
