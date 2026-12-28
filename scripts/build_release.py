@@ -28,6 +28,7 @@ from free_movement import free_movement
 from fast_start import fast_start
 from realism import realism
 from lifelike_people import people
+from realism_towns import towns
 from release_art import html_illustrations, illustrations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,7 +178,7 @@ def tag(name, version='', *, lazy=True):
 
 
 def adapt(name, body, restore=False):
-    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults, free_movement, fast_start, realism, people)
+    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults, free_movement, fast_start, realism, people, towns)
     if restore:
         for layer in reversed(layers):
             body = layer(name, body, True)

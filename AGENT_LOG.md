@@ -544,3 +544,5 @@
 2026-12-28 04:44 Claude 完了: 人物の顔・髪・耳・首・肩・帯・足・ベールを改善（scripts/lifelike_*、docs/lifelike-people.md）。全20試験に合格、9地点でシェーダーの失敗と例外は0件、灯台ページは webgl-ok、原本 SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。描画時間はSwiftShaderで最大8%増、実機は未測定。
 2026-12-28 05:20 Claude 開始: main 205924ee を確認。人物の年齢・性別・顔の形の差、肩の段差。
 2026-12-28 05:39 Claude 完了: 人物ごとの顔立ち・年齢の差、肩・帽子・袖の不具合を修正（scripts/lifelike_types.js ほか、docs/lifelike-people.md）。全20試験に合格、9地点でシェーダーの失敗と例外は0件、灯台ページは webgl-ok、原本 SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。描画時間は変更前と同程度、実機は未測定。
+2026-12-28 22:27 Claude 開始: main 5874e86f を確認。アレクサンドリア以外の町の空・壁・地面・光の写実化。
+2026-12-28 22:53 Claude 完了: 町の空・壁・地面・石畳・布の写実化（scripts/realism_towns.py、docs/realism-towns.md）。全20試験に合格、9地点でシェーダーの失敗と例外は0件、灯台ページは webgl-ok、原本 SHA-256 70c612029e9b74e72b989ca0c4d9a0699290f9bde5e77d3ba499211a98e6f4b7 を再現。描画時間はSwiftShaderで3〜15%増、実機は未測定。
