@@ -58,13 +58,47 @@ function mhRoofAt(x,z){
 
 // Whole-body poses for the traveller. Angles are blended over the standing
 // and talking poses, so conversation gestures return when he stops.
+// Fixed contact in world coordinates. The elbow points outwards and
+// down, so it can fold behind the shoulder during the pull.
+function mhGrip(fig,arm,f,k){
+  const o=fig.rig,side=arm.side;
+  const ik=fig.grip||(fig.grip={to:new O(),axis:new O(),elbow:new O(),lower:new O(),
+    down:new O(0,-1,0),q:fig.root.quaternion.clone(),b:fig.root.quaternion.clone()});
+  const {to,axis,elbow,lower,down,q,b}=ik;
+  const cs=Math.cos(f.heading),sn=Math.sin(f.heading),s=fig.root.scale.x*fig.spec.height;
+  to.set(f.lipX+s*(side*.126*cs+.021*sn),f.lipY+.013*s,f.lipZ+s*(.021*cs-side*.126*sn));
+  o.torso.worldToLocal(to).sub(arm.shoulder.position);
+  const len=to.length(),d=yt(len,.028,.3748);
+  if(len<.001)return;
+  axis.copy(to).normalize();
+  elbow.set(.72*side,-.46,-.74);
+  elbow.addScaledVector(axis,-elbow.dot(axis)).normalize();
+  const a=.182,r=.193,h=(a*a+d*d-r*r)/(2*d);
+  elbow.multiplyScalar(Math.sqrt(Math.max(0,a*a-h*h))).addScaledVector(axis,h);
+  lower.copy(axis).multiplyScalar(d).sub(elbow).normalize();
+  q.setFromUnitVectors(down,elbow.normalize());
+  lower.applyQuaternion(b.copy(q).invert());
+  b.setFromUnitVectors(down,lower);
+  arm.shoulder.quaternion.slerp(q,k);
+  arm.elbow.quaternion.slerp(b,k);
+}
 const mhBody={phase:0,run:0,go:0,air:0,climb:0,crouch:0,lean:0,heading:0};
 function mhFreePose(fig,f,dt){
   const o=fig?.rig;if(!o||!f)return;
   const b=mhBody,s=It?.fieldFigureScale||1,v=f.speed/s;
   const near=(k,to,rate)=>{b[k]+=(to-b[k])*(1-Math.exp(-dt*rate))};
   const climbing=f.mode==='climb',air=f.mode==='air'||f.mode==='vault'||f.mode==='leap'||f.mode==='drop';
-  near('climb',climbing?1:0,16);near('air',air?1:0,air?20:13);
+  // Phase is defined by the trajectory. No stale reach on the perch frame.
+  b.climb=climbing?mhStep(0,.095,f.u)*(1-mhStep(.835,1,f.u)):0;
+  near('air',air?1:0,air?20:13);
+  for(const m of o.arms){
+    const roll=m.elbow.userData.handRoll;
+    if(roll)roll.visible=!(climbing&&f.u>.065&&f.u<.91);
+    if(m.wasGripping){
+      m.elbow.rotation.set(m.elbow.rotation.x,0,0,'XYZ');
+      m.shoulder.rotation.y=0;m.wasGripping=false;
+    }
+  }
   const onFoot=!climbing&&!air;
   near('go',onFoot?yt(v/.66,0,1):0,12);near('run',onFoot?mhStep(.94,2.45,v):0,8);
   const hit=f.land<.32?Math.sin(Math.PI*Math.min(1,f.land/.32)):0;
@@ -102,28 +136,63 @@ function mhFreePose(fig,f,dt){
     put(o.torso,'x',f.mode==='vault'?.42:.14,k);
     o.skirt.scale.z=mix(o.skirt.scale.z,1.42,k);
   }
-  if(b.climb>.002){
-    const k=b.climb,c=f.u*Math.max(2,f.rise||2)*Math.PI*1.4,top=yt((f.u-.78)/.16,0,1);
+  if(b.crouch>.002&&onFoot){
+    // Compress at the knees while preserving the supporting ankle.
+    const k=b.crouch,drop=.122*k;
+    o.body.position.y-=drop;
     for(const l of o.legs){
-      const w=.5+.5*Math.sin(c+(l.side>0?0:Math.PI));
-      put(l.hip,'x',mix(-.35-.95*w,-1.25,top),k);put(l.knee,'x',mix(.65+.95*w,1.5,top),k);
+      const p=l.hip.rotation.x,j=p+l.knee.rotation.x,r=l.hip.rotation.z;
+      const h=.241*Math.cos(p)+.239*Math.cos(j);
+      mhAnkle(l,h*Math.cos(r)-drop,-.241*Math.sin(p)-.239*Math.sin(j),h*Math.sin(r));
     }
-    for(const m of o.arms){
-      const w=.5+.5*Math.sin(c+(m.side>0?Math.PI:0));
-      put(m.shoulder,'x',mix(-2.05-.75*w,-.85,top),k);put(m.elbow,'x',mix(-.95+.75*w,-.35,top),k);put(m.shoulder,'z',m.side*.16,k);
-    }
-    put(o.torso,'x',mix(.06,.5,top),k);put(o.head,'x',-.42*(1-top),k);
-    o.skirt.scale.z=mix(o.skirt.scale.z,1.3,k);
-  }
-  if(b.crouch>.002){
-    const k=b.crouch;
-    o.body.position.y-=.15*k;
-    for(const l of o.legs){l.hip.rotation.x-=.62*robe*k;l.knee.rotation.x+=1.18*robe*k}
-    o.torso.rotation.x+=.36*k;
+    o.torso.rotation.x+=.31*k;
+    o.head.rotation.x-=.17*k;
   }
   fig.root.rotation.z=0;
-  o.torso.rotation.z-=b.lean;
-  o.head.rotation.z+=.58*b.lean;
+  o.torso.rotation.z-=b.lean*(1-b.climb);
+  o.head.rotation.z+=.58*b.lean*(1-b.climb);
+  if(climbing){
+    const k=b.climb,u=f.u,high=mhStep(.43,1.03,f.rise);
+    const brace=mhStep(.01,.105,u)*(1-mhStep(.105,.24,u));
+    const pull=mhStep(.24,.59,u)*(1-mhStep(.59,.94,u));
+    const shift=mhStep(.45,.73,u)*(1-mhStep(.735,.98,u));
+    const size=fig.root.scale.x*fig.spec.height;
+    const reach=((f.lipX-fig.pos.x)*Math.sin(f.heading)+(f.lipZ-fig.pos.z)*Math.cos(f.heading))/size;
+    const rise=(f.lipY-fig.pos.y)/size;
+    const height=.514-.093*brace-.064*pull-.058*shift;
+    o.body.position.y=mix(o.body.position.y,height,k);
+    o.body.position.x=mix(o.body.position.x,.034*shift,k);
+    put(o.torso,'x',.085+.20*brace+.51*pull+.43*(1-high)*(1-mhStep(.51,.89,u)),k);
+    put(o.torso,'y',-.085*shift,k);
+    put(o.torso,'z',-.064*shift,k);
+    put(o.head,'x',-.31*high*(1-pull)+.102*pull,k);
+    put(o.head,'y',.072*shift,k);
+    o.skirt.scale.z=mix(o.skirt.scale.z,1.12+.33*pull,k);
+    put(o.skirt,'x',-.21*pull,k);
+    for(const l of o.legs){
+      if(l.support)l.support.live=false;
+      const lead=l.side>0;
+      const tuck=mhStep(lead?.21:.38,lead?.53:.71,u);
+      const step=mhStep(lead?.505:.695,lead?.685:.88,u);
+      const cross=mhStep(.79,.96,u);
+      const up=(lead?.254:.153)*tuck*(1-step);
+      const lift=mix(up,(Math.max(0,rise)+.042*(1-step)),step);
+      const z=mix((lead?.114:-.128)*tuck,mix(reach+(lead?.115:.052),lead?.034:-.034,cross),step);
+      const x=l.hip.rotation.x,y=l.knee.rotation.x,r=l.hip.rotation.z;
+      mhAnkle(l,Math.max(.025,height-.04-lift),z,-.034*shift,(lead?.18:.46)*tuck*(1-step));
+      put(l.hip,'x',x,1-k);put(l.hip,'z',r,1-k);put(l.knee,'x',y,1-k);
+      const foot=l.knee.userData.ankle;
+      if(foot)foot.rotation.x=-l.hip.rotation.x-l.knee.rotation.x+k*(lead?.18:.46)*tuck*(1-step);
+    }
+    for(const m of o.arms){
+      const a=m.side>0?0:.035;
+      const grip=mhStep(.085+a,.29+a,u)*(1-mhStep(.53+a,.716+a,u));
+      put(m.shoulder,'x',.31*brace-.45*shift,k);
+      put(m.shoulder,'z',m.side*(.14+.33*shift),k);
+      put(m.elbow,'x',-.39-.37*shift,k);
+      if(grip>.0001){mhGrip(fig,m,f,grip);m.wasGripping=true}
+    }
+  }
 }
 // Mouse, stick and touch look share one path, without the drag inertia.
 function mhLook(dx,dy){

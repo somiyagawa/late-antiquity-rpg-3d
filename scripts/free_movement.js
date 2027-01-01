@@ -1,6 +1,42 @@
 // Free third-person movement for the hosted walk view. Position between tiles
 // is presentation only. Each tile crossed is still handed to movePlayer(), so
 // gates, doors, debates, rewards and saves follow the original rules.
+// Ambient bodies are physical obstacles, never saved map squares.
+// Test the nearest point of the swept path. A person can always move out
+// of pre-existing overlap, but cannot cut through to the far side.
+function mhPeopleStep(p,dx,dy,others,r,allowed,guide=false){
+  const len=Math.hypot(dx,dy);
+  if(len<1e-9||!others?.length)return false;
+  function hit(vx,vy){
+    for(const o of others){
+      if(o===p)continue;
+      const x=o.x-p.x,y=(o.z??o.y)-p.y,R=r+(o.radius||r);
+      if(Math.abs(x)>R+len||Math.abs(y)>R+len)continue;
+      const dot=x*vx+y*vy;
+      if(dot<=0)continue;
+      const u=Math.min(1,dot/(vx*vx+vy*vy));
+      if((x-u*vx)**2+(y-u*vy)**2<R*R-1e-10)return o;
+    }
+    return null;
+  }
+  const o=hit(dx,dy);
+  if(!o)return false;
+  function move(a,b){
+    if(hit(a,b)||!allowed(p.x+a,p.y+b))return false;
+    p.x+=a;p.y+=b;return true;
+  }
+  const x=o.x-p.x,y=(o.z??o.y)-p.y,d=Math.max(.0001,Math.hypot(x,y));
+  const tx=y/d,ty=-x/d,t=tx*dx+ty*dy;
+  // Glancing contact slides along the shoulder. An automatic route can
+  // take a sidestep even when the two walkers meet exactly head on.
+  if(Math.abs(t)>.13*len||guide){
+    const v=(Math.abs(t)<.10*len?1:Math.sign(t))*Math.max(Math.abs(t),len*(guide?.81:.32));
+    if(move(tx*v,ty*v)||guide&&move(-tx*v,-ty*v))return true;
+  }
+  const remain=Math.max(0,d-r-(o.radius||r)-.00001);
+  if(remain>0)move(dx*remain/len,dy*remain/len);
+  return true;
+}
 const mhMove=(()=>{
   const store='mihr3d.controls.1';
   const cfg={lock:true,sens:1,invert:false,recentre:true};
@@ -99,6 +135,9 @@ const mhMove=(()=>{
   function slide(dx,dy){
     const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/.1));
     for(let i=0;i<n;i++){
+      if(zone.__mhBodies?.length&&mhPeopleStep(p,dx/n,dy/n,zone.__mhBodies,.218*scale(),(x,y)=>{
+        const q={x,y};return settle(q)&&q.x===x&&q.y===y;
+      },!!walk))continue;
       const q={x:p.x+dx/n,y:p.y+dy/n};
       if(settle(q)){p.x=q.x;p.y=q.y;continue}
       const a={x:p.x+dx/n,y:p.y},b={x:p.x,y:p.y+dy/n};
@@ -215,30 +254,55 @@ const mhMove=(()=>{
         const q={x:p.x+dx*(d+.26),y:p.y+dy*(d+.26)};
         const c=[Math.round(q.x),Math.round(q.y)];
         if(solid(...c)||!settle(q)||!reachable(...c))break;
+        if(zone.__mhBodies?.some(o=>Math.hypot(o.x-q.x,o.z-q.y)<.46*s))break;
         return {kind:gap?'leap':'vault',x:q.x,y:q.y,h:ground(q.x,q.y),rise:Math.max(rise,.1*s),time:.34+.13*Math.hypot(q.x-p.x,q.y-p.y)};
       }
     }
-    if(gap||roofed()||rise<.3*s||rise>8*s)return null;
+    // A standing reach plus one jump. Keep clear of sheer high walls.
+    if(gap||roofed()||rise<.3*s||rise>1.46*s||hit>.64*s+.05)return null;
     for(let d=hit+.2*s;d<=hit+1.1*s;d+=.08){
       const x=p.x+dx*d,y=p.y+dy*d,t=roof(x,y);
       if(t===null||!solid(Math.round(x),Math.round(y))||cellNpc(Math.round(x),Math.round(y)))continue;
-      if(Math.abs(t-top)>.3*s)continue;
-      const t2=roof(x+dx*.16*s,y+dy*.16*s);
-      if(t2!==null&&Math.abs(t2-t)>.35*s)continue;
-      const wall=Math.max(0,hit-.17*s);
-      return {kind:'climb',x,y,h:t,wx:p.x+dx*wall,wy:p.y+dy*wall,rise,time:.3+rise/(2.9*s)};
+      if(Math.abs(t-top)>.12*s||t-from<.3*s||t-from>1.46*s)continue;
+      if(!supported(x,y,dx,dy,t,s))continue;
+      // Refine the contact at the near edge, independent of landing depth.
+      let lo=Math.max(0,hit-.06),hi=d;
+      for(let j=0;j<7;j++){
+        const mid=(lo+hi)/2,rx=p.x+dx*mid,ry=p.y+dy*mid,rt=roof(rx,ry);
+        if(rt!=null&&Math.abs(rt-t)<.12*s&&solid(Math.round(rx),Math.round(ry)))hi=mid;
+        else lo=mid;
+      }
+      if(hi>.7*s)continue;
+      return {kind:'climb',x,y,h:t,edgeX:p.x+dx*hi,edgeY:p.y+dy*hi,rise:t-from};
     }
     return null;
   }
-  // Allow for an approach at an angle.
+  function supported(x,y,dx,dy,t,s){
+    // Require room for both sandals, including on diagonal approaches.
+    for(const [f,w] of [[.13,0],[0,.105],[0,-.105],[-.075,0]]){
+      const rx=x+(f*dx-w*dy)*s,ry=y+(f*dy+w*dx)*s;
+      const i=Math.round(rx),j=Math.round(ry),top=roof(rx,ry);
+      if(top==null||Math.abs(top-t)>.13*s||!solid(i,j)||water(i,j)||cellNpc(i,j))return false;
+    }
+    return true;
+  }
   function ahead(dx,dy){
-    for(const a of [0,.45,-.45]){
-      const c=Math.cos(a),n=Math.sin(a),q=probe(dx*c-dy*n,dx*n+dy*c);if(q)return q;
+    // Only climb straight ahead. Side probes assist low vaults and gaps.
+    for(const a of [0,.24,-.24]){
+      const c=Math.cos(a),n=Math.sin(a),q=probe(dx*c-dy*n,dx*n+dy*c);
+      if(q&&(!a||q.kind!=='climb'))return q;
     }
     return null;
   }
   function begin(a){
     walk=null;script={...a,x0:p.x,y0:p.y,h0:free()?h:ground(p.x,p.y),t:0};
+    if(a.kind==='climb'){
+      const s=scale(),r=(a.h-script.h0)/s,dist=Math.hypot(a.edgeX-p.x,a.edgeY-p.y);
+      const back=Math.min(.205*s,dist),angle=Math.atan2(a.x-p.x,a.y-p.y);
+      Object.assign(script,{wx:a.edgeX-Math.sin(angle)*back,wy:a.edgeY-Math.cos(angle)*back,
+        time:.54+.42*r+.43*Math.max(0,r-1.01)+.24*dist/s,rise:r*s});
+      jumpAt=-9;landed=-9;peak=-Infinity;
+    }
     lift=vz=0;mode='script';
     heading=Math.atan2(a.x-p.x,a.y-p.y);if(a.kind==='climb')v.x=v.y=0;
     try{sfxStep()}catch{}
@@ -247,8 +311,9 @@ const mhMove=(()=>{
     if(!controlling()||paused()||inCart()||script)return false;
     document.getElementById('fieldDialogueBoxWrap')?.classList.add('hidden');
     if(mode==='air'||lift>0||vz>0){jumpAt=clock;return true}
+    if(zoneId===POLIS&&mhAlex.walking)mhAlex.cancelWalk();
     const s=scale(),w=wish(yawNow),dx=w?w.x:Math.sin(heading),dy=w?w.y:Math.cos(heading);
-    const a=ahead(dx,dy);
+    const a=w&&w.mag>=.18?ahead(dx,dy):null;
     if(a){begin(a);return true}
     walk=null;
     vz=Math.sqrt(2*15*s*(free()?.66:.46)*s);
@@ -277,19 +342,49 @@ const mhMove=(()=>{
     trail=[];updateProximityPromptUI();
   }
   function descend(){
-    if(!free()||script)return false;
-    begin({kind:'drop',x:state.px,y:state.py,h:ground(state.px,state.py),rise:.15*scale(),
-      time:clamp(.35+.12*Math.max(0,h-ground(state.px,state.py))/scale(),.35,1.3)});
+    if(mode!=='perch'||script)return false;
+    // Pick an adjacent street, preferring the direction the player faces.
+    const s=scale();
+    // Climbing back down at the starting lip returns to that foothold.
+    const back=Math.atan2(state.px-p.x,state.py-p.y);
+    let best=null,score=Infinity;
+    for(let i=0;i<16;i++){
+      const a=back+i*Math.PI/8,dx=Math.sin(a),dy=Math.cos(a);
+      for(let d=.1;d<=Math.max(.93,1.08*s);d+=.065){
+        const x=p.x+dx*d,y=p.y+dy*d,c=Math.round(x),r=Math.round(y);
+        if(c<0||r<0||c>=GRID_W||r>=GRID_H)break;
+        if(solid(c,r)){
+          const top=roof(x,y);
+          if(top==null||top>h+.14*s||water(c,r)||cellNpc(c,r))break;
+          continue;
+        }
+        const q={x:x+dx*.18*s,y:y+dy*.18*s};
+        if(!settle(q)||!reachable(Math.round(q.x),Math.round(q.y)))break;
+        const g=ground(q.x,q.y),drop=(h-g)/s,cost=d+.18*(1-Math.cos(a-heading))-(Math.round(q.x)===state.px&&Math.round(q.y)===state.py?.63:0);
+        if(drop>=-.12&&drop<2.2&&cost<score){
+          best={kind:'drop',x:q.x,y:q.y,h:g,rise:.02*s,time:.22+Math.sqrt(2*Math.max(.04,drop)/15)};
+          score=cost;
+        }
+        break;
+      }
+    }
+    if(!best){showToast(tr('地面が見える縁に近づいてください','Move to an edge above clear ground'));return false}
+    v.x=v.y=0;begin(best);
     return true;
   }
   function act(dt){
     const a=script;a.t+=dt;const u=clamp(a.t/a.time,0,1);
     if(a.kind==='climb'){
-      // Up the face first, then over the edge.
-      const up=clamp(u/.8,0,1),over=clamp((u-.8)/.2,0,1),e=over*over*(3-2*over);
-      p.x=a.x0+(a.wx-a.x0)*Math.min(1,u*8);p.y=a.y0+(a.wy-a.y0)*Math.min(1,u*8);
-      p.x+=(a.x-p.x)*e;p.y+=(a.y-p.y)*e;
-      h=a.h0+(a.h-a.h0)*up+.05*scale()*Math.sin(Math.PI*over);
+      // Gather, spring to a reachable lip, pull, plant a foot and stand.
+      // All phases use elapsed time, including the final weight transfer.
+      const s=scale(),r=a.rise/s,step=(l,b)=>{const k=clamp((u-l)/(b-l),0,1);return k*k*(3-2*k)};
+      const approach=step(0,.29),over=step(.45,.93);
+      const jump=Math.max(0,r-.957),flight=clamp((u-.12)/.24,0,1);
+      const rest=r-jump,high=clamp((r-.38)/.5,0,1);
+      const pull=step(.27+.065*high,.705),stand=step(.61,.955);
+      p.x=a.x0+(a.wx-a.x0)*approach+(a.x-a.wx)*over;
+      p.y=a.y0+(a.wy-a.y0)*approach+(a.y-a.wy)*over;
+      h=a.h0+s*(jump*flight*(2-flight)+rest*(.56*pull+.44*stand));
     }else{
       const e=a.kind==='drop'?u*u*(3-2*u):u;
       p.x=a.x0+(a.x-a.x0)*e;p.y=a.y0+(a.y-a.y0)*e;
@@ -298,8 +393,8 @@ const mhMove=(()=>{
     }
     if(u<1)return;
     script=null;
-    if(a.kind==='climb'){mode='perch';h=a.h;v.x=v.y=0;landed=clock;landHard=0;updateSimpleFieldAction()}
-    else{const {x,y}=v;place(a.x,a.y);if(a.kind!=='drop'){v.x=x;v.y=y}touchDown(0)}
+    if(a.kind==='climb'){mode='perch';h=a.h;v.x=v.y=0;landed=-9;landHard=0;updateSimpleFieldAction()}
+    else{const {x,y}=v;place(a.x,a.y);if(a.kind!=='drop'){v.x=x;v.y=y}touchDown(a.kind==='drop'?Math.max(0,a.h0-a.h):0)}
   }
   function arrive(){
     const {x,y}=v,q={x:p.x,y:p.y};if(zoneId!==POLIS)settle(q);
@@ -318,9 +413,14 @@ const mhMove=(()=>{
     const enter=(x,y)=>{
       const f=floorAt(x,y);if(f===null)return false;
       if(f>h+(mode==='air'?.12:.28)*s){
-        if(mode==='air'&&f-h<1.05*s&&solid(Math.round(x),Math.round(y))){
-          begin({kind:'climb',x:x+Math.sin(heading)*.2*s,y:y+Math.cos(heading)*.2*s,h:f,wx:p.x,wy:p.y,rise:f-h,time:.42});
-          if(floorAt(script.x,script.y)===null){script.x=x;script.y=y}
+        // Do not magnetise the player to a passing wall on descent.
+        if(mode==='air'&&want?.mag>=.18&&vz>=0&&f-h>=.3*s&&f-h<1.02*s&&solid(Math.round(x),Math.round(y))){
+          const dx=want.x,dy=want.y,rx=x+dx*.22*s,ry=y+dy*.22*s;
+          if((x-p.x)*dx+(y-p.y)*dy>0&&supported(rx,ry,dx,dy,f,s)){
+            const t=roof(rx,ry);
+            if(t!=null&&Math.abs(t-f)<.08*s&&t-h>=.3*s&&t-h<=1.05*s)
+              begin({kind:'climb',x:rx,y:ry,h:t,edgeX:x,edgeY:y,rise:t-h});
+          }
         }
         return false;
       }
@@ -348,7 +448,7 @@ const mhMove=(()=>{
       }
     }
     if(mode==='air'){
-      vz-=15*s*dt;h+=vz*dt;peak=Math.max(peak,h);
+      h+=(vz-7.5*s*dt)*dt;vz-=15*s*dt;peak=Math.max(peak,h);
       if(vz<=0&&h<=f){
         const drop=peak-f;h=f;vz=0;peak=-Infinity;
         if(solid(Math.round(p.x),Math.round(p.y)))mode='perch';
@@ -361,7 +461,7 @@ const mhMove=(()=>{
   // ---- one frame ---------------------------------------------------------
   function reset(z){
     zone=z;zoneId=z.id;p.x=state.px;p.y=state.py;v.x=v.y=0;mode='ground';h=lift=vz=0;
-    script=walk=cue=null;trail=[];peak=-Infinity;insightUntil=-9;
+    script=walk=cue=null;trail=[];peak=-Infinity;insightUntil=jumpAt=landed=cueAt=-9;landHard=0;
     const d=DIR[state.pDir]||[0,1];heading=Math.atan2(d[0],d[1]);
   }
   function recentre(dt,want){
@@ -421,7 +521,7 @@ const mhMove=(()=>{
           if(moving||want)setFacing();
         }
         if(vz||lift>0){
-          vz-=15*scale()*dt;lift+=vz*dt;
+          lift+=(vz-7.5*scale()*dt)*dt;vz-=15*scale()*dt;
           if(lift<=0){lift=vz=0;touchDown(0)}
         }
       }
@@ -433,6 +533,7 @@ const mhMove=(()=>{
     return {x:p.x,z:p.y,floor:free()?h:null,lift,heading,speed,
       run:running(),mode:script?script.kind:mode==='air'||lift>.015*scale()?'air':mode,
       u:script?clamp(script.t/script.time,0,1):0,vz,land:clock-landed,hard:landHard,
+      rise:(script?.rise||0)/scale(),lipX:script?.edgeX,lipZ:script?.edgeY,lipY:script?.h,
       insight:clock<insightUntil,shoulder:zone.id==='temple_medinet_habu'?0:1,
       follower:footTrail(dt,speed)};
   }
@@ -605,8 +706,8 @@ const mhMove=(()=>{
     new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
   }
   const help=()=>tr(
-    'WASD：移動　マウス：見回す　Shift：走る　C：歩く／小走り　Space：跳ぶ・乗り越える・登る　E／F／左クリック：話す・調べる・降りる　Q／右クリック：周囲を見きわめる　[ ]：視点を45度回す<br>ゲームパッド：左スティック 移動、右スティック 見回す、RT 走る、A 話す・調べる、X 跳ぶ・登る、Y 見きわめる、LT 距離、R3 背後から見る',
-    'WASD: move · Mouse: look · Shift: sprint · C: walk / jog · Space: jump, vault, climb · E / F / left click: talk, examine, climb down · Q / right click: survey · [ ]: turn 45°<br>Gamepad: left stick move, right stick look, RT sprint, A interact, X jump / climb, Y survey, LT distance, R3 recentre');
+    'WASD：移動　マウス：見回す　Shift：走る　C：歩く／小走り　Space：その場で跳ぶ　移動しながらSpace：乗り越える・縁に登る　E／F／左クリック：話す・調べる・降りる　Q／右クリック：周囲を見きわめる　[ ]：視点を45度回す<br>ゲームパッド：左スティック 移動、右スティック 見回す、RT 走る、A 話す・調べる、X 跳ぶ・登る、Y 見きわめる、LT 距離、R3 背後から見る',
+    'WASD: move · Mouse: look · Shift: sprint · C: walk / jog · Space to jump · Move + Space to vault or climb · E / F / left click: talk, examine, climb down · Q / right click: survey · [ ]: turn 45°<br>Gamepad: left stick move, right stick look, RT sprint, A interact, X jump / climb, Y survey, LT distance, R3 recentre');
   function hud(halted){
     if(!prompt)mount();if(!prompt)return;
     const now=performance.now();if(now-hudAt<110)return;hudAt=now;
@@ -614,6 +715,9 @@ const mhMove=(()=>{
     field.classList.toggle('mhInsight',clock<insightUntil&&!halted);
     field.classList.toggle('mhFree',!halted);
     const set=(n,s)=>{if(n.textContent!==s)n.textContent=s};
+    const w=wish(yawNow);
+    if(halted||script||inCart()||mode==='air'||lift||!w||w.mag<.18){cue=null;cueAt=-9}
+    else if(clock-cueAt>.1){cueAt=clock;cue=ahead(w.x,w.y)?.kind||null}
     const labels={insight:tr('見る','Survey'),run:tr('走る','Run'),jump:cue?tr(cue==='climb'?'登る':'越える',cue==='climb'?'Climb':'Over'):tr('跳ぶ','Jump')};
     for(const b of buttons.children)set(b,labels[b.dataset.do]);
     buttons.children[1].setAttribute('aria-pressed',String(runLatch));
@@ -624,12 +728,6 @@ const mhMove=(()=>{
     const show=a&&!script&&['interact','descend'].includes(a.kind);
     act.hidden=!show;
     if(show){set(act.children[0],'E');set(act.children[1],a.kind==='descend'||ja()?a.verb:verb(a.verb));set(act.children[2],label(a.target))}
-    if(clock-cueAt>.2){
-      cueAt=clock;cue=null;
-      if(!halted&&!script&&!inCart()&&mode!=='air'&&!lift){
-        const w=wish(yawNow);cue=ahead(w?w.x:Math.sin(heading),w?w.y:Math.cos(heading))?.kind||null;
-      }
-    }
     go.hidden=!cue||!!script;
     if(cue){set(go.children[0],'Space');set(go.children[1],cue==='climb'?tr('登る','Climb'):cue==='leap'?tr('跳び越える','Leap across'):tr('乗り越える','Vault'))}
   }
@@ -654,7 +752,7 @@ const mhMove=(()=>{
 
   return {frame,stride,moved,route,survey,touched(){lookAt=clock},hold,release,stop,jump,insight,key,pad,reach,direct,descend,look,help,
     get controlling(){return controlling()&&zoneId===state.zoneId},
-    get walking(){return !!walk},get strolling(){return !running()&&(stroll||Math.hypot(v.x,v.y)<.9*scale())},get perched(){return free()},get running(){return running()},
+    get walking(){return !!walk},get strolling(){return !running()&&(stroll||Math.hypot(v.x,v.y)<.9*scale())},get perched(){return free()},get onLedge(){return mode==='perch'},get running(){return running()},
     get info(){return {x:p.x,y:p.y,vx:v.x,vy:v.y,h,lift,mode,script:script?.kind||null,heading,locked,cue,cfg,walk:!!walk}}};
 })();
 const MH_MOVE_CSS=`

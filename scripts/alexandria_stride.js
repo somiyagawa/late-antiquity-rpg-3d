@@ -31,18 +31,8 @@ function mhAlexStride(fig,phase,beat,transfer,time,sway){
     const ankleY=.04*Math.cos(tip)+edge*Math.sin(tip)+(short?.035:.027)*lift;
     // Counter the weight shift at the hip and ankle so that both transverse
     // and longitudinal coordinates of the supporting sandal remain fixed.
-    const down=pelvis-ankleY, across=l.side*.009*lift-shift;
-    const roll=Math.atan2(across,down),h=Math.sqrt(down*down+across*across);
-    const a=.241,b=.239;
-    const bend=Math.acos(yt((h*h+z*z-a*a-b*b)/(2*a*b),-1,1));
-    const pitch=-Math.atan2(z,h)-Math.atan2(b*Math.sin(bend),a+b*Math.cos(bend));
-    l.hip.rotation.set(pitch,0,roll,'ZXY');
-    l.knee.rotation.x=bend;
-    const foot=l.knee.userData.ankle;
-    if(foot){
-      foot.rotation.set(-pitch-bend,0,-roll);
-      if(tip)foot.rotateX(tip);
-    }
+    const c=mhPlant(fig,l,u,swing,z,l.side*.009*lift,pace);
+    mhAnkle(l,pelvis-ankleY,c.forward,c.lateral-shift,tip,c.twist);
   }
   for(const a of o.arms){
     const side=a.side;

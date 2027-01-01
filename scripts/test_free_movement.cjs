@@ -46,15 +46,24 @@ put(1,1);m.hold('up');m.hold('right');run(30);assert.ok(m.info.x>1.5&&m.info.y>1
 assert.ok(Math.hypot(m.info.vx,m.info.vy)<3.6);c.fast=true;run(20);assert.ok(Math.hypot(m.info.vx,m.info.vy)>5);
 c.fast=false;m.release('up');m.release('right');run(40);
 // Vault the fence. A plain jump returns to the same place.
-put(4,4);run(20);assert.equal(m.jump(),true);assert.equal(m.info.script,'vault');run(60);
+put(4,4);run(20);m.hold('up');assert.equal(m.jump(),true);m.release('up');assert.equal(m.info.script,'vault');run(60);
 assert.equal(m.info.mode,'ground');assert.ok(state.px>=6,'landed on the far side');
 put(2,2);m.jump();run(8);assert.ok(m.info.lift>.2);run(60);assert.equal(m.info.lift,0);assert.deepEqual([state.px,state.py],[2,2]);
+// Idle jump does not pull the explorer onto an adjacent roof.
+put(4,8);run(20);m.jump();assert.equal(m.info.script,null);run(70);assert.equal(m.info.mode,'ground');
 // Climb a roof. The save stays on the ground until the way down.
-put(4,8);run(20);m.jump();assert.equal(m.info.script,'climb');run(120);
+put(4,8);run(20);m.hold('up');m.jump();m.release('up');assert.equal(m.info.script,'climb');run(120);
 assert.equal(m.info.mode,'perch');assert.ok(Math.abs(m.info.h-1.4)<.05);assert.deepEqual([state.px,state.py],[4,8]);
 m.hold('up');run(120);assert.equal(m.perched,true,'walking stops at the edge');
 c.fast=true;run(120);m.release('up');c.fast=false;run(40);assert.equal(m.perched,false,'running leaves the roof');assert.ok(state.px>=7);
-put(4,8);run(20);m.jump();run(120);assert.equal(m.descend(),true);run(120);assert.deepEqual([m.info.mode,state.px,state.py],['ground',4,8]);
+put(4,8);run(20);m.hold('up');m.jump();m.release('up');run(120);assert.equal(m.descend(),true);run(120);assert.deepEqual([m.info.mode,state.px,state.py],['ground',4,8]);
+// An ambient pedestrian has no story tile but still has a body.
+for(const dt of [100,50,16,8]){
+  put(2,2);zone.__mhBodies=[{x:4,z:2,radius:.218}];run(20,dt);
+  m.hold('up');run(Math.ceil(1600/dt),dt);m.release('up');
+  assert.ok(m.info.x>3.4&&m.info.x<3.57,'no tunnelling at '+dt);
+  zone.__mhBodies=[];run(30);
+}
 // People keep their square; a gate is taken by walking into it.
 put(6,2);m.hold('up');run(120);m.release('up');assert.ok(m.info.x<7.46);run(30);
 put(9,9);m.hold('up');run(120);assert.equal(state.zoneId,'next');

@@ -3337,7 +3337,7 @@ html[lang^=ja] #cityViewLaunch [lang=ja],html:not([lang^=ja]) #cityViewLaunch [l
   <header class="conversationTop"><div class="conversationPlace" id="conversationPlace"></div><div class="conversationTools"><button type="button" id="conversationHistoryBtn" data-action="conversation-history" aria-expanded="false" aria-controls="conversationHistory">履歴</button><button type="button" id="conversationInstant" data-action="conversation-instant" aria-pressed="false">全文表示：切</button></div></header>
   <div class="conversationMain" id="conversationMain">
    <div class="conversationStage">
-    <div class="conversationFigure"><img id="studyConversationPortrait" class="studyLivePortrait" alt="" hidden><canvas id="conversationPortrait" width="560" height="780" aria-hidden="true"></canvas><div class="conversationFigureLabel"><h2 id="conversationName"></h2><p id="conversationRole"></p></div></div>
+    <div class="conversationFigure"><img id="studyConversationPortrait" class="studyLivePortrait" alt="" hidden><canvas id="conversationPortrait" width="560" height="780" aria-hidden="true"></canvas><div class="conversationFigureLabel"><h2 id="conversationName"></h2><p id="conversationRole"></p></div><button type="button" id="conversationZoom" data-action="conversation-zoom" aria-expanded="false" aria-label="人物を大きく見る"><svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
     <div class="conversationFlow" id="conversationFlow">
      <div id="conversationBossBrief" class="cityBossBrief hidden"></div>
      <div class="conversationAffinity"><strong id="conversationRelationship"></strong><span id="conversationTrust"></span><span class="conversationTrustTrack" id="conversationTrustTrack" role="img"><span id="conversationTrustFill"></span></span></div>
@@ -3623,9 +3623,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 
 <script data-offline-module="field-paintings.js" src="./assets/modules/field-paintings.js?v=056aaa7a94e5"></script>
 <script data-offline-module="software-diorama.js" src="./assets/modules/software-diorama.js?v=372374b02475"></script>
-<script data-offline-module="mihr3d-engine.js" src="./assets/modules/mihr3d-engine.js?v=8e3ebae06786"></script>
+<script data-offline-module="mihr3d-engine.js" src="./assets/modules/mihr3d-engine.js?v=e3201b320deb"></script>
 <script data-offline-module="study-art.js" src="./assets/modules/study-art.js?v=62f476a5f41e"></script>
-<script data-offline-module="game.js" src="./assets/modules/game.js?v=e6597272b89b"></script>
+<script data-offline-module="game.js" src="./assets/modules/game.js?v=b24cecdd276d"></script>
 <script data-offline-module="regions-expansion.js" src="./assets/modules/regions-expansion.js?v=fe80161e3efb"></script>
 <script data-offline-module="sea-voyage.js" src="./assets/modules/sea-voyage.js?v=509d989d53a7"></script>
 <script data-offline-module="modal-accessibility.js" src="./assets/modules/modal-accessibility.js?v=186d16b6c9d9"></script>
@@ -3682,10 +3682,20 @@ document.addEventListener('click',event=>{
 #studyConversationPortrait:not([hidden]){display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--study-face-x,50%) 32%}
 #studyConversationPortrait:not([hidden]) + #conversationPortrait{visibility:hidden}
 #battleEnemyImg[data-study-face]{object-fit:cover;object-position:var(--study-face-x,50%) 32%}
-@media(max-width:660px){
- #conversationModal .conversationStage:has(#studyConversationPortrait:not([hidden])){grid-template-columns:clamp(84px,26vw,122px) minmax(0,1fr)}
- #studyConversationPortrait:not([hidden]){max-height:340px;mask-image:linear-gradient(#000 0 82%,transparent);}
+#conversationZoom{position:absolute;z-index:5;right:7px;top:7px;padding:0;display:grid;place-items:center;width:39px;height:39px;border:1px solid #dfc48993;border-radius:50%;color:#f9e9c6;background:#102224dc;cursor:zoom-in}
+#conversationZoom:focus-visible{outline:2px solid #ffe5a8;outline-offset:2px}
+#conversationZoom[aria-expanded="false"] path+path,#conversationZoom[aria-expanded="true"] path:first-child{display:none}
+#conversationModal.portraitOpen .conversationStage{display:block!important;min-height:min(54dvh,520px);position:relative;background:#0d1719}
+#conversationModal.portraitOpen .conversationFlow,#conversationModal.portraitOpen .conversationFigure:after{display:none!important}
+#conversationModal.portraitOpen .conversationFigure{display:block;position:absolute;inset:0;width:100%;height:100%;border:none}
+#conversationModal.portraitOpen :is(#studyConversationPortrait,#conversationPortrait){inset:0!important;width:100%!important;height:100%!important;max-height:none!important;mask-image:none;object-fit:contain;object-position:center;transform:none}
+#conversationModal.portraitOpen .conversationFigureLabel{position:absolute;inset:auto 0 0;margin:0;padding:28px 14px 10px;text-align:center;background:linear-gradient(transparent,#091518f0)}
+#conversationModal.portraitOpen #conversationZoom{cursor:zoom-out}
+@media(max-width:660px) and (orientation:portrait){
+ #conversationModal:not(.portraitOpen) .conversationFigureLabel{padding-right:52px}
+ #conversationModal:not(.portraitOpen) #studyConversationPortrait:not([hidden]){width:58px;height:100%;object-fit:cover;object-position:var(--study-face-x,50%) 26%}
 }
+@media(orientation:landscape) and (max-height:520px){#conversationModal.portraitOpen .conversationStage{min-height:0}}
 </style><script>
 const studyPortraitFocus=Object.freeze({"alexandria":47,"dura":50,"elephantine":51,"kellis":48,"kirkuk":53,"lycopolis":51,"marcionite":52,"memphis":44,"myoshormos":55,"narmouthis":52,"palmyra":51,"panopolis":58,"pelusium":50,"sect_elchasai_elder":48,"sect_essene_elder":52,"sect_valentinian":57,"site_antinoe_priest":53,"site_antony":53,"site_apollonios":50,"site_ariston":48,"site_berenike_merchant":51,"site_caes_keeper":54,"site_caes_tachy":52,"site_croc_priest":53,"site_dadhormizd":53,"site_daphne_priest":49,"site_dendera_singer":53,"site_dura_pater":51,"site_edfu_priest":49,"site_esna_carver":53,"site_eutychios":53,"site_gaius_aelia":48,"site_gebelein_keeper":45,"site_horsiesis":44,"site_isidora":52,"site_karnak_priest":51,"site_kleon":52,"site_koma_friend":46,"site_komombo_priest":50,"site_luxor_scribe":55,"site_narseh":42,"site_natron":50,"site_nikanor":53,"site_petesis":46,"site_petosiris":55,"site_philae_pasan":51,"site_siwa_prophet":54,"site_taimarsu":45,"site_tebtunis_scribe":49,"site_theodora":57,"site_theon":48,"site_wail":52,"site_yarhai":50,"site_zenon":54,"stoic":50,"valentinian":51,"w_bardaisanite":52,"w_hermetist":51,"w_marcionite":51,"w_mithraist":52,"w_montanist":53,"w_neoplatonist":53,"w_novatianist":50,"w_paulianist":52,"w_sabellian":53,"w_thomas_reader":51,"ctesiphon":49,"boss_longinus":50,"boss_dionysius":50,"finale-dionysius":50,"boss_anatolius":50,"boss_mani":50,"boss_samuel":50,"part3-kartir":49});
 function studyLiveSource(id){
@@ -3695,8 +3705,9 @@ function studyLiveSource(id){
 (() => {
  const previous=window.conversationDrawPortrait;
  window.conversationDrawPortrait=function(){
-   const img=document.getElementById('studyConversationPortrait'),d=activeConversation?.descriptor,id=d?.profile?.id;
-   const src=studyLiveSource(id);
+   const img=document.getElementById('studyConversationPortrait'),d=activeConversation?.descriptor,
+    id=d?.profile?.id||(d?.person==='mani'?'boss_mani':d?.person==='companion:mar_adda'?'mar_adda':d?.person==='companion:mar_pattig'?'mar_pattig':'');
+   const src=id==='mar_adda'?'./assets/scenes/battle-adda-79e9929a055a.jpg':id==='mar_pattig'?studyImageFor('dex-mar_pattig'):studyLiveSource(id);
    if(!src){
      img.hidden=true;
      img.removeAttribute('data-study-speaker');
@@ -3704,8 +3715,8 @@ function studyLiveSource(id){
    }
    if(img.dataset.studySpeaker!==id){
      img.hidden=true;img.dataset.studySpeaker=id;
-     img.alt=d.name+'の創作肖像';img.style.setProperty('--study-face-x',studyPortraitFocus[id]+'%');
-     img.onload=()=>{if(activeConversation?.descriptor.profile?.id===id&&img.dataset.studySpeaker===id)img.hidden=false};
+     img.alt=d.name+'の創作肖像';img.style.setProperty('--study-face-x',(studyPortraitFocus[id]||50)+'%');
+     img.onload=()=>{if(activeConversation&&img.dataset.studySpeaker===id)img.hidden=false};
      img.onerror=()=>{if(img.dataset.studySpeaker===id){img.hidden=true;previous();}};
      img.src=src;
    }

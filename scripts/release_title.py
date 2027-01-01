@@ -6,6 +6,7 @@ HERE = Path(__file__).resolve().parent
 ARCHIVE = HERE / 'source-only'
 EDITS = json.loads((HERE / 'harbour-edition.json').read_text(encoding='utf-8'))
 CITY_EDITS = json.loads((HERE / 'city-edition.json').read_text(encoding='utf-8'))
+PEOPLE_EDITS = json.loads((HERE / 'people-edition.json').read_text(encoding='utf-8'))
 RETIRED = 'pappos-companion.js'
 NEXT = 'landmarks.js'
 
@@ -16,7 +17,7 @@ def archival_script():
 
 
 def revise(name, data, reverse=False):
-    layers = (CITY_EDITS, EDITS) if reverse else (EDITS, CITY_EDITS)
+    layers = (PEOPLE_EDITS, CITY_EDITS, EDITS) if reverse else (EDITS, CITY_EDITS, PEOPLE_EDITS)
     for edits in layers:
         data = apply_edits(name, data, reverse, edits)
     return data
