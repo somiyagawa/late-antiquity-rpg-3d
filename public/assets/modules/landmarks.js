@@ -1,5 +1,468 @@
 
 /* Archaeological reconstruction paintings are loaded only when requested. */
+// The reconstruction series shares the gallery's zoom, keyboard and source controls.
+// Keep the paintings lazy. Opening the map must not fetch the entire series.
+const CITY_VIEWS = (() => {
+  const rows = [
+    {
+      "id": "ctesiphon",
+      "image": "./assets/scenes/city-ctesiphon-34c0c2dbb100.jpg",
+      "cityName": [
+        "クテシフォン",
+        "Ctesiphon · Weh-Ardashir"
+      ],
+      "title": [
+        "ヴェー・アルダシールの城壁沿い",
+        "Outside the walls of Weh-Ardashir"
+      ],
+      "caption": [
+        "葦の束をロバの背に載せる二人。その先には丸い塔が次々に張り出す。",
+        "Two men load reeds onto a donkey. Beyond them, rounded towers project from the long wall."
+      ],
+      "evidence": [
+        "クテシフォン都市群の一角、ティグリス西岸のヴェー・アルダシールでは、直線状の日干し煉瓦の壁と半円形の塔が発掘された。",
+        "At Weh-Ardashir, on the west bank of the Tigris in the Ctesiphon complex, excavators found straight sections of mudbrick wall joined by semicircular towers."
+      ],
+      "interpretation": [
+        "塔の高さや壁の上端は推定。水路と葦を運ぶ人々は物語のために描いた。",
+        "Tower heights and wall tops are estimates. The channel and the reed carriers are imagined."
+      ],
+      "sources": [
+        [
+          "Centro Ricerche Archeologiche e Scavi di Torino · Veh Ardashir",
+          "https://www.centroscavitorino.it/en/siti-di-scavo/veh-ardashir-2/"
+        ]
+      ]
+    },
+    {
+      "id": "kirkuk",
+      "image": "./assets/scenes/city-kirkuk-d54b278f528d.jpg",
+      "cityName": [
+        "カルハー／キルクーク",
+        "Kirkuk · Bēṯ Selōḵ"
+      ],
+      "title": [
+        "ハーサ川の浅瀬から",
+        "The shallows of the Khasa"
+      ],
+      "caption": [
+        "ブドウを摘んだ人々が小川に沿って歩く。向こうには平たい頂の丘が見える。",
+        "Grape pickers walk along a stream. Across the shallows a flat-topped mound rises above the plain."
+      ],
+      "evidence": [
+        "キルクークの旧市街はハーサ川を望むテル（集落の重層で生じた丘）にある。ベート・セロークの名はシリア語文献に伝わる。",
+        "The old settlement at Kirkuk occupies a tell overlooking the Khasa. Syriac texts preserve the name Bēṯ Selōḵ."
+      ],
+      "interpretation": [
+        "後世の城塞の外観は用いず、丘の上の家並みと川辺の収穫風景を想像した。3世紀の町の平面は不明である。",
+        "The houses on the mound and the vineyard are speculative. The later citadel gives little indication of the layout in the third century."
+      ],
+      "sources": [
+        [
+          "Encyclopaedia Iranica · Bēṯ Selōḵ",
+          "https://www.iranicaonline.org/articles/bet-selok/"
+        ],
+        [
+          "UNESCO · Citadel of Kirkuk",
+          "https://whc.unesco.org/en/tentativelists/6522/"
+        ]
+      ]
+    },
+    {
+      "id": "dura",
+      "image": "./assets/scenes/city-dura-cef0e66b594c.jpg",
+      "cityName": [
+        "ドゥラ・エウロポス",
+        "Dura-Europos"
+      ],
+      "title": [
+        "包囲戦のあとの西壁",
+        "The western wall after the siege"
+      ],
+      "caption": [
+        "戸口が並ぶ通りに人影はない。壁の内側を埋める土の斜面の下には、何が残ったのだろう。",
+        "Empty doorways line the street. What survived beneath the sloping bank of earth inside the wall?"
+      ],
+      "evidence": [
+        "サーサーン軍の包囲に備え、ローマ側は西壁に沿って盛土を築いた。その下に埋まったシナゴーグの壁画が残った。都市は256年頃の陥落後に放棄された。",
+        "Roman defenders banked earth against the western wall during the Sasanian siege. The fill preserved paintings in the buried synagogue. The city was abandoned after its fall around AD 256."
+      ],
+      "interpretation": [
+        "旅の年代に合わせて無人の街路を描いた。陥落から数年後の屋根や壁の傷み方、路上に残る物は推定。",
+        "The empty street reflects the date of the journey. The condition of the roofs, walls and abandoned objects a few years later is imagined."
+      ],
+      "sources": [
+        [
+          "Yale University Art Gallery · Synagogue",
+          "https://duraeuropos.artgallery.yale.edu/Synagogue"
+        ],
+        [
+          "Yale University Art Gallery · Dura-Europos",
+          "https://duraeuropos.artgallery.yale.edu/"
+        ]
+      ]
+    },
+    {
+      "id": "palmyra",
+      "image": "./assets/scenes/city-palmyra-77be5d4c427d.jpg",
+      "cityName": [
+        "タドモル／パルミラ",
+        "Palmyra · Tadmor"
+      ],
+      "title": [
+        "列柱の上の人々",
+        "Figures above the colonnade"
+      ],
+      "caption": [
+        "柱の日陰で語り合う二人の頭上に、街の人々を顕彰する像が並ぶ。",
+        "Two men stop to talk in the shade. Honorific statues look out over the street from brackets high on the columns."
+      ],
+      "evidence": [
+        "オアシス都市パルミラの大列柱道路には、人物像を載せるために柱から張り出した台座がある。",
+        "On the Great Colonnade at the oasis city of Palmyra, brackets projecting from the columns supported honorific statues."
+      ],
+      "interpretation": [
+        "像の顔立ちや材質は推定。奥のラクダの列は、隊商交易と街との結びつきを表した。",
+        "The statues’ features and materials are uncertain. The passing camels evoke the city’s caravan trade."
+      ],
+      "sources": [
+        [
+          "UNESCO · Site of Palmyra",
+          "https://whc.unesco.org/en/list/23/"
+        ],
+        [
+          "The Metropolitan Museum of Art · Palmyra",
+          "https://www.metmuseum.org/essays/palmyra"
+        ]
+      ]
+    },
+    {
+      "id": "myoshormos",
+      "image": "./assets/scenes/city-myoshormos-84d8568aa591.jpg",
+      "cityName": [
+        "ミュオス・ホルモス",
+        "Myos Hormos"
+      ],
+      "title": [
+        "船の去った潟湖",
+        "The lagoon after the ships"
+      ],
+      "caption": [
+        "細い砂州が外海と静かな水面を分ける。岸辺の壺の破片のそばを水鳥が歩く。",
+        "A spit separates the quiet lagoon from the open sea. Wading birds pick their way past fragments of jars."
+      ],
+      "evidence": [
+        "クサイル・アル＝カディームのローマ期の港は潟湖を利用した。発掘資料からは3世紀半ば頃に居住が途絶えたと考えられる。",
+        "The Roman harbour at Quseir al-Qadim occupied a lagoon. Excavated material suggests that settlement ceased around the middle of the third century."
+      ],
+      "interpretation": [
+        "岸線は時代とともに変わった。水深、桟橋の形や残された建物の状態を想像している。",
+        "The shoreline shifted over time. The water depth, shape of the landing and condition of the buildings are conjectural."
+      ],
+      "sources": [
+        [
+          "Lucy Blue (2007) · Locating the Harbour",
+          "https://onlinelibrary.wiley.com/doi/10.1111/j.1095-9270.2007.00151.x"
+        ],
+        [
+          "McDonald (2024) · The Downturn of Egypt’s Eastern Desert in the Middle Roman Imperial Period",
+          "https://journals.sagepub.com/doi/10.1177/03075133241273454"
+        ]
+      ]
+    },
+    {
+      "id": "elephantine",
+      "image": "./assets/scenes/city-elephantine-decc4fde73d9.jpg",
+      "cityName": [
+        "エレファンティネ",
+        "Elephantine"
+      ],
+      "title": [
+        "ナイルに下りる階段",
+        "Steps down to the Nile"
+      ],
+      "caption": [
+        "花崗岩の丸い岩の間を小舟が進む。神域の石造テラスから、階段が水面まで延びている。",
+        "Boats pass between rounded granite boulders. A staircase descends from a stone terrace to the river."
+      ],
+      "evidence": [
+        "第1急湍に位置する島の神域にはクヌム神殿とサテト神殿があった。河岸のテラスと水辺に下りる階段が調査されている。",
+        "The island sanctuary at the First Cataract included temples of Khnum and Satet. Archaeologists have recorded a riverside terrace and steps down to the water."
+      ],
+      "interpretation": [
+        "神殿正面と階段の位置関係を縮めて描いた。水位と船着場の人々は推定。",
+        "The distance between the temple front and the steps is compressed. The river level and landing scene are imagined."
+      ],
+      "sources": [
+        [
+          "Paths · Elephantine",
+          "https://paths-erc.eu/sacri-lapides-aegypti/elephantine/"
+        ],
+        [
+          "Swiss Institute · Elephantine",
+          "https://www.swissinst.ch/html/elephantine.html"
+        ]
+      ]
+    },
+    {
+      "id": "panopolis",
+      "image": "./assets/scenes/city-panopolis-5fb388017d2b.jpg",
+      "cityName": [
+        "パノポリス",
+        "Panopolis · Akhmim"
+      ],
+      "title": [
+        "ミン神域への道",
+        "The way to the sanctuary of Min"
+      ],
+      "caption": [
+        "日よけの下で女性が布を広げる。その先の大きな門をくぐると、もう一つの門が見える。",
+        "A woman unfolds cloth in the shade. Beyond her, one gateway frames a second on the way into the precinct."
+      ],
+      "evidence": [
+        "現在のアフミームはミン神信仰の中心地だった。プトレマイオス朝・ローマ期の神殿への参道の一部が確認されている。",
+        "At modern Akhmim, an important centre of the cult of Min, part of the approach to a Ptolemaic and Roman temple survives."
+      ],
+      "interpretation": [
+        "門の数や高さ、立像と布を扱う店の位置は創作。3世紀の街路をこの通りに復元できる資料はない。",
+        "The number and height of the gates and the positions of the statue and cloth stall are conjectural. The third-century street plan remains uncertain."
+      ],
+      "sources": [
+        [
+          "UCL Digital Egypt · Ninth Upper Egyptian nome",
+          "https://www.ucl.ac.uk/museums-static/digitalegypt/geo/nomeu9.html"
+        ]
+      ]
+    },
+    {
+      "id": "lycopolis",
+      "image": "./assets/scenes/city-lycopolis-b19ca6c5cb7d.jpg",
+      "cityName": [
+        "リュコポリス",
+        "Lycopolis · Asyut"
+      ],
+      "title": [
+        "耕地の向こうの岩窟墓",
+        "Rock tombs beyond the fields"
+      ],
+      "caption": [
+        "屋上から緑の耕地を見渡す。砂漠の斜面には黒い四角がいくつも並ぶ。",
+        "From a rooftop the eye travels across green fields to rows of dark rectangles in the desert hillside."
+      ],
+      "evidence": [
+        "アシュートの西、ゲベル・アシュート・アル＝ガルビーの石灰岩の斜面には、異なる高さに岩窟墓が掘られている。",
+        "In the limestone hillside of Gebel Asyut al-Gharbi, west of Asyut, tombs were cut into the rock at several levels."
+      ],
+      "interpretation": [
+        "どの墓口が当時見えていたかは不確かである。耕地の幅を縮め、水路や荷運びの列を加えた。",
+        "It is uncertain which tomb entrances were visible at the time. The fields are compressed and the channel and pack train are imagined."
+      ],
+      "sources": [
+        [
+          "The Asyut Project · Gebel Asyut al-Gharbi",
+          "https://www.geschkult.fu-berlin.de/en/e/theasyutproject/Gebel-Asyut-al-gharbi/index.html"
+        ]
+      ]
+    },
+    {
+      "id": "kellis",
+      "image": "./assets/scenes/city-kellis-c05acf1e7c07.jpg",
+      "cityName": [
+        "ケリス",
+        "Kellis · Ismant el-Kharab"
+      ],
+      "title": [
+        "トトゥ神殿の前庭",
+        "The forecourt of Tutu"
+      ],
+      "caption": [
+        "日干し煉瓦の壁に沿って柱が並ぶ。前庭の先に石造の聖所の暗い入口が見える。",
+        "Columns flank a courtyard bounded by mudbrick. Beyond them a shadowed doorway opens into the stone sanctuary."
+      ],
+      "evidence": [
+        "ダフラ・オアシスのケリスでは、トトゥ神殿の石造聖所と、柱を伴う前庭の遺構が調査された。",
+        "At Kellis in Dakhla Oasis, excavators documented a stone sanctuary and the remains of a columned forecourt in the temple of Tutu."
+      ],
+      "interpretation": [
+        "柱頭の細部、壁の高さ、屋根の残り方は推定。参拝者の姿と背後の家並みは想像で補った。",
+        "Column capitals, wall heights and the extent of the roofing are conjectural. The visitors and the houses beyond the court are imagined."
+      ],
+      "sources": [
+        [
+          "Monash University · Ancient Kellis, Main Temple",
+          "https://www.monash.edu/arts/philosophical-historical-indigenous-studies/ancient-kellis/areas-investigated/area-d/main-temple"
+        ]
+      ]
+    },
+    {
+      "id": "narmouthis",
+      "image": "./assets/scenes/city-narmouthis-3f43635114d6.jpg",
+      "cityName": [
+        "ナルムティス",
+        "Narmouthis · Medinet Madi"
+      ],
+      "title": [
+        "獅子とスフィンクスの参道",
+        "Lions and sphinxes on the processional way"
+      ],
+      "caption": [
+        "獅子像の横を通り過ぎると、左右のスフィンクスが神域の門へと道を導く。",
+        "Beyond a reclining lion, rows of sphinxes lead the eye towards the gateway of the sacred precinct."
+      ],
+      "evidence": [
+        "メディネト・マーディの発掘で、南北に延びる参道（ドロモス）と、その沿道の獅子像やスフィンクスが確認された。",
+        "Excavation at Medinet Madi revealed a north–south processional road, or dromos, with statues of lions and sphinxes."
+      ],
+      "interpretation": [
+        "3世紀に残っていた像の数や表面の状態は分からない。門と像の間隔を縮め、行き交う人を描き加えた。",
+        "The number and condition of the statues in the third century are uncertain. The spacing is compressed and the figures are imagined."
+      ],
+      "sources": [
+        [
+          "Università di Pisa · Medinet Madi",
+          "https://egittologia.cfs.unipi.it/it/ricerca/scavi-conclusi/medinet-madi/"
+        ]
+      ]
+    },
+    {
+      "id": "memphis",
+      "image": "./assets/scenes/city-memphis-f7b748df9ce3.jpg",
+      "cityName": [
+        "メンフィス／サッカラ",
+        "Memphis · Saqqara"
+      ],
+      "title": [
+        "耕地から見たサッカラ",
+        "Saqqara across the fields"
+      ],
+      "caption": [
+        "陶工の作業場から畑とナツメヤシの木立を越えて、台地にそびえる階段ピラミッドを望む。",
+        "Beyond a potter’s workshop, fields and date palms give way to the plateau and the distinctive outline of the Step Pyramid."
+      ],
+      "evidence": [
+        "メンフィスの西にはサッカラの墓域が広がる。ジェセル王の階段ピラミッドは古王国第3王朝の建造物で、旅の時代にはすでに古い遺構だった。",
+        "The necropolis of Saqqara lies west of Memphis. Djoser’s Step Pyramid dates to the Third Dynasty of the Old Kingdom and was already ancient by the time of this journey."
+      ],
+      "interpretation": [
+        "台地までの距離を縮めた。窯場の位置や畑の区画、外装石の残り方は推定である。",
+        "The distance to the plateau is compressed. The workshop, field boundaries and survival of the pyramid casing are conjectural."
+      ],
+      "sources": [
+        [
+          "UCL Digital Egypt · Memphis",
+          "https://www.ucl.ac.uk/museums-static/digitalegypt/memphis/background.html"
+        ],
+        [
+          "Ministry of Tourism and Antiquities · Step Pyramid Complex of Djoser",
+          "https://egymonuments.gov.eg/en/monuments/the-step-pyramid-complex-of-djoser"
+        ]
+      ]
+    },
+    {
+      "id": "pelusium",
+      "image": "./assets/scenes/city-pelusium-6712f79ba074.jpg",
+      "cityName": [
+        "ペルシウム",
+        "Pelusium · Tell el-Farama"
+      ],
+      "title": [
+        "デルタ東端の船着場",
+        "A landing in the eastern Delta"
+      ],
+      "caption": [
+        "葦の茂る水路に帆を畳んだ船が着き、二人が両耳の付いたアンフォラを受け渡す。",
+        "With the sail furled beside a reed bed, two workers pass a two-handled amphora between boat and shore."
+      ],
+      "evidence": [
+        "ペルシウムはナイルのペルシオン支流の河口近くにあった港町で、東部デルタの水路と地中海を結んだ。",
+        "Pelusium was a port near the mouth of the Pelusiac branch of the Nile, linking the waterways of the eastern Delta with the Mediterranean."
+      ],
+      "interpretation": [
+        "古代の河道と海岸線は変化してきた。船着場の位置や倉庫の外観、荷の種類は仮定である。",
+        "The channels and coastline have shifted. The location of this landing, the warehouses and the cargo are speculative."
+      ],
+      "sources": [
+        [
+          "4CARE · Pelusium",
+          "https://4care-skos.mf.no/4care-sites/46/"
+        ]
+      ]
+    },
+    {
+      "id": "alexandria",
+      "image": "./assets/scenes/city-alexandria-bcfe6f7fa4b1.jpg",
+      "cityName": [
+        "アレクサンドリア",
+        "Alexandria"
+      ],
+      "title": [
+        "海から望むファロスの灯台",
+        "The Pharos from the sea"
+      ],
+      "caption": [
+        "アンフォラを積んだ船が港口に近づく。船べりから見上げると、灯台の角に小さな像が見える。",
+        "From a ship laden with amphorae, two men look up at the lighthouse. Small figures stand at the corners of its lower stage."
+      ],
+      "evidence": [
+        "ローマ期のアレクサンドリア鋳造貨には、頂上の立像や、角に配されたトリトンを伴う灯台が表される。",
+        "Coins struck at Roman Alexandria show the lighthouse with a standing figure on top and Tritons at the corners."
+      ],
+      "interpretation": [
+        "貨幣の小さな図像から正確な寸法は読めない。各層の比率、斜路の形、対岸の建物は推定した。",
+        "Coins give little sense of scale. The proportions of the stages, the ramp and the distant waterfront are conjectural."
+      ],
+      "sources": [
+        [
+          "Centre d’Études Alexandrines · The Pharos on coins",
+          "https://pharos.cealex.org/ressources-documentaires/iconographie-antique/the-coins/"
+        ]
+      ]
+    }
+  ];
+  const read = pair => pair[document.documentElement.lang.startsWith('ja') ? 0 : 1];
+  const series = () => read(['都市風景', 'City views']);
+  const items = rows.map(row => ({
+    cityView: true, key: 'city_view_' + row.id, cityId: row.id, landmarkIds: [],
+    image: row.image, width: 1536, height: 1024,
+    get cityName(){return read(row.cityName);},
+    get title(){return read(row.title);},
+    get caption(){return read(row.caption);},
+    get alt(){return this.cityName + ' · ' + this.caption;},
+    get period(){return read(['紀元後262年頃','c. AD 262']);},
+    get medium(){return series() + read([' · AIによる復元想像図',' · AI reconstruction']);},
+    get evidence(){return [read(row.evidence)];},
+    get imagination(){return [read(row.interpretation)];},
+    sources: row.sources.map(([title,url]) => ({title,url,evidence:''}))
+  }));
+  const byCity = new Map(items.map(item => [item.cityId,item]));
+  function markup(cityId) {
+    const item = byCity.get(cityId);
+    if (!item) return '';
+    return '<figure class="cityPlate" data-no-i18n><button type="button" aria-haspopup="dialog" aria-controls="landmarkGalleryModal" data-gallery-action="open" data-gallery-key="' + item.key + '">' +
+      '<img loading="lazy" decoding="async" width="1536" height="1024" src="' + item.image + '" alt="' + escapeHTML(item.alt) + '">' +
+      '<span>' + read(['拡大して史料を見る','Enlarge and view sources']) + ' ↗</span></button>' +
+      '<figcaption><strong>' + escapeHTML(item.title) + '</strong> · ' + item.medium + '<br>' + escapeHTML(item.caption) + '</figcaption></figure>';
+  }
+  function select(cityId) {
+    const item = byCity.get(cityId);
+    const button = document.getElementById('cityArtThumb');
+    const documentArt = document.getElementById('cityDocumentArt');
+    button.hidden = !item;
+    if(documentArt && documentArt.dataset.place !== cityId + '/' + document.documentElement.lang) {
+      documentArt.innerHTML = markup(cityId);
+      documentArt.dataset.place = cityId + '/' + document.documentElement.lang;
+    }
+    if (!item) return;
+    button.dataset.galleryKey = item.key;
+    button.title = series() + ' · ' + item.cityName + ' · ' + item.title;
+    button.setAttribute('aria-label',button.title);
+    const image = document.getElementById('nodePortraitImg');
+    if(image.getAttribute('src') !== item.image) image.src = item.image;
+    image.alt = item.title;
+  }
+  return {items, select, markup, series};
+})();
+
 const landmarkGallery = (() => {
   // Supplemental narrative scenes. Keep documentary plates and study rows
   // intact. Only the selected card creates an image element.
@@ -230,7 +693,7 @@ const landmarkGallery = (() => {
         data.landmarks.push(...[{"key":"plate_w_amarna_boundary","record":"w_amarna_boundary","cityId":"w_amarna","cityName":"アマルナ遺跡","title":"岩壁に刻まれた境界碑U","medium":"資料図版","period":"","width":1040,"height":1560,"study":true,"caption":"ナイル東岸、王墓の谷の入口の北に残る碑面を見上げた写真。2006年撮影。","evidence":["現地の碑は高さ7.6メートル。碑文の下の両脇には、岩から彫り出した王家の群像の一部が今も残る。","碑文にあるアクエンアテンの布告は、アケトアテンの境界を定め、囲まれた土地をアテン神に捧げている。"],"imagination":["3世紀にどれだけ文字が読み取れたかは分からない。ゲームの碑面は現代の写真をもとにし、崖まで歩く距離を縮めた。"],"alt":"石灰岩の崖に刻まれた縦長の碑面。淡い岩肌に横書きの文字が幾段も並び、所々に石が剥がれた跡がある。","credit":"Einsamer Schütze 撮影（2006年9月16日）、Wikimedia Commons、CC BY-SA 3.0。図版は縮小してWebP化。3D碑面は同じ写真を切り抜き、遠近と色調を補正した。加工版もCC BY-SA 3.0。","imageUrl":"https://commons.wikimedia.org/wiki/File:Amarna_boundary_stela_U_01.JPG","fileTitle":"図版・所蔵資料","sourceUrl":"https://commons.wikimedia.org/wiki/File:Amarna_boundary_stela_U_01.JPG","sourceTitle":"資料解説","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/","sources":[{"title":"岩壁に刻まれた境界碑U","url":"https://commons.wikimedia.org/wiki/File:Amarna_boundary_stela_U_01.JPG","evidence":"ナイル東岸、王墓の谷の入口の北に残る碑面を見上げた写真。2006年撮影。"}],"image":"./assets/illustrations/94d08920c056c53003fb8ae7e6dae2b11c84a24604e435bf6597651c48805b2b.webp"},{"key":"plate_w_amarna_temple","record":"w_amarna_temple","cityId":"w_amarna","cityName":"アマルナ遺跡","title":"大アテン神殿から出た供物一覧の断片","medium":"資料図版","period":"","width":1320,"height":1460,"study":true,"caption":"神殿南壁の外にある穴から1891〜1892年の発掘で出土した、赤色珪岩の石碑片。高さ23センチ。","evidence":["神殿跡の石膏の基礎には、石材を取り去ったあとも壁の輪郭が残った。発掘調査団は2012年から、現地で建物の位置を新しい石で示している。","中央市街の南、別の遺構コム・エル＝ナナには、紀元5〜6世紀のキリスト教修道院跡がある。アッダーが旅する3世紀より後の建物である。"],"imagination":["探索画面の低い基礎は、発掘で分かった平面をもとに描いた。3世紀に地上へ露出していた面積や高さは推定できない。"],"alt":"表面を縦線と横線で区切った赤褐色の石片。それぞれの区画に、ヒエログリフや数を表す縦棒が刻まれている。","credit":"The Metropolitan Museum of Art, Harris Brisbane Dick Fund, 1957（57.180.37a）。同館のOpen Access写真、CC0。","imageUrl":"https://www.metmuseum.org/art/collection/search/549686","fileTitle":"図版・所蔵資料","sourceUrl":"https://www.metmuseum.org/art/collection/search/549686","sourceTitle":"資料解説","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","sources":[{"title":"大アテン神殿から出た供物一覧の断片","url":"https://www.metmuseum.org/art/collection/search/549686","evidence":"神殿南壁の外にある穴から1891〜1892年の発掘で出土した、赤色珪岩の石碑片。高さ23センチ。"}],"image":"./assets/illustrations/1a153ee546f055e1608bca12001ea96002bf56c75b97e6c8ef0de9dc81211f89.webp"},{"key":"plate_w_amarna_letters","record":"w_amarna_letters","cityId":"w_amarna","cityName":"アマルナ遺跡","title":"アマルナ文書 EA 15","medium":"資料図版","period":"","width":1170,"height":1560,"study":true,"caption":"アッシリア王アッシュル・ウバリトからエジプト王への外交書簡。粘土板の高さ7.7センチ、幅5.5センチ。","evidence":["この手紙は外交に用いられたアッカド語のアッシリア方言で書かれている。宛先のエジプト王はアクエンアテンと考えられる。","この粘土板はアマルナ出土とみられる。現在はメトロポリタン美術館に収蔵されている。"],"imagination":["中央市街に設けた調査地点で、現代の所蔵写真を開ける。アッダーが訪れた場所や、この一枚を手にしたという記録はない。"],"alt":"角の丸い褐色の粘土板。表面に葦の筆のくさび形の跡が重なり、横に何行も続いている。","credit":"The Metropolitan Museum of Art, Rogers Fund, 1924（24.2.11）。同館のOpen Access写真、CC0。","imageUrl":"https://www.metmuseum.org/art/collection/search/544695","fileTitle":"図版・所蔵資料","sourceUrl":"https://www.metmuseum.org/art/collection/search/544695","sourceTitle":"資料解説","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","sources":[{"title":"アマルナ文書 EA 15","url":"https://www.metmuseum.org/art/collection/search/544695","evidence":"アッシリア王アッシュル・ウバリトからエジプト王への外交書簡。粘土板の高さ7.7センチ、幅5.5センチ。"}],"image":"./assets/illustrations/18c833f00003c9453ca2df144f22df03d973344d9f659b695d2ca6c99a8d275c.webp"}]);
         data.landmarks.push(...[{"record":"w_athens_parthenon","key":"plate_w_athens_parthenon","cityId":"w_athens","title":"南東から見たパルテノン神殿","medium":"現地・所蔵資料の写真","period":"","width":1280,"height":773,"study":true,"caption":"段状の基壇の上に、縦溝を彫った大理石の柱が並ぶ。東正面と南側の列柱が出会う角が見える。","evidence":["短辺には8本、長辺には17本の外柱が立つ。東から入る神室が、アテナ像を安置した広い部屋だった。"],"imagination":["写真は2008年の修復工事中の様子。古代の屋根や破風の群像、彩色はゲームの立体模型で補った。"],"alt":"南東から見たパルテノン神殿。段状の基壇の上に、縦溝を彫った大理石の柱が並ぶ。東正面と南側の列柱が出会う角が見える。","sourceUrl":"https://www.ysma.gr/en/monuments/parthenon/","sourceTitle":"アクロポリス修復局「パルテノン神殿」","sources":[{"title":"アクロポリス修復局「パルテノン神殿」","url":"https://www.ysma.gr/en/monuments/parthenon/","evidence":""},{"title":"神殿彫刻の顔料分析（Verriほか、2023年）","url":"https://doi.org/10.15184/aqy.2023.130","evidence":""}],"image":"./assets/illustrations/2fe77f6b8a73f2557d2459bb3a16256975a6d6462ce06e1d68a52cbd79b7238f.webp","cityName":"アテネ","imageUrl":"https://commons.wikimedia.org/wiki/File:South-East_view_of_the_Parthenon.jpg","fileTitle":"撮影画像の原典","credit":"Yair Haklai 撮影（2008年）。表示用にWebP化。","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/","relatedPlates":["plate_parthenon_east_frieze","plate_parthenon_plan"]},{"record":"w_athens_parthenon","key":"plate_parthenon_east_frieze","cityId":"w_athens","title":"神殿東面のフリーズ ― 布を扱う人々","medium":"現地・所蔵資料の写真","period":"","width":1780,"height":968,"study":true,"caption":"右では大人と子どもが大きな布を手にし、左では女性たちが腰掛けを運んでいる。","evidence":["東フリーズ第V板の中央にあたる。布をアテナ・ポリアスに捧げる衣「ペプロス」と見る有力な解釈がある。"],"imagination":["写真には現存する石の表面と欠損が写る。立体模型にはこの群像を東の前室の柱上に置いた。"],"alt":"神殿東面のフリーズ ― 布を扱う人々。右では大人と子どもが大きな布を手にし、左では女性たちが腰掛けを運んでいる。","sourceUrl":"https://parthenonfrieze.gr/en/explore-the-frieze/east-frieze/","sourceTitle":"アクロポリス博物館・修復局「東フリーズ」","sources":[{"title":"アクロポリス博物館・修復局「東フリーズ」","url":"https://parthenonfrieze.gr/en/explore-the-frieze/east-frieze/","evidence":""}],"image":"./assets/illustrations/88f607c5480c070289e2b5ed181d66d665f287aff6d853256b89242b94ce023d.webp","cityName":"アテネ","imageUrl":"https://commons.wikimedia.org/wiki/File:Peplos_scene_BM_EastV_cropped.JPG","fileTitle":"撮影画像の原典","credit":"Twospoonfuls 撮影（2008年）。図版と模型は写真を縮小して使用。","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0/"},{"record":"w_athens_parthenon","key":"plate_parthenon_plan","cityId":"w_athens","title":"パルテノン神殿の実測平面図","medium":"建築実測図","period":"18世紀後半の建築実測図","width":1500,"height":710,"study":true,"caption":"外周の丸い印をたどると列柱の並び方が分かる。内側には前室と神室を囲む壁の線が描かれている。","evidence":["ジェームズ・スチュアートとニコラス・レヴェットによる『アテネの古代建築』に収められた、18世紀後半の図版。","短辺で8本、長辺で17本。四隅の柱は両方の辺に含まれる。"],"imagination":["この古い実測図は刊行当時の調査に基づく。ゲームで訪れる室内と、神像の立つ位置を読むための手がかりにした。"],"alt":"パルテノン神殿の実測平面図。外周の丸い印をたどると列柱の並び方が分かる。内側には前室と神室を囲む壁の線が描かれている。","sourceUrl":"https://www.ysma.gr/en/monuments/parthenon/","sourceTitle":"アクロポリス修復局「パルテノン神殿」","sources":[{"title":"アクロポリス修復局「パルテノン神殿」","url":"https://www.ysma.gr/en/monuments/parthenon/","evidence":""}],"image":"./assets/illustrations/ced2af0e2c68df475a823f2ed4eeda6cf9e225b125fa31c8539d7dfe29827048.webp","cityName":"アテネ","imageUrl":"https://commons.wikimedia.org/wiki/File:The_plan_of_the_Parthenon_-_Stuart_James_%26_Revett_Nicholas_-_1787.jpg","fileTitle":"撮影画像の原典","credit":"James Stuart・Nicholas Revett『The Antiquities of Athens』所収。図版をWebP化。","license":"パブリックドメイン","licenseUrl":"https://creativecommons.org/publicdomain/mark/1.0/"},{"record":"w_athens_cella_athena","key":"plate_w_athens_cella_athena","cityId":"w_athens","title":"神室に立つアテナ・パルテノス","medium":"資料をもとにした復元想像図","period":"3世紀半ばを想定","width":1536,"height":1024,"study":true,"caption":"入口から光が届く神室に、黄金の衣と象牙の肌をもつ女神が立つ。右の手のひらに小さな勝利の女神ニケが載る。","evidence":["失われた巨像の材質と姿勢は古代の記述に伝わる。ローマ期の模刻には、ニケを持つ右手と左手側の盾が残る。"],"imagination":["顔立ち、金の反射、照明や色味は推定。隣の図版で、アテネ出土の大理石の模刻と比較できる。"],"alt":"神室に立つアテナ・パルテノス。入口から光が届く神室に、黄金の衣と象牙の肌をもつ女神が立つ。右の手のひらに小さな勝利の女神ニケが載る。","sourceUrl":"https://museum.classics.cam.ac.uk/collections/casts/varvakeion-athena-parthenos","sourceTitle":"ケンブリッジ大学古典考古学博物館「ヴァルヴァケイオンのアテナ」","sources":[{"title":"ケンブリッジ大学古典考古学博物館「ヴァルヴァケイオンのアテナ」","url":"https://museum.classics.cam.ac.uk/collections/casts/varvakeion-athena-parthenos","evidence":""},{"title":"アクロポリス修復局「パルテノン神殿」","url":"https://www.ysma.gr/en/monuments/parthenon/","evidence":""}],"image":"./assets/illustrations/000928b9a16625db6b15d8f86b404a620a761f6e93bc3a10690b14913d58b355.webp","cityName":"アテネ","credit":"ゲーム用復元想像図（AI生成）。","relatedPlates":["plate_varvakeion_athena","plate_athena_shield"]},{"record":"w_athens_cella_athena","key":"plate_varvakeion_athena","cityId":"w_athens","title":"古代の模刻 ― ヴァルヴァケイオンのアテナ","medium":"現地・所蔵資料の写真","period":"紀元3世紀前半","width":999,"height":1850,"study":true,"caption":"ローマ帝政期に大理石で小さく写した像。アテネ国立考古学博物館所蔵、番号129。","evidence":["女神の右手にはニケ、左側には丸い盾と蛇が見える。右腕の下には細い支柱がある。"],"imagination":["古代の模刻から原像の姿勢を推定できる。小像の支柱や細かな形を、そのまま原像の構造と断定することはできない。"],"alt":"古代の模刻 ― ヴァルヴァケイオンのアテナ。ローマ帝政期に大理石で小さく写した像。アテネ国立考古学博物館所蔵、番号129。","sourceUrl":"https://museum.classics.cam.ac.uk/collections/casts/varvakeion-athena-parthenos","sourceTitle":"ケンブリッジ大学古典考古学博物館「ヴァルヴァケイオンのアテナ」","sources":[{"title":"ケンブリッジ大学古典考古学博物館「ヴァルヴァケイオンのアテナ」","url":"https://museum.classics.cam.ac.uk/collections/casts/varvakeion-athena-parthenos","evidence":""}],"image":"./assets/illustrations/ece190e31b3eb02fcdb0b3af06fbdd2639e3f6aa87ed10245dee3fbd34f068a6.webp","cityName":"アテネ","imageUrl":"https://commons.wikimedia.org/wiki/File:Athena_Varvakeion_-_front-_NAMA_129.jpg","fileTitle":"撮影画像の原典","credit":"Dorieo (Jerónimo Roure Pérez), Wikimedia Commons (License CC-BY-SA 4.0)。表示用に縮小・WebP化。","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},{"record":"w_athens_cella_athena","key":"plate_athena_shield","cityId":"w_athens","title":"アテナの盾の浮彫 ― ストラングフォードの盾","medium":"現地・所蔵資料の写真","period":"","width":1284,"height":1223,"study":true,"caption":"中央のゴルゴンの顔を囲んで、アマゾンたちとの戦いが表される。写真はモスクワのプーシキン美術館にある石膏複製。","evidence":["この石膏のもとになったローマ期の大理石の模刻は、大英博物館所蔵（1864,0220.18）。失われた盾の図柄を伝える手がかりになる。"],"imagination":["ゲームでは写真から現存部分の起伏を取り出し、曲面と金属の色調に合わせた。原像の盾の正確な色合いは伝わらない。"],"alt":"アテナの盾の浮彫 ― ストラングフォードの盾。中央のゴルゴンの顔を囲んで、アマゾンたちとの戦いが表される。写真はモスクワのプーシキン美術館にある石膏複製。","sourceUrl":"https://www.britishmuseum.org/collection/object/G_1864-0220-18","sourceTitle":"大英博物館「ストラングフォードの盾」","sources":[{"title":"大英博物館「ストラングフォードの盾」","url":"https://www.britishmuseum.org/collection/object/G_1864-0220-18","evidence":""},{"title":"ケンブリッジ大学古典考古学博物館「ヴァルヴァケイオンのアテナ」","url":"https://museum.classics.cam.ac.uk/collections/casts/varvakeion-athena-parthenos","evidence":""}],"image":"./assets/illustrations/5e272c999ad57dc957f8523c79a70d621dadd91211fe452f94ca3ab80c10b0eb.webp","cityName":"アテネ","imageUrl":"https://commons.wikimedia.org/wiki/File:Strangfrod_shield_pushkin.jpg","fileTitle":"撮影画像の原典","credit":"shakko 撮影（2009年）。図版はWebP化。3Dの盾には石膏複製の一部を切り抜き、金属調に色を変えて使用。","license":"CC BY 3.0","licenseUrl":"https://creativecommons.org/licenses/by/3.0/"},{"record":"w_rome_pantheon","key":"plate_w_rome_pantheon","cityId":"w_rome","title":"パンテオンの天窓を仰ぐ","medium":"現地・所蔵資料の写真","period":"","width":1280,"height":720,"study":true,"caption":"中央の天窓から光が入り、その周囲を輪のように格天井が取り巻く。","evidence":["円堂の内径と、床から天窓までの高さはともに約43メートル。天井のくぼみは上へ向かうほど小さくなる。"],"imagination":["写真は現在の円蓋を真下から見上げたもの。ゲームの模型は内部の構造を見通せるように一部を切り開いた。"],"alt":"パンテオンの天窓を仰ぐ。中央の天窓から光が入り、その周囲を輪のように格天井が取り巻く。","sourceUrl":"https://direzionemuseiroma.cultura.gov.it/pantheon/","sourceTitle":"ローマ国立博物館局「パンテオン」","sources":[{"title":"ローマ国立博物館局「パンテオン」","url":"https://direzionemuseiroma.cultura.gov.it/pantheon/","evidence":""}],"image":"./assets/illustrations/23d19fc468bf82700953f7a6421d3851abc2ee35516dc43b763bdc2e23e64669.webp","cityName":"ローマ","imageUrl":"https://commons.wikimedia.org/wiki/File:Interior_oculus_of_the_Rome_Pantheon.jpg","fileTitle":"撮影画像の原典","credit":"T. Le Berre 撮影（2019年）。表示用に縮小・WebP化。","license":"CC BY-SA 4.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/4.0/"},{"record":"w_rome_severan_arch","key":"plate_w_rome_severan_arch","cityId":"w_rome","title":"ローマの広場に立つセウェルスの凱旋門","medium":"現地・所蔵資料の写真","period":"","width":1800,"height":1348,"study":true,"caption":"西側から望む三連の門。幅の広い中央のアーチと、両脇の小さいアーチの上に碑文が渡る。","evidence":["203年に奉献された。大きな浮彫にはローマとパルティアの戦争が表されている。"],"imagination":["現在の門を撮影した写真。ゲーム模型の浮彫には、この写真から抜き出した部分も使用した。"],"alt":"ローマの広場に立つセウェルスの凱旋門。西側から望む三連の門。幅の広い中央のアーチと、両脇の小さいアーチの上に碑文が渡る。","sourceUrl":"https://colosseo.it/evento/l-arco-di-settimio-severo-si-racconta-il-cantiere-di-manutenzione-straordinaria/","sourceTitle":"コロッセオ考古学公園「セプティミウス・セウェルスの凱旋門」","sources":[{"title":"コロッセオ考古学公園「セプティミウス・セウェルスの凱旋門」","url":"https://colosseo.it/evento/l-arco-di-settimio-severo-si-racconta-il-cantiere-di-manutenzione-straordinaria/","evidence":""}],"image":"./assets/illustrations/4ba3433706f58071607c9fa0b57af3bd2c8136c830642c3dbef36c475e76645c.webp","cityName":"ローマ","imageUrl":"https://commons.wikimedia.org/wiki/File:Septimius_Severus_arch.jpg","fileTitle":"撮影画像の原典","credit":"Jensens 撮影（2008年）。表示用に縮小・WebP化。","license":"パブリックドメイン","licenseUrl":"https://commons.wikimedia.org/wiki/File:Septimius_Severus_arch.jpg#Licensing","relatedPlates":["plate_severan_arch_plinth"]},{"record":"w_rome_severan_arch","key":"plate_severan_arch_plinth","cityId":"w_rome","title":"凱旋門の柱の台座に彫られた人々","medium":"現地・所蔵資料の写真","period":"","width":1314,"height":1850,"study":true,"caption":"柱を受ける四角い台座に、人の体や衣の折り目が浮き出している。","evidence":["門に近づくと、アーチの上の大きな場面に加えて、柱の足元にも捕虜や兵士を表す人物像が並ぶことがわかる。"],"imagination":["模型の台座に現地写真の一部を抜き出して配した。欠損の程度は、撮影時の石の状態による。"],"alt":"凱旋門の柱の台座に彫られた人々。柱を受ける四角い台座に、人の体や衣の折り目が浮き出している。","sourceUrl":"https://colosseo.it/evento/l-arco-di-settimio-severo-si-racconta-il-cantiere-di-manutenzione-straordinaria/","sourceTitle":"コロッセオ考古学公園「セプティミウス・セウェルスの凱旋門」","sources":[{"title":"コロッセオ考古学公園「セプティミウス・セウェルスの凱旋門」","url":"https://colosseo.it/evento/l-arco-di-settimio-severo-si-racconta-il-cantiere-di-manutenzione-straordinaria/","evidence":""}],"image":"./assets/illustrations/4b4ba04c9b5f3401121c76a5dc3ca484bdbafc79ebec37f9968a80a8d244dd96.webp","cityName":"ローマ","imageUrl":"https://commons.wikimedia.org/wiki/File:Arch_of_Septimius_Severus_-_Rome,_Italy_-_DSC01610.jpg","fileTitle":"撮影画像の原典","credit":"Daderot 撮影（2019年）。図版は縮小・WebP化、台座の模型には部分を使用。","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"},{"record":"w_athens_agora","key":"plate_w_athens_agora","cityId":"w_athens","title":"アレオパゴスの丘から見たアゴラ","medium":"現地・所蔵資料の写真","period":"","width":1780,"height":1187,"study":true,"caption":"丘の下に広場が開ける。ヘファイストス神殿と、復元されたアッタロスの柱廊が見える。","evidence":["アゴラは市場であり、市民の集まる行政の中心でもあった。発掘で得られた重りや計量器は、ものを測って取引した営みを伝える。"],"imagination":["2019年の遺跡の写真。写っている現代の市街や後世の建物を、3世紀の地図には描いていない。"],"alt":"アレオパゴスの丘から見たアゴラ。丘の下に広場が開ける。ヘファイストス神殿と、復元されたアッタロスの柱廊が見える。","sourceUrl":"https://www.ascsa.edu.gr/excavations/athenian-agora/about-the-excavations","sourceTitle":"アテネ・アメリカ古典学研究所「アゴラ発掘」","sources":[{"title":"アテネ・アメリカ古典学研究所「アゴラ発掘」","url":"https://www.ascsa.edu.gr/excavations/athenian-agora/about-the-excavations","evidence":""}],"image":"./assets/illustrations/a0eb8419749624c4b001343dc662611fcb867fe8a1d8fe0bec699da830dc6b48.webp","cityName":"アテネ","imageUrl":"https://commons.wikimedia.org/wiki/File:Panoramic_view_of_the_archaeological_site_of_the_Ancient_Agora_from_the_Areopagus.jpg","fileTitle":"撮影画像の原典","credit":"George E. Koronaios 撮影（2019年）。表示用に縮小・WebP化。","license":"CC0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/"},{"record":"w_rome_portus","key":"plate_w_rome_portus","cityId":"w_rome","title":"宇宙から見たローマの港ポルトゥス","medium":"衛星観測画像","period":"","width":1780,"height":1768,"study":true,"caption":"ティベリス川の河口近くに、直線で六角形に区切られた水面が見える。トラヤヌス帝が整備した内港の跡だ。","evidence":["外洋船の積荷はこの港と運河を経てティベリス川に入り、川を上ってローマに届いた。"],"imagination":["2014年のASTER衛星画像。植生などの違いを見分けるため、実際の景色とは異なる色で表示している。海岸線も古代から移動した。"],"alt":"宇宙から見たローマの港ポルトゥス。ティベリス川の河口近くに、直線で六角形に区切られた水面が見える。トラヤヌス帝が整備した内港の跡だ。","sourceUrl":"https://ostiaantica.cultura.gov.it/en/sites/imperial-harbours-of-claudius-and-trajan/","sourceTitle":"オスティア・アンティカ考古学公園「皇帝たちの港」","sources":[{"title":"オスティア・アンティカ考古学公園「皇帝たちの港」","url":"https://ostiaantica.cultura.gov.it/en/sites/imperial-harbours-of-claudius-and-trajan/","evidence":""},{"title":"NASA Earth Observatory「古代ローマの港湾都市」","url":"https://science.nasa.gov/earth/earth-observatory/ancient-romes-port-city-85488/","evidence":""}],"image":"./assets/illustrations/e7bb7b0ff52bca225c971c25ab9df785a32977028f00a1add524d45e22548c2e.webp","cityName":"ローマ","imageUrl":"https://commons.wikimedia.org/wiki/File:Portus,_Italy_(ASTER).jpg","fileTitle":"撮影画像の原典","credit":"NASA/METI/AIST/Japan Space Systems, and U.S./Japan ASTER Science Team（2014年）。表示用に縮小・WebP化。","license":"NASA/JPL 画像利用条件","licenseUrl":"https://www.jpl.nasa.gov/jpl-image-use-policy/"}]);
         data.landmarks.push(...[{"key":"plate_w_tuna_galleries_ibises","record":"w_tuna_galleries_ibises","title":"布に包まれたトキと埋葬壺（復元図）","medium":"考古資料にもとづく想像図","width":1536,"height":1024,"caption":"細長い包みを手前に、蓋をした素焼きの壺を奥に描いた。トキの包みを間近で見るための復元図。","evidence":["トゥナの発掘調査によると、プトレマイオス朝後期の一画では、壺を積んだ最上段に布を巻いたトキのミイラがそのまま横たえられていた。長さが約80センチに達するものや、金箔を貼った木製のくちばしを添えたものもあった。","発掘した容器や棺に納められていた鳥の数から、ミュンヘン大学の調査チームは、墓地全体に葬られたアフリカクロトキを100万羽以上と推定している。"],"imagination":["包みを見分けやすいよう、図では一部を手前の岩棚に並べた。包帯の巻き方、光の向き、壺の個数と配置は作画上の推定。"],"alt":"岩をくり抜いた地下の一室。手前の岩棚に布を巻いたトキの細長い包みが十数体並び、奥に赤褐色の壺が重なる復元図。","sources":[{"title":"現地の発掘写真を見る（図2、205頁）","url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=3","evidence":"トゥナの地下回廊で、土器が積み重なったまま発見された様子。"},{"title":"トゥナのC回廊・A-33支廊で見つかったトキのミイラ（図15、213頁）","url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=11","evidence":"発掘されたミイラの布の巻き方と輪郭がわかる写真。"},{"title":"A. von den Driesch ほか、ヘルモポリスの聖鳥の発掘報告、228頁","url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=26","evidence":"壺の上に納められたトキのミイラの長さと、木製のくちばしについて。"},{"title":"ミュンヘン大学の動物考古学調査","url":"https://www.palaeo.vetmed.uni-muenchen.de/f_palaeoanatomie/afrika/aegypten_tuna/index.html","evidence":"埋葬された聖鳥の種と、墓地全体の規模の推定。"},{"title":"トゥナ出土のトキのミイラに使われた布と巻き方（Tarek ほか、315–321頁）","url":"https://www.sidestone.com/openaccess/9789088907722.pdf#page=319","evidence":"大エジプト博物館が所蔵するトゥナ出土例には、横に帯を渡したものや、斜めに交差させたものがある。"}],"credit":"ゲーム用復元画（AI生成）","sourceUrl":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=26","sourceTitle":"ミイラの発掘報告","fieldPhotos":[{"url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=11","title":"トゥナ出土のミイラを見る（PDF・図15）"},{"url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=3","title":"現地の埋葬壺の写真を見る（PDF・図2）"}],"cityId":"w_tuna_el_gebel","cityName":"トゥナ・エル＝ゲベル","study":true,"image":"./assets/illustrations/6cf36bb469a9f1f11c149adb4dad4d21f72c4affbc3d8db1929ab44872e07431.webp","period":"","relatedPlates":["plate_tuna_comparison_ibis","plate_w_tuna_galleries_vessels"],"compareInGallery":true},{"record":"w_tuna_el_gebel_sanctuary","key":"plate_w_tuna_el_gebel_sanctuary","title":"トゥナ・エル・ゲベルの動物墓地入口","medium":"現地写真","period":"2004年3月撮影","caption":"砂地に低い建物が立ち、二つの戸口が見える。ここはアシュムネインの西に広がる動物墓地の現在の入口。地下には、トト神の聖鳥アフリカクロトキと聖獣ヒヒを葬った回廊が続く。","alt":"日差しを受けた砂地と、岩山の手前に並ぶ低い建物。正面に暗い入口が見える。","evidence":["古代のヘルモポリスから西へおよそ10 kmの砂漠に墓地がある。","発掘調査で、岩盤を掘った地下の四つの回廊群と、動物を納めた壺や棺が確認された。"],"imagination":["ゲームの地上から地下へ下りる道と灯火の位置は、現地に残る構造をもとに組み直した。"],"sources":[{"title":"フロスマン＝シュッツェによる動物墓地の発掘報告","url":"https://www.persee.fr/doc/bsfe_0037-9379_2014_num_190_1_1222?pageId=T1_10","evidence":""},{"title":"ドイツ・エジプト調査隊による遺跡紹介","url":"https://tuna-el-gebel.com/en/site.html","evidence":""}],"credit":"撮影 Roland Unger（2004年）。縮小・WebP変換。","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/","sourceUrl":"https://commons.wikimedia.org/wiki/File:TunaGebelAnimalNecropolis.jpg","imageUrl":"https://upload.wikimedia.org/wikipedia/commons/a/a5/TunaGebelAnimalNecropolis.jpg","sourceTitle":"Roland Unger／Wikimedia Commons","width":1780,"height":1187,"cityId":"w_tuna_el_gebel","cityName":"トゥナ・エル＝ゲベル","study":true,"image":"./assets/illustrations/104e7440c0f913c54b606327461e746f49870264b0ab2c4422e5f39e31dfeccc.webp","relatedPlates":["plate_tuna_excavated_ibis"],"compareInGallery":true},{"record":"w_tuna_galleries_ibises","key":"plate_tuna_comparison_ibis","title":"アビュドス出土のトキのミイラ","medium":"出土品の写真（比較資料）","period":"紀元前400年頃～紀元後100年頃","caption":"長さ41 cmの鳥を亜麻布で包んでいる。1912～13年、アビュドスのトキ墓地で出土した。トゥナの地下で見た包みと形や布の重なりを比べられる。","alt":"細い一端から厚くなる、褐色の亜麻布に包まれたトキ。側面に黒っぽい筋がある。","evidence":["染めた亜麻布と染めていない亜麻布を用いている。","メトロポリタン美術館によるX線写真の再調査で、中に保存状態のよいトキが確認された。"],"imagination":[],"sources":[{"title":"トゥナのC回廊・A-33支廊で見つかったトキのミイラ（図15、213頁）","url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=11","evidence":"発掘されたミイラの布の巻き方と輪郭がわかる写真。"},{"title":"メトロポリタン美術館所蔵 13.186.8","url":"https://www.metmuseum.org/art/collection/search/552096","evidence":""},{"title":"トゥナなどで採取した聖鳥を調べた研究","url":"https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0223964","evidence":""},{"title":"トゥナ・エル・ゲベルの地下回廊C・A-33で見つかったトキの実写（図15・213頁）","url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=11","evidence":""}],"credit":"The Metropolitan Museum of Art, New York, Gift of Egypt Exploration Fund, 1913（13.186.8）。縮小・WebP変換。","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","sourceUrl":"https://commons.wikimedia.org/wiki/File:Sacred_animal_mummy_of_an_ibis_MET_LC-13_186_8_EGDP023850.jpg","imageUrl":"https://upload.wikimedia.org/wikipedia/commons/d/dc/Sacred_animal_mummy_of_an_ibis_MET_LC-13_186_8_EGDP023850.jpg","sourceTitle":"The Metropolitan Museum of Art／Wikimedia Commons","width":1780,"height":1187,"fieldPhotos":[{"url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=11","title":"トゥナ出土のミイラを見る（PDF・図15）"}],"cityId":"w_tuna_el_gebel","cityName":"トゥナ・エル＝ゲベル","study":true,"image":"./assets/illustrations/149edc3570ef8ff4e39e67cae8c580e3d7f7e34401be2fa074739dd4a275e5f9.webp","relatedPlates":["plate_w_tuna_galleries_ibises","plate_w_tuna_galleries_vessels"],"compareInGallery":true},{"record":"w_tuna_galleries_vessels","key":"plate_w_tuna_galleries_vessels","title":"アビュドス出土のトキの埋葬壺","medium":"出土品の写真（比較資料）","period":"紀元前400年頃～紀元後100年頃","caption":"赤褐色の細長い土器にトキのミイラを納めた例。1912～13年にアビュドスのトキ墓地で出土した。トゥナでも土器を使って鳥を埋葬した。","alt":"丸みのある細長い壺を金属製の台で支え、その右下に外した栓が置かれる。","evidence":["メトロポリタン美術館の所蔵番号は13.186.4a–c。","トゥナでは、壺を積み重ねた地下の回廊と、壁面を掘って設けた埋葬用のくぼみが調査されている。"],"imagination":[],"sources":[{"title":"現地の発掘写真を見る（図2、205頁）","url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=3","evidence":"トゥナの地下回廊で、土器が積み重なったまま発見された様子。"},{"title":"メトロポリタン美術館所蔵 13.186.4a–c","url":"https://www.metmuseum.org/art/collection/search/552293","evidence":""},{"title":"フロスマン＝シュッツェによる動物墓地の発掘報告","url":"https://www.persee.fr/doc/bsfe_0037-9379_2014_num_190_1_1222?pageId=T1_10","evidence":""},{"title":"シュタインマンによる現地の埋葬容器の実測","url":"https://www.ibaes.de/ibaes4/steinmann/text.pdf","evidence":""},{"title":"トゥナの壺が現地に残る地下回廊の実写（図6・163頁）","url":"https://books.ub.uni-heidelberg.de/propylaeum/catalog/view/1362/2330/123790#page=90","evidence":""}],"credit":"撮影 Gustavo Camps／The Metropolitan Museum of Art, New York, Gift of Egypt Exploration Fund, 1913（13.186.4a–c）。縮小・WebP変換。","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","sourceUrl":"https://commons.wikimedia.org/wiki/File:Sacred_animal_mummy_of_an_ibis_inside_a_jar_MET_13.186.4a-c_EGDP010292.jpg","imageUrl":"https://upload.wikimedia.org/wikipedia/commons/b/b4/Sacred_animal_mummy_of_an_ibis_inside_a_jar_MET_13.186.4a-c_EGDP010292.jpg","sourceTitle":"The Metropolitan Museum of Art／Wikimedia Commons","width":1233,"height":1850,"fieldPhotos":[{"url":"https://www.austriaca.at/0xc1aa5572_0x0011442a.pdf#page=3","title":"現地の埋葬壺の写真を見る（PDF・図2）"}],"cityId":"w_tuna_el_gebel","cityName":"トゥナ・エル＝ゲベル","study":true,"image":"./assets/illustrations/3a8aefdcde432359f6a7eebae20d1287d423c508c040a4df42ec6e93d7a84c65.webp","relatedPlates":["plate_w_tuna_galleries_ibises","plate_tuna_comparison_ibis"],"compareInGallery":true},{"record":"w_tuna_el_gebel_sanctuary","key":"plate_tuna_excavated_ibis","title":"トゥナ出土のトキ像","medium":"出土品の写真","period":"プトレマイオス朝時代（紀元前323～30年頃）","caption":"前に折りたたんだ脚、細長く湾曲するくちばし、丸みのある木の胴。トト神の聖鳥が休む姿を、木と青銅で表した。東京国立博物館がトゥナ出土と記録する作品。","alt":"長く曲がる黒褐色のくちばしと、黄褐色の木の胴をもつトキ像を真横から見た写真。脚を前に折り、台の上に身を低くしている。","evidence":["東京国立博物館の所蔵番号はTJ-4832。エジプト文化情報省が寄贈した。","アフリカクロトキは文字と知恵の神トトを表す動物の一つで、聖域には鳥の像もミイラも奉納された。"],"imagination":[],"sources":[{"title":"東京国立博物館の所蔵品解説と出土地","url":"https://www.tnm.jp/modules/r_collection/index.php?colid=TJ4832&controller=dtl&lang=ja","evidence":""},{"title":"国立文化財機構の所蔵品データと別角度の写真","url":"https://colbase.nich.go.jp/collection_items/tnm/TJ-4832?locale=ja","evidence":""}],"credit":"撮影 Firedrop（2013年）。東京国立博物館所蔵 TJ-4832。縮小・WebP変換。","license":"CC BY-SA 3.0","licenseUrl":"https://creativecommons.org/licenses/by-sa/3.0/","sourceUrl":"https://commons.wikimedia.org/wiki/File:Ibis%2C_Wooden_body_with_copper-bronze_parts%2C_Ptolemaic_period%2C_304-30_B.C._profile.tiff","imageUrl":"https://upload.wikimedia.org/wikipedia/commons/0/05/Ibis%2C_Wooden_body_with_copper-bronze_parts%2C_Ptolemaic_period%2C_304-30_B.C._profile.tiff","sourceTitle":"Firedrop／Wikimedia Commons","width":1280,"height":853,"cityId":"w_tuna_el_gebel","cityName":"トゥナ・エル＝ゲベル","study":true,"image":"./assets/illustrations/9c9f9799e1bf775be7b8fa6ebb4cb1c25d0afa43e1f3671e4b1c227ced634b6d.webp","relatedPlates":["plate_w_tuna_el_gebel_sanctuary"],"compareInGallery":true}]);
-        data.landmarks.push(...FIELD_PAINTINGS.values(), ...studyCatalogue.items, ...scenes);
+        data.landmarks.push(...FIELD_PAINTINGS.values(), ...studyCatalogue.items, ...scenes, ...CITY_VIEWS.items);
         catalogue = data;
         return data;
       }).catch(error => { cataloguePromise = null; throw error; });
@@ -278,7 +741,9 @@ const landmarkGallery = (() => {
 
   function render() {
     const item = catalogue.landmarks[index];
-    const count = catalogue.landmarks.length;
+    const citySeries = item.cityView && ['都市風景','city views'].includes(byId('studyGalleryFilter').value.trim().toLowerCase());
+    const count = citySeries ? CITY_VIEWS.items.length : catalogue.landmarks.length;
+    const position = citySeries ? CITY_VIEWS.items.indexOf(item) + 1 : index + 1;
     byId('landmarkGalleryPlace').textContent = item.cityName;
     byId('landmarkGalleryTitle').textContent = item.title;
     byId('landmarkGalleryPeriod').textContent = [item.medium,item.period].filter(Boolean).join('　｜　');
@@ -311,8 +776,8 @@ const landmarkGallery = (() => {
       interpretation.append(views);
     }
     byId('landmarkImaginationHeading').textContent=item.study?'年代・図版を読む手がかり':'推定と想像で補ったこと';
-    byId('landmarkGalleryCounter').textContent = `${index + 1} / ${count}`;
-    byId('landmarkGalleryAnnounce').textContent = `${index + 1} / ${count}　${item.title}`;
+    byId('landmarkGalleryCounter').textContent = `${position} / ${count}`;
+    byId('landmarkGalleryAnnounce').textContent = `${position} / ${count}　${item.title}`;
     paragraphs(byId('landmarkEvidence'), item.evidence);
     paragraphs(byId('landmarkImagination'), item.imagination);
     byId('landmarkSources').replaceChildren(...item.sources.filter(source => /^https?:\/\//i.test(source.url)).map(source => {
@@ -343,7 +808,8 @@ const landmarkGallery = (() => {
     byId('landmarkGalleryBody').scrollTop = 0;
     byId('landmarkGalleryContent').classList.remove('hidden');
     byId('landmarkGalleryLoading').classList.add('hidden');
-    FIELD_RULES.rewardReading('gallery:' + item.key);
+    // Browsing from the title must never create or modify a save.
+    if (byId('prologueModal').classList.contains('hidden')) FIELD_RULES.rewardReading('gallery:' + item.key);
     updatePicker();
   }
 
@@ -373,7 +839,7 @@ const landmarkGallery = (() => {
           : data.landmarks.findIndex(item => item.cityId === (zone.parentCity || zone.id));
       }
       index = selected < 0 ? 0 : selected;
-      byId('studyGalleryFilter').value = '';
+      byId('studyGalleryFilter').value = data.landmarks[index].cityView ? CITY_VIEWS.series() : '';
       byId('studyGalleryFilter').disabled = false;
       render();
     } catch {
@@ -396,7 +862,8 @@ const landmarkGallery = (() => {
     if (!catalogue || !isOpen()) return;
     const query = byId('studyGalleryFilter').value.trim().toLocaleLowerCase();
     const current = catalogue.landmarks[index];
-    filteredItems = query ? catalogue.landmarks.filter(item =>
+    const series = query === 'city views' || query === '都市風景';
+    filteredItems = series ? CITY_VIEWS.items : query ? catalogue.landmarks.filter(item =>
       [item.title, item.cityName, item.medium, item.period, item.caption].join(' ').toLocaleLowerCase().includes(query)
     ) : catalogue.landmarks;
     const read = new Set(state.readingHistory);

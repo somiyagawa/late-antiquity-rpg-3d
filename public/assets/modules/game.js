@@ -35,7 +35,7 @@ function preloadCharacterAtlas(){
   Object.entries(portraits).forEach(([key,sprite])=>{const url=characterPortraitUrl(sprite);if(url)PORTRAITS[key]=url;});
   NODES.forEach(node=>{const url=characterPortraitUrl(resolveSpeciesSpriteKey('',node.id,'trainer'));if(url)node.portrait=url;});
   document.querySelectorAll('img[data-portrait]').forEach(img=>{const src=PORTRAITS[img.getAttribute('data-portrait')];if(src)img.src=src;});
-  if(state.battle){state.battle.enemyPortrait=(typeof studyLiveSource==='function'&&studyLiveSource(getOpponentProfile(state.battle)?.id))||characterPortraitUrl(resolveSpeciesSpriteKey(state.battle.wildSpeciesId,state.battle.nodeId,'trainer'));}
+  if(state.battle)applyOpponentIdentity(state.battle);
   if(state.currentTab==='battle'){renderBattleState();initBattleCanvas();}
   if(state.currentTab==='codex')renderCodexView();
   document.dispatchEvent(new Event('characters-ready'));
@@ -11962,6 +11962,43 @@ function interactWithTile(tx, ty, pointId=null) {
         `論勢を崩す、または${target}問正解で対話完了`;
     }
 
+    // A question can come from another town. The face and label follow the
+    // encounter first, and only follow the question in free practice.
+    const failedBattleFaces = new Set();
+    function battleFace(img, primary, fallback, focus) {
+      const usePrimary = !!primary && !failedBattleFaces.has(primary);
+      const url = usePrimary ? primary : fallback;
+      if (!url) return;
+      const framed = usePrimary && Number.isFinite(focus);
+      img.toggleAttribute('data-study-face',framed);
+      if (framed) img.style.setProperty('--study-face-x',focus + '%');
+      img.onerror = usePrimary && fallback && primary !== fallback ? () => {
+        failedBattleFaces.add(primary);
+        battleFace(img, '', fallback);
+      } : null;
+      if (img.getAttribute('src') !== url) img.src = url;
+    }
+    function renderBattleFaces(b, question) {
+      const profile = getOpponentProfile(b);
+      const free = !profile && (b.mode === 'review' || b.mode === 'practice');
+      const speaker = profile || (free && !question?.opponentName ? completeOpponentProfile(question?.nodeId) : null);
+      const id = speaker?.id;
+      const name = historicalBossShortName(historicalBossForBattle(b)) || speaker?.name || question?.opponentName || b.enemyName;
+      const label = document.getElementById('battleEnemyName');
+      label.textContent = name;
+      label.title = name;
+      const enemy = document.getElementById('battleEnemyImg');
+      const ja = document.documentElement.lang.startsWith('ja');
+      enemy.alt = ja ? name + 'の創作肖像' : 'Imagined portrait · ' + name;
+      const art = studyLiveSource(id);
+      const fallback = (loadedSpriteImgs[speaker?.sprite] && characterPortraitUrl(speaker.sprite)) || PORTRAITS.philosopher;
+      const other = profile ? b.enemyPortrait : question?.portrait || b.enemyPortrait;
+      battleFace(enemy, art || other, fallback, art ? studyPortraitFocus[id] : undefined);
+      const hero = document.getElementById('battleAllyImg');
+      hero.alt = ja ? 'アッダーの創作肖像' : 'Imagined portrait of Addā';
+      battleFace(hero, './assets/scenes/battle-adda-79e9929a055a.jpg', PORTRAITS.adda);
+    }
+
     function renderBattleState() {
       migrateHistoricalNames();
       if (!state.battle) {
@@ -11990,20 +12027,10 @@ function interactWithTile(tx, ty, pointId=null) {
       document.getElementById("quizFeedbackPanel").setAttribute("aria-live", "polite");
       document.getElementById("battleOutcomePanel").setAttribute("aria-live", "polite");
       document.getElementById("battleEnemyTypeBadge").textContent = b.enemyType;
-      const stageRoles={adda:"アッダー",pattig:"パッティーグ",sasanian_scholar:"サーサーンの学者",palmyra_noble:"パルミラの名望家",roman_centurion:"ローマの軍人",greek_philosopher:"ギリシア語の学者",egyptian_priest:"神域の祭司",alchemist_zosimos:"パノポリスの学者",oasis_healer:"オアシスの療法師"};
-      const stageRole=stageRoles[resolveSpeciesSpriteKey(b.wildSpeciesId,b.nodeId,"trainer")];
-      document.getElementById("battleEnemyName").textContent=historicalBossShortName(historicalBossForBattle(b))||getOpponentProfile(b)?.name||qObj?.opponentName||stageRole||b.enemyName;
-      document.getElementById("battleEnemyName").title=b.enemyName;
+      renderBattleFaces(b, qObj);
       document.getElementById("battleEnemyLvLabel").textContent = canTalkBeforeBattle()?"話す":`Lv.${b.enemyLv}`;
       document.getElementById("battleEnemyRole").textContent = b.enemyRole;
-      const enemyImage = document.getElementById("battleEnemyImg");
-      const speakerProfile = getOpponentProfile(b);
-      const speakerId = !qObj?.opponentName || qObj.opponentName === speakerProfile?.name ? speakerProfile?.id : null;
-      const livePortrait = studyLiveSource(speakerId);
-      enemyImage.src = livePortrait || qObj?.portrait || b.enemyPortrait;
-      enemyImage.alt = (speakerProfile?.name || b.enemyName || '対話相手') + 'の創作肖像';
-      enemyImage.toggleAttribute('data-study-face',!!livePortrait);
-      if(livePortrait)enemyImage.style.setProperty('--study-face-x',studyPortraitFocus[speakerId]+'%');
+      // Both faces remain mounted between questions.
       document.getElementById("battleEnemyHpText").textContent = `${b.enemyHp} / ${b.enemyMaxHp}`;
       const opponentControl=document.getElementById('battleOpponentProfileBtn');opponentControl.dataset.action=canTalkBeforeBattle()?'battle-conversation':'opponent-profile';opponentControl.title=canTalkBeforeBattle()?'対戦相手と話す':'立場と史料を読む';opponentControl.setAttribute('aria-label',canTalkBeforeBattle()?`${b.enemyName}と話す`:`${b.enemyName}。論勢 ${b.enemyHp} / ${b.enemyMaxHp}。立場と史料を読む`);
       const eRatio = Math.max(0, b.enemyHp / b.enemyMaxHp);
@@ -12011,7 +12038,6 @@ function interactWithTile(tx, ty, pointId=null) {
       eBar.style.width = `${eRatio * 100}%`;
       eBar.className = `h-full transition-all duration-300 ${hpBarColor(eRatio)}`;
 
-      document.getElementById("battleAllyImg").src = PORTRAITS[lead.portrait] || PORTRAITS.adda;
       document.getElementById("battleAllyName").textContent = lead.name;
       document.getElementById("battleAllyTypeBadge").textContent = lead.type;
       document.getElementById("battleAllyLvText").textContent = `Lv.${lead.lv}`;
@@ -12831,7 +12857,8 @@ function drawBattleCourtyard(ctx,w,h,cityId,zone) {
         // Face each figure toward the opposing speaker.
         const lead = getLeadMember();
         const allyKey = lead ? resolveSpeciesSpriteKey(lead.speciesId, zone ? zone.cityNodeId : "ctesiphon", "player") : "adda";
-        const enemyKey = b ? resolveSpeciesSpriteKey(b.wildSpeciesId, b.nodeId || (zone && zone.cityNodeId), b.mode === "node" ? "gym" : "trainer") : "greek_philosopher";
+        const profileKey = b && (b.finaleChapter || b.part3Chapter) && getOpponentProfile(b)?.sprite;
+        const enemyKey = loadedSpriteImgs[profileKey] ? profileKey : b ? resolveSpeciesSpriteKey(b.wildSpeciesId, b.nodeId || (zone && zone.cityNodeId), b.mode === "node" ? "gym" : "trainer") : "greek_philosopher";
 
 
         const hudBottom = measuredHudBottom>0&&measuredHudBottom<h?measuredHudBottom:(h<=180?82:w<768?(h<280?100:h<320?132:154):165);
@@ -13210,7 +13237,7 @@ function loadAndRenderD3VectorMap(){
       document.getElementById("nodeCoordsBadge").textContent = `${node.lat.toFixed(2)}°N, ${node.lng.toFixed(2)}°E`;
       document.getElementById("nodeTitle").textContent = `${node.order}. ${node.name}`;
       document.getElementById("nodeAncientNames").textContent = node.ancientName;
-      document.getElementById("nodePortraitImg").src = node.portrait;
+      CITY_VIEWS.select(node.id);
       document.getElementById("nodeHistoryDesc").textContent = node.historyDesc;
       document.getElementById("atlasSiteContext").textContent = ATLAS_CITY_CONTEXT[node.id]?.note||"";
       document.getElementById("nodeOpponentName").textContent = node.opponentName+" ｜ "+cityBossStateText(node.id);
@@ -13523,7 +13550,7 @@ function openJourneyEpilogue(){
  if(state.clearedNodes.length<NODES.length){showToast('十三の調査印を集めると、旅の結びが開きます。');return;}
  document.getElementById('campMenuModal').classList.add('hidden');
  const art=document.getElementById('openingArrivalImage').src;
- document.getElementById('journeyEndingDocument').innerHTML=`<div class="journeyEndArt"><img src="${art}" alt="アレクサンドリアの港を表現したイメージ"><div><p>古代末期エジプト・メソポタミア冒険RPG</p><h3>旅の結び</h3></div></div><section class="journeyEndText"><p class="journeyKicker">十三の調査印</p><h3>言葉は、海を越えて。</h3><p>街の声、神殿の石、書記の残した言葉。あなたの旅の手帳には、異なる時代に生きた人々の痕跡が集まりました。</p><p>宣教史は、アッダーらの活動がアレクサンドリアまで及んだと伝えます。その道のりのすべてが明らかなわけではありません。分かることと、まだ分からないこと。その境目もまた、この旅の大切な記録です。</p><div class="journeyEndTotals"><span><b>${state.discoveredLandmarks.length}</b> 発見した史料</span><span><b>${state.roomFinds.length}</b> 室内の調査</span><span><b>${state.totalCorrect}</b> 正答</span></div><p>アッダーの旅に、最後まで同行してくださり、ありがとうございました。</p><div class="journeyEndActions"><button data-action="reader-close">探索をつづける</button><button data-action="journey-journal">旅の記録を読む</button><button data-action="reader-open" data-reader="credits">クレジット</button></div><p class="journeyFinePrint">この結びの文章はゲームのための創作です。宣教の記録は ${sourceLink('mission')} で確認できます。</p></section>`;
+ document.getElementById('journeyEndingDocument').innerHTML=`<div class="journeyEndArt"><img src="${art}" alt="アレクサンドリアの港を表現したイメージ"><div><p lang="en" data-no-i18n>LATE ANTIQUTY RPG</p><h3>旅の結び</h3></div></div><section class="journeyEndText"><p class="journeyKicker">十三の調査印</p><h3>言葉は、海を越えて。</h3><p>街の声、神殿の石、書記の残した言葉。あなたの旅の手帳には、異なる時代に生きた人々の痕跡が集まりました。</p><p>宣教史は、アッダーらの活動がアレクサンドリアまで及んだと伝えます。その道のりのすべてが明らかなわけではありません。分かることと、まだ分からないこと。その境目もまた、この旅の大切な記録です。</p><div class="journeyEndTotals"><span><b>${state.discoveredLandmarks.length}</b> 発見した史料</span><span><b>${state.roomFinds.length}</b> 室内の調査</span><span><b>${state.totalCorrect}</b> 正答</span></div><p>アッダーの旅に、最後まで同行してくださり、ありがとうございました。</p><div class="journeyEndActions"><button data-action="reader-close">探索をつづける</button><button data-action="journey-journal">旅の記録を読む</button><button data-action="reader-open" data-reader="credits">クレジット</button></div><p class="journeyFinePrint">この結びの文章はゲームのための創作です。宣教の記録は ${sourceLink('mission')} で確認できます。</p></section>`;
  openReader('journey-ending');
 }
 
@@ -13742,11 +13769,7 @@ function sourceLink(key){const s=SOURCES[key];return s?`<a class="sourceLink" hr
 let evidenceReturnFocus=null;
 const CITY_EVIDENCE={"ctesiphon":{"label":"クテシフォン","period":"サーサーン朝初期・3世紀","confidence":"中：都市複合体と一部の遺構。3世紀の全体平面・河道には不確実性。","visualFeatures":[{"description":"ティグリス川の両岸に広がる複数都市からなる景観。","evidence":"attested","source":0},{"description":"約230年に創建されたヴェー・アルダシールの城壁都市を参照。","evidence":"attested","source":0},{"description":"発掘された居住区と職人区を意識した低層の街区。","evidence":"attested","source":0},{"description":"日干し煉瓦・煉瓦と土色の壁面で描く低層住宅。","evidence":"comparative","source":0}],"avoidedFeatures":["現存ターク・イ・キスラーの巨大イーワーンを確実な3世紀宮殿として再現しない。一般にはホスロー1世期との関係が論じられる。","6世紀に属する可能性の高い豪華な化粧漆喰住宅を3世紀の標準としない。","5世紀に河道が変化したため、現代の川岸を3世紀の測量図と扱わない。"],"modelNote":"河岸と城壁・低層街区を模式化。宮殿の大アーチを都市の象徴として断定的に置かない。","sources":[{"title":"Jens Kröger, Ctesiphon, Encyclopaedia Iranica","url":"https://www.iranicaonline.org/articles/ctesiphon/"}]},"kirkuk":{"label":"カルハー／キルクーク","period":"3世紀の地域都市を示す模式景観","confidence":"低：テルと河川地形は参照可能だが、3世紀の街区・建物平面の直接資料が乏しい。","visualFeatures":[{"description":"ハーサ川に接する大きなテルを中心とした高低差。","evidence":"attested","source":0},{"description":"近代の市街に覆われた重層的な集落という地形的特徴。","evidence":"attested","source":0},{"description":"煉瓦・土壁の低層家屋と小さな中庭を一般的な地域建築として配置。","evidence":"comparative","source":0}],"avoidedFeatures":["現存・近代写真のオスマン期の家屋、モスク、廟、ミナレットを3世紀へ移さない。","後世の城塞の精密な街路や輪郭を3世紀の発掘復元図と呼ばない。"],"modelNote":"丘状の町と河川を主な識別要素にし、建物の配置は推定と明記する。","sources":[{"title":"Narmeen A. Muhammadameen, The Citadel of Kirkuk: Reconnaissance and Assessment of Its Archaeological Heritage (Arabic), University of Oxford Podcasts","url":"https://podcasts.ox.ac.uk/citadel-kirkuk-reconnaissance-and-assessment-its-archaeological-heritage-arabic"}]},"dura":{"label":"ドゥラ・エウロポス","period":"3世紀中葉・256年の包囲以前を参照","confidence":"高：街路・城壁・住宅・宗教建築の発掘資料。ただしゲーム配置は模式化。","visualFeatures":[{"description":"整然とした矩形街区と交差する街路。","evidence":"attested","source":0},{"description":"石材と日干し煉瓦を組み合わせた城壁。","evidence":"attested","source":0},{"description":"中央中庭を囲む住宅群と、北側のローマ軍関連施設。","evidence":"attested","source":0},{"description":"約240年に改修されたキリスト教集会所は住宅と同様の外観。","evidence":"attested","source":1},{"description":"中庭に面する集会室と小さな洗礼室。","evidence":"attested","source":1}],"avoidedFeatures":["大聖堂型の教会、ドーム、十字架の高塔を置かない。","256年以後も無傷で繁栄を続けた都市として断定しない。","隊商都市という古い一般化を確定的な都市機能としない。"],"modelNote":"格子状街路と住宅中庭が主役。防壁の門は必ず通行可能に保つ。","sources":[{"title":"Pierre Leriche, Dura Europos i. Archaeology and History, Encyclopaedia Iranica","url":"https://www.iranicaonline.org/articles/dura-europos/dura-europos-i-archaeology-and-history/"},{"title":"Yale University Art Gallery, Christian Building","url":"https://duraeuropos.artgallery.yale.edu/christian-building"}]},"palmyra":{"label":"タドモル／パルミラ","period":"3世紀前半〜中葉を参照","confidence":"高：列柱道路・神殿・アゴラ・劇場。ただし細部の復元高さは模式。","visualFeatures":[{"description":"柱から突出する像台をもつ列柱道路。","evidence":"attested","source":0},{"description":"四辺を屋根付き柱廊が囲む矩形アゴラ。","evidence":"attested","source":0},{"description":"アゴラの近くに位置する3世紀前半の劇場。","evidence":"attested","source":0},{"description":"東のオアシス端に立つベル神殿と大きな柱廊中庭。","evidence":"attested","source":1},{"description":"ベル神殿は矩形神殿の周囲を列柱が囲み、長辺西側に入口を置く。","evidence":"attested","source":1}],"avoidedFeatures":["中世の山城をローマ期の城塞として置かない。","ディオクレティアヌス期の改修を3世紀中葉の確定した姿として扱わない。","全ての通りを完全な直線格子に統一しない。"],"modelNote":"明るい石灰岩色、柱廊の陰影、砂漠とオアシスの対比。アーチ・劇場・広場を小さく模式化する。","sources":[{"title":"Aarhus University, Palmyrene Civic Culture","url":"https://projects.au.dk/archivearcheology/cultural-heritage-resources/virtual-exhibition-excavating-archives-narratives-from-20th-century-palmyra/excavating-archives-narratives-from-20th-century-palmyra/12"},{"title":"French Ministry of Culture / archaeological project, The Temple of Bel","url":"https://archeologie.culture.gouv.fr/palmyre/en/temple-bel"}]},"myoshormos":{"label":"ミュオス・ホルモス","period":"衰退期の3世紀前半。遅くとも3世紀中葉の放棄を考慮","confidence":"高：潟湖の港と終末年代。建物の立体形・稼働状態は慎重に模式化。","visualFeatures":[{"description":"紅海沿岸の潟湖を利用した港。現在の埋没した潟湖を古代に復して表現。","evidence":"attested","source":0},{"description":"砂州・浅い湾・乾燥した内陸への道をもつ海岸地形。","evidence":"attested","source":0},{"description":"港の繁栄が衰え、低層建物がまばらで一部は空家となった景観。","evidence":"attested","source":1},{"description":"小規模な船着場と倉庫状建物は精密復元ではなく港湾機能の模式表現。","evidence":"comparative","source":0}],"avoidedFeatures":["3世紀を通じて大艦隊や密集街区で繁栄した大港として描かない。","12世紀以後のイスラーム期建築や近代のクサイル城を置かない。","現代の深いマリーナやコンクリート護岸にしない。"],"modelNote":"低い岸辺・穏やかな浅水・風化した少数の建物で、衰退する港を示す。","sources":[{"title":"Lucy Blue (2007), Locating the Harbour: Myos Hormos/Quseir al-Qadim: a Roman and Islamic Port on the Red Sea Coast of Egypt, International Journal of Nautical Archaeology","url":"https://onlinelibrary.wiley.com/doi/10.1111/j.1095-9270.2007.00151.x"},{"title":"Brandon McDonald (2024), The Downturn of Egypt’s Eastern Desert in the Middle Roman Imperial Period, The Journal of Egyptian Archaeology 110 (1–2)","url":"https://doi.org/10.1177/03075133241273454"}]},"elephantine":{"label":"エレファンティネ","period":"ローマ期・3世紀を参照","confidence":"高：島・神殿・河岸施設と居住遺構。街区の高さ・屋根は模式化。","visualFeatures":[{"description":"第1急湍の北端、シュエネーに向き合うナイルの島。","evidence":"attested","source":0},{"description":"クヌム神殿とサテト神殿を核とする神域。","evidence":"attested","source":0},{"description":"ナイルの水位を測る河岸のナイロメーターと階段。","evidence":"attested","source":0},{"description":"アウグストゥス期に完成した河岸テラスと、ローマ期の港への階段。","evidence":"attested","source":0},{"description":"神域北方に確認されたプトレマイオス・ローマ期の二階建て住宅群。","evidence":"attested","source":0}],"avoidedFeatures":["6世紀の教会・神殿転用聖堂を3世紀に配置しない。","近代のアスワン施設やイスラーム期のモスクを混ぜない。","所在地不明の復元神殿を確定位置に置かない。"],"modelNote":"水に囲まれた起伏、石の神域、土色の住宅、河岸階段で描き分ける。","sources":[{"title":"Valeria Parisi, Elephantine, PAThs ERC / Sacri Lapides Aegypti","url":"https://paths-erc.eu/sacri-lapides-aegypti/elephantine/"},{"title":"Swiss Institute Cairo, Elephantine excavations","url":"https://www.swissinst.ch/html/elephantine.html"}]},"panopolis":{"label":"パノポリス","period":"ローマ期のアクミーム／パノポリス","confidence":"低〜中：ミン神殿と参道の一部。3世紀市街全体は不明。","visualFeatures":[{"description":"ミンの大きな神域が都市の重要な核となる。","evidence":"attested","source":0},{"description":"残存するプトレマイオス・ローマ期の神殿アプローチを参照する。","evidence":"attested","source":0},{"description":"石造神域と土壁住宅の素材差を用いるが、住宅形態は地域比較。","evidence":"comparative","source":0}],"avoidedFeatures":["現代市街下の未確認の街路を精密な発掘平面として示さない。","錬金術師専用の巨大研究塔やゾシモスの特定研究所を史実として置かない。","後世の大修道院や教会群を3世紀へ移さない。"],"modelNote":"神殿参道を識別要素とし、周辺住宅の配置は推定と表示する。","sources":[{"title":"UCL Digital Egypt, Upper Egyptian nome 9: Akhmim/Panopolis","url":"https://www.ucl.ac.uk/museums-static/digitalegypt/geo/nomeu9.html"}]},"lycopolis":{"label":"リュコポリス","period":"ローマ期のアシュート","confidence":"低〜中：地形と西方墓域。古代市街の建築配置は未確認。","visualFeatures":[{"description":"ナイルの氾濫原の都市と、西側の石灰岩の山地の対比。","evidence":"attested","source":0},{"description":"ゲベル・アシュート・アル＝ガルビーの墓域。","evidence":"attested","source":0},{"description":"西方オアシスへ向かう隊商路とナイル水運が交わる地勢。","evidence":"attested","source":0},{"description":"低層の土壁家屋は地域比較に基づく仮の配置。","evidence":"comparative","source":0}],"avoidedFeatures":["現在の市街下に埋没した神殿・道路を実測済みの平面として再現しない。","後代の修道院・聖人巡礼施設を無条件で3世紀に置かない。"],"modelNote":"背後の岩山と農耕地・河岸で都市の個性を出し、街区は模式図と明示する。","sources":[{"title":"Freie Universität Berlin / The Asyut Project, Ancient City","url":"https://www.geschkult.fu-berlin.de/en/e/theasyutproject/Ancient-City/index.html"}]},"kellis":{"label":"ケリス","period":"ローマ期、特に3世紀の建築相を参照","confidence":"高：住宅とトトゥ神殿。住宅出土文書の多くは3世紀末〜4世紀で、時期差に注意。","visualFeatures":[{"description":"日干し煉瓦の中庭住宅。","evidence":"attested","source":0},{"description":"小部屋の樽形ヴォールトと、大部屋の木・ヤシ材・泥漆喰の平屋根。","evidence":"attested","source":0},{"description":"屋根へ登る階段、壁のニッチ、調理用の炉。","evidence":"attested","source":0},{"description":"トトゥ神殿の石造聖所・柱廊・前庭と日干し煉瓦の周壁。","evidence":"attested","source":1},{"description":"神域西側の井戸と貯蔵施設。","evidence":"attested","source":1}],"avoidedFeatures":["4世紀のマニ教書簡・写本を全て3世紀の同時代文書としない。","後期の教会や聖堂を3世紀の確定建築として置かない。","失われた神殿の上部構造や彩色を断定しない。"],"modelNote":"オアシスの土壁住宅・白い漆喰の部分・小さなヴォールトが特徴。","sources":[{"title":"Monash University, Ancient Kellis: Houses 1, 2 and 3","url":"https://www.monash.edu/arts/philosophical-historical-indigenous-studies/ancient-kellis/areas-investigated/area-a/houses-1-2-and-3"},{"title":"Monash University, Ancient Kellis: Main Temple","url":"https://www.monash.edu/arts/philosophical-historical-indigenous-studies/ancient-kellis/areas-investigated/area-d/main-temple"}]},"narmouthis":{"label":"ナルムティス","period":"ローマ期のメディネト・マーディ","confidence":"高：神殿・ドロモス・ローマ期柱廊。市街の個々の建築年代は区別する。","visualFeatures":[{"description":"レネヌテトとソベクの古い神殿にプトレマイオス・ローマ期の施設が加わる。","evidence":"attested","source":0},{"description":"スフィンクス・獅子像を伴う南北のドロモス。","evidence":"attested","source":0},{"description":"日干し煉瓦の厚い周壁と南北の入口。","evidence":"attested","source":0},{"description":"北側のローマ期の柱廊中庭。","evidence":"attested","source":0},{"description":"参道と交差する街路で区切られた街区。","evidence":"attested","source":0}],"avoidedFeatures":["4〜6世紀の教会群を3世紀の景観として配置しない。","3世紀末の軍事施設を3世紀中葉の確実な建築として混ぜない。","メディネト・マーディ出土の4世紀写本を3世紀の出土状況として語らない。"],"modelNote":"参道・獅子像・厚い土壁・北側柱廊の軸線で識別する。通行路はゲーム用に縮約。","sources":[{"title":"University of Pisa, Medinet Madi excavation project","url":"https://egittologia.cfs.unipi.it/en/research/concluded-excavations/eng-medinet-madi/"}]},"memphis":{"label":"メンフィス／サッカラ","period":"ローマ期の都市と、すでに古いサッカラ墓域","confidence":"中：都市・墓域の地理的区分と遺構。中心神殿の精密な姿は不確実。","visualFeatures":[{"description":"ナイル流路の変遷と結びついた平地の都市。","evidence":"attested","source":0},{"description":"プタハ神の祭祀と工芸活動を都市の主要要素とする。","evidence":"attested","source":0},{"description":"市街から西方へ離れた砂漠台地のサッカラ墓域。","evidence":"attested","source":0},{"description":"既存の古い石造記念物と居住・作業空間を分けて示す。","evidence":"comparative","source":0}],"avoidedFeatures":["ピラミッドを市街中央に置かない。","新王国・末期王朝の宮殿を3世紀の新設建築としない。","プタハ神殿の位置・全体構造を完全に確定した平面として示さない。"],"modelNote":"河谷の町と西の砂漠墓域を背景と前景で分離。段状ピラミッドを置く場合は遠景の古い記念物。","sources":[{"title":"UCL Digital Egypt, Memphis: background information","url":"https://www.ucl.ac.uk/museums-static/digitalegypt/memphis/background.html"}]},"pelusium":{"label":"ペルシウム","period":"劇場を2〜3世紀とする推定年代と、古代デルタの地勢を参照","confidence":"中：劇場の年代は建築比較に基づく推定。都市の多くは後期ローマ・ビザンツ期で、年代を選別して用いる。","visualFeatures":[{"description":"ナイルのペルシオン支流の河口に位置したデルタの港町。","evidence":"attested","source":0},{"description":"建築比較から2〜3世紀と推定される劇場。巨大な円形闘技場とはしない。","evidence":"attested","source":0},{"description":"おそらく3世紀の小浴場。","evidence":"attested","source":0},{"description":"湿地状の基盤に対応する劇場の煉瓦造下部構造。","evidence":"attested","source":1}],"avoidedFeatures":["目立つ赤煉瓦の要塞は6世紀なので3世紀の城壁として複製しない。","5世紀末以後の円堂教会・巡礼施設を置かない。","地球物理調査で提案された街区を、3世紀の確定平面と断定しない。"],"modelNote":"湿ったデルタの低地・煉瓦の小劇場・控えめな港湾要素で描き分ける。","sources":[{"title":"4CARE research project, Pelusium site record","url":"https://4care-skos.mf.no/4care-sites/46/"},{"title":"Polish archaeological mission, Tell Farama (Pelusium): Preliminary Report","url":"https://repozytorium.lectorium.edu.pl/bitstream/handle/item/1112/Tell_farama_Pelusium_Preliminary_report%281%29.pdf?isAllowed=y&sequence=1"}]},"alexandria":{"label":"アレクサンドリア","period":"ローマ期・3世紀の海港都市","confidence":"高：港・道路の基本構造と住宅。海岸線や灯台上部は復元上の不確実性。","visualFeatures":[{"description":"ファロス島と本土を結ぶヘプタスタディオンによって分かれる二つの海港。","evidence":"attested","source":0},{"description":"大通りと交差街路からなる都市の骨格。","evidence":"attested","source":0},{"description":"海港に加え、南側にはマレオティス湖の港。","evidence":"attested","source":0},{"description":"ファロスの灯台を象徴として扱うが、高さ・上部形状は模式。","evidence":"attested","source":0},{"description":"コム・エル＝ディッカの2〜3世紀の住宅区を参照する。","evidence":"attested","source":1}],"avoidedFeatures":["コム・エル＝ディッカの4世紀以後の大浴場・劇場・講義室群を3世紀へ移さない。","現代の海岸線を古代の正確な海岸線として使わない。","カイトベイ要塞・後代のモスクや教会を混ぜない。"],"modelNote":"都市の規模は縮約し、明るい石造柱廊・海面・港の灯台で都市性を表現する。","sources":[{"title":"Centre d’Études Alexandrines, The Harbours of Alexandria in Antiquity","url":"https://www.cealex.org/promotion-and-dissemination/exhibitions/the-harbours-of-alexandria/harbours-antiquity/"},{"title":"Adam Łukaszewicz, Lecture Halls at Kom el-Dikka in Alexandria","url":"https://www.cambridge.org/core/books/abs/divine-men-and-women-in-the-history-and-society-of-late-hellenism/lecture-halls-at-kom-eldikka-in-alexandria/DF4BF1FB9B79298B33B9DC9ABBE44F0E"}]}};
 function cityLandscapeMarkup(cityId) {
-  const key = CITY_LANDSCAPE[cityId];
-  const src = regionalImageSource(key), description = LANDSCAPE_CAPTIONS[key];
-  if (!src || !description) return '';
-  const [caption, alt] = description;
-  return `<figure class="cityLandscape"><img src="${src}" width="1400" height="667" decoding="async" alt="${escapeHTML(alt)}"><figcaption>${escapeHTML(caption)}（想像図）</figcaption></figure>`;
+  return CITY_VIEWS.markup(cityId);
 }
 function cityEvidenceMarkup(zoneId){
   const city=CITY_EVIDENCE[zoneId];
@@ -13976,7 +13999,22 @@ function completeOpponentProfile(id){const p=OPPONENT_PROFILES[id];if(!p)return 
 function getOpponentProfile(b=state.battle){if(!b)return null;const id=(b.mode==='wild'||b.mode==='trainer')?SPECIES_OPPONENTS[b.wildSpeciesId]:b.nodeId;return completeOpponentProfile(id);}
 function opponentSpeech(b,q){const p=getOpponentProfile(b);return q.id?.startsWith('op-')?q.speech:p?p.lines[b.currentIndex%p.lines.length]:q.speech;}
 function openOpponentProfile(){const p=getOpponentProfile();if(!p)return;openDiscoveryCard({id:'opponent-'+p.id,title:p.name,description:p.stance+'\n\n'+p.intro,period:p.period,evidence:p.scope,sourceUrl:p.sources[0]?.url,sourceTitle:p.sources[0]?.title,sources:p.sources,kind:p.role,recorded:false,place:(NODES.find(n=>n.id===state.battle?.nodeId)||{}).name||'街道の出会い'});}
-function applyOpponentIdentity(b){const p=getOpponentProfile(b);if(!p)return;const boss=historicalBossForBattle(b);if(boss){b.title=historicalBossLabel(boss)+' '+boss.rank+' — '+boss.theme;b.enemyLv=boss.level;}b.enemyName=p.name;b.enemyRole=p.role;b.enemyType=p.type;b.enemyPortrait=studyLiveSource(p.id)||(typeof characterPortraitUrl==='function'?characterPortraitUrl(p.sprite)||b.enemyPortrait:b.enemyPortrait);}
+function applyOpponentIdentity(b){
+  const p=getOpponentProfile(b);
+  if(!p)return;
+  const boss=historicalBossForBattle(b);
+  if(boss){
+    b.title=historicalBossLabel(boss)+' '+boss.rank+' — '+boss.theme;
+    b.enemyLv=boss.level;
+  }
+  b.enemyName=p.name;
+  b.enemyRole=p.role;
+  b.enemyType=p.type;
+  // The official in the finale has a dedicated portrait in the chapter.
+  if(p.id !== 'finale-herakleides'){
+    b.enemyPortrait=studyLiveSource(p.id)||(loadedSpriteImgs[p.sprite] && characterPortraitUrl(p.sprite))||b.enemyPortrait;
+  }
+}
 function initHistoricalOpponents(){
  for(const n of NODES){const p=OPPONENT_PROFILES[n.id];if(!p)continue;n.opponentName=p.name;n.opponentRole=p.role;n.enemyType=p.type;for(const q of n.questions)q.speech=p.lines[n.questions.indexOf(q)%p.lines.length];}
  for(const [type,ids]of Object.entries({'霊知':['ctesiphon','lycopolis','panopolis','pelusium'],'伝承':['kirkuk','dura','stoic'],'図像':['palmyra','elephantine','kellis','memphis'],'釈義':['narmouthis','alexandria','marcionite','valentinian'],'詩篇':['myoshormos']})){for(const id of ids){const t=OPPONENT_PROFILES[id].type;if(!TYPE_ADVANTAGES[type].includes(t))TYPE_ADVANTAGES[type].push(t);}}

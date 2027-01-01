@@ -79,7 +79,7 @@ window.journeyBoot = (() => {
 </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#183a36">
-  <title>古代末期エジプト・メソポタミア冒険RPG 3D</title>
+  <title>LATE ANTIQUTY RPG</title>
 
   
 
@@ -1122,7 +1122,7 @@ html{height:100%;background:#102c2b;-webkit-text-size-adjust:100%;text-size-adju
 #viewBattle .battleStatusRail{top:72px;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);grid-template-columns:minmax(0,310px) 1fr minmax(0,310px);gap:24px;align-items:start}
 #viewBattle #battleStageWrap .battleStatusCard{padding:11px 15px 12px;min-height:90px;border:0;border-left:2px solid #a6b7a2;border-radius:0;background:linear-gradient(90deg,#10191ad9,#10191a8c);box-shadow:none;max-width:310px;backdrop-filter:blur(8px)}
 #viewBattle #battleStageWrap .battleEnemyPanel{border-left:0;border-right:2px solid #b67761;background:linear-gradient(270deg,#10191ad9,#10191a8c)}
-#viewBattle .battleStatusCard>img{display:none}
+/* Portrait frames are styled with the responsive status rail below. */
 #viewBattle .battleStatusBody{min-width:0}
 #viewBattle .battleNameRow>h3,#viewBattle .battleNameRow>span:first-child{font:500 16px/1.5 var(--serif);color:#f0ead9;letter-spacing:.045em}
 #viewBattle .battleNameRow>span:last-child{font:12px/1.5 sans-serif;color:#c0b99f}
@@ -3010,6 +3010,85 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
  #prologueModal #openingCover{gap:8px}
 }
 </style>
+<style id="cityEdition">
+#prologueModal #openingCover #storyTitle{
+  font:normal min(6.85vw,10.7vh,108px)/1.03 Georgia,"Times New Roman",serif;
+  letter-spacing:.015em;white-space:nowrap;width:max-content;max-width:100%;text-align:center;
+  text-shadow:0 3px 24px #040c19c9;margin:0 0 .23em;
+}
+#openingCover #storyTitle b,#openingCover #storyTitle em{
+  display:block;font:normal .46em/1.2 Georgia,serif;letter-spacing:.32em;padding-left:.32em;color:#f4d296
+}
+#openingCover #storyTitle em{display:flex;align-items:center;justify-content:center;gap:.7em;font-size:.32em;letter-spacing:.31em;padding-left:0;margin-top:.3em}
+#openingCover #storyTitle em:before,#openingCover #storyTitle em:after{content:"";height:1px;width:32%;background:linear-gradient(90deg,transparent,#daa65b)}
+#openingCover #storyTitle em:after{transform:rotate(180deg);margin-left:-.31em}
+#gameConsoleRoot>header .headerWordmark{font:normal clamp(13px,1.2vw,17px)/1.15 Georgia,serif;letter-spacing:.035em;color:#f2d497}
+#openingCover #cityViewLaunch{color:#f4d296}
+#cityViewLaunch span{display:none}
+html[lang^=ja] #cityViewLaunch [lang=ja],html:not([lang^=ja]) #cityViewLaunch [lang=en]{display:inline}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+  #prologueModal #openingCover #storyTitle{font-size:min(13.5vw,8.7vh,78px);margin:0 auto .27em}
+  #openingCover .mihrNav{margin:0;column-gap:clamp(9px,3vw,17px)}
+  #openingCover .mihrNav button{font-size:clamp(11px,3vw,13px)}
+  #openingCover .mihrNav button svg{display:none}
+}
+@media(max-height:490px) and (orientation:landscape){
+  #prologueModal #openingCover #storyTitle{font-size:min(7.2vw,10.5vh,54px);margin:0 0 .14em}
+}
+#viewMap #cityArtThumb{position:relative;flex:none;display:block;overflow:hidden;padding:0;margin:0;background:#1a272b;border:1px solid #b49a62;border-radius:3px;cursor:zoom-in}
+#viewMap #cityArtThumb[hidden]{display:none}
+#viewMap #cityArtThumb #nodePortraitImg{display:block;width:clamp(88px,8vw,124px);height:auto;aspect-ratio:1.5;object-fit:cover;border:none;filter:none}
+#cityArtThumb svg{position:absolute;right:0;bottom:0;width:21px;height:21px;padding:3px;background:#101e28c9;color:#ffe5ac}
+.cityPlate{margin:1em 0 1.35em}
+.cityPlate button{position:relative;display:block;width:100%;padding:0;border:1px solid #b39b70;cursor:zoom-in;overflow:hidden;background:#192124;color:#fff0cc}
+.cityPlate button img{display:block;width:100%;height:auto;max-height:55vh;object-fit:contain;margin:0}
+.cityPlate button span{position:absolute;bottom:0;right:0;background:#07131cda;padding:7px 12px;font:500 12px/1.6 system-ui,sans-serif}
+.cityPlate figcaption{margin-top:.6em;font-size:.9em;line-height:1.7}
+.cityPlate button:focus-visible,#viewMap #cityArtThumb:focus-visible{outline:2px solid #f4c377;outline-offset:3px}
+@media(max-width:767px),(max-height:540px){
+  #viewMap #cityArtThumb #nodePortraitImg{width:66px;height:44px}
+}
+/* Keep the portrait frames inside the measured status rail so the 3D
+   camera and the 2D stage both reserve space for the faces. */
+#viewBattle #battleStageWrap .battleStatusCard{min-width:0;gap:11px;padding:8px 10px}
+#viewBattle .battleFace{flex:none;display:block;width:clamp(60px,6vw,74px);aspect-ratio:5/6;overflow:hidden;border-radius:4px;
+  border:1px solid #debf7f;background:#203831;box-shadow:0 0 0 2px #07100e88,0 2px 7px #020b1380}
+#viewBattle .battleEnemyPanel .battleFace{order:2;border-color:#cd9876}
+#viewBattle #battleStageWrap .battleFace img{display:block;width:100%;height:100%;object-fit:cover;object-position:58% 30%;max-width:none;max-height:none;border:0;border-radius:0}
+#viewBattle #battleStageWrap #battleEnemyImg[data-study-face]{object-position:var(--study-face-x,50%) 5%;transform:scale(1.64);transform-origin:var(--study-face-x,50%) 3%}
+#viewBattle #battleStageWrap .battleNameRow{flex-wrap:nowrap;gap:3px}
+#viewBattle .battleMeterLabel{width:auto;min-width:16px;white-space:nowrap}
+#viewBattle .battleMeterRow{gap:5px}
+#viewBattle .battleMeterRow>span:last-child{min-width:0;font-variant-numeric:tabular-nums}
+#viewBattle .battleMeter{min-width:12px}
+@media(max-height:760px),(max-width:980px){
+  #viewBattle .battleFace{width:52px}
+  #viewBattle #battleStageWrap .battleStatusCard{gap:8px;padding:6px 8px}
+}
+@media(max-width:610px){
+  #viewBattle .battleFace{width:clamp(39px,11.5vw,51px)}
+  #viewBattle #battleStageWrap .battleStatusCard{gap:6px;padding:5px}
+  #viewBattle .battleStatusRail{left:7px;right:7px;grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr);gap:4px}
+  #viewBattle .battleMeterRow{font:10px/1.6 system-ui,sans-serif;gap:3px}
+  #viewBattle .battleMeterLabel{min-width:0;font-size:9px}
+  #viewBattle .battleMeterRow>span:last-child{font-size:10px}
+  #viewBattle .battleNameRow>h3,#viewBattle .battleNameRow>span:first-child{font-size:13px;letter-spacing:0}
+  #viewBattle .battleBadges{font-size:10px;gap:2px;min-height:0}
+  #viewBattle .battleBadges>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viewBattle .battleComposureLabel{max-width:3em;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:414px){
+  #viewBattle #battleAllyLvText,#viewBattle #battleEnemyLvLabel{display:none}
+  #viewBattle .battleMeterRow{display:grid;grid-template-columns:auto 1fr;row-gap:1px;line-height:1.15;margin-top:3px}
+  #viewBattle .battleMeter{grid-area:2/1/3/3;height:3px}
+  #viewBattle .battleComposureLabel{max-width:none}
+  #viewBattle .battleBadges{display:none}
+}
+@media(max-height:540px),(max-width:767px) and (max-height:650px){
+  #viewBattle .battleFace{width:36px}
+  #viewBattle #battleStageWrap .battleStatusCard{padding:4px 6px;gap:5px}
+}
+</style>
 </head>
 <body class="h-[100dvh] w-screen overflow-hidden bg-[#090705] flex flex-col selection:bg-amber-300 selection:text-stone-900">
 
@@ -3023,7 +3102,7 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
 
     <!-- Ultra-Slim Console Top HUD Bar (42px fixed, zero clutter!) -->
     <header class="gameHeader" aria-label="旅の状態とメニュー">
- <div class="headerIdentity"><div class="headerWordmark" aria-label="古代末期エジプト・メソポタミア冒険RPG">古代末期<small>エジプト・メソポタミア冒険RPG</small></div><div class="headerJourney"><span id="hudLocationName">ヴェー・アルダシール</span><span class="journeyProgress">都市ボス <b id="hudClearedCount">0 / 13</b></span></div></div>
+ <div class="headerIdentity"><div class="headerWordmark" lang="en" data-no-i18n>LATE ANTIQUTY RPG</div><div class="headerJourney"><span id="hudLocationName">ヴェー・アルダシール</span><span class="journeyProgress">都市ボス <b id="hudClearedCount">0 / 13</b></span></div></div>
  <nav aria-label="ゲームメニュー">
   <button id="navFieldBtn" type="button" data-action="switch-tab" data-tab="field"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 9-8 9-8-9Z"/><path d="m12 8 3 4-3 4-3-4Z"/></svg><span>探索</span></button>
   <button id="navMapBtn" type="button" data-action="switch-tab" data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z"/><path d="M9 3v15M15 6v15"/></svg><span>地図</span></button>
@@ -3113,7 +3192,7 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
           <canvas id="lightBattleCanvas" aria-hidden="true"></canvas>
           <div class="battleStatusRail">
             <div class="battleAllyPanel battleStatusCard">
-              <img id="battleAllyImg" data-portrait="adda" alt="宣教師アッダーのイメージ">
+              <span class="battleFace"><img id="battleAllyImg" width="80" height="96" alt="アッダーの創作肖像"></span>
               <div class="battleStatusBody">
                 <div class="battleNameRow"><span id="battleAllyName">アッダー</span><span id="battleAllyLvText">Lv.5</span></div>
                 <div class="battleBadges"><span id="battleAllyTypeBadge">霊知</span><span id="ardahangBuffBadge" class="hidden">1.5倍</span><span id="battleComboBadge">連続正解 0</span></div>
@@ -3123,7 +3202,7 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
             </div>
             <span class="battleVersus" aria-hidden="true">対</span>
             <div id="battleOpponentProfileBtn" class="battleEnemyPanel battleStatusCard" tabindex="0" role="button" aria-labelledby="battleEnemyName" aria-description="対戦相手の立場と史料を表示" title="対戦相手の立場と史料" data-action="opponent-profile">
-              <img id="battleEnemyImg" data-portrait="philosopher" alt="史料案内役のイメージ">
+              <span class="battleFace"><img id="battleEnemyImg" width="80" height="96" alt="対戦相手の創作肖像"></span>
               <div class="battleStatusBody">
                 <div class="battleNameRow"><h3 id="battleEnemyName">史料案内役</h3><span id="battleEnemyLvLabel">Lv.10</span></div>
                 <div class="battleBadges"><span id="battleEnemyTypeBadge">歴史</span><span id="battleEnemyRole" class="hidden"></span></div>
@@ -3164,11 +3243,11 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
                   <svg id="d3Svg" class="w-full h-full"></svg>
                   <div id="d3StatusNote" class="absolute bottom-2 left-2 bg-stone-900/80 text-amber-100 text-[11px] px-2.5 py-1 rounded border border-amber-500/30">古地図座標ベクター投影</div>
                 </div></div>
-  <aside class="fixedMapSelection" aria-label="選んだ土地"><div class="fixedMapCityHead"><div><span id="nodeRegionBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#1d4e89] text-white">サーサーン朝</span><h3 id="nodeTitle" class="font-serif-jp text-lg font-bold text-stone-900 mt-1">ヴェー・アルダシール</h3><p id="nodeAncientNames" class="text-xs text-stone-600 font-medium">Weh-Ardaxšihr</p></div><img id="nodePortraitImg" data-portrait="sasanian" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="肖像" class="w-16 h-16 rounded-xl object-cover fresco-border shrink-0"></div><p class="fixedMapSelectedHint">地図の印か一覧で土地を選び、探索や対話へ進めます。</p><div class="fixedMapActions"><button type="button" data-action="warp-selected-city">この街を探索する</button><button id="startNodeBattleBtn" data-action="start-battle" class="flex-1 px-3.5 py-2 rounded-xl bg-[#9e2a2b] hover:bg-[#7f2021] text-amber-50 font-bold text-xs shadow">
+  <aside class="fixedMapSelection" aria-label="選んだ土地"><div class="fixedMapCityHead"><div><span id="nodeRegionBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#1d4e89] text-white">サーサーン朝</span><h3 id="nodeTitle" class="font-serif-jp text-lg font-bold text-stone-900 mt-1">ヴェー・アルダシール</h3><p id="nodeAncientNames" class="text-xs text-stone-600 font-medium">Weh-Ardaxšihr</p></div><button type="button" id="cityArtThumb" data-gallery-action="open" aria-haspopup="dialog" aria-controls="landmarkGalleryModal"><img id="nodePortraitImg" loading="lazy" decoding="async" width="108" height="72" alt=""><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6M5 8h6M8 5v6"/></svg></button></div><p class="fixedMapSelectedHint">地図の印か一覧で土地を選び、探索や対話へ進めます。</p><div class="fixedMapActions"><button type="button" data-action="warp-selected-city">この街を探索する</button><button id="startNodeBattleBtn" data-action="start-battle" class="flex-1 px-3.5 py-2 rounded-xl bg-[#9e2a2b] hover:bg-[#7f2021] text-amber-50 font-bold text-xs shadow">
                     この都市で弁証戦を開始する
                   </button></div><button type="button" class="fixedMapReaderButton" data-action="reader-open" data-reader="map-city">この土地の記録を読む</button></aside>
  </div>
- <div class="fixedDocumentStore" id="mapReaderHome"><article id="mapCityDocument"><div class="mapSourceMeta"><span id="nodeCoordsBadge" class="text-[10px] font-mono text-stone-600">33.09°N, 44.58°E</span><p id="nodeDifficulty" class="nodeDifficulty"></p></div><h3>都市と史料</h3><button type="button" class="archaeologyEntry" data-action="archaeology-open">考古学的な配置を読む <span aria-hidden="true">↗</span></button><p id="nodeHistoryDesc" class="mt-2.5 text-xs text-stone-800 leading-relaxed"></p><p id="atlasSiteContext"></p><h3>この都市のボス</h3><p><strong id="nodeOpponentName"></strong> <span>全<span id="nodeQuestionCount">3</span>問</span></p><p>論題：<span id="nodeQuizTopic"></span></p><a id="nodeSourceLink" href="https://www.iranicaonline.org/articles/manicheism-parent/manicheism-iv-missionary-activity-and-technique/" target="_blank" rel="noopener noreferrer" class="text-[#1d4e89] underline font-medium">出典を確認 ↗</a></article><article id="mapSourceDocument"><p id="ethicalTravelNote" class="text-[11px] text-stone-400 mt-2"></p><details class="atlasSourceNote" open=""><summary>この地図の根拠と限界</summary><p>地図は、3世紀中葉にマニが西方へ送り出したアッダーの旅を、ゲームとして再構成した探索図です。点は調査地点、街道・航路の線はゲーム上の接続を示し、アッダーの実際の旅程や訪問順を確定するものではありません。300年ごろのリュコポリスの反駁書や四世紀のケリス文書など、物語より後の資料はその年代を示した比較資料として読みます。</p><p>点は遺跡・都市の代表位置。海岸線と河道は位置関係を読むための概略で、3世紀の実測復元ではありません。ペルシオン支流は古代河道の概略として破線で区別します。現在の国境や変動の多い帝国境界は描いていません。</p><ul><li><a href="https://www.iranicaonline.org/articles/manicheism-parent/manicheism-iv-missionary-activity-and-technique/" target="_blank" rel="noopener noreferrer">三世紀の宣教史：Werner Sundermann, Manicheism V</a></li><li><a href="https://onlinelibrary.wiley.com/doi/abs/10.1002/9781444338386.wbeah07065" target="_blank" rel="noopener noreferrer">ミュオス・ホルモスの位置：Hélène Cuvigny（2012）</a></li><li><a href="https://4care-skos.mf.no/4care-sites/12/" target="_blank" rel="noopener noreferrer">ケリスの位置：4CARE, site 12</a> ／ <a href="https://4care-skos.mf.no/4care-sites/46/" target="_blank" rel="noopener noreferrer">ペルシウム：site 46</a></li><li><a href="https://podcasts.ox.ac.uk/citadel-kirkuk-reconnaissance-and-assessment-its-archaeological-heritage-arabic" target="_blank" rel="noopener noreferrer">カルハーの河川地形：Oxford, Citadel of Kirkuk</a></li></ul></details><h3>地図の表示</h3><div class="fixedReaderActions"><button id="mapModePhysicalBtn" data-action="set-map-mode" data-mode="physical" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-amber-500 text-stone-950">自然地形レリーフ</button><button id="mapModeShadedBtn" data-action="set-map-mode" data-mode="shaded" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-stone-800 text-stone-200 border border-stone-600">陰影起伏図</button><button id="mapModeVectorBtn" data-action="set-map-mode" data-mode="vector" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-stone-800 text-stone-200 border border-stone-600">オフライン概略図</button></div></article><article id="mapToolsDocument"><h3>行き先を選ぶ</h3><div id="nodeQuickList" class="flex flex-wrap gap-1"></div><h3>旅の準備</h3><div class="fixedReaderActions"><button id="almsMealBtn" data-action="take-alms" class="p-2 rounded-xl bg-emerald-900/70 border border-emerald-500/50 text-left">
+ <div class="fixedDocumentStore" id="mapReaderHome"><article id="mapCityDocument"><div class="mapSourceMeta"><span id="nodeCoordsBadge" class="text-[10px] font-mono text-stone-600">33.09°N, 44.58°E</span><p id="nodeDifficulty" class="nodeDifficulty"></p></div><h3>都市と史料</h3><div id="cityDocumentArt"></div><button type="button" class="archaeologyEntry" data-action="archaeology-open">考古学的な配置を読む <span aria-hidden="true">↗</span></button><p id="nodeHistoryDesc" class="mt-2.5 text-xs text-stone-800 leading-relaxed"></p><p id="atlasSiteContext"></p><h3>この都市のボス</h3><p><strong id="nodeOpponentName"></strong> <span>全<span id="nodeQuestionCount">3</span>問</span></p><p>論題：<span id="nodeQuizTopic"></span></p><a id="nodeSourceLink" href="https://www.iranicaonline.org/articles/manicheism-parent/manicheism-iv-missionary-activity-and-technique/" target="_blank" rel="noopener noreferrer" class="text-[#1d4e89] underline font-medium">出典を確認 ↗</a></article><article id="mapSourceDocument"><p id="ethicalTravelNote" class="text-[11px] text-stone-400 mt-2"></p><details class="atlasSourceNote" open=""><summary>この地図の根拠と限界</summary><p>地図は、3世紀中葉にマニが西方へ送り出したアッダーの旅を、ゲームとして再構成した探索図です。点は調査地点、街道・航路の線はゲーム上の接続を示し、アッダーの実際の旅程や訪問順を確定するものではありません。300年ごろのリュコポリスの反駁書や四世紀のケリス文書など、物語より後の資料はその年代を示した比較資料として読みます。</p><p>点は遺跡・都市の代表位置。海岸線と河道は位置関係を読むための概略で、3世紀の実測復元ではありません。ペルシオン支流は古代河道の概略として破線で区別します。現在の国境や変動の多い帝国境界は描いていません。</p><ul><li><a href="https://www.iranicaonline.org/articles/manicheism-parent/manicheism-iv-missionary-activity-and-technique/" target="_blank" rel="noopener noreferrer">三世紀の宣教史：Werner Sundermann, Manicheism V</a></li><li><a href="https://onlinelibrary.wiley.com/doi/abs/10.1002/9781444338386.wbeah07065" target="_blank" rel="noopener noreferrer">ミュオス・ホルモスの位置：Hélène Cuvigny（2012）</a></li><li><a href="https://4care-skos.mf.no/4care-sites/12/" target="_blank" rel="noopener noreferrer">ケリスの位置：4CARE, site 12</a> ／ <a href="https://4care-skos.mf.no/4care-sites/46/" target="_blank" rel="noopener noreferrer">ペルシウム：site 46</a></li><li><a href="https://podcasts.ox.ac.uk/citadel-kirkuk-reconnaissance-and-assessment-its-archaeological-heritage-arabic" target="_blank" rel="noopener noreferrer">カルハーの河川地形：Oxford, Citadel of Kirkuk</a></li></ul></details><h3>地図の表示</h3><div class="fixedReaderActions"><button id="mapModePhysicalBtn" data-action="set-map-mode" data-mode="physical" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-amber-500 text-stone-950">自然地形レリーフ</button><button id="mapModeShadedBtn" data-action="set-map-mode" data-mode="shaded" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-stone-800 text-stone-200 border border-stone-600">陰影起伏図</button><button id="mapModeVectorBtn" data-action="set-map-mode" data-mode="vector" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-stone-800 text-stone-200 border border-stone-600">オフライン概略図</button></div></article><article id="mapToolsDocument"><h3>行き先を選ぶ</h3><div id="nodeQuickList" class="flex flex-wrap gap-1"></div><h3>旅の準備</h3><div class="fixedReaderActions"><button id="almsMealBtn" data-action="take-alms" class="p-2 rounded-xl bg-emerald-900/70 border border-emerald-500/50 text-left">
                     <div class="text-xs font-bold text-emerald-200">携帯の補給を使う</div>
                     <div class="text-[10px] text-emerald-100/80">全回復（残り: <span id="almsChargesText">3</span>回）</div>
                   </button><button id="quickStudyBtn" data-action="start-free-quiz" class="p-2 rounded-xl bg-sky-950/80 border border-sky-500/50 text-left">
@@ -3185,7 +3264,7 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
     <!-- ==================== CLASSIC JRPG PAUSE / CAMP MENU MODAL ==================== -->
     <div id="campMenuModal" class="hidden campModal" role="dialog" aria-modal="true" aria-labelledby="campTitle">
       <div class="campSheet">
-        <header class="campHeader"><div><p>古代末期エジプト・メソポタミア冒険RPG</p><h2 id="campTitle">旅の手帳</h2></div><button id="campCloseBtn" data-action="close-camp-modal" type="button">ゲームに戻る <span aria-hidden="true">×</span></button></header>
+        <header class="campHeader"><div><p lang="en" data-no-i18n>LATE ANTIQUTY RPG</p><h2 id="campTitle">旅の手帳</h2></div><button id="campCloseBtn" data-action="close-camp-modal" type="button">ゲームに戻る <span aria-hidden="true">×</span></button></header>
         <div class="campFrame"><nav class="campIndex" aria-label="旅のメニューの目次"><p>旅の手帳</p><button type="button" data-action="camp-jump" data-section="travelSection">次の土地へ</button><button type="button" data-action="camp-jump" data-section="campExploreDetails">探索の手がかり</button><button type="button" data-action="camp-jump" data-section="campSuppliesDetails">仲間と持ち物</button><button type="button" data-action="camp-jump" data-section="campCollectionsDetails">集めた記録</button><button type="button" data-action="camp-jump" data-section="campSettingsDetails">音と操作</button><button type="button" data-action="camp-jump" data-section="campSaveDetails">セーブデータ</button></nav><div class="campBody">
           <section class="campNextActions" aria-label="調査を進める"><button class="campPrimary" data-action="journey-journal">現在の目的と旅の記録</button><button id="nextStudyBtn" class="campPrimary" data-extra="next-study">次の調査へ</button><button id="resumeBattleBtn" class="hidden campResume" data-action="switch-tab" data-tab="battle">中断した対話を再開</button><button id="reviewMistakesBtn" data-extra="review">間違えた問題を復習</button></section>
           <div class="simpleMenuLinks" aria-label="資料と旅の記録"><button type="button" data-action="switch-tab" data-tab="codex">資料を読む</button><button type="button" data-action="switch-tab" data-tab="chronicle">旅の記録を見る</button><button type="button" data-gallery-action="open" aria-haspopup="dialog" aria-controls="landmarkGalleryModal">旅の図版集</button></div>
@@ -3270,13 +3349,12 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
   <div id="openingCover" class="openingCover">
     <img id="openingCoverArt" class="openingCoverArt" alt="" decoding="async" />
    <header class="mihrHead">
-    <div class="mihrBrand" data-no-i18n><svg class="mihrEmblem" aria-hidden="true" viewBox="-34 -34 68 68" width="42" height="42" stroke="currentColor" fill="none" stroke-width="1.5"><circle r="25" stroke-opacity=".6"/><circle r="12"/><circle r="7" fill="currentColor"/><path transform="rotate(0)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(22.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(45)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(67.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(90)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(112.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(135)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(157.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(180)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(202.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(225)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(247.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(270)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(292.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(315)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(337.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/></svg><span>MIHR</span><small>HISTORICAL RPG</small></div>
+    <div class="mihrBrand" data-no-i18n><svg class="mihrEmblem" aria-hidden="true" viewBox="-34 -34 68 68" width="42" height="42" stroke="currentColor" fill="none" stroke-width="1.5"><circle r="25" stroke-opacity=".6"/><circle r="12"/><circle r="7" fill="currentColor"/><path transform="rotate(0)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(22.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(45)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(67.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(90)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(112.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(135)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(157.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(180)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(202.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(225)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(247.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(270)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(292.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(315)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(337.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/></svg><span>AD 262</span><small>HISTORICAL RPG</small></div>
     <div class="mihrTools"><button id="openingSound" class="openingSound" data-action="intro-sound" aria-pressed="true" aria-label="ゲームの音楽を切り替える"><span aria-hidden="true">♫</span> 音楽 ON</button></div>
    </header>
    <main class="mihrMain" data-no-furigana>
     <p class="mihrEyebrow">エジプトから、メソポタミアへ。</p>
-    <h1 id="storyTitle" data-no-i18n><span class="mihrJa" lang="ja">古代末期</span><span lang="en">Late Antiquity</span><span lang="grc">Ὑστέρα Ἀρχαιότης</span><span lang="cop">Ⲧϩⲁⲏ ⲛ̄ⲧⲙⲛ̄ⲧⲁⲣⲭⲁⲓⲟⲥ</span></h1>
-    <div class="mihrOrnament" aria-hidden="true"><i></i></div>
+    <h1 id="storyTitle" lang="en" data-no-i18n aria-label="LATE ANTIQUTY RPG"><b>LATE</b> ANTIQUTY <em>RPG</em></h1>
     <p class="mihrEra">光の使徒アッダー ─ 紀元後三世紀の物語</p>
     <p class="mihrHook">十三の街、ひとつの使命。</p>
       <div id="openingSaveCard" class="openingSaveCard hidden"><span id="openingSavePlace"></span><span id="openingSaveProgress"></span><div id="openingSaveMarks" aria-hidden="true"></div></div>
@@ -3288,7 +3366,7 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
     </div>
    </main>
    <footer class="mihrFoot">
-        <nav class="mihrNav" aria-label="タイトルメニュー"><button id="titleHelpBtn" data-action="title-help"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg>遊び方</button><button id="titleSettingsBtn" data-action="title-settings"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2.1 1.2 2.6-.6 2 3.5-1.9 2v2.6l1.9 2-2 3.5-2.6-.6-2.1 1.2L14 22h-4l-.7-2.6-2.1-1.2-2.6.6-2-3.5 1.9-2v-2.6l-1.9-2 2-3.5 2.6.6 2.1-1.2Z"/><circle cx="12" cy="12" r="3.5"/></svg>設定</button><button id="titleCreditsBtn" data-action="title-credits"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 16 8M6 18l1-6 10-9q5-2 4 3l-4 6-4 1 1 2-3 2Z"/></svg>クレジット</button></nav>
+        <nav class="mihrNav" aria-label="タイトルメニュー"><button id="titleHelpBtn" data-action="title-help"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg>遊び方</button><button type="button" id="cityViewLaunch" data-no-i18n data-gallery-action="open" data-gallery-key="city_view_alexandria" aria-haspopup="dialog" aria-controls="landmarkGalleryModal"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="9" r="2"/><path d="m2 18 6-5 4 3 4-6 6 7"/></svg><span lang="ja">13都市の絵</span><span lang="en">City views</span></button><button id="titleSettingsBtn" data-action="title-settings"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2.1 1.2 2.6-.6 2 3.5-1.9 2v2.6l1.9 2-2 3.5-2.6-.6-2.1 1.2L14 22h-4l-.7-2.6-2.1-1.2-2.6.6-2-3.5 1.9-2v-2.6l-1.9-2 2-3.5 2.6.6 2.1-1.2Z"/><circle cx="12" cy="12" r="3.5"/></svg>設定</button><button id="titleCreditsBtn" data-action="title-credits"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 16 8M6 18l1-6 10-9q5-2 4 3l-4 6-4 1 1 2-3 2Z"/></svg>クレジット</button></nav>
     <div class="mihrPlace" data-no-i18n aria-hidden="true"><span>ALEXANDRIA</span><i></i> AD 262</div>
    </footer>
   </div>
@@ -3386,7 +3464,7 @@ html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-e
             </div>
           </div></details><div id="battleReadingContent"></div><p class="battlePopupMeta">人物と中庭の外観・対戦は学習用の創作表現です。史料の記述と復元上の不確実性は各出典で確認できます。</p></div></section></div>
 <div class="fixedDocumentStore"><article id="releaseCredits" class="releaseCredits">
-<p class="creditsEyebrow">古代末期エジプト・メソポタミア冒険RPG</p><h3>史料を読み、土地を歩く。</h3>
+<p class="creditsEyebrow" lang="en" data-no-i18n>LATE ANTIQUTY RPG</p><h3>史料を読み、土地を歩く。</h3>
 <p>マニによって西方へ送り出された司教アッダーを主人公に、3世紀中葉のエジプト、シリア、メソポタミアを旅する歴史冒険ゲームです。宣教史が伝えるヴェー・アルダシールからの派遣とアレクサンドリアへの到達を背景に、アレクサンドリアから東へ向かう旅の道筋と出会いを創作として描きます。</p>
 <h4>歴史と物語</h4><p>作品名の「古代末期」は、おおよそ3世紀から7〜8世紀にかけての地中海・西アジア世界を指す時代区分です。本編は紀元後3世紀中葉（おおよそ240年代〜270年代）を舞台とします。西方宣教の年代には議論があり、H. H. シェーダーは244年から261／262年の間に位置づけました。物語より後の文書や建築は、年代を示した記録・比較模型として扱います。</p><p>マニ、アッダー、パッティーグ、アレクサンドリアのディオニュシオス、アナトリオス、ロンギノスらの人物情報は史料を参照しています。彼らとの面会や論戦、旅先でアッダーに届くマニの念話、記録の改竄事件とその黒幕の文書係、能力値、宿泊料、個々の旅程は創作です。街の景観は学術資料に基づく概略表現で、精密な遺構復元ではありません。年代の異なる比較資料には、その年代を表示しています。</p><button type="button" data-action="open-evidence">参考文献と史料を読む</button>
 <h4>音と映像</h4><p>人物・背景の挿絵には画像生成を用いています。実在人物の肖像や発掘記録の写真ではありません。序章・登場人物・各地の住人・名士・終章までの全セリフおよびバトル中の全クイズ音声（5,223クリップ）はニューラル音声合成を用いて性別・年代ごとに配役し、事前に収録・内蔵した創作表現です。BGM十二曲と序章の音楽・効果音は本作のための合成音による創作で、古代音楽の復元ではありません。</p>
@@ -3525,15 +3603,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 <script data-offline-module="software-diorama.js" src="./assets/modules/software-diorama.js?v=372374b02475"></script>
 <script data-offline-module="mihr3d-engine.js" src="./assets/modules/mihr3d-engine.js?v=8e3ebae06786"></script>
 <script data-offline-module="study-art.js" src="./assets/modules/study-art.js?v=62f476a5f41e"></script>
-<script data-offline-module="game.js" src="./assets/modules/game.js?v=8d6974540f80"></script>
+<script data-offline-module="game.js" src="./assets/modules/game.js?v=e6597272b89b"></script>
 <script data-offline-module="regions-expansion.js" src="./assets/modules/regions-expansion.js?v=fe80161e3efb"></script>
 <script data-offline-module="sea-voyage.js" src="./assets/modules/sea-voyage.js?v=509d989d53a7"></script>
 <script data-offline-module="modal-accessibility.js" src="./assets/modules/modal-accessibility.js?v=186d16b6c9d9"></script>
 <script data-offline-module="battle-feedback.js" src="./assets/modules/battle-feedback.js?v=557f3a674bfd"></script>
 <script data-offline-module="townsfolk.js" src="./assets/modules/townsfolk.js?v=57dadaf2180d"></script>
 <script data-offline-module="narrative-era.js" src="./assets/modules/narrative-era.js?v=d8229c92df3d"></script>
-<script data-offline-module="finale.js" src="./assets/modules/finale.js?v=3d9d599eff89"></script>
-<script data-offline-module="part3.js" src="./assets/modules/part3.js?v=25b6c2a93106"></script>
+<script data-offline-module="finale.js" src="./assets/modules/finale.js?v=782ff14f9c4b"></script>
+<script data-offline-module="part3.js" src="./assets/modules/part3.js?v=a4e369f86dd8"></script>
 <script data-offline-module="library-expansion.js" src="./assets/modules/library-expansion.js?v=d30762cf71c2"></script>
 <script data-offline-module="temple-photos.js" src="./assets/modules/temple-photos.js?v=d5c69ae2eb54"></script>
 <script data-offline-module="temple-expansion.js" src="./assets/modules/temple-expansion.js?v=0e3781e3f48c"></script>
@@ -3548,7 +3626,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 <script data-offline-module="light-meal.js" src="./assets/modules/light-meal.js?v=988c2f961495"></script>
 <script data-offline-module="prologue.js" src="./assets/modules/prologue.js?v=4bb9e14536f1"></script>
 <script data-offline-module="battle-reactions.js" src="./assets/modules/battle-reactions.js?v=81f5a7aef7bd"></script>
-<script data-offline-module="people-portraits.js" src="./assets/modules/people-portraits.js?v=0e2c6758ee58"></script>
+<script data-offline-module="people-portraits.js" src="./assets/modules/people-portraits.js?v=2028fdcad517"></script>
 <script data-offline-module="cultural-conversations.js" src="./assets/modules/cultural-conversations.js?v=7115488cd546"></script>
 <script data-offline-module="history-conversations.js" src="./assets/modules/history-conversations.js?v=864742e1909a"></script>
 <script data-offline-module="regional-env.js" src="./assets/modules/regional-env.js?v=5fc5caefce8d"></script>
@@ -3561,7 +3639,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 <script type="application/json" data-offline-module="kuromoji.js" data-src="./assets/modules/kuromoji.js?v=1191da519cfc"></script>
 <script data-offline-module="furigana.js" src="./assets/modules/furigana.js?v=f6807afe2c9c"></script>
 <script data-offline-module="letter-relay.js" src="./assets/modules/letter-relay.js?v=39e836891b4b"></script>
-<script data-offline-module="landmarks.js" src="./assets/modules/landmarks.js?v=026b96958879"></script>
+<script data-offline-module="landmarks.js" src="./assets/modules/landmarks.js?v=ab6905427635"></script>
 <script data-offline-module="real-scale.js" src="./assets/modules/real-scale.js?v=36b171f4e0f4"></script>
 <script data-offline-module="web-app.js" src="./assets/modules/web-app.js?v=9c4cd1ccb7dc"></script>
 <template id="offlineLegacyArt"><img src="./assets/illustrations/53282bd9aaa8f2d642693b30d53b71348139f89b9eb119b67d90acdabb25b2a5.webp" alt=""></template>
@@ -3587,10 +3665,10 @@ document.addEventListener('click',event=>{
  #studyConversationPortrait:not([hidden]){max-height:340px;mask-image:linear-gradient(#000 0 82%,transparent);}
 }
 </style><script>
-const studyPortraitFocus=Object.freeze({"alexandria":47,"dura":50,"elephantine":51,"kellis":48,"kirkuk":53,"lycopolis":51,"marcionite":52,"memphis":44,"myoshormos":55,"narmouthis":52,"palmyra":51,"panopolis":58,"pelusium":50,"sect_elchasai_elder":48,"sect_essene_elder":52,"sect_valentinian":57,"site_antinoe_priest":53,"site_antony":53,"site_apollonios":50,"site_ariston":48,"site_berenike_merchant":51,"site_caes_keeper":54,"site_caes_tachy":52,"site_croc_priest":53,"site_dadhormizd":53,"site_daphne_priest":49,"site_dendera_singer":53,"site_dura_pater":51,"site_edfu_priest":49,"site_esna_carver":53,"site_eutychios":53,"site_gaius_aelia":48,"site_gebelein_keeper":45,"site_horsiesis":44,"site_isidora":52,"site_karnak_priest":51,"site_kleon":52,"site_koma_friend":46,"site_komombo_priest":50,"site_luxor_scribe":55,"site_narseh":42,"site_natron":50,"site_nikanor":53,"site_petesis":46,"site_petosiris":55,"site_philae_pasan":51,"site_siwa_prophet":54,"site_taimarsu":45,"site_tebtunis_scribe":49,"site_theodora":57,"site_theon":48,"site_wail":52,"site_yarhai":50,"site_zenon":54,"stoic":50,"valentinian":51,"w_bardaisanite":52,"w_hermetist":51,"w_marcionite":51,"w_mithraist":52,"w_montanist":53,"w_neoplatonist":53,"w_novatianist":50,"w_paulianist":52,"w_sabellian":53,"w_thomas_reader":51,"ctesiphon":49});
+const studyPortraitFocus=Object.freeze({"alexandria":47,"dura":50,"elephantine":51,"kellis":48,"kirkuk":53,"lycopolis":51,"marcionite":52,"memphis":44,"myoshormos":55,"narmouthis":52,"palmyra":51,"panopolis":58,"pelusium":50,"sect_elchasai_elder":48,"sect_essene_elder":52,"sect_valentinian":57,"site_antinoe_priest":53,"site_antony":53,"site_apollonios":50,"site_ariston":48,"site_berenike_merchant":51,"site_caes_keeper":54,"site_caes_tachy":52,"site_croc_priest":53,"site_dadhormizd":53,"site_daphne_priest":49,"site_dendera_singer":53,"site_dura_pater":51,"site_edfu_priest":49,"site_esna_carver":53,"site_eutychios":53,"site_gaius_aelia":48,"site_gebelein_keeper":45,"site_horsiesis":44,"site_isidora":52,"site_karnak_priest":51,"site_kleon":52,"site_koma_friend":46,"site_komombo_priest":50,"site_luxor_scribe":55,"site_narseh":42,"site_natron":50,"site_nikanor":53,"site_petesis":46,"site_petosiris":55,"site_philae_pasan":51,"site_siwa_prophet":54,"site_taimarsu":45,"site_tebtunis_scribe":49,"site_theodora":57,"site_theon":48,"site_wail":52,"site_yarhai":50,"site_zenon":54,"stoic":50,"valentinian":51,"w_bardaisanite":52,"w_hermetist":51,"w_marcionite":51,"w_mithraist":52,"w_montanist":53,"w_neoplatonist":53,"w_novatianist":50,"w_paulianist":52,"w_sabellian":53,"w_thomas_reader":51,"ctesiphon":49,"boss_longinus":50,"boss_dionysius":50,"finale-dionysius":50,"boss_anatolius":50,"boss_mani":50,"boss_samuel":50,"part3-kartir":49});
 function studyLiveSource(id){
  if(!Object.prototype.hasOwnProperty.call(studyPortraitFocus,id))return '';
- return studyImageFor('opponent-'+id);
+ return studyImageFor('opponent-'+(id === 'part3-kartir' ? 'ctesiphon' : id));
 }
 (() => {
  const previous=window.conversationDrawPortrait;

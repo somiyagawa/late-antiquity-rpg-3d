@@ -5,6 +5,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ARCHIVE = HERE / 'source-only'
 EDITS = json.loads((HERE / 'harbour-edition.json').read_text(encoding='utf-8'))
+CITY_EDITS = json.loads((HERE / 'city-edition.json').read_text(encoding='utf-8'))
 RETIRED = 'pappos-companion.js'
 NEXT = 'landmarks.js'
 
@@ -15,12 +16,19 @@ def archival_script():
 
 
 def revise(name, data, reverse=False):
+    layers = (CITY_EDITS, EDITS) if reverse else (EDITS, CITY_EDITS)
+    for edits in layers:
+        data = apply_edits(name, data, reverse, edits)
+    return data
+
+
+def apply_edits(name, data, reverse, edits):
     """Find every anchor exactly once before changing any text in this module."""
-    if name not in EDITS:
+    if name not in edits:
         return data
     source = data.decode('utf-8')
     pieces, cursor = [], 0
-    for left, old, new, right, *alternate in EDITS[name]:
+    for left, old, new, right, *alternate in edits[name]:
         if reverse:
             old, new = new, old
             if alternate:

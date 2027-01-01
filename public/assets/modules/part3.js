@@ -143,7 +143,7 @@ const part3Chapter = (() => {
   };
   const fresh = () => ({version: VERSION, scene: 'prologue', choices: {}, kartirCleared: false, kartirBest: 0, completed: false});
   const isBattle = b => !!b && b.part3Chapter === true;
-  const portrait = () => (typeof NODES !== 'undefined' && NODES.find(n => n.id === 'ctesiphon')?.portrait) || ART.kartir;
+  const portrait = () => studyLiveSource('part3-kartir') || ART.kartir;
   const unlocked = (st = state) => { const p2 = window.MH_STORY?.part2 || []; return p2.length > 0 && p2.every(id => (st.clearedNodes || []).includes(id)); };
   const progress = () => { if (!state.part3 || state.part3.version !== VERSION) state.part3 = fresh(); return state.part3; };
   const byId = id => document.getElementById(id);

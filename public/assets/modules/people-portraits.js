@@ -92,6 +92,7 @@
   // selector so a late event cannot replace an already selected resident portrait.
   document.addEventListener('characters-ready',()=>window.conversationDrawPortrait());
   window.PEOPLE_PORTRAITS=Object.freeze({prefetch(){for(const entry of atlases)entry.load()},atlas:ATLAS,atlases:ATLAS_SOURCES,frames:FRAMES,roleFor,readyFor,
+    loadedAtlas:role=>readyFor(role)?atlases[atlasIndexFor(role)].image:null,
     atlasFor:role=>ATLAS_SOURCES[atlasIndexFor(role)]||null,get ready(){return atlases[0].ready;}});
 })();
 

@@ -124,8 +124,8 @@ const finaleChapter = (() => {
     if(crops[role])return crops[role];
     const P=window.PEOPLE_PORTRAITS;if(!P||!P.readyFor||!P.readyFor(role))return null;
     try{
-      const src=P.atlasFor(role),frame=P.frames[role]%8,img=new Image();img.src=src;
-      if(!img.complete||!img.naturalWidth)return null;
+      const frame=P.frames[role]%8,img=P.loadedAtlas?.(role);
+      if(!img?.complete||!img.naturalWidth)return null;
       const sw=img.naturalWidth/4,sh=img.naturalHeight/2,col=frame%4,row=Math.floor(frame/4);
       const c=document.createElement('canvas');c.width=560;c.height=780;const ctx=c.getContext('2d');
       const scale=Math.max(560/sw,780/sh),cw=560/scale,ch=780/scale;
