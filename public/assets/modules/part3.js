@@ -22,7 +22,7 @@ const part3Chapter = (() => {
     pharos: '夜の海に見えるファロスの灯の想像画'
   };
   const HISTORY = [
-    'アッダーとパポスがベート・ラパトへ向かう旅と、アッダーと師・パッティーグ・カルデールのやりとりの台詞は創作です。師が屋根で祈る場面、宮殿の門の前の策謀、謁見の場の人物と王と師の言葉は、マニ教の伝承（中期ペルシア語・パルティア語の断片とコプト語の『説教集』）の要約にもとづきます。',
+    'アッダーがベート・ラパトへ向かう旅と、アッダーと師・パッティーグ・カルデールのやりとりの台詞は創作です。師が屋根で祈る場面、宮殿の門の前の策謀、謁見の場の人物と王と師の言葉は、マニ教の伝承（中期ペルシア語・パルティア語の断片とコプト語の『説教集』）の要約にもとづきます。',
     'アルタバン（アルダワーン）の子カルデール（キルディール）は、ダブリン本『ケファライア』338章でシャープール1世にマニを引き合わせる廷臣で、シャープール1世の碑文の廷臣表にも名があります。祭司長カルティールとは名が同じだけの別人とし、謁見を伝える断片 M 3 で王のそばにいる人物を同じ人とみるのは、U. ヴェーバーの説によります。',
     'マニの没年には274年説と277年説があり、ダブリン本『ケファライア』は277年説を支えるとされます。王の名は、マニ教の伝承どおり「バフラーム」としました。',
     'ベート・ラパト（グンデーシャープール）の3世紀の町の姿を伝える記述はほとんどないため、この章には町の地図を設けていません。',
@@ -116,7 +116,7 @@ const part3Chapter = (() => {
       choices: [
         {id: 'stay', label: '留まります。商人が宝を集めるように。', reply: '「それでいい。私が送った書を、なくさないように。」'},
         {id: 'with', label: '最後まで、おそばにいたいのです。', reply: '「そばにいることだけが、弟子のつとめではない。」'},
-        {id: 'papos', label: 'パポスと二人で、教えを運びます。', reply: '「二人で行きなさい。一人では、道は長すぎる。」'}
+        {id: 'carry', label: '師の言葉を、私がエジプトへ届けます。', reply: '「道で出会う人の言葉にも、耳を傾けなさい。」'}
       ], next: 'farewell', nextLabel: '二十六日目の夜'},
     farewell: {number: '十', title: '別れ', art: 'farewell', speaker: 'マニ', replySpeaker: '（語り）',
       text: '二十六日目の夜、師は弟子たちを帰した。残ったのは、ウッズィーと、二人の選ばれた者だけだった。\n\nアッダーは牢の戸口でふり返った。師は、灯のそばに静かに座っていた。\n\n「行きなさい、アッダー。」',
@@ -128,8 +128,8 @@ const part3Chapter = (() => {
     death: {number: '十一', title: '二十七日目', art: 'cell', speaker: null,
       text: '月曜日、日が沈むちょうどそのとき、六十歳の師は身を離れた。\n\n王が鎧を脱いで王の衣をまとうように、と信徒たちは語った。\n\n三人の女が、師の目を閉じた。\n\n（注）投獄は26日、死は27日目と伝えられる。年は274年説と277年説がある。',
       choices: null, next: 'way', nextLabel: '西へ'},
-    way: {number: '一', chapter: '終幕', title: '西へ', art: 'road', speaker: 'パポス',
-      text: '師の『福音』と『アルダハング』と衣と杖は、シシンに渡された。\n\n帰り道、パポスが言った。「師の言葉は、私たちが運ぶ。最期の日のことも、こう語り伝えよう。師は弟子たちに囲まれ、日の沈むときに光へ帰った、と。」\n\nアッダーはうなずいた。語り伝えられる形と、あの牢の夜とは、少し違う。それでも、伝えなければ何も残らない。',
+    way: {number: '一', chapter: '終幕', title: '西へ', art: 'road', speaker: 'アッダー',
+      text: '師の『福音』と『アルダハング』と衣と杖は、シシンに渡された。\n\n帰り道、アッダーは心の中で繰り返した。「師の言葉は、私が運ぶ。最期の日のことも、こう語り伝えよう。師は弟子たちに囲まれ、日の沈むときに光へ帰った、と。」\n\n語り伝えられる形と、あの牢の夜とは、少し違う。それでも、伝えなければ何も残らない。',
       choices: null, next: 'after', nextLabel: 'その後'},
     after: {number: '二', chapter: '終幕', title: 'その後', art: null, speaker: null,
       text: 'カルティールは、次の王バフラーム2世のもとで「ウラフラーンが魂を救ったカルティール、オフルマズドの祭司長」と名のった。293年のパイクリの碑文にも名がある。\n\nマニ教徒への迫害は、286年、教団の長シシンの殉教で頂点に達した。\n\n師の首は町の門に掲げられたと、詩篇は嘆く。',
@@ -162,7 +162,7 @@ const part3Chapter = (() => {
     const p = progress(), host = byId('part3Document'); if (!host) return;
     let body = '';
     if (p.scene === 'prologue') {
-      body = header('ベート・ラパト', '第3部') + `<div class="finaleEnding part3Scene"><div class="finaleParagraphs">${paras('クテシフォンで、師はすでに東のベート・ラパトへ召されたと聞いた。アッダーとパポスはティグリスを渡り、フーゼスターンへ向かう。\n\n王のいる町の手前、ホルミズド・アルダシールの信徒の家に、師が身を寄せているという。\n\n間に合うのか。会えたとして、何ができるのか。答えのないまま、二人は道を急いだ。')}</div><div class="finaleActions">${button('begin', '第3部をはじめる')}${button('leave', '旅に戻る')}</div></div>`;
+      body = header('ベート・ラパト', '第3部') + `<div class="finaleEnding part3Scene"><div class="finaleParagraphs">${paras('クテシフォンで、師はすでに東のベート・ラパトへ召されたと聞いた。アッダーはティグリスを渡り、フーゼスターンへ向かう。\n\n王のいる町の手前、ホルミズド・アルダシールの信徒の家に、師が身を寄せているという。\n\n間に合うのか。会えたとして、何ができるのか。答えのないまま、アッダーは道を急いだ。')}</div><div class="finaleActions">${button('begin', '第3部をはじめる')}${button('leave', '旅に戻る')}</div></div>`;
     } else if (scenes[p.scene]) {
       const s = scenes[p.scene], choice = s.choices && s.choices.find(c => c.id === p.choices[p.scene]);
       const choices = s.choices ? `<div class="finaleChoices" aria-label="返答を選ぶ">${s.choices.map(c => button('choose', c.label, `data-choice="${c.id}" aria-pressed="${p.choices[p.scene] === c.id}"`)).join('')}</div>` : '';
@@ -250,7 +250,7 @@ const part3Chapter = (() => {
       p.kartirCleared = r.kartirCleared === true; p.kartirBest = numberIn(r.kartirBest, 0, 5, 0); if (p.kartirCleared) p.kartirBest = Math.max(4, p.kartirBest);
       if (AFTER_VERDICT.includes(p.scene) && !p.kartirCleared) p.scene = 'kartir';
       p.completed = r.completed === true && p.kartirCleared;
-      for (const [id, s] of Object.entries(scenes)) { const c = r.choices?.[id]; if (s.choices?.some(x => x.id === c)) p.choices[id] = c; }
+      for (const [id, s] of Object.entries(scenes)) { const c = id === 'where' && r.choices?.where === 'papos' ? 'carry' : r.choices?.[id]; if (s.choices?.some(x => x.id === c)) p.choices[id] = c; }
     }
     if (isBattle(st.battle)) p.scene = 'kartir';
     st.part3 = p; return st;

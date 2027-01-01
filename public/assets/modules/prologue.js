@@ -75,7 +75,7 @@ const PROLOGUE = (() => {
       "k": "arrival",
       "index": "アッダーとして旅立つ",
       "head": "アレクサンドリアの港へ",
-      "text": "262年ごろ、アッダーの船はファロスの灯を目指してアレクサンドリアに入る。旅の仲間を一人選んだら、「目的地へ」で最初の史料へ向かおう。まずナイルを上り、エジプトの町々で人と語って、八つの調査印を集めよう。",
+      "text": "262年ごろ、アッダーの船はファロスの灯を目指してアレクサンドリアに入る。「目的地へ」で最初の史料へ向かおう。まずナイルを上り、エジプトの町々で人と語って、八つの調査印を集めよう。",
       "src": [
         "m2"
       ],
@@ -235,7 +235,7 @@ const PROLOGUE = (() => {
     control('plVoice').textContent = voiced ? '声 ON' : '声 OFF';
     control('plVoice').setAttribute('aria-pressed', String(voiced));
     const last = idx === SCENES.length - 1;
-    control('plNext').textContent = last ? (journey ? '旅の友を選ぶ' : '戻る') : '次へ';
+    control('plNext').textContent = last ? (journey ? 'アレクサンドリアの港へ' : '戻る') : '次へ';
     control('plSkip').hidden = last;
     control('plSkip').textContent = journey ? '序章を飛ばす' : '閉じる';
   }

@@ -406,7 +406,7 @@ const FURIGANA = (() => {
       b.addEventListener('click', e => { e.stopPropagation(); setEnabled(!enabled); });
       instant.parentNode.insertBefore(b, instant.nextSibling);
     }
-    const menu = document.getElementById('starterMenuButton');
+    const menu = document.querySelector('.campConversations [data-species="mar_pattig"]');
     if (menu && !document.getElementById('campFurigana')) {
       const b = document.createElement('button');
       b.id = 'campFurigana'; b.type = 'button'; b.className = menu.className; b.setAttribute('data-furigana-toggle', ''); b.setAttribute('data-no-furigana', '');

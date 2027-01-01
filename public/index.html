@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
+  <link rel="preload" as="image" fetchpriority="high" href="./assets/scenes/adda-alexandria-291b6712c95d.jpg" />
 <script>
 // The cover is interactive as soon as the browser paints it, even on a cold connection.
 window.journeyBoot = (() => {
@@ -2324,35 +2325,6 @@ html,body,#gameConsoleRoot,#gameConsoleRoot>main{overflow:clip!important;overscr
 @media(max-width:767px){#viewField .zoneHead #localName{width:100%;max-width:100%}#viewField .zoneHead #localCaption{max-width:100%}}
 
 
-/* V9: a brief, player-controlled choice in Mani's courtyard. */
-.starterChoiceModal{position:fixed;inset:0;z-index:110;height:100dvh;overflow:hidden;isolation:isolate;background:#111915;color:#f0ebdf;font-family:var(--serif);overscroll-behavior:none}.starterChoiceModal.hidden{display:none!important}.starterChoiceBackdrop{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;filter:brightness(.29) saturate(.55);z-index:-2}.starterChoiceModal:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(0deg,#0b1414e8,transparent 65%,#07101066)}
-.starterChoiceSheet{display:flex;flex-direction:column;width:min(1030px,100%);height:100%;margin:auto;padding:max(24px,env(safe-area-inset-top)) 36px max(22px,env(safe-area-inset-bottom));min-height:0}.starterChoiceHead{display:flex;align-items:center;justify-content:space-between;gap:16px;flex:none;padding-bottom:14px}.starterChoiceHead p{margin:0 0 7px;color:#c7b68e;font:12px/1.5 sans-serif;letter-spacing:.15em}.starterChoiceHead h2{margin:0;font:500 clamp(23px,2.5vw,32px)/1.5 var(--serif);letter-spacing:.06em}.starterChoiceHead button{min-height:44px;padding:8px 16px;color:#e9e2ce;background:#10202080;border:1px solid #b6ae8f5e;border-radius:2px;font:14px/1.5 sans-serif;cursor:pointer}
-.starterChoiceBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:2px 4px 0}.starterMani{display:flex;align-items:center;gap:18px;max-width:810px;margin:0 auto 20px;padding:8px 0 18px;border-bottom:1px solid #c1b49244}.starterMani>img{width:68px;height:83px;object-fit:cover;object-position:25% 50%;border:1px solid #bead7f75;filter:saturate(.75);flex:none}.starterMani strong{display:block;color:#dfc68e;font:14px/1.6 var(--serif);margin-bottom:4px}.starterMani p{margin:0;font:16px/1.9 var(--serif);letter-spacing:.025em}
-.starterChoiceCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:870px;margin:auto;align-items:stretch}.starterCard{--friend:#b0594b;position:relative;display:flex;flex-direction:column;min-width:0;margin:0;padding:0;overflow:hidden;border:1px solid #8b8b765c;border-top:3px solid var(--friend);border-radius:3px;background:#1b2522d9;color:#eee7d8;text-align:center;cursor:pointer;transition:background .2s,border-color .2s,transform .2s;font-family:var(--serif)}.starterCard_blue{--friend:#6d98ad}.starterCard_green{--friend:#84a37d}.starterCard:hover{background:#33403be6;border-color:#c8bb92}.starterCard.selected{border-color:#e5cea0;background:#38443be8;box-shadow:0 0 0 1px #dcc59a70}.starterCard:disabled{cursor:default;opacity:.62}.starterCard:disabled.selected{opacity:1}.starterCard:focus-visible{outline:3px solid #efdaa4;outline-offset:-4px}.starterCardArt{display:block;position:relative;width:100%;height:clamp(150px,28vh,260px);min-height:100px;overflow:hidden;background:radial-gradient(ellipse at 50% 65%,#96a08b25,#0d1c1c88)}.starterCardArt:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1b2522,transparent 32%);pointer-events:none}.starterCardArt img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;object-position:center bottom;filter:saturate(.85);transition:transform .2s}.starterCard:hover .starterCardArt img{transform:scale(1.025)}.starterCardWords{display:flex;flex-direction:column;align-items:center;padding:4px 12px 18px}.starterColorTag{color:#e5d4b2;font:700 12px/1.6 sans-serif;letter-spacing:.14em}.starterCard strong{font:600 25px/1.5 var(--serif);letter-spacing:.04em}.starterRole{font:15px/1.7 var(--serif);color:#e3d5b5}.starterTrait{display:block;margin-top:11px;padding-top:9px;width:100%;border-top:1px solid #b5b39145;font:12px/1.7 sans-serif;color:#d2d9ce}.starterChoiceNote{max-width:850px;margin:14px auto 0;color:#aeb8ad;font:11px/1.7 sans-serif}
-.starterChoiceFoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:25px;padding:16px 4px 0}.starterChoiceFoot p{margin:0;max-width:570px;color:#e8e2d2;font:14px/1.7 sans-serif}.starterChoiceFoot button{flex:none;min-width:220px;min-height:52px;padding:12px 22px;border:1px solid #d5be8b;background:#d5be8b;color:#142320;border-radius:2px;font:700 15px/1.5 sans-serif;cursor:pointer}.starterChoiceFoot button:disabled{background:#4b564c;color:#c0c5b9;border-color:#748074;cursor:default}.starterChoiceFoot button:not(:disabled):hover{background:#ead2a0}.starterChoiceFoot button:focus-visible,.starterChoiceHead button:focus-visible{outline:3px solid #f1dbaa;outline-offset:3px}
-@media(max-width:680px){.starterChoiceSheet{padding:16px 16px max(14px,env(safe-area-inset-bottom));padding-top:max(16px,env(safe-area-inset-top))}.starterChoiceHead{padding-bottom:10px;gap:8px}.starterChoiceHead p{font-size:10px;margin-bottom:4px;letter-spacing:.1em}.starterChoiceHead h2{font-size:23px;letter-spacing:.01em}.starterMani{gap:11px;padding:3px 0 12px;margin-bottom:13px;align-items:flex-start}.starterMani>img{width:45px;height:59px;margin-top:2px}.starterMani strong{font-size:12px;margin-bottom:2px}.starterMani p{font-size:13px;line-height:1.75}.starterChoiceCards{gap:7px}.starterCardArt{height:clamp(115px,22vh,185px)}.starterCardWords{padding:2px 5px 10px}.starterColorTag{font-size:10px}.starterCard strong{font-size:19px;line-height:1.5;letter-spacing:0}.starterRole{font-size:12px;line-height:1.8;white-space:nowrap}.starterTrait{font-size:10px;line-height:1.6;margin-top:7px;padding-top:6px}.starterChoiceNote{font-size:10px;line-height:1.6;margin-top:10px}.starterChoiceFoot{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding-top:11px}.starterChoiceFoot p{font-size:12px;line-height:1.65;min-height:20px}.starterChoiceFoot button{width:100%;min-width:0;min-height:48px;font-size:14px}.starterChoiceHead button{font-size:12px;padding:8px 10px}}
-@media(max-width:360px){.starterChoiceSheet{padding-left:11px;padding-right:11px}.starterChoiceHead h2{font-size:21px}.starterMani p{font-size:12px}.starterCardArt{height:112px}.starterCard strong{font-size:18px}.starterRole{font-size:11px}.starterTrait{font-size:10px}}
-@media(max-height:520px) and (min-width:681px){.starterChoiceSheet{padding-top:12px;padding-bottom:12px}.starterChoiceHead{padding-bottom:6px}.starterChoiceHead p{display:none}.starterChoiceHead h2{font-size:23px}.starterMani{padding:0 0 9px;margin-bottom:10px}.starterMani>img{width:42px;height:52px}.starterMani p{font-size:13px;line-height:1.6}.starterMani strong{font-size:12px}.starterCardArt{height:110px;min-height:90px}.starterCardWords{padding:0 8px 8px}.starterCard strong{font-size:19px}.starterColorTag{font-size:10px}.starterRole{font-size:12px}.starterTrait{font-size:10px;margin-top:4px;padding-top:4px}.starterChoiceNote{font-size:10px;margin-top:7px}.starterChoiceFoot{padding-top:9px}.starterChoiceFoot p{font-size:12px}.starterChoiceFoot button{min-height:44px;font-size:13px}}
-@media(prefers-reduced-motion:reduce){.starterCard,.starterCardArt img{transition:none!important;transform:none!important}}
-
-
-
-
-/* V9_COMPANION_NARROW_REFINEMENT: readable choices on narrow phones. */
-@media(min-width:360px) and (max-width:680px){.starterRole{font-size:13px}.starterTrait{font-size:11px}}
-@media(max-width:359px){
- .starterChoiceCards{grid-template-columns:minmax(0,1fr);gap:8px}
- .starterCard{display:grid;grid-template-columns:72px minmax(0,1fr);min-height:96px;text-align:left;border-top-width:1px;border-left:3px solid var(--friend)}
- .starterCardArt{width:72px;height:100%;min-height:96px;align-self:stretch}
- .starterCardArt img{height:100%;min-height:96px;object-fit:contain;object-position:center bottom}
- .starterCardArt:after{background:linear-gradient(90deg,transparent 65%,#1b252255)}
- .starterCardWords{display:grid;grid-template-columns:27px minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center;align-items:center;justify-items:start;gap:0 5px;padding:6px 9px 7px 4px;min-width:0}
- .starterColorTag{grid-column:1;grid-row:1;font-size:12px;letter-spacing:0;line-height:1.5;white-space:nowrap}
- .starterCard strong{grid-column:2;grid-row:1;font-size:18px;line-height:1.5}
- .starterRole{grid-column:1/-1;grid-row:2;font-size:14px;line-height:1.6;white-space:normal}
- .starterTrait{grid-column:1/-1;grid-row:3;font-size:13px;line-height:1.5;border-top:0;margin-top:3px;padding-top:0}
- .starterChoiceNote{font-size:11px;line-height:1.7}
-}
 
 
 
@@ -2451,7 +2423,6 @@ html,body,#gameConsoleRoot,#gameConsoleRoot>main{overflow:clip!important;overscr
 .v10Stamp{top:30%}
 @media(max-width:767px){.v10Stamp{top:77%}.v10StampMain{font-size:34px}.v10StampSub{font-size:12px}}
 /* V25_QUIZ_FURIGANA_LAYOUT */
-/* Hide hidden toolbar buttons (e.g. #papposAdviceBtn.hidden) despite button display rule */
 #viewBattle .battleQuestionTools button.hidden,
 #viewBattle .battleQuestionTools [hidden]{display:none!important}
 /* Keep battle toolbar single-row and compact so it never crushes the question text */
@@ -2677,8 +2648,6 @@ html,body,#gameConsoleRoot,#gameConsoleRoot>main{overflow:clip!important;overscr
 </style>
   <style>
 .narrativeEraNote { margin: 0 0 1rem; padding: .8rem 1rem; border-left: 2px solid #ba9b5d; line-height: 1.8; }
-.starterChoiceHead p { max-width: 42rem; }
-.starterMani img { object-fit: cover; }
 
 </style>
   <style>
@@ -2877,7 +2846,6 @@ html,body,#gameConsoleRoot,#gameConsoleRoot>main{overflow:clip!important;overscr
 <style>
 #prologueModal #openingArt{filter:none}
 #prologueModal .openingPlate img{filter:none!important}
-.starterMani #starterManiPortrait{object-position:center 8%;filter:none}
 @media (orientation:portrait) and (max-width:820px){
  #prologueModal #openingArt{object-position:77% 30%}
  #prologueModal .openingCinema{background:#0e1716}
@@ -2931,6 +2899,116 @@ html,body,#gameConsoleRoot,#gameConsoleRoot>main{overflow:clip!important;overscr
 </style>
 <style>
 .crownComparison{max-width:40rem;line-height:1.6}.crownComparison label{display:flex;gap:.45rem;align-items:center;min-height:44px;cursor:pointer}.crownComparison p{font-size:.92em;margin:0 0 .3em}.crownComparison input{width:1.1rem;height:1.1rem;flex:none}.crownComparison a{color:inherit;text-decoration:underline}
+</style>
+<style id="harbour-cover">
+/* The limestone arch frames the main menu. Keep the beacon and Addā clear on narrow displays. */
+#prologueModal.openingRoot{background:#08131c;color:#fdf3dc;--gold:#e8c381;--edge:clamp(24px,6vw,132px)}
+#prologueModal #openingArt{animation:none;transform:none;object-position:72% 22%;filter:none}
+#prologueModal .openingShade{background:linear-gradient(90deg,#05101beb 0%,#05101bb8 23%,#04121d75 38%,transparent 58%),linear-gradient(0deg,#030c16d9,transparent 23%,transparent 88%,#07101a50)}
+#prologueModal #openingCover{height:100%;width:100%;display:flex;flex-flow:column nowrap;align-items:stretch;justify-content:flex-start;box-sizing:border-box;gap:clamp(18px,4vh,52px);overflow:auto;overscroll-behavior:contain;padding:max(22px,env(safe-area-inset-top)) max(var(--edge),env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(var(--edge),env(safe-area-inset-left));color:inherit;text-align:left;scrollbar-width:thin}
+#prologueModal .hidden,#prologueModal [hidden]{display:none!important}
+#openingCover :is(.mihrHead,.mihrFoot,.mihrBrand,.mihrTools,.mihrNav,.mihrPlace,.mihrMore){display:flex;align-items:center;flex-wrap:wrap}
+#openingCover :is(.mihrHead,.mihrFoot){justify-content:space-between;flex-shrink:0;gap:12px}
+#openingCover .mihrBrand{gap:14px;letter-spacing:.28em;font:500 21px/1 Georgia,serif;color:#f8eacb;text-shadow:0 2px 8px #061222}
+#openingCover .mihrEmblem{color:var(--gold)}
+#openingCover .mihrBrand small{font:500 10px/1.7 system-ui,sans-serif;letter-spacing:.22em;padding-left:18px;border-left:1px solid #e7d5ad78}
+#prologueModal .mihrTools{justify-content:flex-end;gap:6px;max-width:100%}
+#prologueModal #openingCover .mihrTools button{position:static;flex:0 1 auto;transform:none;align-items:center;justify-content:center;display:inline-flex;min-height:42px;width:auto;height:auto;margin:0;gap:6px;padding:7px 13px;border:1px solid #fadfa058;border-radius:5px;background:#071726d9;color:#ffefd2;font:500 12px/1.35 system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 3px 14px #0001;cursor:pointer;white-space:normal}
+#openingCover .mihrTools .langSeg{font-size:13px;opacity:.82}
+#openingCover .mihrTools .langSep{opacity:.45}
+#prologueModal .mihrTools .langSeg.isActive{color:#ffcf75;opacity:1;text-decoration:underline;text-underline-offset:4px}
+#prologueModal #openingCover .mihrTools button:hover{background:#192c3b;border-color:var(--gold)}
+#openingCover .mihrMain{width:min(47vw,735px);max-width:100%;margin:auto 0;flex:none;text-shadow:0 2px 16px #05101c90;font-family:var(--serif);overflow-wrap:anywhere}
+#openingCover .mihrMain p{max-width:none;margin:0}
+#openingCover .mihrMain .mihrEyebrow{font:500 clamp(13px,1.1vw,18px)/1.6 var(--serif);letter-spacing:.18em;color:var(--gold);margin-bottom:clamp(9px,1.7vh,20px)}
+#prologueModal #openingCover #storyTitle{font:normal clamp(54px,min(7.1vw,12vh),117px)/1.19 'Yu Mincho','Hiragino Mincho ProN','Noto Serif JP',var(--serif);letter-spacing:.075em;margin:0;padding:0;color:#fff4d8;text-shadow:0 3px 22px #02081091;text-wrap:balance}
+#storyTitle>span[lang]{display:none}
+html:not(.lang-en):not(.lang-grc):not(.lang-cop) #storyTitle>.mihrJa,html.lang-en #storyTitle>span[lang=en],html.lang-grc #storyTitle>span[lang=grc],html.lang-cop #storyTitle>span[lang=cop]{display:block}
+#storyTitle>span[lang=en]{font:normal .88em/1.06 Georgia,'Times New Roman',serif;letter-spacing:-.04em}
+#storyTitle>span[lang=grc],#storyTitle>span[lang=cop]{font-size:.65em;letter-spacing:0;line-height:1.25}
+#openingCover .mihrOrnament{display:flex;align-items:center;gap:12px;width:min(25vw,340px);margin:clamp(14px,2.4vh,26px) 0;color:var(--gold)}
+#openingCover .mihrOrnament:before,#openingCover .mihrOrnament:after{content:"";height:1px;background:currentColor;width:32px;opacity:.8}
+#openingCover .mihrOrnament:after{flex:1;background:linear-gradient(90deg,currentColor,transparent)}
+#openingCover .mihrOrnament i,#openingCover .mihrPlace i{display:inline-block;width:7px;height:7px;transform:rotate(45deg);background:var(--gold);outline:1px solid var(--gold);outline-offset:3px}
+#openingCover .mihrMain .mihrEra{font:500 clamp(15px,1.35vw,21px)/1.65 var(--serif);letter-spacing:.04em;text-wrap:balance}
+#openingCover .mihrMain .mihrHook{margin:5px 0 0;font:400 clamp(13px,1.1vw,17px)/1.6 var(--serif);letter-spacing:.05em;color:#e2ddd1}
+#openingCover .mihrMain:has(#openingSaveCard:not(.hidden)) .mihrHook{display:none}
+#prologueModal #openingSaveCard{margin:20px 0 0;padding:0 0 0 14px;border-color:var(--gold);width:min(100%,390px);max-width:100%;display:block}
+#prologueModal #openingSaveCard>span{white-space:normal;overflow:visible;line-height:1.55;font-size:15px;color:#ffedca}
+#prologueModal #openingSaveCard>span+span{font-size:13px;color:#fff9ea;margin-top:3px}
+#prologueModal #openingSaveMarks{display:flex;gap:4px;width:100%;margin-top:10px}
+#prologueModal #openingSaveMarks i{background:#b7bdbb50;flex:1;height:3px;border:none;transform:none}
+#prologueModal #openingSaveMarks i.complete{background:var(--gold)}
+#openingCover .mihrPlay{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:min(100%,clamp(316px,27vw,416px));margin-top:clamp(21px,4vh,48px)}
+#prologueModal #openingCover button{cursor:pointer;touch-action:manipulation;transition:background-color .18s,color .18s,border-color .18s;overflow-wrap:anywhere;white-space:normal}
+#prologueModal #openingCover button:focus-visible{outline:3px solid #fff5c9;outline-offset:4px}
+#openingCover button svg{pointer-events:none;flex-shrink:0}
+#prologueModal #openingCover :is(#startJourneyBtn,.mihrSkip){display:flex;align-items:center;width:100%;max-width:none;min-height:56px;gap:14px;padding:13px 22px;margin:0;border-radius:4px;font:600 clamp(16px,1.24vw,19px)/1.5 var(--serif);letter-spacing:.055em}
+#prologueModal #openingCover #startJourneyBtn{justify-content:space-between;text-align:left;color:#12202a;background:linear-gradient(105deg,#f6d99b,#e5b565);border:1px solid #ffdfa3;box-shadow:inset 0 0 0 3px #f6ce85,inset 0 0 0 4px #8b632c65,0 5px 26px #0004;text-shadow:none}
+#prologueModal #openingCover #startJourneyBtn:hover{background:#ffe6ae;transform:none}
+#prologueModal #openingCover #startJourneyBtn:after{content:none}
+#prologueModal #openingCover #startJourneyBtn svg{width:26px;height:26px}
+#prologueModal #openingCover .mihrSkip{justify-content:center;font-size:15px;font-weight:500;min-height:46px;padding:10px 15px;background:#0c2231b0;border:1px solid #f9dfac85;color:#f6e4c6}
+#prologueModal #openingCover .mihrSkip:hover{background:#1c3442;border-color:var(--gold)}
+#openingCover .mihrMore{justify-content:space-between;gap:4px 12px}
+#openingCover .mihrMore:not(:has(button:not(.hidden))){display:none}
+#openingCover :is(.mihrOption,.mihrNav button){display:inline-flex;align-items:center;gap:9px;min-height:44px;margin:0;padding:6px 0;background:none;border:0;border-radius:0;box-shadow:none;color:#faefda;font:500 14px/1.55 var(--serif);letter-spacing:.04em}
+#openingCover #appImportLegacy{margin:0 auto 0 0;padding:8px 12px;background:transparent;border:none;border-left:1px solid #efd49c54;color:#eddcbb;min-height:42px;font-size:13px;text-underline-offset:5px;max-width:100%}
+#openingCover #appImportLegacy:hover{color:var(--gold)}
+@media(max-width:970px){#openingCover .mihrPlace{display:none}}
+@media(max-width:720px),(max-aspect-ratio:4/5){#openingCover #appImportLegacy{margin:0;border:none;font-size:12px}#openingCover .mihrFoot{column-gap:12px;row-gap:0}}
+#openingCover .mihrNav{gap:5px clamp(16px,2.4vw,38px);margin-right:8px}
+#openingCover .mihrNav svg{color:var(--gold);width:19px;height:19px}
+#openingCover :is(.mihrOption,.mihrNav button):hover{color:#ffce7b;text-decoration:underline;text-underline-offset:6px}
+#openingCover .mihrPlace{gap:18px;letter-spacing:.2em;color:#ffebc5;text-shadow:0 1px 6px #000;font:normal 12px/1.5 Georgia,serif}
+#openingCover .mihrPlace i{width:4px;height:4px;outline-offset:2px}
+@media(max-height:650px){
+ #prologueModal #openingCover{padding-block:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom));gap:12px}
+ #openingCover .mihrOrnament{margin-block:12px}
+ #openingCover .mihrPlay{margin-top:16px;gap:7px}
+ #openingCover .mihrMain .mihrHook{display:none}
+ #prologueModal #openingCover #storyTitle{font-size:clamp(43px,9.6vh,63px)}
+ #prologueModal #openingCover #startJourneyBtn{min-height:48px;padding:10px 20px}
+}
+@media(max-width:970px){
+ #openingCover .mihrBrand small{display:none}
+ #prologueModal.openingRoot{--edge:4vw}
+ #openingCover .mihrMain{width:52vw}
+ #prologueModal #openingCover .mihrTools button{padding:7px 9px;gap:4px;font-size:11.5px}
+}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+ #prologueModal.openingRoot{--edge:clamp(15px,5vw,40px)}
+ #prologueModal #openingArt{height:clamp(270px,54dvh,670px);object-position:81% center}
+ #prologueModal .openingShade{background:linear-gradient(0deg,#08131c 1%,#08131cdb 21%,transparent 56%,transparent 76%,#071420aa);height:clamp(270px,54dvh,670px)}
+ #prologueModal #openingCover{gap:14px;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ #openingCover .mihrHead{justify-content:center;min-height:44px;gap:4px}
+ #openingCover .mihrBrand,#openingCover .mihrPlace{display:none}
+ #prologueModal .mihrTools{gap:4px;justify-content:center}
+ #prologueModal #openingCover .mihrTools button{font-size:11px;gap:3px;min-height:40px;padding:6px 7px}
+ #openingCover .mihrTools .langSeg{font-size:11px}
+ #openingCover .mihrMain{text-align:center;margin:clamp(130px,calc(36dvh - 68px),420px) auto 0;width:min(100%,510px)}
+ #prologueModal #openingCover #storyTitle{font-size:clamp(43px,13.7vw,80px)}
+ #openingCover .mihrMain .mihrEyebrow{font-size:13px;margin-bottom:6px}
+ #openingCover .mihrOrnament{justify-content:center;width:56%;margin:15px auto}
+ #openingCover .mihrOrnament:before{flex:1;background:linear-gradient(90deg,transparent,currentColor)}
+ #openingCover .mihrMain .mihrEra{font-size:clamp(14px,3.8vw,18px);letter-spacing:.01em}
+ #openingCover .mihrMain .mihrHook{font-size:14px}
+ #prologueModal #openingSaveCard{margin:15px auto 0;text-align:left;box-sizing:border-box}
+ #openingCover .mihrPlay{width:min(100%,400px);margin:22px auto 0}
+ #openingCover .mihrFoot{justify-content:center;margin-top:auto}
+ #openingCover .mihrNav{justify-content:center;gap:2px 18px}
+ #openingCover .mihrNav button{font-size:13px;gap:5px}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #prologueModal #openingArt,#prologueModal .openingShade{height:100%}
+ #prologueModal .openingShade{background:linear-gradient(90deg,#05101bef,#05101bb5 48%,transparent 85%)}
+ #openingCover .mihrMain{margin:auto 0;text-align:left;width:min(60vw,490px)}
+ #openingCover .mihrMain .mihrEyebrow,#openingCover .mihrOrnament,#openingCover .mihrPlace{display:none}
+ #openingCover .mihrMain .mihrEra{font-size:14px}
+ #prologueModal #openingCover #storyTitle{font-size:clamp(32px,5vw,48px)}
+ #openingCover .mihrPlay{margin:12px 0 0}
+ #prologueModal #openingCover{gap:8px}
+}
 </style>
 </head>
 <body class="h-[100dvh] w-screen overflow-hidden bg-[#090705] flex flex-col selection:bg-amber-300 selection:text-stone-900">
@@ -3114,7 +3192,7 @@ html,body,#gameConsoleRoot,#gameConsoleRoot>main{overflow:clip!important;overscr
           <section class="journeyFunds"><p id="journeyWallet"></p><p id="walletHelp"></p><p id="campKnowledgePoints"></p></section>
           <section id="travelSection" tabindex="-1" aria-labelledby="travelHeading"><h3 id="travelHeading">次の土地へ</h3><p id="travelOrigin"></p><div id="travelExitChoices"></div><p class="travelHint">行き先を選ぶと移動します。街の出口まで歩いて移動することもできます。</p></section>
           <details id="campExploreDetails" class="campDetails"><summary>探索の手がかり <span id="landmarkProgressBadge">名所</span></summary><div class="campDetailBody"><p id="zoneHistoricalHint"></p><div id="zoneLandmarksChecklist" class="campLandmarks"></div><button data-action="start-free-quiz" class="campSubButton" type="button">習った範囲を練習する</button></div></details>
-          <details id="campSuppliesDetails" class="campDetails"><summary>仲間・回復・持ち物</summary><div class="campDetailBody"><section class="campConversations" aria-label="旅の仲間との会話"><h3>旅の仲間</h3><div><button id="starterMenuButton" type="button" data-action="starter-open">旅の友を選ぶ</button><button id="starterTalkButton" type="button" data-action="talk-starter-companion" class="hidden">パッポスと話す</button><button type="button" data-action="talk-companion" data-species="mar_pattig">パッティーグと話す</button><button type="button" data-action="talk-companion" data-species="mar_adda">アッダーの心の声</button><button type="button" data-action="talk-mani">マニの言葉を振り返る</button></div><p>同行者との対話は創作です。マニとパッティーグの台詞は、宣教伝承に着想を得た再構成です。</p></section><p id="hudRankLabel"></p><button id="fieldHealQuickBtn" type="button" data-action="visit-healer" class="campHeal">宿屋へ入る</button><p class="campHelp">仲間・資料カードを選ぶと、論戦の先頭を切り替えます。旅の友の支援は自動で働きます。</p><div id="fieldPartyList" class="campParty"></div><div class="campItems"><button data-action="use-field-potion" type="button"><strong>携帯食</strong><span>HP ＋65</span><b id="invPotionCount">×5</b></button><button data-action="use-field-elixir" type="button"><strong>休憩券</strong><span>技能のPPを回復</span><b id="invElixirCount">×3</b></button><div><strong>資料収集券</strong><span>資料カードの収集用</span><b id="invEpistleCount">×7</b></div></div></div></details>
+          <details id="campSuppliesDetails" class="campDetails"><summary>仲間・回復・持ち物</summary><div class="campDetailBody"><section class="campConversations" aria-label="旅の仲間との会話"><h3>旅の仲間</h3><div><button type="button" data-action="talk-companion" data-species="mar_pattig">パッティーグと話す</button><button type="button" data-action="talk-companion" data-species="mar_adda">アッダーの心の声</button><button type="button" data-action="talk-mani">マニの言葉を振り返る</button></div><p>同行者との対話は創作です。マニとパッティーグの台詞は、宣教伝承に着想を得た再構成です。</p></section><p id="hudRankLabel"></p><button id="fieldHealQuickBtn" type="button" data-action="visit-healer" class="campHeal">宿屋へ入る</button><p class="campHelp">仲間・資料カードを選ぶと、論戦の先頭を切り替えます。</p><div id="fieldPartyList" class="campParty"></div><div class="campItems"><button data-action="use-field-potion" type="button"><strong>携帯食</strong><span>HP ＋65</span><b id="invPotionCount">×5</b></button><button data-action="use-field-elixir" type="button"><strong>休憩券</strong><span>技能のPPを回復</span><b id="invElixirCount">×3</b></button><div><strong>資料収集券</strong><span>資料カードの収集用</span><b id="invEpistleCount">×7</b></div></div></div></details>
           <details id="campDestinationsDetails" class="campDetails"><summary>すべての探索地点へ</summary><div class="campDetailBody"><p class="campHelp">13都市と3街道から行き先を選べます。</p><div id="warpPanelBox"><button id="fieldOpenWarpBtn" type="button" data-action="toggle-warp-panel" class="hidden">移動先を表示</button><div id="warpButtonsGrid" class="campDestinations"></div></div></div></details>
           <details id="campCollectionsDetails" class="campDetails"><summary>都市ボスの調査印 <span id="badgeCountLabel">0 / 13</span></summary><div class="campDetailBody"><div class="campCounters"><span>調査記録 <b id="hudRelicCount">0 / 8</b></span><span>資料カード <b id="hudDexCount">3 / 16</b></span><span>光粒子 <b id="hudLightCount">0</b></span></div><p class="campHelp">調査印の都市名からも、その土地へ移動できます。</p><div id="badgeCaseGrid" class="campBadges"></div><div class="campSectionLabel"><h3>集めた調査記録</h3><span id="relicCountText">0 / 8</span></div><div id="relicsMiniGrid" class="campRelics"></div></div></details>
           <details id="campSettingsDetails" class="campDetails"><summary>音・表示・操作</summary><div class="campDetailBody"><div class="campAudio"><button data-action="toggle-voice" id="campVoice"></button><button data-action="toggle-bgm" id="campMusic"></button><button data-action="toggle-sound" id="campSound"></button></div><section class="soundtrackPanel" aria-label="旅の音楽"><label for="soundtrackSelect">旅の音楽</label><select id="soundtrackSelect"><option value="auto">場面に合わせて自動で切り替える</option></select><p id="soundtrackNow" role="status"></p><button class="musicPreviewButton" type="button" data-action="music-preview">選んだ曲を聴く</button><label class="musicVolumeLabel" for="musicVolume"><span>BGM の音量</span><output id="musicVolumeValue" for="musicVolume">70%</output></label><input id="musicVolume" type="range" min="0" max="100" step="5" value="70" /><p class="musicHelp">全21曲。自動を選ぶと、地図を開いたときや、船に乗ったときにも曲が切り替わります。「古代の楽譜から」とある7曲は、残された楽譜を現代の読みに従って鳴らしたもので、速さ・楽器・伴奏は推定です。フルリ人の讃歌は楽譜の読み方そのものが定まっていないので、2つの読みを入れ、選んだときだけ鳴らします。ほかの14曲（アレクサンドリアの2曲を含む）はこのゲームのための新作で、古代音楽の復元ではありません。</p></section><section class="soundtrackPanel graphicsPanel" aria-label="3D表示"><div class="gfxRow"><label for="gfxQualitySelect">3D の画質</label><select id="gfxQualitySelect"><option value="auto">端末に合わせて自動</option><option value="high">高品質 — 環境光の遮蔽・被写界深度・精細な影</option><option value="medium">標準 — 影と光のにじみ</option><option value="low">軽量 — 省電力・古い端末向け</option></select></div><div class="gfxRow"><label for="gfxTimeSelect">時間帯</label><select id="gfxTimeSelect"><option value="auto">時間が流れる（約24分で一日）</option><option value="day">昼間だけ時間が流れる（夜にならない）</option><option value="morning">朝</option><option value="noon">昼</option><option value="evening">夕暮れ</option><option value="night">夜</option></select></div><div class="gfxRow"><label for="gfxBattleSelect">論戦の舞台</label><select id="gfxBattleSelect"><option value="3d">3D — 街の中で向かい合う</option><option value="art">挿絵 — 描かれた中庭</option></select></div><p id="gfxQualityNote" role="status"></p><p class="musicHelp">地面をドラッグで視点を回転、ホイールやピンチで拡大縮小。Q・E で90度ずつ回せます。光・空・遠景の地形はゲーム上の演出です。</p></section><details id="fieldCameraTools" class="fieldTools"><summary aria-label="探索の視点と史料">視点<span class="fieldToolsLongLabel">・史料</span></summary><div class="lensBar" aria-label="探索カメラ"><button data-action="open-evidence" class="evidenceBtn">この土地の年代と史料</button><button id="turnLeft" data-action="lens-left" title="左回転（Q）" aria-label="視点を左へ回す">↶</button><button id="turnRight" data-action="lens-right" title="右回転（E）" aria-label="視点を右へ回す">↷</button><button id="zoomLens" data-action="lens-zoom">人物に寄る</button><button id="styleToggle" data-action="lens-style">平面図に切替</button></div></details><div class="campSettingButtons"><button data-action="lens-style" type="button">3D／平面図を切り替える</button><button data-action="open-voice-modal" type="button">読み上げの設定</button><button id="campReplayPrologue" data-action="replay-prologue" type="button">序章を読み返す</button><button id="fieldHelpBtn" data-action="open-prologue" type="button">タイトルに戻る</button><button type="button" data-action="reader-open" data-reader="credits">作品について・制作ノート</button></div><p class="campHelp">移動：地面・人物・目的地をタップ。矢印操作は「移動キー」から開けます。<br />調査：右下のボタン、または Space。地名の下の「目的地へ」で今の目標まで自動で歩きます。移動中は右下の「立ち止まる」で止まれます。<br />視点回転：このメニューの「視点・史料」で ↶ ↷、または Q / E。<br />クイズは時間制限なし。メニューは Esc で閉じられます。</p></div></details>
@@ -3184,41 +3262,35 @@ html,body,#gameConsoleRoot,#gameConsoleRoot>main{overflow:clip!important;overscr
 </div>
 <div id="interiorRestVeil" class="restVeil hidden" aria-hidden="true"><div><span>静かな休息</span><small>仲間全員の HP・PP・SP が回復</small></div></div>
 
-<div id="starterChoiceModal" class="starterChoiceModal hidden" role="dialog" aria-modal="true" aria-labelledby="starterChoiceTitle" aria-describedby="starterManiSpeech">
- <img id="starterChoiceBackdrop" class="starterChoiceBackdrop" alt="" aria-hidden="true" />
- <section class="starterChoiceSheet">
-  <header class="starterChoiceHead"><div><p>ヴェー・アルダシール — 旅の友を選ぶ</p><h2 id="starterChoiceTitle">最初の旅の友を選ぶ</h2></div><button id="starterChoiceClose" class="hidden" type="button" data-action="starter-close" aria-label="仲間選びを閉じる">戻る</button></header>
-  <div id="starterChoiceBody" class="starterChoiceBody">
-   <div class="starterMani"><img src="./assets/illustrations/e3c1278cea70047ef08d64df7b46be58590d576ae842a127192b6b3ece4720da.webp" alt="印章を参考に、長い髪と二房の髭、額帯を描いたマニの創作肖像" id="starterManiPortrait" /><div><strong>マニ</strong><p id="starterManiSpeech">アッダーよ、三人とも名はパッポス。それぞれ違う知恵をもつ。この三人から、旅をともにする友を一人選びなさい。</p></div></div>
-   <div id="starterChoiceCards" class="starterChoiceCards" role="radiogroup" aria-label="三人のパッポスから一人を選ぶ"></div>
-   <p class="starterChoiceNote">三人のパッポスと選択場面は創作です。科学者は、当時の自然研究者として描いています。</p>
-  </div>
-  <footer class="starterChoiceFoot"><p id="starterChoiceDetail" role="status" aria-live="polite">三人のうち、一人を選んでください。</p><button id="starterChoiceConfirm" type="button" data-action="starter-confirm" disabled>この仲間と旅立つ</button></footer>
- </section>
-</div>
+<div hidden><img src="./assets/illustrations/e3c1278cea70047ef08d64df7b46be58590d576ae842a127192b6b3ece4720da.webp" alt="印章を参考に、長い髪と二房の髭、額帯を描いたマニの創作肖像" id="maniSourcePortrait" /></div>
 
 <div id="prologueModal" class="openingRoot" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
-  <img src="./assets/illustrations/f846860b751bc0687b59c62ba3ad2cedae17a3089d7ef3f79549c3105e7d6a8e.webp" alt="青緑の外套をまとったアッダーが、朝のティグリス河畔から西方を望む。" id="openingArt" decoding="async" fetchpriority="high" />
+  <img src="./assets/scenes/adda-alexandria-291b6712c95d.jpg" alt="" id="openingArt" decoding="async" fetchpriority="high" />
   <div class="openingShade" aria-hidden="true"></div>
-  <div class="openingDust" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div id="openingCover" class="openingCover">
     <img id="openingCoverArt" class="openingCoverArt" alt="" decoding="async" />
-    <header class="openingHeader"><span class="openingSeal" aria-hidden="true">✦</span><span>HISTORICAL ADVENTURE · 3D</span><span class="openingEdition">M I H R</span></header>
-    <div class="openingTitleBlock">
-      <p class="openingOverline">エジプトから、メソポタミアへ。</p>
-      <h1 id="storyTitle"><span id="openingGameLogo" class="openingGameLogo"><img id="openingLogoImage" class="addaRasterLogo" src="./assets/illustrations/b5ee8fa2fee0adc0ac9df093ef8b7332cbc820ca2390e0f7e01884ead6cca1f9.webp" alt="古代末期エジプト・メソポタミア冒険RPG" decoding="async" /></span></h1><p class="openingChronology">光の使徒アッダー ─ 紀元後三世紀の物語</p>
-      <div class="openingRule" aria-hidden="true"></div>
-      <p class="openingLead">受け継いだ光と、まだ知らない声を求めて。</p>
+   <header class="mihrHead">
+    <div class="mihrBrand" data-no-i18n><svg class="mihrEmblem" aria-hidden="true" viewBox="-34 -34 68 68" width="42" height="42" stroke="currentColor" fill="none" stroke-width="1.5"><circle r="25" stroke-opacity=".6"/><circle r="12"/><circle r="7" fill="currentColor"/><path transform="rotate(0)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(22.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(45)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(67.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(90)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(112.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(135)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(157.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(180)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(202.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(225)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(247.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(270)" d="M-1.3 -16 0 -33 1.3 -16Z" fill="currentColor"/><path transform="rotate(292.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/><path transform="rotate(315)" d="M-1.3 -16 0 -28 1.3 -16Z" fill="currentColor"/><path transform="rotate(337.5)" d="M-1.3 -16 0 -21 1.3 -16Z" fill="currentColor"/></svg><span>MIHR</span><small>HISTORICAL RPG</small></div>
+    <div class="mihrTools"><button id="openingSound" class="openingSound" data-action="intro-sound" aria-pressed="true" aria-label="ゲームの音楽を切り替える"><span aria-hidden="true">♫</span> 音楽 ON</button></div>
+   </header>
+   <main class="mihrMain" data-no-furigana>
+    <p class="mihrEyebrow">エジプトから、メソポタミアへ。</p>
+    <h1 id="storyTitle" data-no-i18n><span class="mihrJa" lang="ja">古代末期</span><span lang="en">Late Antiquity</span><span lang="grc">Ὑστέρα Ἀρχαιότης</span><span lang="cop">Ⲧϩⲁⲏ ⲛ̄ⲧⲙⲛ̄ⲧⲁⲣⲭⲁⲓⲟⲥ</span></h1>
+    <div class="mihrOrnament" aria-hidden="true"><i></i></div>
+    <p class="mihrEra">光の使徒アッダー ─ 紀元後三世紀の物語</p>
+    <p class="mihrHook">十三の街、ひとつの使命。</p>
       <div id="openingSaveCard" class="openingSaveCard hidden"><span id="openingSavePlace"></span><span id="openingSaveProgress"></span><div id="openingSaveMarks" aria-hidden="true"></div></div>
-      <div class="openingActions">
+    <div class="mihrPlay">
         <div id="openingBootStatus"><span id="openingBootMessage" role="status">ゲームを読み込んでいます…</span><button id="openingBootRetry" type="button" hidden>再読み込み</button></div>
-        <button id="startJourneyBtn" data-action="close-prologue"><span>序章からはじめる</span><b aria-hidden="true"></b></button>
-        <button id="openingQuickStart" class="openingTextButton" data-action="intro-skip">序章を飛ばして旅立つ</button>
-        <div class="openingSecondary"><button id="openingNewGame" class="openingTextButton hidden" data-action="title-new">新しい旅をはじめる</button><button id="openingReplay" class="openingTextButton hidden" data-action="intro-replay">序章をもう一度</button></div>
-        <nav class="openingUtility" aria-label="タイトルメニュー"><button id="titleHelpBtn" data-action="title-help">遊び方</button><button id="titleSettingsBtn" data-action="title-settings">設定</button><button id="titleCreditsBtn" data-action="title-credits">クレジット</button></nav>
-      </div>
+        <button id="startJourneyBtn" data-action="close-prologue"><span>序章からはじめる</span><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12h21M15 5l7 7-7 7"/></svg></button>
+        <button id="openingQuickStart" class="mihrSkip" data-action="intro-skip">アレクサンドリアの港へ</button>
+        <div class="mihrMore"><button id="openingNewGame" class="mihrOption hidden" data-action="title-new">新しい旅をはじめる</button><button id="openingReplay" class="mihrOption hidden" data-action="intro-replay">序章をもう一度</button></div>
     </div>
-    <footer class="openingFooter"><p>三世紀の宣教史に名を残す司教アッダーが主人公です。<br />史料の年代と、創作の旅を区別して描きます。</p><span><strong>十三の街、ひとつの使命。</strong><br />MESOPOTAMIA · EGYPT</span></footer>
+   </main>
+   <footer class="mihrFoot">
+        <nav class="mihrNav" aria-label="タイトルメニュー"><button id="titleHelpBtn" data-action="title-help"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 2v14"/></svg>遊び方</button><button id="titleSettingsBtn" data-action="title-settings"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4l.7 2.6 2.1 1.2 2.6-.6 2 3.5-1.9 2v2.6l1.9 2-2 3.5-2.6-.6-2.1 1.2L14 22h-4l-.7-2.6-2.1-1.2-2.6.6-2-3.5 1.9-2v-2.6l-1.9-2 2-3.5 2.6.6 2.1-1.2Z"/><circle cx="12" cy="12" r="3.5"/></svg>設定</button><button id="titleCreditsBtn" data-action="title-credits"><svg class="" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21 16 8M6 18l1-6 10-9q5-2 4 3l-4 6-4 1 1 2-3 2Z"/></svg>クレジット</button></nav>
+    <div class="mihrPlace" data-no-i18n aria-hidden="true"><span>ALEXANDRIA</span><i></i> AD 262</div>
+   </footer>
   </div>
   <div hidden aria-hidden="true">
     <img src="./assets/illustrations/c090586aa1b1c15860dadf759ad63ec80ef82419e93266b241c49d0a83ac585c.webp" alt="澄んだ金色の光と、藍色の闇が境を接する象徴画。" id="openingCosmologyImage" decoding="async" loading="lazy" data-release-illustration />
@@ -3229,7 +3301,6 @@ html,body,#gameConsoleRoot,#gameConsoleRoot>main{overflow:clip!important;overscr
     <img src="./assets/illustrations/b4cb268e6ac6e2d4674ad57af77c8fb4f694cda74ca4ad3691b493f458573b65.webp" alt="波止場で商人が天秤でイチジクを量り、荷役人が素焼きの壺を運ぶ。" id="openingHarborImage" decoding="async" loading="lazy" data-release-illustration />
     <img src="./assets/illustrations/d94badecde955bd80a26db87acfc8bc3320093c161103ffb11aa652ca71a39dc.webp" alt="地中海からアレクサンドリアの大港に近づく帆船と、ファロス島の三段の大灯台。" id="openingArrivalImage" decoding="async" />
   </div>
-  <button id="openingSound" class="openingSound" data-action="intro-sound" aria-pressed="true" aria-label="ゲームの音楽を切り替える"><span aria-hidden="true">♫</span> 音楽 ON</button>
 </div>
 
   </div>
@@ -3452,45 +3523,44 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 
 <script data-offline-module="field-paintings.js" src="./assets/modules/field-paintings.js?v=056aaa7a94e5"></script>
 <script data-offline-module="software-diorama.js" src="./assets/modules/software-diorama.js?v=372374b02475"></script>
-<script data-offline-module="mihr3d-engine.js" src="./assets/modules/mihr3d-engine.js?v=bc79e5c36e13"></script>
-<script data-offline-module="study-art.js" src="./assets/modules/study-art.js?v=f7fc6c1817fe"></script>
-<script data-offline-module="game.js" src="./assets/modules/game.js?v=b3e9629ebd25"></script>
+<script data-offline-module="mihr3d-engine.js" src="./assets/modules/mihr3d-engine.js?v=8e3ebae06786"></script>
+<script data-offline-module="study-art.js" src="./assets/modules/study-art.js?v=62f476a5f41e"></script>
+<script data-offline-module="game.js" src="./assets/modules/game.js?v=8d6974540f80"></script>
 <script data-offline-module="regions-expansion.js" src="./assets/modules/regions-expansion.js?v=fe80161e3efb"></script>
 <script data-offline-module="sea-voyage.js" src="./assets/modules/sea-voyage.js?v=509d989d53a7"></script>
-<script data-offline-module="modal-accessibility.js" src="./assets/modules/modal-accessibility.js?v=d8658d01cbd8"></script>
+<script data-offline-module="modal-accessibility.js" src="./assets/modules/modal-accessibility.js?v=186d16b6c9d9"></script>
 <script data-offline-module="battle-feedback.js" src="./assets/modules/battle-feedback.js?v=557f3a674bfd"></script>
 <script data-offline-module="townsfolk.js" src="./assets/modules/townsfolk.js?v=57dadaf2180d"></script>
 <script data-offline-module="narrative-era.js" src="./assets/modules/narrative-era.js?v=d8229c92df3d"></script>
 <script data-offline-module="finale.js" src="./assets/modules/finale.js?v=3d9d599eff89"></script>
-<script data-offline-module="part3.js" src="./assets/modules/part3.js?v=12efb453a180"></script>
+<script data-offline-module="part3.js" src="./assets/modules/part3.js?v=25b6c2a93106"></script>
 <script data-offline-module="library-expansion.js" src="./assets/modules/library-expansion.js?v=d30762cf71c2"></script>
 <script data-offline-module="temple-photos.js" src="./assets/modules/temple-photos.js?v=d5c69ae2eb54"></script>
 <script data-offline-module="temple-expansion.js" src="./assets/modules/temple-expansion.js?v=0e3781e3f48c"></script>
 <script data-offline-module="connecting-routes.js" src="./assets/modules/connecting-routes.js?v=18a8125247db"></script>
-<script data-offline-module="monument-sites.js" src="./assets/modules/monument-sites.js?v=fae11bf9a6a0"></script>
+<script data-offline-module="monument-sites.js" src="./assets/modules/monument-sites.js?v=f99f32011872"></script>
 <script data-offline-module="city-quarters.js" src="./assets/modules/city-quarters.js?v=cb5007b3687a"></script>
 <script data-offline-module="map-geography.js" src="./assets/modules/map-geography.js?v=632ad42ee1d5"></script>
-<script data-offline-module="learning-dialogues.js" src="./assets/modules/learning-dialogues.js?v=0f627c5d3590"></script>
+<script data-offline-module="learning-dialogues.js" src="./assets/modules/learning-dialogues.js?v=d19debccb943"></script>
 <script data-offline-module="sect-opponents.js" src="./assets/modules/sect-opponents.js?v=51ad095192fe"></script>
 <script data-offline-module="world-expansion.js" src="./assets/modules/world-expansion.js?v=fba477080fc1"></script>
-<script data-offline-module="field-rules.js" src="./assets/modules/field-rules.js?v=be6fd703a56f"></script>
+<script data-offline-module="field-rules.js" src="./assets/modules/field-rules.js?v=11acea5a1905"></script>
 <script data-offline-module="light-meal.js" src="./assets/modules/light-meal.js?v=988c2f961495"></script>
-<script data-offline-module="prologue.js" src="./assets/modules/prologue.js?v=fadd969ad27e"></script>
+<script data-offline-module="prologue.js" src="./assets/modules/prologue.js?v=4bb9e14536f1"></script>
 <script data-offline-module="battle-reactions.js" src="./assets/modules/battle-reactions.js?v=81f5a7aef7bd"></script>
 <script data-offline-module="people-portraits.js" src="./assets/modules/people-portraits.js?v=0e2c6758ee58"></script>
 <script data-offline-module="cultural-conversations.js" src="./assets/modules/cultural-conversations.js?v=7115488cd546"></script>
 <script data-offline-module="history-conversations.js" src="./assets/modules/history-conversations.js?v=864742e1909a"></script>
 <script data-offline-module="regional-env.js" src="./assets/modules/regional-env.js?v=5fc5caefce8d"></script>
 <script data-offline-module="site-scenes.js" src="./assets/modules/site-scenes.js?v=a5fc56bd4320"></script>
-<script type="application/json" data-offline-module="i18n-en.js" data-src="./assets/modules/i18n-en.js?v=f49d7000608a"></script>
-<script type="application/json" data-offline-module="i18n-grc.js" data-src="./assets/modules/i18n-grc.js?v=ba4b3534c7f8"></script>
-<script type="application/json" data-offline-module="i18n-cop.js" data-src="./assets/modules/i18n-cop.js?v=28b914ad47b9"></script>
-<script data-offline-module="i18n.js" src="./assets/modules/i18n.js?v=38b3dbcd3fe1"></script>
+<script type="application/json" data-offline-module="i18n-en.js" data-src="./assets/modules/i18n-en.js?v=d42395a57922"></script>
+<script type="application/json" data-offline-module="i18n-grc.js" data-src="./assets/modules/i18n-grc.js?v=a591852af8e7"></script>
+<script type="application/json" data-offline-module="i18n-cop.js" data-src="./assets/modules/i18n-cop.js?v=efe3afed446d"></script>
+<script data-offline-module="i18n.js" src="./assets/modules/i18n.js?v=c582432b9a99"></script>
 <script type="application/json" data-offline-module="kuromoji-dict.js" data-src="./assets/modules/kuromoji-dict.js?v=f27cb486c50b"></script>
 <script type="application/json" data-offline-module="kuromoji.js" data-src="./assets/modules/kuromoji.js?v=1191da519cfc"></script>
-<script data-offline-module="furigana.js" src="./assets/modules/furigana.js?v=8e79fd95606d"></script>
+<script data-offline-module="furigana.js" src="./assets/modules/furigana.js?v=f6807afe2c9c"></script>
 <script data-offline-module="letter-relay.js" src="./assets/modules/letter-relay.js?v=39e836891b4b"></script>
-<script data-offline-module="pappos-companion.js" src="./assets/modules/pappos-companion.js?v=ce0526facfbb"></script>
 <script data-offline-module="landmarks.js" src="./assets/modules/landmarks.js?v=026b96958879"></script>
 <script data-offline-module="real-scale.js" src="./assets/modules/real-scale.js?v=36b171f4e0f4"></script>
 <script data-offline-module="web-app.js" src="./assets/modules/web-app.js?v=9c4cd1ccb7dc"></script>
@@ -3645,13 +3715,6 @@ function studyLiveSource(id){
     font-size: 11px;
   }
 }
-.rvStarterRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 4px;
-}
 .rvFinaleBar {
   display: flex;
   align-items: center;
@@ -3738,11 +3801,11 @@ function studyLiveSource(id){
 }
 
 </style>
-<script data-offline-module="voice-pack.js" src="./assets/modules/voice-pack.js?v=9e4681196c53"></script>
-<script type="application/json" data-offline-module="voice-pack-en.js" data-src="./assets/modules/voice-pack-en.js?v=217036d5bc92"></script>
-<script type="application/json" data-offline-module="voice-pack-cop.js" data-src="./assets/modules/voice-pack-cop.js?v=d594e2e99c47"></script>
-<script type="application/json" data-offline-module="voice-pack-grc.js" data-src="./assets/modules/voice-pack-grc.js?v=369679b4c1e8"></script>
-<script data-offline-module="realistic-voices.js" src="./assets/modules/realistic-voices.js?v=8c839cabb799"></script>
+<script data-offline-module="voice-pack.js" src="./assets/modules/voice-pack.js?v=3119712e738b"></script>
+<script type="application/json" data-offline-module="voice-pack-en.js" data-src="./assets/modules/voice-pack-en.js?v=da34930977ce"></script>
+<script type="application/json" data-offline-module="voice-pack-cop.js" data-src="./assets/modules/voice-pack-cop.js?v=2981bcc1d950"></script>
+<script type="application/json" data-offline-module="voice-pack-grc.js" data-src="./assets/modules/voice-pack-grc.js?v=e58d4a59fb69"></script>
+<script data-offline-module="realistic-voices.js" src="./assets/modules/realistic-voices.js?v=a7fbb305d9f0"></script>
 <script data-offline-module="game-juice.js" src="./assets/modules/game-juice.js?v=e9fcb2bc531d"></script><style id="mhUiTidy">
 /* mh-ui-tidy (2026-12-09). Many fixes of the same parts had piled up; this block, last in the page, decides them.
    1. one language switch on each screen: the game header (the title screen: the one at the top right);

@@ -3,7 +3,7 @@
 // Modal isolation is applied to DOM branches, so the active dialog itself is
 // never made inert even when it lives inside the game console.
 (()=>{
- const ids=['starterChoiceModal','prologueModal','campMenuModal','voiceSettingsModal','resetConfirmModal','evidenceModal','importModal','innModal','conversationModal','discoveryModal','readerModal','battleDetailModal','landmarkGalleryModal','prologueRoot'];
+ const ids=['prologueModal','campMenuModal','voiceSettingsModal','resetConfirmModal','evidenceModal','importModal','innModal','conversationModal','discoveryModal','readerModal','battleDetailModal','landmarkGalleryModal','prologueRoot'];
  const blocked=new Map(),returns=new Map();
  let dialogs=[],shown=new Set(),stack=[],active=null,syncing=false,lastFocused=document.activeElement;
  const visible=el=>!!el&&el.isConnected&&!el.hidden&&!el.classList.contains('hidden')&&el.getClientRects().length>0;

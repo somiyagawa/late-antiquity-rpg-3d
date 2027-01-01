@@ -31,6 +31,7 @@ from lifelike_people import people
 from realism_towns import towns
 from street_life import street_life
 from release_art import html_illustrations, illustrations
+from release_title import NEXT, RETIRED, archival_script, revise, separate_media, source_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / 'public'
@@ -234,7 +235,7 @@ def media_map(body, name, public, restoring=False):
         if restoring:
             if previous != relative:
                 raise ValueError(f'Unexpected media URL {previous!r}')
-            data = path.read_bytes()
+            data = source_bytes(path)
             new = base64.b64encode(data)
         else:
             data = base64.b64decode(previous, validate=True)
@@ -264,6 +265,7 @@ def build(source, public):
     modules.mkdir(parents=True)
     manifest = {'standalone_bytes': len(raw), 'standalone_sha256': digest(raw), 'modules': {}, 'media': {}}
     manifest['illustrations'] = 1
+    found_legacy = False
     parts = []
     cursor = 0
     for match in OPEN.finditer(raw):
@@ -272,10 +274,20 @@ def build(source, public):
             raise ValueError(f'Unexpected module {name}')
         end = raw.index(CLOSE, match.end())
         body = raw[match.end():end]
+        if name == RETIRED:
+            archived = archival_script()
+            if raw[match.start():end + len(CLOSE) + 1] != archived:
+                raise ValueError('Unexpected legacy module')
+            parts.append(raw[cursor:match.start()])
+            cursor = match.start() + len(archived)
+            if not raw.startswith(f'<script data-offline-module="{NEXT}">'.encode(), cursor):
+                raise ValueError('Unexpected legacy module order')
+            found_legacy = True
+            continue
         original_hash = digest(body)
         if has_media(name, body):
             body, manifest['media'][name] = media_map(body, name, public)
-        body = illustrations(adapt(name, body), public)
+        body = revise(name, illustrations(adapt(name, body), public))
         (modules / name).write_bytes(body)
         manifest['modules'][name] = {'standalone_sha256': original_hash, 'hosted_sha256': digest(body), 'hosted_bytes': len(body)}
         parts.extend([raw[cursor:match.start()], tag(name, manifest['modules'][name]['hosted_sha256'][:12])])
@@ -283,9 +295,13 @@ def build(source, public):
     if not (MEDIA.keys() - OPTIONAL_MEDIA) <= manifest['modules'].keys() or not CHANGES.keys() <= manifest['modules'].keys():
         raise ValueError('Missing expected game modules')
     parts.append(raw[cursor:])
-    index = html_illustrations(b''.join(parts), public)
+    if not found_legacy:
+        raise ValueError('Missing source module for the hosted edition')
+    index = revise('index.html', html_illustrations(b''.join(parts), public))
+    separate_media(public)
     (public / 'index.html').write_bytes(index)
     manifest['index_sha256'] = digest(index)
+    manifest['solo'] = 1
     return manifest
 
 
@@ -293,6 +309,8 @@ def restore(public, manifest, output):
     index = (public / 'index.html').read_bytes()
     if digest(index) != manifest['index_sha256']:
         raise ValueError('Hosted HTML differs from the build manifest')
+    if manifest.get('solo'):
+        index = revise('index.html', index, True)
     if manifest.get('illustrations'):
         index = html_illustrations(index, public, restore=True)
     pos = 0
@@ -308,10 +326,14 @@ def restore(public, manifest, output):
             hosted_tag = tag(name, lazy=False)
             start = index.index(hosted_tag, pos)
         emit(index[pos:start])
+        if manifest.get('solo') and name == NEXT:
+            emit(archival_script())
         emit(f'<script data-offline-module="{name}">'.encode())
         body = (public / 'assets' / 'modules' / name).read_bytes()
         if digest(body) != record['hosted_sha256']:
             raise ValueError(f'Hosted module differs from manifest: {name}')
+        if manifest.get('solo'):
+            body = revise(name, body, True)
         if manifest.get('illustrations'):
             body = illustrations(body, public, restore=True)
         body = adapt(name, body, restore=True)

@@ -601,7 +601,6 @@ const I18N = (() => {
     button('prologueLangToggle', document.getElementById('plVoice'), 'after', 'isPrologue');
     button('campAudioLangToggle', document.getElementById('campSound') || document.getElementById('campVoice'), 'after');
     button('readerLangToggle', document.getElementById('readerCloseBtn'), 'before', 'isReader');
-    button('starterLangToggle', document.getElementById('starterChoiceClose'), 'before', 'isReader');
     button('voiceLangToggle', document.getElementById('voiceSettingsTitle'), 'after');
     syncButtons();
   }

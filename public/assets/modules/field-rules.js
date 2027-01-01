@@ -399,7 +399,7 @@ const FIELD_RULES = (() => {
       st.knowledge = n(raw && raw.knowledge); st.knowledgePoints = n(raw && raw.knowledgePoints);
       if (Array.isArray(raw.readingHistory)) {
         const keys = raw.readingHistory.filter(key => typeof key === 'string' && key.length > 0 && key.length <= 512);
-        st.readingHistory = [...new Set(keys.map(migrateEvidenceReadingKey))];
+        st.readingHistory = [...new Set(keys.filter(k => !k.includes('companion:starter_')).map(k => migrateEvidenceReadingKey(k.replace('part3-reply:where:papos','part3-reply:where:carry').replace('learn_lyco_teacher_papos','learn_lyco_teacher_teachers'))))];
       }
       return st;
     };
@@ -473,7 +473,7 @@ const FIELD_RULES = (() => {
         try { d = conversationNpcDescriptor(npc, z); } catch (e) {}
         const sex = npcSex(npc, d);
         if (sex === 'f') {
-          if (npc.sprite && npc.sprite !== 'oasis_healer' && npc.sprite !== 'starter_blue') npc.sprite = 'oasis_healer';
+          if (npc.sprite && npc.sprite !== 'oasis_healer') npc.sprite = 'oasis_healer';
           else if (!npc.sprite && npc.role !== 'gym' && npc.role !== 'trainer') npc.sprite = 'oasis_healer';
         } else if (npc.sprite === 'oasis_healer') {
           npc.sprite = /隊商|商|市|caravan|trader|market/.test(String(npc.id || '') + String(npc.name || '')) ? 'palmyra_noble' : 'pattig';

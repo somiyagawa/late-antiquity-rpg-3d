@@ -1,6 +1,7 @@
 """Move embedded game illustrations out of the hosted HTML and JavaScript."""
 import base64
 import hashlib
+from release_title import source_bytes
 import re
 
 
@@ -33,7 +34,7 @@ def illustrations(body, public, restore=False):
 
     def embed(match):
         quote, expected, ext = match.groups()
-        data = (directory / (expected + b'.' + ext).decode()).read_bytes()
+        data = source_bytes(directory / (expected + b'.' + ext).decode())
         if hashlib.sha256(data).hexdigest().encode() != expected:
             raise ValueError('Illustration failed its content hash: ' + expected.decode())
         return quote + b'data:image/' + ext + b';base64,' + base64.b64encode(data) + quote

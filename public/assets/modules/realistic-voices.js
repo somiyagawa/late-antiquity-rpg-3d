@@ -332,7 +332,7 @@
   let activeQueue = []; // array of { key, gapAfter }
   let activeIndex = 0;
   let activeOnEnd = null;
-  let activeMode = ''; // 'prologue' | 'dialogue' | 'finale' | 'starter' | 'battle' | 'sample'
+  let activeMode = ''; // 'prologue' | 'dialogue' | 'finale' | 'battle' | 'sample'
   let lastConversationSpeech = null;
   let lastFinaleSpeech = null;
   let lastPrologueSpeech = null;
@@ -708,73 +708,6 @@
         }
       } catch {}
       return result;
-    };
-  }
-
-  // 4. Starter Companion Choice Modal integration (Mani + 3 Pappos preview voices)
-  function ensureStarterVoiceButton() {
-    const speech = document.getElementById('starterManiSpeech');
-    if (!speech) return null;
-    const strong = speech.previousElementSibling;
-    let btn = document.getElementById('starterManiVoiceBtn');
-    if (!btn && strong) {
-      const row = document.createElement('div');
-      row.className = 'rvStarterRow';
-      strong.parentNode.insertBefore(row, strong);
-      row.appendChild(strong);
-      btn = createVoiceBtn('マニの声を聞く', b => {
-        state.voiceEnabled = true;
-        if (typeof renderHUD === 'function') renderHUD();
-        window.speakDialogue('マニ', sourceTextOf(speech), 'Charon', { force: true, button: b, mode: 'starter', sceneId: 'mani' });
-      });
-      btn.id = 'starterManiVoiceBtn';
-      row.appendChild(btn);
-    }
-    return btn;
-  }
-
-  const origOpenStarter = window.openStarterChoice;
-  if (typeof origOpenStarter === 'function') {
-    window.openStarterChoice = function () {
-      const res = origOpenStarter.apply(this, arguments);
-      try {
-        const btn = ensureStarterVoiceButton();
-        const speech = sourceTextOf(document.getElementById('starterManiSpeech'));
-        if (state?.voiceEnabled && speech && hasClip(speech, 'マニ', 'mani')) {
-          setTimeout(() => {
-            if (!document.getElementById('starterChoiceModal')?.classList.contains('hidden')) {
-              window.speakDialogue('マニ', speech, 'Charon', { button: btn, mode: 'starter', sceneId: 'mani' });
-            }
-          }, 180);
-        }
-      } catch {}
-      return res;
-    };
-  }
-
-  const origSelectStarter = window.selectStarterCandidate;
-  if (typeof origSelectStarter === 'function') {
-    window.selectStarterCandidate = function (id) {
-      const res = origSelectStarter.apply(this, arguments);
-      try {
-        if (res && state?.voiceEnabled) {
-          const c = Array.isArray(STARTER_COMPANIONS) ? STARTER_COMPANIONS.find(x => x.id === id) : null;
-          const sid = 'starter_' + id;
-          const greeting = (typeof STARTER_CONVERSATIONS !== 'undefined' && STARTER_CONVERSATIONS[id]?.opening) || c?.description;
-          if (greeting && hasClip(greeting, c?.name || 'パッポス', sid)) {
-            window.speakDialogue(c?.name || 'パッポス', greeting, 'Puck', { mode: 'starter', sceneId: sid });
-          }
-        }
-      } catch {}
-      return res;
-    };
-  }
-
-  const origCloseStarter = window.closeStarterChoice;
-  if (typeof origCloseStarter === 'function') {
-    window.closeStarterChoice = function () {
-      window.stopCurrentSpeech();
-      return origCloseStarter.apply(this, arguments);
     };
   }
 
@@ -1234,9 +1167,7 @@
     sampleGrid.className = 'rvSampleGrid';
     const samples = [
       ['序章の語り', PROLOGUE.SCENES[0].head + '。' + PROLOGUE.SCENES[0].text, ''],
-      ['女性（青のパッポス）', '私はパッポス。話したいことがあれば聞こう。答えを急がず、何を問うているのか、一緒に考えてみよう。', 'starter_blue'],
       ['老人（長老）', '「封を解く前に、あなたに問う。残された言葉を、誰かに都合のよい結論へ曲げずに読めるか。」', 'finale-dionysius'],
-      ['若者（赤のパッポス）', '呼んでくれてありがとう。少し足を休めようか。僕はパッポス。困った時には、遠慮なく声をかけてくれ。', 'starter_red'],
     ];
     for (const [label, sampleText, sid] of samples) {
       const sb = document.createElement('button');
@@ -1407,12 +1338,6 @@
         window.speakDialogue(lastConversationSpeech.speaker, lastConversationSpeech.text, null, {
           button: btn, mode: 'dialogue', sceneId: lastConversationSpeech.sceneId || ''
         });
-        return;
-      }
-      const starterModal = document.getElementById('starterChoiceModal');
-      if (starterModal && !starterModal.classList.contains('hidden')) {
-        const sp = sourceTextOf(document.getElementById('starterManiSpeech'));
-        if (sp) window.speakDialogue('マニ', sp, 'Charon', { mode: 'starter', sceneId: 'mani' });
         return;
       }
       const readerModal = document.getElementById('readerModal');
