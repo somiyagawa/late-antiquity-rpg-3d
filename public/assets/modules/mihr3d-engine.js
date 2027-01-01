@@ -12913,6 +12913,38 @@ function mhAlexStride(fig,phase,beat,transfer,time,sway){
     .05*sway+((w.load||seed%2) ? .37 : -.37)*glance-.81*o.torso.rotation.y,
     -.67*o.torso.rotation.z);
 }
+// A staged demonstration, not a documented Alexandrian sales ritual.
+// Work in the stall frame. Only the nearest unobstructed frontage responds.
+// No saved state, global timers, or change to the seeded crowd routes.
+function mhMarketVisit(visible,hero,dt){
+  let chosen=null,best=Infinity,yaw=0;
+  for(const q of visible){
+    const f=q.it;
+    if(!hero||!q.p.trade||!f?.root.visible)continue;
+    const dx=hero.x-q.slot.x,dz=hero.z-q.slot.z;
+    const sn=Math.sin(q.route.heading),cs=Math.cos(q.route.heading);
+    const front=dx*sn+dz*cs,side=dx*cs-dz*sn;
+    // The stall occupies one fine cell. Its seller stands .238 behind centre.
+    if(front<.62||front>1.55||Math.abs(side)>.57)continue;
+    const score=front*front+2*side*side-(f.marketFocus?.09:0);
+    if(score<best){best=score;chosen=f;yaw=Math.atan2(side,front)}
+  }
+  for(const q of visible){
+    const f=q.it;
+    if(!q.p.trade||!f)continue;
+    const near=f.marketFocus=f===chosen;
+    const still=near&&dt>0&&Math.hypot(hero.x-f.marketX,hero.z-f.marketZ)<dt*.36;
+    if(near){f.marketX=hero.x;f.marketZ=hero.z}
+    // A passing traveller gets a glance. Pause for a demonstration, then
+    // sidestep to inspect the sample without restarting the gesture.
+    f.marketWait=near?(still?Math.min(.5,(f.marketWait||0)+dt):0):0;
+    f.marketLook=(f.marketLook||0)+(+near-(f.marketLook||0))*(1-Math.exp(-dt*6));
+    f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
+    const show=near&&(f.marketWait>=.42||f.marketShowing);
+    f.marketShowing=!!show;
+    f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
+  }
+}
 // Display a sample, check it, then place it back between the same goods.
 // The phase comes from the simulation clock, including after crowd culling.
 function mhMarketPose(fig,time){
@@ -12921,9 +12953,10 @@ function mhMarketPose(fig,time){
   const paper=kind==='papyrus',glass=kind==='glass',fish=kind==='fish';
   const pace=paper?9.6:glass?8.3:fish?10.5:7.1;
   const cycle=(time/(pace+(s.seed%7)*.17)+fig.idleSeed*.31)%1;
-  const lift=mhStep(.09,.32,cycle)*(1-mhStep(.68,.90,cycle));
+  const offer=mhStep(0,1,fig.marketBlend||0),look=fig.marketLook||0,yaw=fig.marketYaw||0;
+  const lift=offer+(1-offer)*mhStep(.09,.32,cycle)*(1-mhStep(.68,.90,cycle));
   const scan=mhStep(.31,.56,cycle)*(1-mhStep(.59,.82,cycle));
-  const turn=lift*Math.sin(2*Math.PI*(cycle-.27));
+  const turn=lift*((1-offer)*Math.sin(2*Math.PI*(cycle-.27))+offer*(yaw+.10*Math.sin(time*1.7+fig.idleSeed)));
   // Paving .013, plinth .04 + .43/40, stand .238 fine cells back.
   // World height is independent of the individual figure's stature.
   const size=fig.root.scale.x*s.height;
@@ -12936,6 +12969,14 @@ function mhMarketPose(fig,time){
   o.torso.scale.set(1,1,1);
   o.torso.rotation.set(.187-.151*lift,.052*turn,-.033*turn);
   o.head.rotation.set(.32-(paper?.35:.19)*lift+.035*scan,.16*turn+.11*(1-lift)*Math.sin(time*1.6),-.057*turn);
+  if(look>.001){
+    // Leave a loaded tray level. Incline the papyrus toward the viewer.
+    stock.rotation.y+=offer*yaw*.42;
+    stock.rotation.x-=offer*(paper?.15:fish?.035:0);
+    o.torso.rotation.y+=.11*yaw;
+    o.head.rotation.y=o.head.rotation.y*(1-look)+.72*yaw;
+    o.head.rotation.x=o.head.rotation.x*(1-look)+look*(.028+.078*Math.sin(Math.PI*offer));
+  }
   // Solve the two arm segments in torso space. The elbow points down
   // and out, away from the vessel. Targets sit just outside its sides.
   const {down,to,axis,pole,lower,inv}=stock.userData.ik;
@@ -22107,13 +22148,29 @@ if(spec.alexWalk?.trade){
   torso.userData.stock=stock;
   const ring=(r,y,t,c)=>b.add(ms(r,t,5,18),c,{p:[0,y,0],r:[Math.PI/2,0,0]});
   if(kind==='papyrus'){
-    // Uninscribed sheet held between two partly rolled edges. Alternate
-    // fibres and let the centre bow away from the line of tension.
-    for(let i=-7;i<=7;i++){
-      const x=i*.013;
-      b.add(nn(.0135,.159,.0019),['#e4c087','#e6c992','#e8ca96','#e2bf86'][(i+7)%4],
-        {p:[x,.082,.011*(1-(i/7)**2)],r:[0,.24*i/7,0]});
+    // Recto fibres run along the roll, verso across. The blank sample,
+    // enlarged grain and two rolled ends are conjectural, not a facsimile.
+    // https://www.metmuseum.org/essays/papyrus-in-ancient-egypt
+    // Third-century Egyptian roll comparison (Oxyrhynchos, not Alexandria)
+    // https://papyri.info/current/62911
+    const point=(u,v,face)=>[u*.097,.0025+.159*v,.011*(1-u*u)+face*.00085];
+    function strip(l,r,a,h,n,face,colour){
+      const xyz=[];
+      for(let j=0;j<n;j++){
+        const x=l+(r-l)*j/n,y=l+(r-l)*(j+1)/n;
+        const p=point(x,a,face),q=point(y,a,face),t=point(x,h,face),w=point(y,h,face);
+        if(face>0)xyz.push(...p,...q,...t,...q,...w,...t);
+        else xyz.push(...p,...t,...q,...q,...t,...w);
+      }
+      const geo=new T.Geometry();
+      geo.setAttribute('position',new T.Attribute(new Float32Array(xyz),3));
+      geo.computeVertexNormals();b.add(geo,colour);
     }
+    const bands=[0,.053,.14,.26,.31,.42,.56,.62,.71,.84,.94,1];
+    for(let i=1;i<bands.length;i++){
+      strip(-1,1,bands[i-1],bands[i],4,1,['#dfba7f','#ecd19f','#e7c68d','#f2d8a8'][i%4]);
+    }
+    for(let i=0;i<8;i++)strip(i*.25-1,i*.25-.75,0,1,1,-1,i%2?'#d3ab72':'#dfbb88');
     for(const d of [-1,1]){
       b.add(Ki(.015,.015,.164,12),'#d1a563',{p:[d*.103,.082,0]});
       b.add(Ki(.009,.009,.165,10),'#775330',{p:[d*.103,.082,0]});
@@ -24486,6 +24543,7 @@ if(Re.crowd?.length||Re.__mhHerd||ge.street?.wagons?.length){
     bodies.push(q.slot);
   }
   mhStreetTalk(visible,De,dt,reserved,s);
+  if(Re.id==='alexandria_polis')mhMarketVisit(visible,cart?null:hero,dt);
 }else if(Re.__mhBodies){Re.__mhBodies=null;Re.__mhStreetFrame=null;}
 if(ge.street&&!polisFleet)polisFleet=mhTrafficRig();polisFleet?.update(ge.street,De);
 for(let[ve,it]of Ct)it.seen||(X.remove(it.root),it.dispose(),Ct.delete(ve));let st=new Set;for(let ve of ge.chests){let it=ci.get(ve.id);it||(it=L0(h.figure),it.position.set(ve.x,H(ve.x,ve.z),ve.z),it.rotation.y=.3,X.add(it),ci.set(ve.id,it)),st.add(ve.id)}for(let[ve,it]of ci)st.has(ve)||(X.remove(it),it.traverse(qt=>qt.geometry&&qt.geometry.dispose()),ci.delete(ve));const pamoun=Re.id==="alexandria_caesareum"&&Ct.get("npc:alexandria_caesareum_sailor"),atQuay=pamoun&&!te.active&&ge.talkingId==="alexandria_caesareum_sailor";if(atQuay)mhPamounFace(gt,pamoun);polisFleet?.prepare(ge.street,gt);for(let ve of Ct.values())ve.update(ee,De,o.position);polisFleet?.seat(ge.street,gt);if(mhF){mhFreePose(gt,mhF,ee);mhDressMotion(gt.rig)}else gt.root.rotation.z=0;if(pamoun)mhPamounPose(pamoun,atQuay?gt:null,De);if(ct&&!Oe&&(fe+=ee,fe>.14)){fe=0;let ve=qe?.biome?qe.biome.sandL:[.6,.5,.4];R.emit(Q.x+(Math.random()-.5)*.1,Q.y+.04,Q.z+(Math.random()-.5)*.1,{vx:(Math.random()-.5)*.3,vy:.25,vz:(Math.random()-.5)*.3,size:.12,grow:.45,life:.75,alpha:.3,color:ve.map(it=>it*1.2)})}for(let ve of oe)Math.random()<ee*5&&T.emit(ve.x+(Math.random()-.5)*.08,ve.y??.55,ve.z+(Math.random()-.5)*.08,{vx:.06+Math.random()*.05,vy:.35+Math.random()*.15,vz:(Math.random()-.5)*.05,size:.16,grow:.5,life:3.6,alpha:.2,color:[.62,.6,.58]});_e(ee,ge,Re,Oe,ne,Ae),vs.set(Q.x,Q.y+(mhF?mhF.lift*.45:0),Q.z),at(ee,vs,ne,Ae),Re.isSeaVoyage?(Y.rotation.z=Math.sin(De*.55)*.018,Y.rotation.x=Math.sin(De*.41+1)*.012,Y.position.y=Math.sin(De*.7)*.03):(Y.rotation.set(0,0,0),Y.position.y=0),Y.updateMatrixWorld(!0),o.updateMatrixWorld();let Pt=ca(ee,C.focus);for(let ve of k){let it=.9+Math.sin(De*7)*.06+Math.sin(De*13.3)*.04;ve.scale.setScalar((2.4+4.2*Pt.night)*it),ve.material.opacity=.45+.55*Pt.night}let Wt=new O(Q.x,Q.y+.5,Q.z);Re.isSeaVoyage&&Wt.applyMatrix4(Y.matrixWorld);let rt=Wt.clone().applyMatrix4(o.matrixWorldInverse),Ue=Wt.clone().project(o),nt=-rt.z,ht=.98/(nt*Math.tan(Xn.degToRad(o.fov/2)));c.uFocus.value.set(Ue.x,Ue.y,nt),c.uCut.value.set(Re.cutR?yt(ht*Re.cutR,.04,.4):Re.trueScale?Math.max(.4,yt(ht*1.2,.05,.78)):yt(ht*.62,.05,.5),.55,Q.y+.2,C.walk||Oe&&!Re.arch3d||Re.noCut||C.liftT>0||te.b>.05?0:1);{let ve=te.b>.25,it=Ct.get("__player");it&&(it.root.visible=!ve);for(let[qt,ui]of Ct)qt.startsWith("__follower")&&(ui.root.visible=!ve&&!(C.walk&&mhWalkOccludes(ui.root.position,Q)))}if(c.uNearS.value.set(nt*.34,nt*.62),ge.street?c.uNear.value.set(.045,.17):c.uNear.value.set(C.walk?.05:.8,C.walk?.30:2.2),Re.indoor){if(mhInscribedInterior(Re)){c.uInterior.value=C.walk||Re.noCut?0:1;if(C.walk)c.uNear.value.set(.14,.46)}let ve=o.position.x-7.5,it=o.position.z-5,qt=Math.hypot(ve,it)||1;c.uCamXZ.value.set(ve/qt,it/qt)}c.uGroundY.value=0,c.uWind.value=Re.isSeaVoyage?1.6:1;let Je=Oe?.6:(1-Pt.night)*.9;y.points.visible=ut!==qc.low;let ft=Ae*r.getPixelRatio()/(2*Math.tan(Xn.degToRad(o.fov/2)));if(y.update(De,{x:C.focus.x,y:C.focus.y-.2,z:C.focus.z},Oe?6:14,Je*(Oe?.55:C.walk?.16:.75),ft,Oe?[1,.82,.55]:Pt.sun.map(ve=>Math.min(1,ve*.9+.1))),w.mesh.visible=!Oe&&Pt.night<.5,w.mesh.visible&&w.update(De,7.5,5),R.update(ee,ft),T.update(ee,ft),L.visible=!1,B.visible=!1,I.visible=!1,G.visible=!1,ge.hover&&!ge.paused&&(L.visible=!0,L.position.set(ge.hover.x,H(ge.hover.x,ge.hover.z)+.02,ge.hover.z),L.material.color.set(ge.hover.kind==="walk"?10479824:ge.hover.kind==="blocked"?7829367:16765562),L.material.opacity=.55+.2*Math.sin(De*5)),ge.walkTarget){B.visible=!0,G.visible=!0;let ve=H(ge.walkTarget.x,ge.walkTarget.z)+.025;B.position.set(ge.walkTarget.x,ve,ge.walkTarget.z),G.position.set(ge.walkTarget.x,ve,ge.walkTarget.z);let it=1+.12*Math.sin(De*6);B.scale.setScalar(it)}if(ge.front&&(I.visible=!0,I.position.set(ge.front.x,H(ge.front.x,ge.front.z)+.022,ge.front.z),I.material.opacity=.45+.3*Math.sin(De*4)),Re.isSeaVoyage)for(let ve of[L,B,I,G])ve.visible&&ve.position.applyMatrix4(Y.matrixWorld);axLighting.reflect(It,jt?.group,o,r,ut.shadow);if(!mhBoot.drawn&&mhCompiling()||mhBoot.drawn&&t.hidden?.())return!0;mhBoot.drawn=true;if(Te&&(Te.enabled=!C.walk&&C.close&&C.swoop<.05&&te.b<.05&&!mhInscribedInterior(It)&&!It?.sanctuaryPaint&&!(It&&It.id===It.cityNodeId&&!It.indoor)&&It?.id!=='w_tuna_galleries'&&It?.id!=='w_tuna_el_gebel'&&It?.id!=='palmyra'&&It?.id!=='w_rome'&&It?.id!=='w_athens'&&It?.id!=='w_athens_cella'),q.render(ee),fieldMeter?.frame(),K.resize(ne,Ae,Math.min(2,devicePixelRatio||1)),te.b>.2)return!0;for(let ve of ge.markers){if(ge.street&&Math.hypot(ve.x-Q.x,ve.z-Q.z)>(ge.free?.insight?60:6))continue;let it=ve.y*(It?.fieldFigureScale||1)+(ae?ae(ve.x,ve.z)??0:0);if(ve.npcId){let Ii=Ct.get("npc:"+ve.npcId);it=Ii?Ii.pos.y+(Ii.rig.height*Ii.spec.height+.3)*(It?.fieldFigureScale||1):1.25}let qt=gs(ve.x,it,ve.z);if(!qt)continue;let ui=o.position.distanceTo(fn.set(ve.x,it,ve.z)),ji=yt(9/ui,.62,1.05);K.badge(qt[0],qt[1],ve.symbol,ve.color,{scale:ji,kind:ve.kind,pulse:ve.pulse?1:0,t:De,alpha:ve.done?.78:1,hit:{tx:ve.x,tz:ve.z}});if(ve.label)K.label(qt[0],qt[1]-46*ji,ve.label)}if(!ge.paused&&!ge.street&&!mhF){let ve=gs(Q.x,Q.y+gt.rig.height*gt.spec.height+.26,Q.z);ve&&K.chevron(ve[0],ve[1],De)}if(ge.hover&&ge.hover.label){let ve=gs(ge.hover.x,ge.hover.labelY??1.5,ge.hover.z);ve&&K.label(ve[0],ve[1]-6,ge.hover.label)}if(Ke==="auto"&&Math.floor(De)%10===0)try{localStorage.setItem("mihr3d.hour",ze.toFixed(2))}catch{}return!0}let ri=null,Jn=new la(600,{additive:!0});a.add(Jn.points);let dn=vo(16769696,.25,.33);a.add(dn);let yo=Zh(c,!0),On=new Zs(16767120,0,5,1.5);On.userData.t=-9,a.add(On);function Mo(F){Be(),Jn.clear(),F?ri={...F,start:De,fx:[],arena:null,shake:0,flash:{ally:0,enemy:0},rec:{ally:0,enemy:0}}:(ri=null,Q.init=!1,xe.init=!1,C.swoop=0,We="")}function P(F,ie){ri&&ri.fx.push({kind:F,t:De,isSuper:!!ie,hit:!1})}function Z(F,ie,ee){let ne=(Ue,nt)=>t.isBlocked?t.isBlocked(F,Ue,nt):!1,Ae=(F.npcs||[]).find(Ue=>Ue.id===ie),J=7,Me=5;if(Ae)J=Ae.x,Me=Ae.y;else{let Ue=null,nt=1e9;for(let ht=1;ht<10;ht++)for(let Je=1;Je<15;Je++)if(!ne(Je,ht)){let ft=Math.hypot(Je-7.5,ht-5);ft<nt&&(nt=ft,Ue=[Je,ht])}Ue&&([J,Me]=Ue)}let He=ee?[ee.x-J,ee.z-Me]:[0,1],ge=[[0,1],[1,0],[-1,0],[0,-1]].sort((Ue,nt)=>nt[0]*He[0]+nt[1]*He[1]-(Ue[0]*He[0]+Ue[1]*He[1])),Re=null;for(let[Ue,nt]of ge){let ht=J+Ue,Je=Me+nt,ft=J+2*Ue,ve=Me+2*nt,it=(qt,ui)=>qt>=0&&qt<16&&ui>=0&&ui<11&&(!ne(qt,ui)||ee&&qt===ee.x&&ui===ee.z);if(it(ht,Je)&&it(ft,ve)){Re=[Ue,nt];break}}Re||(Re=ge[0]);let Oe=1.75,Se=J+Re[0]*Oe,ct=Me+Re[1]*Oe,Ce=-Re[0],gt=-Re[1],st=(Ue,nt)=>{let ht=0;for(let Je=1;Je<=3;Je++)for(let ft of[.25,.75]){let ve=Math.round(Se+Ce*Oe*ft+Ue*Je),it=Math.round(ct+gt*Oe*ft+nt*Je);ve>=0&&ve<16&&it>=0&&it<11&&!ne(ve,it)&&ht++}return ht},Pt=-gt,Wt=Ce,rt=(Ue,nt)=>{let ht=0;for(let Je of[1.6,2.4,3.2]){let ft=Math.round((J+Se)/2+Ue*Je),ve=Math.round((Me+ct)/2+nt*Je);(ft<0||ft>15||ve<0||ve>10||!ne(ft,ve))&&(ht+=2)}return ht};return st(gt,-Ce)+rt(gt,-Ce)>st(Pt,Wt)+rt(Pt,Wt)&&(Pt=gt,Wt=-Ce),{ex:J,ez:Me,ax:Se,az:ct,vx:Ce,vz:gt,px:Pt,pz:Wt,len:Oe,mx:(J+Se)/2,mz:(Me+ct)/2,cx:Se-Ce*.9-Pt*.65,cz:ct-gt*.9-Wt*.65}}let re=new O;function j(F,ie,ee){let ne=t.battleFrame&&t.battleFrame();if(!ne)return!1;o.clearViewOffset(),o.updateProjectionMatrix(),ne.zoneKey!==$t&&(he(ne.zone,ne.zoneKey),C.swoop=0,ce.classList.remove("out"));let Ae=ne.zone;ri.arena||(ri.arena=Z(Ae,ne.enemyNpcId,ne.playerTile));let J=ri.arena,Me=De;const unit=Ae.fieldFigureScale||1,sign=J.pz*J.vx-J.px*J.vz<0?-1:1,rightX=sign*J.vx,rightZ=sign*J.vz;for(let lt of Ct.values())lt.seen=!1;let He=tt("bat:ally",ne.allyKey||"adda",null,J.ax,J.az),ge=tt("bat:enemy",ne.enemyKey||"greek_philosopher",ne.enemyNpc||{id:"bat-enemy-"+(ne.enemyKey||""),name:ne.enemyName||""},J.ex,J.ez),Re=ne.companionKey?tt("bat:comp",ne.companionKey,{id:"__follower_"+ne.companionKey},J.cx,J.cz):null;for(let lt of Ae.npcs||[]){if(lt.role==="chest"||lt.id===ne.enemyNpcId||Math.hypot(lt.x-J.mx,lt.y-J.mz)<1.4||Math.hypot(lt.x-J.ax,lt.y-J.az)<1||Math.hypot(lt.x-J.cx,lt.y-J.cz)<.8)continue;{let Tn=lt.x-J.mx,fa=lt.y-J.mz,zn=Tn*J.px+fa*J.pz,So=Math.abs(Tn*J.vx+fa*J.vz);if(zn>.4&&So<2.6)continue}let Pi=tt("npc:"+lt.id,lt.sprite||"oasis_healer",lt,lt.x,lt.y);Pi.setPosition(lt.x,H(lt.x,lt.y),lt.y),Pi.targetHeading=Math.atan2(J.mx-lt.x,J.mz-lt.y),Pi.lookTarget={x:J.mx,y:.85,z:J.mz},Pi.talk=0}for(let[lt,Pi]of Ct)Pi.seen||(X.remove(Pi.root),Pi.dispose(),Ct.delete(lt));let Oe=0,Se=0;for(let lt of ri.fx){let Pi=Me-lt.t,Tn=lt.kind==="allyAttack",fa=Tn?He:ge,zn=Tn?ge:He,So=Math.sin(yt(Pi/.55,0,1)*Math.PI);Tn?Oe=Math.max(Oe,So):Se=Math.max(Se,So);let z0=.42,bo=yt((Pi-.08)/z0,0,1);if(Pi>.08&&bo<1){let da=N0(bo),Ao=zs(fa.pos.x,zn.pos.x,da),wo=zs(fa.pos.z,zn.pos.z,da),Kc=zs(fa.pos.y,zn.pos.y,da)+unit*(.62+Math.sin(bo*Math.PI)*.32),pa=lt.isSuper?9:6;for(let jh=0;jh<pa*2;jh++)Jn.emit(Ao+(Math.random()-.5)*.1,Kc+(Math.random()-.5)*.1,wo+(Math.random()-.5)*.1,{vx:(Math.random()-.5)*.35,vy:(Math.random()-.3)*.35,vz:(Math.random()-.5)*.35,size:.06+Math.random()*.08,grow:-.06,life:.4+Math.random()*.4,alpha:1,color:Tn?lt.isSuper?[.95,.7,.3]:[.85,.55,.2]:[.85,.22,.14]})}else if(bo>=1&&!lt.hit){lt.hit=!0,ri.shake=lt.isSuper?.5:.32;let da=Tn?"enemy":"ally";ri.flash[da]=Me+.22,ri.rec[da]=Me;for(let Ao=0;Ao<(lt.isSuper?70:44);Ao++){let wo=Math.random()*Xt,Kc=(Math.random()-.3)*1.4,pa=.8+Math.random()*1.6;Jn.emit(zn.pos.x,zn.pos.y+unit*.68,zn.pos.z,{vx:Math.cos(wo)*pa,vy:Kc*pa,vz:Math.sin(wo)*pa,size:.045+Math.random()*.07,grow:-.02,life:.4+Math.random()*.5,alpha:1,color:Tn?[.9,.62,.26]:[.9,.26,.16]})}dn.userData={t:Me,x:zn.pos.x,z:zn.pos.z,col:Tn?16769696:16747120},On.position.set(zn.pos.x,zn.pos.y+unit*.9,zn.pos.z),On.color.set(Tn?16767120:16743002),On.userData.t=Me}}ri.fx=ri.fx.filter(lt=>Me-lt.t<2.5);let ct=lt=>{let Pi=Me-ri.rec[lt];return Pi>=0&&Pi<.6?Math.sin(Pi/.6*Math.PI):0},Ce=ct("ally"),gt=ct("enemy"),st=N0(yt((Me-ri.start)/1.4,0,1)),Pt=(1-st)*.41;

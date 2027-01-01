@@ -7,13 +7,29 @@ if(spec.alexWalk?.trade){
   torso.userData.stock=stock;
   const ring=(r,y,t,c)=>b.add(ms(r,t,5,18),c,{p:[0,y,0],r:[Math.PI/2,0,0]});
   if(kind==='papyrus'){
-    // Uninscribed sheet held between two partly rolled edges. Alternate
-    // fibres and let the centre bow away from the line of tension.
-    for(let i=-7;i<=7;i++){
-      const x=i*.013;
-      b.add(nn(.0135,.159,.0019),['#e4c087','#e6c992','#e8ca96','#e2bf86'][(i+7)%4],
-        {p:[x,.082,.011*(1-(i/7)**2)],r:[0,.24*i/7,0]});
+    // Recto fibres run along the roll, verso across. The blank sample,
+    // enlarged grain and two rolled ends are conjectural, not a facsimile.
+    // https://www.metmuseum.org/essays/papyrus-in-ancient-egypt
+    // Third-century Egyptian roll comparison (Oxyrhynchos, not Alexandria)
+    // https://papyri.info/current/62911
+    const point=(u,v,face)=>[u*.097,.0025+.159*v,.011*(1-u*u)+face*.00085];
+    function strip(l,r,a,h,n,face,colour){
+      const xyz=[];
+      for(let j=0;j<n;j++){
+        const x=l+(r-l)*j/n,y=l+(r-l)*(j+1)/n;
+        const p=point(x,a,face),q=point(y,a,face),t=point(x,h,face),w=point(y,h,face);
+        if(face>0)xyz.push(...p,...q,...t,...q,...w,...t);
+        else xyz.push(...p,...t,...q,...q,...t,...w);
+      }
+      const geo=new T.Geometry();
+      geo.setAttribute('position',new T.Attribute(new Float32Array(xyz),3));
+      geo.computeVertexNormals();b.add(geo,colour);
     }
+    const bands=[0,.053,.14,.26,.31,.42,.56,.62,.71,.84,.94,1];
+    for(let i=1;i<bands.length;i++){
+      strip(-1,1,bands[i-1],bands[i],4,1,['#dfba7f','#ecd19f','#e7c68d','#f2d8a8'][i%4]);
+    }
+    for(let i=0;i<8;i++)strip(i*.25-1,i*.25-.75,0,1,1,-1,i%2?'#d3ab72':'#dfbb88');
     for(const d of [-1,1]){
       b.add(Ki(.015,.015,.164,12),'#d1a563',{p:[d*.103,.082,0]});
       b.add(Ki(.009,.009,.165,10),'#775330',{p:[d*.103,.082,0]});

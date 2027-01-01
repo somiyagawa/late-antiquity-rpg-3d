@@ -1,3 +1,35 @@
+// A staged demonstration, not a documented Alexandrian sales ritual.
+// Work in the stall frame. Only the nearest unobstructed frontage responds.
+// No saved state, global timers, or change to the seeded crowd routes.
+function mhMarketVisit(visible,hero,dt){
+  let chosen=null,best=Infinity,yaw=0;
+  for(const q of visible){
+    const f=q.it;
+    if(!hero||!q.p.trade||!f?.root.visible)continue;
+    const dx=hero.x-q.slot.x,dz=hero.z-q.slot.z;
+    const sn=Math.sin(q.route.heading),cs=Math.cos(q.route.heading);
+    const front=dx*sn+dz*cs,side=dx*cs-dz*sn;
+    // The stall occupies one fine cell. Its seller stands .238 behind centre.
+    if(front<.62||front>1.55||Math.abs(side)>.57)continue;
+    const score=front*front+2*side*side-(f.marketFocus?.09:0);
+    if(score<best){best=score;chosen=f;yaw=Math.atan2(side,front)}
+  }
+  for(const q of visible){
+    const f=q.it;
+    if(!q.p.trade||!f)continue;
+    const near=f.marketFocus=f===chosen;
+    const still=near&&dt>0&&Math.hypot(hero.x-f.marketX,hero.z-f.marketZ)<dt*.36;
+    if(near){f.marketX=hero.x;f.marketZ=hero.z}
+    // A passing traveller gets a glance. Pause for a demonstration, then
+    // sidestep to inspect the sample without restarting the gesture.
+    f.marketWait=near?(still?Math.min(.5,(f.marketWait||0)+dt):0):0;
+    f.marketLook=(f.marketLook||0)+(+near-(f.marketLook||0))*(1-Math.exp(-dt*6));
+    f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
+    const show=near&&(f.marketWait>=.42||f.marketShowing);
+    f.marketShowing=!!show;
+    f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
+  }
+}
 // Display a sample, check it, then place it back between the same goods.
 // The phase comes from the simulation clock, including after crowd culling.
 function mhMarketPose(fig,time){
@@ -6,9 +38,10 @@ function mhMarketPose(fig,time){
   const paper=kind==='papyrus',glass=kind==='glass',fish=kind==='fish';
   const pace=paper?9.6:glass?8.3:fish?10.5:7.1;
   const cycle=(time/(pace+(s.seed%7)*.17)+fig.idleSeed*.31)%1;
-  const lift=mhStep(.09,.32,cycle)*(1-mhStep(.68,.90,cycle));
+  const offer=mhStep(0,1,fig.marketBlend||0),look=fig.marketLook||0,yaw=fig.marketYaw||0;
+  const lift=offer+(1-offer)*mhStep(.09,.32,cycle)*(1-mhStep(.68,.90,cycle));
   const scan=mhStep(.31,.56,cycle)*(1-mhStep(.59,.82,cycle));
-  const turn=lift*Math.sin(2*Math.PI*(cycle-.27));
+  const turn=lift*((1-offer)*Math.sin(2*Math.PI*(cycle-.27))+offer*(yaw+.10*Math.sin(time*1.7+fig.idleSeed)));
   // Paving .013, plinth .04 + .43/40, stand .238 fine cells back.
   // World height is independent of the individual figure's stature.
   const size=fig.root.scale.x*s.height;
@@ -21,6 +54,14 @@ function mhMarketPose(fig,time){
   o.torso.scale.set(1,1,1);
   o.torso.rotation.set(.187-.151*lift,.052*turn,-.033*turn);
   o.head.rotation.set(.32-(paper?.35:.19)*lift+.035*scan,.16*turn+.11*(1-lift)*Math.sin(time*1.6),-.057*turn);
+  if(look>.001){
+    // Leave a loaded tray level. Incline the papyrus toward the viewer.
+    stock.rotation.y+=offer*yaw*.42;
+    stock.rotation.x-=offer*(paper?.15:fish?.035:0);
+    o.torso.rotation.y+=.11*yaw;
+    o.head.rotation.y=o.head.rotation.y*(1-look)+.72*yaw;
+    o.head.rotation.x=o.head.rotation.x*(1-look)+look*(.028+.078*Math.sin(Math.PI*offer));
+  }
   // Solve the two arm segments in torso space. The elbow points down
   // and out, away from the vessel. Targets sit just outside its sides.
   const {down,to,axis,pole,lower,inv}=stock.userData.ik;
