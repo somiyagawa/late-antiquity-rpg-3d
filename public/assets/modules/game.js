@@ -8993,7 +8993,8 @@ const mhAlex=(()=>{
    const moved=Math.hypot(p.x-oldX,p.y-oldY);
    if(moved>0){
      gait+=moved;
-     if(gait>(cart?.76:.55)){gait=0;if(cart)hoof();else sfxStep()}
+     const step=cart?.76:!walk&&mhMove.strolling?.126:.55;
+     if(gait>step){gait%=step;if(cart)hoof();else sfxStep()}
      const dlg=document.getElementById('fieldDialogueBoxWrap');
      if(dlg&&!dlg.classList.contains('hidden')){dlg.classList.add('hidden');updateSimpleFieldAction()}
    }
@@ -9322,7 +9323,7 @@ const mhMove=(()=>{
     const quick=fieldStepMs()<=90?1.14:1,s=scale();
     const [slow,jog,run]=zoneId===POLIS?[1.35,2.9,5.65]:[1.55,3.5,6.3].map(n=>n*(.45+.55*s));
     if(running()&&mag>.5)return run*quick;
-    return stroll||mag<.6?slow*Math.max(.55,Math.min(1,mag/.6)):jog;
+    return stroll||mag<.6?Math.min(slow,.73*s)*Math.max(.55,Math.min(1,mag/.6)):jog;
   }
   // Exponential response: the same start, stop and turn at any frame rate.
   function steer(dt,want){
@@ -9917,7 +9918,7 @@ const mhMove=(()=>{
 
   return {frame,stride,moved,route,survey,touched(){lookAt=clock},hold,release,stop,jump,insight,key,pad,reach,direct,descend,look,help,
     get controlling(){return controlling()&&zoneId===state.zoneId},
-    get walking(){return !!walk},get perched(){return free()},get running(){return running()},
+    get walking(){return !!walk},get strolling(){return !running()&&(stroll||Math.hypot(v.x,v.y)<.9*scale())},get perched(){return free()},get running(){return running()},
     get info(){return {x:p.x,y:p.y,vx:v.x,vy:v.y,h,lift,mode,script:script?.kind||null,heading,locked,cue,cfg,walk:!!walk}}};
 })();
 const MH_MOVE_CSS=`

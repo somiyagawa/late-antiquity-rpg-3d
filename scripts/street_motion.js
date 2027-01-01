@@ -1,0 +1,118 @@
+// Street locomotion. Use the same simulation clock even if a figure was culled.
+// Integrate a trapezoidal speed profile, with two short steps for the turn.
+function mhStreetRoute(p, time) {
+  if (!(p.len > 0 && p.v > 0)) return {x:p.x0,z:p.z0,pace:0,heading:p.h||0};
+  const cruise=p.len/p.v, ramp=Math.min(.62,cruise*.3);
+  const pause=.93+.77*(.5+.5*Math.sin(p.ph*29.6));
+  const moving=cruise+ramp, leg=moving+pause;
+  const phase=(time/leg+p.ph)%2, back=phase>=1;
+  const t=(phase%1)*leg, left=Math.max(0,moving-t);
+  const travel=t<ramp?t*t/(2*ramp):t<cruise?t-.5*ramp:cruise-left*left/(2*ramp);
+  const u=back?1-travel/cruise:travel/cruise;
+  const dx=p.x1-p.x0, dz=p.z1-p.z0;
+  const turn=mhStep(.10,.86,(t-moving)/pause);
+  const spin=p.ph<1?1:-1;
+  return {x:p.x0+u*dx,z:p.z0+u*dz,pace:Math.min(1,t/ramp,left/ramp),
+    heading:Math.atan2(dx,dz)+(back?Math.PI:0)+spin*Math.PI*turn,
+    pivot:Math.sin(Math.PI*turn)**2,turn};
+}
+
+// Only the visible walking figures yield. Measure predicted clearance in
+// the route frame, so a head-on pair passes on opposite sides. A small
+// steering memory keeps the same side until the obstacle is behind them.
+function mhMakeRoom(route, p, actor, zone, player, frame, others, dt) {
+  const dx=(p.x1-p.x0)/p.len, dz=(p.z1-p.z0)/p.len;
+  const direction=Math.sin(route.heading)*dx+Math.cos(route.heading)*dz>=0?1:-1;
+  const old=actor?.laneShift||0;
+  let goal=0, pressure=0;
+  function avoid(x,z,r) {
+    const ax=x-route.x,az=z-route.z;
+    if(Math.abs(ax)>1.65||Math.abs(az)>1.65)return;
+    const ahead=direction*(ax*dx+az*dz), across=ax*dz-az*dx;
+    if(ahead < -r*1.3 || ahead>r*2.7 || Math.abs(across)>=r)return;
+    const weight=1-mhStep(.42,1,Math.abs(ahead)/(ahead<0?1.3*r:2.7*r));
+    const side=Math.abs(across)<.055?(Math.abs(old)>.025?Math.sign(old):direction):-Math.sign(across);
+    const needed=(r-Math.abs(across))*weight;
+    if(needed>pressure){pressure=needed;goal=side*needed}
+  }
+  avoid(player.x,player.z,frame.street.cart?.57:.34);
+  for(const q of frame.street.wagons||[])avoid(q.x,q.y,.53);
+  for(const q of frame.npcs)avoid(q.x,q.z,.27);
+  for(const q of others)avoid(q.x,q.z,.222);
+  const offset=old+(goal-old)*(1-Math.exp(-dt*(goal?5.4:2.7)));
+  const safe=k=>zone.grid[Math.round(route.z-dx*k)]?.[Math.round(route.x+dz*k)]==='.';
+  let shift=offset;
+  // Check the entire short move, both sides of a tile corner included.
+  for(let n=0;n<4&&(!safe(shift)||!safe(.5*shift));n++)shift*=.5;
+  if(!safe(shift)||!safe(.5*shift))shift=0;
+  route.x+=dz*shift;route.z-=dx*shift;
+  route.shift=shift;
+  // Turn the shoulders into a sidestep without spinning the feet sideways.
+  if(route.pace>.35)route.heading+=direction*yt((shift-old)/Math.max(dt,.012),-.34,.34);
+}
+
+// Ankle height is measured from the sole. In support, pay out one unit of
+// local foot travel per unit of root travel. The raised foot recovers with
+// continuous velocity. At a jog there is a short unsupported interval.
+function mhFootfall(fig, distance, dt, run, amount) {
+  const s=fig.spec,o=fig.rig, long=s.len!=='knee';
+  const size=Math.max(.05,fig.root.scale.x*(s.height||1));
+  const stride=(long?.635:.704)*mhGait(fig).stride+run*.44;
+  const advance=Math.min(Math.max(0,distance)/size,stride*dt*(1.58+.35*run));
+  const phase=fig.stepPhase=((fig.stepPhase??((s.seed||0)%101)/101)+advance/stride)%1;
+  const theta=phase*2*Math.PI, beat=Math.cos(theta), weight=Math.sin(theta);
+  const k=amount, stance=.535-.168*run;
+  const shift=(.017-.007*run)*weight*k;
+  const reach=k*stride*(stance*.5-Math.min(stance,phase%.5));
+  // A fully extended supporting leg is .48 units long. Cap the hip at
+  // contact so that even a tall runner doesn't float above the paving.
+  const ceiling=.04+Math.sqrt(.478**2-reach*reach-shift*shift);
+  const pelvis=Math.min(ceiling,.517-k*(.006+.032*beat*beat+run*(.027-.04*beat*beat)));
+  o.body.position.x=shift;o.body.position.y=pelvis;
+  o.body.rotation.set(0,0,0);
+  o.torso.rotation.y=k*(.081+.043*run)*(beat+.14*weight);
+  o.torso.rotation.z-=shift*1.7;
+  o.skirt.rotation.y=-k*.082*beat;
+  o.skirt.rotation.z=shift;
+  o.head.rotation.y-=o.torso.rotation.y*.77;
+  o.head.rotation.z=-.64*o.torso.rotation.z;
+  for(const l of o.legs){
+    const u=(phase+(l.side<0?.5:0))%1;
+    const swing=Math.max(0,(u-stance)/(1-stance));
+    const lift=k*Math.sin(Math.PI*swing)**2;
+    const tip=lift*(.14+(.43+.21*run)*Math.cos(Math.PI*swing));
+    const ankle=.04*Math.cos(tip)+(tip>0?.122:-.038)*Math.sin(tip)+lift*(.034+run*(long?.049:.081));
+    const z=k*stride*(stance*.5-u+swing*swing*(3-2*swing));
+    const lateral=.009*l.side*lift-shift, down=pelvis-ankle;
+    const roll=Math.atan2(lateral,down),h=Math.hypot(down,lateral);
+    const a=.241,b=.239, bend=Math.acos(yt((h*h+z*z-a*a-b*b)/(2*a*b),-1,1));
+    const pitch=-Math.atan2(z,h)-Math.atan2(b*Math.sin(bend),a+b*Math.cos(bend));
+    l.hip.rotation.set(pitch,0,roll,'ZXY');l.knee.rotation.x=bend;
+    const foot=l.knee.userData.ankle;
+    if(foot){foot.rotation.set(-pitch-bend,0,-roll);if(tip)foot.rotateX(tip)}
+  }
+  for(const a of o.arms){
+    const side=a.side, props=s.props||[];
+    if(side<0&&(s.sling||mhGait(fig).load||props.includes('staff')))continue;
+    const held=props.includes(side<0?'scroll':'codex'), wrapped=side>0&&s.mantle;
+    const swing=side*(beat+.18*weight);
+    const target=held?-.22+.06*swing:.08+(wrapped?.14:.31+run*.25)*swing;
+    a.shoulder.rotation.x+=(target-a.shoulder.rotation.x)*k;
+    const elbow=held?-.99:wrapped?-.54:-.26-.82*run+.13*swing;
+    a.elbow.rotation.x+=(elbow-a.elbow.rotation.x)*k;
+  }
+}
+
+// A change of support when idle, and a short nod on an occasional phrase.
+// Never move a specialist's tools or reset a conversation's eye target.
+function mhListen(fig,time,talk) {
+  const o=fig.rig,seed=fig.idleSeed;
+  const breath=Math.sin(time*(1.33+.055*(seed%5))+seed*3);
+  const rest=Math.sin(time*.58+seed);
+  const nod=mhStep(.48,.98,Math.sin(time*1.71+seed))*Math.sin(time*5.2+seed);
+  o.torso.scale.y=1+.006*breath;
+  o.head.rotation.x+=.011*breath+.062*talk*nod;
+  o.head.rotation.z=.025*rest*(1-.7*talk);
+  o.torso.rotation.y=.026*rest+.05*talk*nod;
+  o.skirt.rotation.z=.009*rest;
+}

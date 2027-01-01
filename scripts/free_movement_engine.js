@@ -66,36 +66,27 @@ function mhFreePose(fig,f,dt){
   const climbing=f.mode==='climb',air=f.mode==='air'||f.mode==='vault'||f.mode==='leap'||f.mode==='drop';
   near('climb',climbing?1:0,16);near('air',air?1:0,air?20:13);
   const onFoot=!climbing&&!air;
-  near('go',onFoot?yt(v/1.1,0,1):0,12);near('run',onFoot?yt((v-2.4)/2.6,0,1):0,8);
+  near('go',onFoot?yt(v/.66,0,1):0,12);near('run',onFoot?mhStep(.94,2.45,v):0,8);
   const hit=f.land<.32?Math.sin(Math.PI*Math.min(1,f.land/.32)):0;
   near('crouch',hit*(.35+.65*f.hard),30);
   const turn=Math.atan2(Math.sin(f.heading-b.heading),Math.cos(f.heading-b.heading));b.heading=f.heading;
   near('lean',dt>0?yt(turn/dt*.045,-.24,.24)*b.go:0,7);
-  // Distance per full cycle grows with speed: feet do not patter at a run.
-  if(!climbing)b.phase=(b.phase+f.speed*dt/(s*(1.02+.26*Math.min(v,9))))%1;
-  const a=b.phase*Math.PI*2,sn=Math.sin(a),cs=Math.cos(a),r=b.run,mix=(x,y,k)=>x+(y-x)*k;
-  const long=fig.spec.len!=='knee',robe=long?.62:1,swing=mix(.40,long?.68:.86,r);
+  const r=b.run,mix=(x,y,k)=>x+(y-x)*k;
+  const long=fig.spec.len!=='knee',robe=long?.62:1;
   const put=(j,ax,to,k)=>{j.rotation[ax]=mix(j.rotation[ax],to,k)};
   const g=b.go*(1-b.air)*(1-b.climb);
+  // Vc has already advanced the feet once. Reuse its phase, and blend
+  // out the grounded pose before the existing vault and climb layers.
+  const cs=Math.cos((fig.stepPhase||0)*Math.PI*2);
   if(g>.002){
-    for(const l of o.legs){
-      const fwd=sn*l.side,rise=Math.max(0,cs*l.side);
-      put(l.hip,'x',-(fwd*swing+mix(.05,.20,r)),g);
-      put(l.knee,'x',mix(.10,.26,r)+rise*mix(.72,long?1.12:1.42,r)+Math.max(0,-fwd)*mix(.05,.3,r),g);
-    }
-    for(const m of o.arms){
-      if(m.side<0&&fig.spec.props?.includes('staff'))continue;
-      const back=sn*m.side;
-      put(m.shoulder,'x',back*mix(.38,.74,r)+mix(0,.10,r),g*mix(.75,.96,r));
-      put(m.elbow,'x',-mix(.28,1.38,r)-Math.max(0,-back)*.22,g*mix(.7,.95,r));
-      put(m.shoulder,'z',m.side*mix(.09,.17,r),g*.8);
-    }
-    o.body.position.y=mix(o.body.position.y,.52+Math.abs(cs)*mix(.014,.046,r)-mix(.012,.030,r),g);
-    put(o.torso,'x',mix(.05,.25,r),g);put(o.torso,'y',-sn*mix(.06,.15,r),g);
-    put(o.body,'y',sn*mix(.05,.10,r),g);
-    put(o.skirt,'x',mix(-.03,.06,r),g);
-    o.skirt.scale.z=mix(o.skirt.scale.z,1+Math.abs(sn)*mix(.22,long?.72:.4,r),g);
-    put(o.head,'x',-mix(.02,.17,r),g*.8);
+    put(o.torso,'x',mix(.047,.215,r),g);
+    put(o.skirt,'x',mix(-.032,.045,r),g);
+    o.skirt.scale.z=mix(o.skirt.scale.z,1+Math.abs(cs)*mix(.18,long?.49:.36,r),g);
+    put(o.head,'x',-mix(.02,.14,r),g*.8);
+  }
+  for(const l of o.legs){
+    const foot=l.knee.userData.ankle;
+    if(foot)put(foot,'x',.15*b.air,b.air+b.climb-b.air*b.climb);
   }
   if(b.air>.002){
     const k=b.air*(1-b.climb),up=f.mode==='vault'?1:yt(.5+f.vz/(6*s),0,1);
@@ -130,7 +121,9 @@ function mhFreePose(fig,f,dt){
     for(const l of o.legs){l.hip.rotation.x-=.62*robe*k;l.knee.rotation.x+=1.18*robe*k}
     o.torso.rotation.x+=.36*k;
   }
-  fig.root.rotation.z=-b.lean;
+  fig.root.rotation.z=0;
+  o.torso.rotation.z-=b.lean;
+  o.head.rotation.z+=.58*b.lean;
 }
 // Mouse, stick and touch look share one path, without the drag inertia.
 function mhLook(dx,dy){

@@ -3,7 +3,7 @@
 function mhAlexStride(fig,phase,beat,transfer,time,sway){
   const s=fig.spec,w=s.alexWalk,o=fig.rig,seed=s.seed>>>0;
   const sack=s.props?.includes('sack'), laden=sack||w.load;
-  const swingScale=w.step/.334, short=s.len==='knee';
+  const pace=fig.routeMotion?.pace??1, swingScale=w.step/.334, short=s.len==='knee';
   const lean=w.load?.033:sack?.118:.044;
   const shift=(laden?.014:.019)*transfer+(w.load?-.004:0);
   // On shorter steps there is less difference in height between passing
@@ -22,10 +22,10 @@ function mhAlexStride(fig,phase,beat,transfer,time,sway){
     // stride in world space only while airborne, with no velocity jump.
     const swing=Math.max(0,2*u-1);
     const advance=swing*swing*(3-2*swing);
-    const z=w.step*(.5-2*u+2*advance);
+    const z=pace*w.step*(.5-2*u+2*advance);
     // The heel rises before the toes leave the paving. Let the toe clear
     // when the shin comes forward, then show the heel for the next landing.
-    const arc=Math.sin(Math.PI*swing), lift=arc*arc;
+    const arc=Math.sin(Math.PI*swing), lift=pace*arc*arc;
     const tip=lift*(.115+.43*Math.cos(Math.PI*swing));
     const edge=tip>0?.122:-.038;
     const ankleY=.04*Math.cos(tip)+edge*Math.sin(tip)+(short?.035:.027)*lift;

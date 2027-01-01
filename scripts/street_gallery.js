@@ -1,0 +1,77 @@
+  // Supplemental narrative scenes. Keep documentary plates and study rows
+  // intact. Only the selected card creates an image element.
+  const sceneByRecord = new Map();
+  const scenes = [];
+  const sceneEnglish = () => !document.documentElement.lang.startsWith('ja');
+  function sceneRecords(ids) {
+    const found=[];
+    if(typeof INTERIOR_ZONES==='undefined')return found;
+    const zones=Object.values(INTERIOR_ZONES);
+    for(const id of ids){
+      const zone=zones.find(z=>id.startsWith(z.id+'_')&&z.furniture?.some(f=>f.id===id));
+      const lore=zone?.furniture.find(f=>f.id===id)?.lore;
+      if(lore?.sourceUrl&&!found.some(q=>q.url===lore.sourceUrl))
+        found.push({url:lore.sourceUrl,title:lore.sourceTitle,evidence:lore.title});
+      const row=studyRowFor(id);
+      if(row?.sourceUrl&&!found.some(q=>q.url===row.sourceUrl))
+        found.push({url:row.sourceUrl,title:row.sourceTitle,evidence:row.title});
+    }
+    return found;
+  }
+  const subjects = [
+    ["avenue","./assets/scenes/avenue-a7e183eb68.jpg","alexandria_polis_streets alexandria_polis_avenue alexandria_q_rhakotis_street","柱廊のある大通り","The colonnaded avenue","柱の影を歩く人と、車の通る日なたを見比べよう。","Compare the shaded footway with the sunlit road where the cart passes."],
+    ["market","./assets/scenes/market-b6791c1b3e.jpg","alexandria_polis_people","市場でイチジクを選ぶ","Choosing figs at the market","天幕の下で客が実を確かめる。通りを行き交う人々の服装にも注目。","A buyer inspects a fig beneath an awning. Look at the different clothes worn by passers-by."],
+    ["houses","./assets/scenes/houses-c92c9f9957.jpg","alexandria_polis_houses alexandria_rhakotis_houses","石造りの家の屋上","Roofs of stone houses","手前の平らな屋根の向こうに、半円筒形のヴォールトが見える。","Beyond the flat terrace, a barrel vault curves over the next building."],
+    ["obelisks","./assets/scenes/obelisks-d014764bc2.jpg","alexandria_polis_caesareum alexandria_caesareum_obelisks alexandria_caesareum_sebasteum","港の二本のオベリスク","Two obelisks by the harbour","船の帆柱と石の塔を見比べよう。碑文は描いていない。","Compare the stone shafts with the masts beyond. The inscriptions are omitted."],
+    ["causeway","./assets/scenes/causeway-d5cc5a076d.jpg","alexandria_polis_heptastadion lm_alex_canopus pharos_terrace_heptastadion district_alexandria_harbour_record_district_record_alexandria_causeway","島へ渡る堤道","The causeway to Pharos","塔へ向かう道の両側に水面が広がる。橋の構造は省略した。","Water lies on both sides of the road to the lighthouse. Bridge details are omitted."],
+    ["quay","./assets/scenes/quay-58ed68a7bb.jpg","alexandria_polis_emporium district_alexandria_harbour_record_district_record_alexandria_grain","大港の倉と荷役","Warehouses on the Great Harbour","船から肩に荷を担ぐ人と、荷を記録する人を探そう。","Follow a sack from the ship to the porter. Can you spot the clerk keeping count?"],
+    ["ship","./assets/scenes/ship-55b80aa080.jpg","alexandria_polis_isis_ship v15_med_ship_sail","横帆を張る穀物船","A grain ship under sail","大きな横帆と、船尾の舵櫂に注目。イシス号の船形は推定。","Notice the square sail and the steering oar at the stern. The shape of the Isis is conjectural."],
+    ["palace","./assets/scenes/palace-cabbf53c22.jpg","alexandria_polis_palaces alexandria_polis_antirrhodos alexandria_polis_lochias alexandria_q_brucheion_palaces","王宮と船着き場","Palaces by the water","水際から丘へと続く建物。個々の宮殿の位置や形は想像で補った。","The view rises from the landing to a series of terraces. The positions and forms of individual palaces are imagined."],
+    ["teacher","./assets/scenes/teacher-75c5ba0a92.jpg","alexandria_polis_philosophers alexandria_polis_anatolius alexandria_mouseion_court_exedra alexandria_gymnasium_exedra learn_alex_philosopher_ammonius","木陰の問答","A lesson in the shade","指を折って論点を示す教師と、巻物を膝に置く聞き手。特定の人物の肖像ではない。","A teacher counts off an argument on his fingers while a listener holds a roll. These are imagined people."],
+    ["books","./assets/scenes/books-0185fc56da.jpg","v13_alex_bookmarket_record_0 v13_alex_bookmarket_record_1 library_rolls_v13_record_1","書店で巻物を受け取る","At the bookseller’s stall","売り手が手渡す巻物の紐と、奥の筒形の書箱を見てみよう。","Look for the cord around the roll and the upright cases behind the bookseller."],
+    ["dining","./assets/scenes/dining-7824beca12.jpg","alexandria_polis_mouseion_strabo alexandria_polis_mouseion_caracalla alexandria_mouseion_court_oikos alexandria_mouseion_court_table mouseion_oikos_mess","ムセイオンの食卓","Dining at the Mouseion","パンとオリーブを囲んで話す学者たち。献立と席の並びは創作。","Scholars talk over bread and olives. The menu and seating are imagined."],
+    ["scribe","./assets/scenes/scribe-958015c17e.jpg","alexandria_mouseion_court_east alexandria_caesareum_library alexandria_serapeum_court_library library_scribes_v13_record_0 mouseion_scriptorium_aristophanes","写す人と照合する人","Copying and checking a roll","窓から入る光が筆先を照らす。文字の形や本文は再現していない。","Light falls across a reed pen while a second reader checks a roll. The marks do not reproduce a text."],
+    ["court","./assets/scenes/court-e13530ba17.jpg","alexandria_polis_serapeum_plan alexandria_polis_serapeum_ammianus alexandria_serapeum_court_plan alexandria_serapeum_court_temple alexandria_serapeum_court_ammianus v13_alex_serapeum_record_0","セラペイオンの中庭から","The Serapeum courtyard","白い柱廊の奥に赤い石の柱が並ぶ。破風の彫刻と港の見え方は創作。","Red columns stand beyond the pale portico. The pediment sculpture and view of the harbour are imagined."],
+    ["statue","./assets/scenes/statue-16e9f874f3.jpg","alexandria_polis_serapis_origin alexandria_polis_serapis_statue alexandria_serapeum_cella_statue_clement","セラピスの坐像","An imagined statue of Serapis","頭上の筒形の飾りと青黒い像の表面に注目。材質や大きさは推定。","Notice the cylindrical headdress and the blue-black surface. The size and materials are conjectural."],
+    ["water","./assets/scenes/water-47b24482f2.jpg","alexandria_polis_serapeum_nilometer alexandria_serapeum_court_nilometer","水面へ下りる階段","Steps to the water","水が上がると何段目まで隠れるだろう。階段の寸法と測り方は想像で補った。","How many steps would disappear as the water rose? The stair dimensions and measuring method are imagined."],
+    ["tombs","./assets/scenes/tombs-b93e67fbb6.jpg","alexandria_polis_gabbari alexandria_polis_necropolis","岩壁の奥の埋葬室","Burial niches in the rock","横長の穴が何段も並んでいる。ガッバリの特定の墓の再現ではない。","Rows of long burial niches line the passage. This scene does not represent a particular tomb at Gabbari."],
+    ["theatre","./assets/scenes/theatre-4df3758a46.jpg","alexandria_polis_theatre alexandria_theatre_place alexandria_theatre_seats alexandria_theatre_audience alexandria_theatre_kitharode alexandria_theatre_logeion","港を望む劇場","A theatre above the harbour","弧を描く客席から竪琴弾きに視線が集まる。海への眺望と舞台は推定。","The curved seating draws attention to a lyre player. The stage and the sightline to the sea are conjectural."],
+    ["gymnasium","./assets/scenes/gymnasium-ab2e30254c.jpg","alexandria_polis_gymnasium alexandria_gymnasium_beautiful alexandria_gymnasium_paradromis alexandria_gymnasium_palaestra","ギュムナシオンを走る人々","Runners at the gymnasium","柱廊の陰と日なたの走路。服装と走路の位置は想像で補った。","Two runners pass a shaded colonnade. Their clothing and the track’s position are imagined."],
+    ["sema","./assets/scenes/sema-6639652e52.jpg","alexandria_polis_sema alexandria_sema_enclosure alexandria_sema_sealed alexandria_sema_ptolemaeum","王墓の閉ざされた扉","The closed doors of the royal tombs","扉の前で歩みを止める人々。墓所の所在地も外観も確定できない。","Visitors pause before a gate. The location and appearance of the royal tombs remain uncertain."],
+    ["paneion","./assets/scenes/paneion-5a79b39b1b.jpg","alexandria_polis_paneion alexandria_paneion_top_view alexandria_paneion_strabo","高みから見渡す街","A view from the Paneion","通りを目でたどると港が見える。地形と建物の位置は模式的に描いた。","Follow the avenue towards the harbour. The terrain and buildings are freely arranged."],
+    ["ostraca","./assets/scenes/ostraca-824401b778.jpg","narmouthis_sanctuary_ostraca lm_narm_ostraca","陶片に筆を走らせる","Writing on a potsherd","土器の破片を手に、葦筆で書きつける。出土文書の文字は再現していない。","A writer steadies a potsherd and uses a reed pen. No excavated text is reproduced.","narmouthis","ナルムティス","Narmouthis"],
+    ["tablets","./assets/scenes/tablets-4a3b0dbffc.jpg","kellis_enclosure_books","冊子の木の葉を作る","Making wooden leaves for a codex","薄い板の端にある綴じ穴に注目。工具の使い方は推定。","Look for the binding holes along the edges of the thin boards. The working technique is conjectural.","kellis","ケリス","Kellis"],
+    ["linen","./assets/scenes/linen-02dc29a216.jpg","panopolis_min_linen","糸を紡ぎ、亜麻布を織る","Spinning and weaving linen","手前の紡錘と機に張った経糸を探そう。機の形式は一例。","Look for the spindles and the taut warp threads. This is one possible loom arrangement.","panopolis","パノポリス","Panopolis"],
+    ["letter","./assets/scenes/letter-f8af6702e9.jpg","kellis_enclosure_makarios kellis_enclosure_pamour","オアシスに届いた手紙","A letter reaches the oasis","折り畳んだ手紙を紐で留めている。後の時代の書簡をもとにした場面。","A cord holds the folded letter shut. The scene draws on later correspondence.","kellis","ケリス","Kellis"],
+    ["glass","./assets/scenes/glass-c5b010198e.jpg","alexandria_house_glass_letter","炉の前でガラスを吹く","Blowing glass at the furnace","吹き竿の先で膨らむガラスと、冷えた器の色を見比べよう。","Compare the glowing glass at the end of the blowpipe with the cooled vessels on the bench."],
+    ["care","./assets/scenes/care-1d478f400f.jpg","alexandria_polis_christians learn_alex_reader_plague","病人に水を運ぶ","Bringing water to the sick","病床に寄り添い、水を差し出す場面。手紙に登場する特定の人物を描いたものではない。","A woman offers water at a bedside. The figures are imagined, without identifying anyone in the letter."],
+    ["lesson","./assets/scenes/lesson-d842bb8c05.jpg","alexandria_polis_manichaeans","灯火のもとで教えを聞く","Listening by lamplight","小さな集まりで白衣の語り手に耳を傾ける人々。服装と場所は推定。","Listeners gather around a speaker in white. The clothing and meeting place are conjectural."],
+    ["poseidium","./assets/scenes/poseidium-7ab7ddafbe.jpg","alexandria_polis_poseidium","海へ張り出すポセイディオン","The projecting Poseidion","神殿から長い突堤の先へと目を移そう。ティモニオンの外観と距離は推定。","Follow the mole past the temple to its tip. The Timonion’s appearance and the distances are conjectural."],
+    ["kibotos","./assets/scenes/kibotos-20732002cc.jpg","alexandria_polis_kibotos","キボートスの舟と船倉","Boats in the Kibotos","船倉の前から奥の運河へ、小舟の通れる水路をたどってみよう。","Trace the channel from the ship sheds to the canal in the distance."],
+    ["grid","./assets/scenes/grid-c95fe730b4.jpg","alexandria_polis_map","街路を上から眺める","The street grid from above","直角に交わる道に注目。街並みの想像図で、ボッティの地図や測量図とは異なる。","Look for streets crossing at right angles. This imagined cityscape takes liberties with the street widths and shoreline shown on Botti’s plan."],
+    ["mosaic","./assets/scenes/mosaic-41b9dc9b08.jpg","alexandria_house_birds_mosaic","足もとの鳥たち","Birds underfoot","小さな石の色と向きで羽毛を表す。鳥の種類と並びは創作。","Look at the colours and angles of the little stones forming the feathers. The choice and arrangement of birds are imagined."],
+    ["mithras","./assets/scenes/mithras-5722535727.jpg","alexandria_polis_mithras","灯火に照らされた聖所","A lamplit sanctuary","通路を挟む長い腰掛けに注目。一般的なミトラス神域を参考にした想像図。当地の平面は不明。","Notice the benches facing each other across the aisle. This imagined Mithraic sanctuary follows a general type. The local plan is unknown."],
+    ["question","./assets/scenes/question-30b2d67419.jpg","alexandria_polis_mouseion_hadrian","問いを受けた教師たち","The scholars hear a question","のちに書かれた伝記の逸話から、教師たちが答えを考える一瞬を想像した。","A scene inspired by a later biography. The scholars pause to consider their answer."],
+    ["siege","./assets/scenes/siege-1f754ced02.jpg","alexandria_polis_pyrucheium","包囲下の街を出る","Leaving a besieged district","夜のうちに避難する人々。包囲の年は不明で、門と道筋は想像で補った。","Families leave under cover of darkness. The year is uncertain, and the gate and route are imagined."],
+    ["school","./assets/scenes/school-ac913b8e49.jpg","alexandria_house_school_tablet library_scribes_v13_record_2","蝋板に書く","Writing on wax","木枠の中の蝋と、文字を刻む尖筆に注目。練習文は再現していない。","Notice the wax inside the wooden frame and the pointed stylus. The exercise text is omitted."]
+  ];
+  for(const [slug,url,records,ja,en,description,detail,cityId='alexandria',cityJa='アレクサンドリア',cityEn='Alexandria'] of subjects){
+    const ids=records.split(' '),key='scene_'+slug;
+    const item={
+      key,cityId,ids,image:url,width:756,height:500,study:true,scene:true,
+      get title(){return sceneEnglish()?en:ja},
+      get cityName(){return sceneEnglish()?cityEn:cityJa},
+      get alt(){return this.title+' — '+this.caption},
+      get caption(){return sceneEnglish()?detail:description},
+      get medium(){return sceneEnglish()?'Imagined scene':'想像図'},
+      get period(){return sceneEnglish()?'Roman Egypt':'ローマ期のエジプト'},
+      get credit(){return sceneEnglish()?'Imagined scene · AI illustration':'想像図・AIによる挿絵'},
+      get evidence(){return [this.caption]},
+      get imagination(){return [sceneEnglish()?
+        'The people, colours and arrangement are artistic choices. See the discovery record for the date and evidence.':
+        '人物・配色・配置は創作を含みます。時代と根拠は発見の記録で確認できます。']},
+      get sources(){return sceneRecords(ids)}
+    };
+    scenes.push(item);
+    for(const id of ids)sceneByRecord.set(id,item);
+  }

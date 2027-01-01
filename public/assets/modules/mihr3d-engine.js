@@ -12220,12 +12220,131 @@ function mhAlexLoad(elbow,b,kind,add){
 // Local units: hip to knee .241, knee to ankle .239, ankle to ground .040.
 // Advance by actual distance, independent of frame rate and the legacy animK.
 // During support the foot travels backward by exactly the root's displacement.
+// Street locomotion. Use the same simulation clock even if a figure was culled.
+// Integrate a trapezoidal speed profile, with two short steps for the turn.
+function mhStreetRoute(p, time) {
+  if (!(p.len > 0 && p.v > 0)) return {x:p.x0,z:p.z0,pace:0,heading:p.h||0};
+  const cruise=p.len/p.v, ramp=Math.min(.62,cruise*.3);
+  const pause=.93+.77*(.5+.5*Math.sin(p.ph*29.6));
+  const moving=cruise+ramp, leg=moving+pause;
+  const phase=(time/leg+p.ph)%2, back=phase>=1;
+  const t=(phase%1)*leg, left=Math.max(0,moving-t);
+  const travel=t<ramp?t*t/(2*ramp):t<cruise?t-.5*ramp:cruise-left*left/(2*ramp);
+  const u=back?1-travel/cruise:travel/cruise;
+  const dx=p.x1-p.x0, dz=p.z1-p.z0;
+  const turn=mhStep(.10,.86,(t-moving)/pause);
+  const spin=p.ph<1?1:-1;
+  return {x:p.x0+u*dx,z:p.z0+u*dz,pace:Math.min(1,t/ramp,left/ramp),
+    heading:Math.atan2(dx,dz)+(back?Math.PI:0)+spin*Math.PI*turn,
+    pivot:Math.sin(Math.PI*turn)**2,turn};
+}
+
+// Only the visible walking figures yield. Measure predicted clearance in
+// the route frame, so a head-on pair passes on opposite sides. A small
+// steering memory keeps the same side until the obstacle is behind them.
+function mhMakeRoom(route, p, actor, zone, player, frame, others, dt) {
+  const dx=(p.x1-p.x0)/p.len, dz=(p.z1-p.z0)/p.len;
+  const direction=Math.sin(route.heading)*dx+Math.cos(route.heading)*dz>=0?1:-1;
+  const old=actor?.laneShift||0;
+  let goal=0, pressure=0;
+  function avoid(x,z,r) {
+    const ax=x-route.x,az=z-route.z;
+    if(Math.abs(ax)>1.65||Math.abs(az)>1.65)return;
+    const ahead=direction*(ax*dx+az*dz), across=ax*dz-az*dx;
+    if(ahead < -r*1.3 || ahead>r*2.7 || Math.abs(across)>=r)return;
+    const weight=1-mhStep(.42,1,Math.abs(ahead)/(ahead<0?1.3*r:2.7*r));
+    const side=Math.abs(across)<.055?(Math.abs(old)>.025?Math.sign(old):direction):-Math.sign(across);
+    const needed=(r-Math.abs(across))*weight;
+    if(needed>pressure){pressure=needed;goal=side*needed}
+  }
+  avoid(player.x,player.z,frame.street.cart?.57:.34);
+  for(const q of frame.street.wagons||[])avoid(q.x,q.y,.53);
+  for(const q of frame.npcs)avoid(q.x,q.z,.27);
+  for(const q of others)avoid(q.x,q.z,.222);
+  const offset=old+(goal-old)*(1-Math.exp(-dt*(goal?5.4:2.7)));
+  const safe=k=>zone.grid[Math.round(route.z-dx*k)]?.[Math.round(route.x+dz*k)]==='.';
+  let shift=offset;
+  // Check the entire short move, both sides of a tile corner included.
+  for(let n=0;n<4&&(!safe(shift)||!safe(.5*shift));n++)shift*=.5;
+  if(!safe(shift)||!safe(.5*shift))shift=0;
+  route.x+=dz*shift;route.z-=dx*shift;
+  route.shift=shift;
+  // Turn the shoulders into a sidestep without spinning the feet sideways.
+  if(route.pace>.35)route.heading+=direction*yt((shift-old)/Math.max(dt,.012),-.34,.34);
+}
+
+// Ankle height is measured from the sole. In support, pay out one unit of
+// local foot travel per unit of root travel. The raised foot recovers with
+// continuous velocity. At a jog there is a short unsupported interval.
+function mhFootfall(fig, distance, dt, run, amount) {
+  const s=fig.spec,o=fig.rig, long=s.len!=='knee';
+  const size=Math.max(.05,fig.root.scale.x*(s.height||1));
+  const stride=(long?.635:.704)*mhGait(fig).stride+run*.44;
+  const advance=Math.min(Math.max(0,distance)/size,stride*dt*(1.58+.35*run));
+  const phase=fig.stepPhase=((fig.stepPhase??((s.seed||0)%101)/101)+advance/stride)%1;
+  const theta=phase*2*Math.PI, beat=Math.cos(theta), weight=Math.sin(theta);
+  const k=amount, stance=.535-.168*run;
+  const shift=(.017-.007*run)*weight*k;
+  const reach=k*stride*(stance*.5-Math.min(stance,phase%.5));
+  // A fully extended supporting leg is .48 units long. Cap the hip at
+  // contact so that even a tall runner doesn't float above the paving.
+  const ceiling=.04+Math.sqrt(.478**2-reach*reach-shift*shift);
+  const pelvis=Math.min(ceiling,.517-k*(.006+.032*beat*beat+run*(.027-.04*beat*beat)));
+  o.body.position.x=shift;o.body.position.y=pelvis;
+  o.body.rotation.set(0,0,0);
+  o.torso.rotation.y=k*(.081+.043*run)*(beat+.14*weight);
+  o.torso.rotation.z-=shift*1.7;
+  o.skirt.rotation.y=-k*.082*beat;
+  o.skirt.rotation.z=shift;
+  o.head.rotation.y-=o.torso.rotation.y*.77;
+  o.head.rotation.z=-.64*o.torso.rotation.z;
+  for(const l of o.legs){
+    const u=(phase+(l.side<0?.5:0))%1;
+    const swing=Math.max(0,(u-stance)/(1-stance));
+    const lift=k*Math.sin(Math.PI*swing)**2;
+    const tip=lift*(.14+(.43+.21*run)*Math.cos(Math.PI*swing));
+    const ankle=.04*Math.cos(tip)+(tip>0?.122:-.038)*Math.sin(tip)+lift*(.034+run*(long?.049:.081));
+    const z=k*stride*(stance*.5-u+swing*swing*(3-2*swing));
+    const lateral=.009*l.side*lift-shift, down=pelvis-ankle;
+    const roll=Math.atan2(lateral,down),h=Math.hypot(down,lateral);
+    const a=.241,b=.239, bend=Math.acos(yt((h*h+z*z-a*a-b*b)/(2*a*b),-1,1));
+    const pitch=-Math.atan2(z,h)-Math.atan2(b*Math.sin(bend),a+b*Math.cos(bend));
+    l.hip.rotation.set(pitch,0,roll,'ZXY');l.knee.rotation.x=bend;
+    const foot=l.knee.userData.ankle;
+    if(foot){foot.rotation.set(-pitch-bend,0,-roll);if(tip)foot.rotateX(tip)}
+  }
+  for(const a of o.arms){
+    const side=a.side, props=s.props||[];
+    if(side<0&&(s.sling||mhGait(fig).load||props.includes('staff')))continue;
+    const held=props.includes(side<0?'scroll':'codex'), wrapped=side>0&&s.mantle;
+    const swing=side*(beat+.18*weight);
+    const target=held?-.22+.06*swing:.08+(wrapped?.14:.31+run*.25)*swing;
+    a.shoulder.rotation.x+=(target-a.shoulder.rotation.x)*k;
+    const elbow=held?-.99:wrapped?-.54:-.26-.82*run+.13*swing;
+    a.elbow.rotation.x+=(elbow-a.elbow.rotation.x)*k;
+  }
+}
+
+// A change of support when idle, and a short nod on an occasional phrase.
+// Never move a specialist's tools or reset a conversation's eye target.
+function mhListen(fig,time,talk) {
+  const o=fig.rig,seed=fig.idleSeed;
+  const breath=Math.sin(time*(1.33+.055*(seed%5))+seed*3);
+  const rest=Math.sin(time*.58+seed);
+  const nod=mhStep(.48,.98,Math.sin(time*1.71+seed))*Math.sin(time*5.2+seed);
+  o.torso.scale.y=1+.006*breath;
+  o.head.rotation.x+=.011*breath+.062*talk*nod;
+  o.head.rotation.z=.025*rest*(1-.7*talk);
+  o.torso.rotation.y=.026*rest+.05*talk*nod;
+  o.skirt.rotation.z=.009*rest;
+}
+
 // Main-city walkers only. Keep the route, cadence, bag grip and carrier poses
 // of mhAlexPose. Work in the rig's local units (ankle .040 above the sole).
 function mhAlexStride(fig,phase,beat,transfer,time,sway){
   const s=fig.spec,w=s.alexWalk,o=fig.rig,seed=s.seed>>>0;
   const sack=s.props?.includes('sack'), laden=sack||w.load;
-  const swingScale=w.step/.334, short=s.len==='knee';
+  const pace=fig.routeMotion?.pace??1, swingScale=w.step/.334, short=s.len==='knee';
   const lean=w.load?.033:sack?.118:.044;
   const shift=(laden?.014:.019)*transfer+(w.load?-.004:0);
   // On shorter steps there is less difference in height between passing
@@ -12244,10 +12363,10 @@ function mhAlexStride(fig,phase,beat,transfer,time,sway){
     // stride in world space only while airborne, with no velocity jump.
     const swing=Math.max(0,2*u-1);
     const advance=swing*swing*(3-2*swing);
-    const z=w.step*(.5-2*u+2*advance);
+    const z=pace*w.step*(.5-2*u+2*advance);
     // The heel rises before the toes leave the paving. Let the toe clear
     // when the shin comes forward, then show the heel for the next landing.
-    const arc=Math.sin(Math.PI*swing), lift=arc*arc;
+    const arc=Math.sin(Math.PI*swing), lift=pace*arc*arc;
     const tip=lift*(.115+.43*Math.cos(Math.PI*swing));
     const edge=tip>0?.122:-.038;
     const ankleY=.04*Math.cos(tip)+edge*Math.sin(tip)+(short?.035:.027)*lift;
@@ -12344,7 +12463,7 @@ function mhMarketPose(fig,time){
 function mhAlexPose(fig,travel,time){
   const s=fig.spec,w=s.alexWalk,o=fig.rig;
   const phase=w.phase=(w.phase+travel/(2*w.step*fig.root.scale.x*s.height))%1;
-  const theta=phase*Math.PI*2, beat=Math.cos(theta), transfer=Math.sin(theta);
+  const theta=phase*Math.PI*2, pace=fig.routeMotion?.pace??1, beat=pace*Math.cos(theta), transfer=pace*Math.sin(theta);
   const sway=Math.sin(time*.84+fig.idleSeed), moving=w.moving;
   if(s.polisPortrait && w.trade)return mhMarketPose(fig,time);
   if(s.polisPortrait && w.streetWalker) mhAlexStride(fig,phase,beat,transfer,time,sway);
@@ -20746,12 +20865,13 @@ function mhExpression(mesh,unit,chin,skin){
       lid:eye*(1.298-y)*unit*.12,shut:eye?1:0,tone:.82-.62*lash});
   }
   let active=false,last=-1;
-  return (t,amount,seed)=>{
-    if(amount<.015){if(!active)return;amount=0}
+  return (t,amount,seed,blink)=>{
+    // Eye closure and jaw movement have separate envelopes. Reset once
+    // after a blink, then leave the vertex buffers untouched while idle.
+    if(amount<.015&&blink<.001){if(!active)return;amount=blink=0}
     else if(active&&t>=last&&t-last<1/30)return;
-    active=amount>0;last=t;
-    const phase=t+seed,beat=(phase%3.51)-1.35;
-    const blink=amount*mhStep(.122,.018,Math.abs(beat)*(beat<0?1.42:.87));
+    active=amount>0||blink>0;last=t;
+    const phase=t+seed;
     const pause=mhStep(-.85,-.16,Math.sin(phase*2.86)+.22*Math.sin(phase*6.02));
     const open=amount*pause*(.46+.32*Math.sin(phase*19.3)+.21*Math.sin(phase*27.9));
     for(const p of points){
@@ -21393,7 +21513,7 @@ function mhPersonRig(spec, mat, T) {
       if (bandAng && (i === 2)) return lin(d.trouserBand);
       return tr ? trousers : skin;
     }});
-    if(spec.alexWalk?.ankles)Lw.footStart=Lw.p.length; // pivot after the shin
+    if(spec.alexWalk?.ankles||spec.walkJoints)Lw.footStart=Lw.p.length; // pivot after the shin
     const fy = -.279, fkz = [[-.034, 0, fy + .018, .019, .014, .016, .8], [-.022, 0, fy + .03, .024, .022, .028, .85], [.0, 0, fy + .034, .025, .026, .03, .85], [.035, s * .002, fy + .022, .028, .016, .02, .85], [.075, s * .004, fy + .014, .032, .01, .012, .8], [.1, s * .004, fy + .01, .028, .006, .008, .8], [.116, s * .003, fy + .008, .016, .004, .006, .8]];
     const closed = shoe === 'shoe' || shoe === 'boot';
     if (!closed) { fkz[5] = [.094, s * .003, fy + .010, .029, .0075, .008, .85]; fkz[6] = [.103, s * .002, fy + .007, .022, .004, .005, .85]; }
@@ -21435,7 +21555,7 @@ function mhPersonRig(spec, mat, T) {
   // head parts were built with the head pivot at the origin: the chin at -.028, so the pivot sits at the jaw joint
   // Soft gathering at the belt and finer pleats below it. Work in bind space
 // so the existing cloth motion, rig, foot contacts and hand props survive.
-if(spec.polisPortrait){
+if(spec.polisPortrait||spec.nearPortrait){
   const phase=((Number(spec.seed)||0)%101)*.841;
   for(const part of [parts.torso,parts.skirt]){
     const {p,n,c}=part,lower=part===parts.skirt;
@@ -21462,8 +21582,11 @@ if(spec.alexWalk)mhAlexDrape(parts,spec); toMesh(torso,parts.torso); toMesh(skir
   const portraitMesh=meshes[meshes.length-1];
   let expression=null;
   head.userData.speak=(t,amount,phase)=>{
-    if(!expression&&amount>.015)expression=mhExpression(portraitMesh,hu,cy,skin);
-    if(expression)expression(t,amount,phase);
+    const cycle=3.18+.21*phase;
+    const beat=(t+phase+.28*Math.sin(t*.68+phase))%cycle-1.27;
+    const blink=(spec.nearPortrait||amount>.015)?mhStep(.123,.02,Math.abs(beat)*(beat<0?1.42:.9)):0;
+    if(!expression&&(amount>.015||blink>0))expression=mhExpression(portraitMesh,hu,cy,skin);
+    if(expression)expression(t,amount,phase,blink);
   };
   // props carried in the hands and on the body, as before (built of simple shapes)
   const props = spec.props || [], bn = () => new T.Bn(), addBn = (group, b) => { const g = b.build(); if (!g) return; const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; group.add(m); meshes.push(m); };
@@ -21868,7 +21991,7 @@ if(B==="foldedBand"){
     _.add(ms(c*.995,.0022,5,24),I,{p:[0,.039+fold,-.003],r:[Math.PI/2-.12,0,0],s:[.95,1.04,1],shade:.82});
   }
 }
-B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.072,.07,.03,16),I,{p:[0,.05,-.006],shade:.92})):B==="helmet"?(_.add(_i(c*1.16,16,10,0,Xt,0,Math.PI*.52),I,{p:[0,.006,-.004]}),_.add(nn(.12,.012,.06),I,{p:[0,.004,.05],r:[.2,0,0],shade:.9}),_.add(Ki(.07,.082,.04,14,!0),I,{p:[0,-.02,-.026],s:[1,1,.8],shade:.85}),_.add(nn(.012,.03,.1),"#8e2a20",{p:[0,.09,-.004]})):B==="headband"?_.add(ms(c*.96,.007,5,22),I,{p:[0,.03,0],r:[Math.PI/2-.25,0,0],s:[.94,1,1]}):B==="veil"?(_.add(_i(c*1.18,18,12,0,Xt,0,Math.PI*.6),I,{p:[0,.004,-.006],r:[-.18,0,0]}),_.add(Ki(c*1.1,.13,.16,16,!0),I,{p:[0,-.1,-.03],s:[1,1,.82],shade:.94})):B==="modius"?_.add(Ki(.062,.056,.085,16),I,{p:[0,.09,-.004]}):B==="turban"?(_.add(ms(c*.9,.026,8,20),I,{p:[0,.045,-.004],r:[Math.PI/2,0,0]}),_.add(_i(c*.98,14,8,0,Xt,0,Math.PI*.45),I,{p:[0,.02,0]})):B==="cap"&&_.add(_i(c*1.04,14,8,0,Xt,0,Math.PI*.38),I,{p:[0,.006,-.006]}),i.props?.includes("jarHead")&&(_.add(En([[0,-.02],[.04,-.01],[.06,.04],[.05,.09],[.022,.12],[.026,.135]],12),"#a86a48",{p:[0,.085,0]}),_.add(ms(.035,.01,5,12),"#c8b48a",{p:[0,.07,0],r:[Math.PI/2,0,0]})),i.props?.includes("basketHead")&&_.add(En([[0,0],[.06,.004],[.085,.05],[.088,.06]],12),"#b89a62",{p:[0,.074,0]}),x(R,_);let G=[];for(let Y of[-1,1]){let z=new ei;z.position.set(Y*o*t,.222,-.004),M.add(z);let k=new ei;k.position.set(0,-.155,0),z.add(k);let X=new Bn;X.add(Hs(.034,.11,3,10),u,{p:[0,-.072,0]}),S&&((S.style==="diag"||S.style==="palla")&&Y===1||S.style==="shawl")&&X.add(Hs(.042,.07,3,10),S.color,{p:[0,-.04,0],shade:.97}),i.armor&&X.add(_i(.044,10,6,0,Xt,0,Math.PI*.5),i.armor,{p:[0,-.004,0]}),x(z,X);let K=new Bn,ce=!i.armor&&(i.len==="ankle"||n);K.add(Hs(.028,.095,3,10),ce?u:f,{p:[0,-.06,0]}),ce&&K.add(Ki(.036,.03,.03,10,!0),u,{p:[0,-.11,0],shade:.95}),K.add(_i(.025,10,8),f,{p:[0,-.135,.004],s:[.8,1.1,.9]});let q=i.props||[];Y===-1?(q.includes("scroll")&&(K.add(Ki(.016,.016,.12,10),"#e4d6b0",{p:[0,-.138,.02],r:[0,0,Math.PI/2]}),K.add(Ki(.02,.02,.012,10),"#6a4a2c",{p:[.062,-.138,.02],r:[0,0,Math.PI/2]}),K.add(Ki(.02,.02,.012,10),"#6a4a2c",{p:[-.062,-.138,.02],r:[0,0,Math.PI/2]})),q.includes("staff")&&K.add(Ki(.011,.013,1.02,7),"#6e5236",{p:[0,-.36,.02]}),q.includes("pole")&&K.add(Ki(.012,.014,1.6,7),"#7a5e3e",{p:[0,-.28,.08],r:[.42,0,0]}),q.includes("vitis")&&K.add(Ki(.01,.012,.34,7),"#5a3e26",{p:[0,-.14,.07],r:[1.1,0,0]}),q.includes("broom")&&(K.add(Ki(.009,.009,.62,6),"#8a6a44",{p:[0,-.3,.05]}),K.add(new Cs(.05,.14,8),"#b8a068",{p:[0,-.62,.05]})),q.includes("flask")&&K.add(En([[0,-.03],[.03,-.02],[.032,.01],[.012,.03],[.012,.05]],10),"#5a7a6a",{p:[0,-.16,.03]}),q.includes("lamp")&&K.add(En([[0,0],[.04,.006],[.03,.025],[0,.028]],10),"#b07a50",{p:[0,-.165,.03],s:[1.4,1,1]}),q.includes("chisel")&&K.add(Ki(.008,.008,.12,6),"#7a7a72",{p:[0,-.16,.03],r:[1.2,0,0]})):(q.includes("codex")&&K.add(nn(.075,.095,.026),"#6a3f28",{p:[.012,-.12,.04],r:[.2,.3,0]}),q.includes("basket")&&K.add(En([[0,0],[.06,.004],[.085,.06],[.09,.072]],12),"#b89a62",{p:[-.01,-.19,.02]}),q.includes("jar")&&K.add(En([[0,-.05],[.045,-.04],[.06,0],[.045,.05],[.02,.07],[.024,.085]],12),"#a86a48",{p:[0,-.19,.02]}),q.includes("sprig")&&K.add(new Cs(.03,.08,6),"#5e7a3a",{p:[0,-.11,.05],r:[-.3,0,0]}),q.includes("cloth")&&K.add(nn(.1,.03,.13),"#c9b48a",{p:[.02,-.07,.05],r:[0,.2,.1]}),q.includes("net")&&K.add(_i(.06,8,6),"#9a8a62",{p:[0,-.15,.03],s:[1,.6,1]}),q.includes("rope")&&K.add(ms(.045,.014,5,14),"#a8946a",{p:[0,-.14,.03],r:[Math.PI/2,0,0]})),x(k,K),z.rotation.z=Y*.07,G.push({shoulder:z,elbow:k,side:Y})}let W=[];for(let Y of[-1,1]){let z=new ei;z.position.set(Y*.052*t,-.03,0),m.add(z);let k=new ei;k.position.set(0,-.22,0),z.add(k);let X=new Bn;X.add(Hs(.04,.15,3,10),i.trousers||h,{p:[0,-.11,0]}),x(z,X);let K=new Bn;K.add(Hs(.031,.16,3,10),i.trousers||f,{p:[0,-.11,0]}),i.boots&&K.add(Hs(.036,.07,3,10),i.boots,{p:[0,-.19,0]}),K.add(nn(.06,.03,.12),i.boots||"#5a4330",{p:[0,-.258,.026]}),i.boots||K.add(nn(.064,.008,.124),"#3e2e20",{p:[0,-.272,.026]}),x(k,K),W.push({hip:z,knee:k,side:Y})}let V=.98*i.height;return g.scale.setScalar(i.height),{root:g,body:m,torso:M,skirt:v,neck:w,head:R,arms:G,legs:W,meshes:p,height:V,spec:i}}var Vc=class{constructor(e,t,n={}){this.spec=e,this.rig=DM(e,t),this.root=this.rig.root,this.phase=Math.random()*Xt,this.speed=0,this.heading=n.heading??0,this.targetHeading=this.heading,this.pos=new O(n.x||0,n.y||0,n.z||0),this.prev=this.pos.clone(),this.look=new pe,this.lookTarget=null,this.idleSeed=e.seed%1e3/1e3*10,this.talk=0,this.blend=0,this.root.position.copy(this.pos)}setPosition(e,t,n){this.pos.set(e,t,n)}update(e,t,n){let s=Math.hypot(this.pos.x-this.prev.x,this.pos.z-this.prev.z),r=e>0?s/e*(this.animK||1):0;this.speed+=(r-this.speed)*(1-Math.exp(-e*14)),s>1e-4&&(this.targetHeading=Math.atan2(this.pos.x-this.prev.x,this.pos.z-this.prev.z)),this.prev.copy(this.pos);let a=yt(this.speed/3.2,0,1);this.blend+=(a-this.blend)*(1-Math.exp(-e*10)),this.heading=Zn(this.heading,this.targetHeading,1-Math.exp(-e*13)),this.root.position.copy(this.pos),this.root.rotation.y=this.heading;let o=this.rig,c=this.blend;this.phase+=e*(this.speed*2.35*/*mh-bearing-cad*/mhGait(this).cad+.001);let h=this.phase*Math.PI,f=Math.sin(h),d=Math.cos(h),g=(this.spec.len!=="knee"?.5:.78)*c*/*mh-bearing-stride*/mhGait(this).stride,m=Math.sin(t*2.1+this.idleSeed)*.006;o.body.position.y=.52+Math.abs(f)*.032*c-.012*c+m*.3,o.body.rotation.y=f*.07*c,o.torso.rotation.x=.16*c*/*mh-bearing-lean*/mhGait(this).lean+Math.sin(t*.7+this.idleSeed)*.01*(1-c),o.torso.rotation.z=Math.sin(t*.5+this.idleSeed*3)*.012*(1-c),o.torso.scale.set(1+m,1-m*.5,1+m),o.skirt.rotation.x=-.05*c+f*.03*c,o.skirt.scale.set(1+.12*c,1,1+.26*c*Math.abs(f)+.06*c);for(let x of o.legs){let b=f*x.side;x.hip.rotation.x=-b*g-.08*c,x.knee.rotation.x=Math.max(0,d*x.side)*.95*c+.06*c+(1-c)*.02}let M=this.talk;o.head.userData.speak?.(t,M,this.idleSeed);for(let x of o.arms){let S=f*x.side*.55*c+Math.sin(t*1.3+this.idleSeed+x.side)*.025*(1-c),A=-.35*c-.12;x.side===-1&&M>0&&(S=S*(1-M)+(-.75+Math.sin(t*3.1)*.18)*M,A=A*(1-M)+(-.9+Math.sin(t*2.3)*.2)*M),x.shoulder.rotation.x=S,x.elbow.rotation.x=A,x.shoulder.rotation.z=x.side*(.07+.05*c)}/*mh-bearing-pose*/try{mhFigPose(this,o,c,t,M)}catch(mhE){}/*mh-bearing-pose-end*/let v=0,p=0;if(this.lookTarget){let x=this.lookTarget.x-this.pos.x,b=this.lookTarget.z-this.pos.z,S=Math.atan2(x,b)-this.heading;S=((S+Math.PI)%Xt+Xt)%Xt-Math.PI,v=yt(S,-1,1)*(1-c),p=yt(-(this.lookTarget.y-(this.pos.y+.9))*.4,-.25,.2)*(1-c)}else v=Math.sin(t*.31+this.idleSeed*7)*.25*(1-c)*(Math.sin(t*.13+this.idleSeed)>.3?1:0);M>0&&(p+=Math.sin(t*4.2)*.05*M),this.look.x+=(v-this.look.x)*(1-Math.exp(-e*6)),this.look.y+=(p-this.look.y)*(1-Math.exp(-e*6)),o.head.rotation.y=this.look.x,o.head.rotation.x=this.look.y+.04*c;if(this.spec.quayHand||this.spec.deckHand){
+B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.072,.07,.03,16),I,{p:[0,.05,-.006],shade:.92})):B==="helmet"?(_.add(_i(c*1.16,16,10,0,Xt,0,Math.PI*.52),I,{p:[0,.006,-.004]}),_.add(nn(.12,.012,.06),I,{p:[0,.004,.05],r:[.2,0,0],shade:.9}),_.add(Ki(.07,.082,.04,14,!0),I,{p:[0,-.02,-.026],s:[1,1,.8],shade:.85}),_.add(nn(.012,.03,.1),"#8e2a20",{p:[0,.09,-.004]})):B==="headband"?_.add(ms(c*.96,.007,5,22),I,{p:[0,.03,0],r:[Math.PI/2-.25,0,0],s:[.94,1,1]}):B==="veil"?(_.add(_i(c*1.18,18,12,0,Xt,0,Math.PI*.6),I,{p:[0,.004,-.006],r:[-.18,0,0]}),_.add(Ki(c*1.1,.13,.16,16,!0),I,{p:[0,-.1,-.03],s:[1,1,.82],shade:.94})):B==="modius"?_.add(Ki(.062,.056,.085,16),I,{p:[0,.09,-.004]}):B==="turban"?(_.add(ms(c*.9,.026,8,20),I,{p:[0,.045,-.004],r:[Math.PI/2,0,0]}),_.add(_i(c*.98,14,8,0,Xt,0,Math.PI*.45),I,{p:[0,.02,0]})):B==="cap"&&_.add(_i(c*1.04,14,8,0,Xt,0,Math.PI*.38),I,{p:[0,.006,-.006]}),i.props?.includes("jarHead")&&(_.add(En([[0,-.02],[.04,-.01],[.06,.04],[.05,.09],[.022,.12],[.026,.135]],12),"#a86a48",{p:[0,.085,0]}),_.add(ms(.035,.01,5,12),"#c8b48a",{p:[0,.07,0],r:[Math.PI/2,0,0]})),i.props?.includes("basketHead")&&_.add(En([[0,0],[.06,.004],[.085,.05],[.088,.06]],12),"#b89a62",{p:[0,.074,0]}),x(R,_);let G=[];for(let Y of[-1,1]){let z=new ei;z.position.set(Y*o*t,.222,-.004),M.add(z);let k=new ei;k.position.set(0,-.155,0),z.add(k);let X=new Bn;X.add(Hs(.034,.11,3,10),u,{p:[0,-.072,0]}),S&&((S.style==="diag"||S.style==="palla")&&Y===1||S.style==="shawl")&&X.add(Hs(.042,.07,3,10),S.color,{p:[0,-.04,0],shade:.97}),i.armor&&X.add(_i(.044,10,6,0,Xt,0,Math.PI*.5),i.armor,{p:[0,-.004,0]}),x(z,X);let K=new Bn,ce=!i.armor&&(i.len==="ankle"||n);K.add(Hs(.028,.095,3,10),ce?u:f,{p:[0,-.06,0]}),ce&&K.add(Ki(.036,.03,.03,10,!0),u,{p:[0,-.11,0],shade:.95}),K.add(_i(.025,10,8),f,{p:[0,-.135,.004],s:[.8,1.1,.9]});let q=i.props||[];Y===-1?(q.includes("scroll")&&(K.add(Ki(.016,.016,.12,10),"#e4d6b0",{p:[0,-.138,.02],r:[0,0,Math.PI/2]}),K.add(Ki(.02,.02,.012,10),"#6a4a2c",{p:[.062,-.138,.02],r:[0,0,Math.PI/2]}),K.add(Ki(.02,.02,.012,10),"#6a4a2c",{p:[-.062,-.138,.02],r:[0,0,Math.PI/2]})),q.includes("staff")&&K.add(Ki(.011,.013,1.02,7),"#6e5236",{p:[0,-.36,.02]}),q.includes("pole")&&K.add(Ki(.012,.014,1.6,7),"#7a5e3e",{p:[0,-.28,.08],r:[.42,0,0]}),q.includes("vitis")&&K.add(Ki(.01,.012,.34,7),"#5a3e26",{p:[0,-.14,.07],r:[1.1,0,0]}),q.includes("broom")&&(K.add(Ki(.009,.009,.62,6),"#8a6a44",{p:[0,-.3,.05]}),K.add(new Cs(.05,.14,8),"#b8a068",{p:[0,-.62,.05]})),q.includes("flask")&&K.add(En([[0,-.03],[.03,-.02],[.032,.01],[.012,.03],[.012,.05]],10),"#5a7a6a",{p:[0,-.16,.03]}),q.includes("lamp")&&K.add(En([[0,0],[.04,.006],[.03,.025],[0,.028]],10),"#b07a50",{p:[0,-.165,.03],s:[1.4,1,1]}),q.includes("chisel")&&K.add(Ki(.008,.008,.12,6),"#7a7a72",{p:[0,-.16,.03],r:[1.2,0,0]})):(q.includes("codex")&&K.add(nn(.075,.095,.026),"#6a3f28",{p:[.012,-.12,.04],r:[.2,.3,0]}),q.includes("basket")&&K.add(En([[0,0],[.06,.004],[.085,.06],[.09,.072]],12),"#b89a62",{p:[-.01,-.19,.02]}),q.includes("jar")&&K.add(En([[0,-.05],[.045,-.04],[.06,0],[.045,.05],[.02,.07],[.024,.085]],12),"#a86a48",{p:[0,-.19,.02]}),q.includes("sprig")&&K.add(new Cs(.03,.08,6),"#5e7a3a",{p:[0,-.11,.05],r:[-.3,0,0]}),q.includes("cloth")&&K.add(nn(.1,.03,.13),"#c9b48a",{p:[.02,-.07,.05],r:[0,.2,.1]}),q.includes("net")&&K.add(_i(.06,8,6),"#9a8a62",{p:[0,-.15,.03],s:[1,.6,1]}),q.includes("rope")&&K.add(ms(.045,.014,5,14),"#a8946a",{p:[0,-.14,.03],r:[Math.PI/2,0,0]})),x(k,K),z.rotation.z=Y*.07,G.push({shoulder:z,elbow:k,side:Y})}let W=[];for(let Y of[-1,1]){let z=new ei;z.position.set(Y*.052*t,-.03,0),m.add(z);let k=new ei;k.position.set(0,-.22,0),z.add(k);let X=new Bn;X.add(Hs(.04,.15,3,10),i.trousers||h,{p:[0,-.11,0]}),x(z,X);let K=new Bn;K.add(Hs(.031,.16,3,10),i.trousers||f,{p:[0,-.11,0]}),i.boots&&K.add(Hs(.036,.07,3,10),i.boots,{p:[0,-.19,0]}),K.add(nn(.06,.03,.12),i.boots||"#5a4330",{p:[0,-.258,.026]}),i.boots||K.add(nn(.064,.008,.124),"#3e2e20",{p:[0,-.272,.026]}),x(k,K),W.push({hip:z,knee:k,side:Y})}let V=.98*i.height;return g.scale.setScalar(i.height),{root:g,body:m,torso:M,skirt:v,neck:w,head:R,arms:G,legs:W,meshes:p,height:V,spec:i}}var Vc=class{constructor(e,t,n={}){this.spec=e,this.rig=DM(e,t),this.root=this.rig.root,this.phase=Math.random()*Xt,this.speed=0,this.heading=n.heading??0,this.targetHeading=this.heading,this.pos=new O(n.x||0,n.y||0,n.z||0),this.prev=this.pos.clone(),this.look=new pe,this.lookTarget=null,this.idleSeed=e.seed%1e3/1e3*10,this.talk=0,this.blend=0,this.root.position.copy(this.pos)}setPosition(e,t,n){this.pos.set(e,t,n)}update(e,t,n){let s=Math.hypot(this.pos.x-this.prev.x,this.pos.z-this.prev.z),r=e>0?s/e*(this.animK||1):0;this.speed+=(r-this.speed)*(1-Math.exp(-e*14)),!this.routeMotion&&s>1e-4&&(this.targetHeading=Math.atan2(this.pos.x-this.prev.x,this.pos.z-this.prev.z)),this.prev.copy(this.pos);let a=yt(this.speed/3.2,0,1);this.blend+=(a-this.blend)*(1-Math.exp(-e*10)),this.heading=Zn(this.heading,this.targetHeading,1-Math.exp(-e*13)),this.root.position.copy(this.pos),this.root.rotation.y=this.heading;let o=this.rig,c=this.blend;this.phase+=e*(this.speed*2.35*/*mh-bearing-cad*/mhGait(this).cad+.001);let h=this.phase*Math.PI,f=Math.sin(h),d=Math.cos(h),g=(this.spec.len!=="knee"?.5:.78)*c*/*mh-bearing-stride*/mhGait(this).stride,m=Math.sin(t*2.1+this.idleSeed)*.006;o.body.position.y=.52+Math.abs(f)*.032*c-.012*c+m*.3,o.body.rotation.y=f*.07*c,o.torso.rotation.x=.16*c*/*mh-bearing-lean*/mhGait(this).lean+Math.sin(t*.7+this.idleSeed)*.01*(1-c),o.torso.rotation.z=Math.sin(t*.5+this.idleSeed*3)*.012*(1-c),o.torso.scale.set(1+m,1-m*.5,1+m),o.skirt.rotation.x=-.05*c+f*.03*c,o.skirt.scale.set(1+.12*c,1,1+.26*c*Math.abs(f)+.06*c);for(let x of o.legs){let b=f*x.side;x.hip.rotation.x=-b*g-.08*c,x.knee.rotation.x=Math.max(0,d*x.side)*.95*c+.06*c+(1-c)*.02}let M=this.talk;o.head.userData.speak?.(t,M,this.idleSeed);for(let x of o.arms){let S=f*x.side*.55*c+Math.sin(t*1.3+this.idleSeed+x.side)*.025*(1-c),A=-.35*c-.12;x.side===-1&&M>0&&(S=S*(1-M)+(-.75+Math.sin(t*3.1)*.18)*M,A=A*(1-M)+(-.9+Math.sin(t*2.3)*.2)*M),x.shoulder.rotation.x=S,x.elbow.rotation.x=A,x.shoulder.rotation.z=x.side*(.07+.05*c)}/*mh-bearing-pose*/try{mhFigPose(this,o,c,t,M)}catch(mhE){}/*mh-bearing-pose-end*/let v=0,p=0;if(this.lookTarget){let x=this.lookTarget.x-this.pos.x,b=this.lookTarget.z-this.pos.z,S=Math.atan2(x,b)-this.heading;S=((S+Math.PI)%Xt+Xt)%Xt-Math.PI,v=yt(S,-1,1)*(1-c),p=yt(-(this.lookTarget.y-(this.pos.y+.9))*.4,-.25,.2)*(1-c)}else v=Math.sin(t*.31+this.idleSeed*7)*.25*(1-c)*(Math.sin(t*.13+this.idleSeed)>.3?1:0);M>0&&(p+=Math.sin(t*4.2)*.05*M),this.look.x+=(v-this.look.x)*(1-Math.exp(-e*6)),this.look.y+=(p-this.look.y)*(1-Math.exp(-e*6)),o.head.rotation.y=this.look.x,o.head.rotation.x=this.look.y+.04*c;if(this.spec.nearPortrait&&!this.spec.walkJoints&&!this.spec.alexWalk)mhListen(this,t,M);if(this.spec.quayHand||this.spec.deckHand){
           const arm=o.arms[1],loop=arm.elbow.userData.coil;
           arm.shoulder.rotation.set(-.2,0,.26);
           arm.elbow.rotation.set(-.83+.07*Math.sin(t*1.6),0,0);
@@ -21950,7 +22073,25 @@ B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.
           o.torso.rotation.x*=1-.62*M;
           o.torso.rotation.z*=1-.74*M;
           o.head.rotation.y*=1-.60*M;
-        }if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),!e&&i.uCut&&(n.vertexShader="varying vec3 mhLP;attribute vec4 mhF,mhG;attribute vec3 mhH;varying vec4 mhFv,mhGv;varying vec3 mhHv;\n"+n.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nmhLP=position;mhFv=mhF;mhGv=mhG;mhHv=mhH;"),n.fragmentShader="varying vec3 mhLP;varying vec4 mhFv,mhGv;varying vec3 mhHv;\n"+n.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.10,clamp(mhGloss,0.,1.));").replace("#include <color_fragment>",()=>`#include <color_fragment>
+        }if(this.spec.alexWalk)mhAlexPose(this,s,t);
+        else if(this.spec.walkJoints){
+          const k=this.routeMotion?.pace??yt(this.speed/(.66*this.root.scale.x),0,1);
+          const run=mhStep(.94,2.45,this.speed/this.root.scale.x);
+          mhFootfall(this,s,e,run,k);
+        }
+        if(this.routeMotion?.pivot){
+          // Two alternating placements and a glance into the turn.
+          const {turn,pivot}=this.routeMotion;
+          o.head.rotation.y+=.29*pivot*Math.sign(Math.sin(this.targetHeading-this.heading));
+          for(const l of o.legs){
+            const q=yt(2*turn-(l.side<0?0:1),0,1);
+            const pick=Math.sin(Math.PI*q)**2;
+            l.hip.rotation.x-=.24*pick;l.knee.rotation.x+=.48*pick;
+            const foot=l.knee.userData.ankle;
+            if(foot)foot.rotation.x-=.24*pick;
+          }
+        }
+}setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),!e&&i.uCut&&(n.vertexShader="varying vec3 mhLP;attribute vec4 mhF,mhG;attribute vec3 mhH;varying vec4 mhFv,mhGv;varying vec3 mhHv;\n"+n.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nmhLP=position;mhFv=mhF;mhGv=mhG;mhHv=mhH;"),n.fragmentShader="varying vec3 mhLP;varying vec4 mhFv,mhGv;varying vec3 mhHv;\n"+n.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.10,clamp(mhGloss,0.,1.));").replace("#include <color_fragment>",()=>`#include <color_fragment>
   float mhGloss = 0., mhFur = 0., mhFurH = 0.;
   if (mhFv.w > 1.5) {
     float X = mhFv.x, Y = mhFv.y, x = abs(X), fr = clamp(mhFv.z, 0., 1.);
@@ -23244,7 +23385,7 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
         }if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_dockworker"){
           // Match the greying curls, weathered brow and dark wool trim in his dialogue portrait.
           Object.assign(Me,{seniorPorter:true,hair:"#504037",beardCol:"#6e5c50",beard:"short",tunic:"#b29a7a",trim:"#59483d"});
-        }Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:Me.alexWalk?.trade?ee.h:ee?(Me.seed%7-3)*.12:0}),J.key=ie,J.baseHeading=J.heading;let He=new Gt(W,V);He.position.y=.014,He.renderOrder=3,J.root.add(He),X.add(J.root),Ct.set(F,J)}return J.root.scale.setScalar(It?.fieldFigureScale||1),J.seen=!0,J}function Rt(F,ie,ee,ne,Ae){let J=ie-F.x,Me=ee-F.z,He=Math.hypot(J,Me);if(!F.init||He>2.6)return F.x=ie,F.z=ee,F.init=!0,!1;if(He<1e-4)return!1;let ge=Math.min(He,Ae*ne*(He>1.2?1.6:1));return F.x+=J/He*ge,F.z+=Me/He*ge,!0}function _e(F,ie,ee,ne,Ae,J){let Me=ie.talkingId&&!te.active?ie.npcs.find(He=>He.id===ie.talkingId):null;if(Me&&me.id!==Me.id){let He=Me.x-Q.x,ge=Me.z-Q.z,Re=Math.hypot(He,ge);Re<.05&&(He=0,ge=1,Re=1),He/=Re,ge/=Re;let Oe=null,Se=9;for(let st of[1,-1]){let Pt=st*ge-.55*He,Wt=-st*He-.55*ge,rt=Math.atan2(-Pt,Wt),Ue=Math.abs(Math.atan2(Math.sin(rt-C.yaw),Math.cos(rt-C.yaw)));Ue<Se&&(Se=Ue,Oe=rt)}let ct=(Q.x+Me.x)/2,Ce=(Q.z+Me.z)/2;me.focus.set(ct,(Q.y+H(Me.x,Me.z))/2+.1,Ce);let gt=ee.arch3d==="hall"||ne;me.yaw=Oe,me.pitch=gt?Math.max(.74,Math.min(C.pitchT,.95)):.3,me.dist=((gt?7.4:5.6)+Math.max(0,Re-1.2)*.7)*(Ae/J<.8?1.3:1),me.id=Me.id;if(C.walk&&ee.id==="alexandria_polis"&&Me.id!=="district_alexandria_resident"&&Re>.4){
+        }Me.walkJoints=typeof F==='string'&&(F==='__player'||F==='__follower'||(F.startsWith('crowd:')&&ee?.len>0&&!Me.alexWalk));Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:Me.alexWalk?.trade?ee.h:ee?(Me.seed%7-3)*.12:0}),J.key=ie,J.baseHeading=J.heading;let He=new Gt(W,V);He.position.y=.014,He.renderOrder=3,J.root.add(He),X.add(J.root),Ct.set(F,J)}return J.root.scale.setScalar(It?.fieldFigureScale||1),J.seen=!0,J}function Rt(F,ie,ee,ne,Ae){let J=ie-F.x,Me=ee-F.z,He=Math.hypot(J,Me);if(!F.init||He>2.6)return F.x=ie,F.z=ee,F.init=!0,!1;if(He<1e-4)return!1;let ge=Math.min(He,Ae*ne*(He>1.2?1.6:1));return F.x+=J/He*ge,F.z+=Me/He*ge,!0}function _e(F,ie,ee,ne,Ae,J){let Me=ie.talkingId&&!te.active?ie.npcs.find(He=>He.id===ie.talkingId):null;if(Me&&me.id!==Me.id){let He=Me.x-Q.x,ge=Me.z-Q.z,Re=Math.hypot(He,ge);Re<.05&&(He=0,ge=1,Re=1),He/=Re,ge/=Re;let Oe=null,Se=9;for(let st of[1,-1]){let Pt=st*ge-.55*He,Wt=-st*He-.55*ge,rt=Math.atan2(-Pt,Wt),Ue=Math.abs(Math.atan2(Math.sin(rt-C.yaw),Math.cos(rt-C.yaw)));Ue<Se&&(Se=Ue,Oe=rt)}let ct=(Q.x+Me.x)/2,Ce=(Q.z+Me.z)/2;me.focus.set(ct,(Q.y+H(Me.x,Me.z))/2+.1,Ce);let gt=ee.arch3d==="hall"||ne;me.yaw=Oe,me.pitch=gt?Math.max(.74,Math.min(C.pitchT,.95)):.3,me.dist=((gt?7.4:5.6)+Math.max(0,Re-1.2)*.7)*(Ae/J<.8?1.3:1),me.id=Me.id;if(C.walk&&ee.id==="alexandria_polis"&&Me.id!=="district_alexandria_resident"&&Re>.4){
           // Stay inside the space between speakers. The field lens adds
           // .45 to the look height and reserves the bottom for the text.
           const d=Math.min(.55,Math.max(.4,Re*.65));
@@ -23379,36 +23520,27 @@ function mhFreePose(fig,f,dt){
   const climbing=f.mode==='climb',air=f.mode==='air'||f.mode==='vault'||f.mode==='leap'||f.mode==='drop';
   near('climb',climbing?1:0,16);near('air',air?1:0,air?20:13);
   const onFoot=!climbing&&!air;
-  near('go',onFoot?yt(v/1.1,0,1):0,12);near('run',onFoot?yt((v-2.4)/2.6,0,1):0,8);
+  near('go',onFoot?yt(v/.66,0,1):0,12);near('run',onFoot?mhStep(.94,2.45,v):0,8);
   const hit=f.land<.32?Math.sin(Math.PI*Math.min(1,f.land/.32)):0;
   near('crouch',hit*(.35+.65*f.hard),30);
   const turn=Math.atan2(Math.sin(f.heading-b.heading),Math.cos(f.heading-b.heading));b.heading=f.heading;
   near('lean',dt>0?yt(turn/dt*.045,-.24,.24)*b.go:0,7);
-  // Distance per full cycle grows with speed: feet do not patter at a run.
-  if(!climbing)b.phase=(b.phase+f.speed*dt/(s*(1.02+.26*Math.min(v,9))))%1;
-  const a=b.phase*Math.PI*2,sn=Math.sin(a),cs=Math.cos(a),r=b.run,mix=(x,y,k)=>x+(y-x)*k;
-  const long=fig.spec.len!=='knee',robe=long?.62:1,swing=mix(.40,long?.68:.86,r);
+  const r=b.run,mix=(x,y,k)=>x+(y-x)*k;
+  const long=fig.spec.len!=='knee',robe=long?.62:1;
   const put=(j,ax,to,k)=>{j.rotation[ax]=mix(j.rotation[ax],to,k)};
   const g=b.go*(1-b.air)*(1-b.climb);
+  // Vc has already advanced the feet once. Reuse its phase, and blend
+  // out the grounded pose before the existing vault and climb layers.
+  const cs=Math.cos((fig.stepPhase||0)*Math.PI*2);
   if(g>.002){
-    for(const l of o.legs){
-      const fwd=sn*l.side,rise=Math.max(0,cs*l.side);
-      put(l.hip,'x',-(fwd*swing+mix(.05,.20,r)),g);
-      put(l.knee,'x',mix(.10,.26,r)+rise*mix(.72,long?1.12:1.42,r)+Math.max(0,-fwd)*mix(.05,.3,r),g);
-    }
-    for(const m of o.arms){
-      if(m.side<0&&fig.spec.props?.includes('staff'))continue;
-      const back=sn*m.side;
-      put(m.shoulder,'x',back*mix(.38,.74,r)+mix(0,.10,r),g*mix(.75,.96,r));
-      put(m.elbow,'x',-mix(.28,1.38,r)-Math.max(0,-back)*.22,g*mix(.7,.95,r));
-      put(m.shoulder,'z',m.side*mix(.09,.17,r),g*.8);
-    }
-    o.body.position.y=mix(o.body.position.y,.52+Math.abs(cs)*mix(.014,.046,r)-mix(.012,.030,r),g);
-    put(o.torso,'x',mix(.05,.25,r),g);put(o.torso,'y',-sn*mix(.06,.15,r),g);
-    put(o.body,'y',sn*mix(.05,.10,r),g);
-    put(o.skirt,'x',mix(-.03,.06,r),g);
-    o.skirt.scale.z=mix(o.skirt.scale.z,1+Math.abs(sn)*mix(.22,long?.72:.4,r),g);
-    put(o.head,'x',-mix(.02,.17,r),g*.8);
+    put(o.torso,'x',mix(.047,.215,r),g);
+    put(o.skirt,'x',mix(-.032,.045,r),g);
+    o.skirt.scale.z=mix(o.skirt.scale.z,1+Math.abs(cs)*mix(.18,long?.49:.36,r),g);
+    put(o.head,'x',-mix(.02,.14,r),g*.8);
+  }
+  for(const l of o.legs){
+    const foot=l.knee.userData.ankle;
+    if(foot)put(foot,'x',.15*b.air,b.air+b.climb-b.air*b.climb);
   }
   if(b.air>.002){
     const k=b.air*(1-b.climb),up=f.mode==='vault'?1:yt(.5+f.vz/(6*s),0,1);
@@ -23443,7 +23575,9 @@ function mhFreePose(fig,f,dt){
     for(const l of o.legs){l.hip.rotation.x-=.62*robe*k;l.knee.rotation.x+=1.18*robe*k}
     o.torso.rotation.x+=.36*k;
   }
-  fig.root.rotation.z=-b.lean;
+  fig.root.rotation.z=0;
+  o.torso.rotation.z-=b.lean;
+  o.head.rotation.z+=.58*b.lean;
 }
 // Mouse, stick and touch look share one path, without the drag inertia.
 function mhLook(dx,dy){
@@ -23670,12 +23804,38 @@ if(!!ge.walkCamera!==!!C.walk||(mhChanged&&ge.walkCamera)){
  C.free=!!ge.free;C.shoulder=mhF?mhF.shoulder:0;C.perch=mhF?.floor!=null;
  C.kick=(C.kick||0)+((mhF&&mhF.run&&mhF.speed>2.2?1:0)-(C.kick||0))*(1-Math.exp(-ee*3.5));
  if(mhChanged&&!mhBoot.drawn)return!0;
- let Oe=(!!Re.indoor||Re.id==='w_tuna_galleries')&&!Re.openAir&&!(Re.surveyedCourt&&ge.player.z>=(Re.surveyedCourt==='khonsu'?5:Re.surveyedCourt==='habu'?7:8)),Se=1e3/(ge.stepMs||150)*1.04,ct=Rt(Q,ge.player.x,ge.player.z,ee,ge.street?.manual||mhF?1e5:Se);ct&&C.liftT>0&&(C.liftT=0,C.pitchT=Math.max(C.pitchT,.4),C.distT=Math.max(C.distT,8)),ct&&te.active&&(te.active=!1,C.monIndex=-1);let Ce=mhF?.floor??H(Q.x,Q.z);Q.y+=(Ce-Q.y)*(Q.init&&!C.perch?1-Math.exp(-ee*18):1),t.setVisual&&t.setVisual(Q.x,Q.z,xe.x,xe.z);for(let ve of Ct.values())ve.seen=!1;mhBoot.from=performance.now();mhBoot.late=false;mhBoot.made=0;let gt=tt("__player",ge.player.key||"adda",null,Q.x,Q.z);if(gt.setPosition(Q.x,Q.y+(mhF?mhF.lift:0),Q.z),ct&&!mhF||(gt.targetHeading=mhF?mhF.heading:PM[ge.player.dir]??gt.targetHeading),gt.lookTarget=null,ge.follower){Rt(xe,ge.follower.x,ge.follower.z,ee,mhF?.follower?.speed||Se*.98);let ve=H(xe.x,xe.z);xe.y+=(ve-xe.y)*(1-Math.exp(-ee*18));let it=tt("__follower",ge.follower.key,{id:"__follower_"+ge.follower.key},xe.x,xe.z);if(it.setPosition(xe.x,xe.y,xe.z),Math.hypot(xe.x-ge.follower.x,xe.z-ge.follower.z)<.02){let qt=Math.atan2(Q.x-xe.x,Q.z-xe.z);Math.hypot(Q.x-xe.x,Q.z-xe.z)>.3&&(it.targetHeading=Zn(it.targetHeading,qt,.05))}it.lookTarget={x:Q.x,y:Q.y+.85,z:Q.z}}for(let ve of ge.npcs){if(mhLater("npc:"+ve.id))continue;let it=tt("npc:"+ve.id,ve.key||"oasis_healer",ve.npc||ve,ve.x,ve.z);it.npcTile={x:ve.x,z:ve.z},it.setPosition(ve.x,H(ve.x,ve.z),ve.z);let qt=Q.x-ve.x,ui=Q.z-ve.z,ji=Math.hypot(qt,ui);ji<1.6?it.targetHeading=Math.atan2(qt,ui):ji<4.5?it.targetHeading=Zn(it.targetHeading,Math.atan2(qt,ui),.02):it.targetHeading=Zn(it.targetHeading,it.baseHeading,.02),it.lookTarget=ji<5.5?{x:Q.x,y:Q.y+.85,z:Q.z}:null,it.talk+=((ge.talkingId===ve.id?1:0)-it.talk)*(1-Math.exp(-ee*5));if((it.spec.quayHand||it.spec.deckHand||Re.id==="alexandria_polis")&&ge.talkingId===ve.id&&ji>.01)
-          mhPamounFace(gt,it);}/*mh-crowd*/Re.__mhAt=Q;if(Re.crowd&&Re.crowd.length){let cr=Re.crowd,R=Re.crowdR||30,cap=Math.round((Re.crowdMax||40)*($e==="low"?.5:$e==="high"?1.3:1)),cand=[];for(let i=0;i<cr.length;i++){let p=cr[i],d=Math.max(Math.abs(p.cx-Q.x),Math.abs(p.cz-Q.z))*(Ct.has("crowd:"+p.id)?.8:1);if(p.trade&&d<4)d*=.33;d<=R&&cand.push([d,p])}cand.sort((a,b)=>a[0]-b[0]);for(let j=0;j<cand.length&&j<cap;j++){let p=cand[j][1],x=p.x0,z=p.z0;if(p.len>0){let u=(De*p.v/p.len+p.ph)%2;u=u<1?u:2-u;x=p.x0+(p.x1-p.x0)*u;z=p.z0+(p.z1-p.z0)*u}if(ge.street&&mhWalkOccludes({x,z},Q))continue;if(ge.street){
-    const near=(a,b)=>{const dx=x-a,dz=z-b,l=Math.hypot(dx,dz),r=C.cart?.54:.34;
-      if(l<r&&l>.001){const m=(r-l)/l;if(Re.grid[Math.round(z+dz*m)]?.[Math.round(x+dx*m)]==='.') {x+=dx*m;z+=dz*m}}};
-    near(Q.x,Q.z);for(const wagon of ge.street.wagons)near(wagon.x,wagon.y);
-   }if(mhLater("crowd:"+p.id))continue;let it=tt("crowd:"+p.id,p.key,p,x,z);it.animK=p.k||1;it.setPosition(x,H(x,z),z);p.len>0||(it.targetHeading=p.h);it.lookTarget=null}}if(ge.street&&!polisFleet)polisFleet=mhTrafficRig();polisFleet?.update(ge.street,De);
+ let Oe=(!!Re.indoor||Re.id==='w_tuna_galleries')&&!Re.openAir&&!(Re.surveyedCourt&&ge.player.z>=(Re.surveyedCourt==='khonsu'?5:Re.surveyedCourt==='habu'?7:8)),Se=1e3/(ge.stepMs||150)*1.04,ct=Rt(Q,ge.player.x,ge.player.z,ee,ge.street?.manual||mhF?1e5:Se);ct&&C.liftT>0&&(C.liftT=0,C.pitchT=Math.max(C.pitchT,.4),C.distT=Math.max(C.distT,8)),ct&&te.active&&(te.active=!1,C.monIndex=-1);let Ce=mhF?.floor??H(Q.x,Q.z);Q.y+=(Ce-Q.y)*(Q.init&&!C.perch?1-Math.exp(-ee*18):1),t.setVisual&&t.setVisual(Q.x,Q.z,xe.x,xe.z);for(let ve of Ct.values())ve.seen=!1;mhBoot.from=performance.now();mhBoot.late=false;mhBoot.made=0;let gt=tt("__player",ge.player.key||"adda",null,Q.x,Q.z);if(gt.setPosition(Q.x,Q.y+(mhF?mhF.lift:0),Q.z),ct&&!mhF||(gt.targetHeading=mhF?mhF.heading:PM[ge.player.dir]??gt.targetHeading),gt.lookTarget=null,ge.follower){Rt(xe,ge.follower.x,ge.follower.z,ee,mhF?.follower?.speed||Se*.98);let ve=H(xe.x,xe.z);xe.y+=(ve-xe.y)*(1-Math.exp(-ee*18));let it=tt("__follower",ge.follower.key,{id:"__follower_"+ge.follower.key},xe.x,xe.z);if(it.setPosition(xe.x,xe.y,xe.z),Math.hypot(xe.x-ge.follower.x,xe.z-ge.follower.z)<.02){let qt=Math.atan2(Q.x-xe.x,Q.z-xe.z);Math.hypot(Q.x-xe.x,Q.z-xe.z)>.3&&(it.targetHeading=Zn(it.targetHeading,qt,1-Math.exp(-3.08*ee)))}it.lookTarget={x:Q.x,y:Q.y+.85,z:Q.z}}for(let ve of ge.npcs){if(mhLater("npc:"+ve.id))continue;let it=tt("npc:"+ve.id,ve.key||"oasis_healer",ve.npc||ve,ve.x,ve.z);it.npcTile={x:ve.x,z:ve.z},it.setPosition(ve.x,H(ve.x,ve.z),ve.z);let qt=Q.x-ve.x,ui=Q.z-ve.z,ji=Math.hypot(qt,ui);ji<1.6?it.targetHeading=Math.atan2(qt,ui):ji<4.5?it.targetHeading=Zn(it.targetHeading,Math.atan2(qt,ui),1-Math.exp(-1.21*ee)):it.targetHeading=Zn(it.targetHeading,it.baseHeading,1-Math.exp(-1.21*ee)),it.lookTarget=ji<5.5?{x:Q.x,y:Q.y+.85,z:Q.z}:null,it.talk+=((ge.talkingId===ve.id?1:0)-it.talk)*(1-Math.exp(-ee*5));if((it.spec.quayHand||it.spec.deckHand||Re.id==="alexandria_polis")&&ge.talkingId===ve.id&&ji>.01)
+          mhPamounFace(gt,it);}/*mh-crowd*/Re.__mhAt=Q;
+if(Re.crowd?.length){
+  const R=Re.crowdR||30,cap=Math.round((Re.crowdMax||40)*($e==="low"?.5:$e==="high"?1.3:1));
+  const candidates=[],placed=[];
+  for(const p of Re.crowd){
+    // Reject distant segments without evaluating thousands of schedules.
+    if(Math.max(Math.abs(p.cx-Q.x),Math.abs(p.cz-Q.z))>R*1.25+p.len*.5)continue;
+    const actor=Ct.get("crowd:"+p.id), route=mhStreetRoute(p,De);
+    let d=Math.max(Math.abs(route.x-Q.x),Math.abs(route.z-Q.z))*(actor?.8:1);
+    if(p.trade&&d<4)d*=.33;
+    if(d<=R)candidates.push({p,d,route,actor});
+  }
+  candidates.sort((a,b)=>a.d-b.d);
+  const visible=candidates.slice(0,cap);
+  for(const {p,route} of visible)if(!p.len)placed.push(route);
+  for(const {p,d,route,actor} of visible){
+    const id="crowd:"+p.id;
+    if(ge.street&&p.len>0&&d<9)mhMakeRoom(route,p,actor,Re,Q,ge,placed,ee);
+    if(p.len)placed.push(route);
+    if(ge.street&&mhWalkOccludes(route,Q))continue;
+    if(mhLater(id))continue;
+    const {x,z}=route,it=tt(id,p.key,p,x,z);
+    it.animK=p.k||1;
+    it.laneShift=route.shift||0;
+    it.routeMotion=p.len?route:null;
+    it.targetHeading=route.heading;
+    if(!actor)it.heading=route.heading;
+    it.setPosition(x,H(x,z),z);it.lookTarget=null;
+  }
+}
+if(ge.street&&!polisFleet)polisFleet=mhTrafficRig();polisFleet?.update(ge.street,De);
 for(let[ve,it]of Ct)it.seen||(X.remove(it.root),it.dispose(),Ct.delete(ve));let st=new Set;for(let ve of ge.chests){let it=ci.get(ve.id);it||(it=L0(h.figure),it.position.set(ve.x,H(ve.x,ve.z),ve.z),it.rotation.y=.3,X.add(it),ci.set(ve.id,it)),st.add(ve.id)}for(let[ve,it]of ci)st.has(ve)||(X.remove(it),it.traverse(qt=>qt.geometry&&qt.geometry.dispose()),ci.delete(ve));const pamoun=Re.id==="alexandria_caesareum"&&Ct.get("npc:alexandria_caesareum_sailor"),atQuay=pamoun&&!te.active&&ge.talkingId==="alexandria_caesareum_sailor";if(atQuay)mhPamounFace(gt,pamoun);polisFleet?.prepare(ge.street,gt);for(let ve of Ct.values())ve.update(ee,De,o.position);polisFleet?.seat(ge.street,gt);mhF?mhFreePose(gt,mhF,ee):gt.root.rotation.z=0;if(pamoun)mhPamounPose(pamoun,atQuay?gt:null,De);if(ct&&!Oe&&(fe+=ee,fe>.14)){fe=0;let ve=qe?.biome?qe.biome.sandL:[.6,.5,.4];R.emit(Q.x+(Math.random()-.5)*.1,Q.y+.04,Q.z+(Math.random()-.5)*.1,{vx:(Math.random()-.5)*.3,vy:.25,vz:(Math.random()-.5)*.3,size:.12,grow:.45,life:.75,alpha:.3,color:ve.map(it=>it*1.2)})}for(let ve of oe)Math.random()<ee*5&&T.emit(ve.x+(Math.random()-.5)*.08,ve.y??.55,ve.z+(Math.random()-.5)*.08,{vx:.06+Math.random()*.05,vy:.35+Math.random()*.15,vz:(Math.random()-.5)*.05,size:.16,grow:.5,life:3.6,alpha:.2,color:[.62,.6,.58]});_e(ee,ge,Re,Oe,ne,Ae),vs.set(Q.x,Q.y+(mhF?mhF.lift*.45:0),Q.z),at(ee,vs,ne,Ae),Re.isSeaVoyage?(Y.rotation.z=Math.sin(De*.55)*.018,Y.rotation.x=Math.sin(De*.41+1)*.012,Y.position.y=Math.sin(De*.7)*.03):(Y.rotation.set(0,0,0),Y.position.y=0),Y.updateMatrixWorld(!0),o.updateMatrixWorld();let Pt=ca(ee,C.focus);for(let ve of k){let it=.9+Math.sin(De*7)*.06+Math.sin(De*13.3)*.04;ve.scale.setScalar((2.4+4.2*Pt.night)*it),ve.material.opacity=.45+.55*Pt.night}let Wt=new O(Q.x,Q.y+.5,Q.z);Re.isSeaVoyage&&Wt.applyMatrix4(Y.matrixWorld);let rt=Wt.clone().applyMatrix4(o.matrixWorldInverse),Ue=Wt.clone().project(o),nt=-rt.z,ht=.98/(nt*Math.tan(Xn.degToRad(o.fov/2)));c.uFocus.value.set(Ue.x,Ue.y,nt),c.uCut.value.set(Re.cutR?yt(ht*Re.cutR,.04,.4):Re.trueScale?Math.max(.4,yt(ht*1.2,.05,.78)):yt(ht*.62,.05,.5),.55,Q.y+.2,C.walk||Oe&&!Re.arch3d||Re.noCut||C.liftT>0||te.b>.05?0:1);{let ve=te.b>.25,it=Ct.get("__player");it&&(it.root.visible=!ve);for(let[qt,ui]of Ct)qt.startsWith("__follower")&&(ui.root.visible=!ve&&!(C.walk&&mhWalkOccludes(ui.root.position,Q)))}if(c.uNearS.value.set(nt*.34,nt*.62),ge.street?c.uNear.value.set(.045,.17):c.uNear.value.set(C.walk?.05:.8,C.walk?.30:2.2),Re.indoor){if(mhInscribedInterior(Re)){c.uInterior.value=C.walk||Re.noCut?0:1;if(C.walk)c.uNear.value.set(.14,.46)}let ve=o.position.x-7.5,it=o.position.z-5,qt=Math.hypot(ve,it)||1;c.uCamXZ.value.set(ve/qt,it/qt)}c.uGroundY.value=0,c.uWind.value=Re.isSeaVoyage?1.6:1;let Je=Oe?.6:(1-Pt.night)*.9;y.points.visible=ut!==qc.low;let ft=Ae*r.getPixelRatio()/(2*Math.tan(Xn.degToRad(o.fov/2)));if(y.update(De,{x:C.focus.x,y:C.focus.y-.2,z:C.focus.z},Oe?6:14,Je*(Oe?.55:C.walk?.16:.75),ft,Oe?[1,.82,.55]:Pt.sun.map(ve=>Math.min(1,ve*.9+.1))),w.mesh.visible=!Oe&&Pt.night<.5,w.mesh.visible&&w.update(De,7.5,5),R.update(ee,ft),T.update(ee,ft),L.visible=!1,B.visible=!1,I.visible=!1,G.visible=!1,ge.hover&&!ge.paused&&(L.visible=!0,L.position.set(ge.hover.x,H(ge.hover.x,ge.hover.z)+.02,ge.hover.z),L.material.color.set(ge.hover.kind==="walk"?10479824:ge.hover.kind==="blocked"?7829367:16765562),L.material.opacity=.55+.2*Math.sin(De*5)),ge.walkTarget){B.visible=!0,G.visible=!0;let ve=H(ge.walkTarget.x,ge.walkTarget.z)+.025;B.position.set(ge.walkTarget.x,ve,ge.walkTarget.z),G.position.set(ge.walkTarget.x,ve,ge.walkTarget.z);let it=1+.12*Math.sin(De*6);B.scale.setScalar(it)}if(ge.front&&(I.visible=!0,I.position.set(ge.front.x,H(ge.front.x,ge.front.z)+.022,ge.front.z),I.material.opacity=.45+.3*Math.sin(De*4)),Re.isSeaVoyage)for(let ve of[L,B,I,G])ve.visible&&ve.position.applyMatrix4(Y.matrixWorld);axLighting.reflect(It,jt?.group,o,r,ut.shadow);if(!mhBoot.drawn&&mhCompiling()||mhBoot.drawn&&t.hidden?.())return!0;mhBoot.drawn=true;if(Te&&(Te.enabled=!C.walk&&C.close&&C.swoop<.05&&te.b<.05&&!mhInscribedInterior(It)&&!It?.sanctuaryPaint&&!(It&&It.id===It.cityNodeId&&!It.indoor)&&It?.id!=='w_tuna_galleries'&&It?.id!=='w_tuna_el_gebel'&&It?.id!=='palmyra'&&It?.id!=='w_rome'&&It?.id!=='w_athens'&&It?.id!=='w_athens_cella'),q.render(ee),fieldMeter?.frame(),K.resize(ne,Ae,Math.min(2,devicePixelRatio||1)),te.b>.2)return!0;for(let ve of ge.markers){if(ge.street&&Math.hypot(ve.x-Q.x,ve.z-Q.z)>(ge.free?.insight?60:6))continue;let it=ve.y*(It?.fieldFigureScale||1)+(ae?ae(ve.x,ve.z)??0:0);if(ve.npcId){let Ii=Ct.get("npc:"+ve.npcId);it=Ii?Ii.pos.y+(Ii.rig.height*Ii.spec.height+.3)*(It?.fieldFigureScale||1):1.25}let qt=gs(ve.x,it,ve.z);if(!qt)continue;let ui=o.position.distanceTo(fn.set(ve.x,it,ve.z)),ji=yt(9/ui,.62,1.05);K.badge(qt[0],qt[1],ve.symbol,ve.color,{scale:ji,kind:ve.kind,pulse:ve.pulse?1:0,t:De,alpha:ve.done?.78:1,hit:{tx:ve.x,tz:ve.z}});if(ve.label)K.label(qt[0],qt[1]-46*ji,ve.label)}if(!ge.paused&&!ge.street&&!mhF){let ve=gs(Q.x,Q.y+gt.rig.height*gt.spec.height+.26,Q.z);ve&&K.chevron(ve[0],ve[1],De)}if(ge.hover&&ge.hover.label){let ve=gs(ge.hover.x,ge.hover.labelY??1.5,ge.hover.z);ve&&K.label(ve[0],ve[1]-6,ge.hover.label)}if(Ke==="auto"&&Math.floor(De)%10===0)try{localStorage.setItem("mihr3d.hour",ze.toFixed(2))}catch{}return!0}let ri=null,Jn=new la(600,{additive:!0});a.add(Jn.points);let dn=vo(16769696,.25,.33);a.add(dn);let yo=Zh(c,!0),On=new Zs(16767120,0,5,1.5);On.userData.t=-9,a.add(On);function Mo(F){Be(),Jn.clear(),F?ri={...F,start:De,fx:[],arena:null,shake:0,flash:{ally:0,enemy:0},rec:{ally:0,enemy:0}}:(ri=null,Q.init=!1,xe.init=!1,C.swoop=0,We="")}function P(F,ie){ri&&ri.fx.push({kind:F,t:De,isSuper:!!ie,hit:!1})}function Z(F,ie,ee){let ne=(Ue,nt)=>t.isBlocked?t.isBlocked(F,Ue,nt):!1,Ae=(F.npcs||[]).find(Ue=>Ue.id===ie),J=7,Me=5;if(Ae)J=Ae.x,Me=Ae.y;else{let Ue=null,nt=1e9;for(let ht=1;ht<10;ht++)for(let Je=1;Je<15;Je++)if(!ne(Je,ht)){let ft=Math.hypot(Je-7.5,ht-5);ft<nt&&(nt=ft,Ue=[Je,ht])}Ue&&([J,Me]=Ue)}let He=ee?[ee.x-J,ee.z-Me]:[0,1],ge=[[0,1],[1,0],[-1,0],[0,-1]].sort((Ue,nt)=>nt[0]*He[0]+nt[1]*He[1]-(Ue[0]*He[0]+Ue[1]*He[1])),Re=null;for(let[Ue,nt]of ge){let ht=J+Ue,Je=Me+nt,ft=J+2*Ue,ve=Me+2*nt,it=(qt,ui)=>qt>=0&&qt<16&&ui>=0&&ui<11&&(!ne(qt,ui)||ee&&qt===ee.x&&ui===ee.z);if(it(ht,Je)&&it(ft,ve)){Re=[Ue,nt];break}}Re||(Re=ge[0]);let Oe=1.75,Se=J+Re[0]*Oe,ct=Me+Re[1]*Oe,Ce=-Re[0],gt=-Re[1],st=(Ue,nt)=>{let ht=0;for(let Je=1;Je<=3;Je++)for(let ft of[.25,.75]){let ve=Math.round(Se+Ce*Oe*ft+Ue*Je),it=Math.round(ct+gt*Oe*ft+nt*Je);ve>=0&&ve<16&&it>=0&&it<11&&!ne(ve,it)&&ht++}return ht},Pt=-gt,Wt=Ce,rt=(Ue,nt)=>{let ht=0;for(let Je of[1.6,2.4,3.2]){let ft=Math.round((J+Se)/2+Ue*Je),ve=Math.round((Me+ct)/2+nt*Je);(ft<0||ft>15||ve<0||ve>10||!ne(ft,ve))&&(ht+=2)}return ht};return st(gt,-Ce)+rt(gt,-Ce)>st(Pt,Wt)+rt(Pt,Wt)&&(Pt=gt,Wt=-Ce),{ex:J,ez:Me,ax:Se,az:ct,vx:Ce,vz:gt,px:Pt,pz:Wt,len:Oe,mx:(J+Se)/2,mz:(Me+ct)/2,cx:Se-Ce*.9-Pt*.65,cz:ct-gt*.9-Wt*.65}}let re=new O;function j(F,ie,ee){let ne=t.battleFrame&&t.battleFrame();if(!ne)return!1;o.clearViewOffset(),o.updateProjectionMatrix(),ne.zoneKey!==$t&&(he(ne.zone,ne.zoneKey),C.swoop=0,ce.classList.remove("out"));let Ae=ne.zone;ri.arena||(ri.arena=Z(Ae,ne.enemyNpcId,ne.playerTile));let J=ri.arena,Me=De;for(let lt of Ct.values())lt.seen=!1;let He=tt("bat:ally",ne.allyKey||"adda",null,J.ax,J.az),ge=tt("bat:enemy",ne.enemyKey||"greek_philosopher",ne.enemyNpc||{id:"bat-enemy-"+(ne.enemyKey||""),name:ne.enemyName||""},J.ex,J.ez),Re=ne.companionKey?tt("bat:comp",ne.companionKey,{id:"__follower_"+ne.companionKey},J.cx,J.cz):null;for(let lt of Ae.npcs||[]){if(lt.role==="chest"||lt.id===ne.enemyNpcId||Math.hypot(lt.x-J.mx,lt.y-J.mz)<1.4||Math.hypot(lt.x-J.ax,lt.y-J.az)<1||Math.hypot(lt.x-J.cx,lt.y-J.cz)<.8)continue;{let Tn=lt.x-J.mx,fa=lt.y-J.mz,zn=Tn*J.px+fa*J.pz,So=Math.abs(Tn*J.vx+fa*J.vz);if(zn>.4&&So<2.6)continue}let Pi=tt("npc:"+lt.id,lt.sprite||"oasis_healer",lt,lt.x,lt.y);Pi.setPosition(lt.x,H(lt.x,lt.y),lt.y),Pi.targetHeading=Math.atan2(J.mx-lt.x,J.mz-lt.y),Pi.lookTarget={x:J.mx,y:.85,z:J.mz},Pi.talk=0}for(let[lt,Pi]of Ct)Pi.seen||(X.remove(Pi.root),Pi.dispose(),Ct.delete(lt));let Oe=0,Se=0;for(let lt of ri.fx){let Pi=Me-lt.t,Tn=lt.kind==="allyAttack",fa=Tn?He:ge,zn=Tn?ge:He,So=Math.sin(yt(Pi/.55,0,1)*Math.PI);Tn?Oe=Math.max(Oe,So):Se=Math.max(Se,So);let z0=.42,bo=yt((Pi-.08)/z0,0,1);if(Pi>.08&&bo<1){let da=N0(bo),Ao=zs(fa.pos.x,zn.pos.x,da),wo=zs(fa.pos.z,zn.pos.z,da),Kc=.62+Math.sin(bo*Math.PI)*.32,pa=lt.isSuper?9:6;for(let jh=0;jh<pa*2;jh++)Jn.emit(Ao+(Math.random()-.5)*.1,Kc+(Math.random()-.5)*.1,wo+(Math.random()-.5)*.1,{vx:(Math.random()-.5)*.35,vy:(Math.random()-.3)*.35,vz:(Math.random()-.5)*.35,size:.06+Math.random()*.08,grow:-.06,life:.4+Math.random()*.4,alpha:1,color:Tn?lt.isSuper?[.95,.7,.3]:[.85,.55,.2]:[.85,.22,.14]})}else if(bo>=1&&!lt.hit){lt.hit=!0,ri.shake=lt.isSuper?.5:.32;let da=Tn?"enemy":"ally";ri.flash[da]=Me+.22,ri.rec[da]=Me;for(let Ao=0;Ao<(lt.isSuper?70:44);Ao++){let wo=Math.random()*Xt,Kc=(Math.random()-.3)*1.4,pa=.8+Math.random()*1.6;Jn.emit(zn.pos.x,.68,zn.pos.z,{vx:Math.cos(wo)*pa,vy:Kc*pa,vz:Math.sin(wo)*pa,size:.045+Math.random()*.07,grow:-.02,life:.4+Math.random()*.5,alpha:1,color:Tn?[.9,.62,.26]:[.9,.26,.16]})}dn.userData={t:Me,x:zn.pos.x,z:zn.pos.z,col:Tn?16769696:16747120},On.position.set(zn.pos.x,.9,zn.pos.z),On.color.set(Tn?16767120:16743002),On.userData.t=Me}}ri.fx=ri.fx.filter(lt=>Me-lt.t<2.5);let ct=lt=>{let Pi=Me-ri.rec[lt];return Pi>=0&&Pi<.6?Math.sin(Pi/.6*Math.PI):0},Ce=ct("ally"),gt=ct("enemy"),st=N0(yt((Me-ri.start)/1.4,0,1)),Pt=(1-st)*.9;He.setPosition(J.ax-J.vx*Pt+J.vx*(Oe*.3-Ce*.2),H(J.ax,J.az),J.az-J.vz*Pt+J.vz*(Oe*.3-Ce*.2)),ge.setPosition(J.ex+J.vx*Pt-J.vx*(Se*.3-gt*.2),H(J.ex,J.ez),J.ez+J.vz*Pt-J.vz*(Se*.3-gt*.2)),He.targetHeading=Math.atan2(J.vx,J.vz),ge.targetHeading=Math.atan2(-J.vx,-J.vz),He.lookTarget={x:ge.pos.x,y:ge.pos.y+.86,z:ge.pos.z},ge.lookTarget={x:He.pos.x,y:He.pos.y+.86,z:He.pos.z};let Wt=ne.answered&&!ne.finished?1:0,rt=!ne.answered&&!ne.finished?.7:0;He.talk+=(Wt-He.talk)*(1-Math.exp(-F*4)),ge.talk+=(rt-ge.talk)*(1-Math.exp(-F*4)),He.setFlash(Me<ri.flash.ally?yo:null),ge.setFlash(Me<ri.flash.enemy?yo:null),Re&&(Re.setPosition(J.cx,H(J.cx,J.cz),J.cz),Re.targetHeading=Math.atan2(J.ex-J.cx,J.ez-J.cz),Re.lookTarget={x:ge.pos.x,y:ge.pos.y+.86,z:ge.pos.z});for(let lt of Ct.values())lt.update(F,De,o.position);let Ue=ie/ee,nt=Math.tan(Xn.degToRad(o.fov/2)),ht=yt(Math.max(2.35,J.len*1.75/(2*nt*Ue),1.25/(2*nt)),2.2,8)*(1+(1-st)*.7),Je=Math.sin(Me*.21)*.16+(Oe-Se)*.06,ft=(He.pos.x+ge.pos.x)/2,ve=(He.pos.z+ge.pos.z)/2,it=ft+J.px*ht*Math.cos(Je)+J.vx*ht*Math.sin(Je),qt=ve+J.pz*ht*Math.cos(Je)+J.vz*ht*Math.sin(Je);ri.shake*=Math.exp(-F*7);let ui=ri.shake;o.position.set(it+(Math.random()-.5)*ui*.06,1.02+ht*.13+(1-st)*.8+(Math.random()-.5)*ui*.05,qt+(Math.random()-.5)*ui*.06),o.lookAt(ft,.64+(1-st)*.1,ve),o.updateMatrixWorld(),Y.rotation.set(0,0,0),Y.position.y=0,Y.updateMatrixWorld(!0),C.focus.set(ft,0,ve);let ji=ca(F,C.focus);c.uCut.value.w=0,c.uNearS.value.set(.3,.8),c.uNear.value.set(.05,.3);let Ii=ee*r.getPixelRatio()/(2*nt);y.update(De,{x:ft,y:0,z:ve},7,(1-ji.night)*.7,Ii,ji.sun.map(lt=>Math.min(1,lt*.9+.1))),w.mesh.visible=!1,L.visible=B.visible=I.visible=G.visible=!1,Jn.update(F,Ii),R.update(F,Ii),T.update(F,Ii);let pn=dn.userData;if(pn&&pn.t!==void 0&&Me-pn.t<.55){let lt=(Me-pn.t)/.55;dn.visible=!0,dn.position.set(pn.x,H(pn.x,pn.z)+.03,pn.z),dn.scale.setScalar(1+lt*3.2),dn.material.opacity=(1-lt)*.9,dn.material.color.set(pn.col)}else dn.visible=!1;{let lt=Me-On.userData.t;On.intensity=lt<.5?(1-lt/.5)*9:0}return Te&&(Te.enabled=!1),q.render(F),!0}function $(F){if(F==="lens-zoomcycle"){if(C.walk)C.walkDist=C.walkDist>4.4?2.3:C.walkDist>3?5.2:3.6;return}if(C.walk&&!te.active&&(F==="zoom-in"||F==="zoom-out")){C.walkDist=yt((C.walkDist||3.6)*(F==="zoom-in"?.8:1.25),1.9,5.8);return}if(F==="lens-left"&&(C.yawT-=Math.PI/2,C.close=C.close||!0),F==="lens-right"&&(C.yawT+=Math.PI/2),F==="lens-zoom"&&(C.close=!C.close,C.close&&(C.distT=10)),F==="zoom-in"&&(C.close=!0,C.distT=yt(C.distT*.8,4.2,20)),F==="zoom-out"&&(C.close&&C.distT>=19.5?C.close=!1:C.distT=yt(C.distT*1.25,4.2,20)),F==="landmark-view"){let ie=qe&&qe.monuments||[];if(ie.length){let ee=ie.slice().sort((Ae,J)=>(J.main?1:0)-(Ae.main?1:0));C.monIndex=((C.monIndex??-1)+1)%ee.length;let ne=ee[C.monIndex];return C.close=!0,C.yawT=Math.atan2(ne.x-Q.x,-(ne.z-Q.z)),Dt(ne),ne.name}return null}if(F==="landmark-exit")return te.active=!1,C.monIndex=-1,null;if(F==="zoom-in"&&te.active)return te.fovT=yt(te.fovT*.7,1.5,40),null;if(F==="zoom-out"&&te.active)return te.fovT>=30?te.active=!1:te.fovT=yt(te.fovT*1.4,1.5,40),null;F!=="landmark-view"&&(C.liftT=0,C.monIndex=-1,te.active=!1),F==="reset-view"&&(C.yawT=Math.round(C.yawT/(Math.PI/2))*(Math.PI/2)-.5,C.pitchT=.56,C.distT=9.5,C.close=!0)}function Ge(F){let ie=["up","right","down","left"],ee=Math.round((C.yawT+(C.walk?0:.28))/(Math.PI/2));return ie[(ie.indexOf(F)+(ee%4+4)%4)%4]}function et(){D=!0,Be(),jt&&(jt.dispose(),Y.remove(jt.group)),q&&q.dispose(),S&&S.dispose(),b.dispose(),y.dispose(),w.dispose(),R.dispose(),T.dispose(),_.dispose(),Object.values(h).forEach(F=>F.dispose()),fieldMeter?.dispose(),r.dispose(),ce.remove()}return{render:Zc,control:$,direction:Ge,dispose:et,pick:Fn,pickFieldPainting,setQuality:F=>li(F),getQuality:()=>$e,setTimeMode:F=>{Ke=F},getTimeMode:()=>Ke,getHour:()=>ze,isClose:()=>C.close,monuments:()=>(qe&&qe.monuments||[]).map(F=>F.name),orbit:(F,ie)=>{C.yawT-=F*.06,C.pitchT=yt(C.pitchT+ie*.035,.04,1.3),C.close||(C.close=!0)},setBattle:Mo,battleFx:P,inBattle:()=>!!ri,settled:()=>mhBoot.drawn,pending:()=>mhBoot.late,yaw:()=>C.yaw,look:mhLook,roof:mhRoofAt,ground:(x,z)=>H(x,z),pickCentre(){const r=e.getBoundingClientRect();return pickFieldPainting(r.left+r.width/2,r.top+r.height/2)},walkPose:()=>C.walk&&!te.active&&!ri&&me.e<.01?{
             zone:It?.id,yaw:Math.atan2(Math.sin(C.yawT),Math.cos(C.yawT)),pitch:yt(C.pitchT,.04,.63),distance:yt(C.walkDist||3.6,1.9,5.8)
           }:null,probe:(F,ie)=>({h:qe&&qe.heightAt?qe.heightAt(F,ie):null,g:H(F,ie),mons:(qe&&qe.monuments||[]).map(ee=>[ee.name,+ee.x.toFixed(1),+ee.z.toFixed(1),+ee.y.toFixed(2),+ee.height.toFixed(1)]).slice(0,4)}),info:()=>({painting:jt?.fieldPainting?.panel.visible?jt.fieldPainting.key:null,quality:$e,dynScale:Ze,frameAvg:vt,land:{active:te.active,b:+te.b.toFixed(2),fov:+te.fov.toFixed(1),fovT:+te.fovT.toFixed(1),mon:te.mon&&te.mon.name,eye:te.eyeBase.toArray().map(F=>+F.toFixed(1))},talk:{e:+me.e.toFixed(2),id:me.id,yaw:+me.yaw.toFixed(2),focus:me.focus.toArray().map(F=>+F.toFixed(2))},player:[Q.x,Q.y,Q.z].map(F=>+F.toFixed(2)),cam:{dist:+C.dist.toFixed(2),distT:C.distT,close:C.close,yaw:+C.yaw.toFixed(2),pitch:+C.pitch.toFixed(2),swoop:C.swoop},camPos:o.position.toArray().map(F=>+F.toFixed(2)),triangles:r.info.render.triangles,calls:r.info.render.calls,hour:ze}),renderer:r}}// Each position uses the existing street edge, quay, or raised masonry in the city model.

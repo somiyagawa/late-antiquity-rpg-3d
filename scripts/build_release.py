@@ -29,6 +29,7 @@ from fast_start import fast_start
 from realism import realism
 from lifelike_people import people
 from realism_towns import towns
+from street_life import street_life
 from release_art import html_illustrations, illustrations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -178,7 +179,7 @@ def tag(name, version='', *, lazy=True):
 
 
 def adapt(name, body, restore=False):
-    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults, free_movement, fast_start, realism, people, towns)
+    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults, free_movement, fast_start, realism, people, towns, street_life)
     if restore:
         for layer in reversed(layers):
             body = layer(name, body, True)
@@ -331,7 +332,7 @@ def restore(public, manifest, output):
 def stage_plate_assets(staged, manifest):
     # Hosted-only images are absent from the standalone source. Preserve them
     # before main swaps the entire assets directory, along with the two readers.
-    for folder in ('thebes', 'inscriptions', 'portraits'):
+    for folder in ('thebes', 'inscriptions', 'portraits', 'scenes'):
         source = PUBLIC / 'assets' / folder
         if source.is_dir():
             shutil.copytree(source, staged / 'assets' / folder)

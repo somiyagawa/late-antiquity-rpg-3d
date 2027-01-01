@@ -1,0 +1,106 @@
+{
+  "mihr3d-engine.js": {
+    "marker": "function mhStreetRoute(",
+    "parts": {
+      "{{motion}}": "street_motion.js",
+      "{{crowd}}": "street_crowd.js",
+      "{{act}}": "street_act.js"
+    },
+    "edits": [
+      [
+        "// Main-city walkers only. Keep the route, cadence, bag grip and carrier poses",
+        "{{motion}}\n// Main-city walkers only. Keep the route, cadence, bag grip and carrier poses"
+      ],
+      [
+        "const theta=phase*Math.PI*2, beat=Math.cos(theta), transfer=Math.sin(theta);",
+        "const theta=phase*Math.PI*2, pace=fig.routeMotion?.pace??1, beat=pace*Math.cos(theta), transfer=pace*Math.sin(theta);"
+      ],
+      [
+        "if(spec.alexWalk?.ankles)Lw.footStart=Lw.p.length;",
+        "if(spec.alexWalk?.ankles||spec.walkJoints)Lw.footStart=Lw.p.length;"
+      ],
+      [
+        "}Me.nearPortrait=!ee?.townsfolk",
+        "}Me.walkJoints=typeof F==='string'&&(F==='__player'||F==='__follower'||(F.startsWith('crowd:')&&ee?.len>0&&!Me.alexWalk));Me.nearPortrait=!ee?.townsfolk"
+      ],
+      [
+        "s>1e-4&&(this.targetHeading=Math.atan2",
+        "!this.routeMotion&&s>1e-4&&(this.targetHeading=Math.atan2"
+      ],
+      [
+        "if(this.spec.alexWalk)mhAlexPose(this,s,t)}setFlash",
+        "{{act}}}setFlash"
+      ],
+      [
+        "Zn(it.targetHeading,qt,.05)",
+        "Zn(it.targetHeading,qt,1-Math.exp(-3.08*ee))"
+      ],
+      [
+        "Zn(it.targetHeading,Math.atan2(qt,ui),.02):it.targetHeading=Zn(it.targetHeading,it.baseHeading,.02)",
+        "Zn(it.targetHeading,Math.atan2(qt,ui),1-Math.exp(-1.21*ee)):it.targetHeading=Zn(it.targetHeading,it.baseHeading,1-Math.exp(-1.21*ee))"
+      ],
+      [
+        "/*mh-crowd*/Re.__mhAt=Q;if(Re.crowd&&Re.crowd.length){let cr=Re.crowd,R=Re.crowdR||30,cap=Math.round((Re.crowdMax||40)*($e===\"low\"?.5:$e===\"high\"?1.3:1)),cand=[];for(let i=0;i<cr.length;i++){let p=cr[i],d=Math.max(Math.abs(p.cx-Q.x),Math.abs(p.cz-Q.z))*(Ct.has(\"crowd:\"+p.id)?.8:1);if(p.trade&&d<4)d*=.33;d<=R&&cand.push([d,p])}cand.sort((a,b)=>a[0]-b[0]);for(let j=0;j<cand.length&&j<cap;j++){let p=cand[j][1],x=p.x0,z=p.z0;if(p.len>0){let u=(De*p.v/p.len+p.ph)%2;u=u<1?u:2-u;x=p.x0+(p.x1-p.x0)*u;z=p.z0+(p.z1-p.z0)*u}if(ge.street&&mhWalkOccludes({x,z},Q))continue;if(ge.street){\n    const near=(a,b)=>{const dx=x-a,dz=z-b,l=Math.hypot(dx,dz),r=C.cart?.54:.34;\n      if(l<r&&l>.001){const m=(r-l)/l;if(Re.grid[Math.round(z+dz*m)]?.[Math.round(x+dx*m)]==='.') {x+=dx*m;z+=dz*m}}};\n    near(Q.x,Q.z);for(const wagon of ge.street.wagons)near(wagon.x,wagon.y);\n   }if(mhLater(\"crowd:\"+p.id))continue;let it=tt(\"crowd:\"+p.id,p.key,p,x,z);it.animK=p.k||1;it.setPosition(x,H(x,z),z);p.len>0||(it.targetHeading=p.h);it.lookTarget=null}}",
+        "{{crowd}}"
+      ],
+      [
+        "if(spec.polisPortrait){\n  const phase=((Number(spec.seed)||0)%101)*.841;",
+        "if(spec.polisPortrait||spec.nearPortrait){\n  const phase=((Number(spec.seed)||0)%101)*.841;"
+      ],
+      [
+        "  return (t,amount,seed)=>{\n    if(amount<.015){if(!active)return;amount=0}\n    else if(active&&t>=last&&t-last<1/30)return;\n    active=amount>0;last=t;\n    const phase=t+seed,beat=(phase%3.51)-1.35;\n    const blink=amount*mhStep(.122,.018,Math.abs(beat)*(beat<0?1.42:.87));",
+        "  return (t,amount,seed,blink)=>{\n    // Eye closure and jaw movement have separate envelopes. Reset once\n    // after a blink, then leave the vertex buffers untouched while idle.\n    if(amount<.015&&blink<.001){if(!active)return;amount=blink=0}\n    else if(active&&t>=last&&t-last<1/30)return;\n    active=amount>0||blink>0;last=t;\n    const phase=t+seed;"
+      ],
+      [
+        "    if(!expression&&amount>.015)expression=mhExpression(portraitMesh,hu,cy,skin);\n    if(expression)expression(t,amount,phase);",
+        "    const cycle=3.18+.21*phase;\n    const beat=(t+phase+.28*Math.sin(t*.68+phase))%cycle-1.27;\n    const blink=(spec.nearPortrait||amount>.015)?mhStep(.123,.02,Math.abs(beat)*(beat<0?1.42:.9)):0;\n    if(!expression&&(amount>.015||blink>0))expression=mhExpression(portraitMesh,hu,cy,skin);\n    if(expression)expression(t,amount,phase,blink);"
+      ],
+      [
+        "o.head.rotation.x=this.look.y+.04*c;if(this.spec.quayHand",
+        "o.head.rotation.x=this.look.y+.04*c;if(this.spec.nearPortrait&&!this.spec.walkJoints&&!this.spec.alexWalk)mhListen(this,t,M);if(this.spec.quayHand"
+      ]
+    ]
+  },
+  "game.js": {
+    "marker": "!walk&&mhMove.strolling",
+    "parts": {},
+    "edits": [
+      [
+        "if(gait>(cart?.76:.55)){gait=0;if(cart)hoof();else sfxStep()}",
+        "const step=cart?.76:!walk&&mhMove.strolling?.126:.55;\n     if(gait>step){gait%=step;if(cart)hoof();else sfxStep()}"
+      ]
+    ]
+  },
+  "landmarks.js": {
+    "marker": "const sceneByRecord =",
+    "parts": {
+      "{{gallery}}": "street_gallery.js"
+    },
+    "edits": [
+      [
+        "  const recordKeys = {",
+        "{{gallery}}  const recordKeys = {"
+      ],
+      [
+        "    const exact = [data.studyId,",
+        "    const scene=sceneByRecord.get(data.id);\n    if(scene)return scene.key;\n    const exact = [data.studyId,"
+      ],
+      [
+        "data.landmarks.push(...FIELD_PAINTINGS.values(), ...studyCatalogue.items);",
+        "data.landmarks.push(...FIELD_PAINTINGS.values(), ...studyCatalogue.items, ...scenes);"
+      ],
+      [
+        "    if (!recordKeys[data.id] && !data.artworkKey",
+        "    if (!sceneByRecord.has(data.id) && !recordKeys[data.id] && !data.artworkKey"
+      ],
+      [
+        "    const exactSubject = Boolean(recordKeys[data.id]);",
+        "    const exactSubject = Boolean(recordKeys[data.id]);\n    const originalStudy=studyRowFor(data.id);"
+      ],
+      [
+        "      if(item.relatedPlates?.length){",
+        "      if(item.scene){\n        const english=sceneEnglish();\n        button.textContent=english?'Enlarge':'拡大する';\n        picture.setAttribute('aria-label',english?'Enlarge · '+item.title:item.title+'を拡大する');\n        button.setAttribute('aria-label',picture.getAttribute('aria-label'));\n        caption.style.cssText='color:#e7e0cb;font-size:.94rem;line-height:1.65;flex:1 1 auto;min-width:0';\n        footer.style.flexWrap='wrap';\n        button.style.fontSize='.9rem';\n        slot.setAttribute('aria-label',item.title);\n        if(originalStudy){\n          const compare=makeButton(english?'Study image':'資料図版を見る','open',originalStudy.key);\n          compare.setAttribute('aria-haspopup','dialog');\n          compare.setAttribute('aria-controls','landmarkGalleryModal');\n          compare.style.fontSize='.9rem';\n          footer.append(compare);\n        }\n        image.addEventListener('error',()=>{\n          if(version!==previewVersion||!slot.contains(picture))return;\n          if(originalStudy){\n            image.src=originalStudy.image;image.alt=originalStudy.alt;\n            picture.dataset.galleryKey=originalStudy.key;\n            picture.setAttribute('aria-label',originalStudy.alt||originalStudy.title);\n            button.remove();\n            caption.textContent=originalStudy.caption;\n          }else{slot.replaceChildren();slot.classList.add('hidden')}\n        },{once:true});\n      }\n      if(item.relatedPlates?.length){"
+      ]
+    ]
+  }
+}
