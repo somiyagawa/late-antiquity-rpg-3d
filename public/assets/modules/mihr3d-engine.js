@@ -23509,6 +23509,13 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
         }if(It?.id==="alexandria_polis"&&ee?.id==="town_alexandria_dockworker"){
           // Match the greying curls, weathered brow and dark wool trim in his dialogue portrait.
           Object.assign(Me,{seniorPorter:true,hair:"#504037",beardCol:"#6e5c50",beard:"short",tunic:"#b29a7a",trim:"#59483d"});
+        }if((F==='bat:enemy'&&ee?.alexReader)||(ee?.nodeId==='alexandria'&&ee.role==='gym')){
+          // The young reader in the illustrated opponent profile is fictional.
+          // Keep his curls and ochre wool wrap distinct from the elder preset.
+          Object.assign(Me,{sex:'m',hair:'#352219',hairStyle:'curly',head:'none',beard:'none',
+            tunic:'#e8dbc1',trim:'#a3754e',len:'ankle',belt:'#765239',
+            mantle:{style:'diag',color:'#aa7042'},sling:false,props:['codex']});
+          Object.assign(Me.dress||(Me.dress={}),{sleeve:'elbow',foot:'sandal',belt:true});
         }Me.resident=!!ee?.townsfolk&&typeof F==='string'&&F.startsWith('npc:');Me.duellist=F==='bat:ally'||F==='bat:enemy';Me.walkJoints=typeof F==='string'&&(F==='__player'||F==='__follower'||(F.startsWith('crowd:')&&ee?.len>0&&!Me.alexWalk));Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:Me.alexWalk?.trade?ee.h:ee?(Me.seed%7-3)*.12:0});
         if(Me.resident&&!Me.alexWalk&&!Me.quayHand&&!Me.deckHand&&!Me.props?.length){
           for(let n=0;n<4;n++){

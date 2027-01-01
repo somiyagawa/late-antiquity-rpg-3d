@@ -117,7 +117,7 @@
     [
       "",
       "Me.walkJoints=typeof F===",
-      "Me.resident=!!ee?.townsfolk&&typeof F==='string'&&F.startsWith('npc:');Me.duellist=F==='bat:ally'||F==='bat:enemy';Me.walkJoints=typeof F===",
+      "if((F==='bat:enemy'&&ee?.alexReader)||(ee?.nodeId==='alexandria'&&ee.role==='gym')){\n          // The young reader in the illustrated opponent profile is fictional.\n          // Keep his curls and ochre wool wrap distinct from the elder preset.\n          Object.assign(Me,{sex:'m',hair:'#352219',hairStyle:'curly',head:'none',beard:'none',\n            tunic:'#e8dbc1',trim:'#a3754e',len:'ankle',belt:'#765239',\n            mantle:{style:'diag',color:'#aa7042'},sling:false,props:['codex']});\n          Object.assign(Me.dress||(Me.dress={}),{sleeve:'elbow',foot:'sandal',belt:true});\n        }Me.resident=!!ee?.townsfolk&&typeof F==='string'&&F.startsWith('npc:');Me.duellist=F==='bat:ally'||F==='bat:enemy';Me.walkJoints=typeof F===",
       ""
     ],
     [
@@ -263,7 +263,7 @@
     [
       "",
       "    return { zone, zoneKey: fieldZoneKey(zone), enemyNpcId:",
-      "    return { zone, headroom:document.getElementById('battleStageWrap')?.mhRail, zoneKey: fieldZoneKey(zone), enemyNpcId:",
+      "    const teacher=(b.mode==='wild'||b.mode==='trainer'?SPECIES_OPPONENTS[b.wildSpeciesId]:b.nodeId)==='alexandria';\n    if(teacher)enemyNpc={id:'alexandria_reader',...enemyNpc,alexReader:true};\n    return { zone, headroom:document.getElementById('battleStageWrap')?.mhRail, zoneKey: fieldZoneKey(zone), enemyNpcId:",
       ""
     ],
     [

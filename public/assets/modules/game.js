@@ -10138,6 +10138,8 @@ const diorama = (() => {
     const allyKey = lead ? resolveSpeciesSpriteKey(lead.speciesId, zone.cityNodeId || 'ctesiphon', 'player') : 'adda';
     const enemyKey = resolveSpeciesSpriteKey(b.wildSpeciesId, b.nodeId || zone.cityNodeId, b.mode === 'node' ? 'gym' : 'trainer');
     const companionKey = allyKey === 'adda' ? null : 'adda';
+    const teacher=(b.mode==='wild'||b.mode==='trainer'?SPECIES_OPPONENTS[b.wildSpeciesId]:b.nodeId)==='alexandria';
+    if(teacher)enemyNpc={id:'alexandria_reader',...enemyNpc,alexReader:true};
     return { zone, headroom:document.getElementById('battleStageWrap')?.mhRail, zoneKey: fieldZoneKey(zone), enemyNpcId: enemyNpc ? enemyNpc.id : null, enemyNpc, enemyKey, allyKey, companionKey,
       answered: !!b.answeredCurrent, finished: !!b.finished, playerTile: zone === cur ? { x: state.px, z: state.py } : null, enemyName: b.wildName || b.enemyName || '' };
   }
