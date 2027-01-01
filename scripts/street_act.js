@@ -16,3 +16,4 @@ if(this.spec.alexWalk)mhAlexPose(this,s,t);
             if(foot)foot.rotation.x-=.24*pick;
           }
         }
+        if(this.streetLook!==undefined)mhStreetGlance(this,o,t,e);

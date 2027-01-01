@@ -8855,7 +8855,7 @@ const mhAlex=(()=>{
        const n=Math.ceil((x-x0)/34);
        for(let j=0;j<n;j++){
          const left=x0+2+(x-x0-4)*j/n,right=left+(x-x0-4)/n;
-         list.push({left,right,x:left+(right-left)*((j*.61+y*.17)%1),y:y+.16,h:Math.PI/2,s:1,roll:0});
+         list.push({id:list.length+1,speed:0,left,right,x:left+(right-left)*((j*.61+y*.17)%1),y:y+.16,h:Math.PI/2,s:1,roll:0});
        }
      }
    }
@@ -8865,10 +8865,36 @@ const mhAlex=(()=>{
    const near=[];
    for(const v of traffic){
      const d=dist(v,p);if(d>24)continue;
-     const yieldNow=d<1.7&&(p.x-v.x)*v.s>0&&Math.abs(p.y-v.y)<.6;
-     if(!yieldNow){v.x+=dt*v.s*1.17;v.roll+=dt*1.17}
-     if(v.x>v.right||v.x<v.left){v.x=Math.max(v.left,Math.min(v.right,v.x));v.s*=-1}
-     v.h+=Math.atan2(Math.sin(v.s*Math.PI/2-v.h),Math.cos(v.s*Math.PI/2-v.h))*Math.min(1,dt*6);
+     // Brake in front of the animal's nose, including when a walker
+     // enters the road. Never advance the wheel or hoof cycle while waiting.
+     const left=v.s>0?v.right-v.x:v.x-v.left;
+     let gap=left;
+     function watch(x,y,r){
+       const forward=(x-v.x)*v.s;
+       if(forward>0&&Math.abs(y-v.y)<.2+r)gap=Math.min(gap,forward-.91-r);
+     }
+     watch(p.x,p.y,cart?.63:.19);
+     for(const g of guards)watch(g.x,g.y,.13);
+     for(const o of city.__mhBodies||[])if(o.vehicle!==v.id)watch(o.x,o.z,o.radius);
+     if(v.turn!=null){
+       const u=Math.min(1,v.turn+dt/2.15);
+       const h=v.s*Math.PI*(.5-u*u*(3-2*u));
+       const sn=Math.sin(h),cs=Math.cos(h);
+       const blocked=(x,y,r)=>Math.hypot(x-v.x-.66*sn,y-v.y-.66*cs)<.15+r||
+         Math.hypot(x-v.x-.37*sn,y-v.y-.37*cs)<.14+r;
+       if(!blocked(p.x,p.y,cart?.32:.115)&&!guards.some(g=>blocked(g.x,g.y,.13))&&
+          !city.__mhBodies?.some(o=>o.vehicle!==v.id&&blocked(o.x,o.z,o.radius))){
+         v.h=h;v.turn=u;
+         if(u===1){v.turn=null;v.s*=-1}
+       }
+     }else if(left<.002){
+       v.turn=0;v.speed=0;
+     }else{
+       gap=Math.max(0,gap);
+       v.speed=Math.min(1.17,v.speed+dt*1.07,Math.sqrt(3.5*gap));
+       const advance=Math.min(gap,v.speed*dt);
+       v.x+=v.s*advance;v.roll+=advance;
+     }
      if(d<16)near.push(v);
    }
    return near.sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,2);
@@ -9503,7 +9529,7 @@ const mhMove=(()=>{
         const q={x:p.x+dx*(d+.26),y:p.y+dy*(d+.26)};
         const c=[Math.round(q.x),Math.round(q.y)];
         if(solid(...c)||!settle(q)||!reachable(...c))break;
-        if(zone.__mhBodies?.some(o=>Math.hypot(o.x-q.x,o.z-q.y)<.46*s))break;
+        if(zone.__mhBodies?.some(o=>Math.hypot(o.x-q.x,o.z-q.y)<.218*s+o.radius))break;
         return {kind:gap?'leap':'vault',x:q.x,y:q.y,h:ground(q.x,q.y),rise:Math.max(rise,.1*s),time:.34+.13*Math.hypot(q.x-p.x,q.y-p.y)};
       }
     }

@@ -114,8 +114,6 @@ function mhFreePose(fig,f,dt){
   const cs=Math.cos((fig.stepPhase||0)*Math.PI*2);
   if(g>.002){
     put(o.torso,'x',mix(.047,.215,r),g);
-    put(o.skirt,'x',mix(-.032,.045,r),g);
-    o.skirt.scale.z=mix(o.skirt.scale.z,1+Math.abs(cs)*mix(.18,long?.49:.36,r),g);
     put(o.head,'x',-mix(.02,.14,r),g*.8);
   }
   for(const l of o.legs){
@@ -134,7 +132,6 @@ function mhFreePose(fig,f,dt){
       put(m.shoulder,'z',m.side*mix(.62,.38,up),k);
     }
     put(o.torso,'x',f.mode==='vault'?.42:.14,k);
-    o.skirt.scale.z=mix(o.skirt.scale.z,1.42,k);
   }
   if(b.crouch>.002&&onFoot){
     // Compress at the knees while preserving the supporting ankle.
@@ -167,8 +164,6 @@ function mhFreePose(fig,f,dt){
     put(o.torso,'z',-.064*shift,k);
     put(o.head,'x',-.31*high*(1-pull)+.102*pull,k);
     put(o.head,'y',.072*shift,k);
-    o.skirt.scale.z=mix(o.skirt.scale.z,1.12+.33*pull,k);
-    put(o.skirt,'x',-.21*pull,k);
     for(const l of o.legs){
       if(l.support)l.support.live=false;
       const lead=l.side>0;
@@ -181,6 +176,10 @@ function mhFreePose(fig,f,dt){
       const x=l.hip.rotation.x,y=l.knee.rotation.x,r=l.hip.rotation.z;
       mhAnkle(l,Math.max(.025,height-.04-lift),z,-.034*shift,(lead?.18:.46)*tuck*(1-step));
       put(l.hip,'x',x,1-k);put(l.hip,'z',r,1-k);put(l.knee,'x',y,1-k);
+      // Carry the free heel below the back of the hem during the tuck.
+      // Release the limit as the foot comes down onto the ledge.
+      const flex=l.hip.rotation.x+l.knee.rotation.x;
+      l.knee.rotation.x-=Math.max(0,flex-1.08)*k*(1-step);
       const foot=l.knee.userData.ankle;
       if(foot)foot.rotation.x=-l.hip.rotation.x-l.knee.rotation.x+k*(lead?.18:.46)*tuck*(1-step);
     }

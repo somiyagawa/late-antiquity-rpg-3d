@@ -97,16 +97,15 @@ function mhMakeRoom(route, p, actor, zone, player, frame, others, dt, self) {
   const dx=(p.x1-p.x0)/p.len, dz=(p.z1-p.z0)/p.len;
   const direction=Math.sin(route.heading)*dx+Math.cos(route.heading)*dz>=0?1:-1;
   const old=actor?.laneShift||0;
-  let goal=0, pressure=0;
+  let goal=0;const spans=[];
   function avoid(x,z,r) {
     const ax=x-route.x,az=z-route.z;
     if(Math.abs(ax)>1.65||Math.abs(az)>1.65)return;
     const ahead=direction*(ax*dx+az*dz), across=ax*dz-az*dx;
-    if(ahead < -r*1.3 || ahead>r*2.7 || Math.abs(across)>=r)return;
+    if(ahead < -r*1.3 || ahead>r*2.7 || Math.abs(across)>3.9*r)return;
     const weight=1-mhStep(.42,1,Math.abs(ahead)/(ahead<0?1.3*r:2.7*r));
-    const side=Math.abs(across)<.055?(Math.abs(old)>.025?Math.sign(old):direction):-Math.sign(across);
-    const needed=(r-Math.abs(across))*weight;
-    if(needed>pressure){pressure=needed;goal=side*needed}
+    const span=r*weight;
+    if(span>0)spans.push([across-span,across+span]);
   }
   const scale=zone.fieldFigureScale||.45;
   const f=frame.free;
@@ -117,7 +116,22 @@ function mhMakeRoom(route, p, actor, zone, player, frame, others, dt, self) {
   }
   for(const q of frame.street?.wagons||[])avoid(q.x,q.y,.53);
   for(const q of frame.npcs)avoid(q.x,q.z,.63*scale);
-  for(const q of others)if(q!==self)avoid(q.x,q.z,.56*scale);
+  for(const q of others)if(q!==self)avoid(q.x,q.z,Math.max(.56*scale,(q.radius||0)+.32*scale));
+  // Merge adjacent blocked intervals, so a walker does not aim for a
+  // gap narrower than their shoulders between two people or a cart.
+  if(spans.length){
+    spans.sort((a,b)=>a[0]-b[0]);
+    let a=Infinity,b=-Infinity;
+    for(const [l,u] of spans){
+      if(l>b){if(a<0&&b>0)break;a=l}
+      b=Math.max(b,u);
+    }
+    if(a<0&&b>0){
+      const prior=Math.abs(old)>.025?Math.sign(old):direction;
+      goal=Math.abs(a+b)<.10*scale+Math.abs(old)?(prior>0?b:a):(b<-a?b:a);
+      goal=yt(goal,-1.5*scale,1.5*scale);
+    }
+  }
   const offset=old+(goal-old)*(1-Math.exp(-dt*(goal?5.4:2.7)));
   const safe=k=>zone.grid[Math.round(route.z-dx*k)]?.[Math.round(route.x+dz*k)]==='.';
   let shift=offset;
@@ -237,4 +251,133 @@ function mhListen(fig,time,talk) {
   o.torso.rotation.x+=.009*breath+.023*talk;
   if(!talk&&fig.lookTarget)o.head.rotation.x+=.027*nod;
   o.skirt.rotation.z=.009*rest;
+}
+
+// Groups only form among stationary figures already facing one another.
+// Alternate speakers with a brief breath between phrases, retaining the
+// existing merchant, porter and quest poses.
+function mhStreetTalk(visible,time,dt,people,s){
+  const waiting=[];
+  for(const q of visible){
+    const f=q.it;if(!f)continue;
+    f.inCircle=false;f.streetLook=0;
+    if(!q.p.len&&!q.p.trade)waiting.push(q);
+    if(q.p.len){
+      let best=1.95*s;
+      const sn=Math.sin(f.heading),cs=Math.cos(f.heading);
+      for(const p of people){
+        if(p===q.slot)continue;
+        const x=p.x-q.slot.x,z=p.z-q.slot.z,d=Math.hypot(x,z);
+        if(d>=best||x*sn+z*cs<0)continue;
+        best=d;
+        f.streetLook=yt((x*cs-z*sn)/Math.max(.04,d),-1,1)*(1-mhStep(.68,1.95,d/s));
+      }
+    }
+  }
+  const faces=(q,p)=>{
+    const x=p.slot.x-q.slot.x,z=p.slot.z-q.slot.z,h=q.route.heading,d=Math.hypot(x,z);
+    return d<2.3*s&&Math.sin(h)*x+Math.cos(h)*z>.35*d;
+  };
+  for(const q of waiting){
+    if(q.it.inCircle)continue;
+    const group=[q];
+    for(const p of waiting)if(p!==q&&!p.it.inCircle&&group.length<4&&faces(q,p)&&faces(p,q))group.push(p);
+    if(group.length<2)continue;
+    const seed=q.it.idleSeed,clock=(time+.9*seed)/(3.08+.37*Math.sin(seed)),n=Math.floor(clock);
+    const phase=clock-n,turn=(n%group.length+group.length)%group.length;
+    const phrase=mhStep(.03,.17,phase)*(1-mhStep(.72,.98,phase));
+    group.forEach(({it},i)=>{
+      const lead=i===turn;
+      it.inCircle=true;it.lookTarget=group[lead?(i+1)%group.length:turn].it.pos;
+      it.talk=(it.talk||0)+((lead?phrase:0)-(it.talk||0))*(1-Math.exp(-dt*10));
+    });
+  }
+  for(const q of visible)if(q.it&&!q.it.inCircle)q.it.talk=(q.it.talk||0)*Math.exp(-dt*10);
+}
+function mhStreetGlance(f,o,t,dt){
+  const goal=f.inCircle?f.look.x*.69:(f.streetLook||0)*.47;
+  const y=f.attending=(f.attending||0)+(goal-(f.attending||0))*(1-Math.exp(-dt*6));
+  if(f.inCircle){
+    o.head.rotation.y=.24*o.head.rotation.y+y;
+    const listen=1-(f.talk||0);
+    o.head.rotation.x+=listen*.075*mhStep(.55,.95,Math.sin(t*1.94+f.idleSeed))*Math.sin(t*5.4);
+  }else{
+    o.head.rotation.y+=y;
+    if(!f.spec.alexWalk?.load)o.torso.rotation.z+=.066*y;
+  }
+}
+
+// One continuous surface for the lower garment. Bind each fold and coloured
+// border to the two leg chains. Use the same bind points every frame so a
+// turn, climb or change of pace cannot accumulate a twist in the cloth.
+function mhBindDrape(skirt,hem,hip){
+  const geo=skirt.children[0].geometry,pos=geo.attributes.position;
+  const base=pos.array.slice(),bind=new Float32Array(pos.count*4);
+  for(let i=0,j=0;i<base.length;i+=3,j+=4){
+    const x=base[i],y=base[i+1],z=base[i+2];
+    bind[j]=yt(-y/.241,0,1);
+    bind[j+1]=yt((-y-.241)/.239,0,1);
+    const w=bind[j+2]=mhStep(-1.35*hip,1.35*hip,x);
+    // Take up the slack between the legs on the front and back panels.
+    bind[j+3]=yt(z/.073,-1,1)*w*(1-w)*1.94;
+  }
+  pos.setUsage(35048);
+  geo.boundingSphere.radius+=.32;
+  skirt.userData.drape={hem,base,bind,edges:[hem,hem],
+    calves:[],joints:[new O(),new O(),new O(),new O()],last:new Float32Array(12).fill(9)};
+}
+function mhDressMotion(o){
+  const skirt=o.skirt,d=skirt.userData.drape;
+  if(!d)return;
+  skirt.rotation.set(0,0,0);skirt.scale.set(1,1,1);
+  const {hem,base,bind,joints,last}=d;
+  let changed=false;
+  for(let k=0;k<2;k++){
+    const l=o.legs[k],u=joints[2*k],v=joints[2*k+1];
+    u.set(0,-.241,0).applyQuaternion(l.hip.quaternion);u.y+=.241;
+    v.set(0,-.239,0).applyQuaternion(l.knee.quaternion).applyQuaternion(l.hip.quaternion);v.y+=.239;
+    const j=k*6;
+    if(Math.abs(u.x-last[j])+Math.abs(u.y-last[j+1])+Math.abs(u.z-last[j+2])+
+      Math.abs(v.x-last[j+3])+Math.abs(v.y-last[j+4])+Math.abs(v.z-last[j+5])>.00035)changed=true;
+    d.edges[k]=hem+u.y+v.y*((-hem-.241)/.239);
+  }
+  if(!changed)return;
+  for(let i=0;i<4;i++)joints[i].toArray(last,i*3);
+  const [L,A,R,B]=joints,pos=skirt.children[0].geometry.attributes.position,P=pos.array;
+  const dx=R.x-L.x,dy=R.y-L.y,dz=R.z-L.z,sx=B.x-A.x,sy=B.y-A.y,sz=B.z-A.z;
+  for(let i=0,j=0;i<P.length;i+=3,j+=4){
+    const a=bind[j],b=bind[j+1],w=bind[j+2];
+    if(a===0)continue;
+    const spread=a*dz+b*sz;
+    P[i]=base[i]*(1+.072*a)+a*L.x+b*A.x+w*(a*dx+b*sx);
+    P[i+1]=base[i+1]+a*L.y+b*A.y+w*(a*dy+b*sy);
+    P[i+2]=base[i+2]+a*L.z+b*A.z+w*spread+bind[j+3]*Math.abs(spread);
+  }
+  pos.needsUpdate=true;
+  // A deeply flexed knee brings the back of the calf against the hem.
+  // Flatten only the soft tissue touching the fabric. Solve in the local
+  // frame so the heel, sole and supporting ankle keep their world contacts.
+  for(let k=0;k<2;k++){
+    const leg=o.legs[k],knee=leg.knee;
+    if(!d.calves[k]){
+      const attr=knee.children.find(q=>q.isMesh)?.geometry.attributes.position;
+      if(!attr)continue;
+      d.calves[k]={attr,p:attr.array.slice(),up:new O(),q:knee.quaternion.clone(),bent:false};
+    }
+    const c=d.calves[k],attr=c.attr;
+    const up=c.up.set(0,1,0).applyQuaternion(c.q.copy(leg.hip.quaternion).invert())
+      .applyQuaternion(c.q.copy(knee.quaternion).invert());
+    if(up.y>.985&&!c.bent)continue;
+    const V=attr.array,S=c.p,level=(hem+.241)*up.y;
+    c.bent=false;
+    for(let i=0;i<S.length;i+=3){
+      const x=S[i],y=S[i+1],z=S[i+2],above=up.x*x+up.y*y+up.z*z-level;
+      const overlap=y-(hem+.241);
+      const pad=.001+.013*mhStep(.006,.024,overlap);
+      const push=Math.max(0,above-pad)*mhStep(-.246,-.212,y);
+      if(push>0)c.bent=true;
+      V[i]=x-push*up.x;V[i+1]=y-push*up.y;V[i+2]=z-push*up.z;
+    }
+    attr.needsUpdate=true;
+  }
 }

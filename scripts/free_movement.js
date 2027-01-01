@@ -254,7 +254,7 @@ const mhMove=(()=>{
         const q={x:p.x+dx*(d+.26),y:p.y+dy*(d+.26)};
         const c=[Math.round(q.x),Math.round(q.y)];
         if(solid(...c)||!settle(q)||!reachable(...c))break;
-        if(zone.__mhBodies?.some(o=>Math.hypot(o.x-q.x,o.z-q.y)<.46*s))break;
+        if(zone.__mhBodies?.some(o=>Math.hypot(o.x-q.x,o.z-q.y)<.218*s+o.radius))break;
         return {kind:gap?'leap':'vault',x:q.x,y:q.y,h:ground(q.x,q.y),rise:Math.max(rise,.1*s),time:.34+.13*Math.hypot(q.x-p.x,q.y-p.y)};
       }
     }

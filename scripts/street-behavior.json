@@ -1,0 +1,174 @@
+{
+  "mihr3d-engine.js": [
+    [
+      "",
+      "  mhFurDetails(parts,kind,A,coat,pale,dark,part,rest);",
+      "  mhFurDetails(parts,kind,A,coat,pale,dark,part,rest);\n  mhMeasurePaws(kind,parts);",
+      ""
+    ],
+    [
+      "",
+      "  if (a.walkU !== undefined) { speed = 1; u = a.walkU; graze = 0; }   /*mh-herd*/",
+      "  if(a.walkU!==undefined){speed=a.walkPace??1;u=a.walkU;graze*=1-speed}   /*mh-herd*/\n  graze*=1-(a.alert||0);",
+      ""
+    ],
+    [
+      "",
+      "  if (K === 'donkey') mhBurroGait(r, a, t, u, speed);",
+      "  if (K === 'donkey') mhBurroGait(r, a, t, u, speed);\n  const contact=mhPawGait(r,a,a.walkU===undefined?u*.28*.8*.55:u,speed);\n  mhAnimalAttention(a,r,t,speed);",
+      ""
+    ],
+    [
+      "",
+      "  return {rot: r, lift: a.lift || 0, breath, dx: speed || u ? Math.cos(u * .8) * .28 - .28 : 0, dz: speed || u ? Math.sin(u * .8) * .28 : 0, yaw: u ? -(u * .8) : 0};",
+      "  return {rot: r, lift: (a.lift||0)+contact, breath, dx: speed || u ? Math.cos(u * .8) * .28 - .28 : 0, dz: speed || u ? Math.sin(u * .8) * .28 : 0, yaw: u ? -(u * .8) : 0};",
+      ""
+    ],
+    [
+      "",
+      "    const kind = sp.kind, A = MH_ANIMALS[kind], walks = sp.len > 0;",
+      "    const kind = sp.kind, A = MH_ANIMALS[kind], walks = sp.len > 0 && !A.sits;",
+      ""
+    ],
+    [
+      "",
+      "    const rest = !walks && !!A.rest && (sp.rest !== undefined ? !!sp.rest : kind === 'dog' ? !!sp.lying : kind !== 'camel' && !!A.sits);",
+      "    const rest = !walks && !!A.rest && (A.sits || (sp.rest !== undefined ? !!sp.rest : kind === 'dog' ? !!sp.lying : false));",
+      ""
+    ],
+    [
+      "",
+      "      const sp = a.sp;\n      if (a.walks) { let u = (t * sp.v / sp.len + (sp.ph || 0)) % 2; const back = u >= 1; u = back ? 2 - u : u; const g = back ? -1 : 1;\n        a.hold.position.set(sp.x0 + (sp.x1 - sp.x0) * u, y0, sp.z0 + (sp.z1 - sp.z0) * u); a.hold.rotation.y = Math.atan2((sp.x1 - sp.x0) * g, (sp.z1 - sp.z0) * g);\n        a.walkU = t * sp.v / (sp.s || S) * .55; }",
+      "      const newlyVisible=a.walks&&!a.started||!a.slots;\n      mhMoveBeast(a,t,zone,S,y0);\n      if(a.walks&&!a.started)continue;\n      mhWatchPassers(a,t,zone.__mhStreetFrame);",
+      ""
+    ],
+    [
+      "",
+      "      if (a.node.body) a.node.body.scale.set(1 + P.breath, 1 + P.breath, 1);",
+      "      if(a.node.body)a.node.body.children[0].scale.set(1+P.breath,1+P.breath,1);\n      const slots=mhBeastSlots(a);\n      if(newlyVisible&&zone.__mhStreetFrame){\n        for(const q of slots){\n          q.x0=q.x;q.z0=q.z;\n          zone.__mhStreetFrame.people.push(q);zone.__mhBodies.push(q);\n        }\n      }",
+      ""
+    ],
+    [
+      "",
+      "    herd.push({kind, phase: (k * 1.618 + zone.id.length) % 6.283, rest, lift: rest ? A.rest.lift : 0, asleep: rest && kind === 'dog' && h % 2 === 0, root, node});",
+      "    herd.push({kind, phase: (k * 1.618 + zone.id.length) % 6.283, rest, lift: rest ? A.rest.lift : 0, asleep: rest && kind === 'dog' && h % 2 === 0, root, node, hold, sp});",
+      ""
+    ],
+    [
+      "",
+      "    for (const a of herd) { const P = mhAnimalPose(a, t);",
+      "    for(const a of herd){\n      mhWatchPassers(a,t,{hero:zone.__mhAt,people:[]});\n      const P=mhAnimalPose(a,t);",
+      ""
+    ],
+    [
+      "",
+      "      a.root.position.set(P.dx, P.lift, P.dz); a.root.rotation.y = P.yaw; a.node.body.scale.set(1 + P.breath, 1 + P.breath, 1); }",
+      "      a.root.position.set(P.dx, P.lift, P.dz); a.root.rotation.y = P.yaw; a.node.body.children[0].scale.set(1 + P.breath, 1 + P.breath, 1); }",
+      ""
+    ],
+    [
+      "",
+      "function mhAlexDrape(parts,spec){\n  // Ease below the belt only. Expanding the entire skirt opens a gap at the waist.\n  if(spec.alexWalk.moving){\n    const short=spec.len==='knee', skirt=parts.skirt.p;\n    for(let j=0;j<skirt.length;j+=3){\n      const ease=mhStep(-.03,short?-.23:-.30,skirt[j+1]);\n      skirt[j+2]=skirt[j+2]*(1+ease*.34)+ease*(short?.044:.024);\n    }\n  }",
+      "function mhAlexDrape(parts,spec){\n  // The tunic is fitted after posing every human rig.",
+      ""
+    ],
+    [
+      "",
+      "      const reply=mhStep(.48,.96,Math.sin(t));",
+      "      const reply=(fig.inCircle?fig.talk:1)*mhStep(.48,.96,Math.sin(t));",
+      ""
+    ],
+    [
+      "",
+      "o.head.rotation.y=.23*sway;",
+      "o.head.rotation.y=fig.inCircle?.07*sway:.23*sway;",
+      ""
+    ],
+    [
+      "",
+      "    const R = (f ? .052 : .056) * bw;\n    const tk2 = [[-.245, 0, .004, R * .64, R * .66, R * .62], [-.17, 0, .004, R * .8, R * .78, R * .8], [-.08, -s * .002, 0, R * .88, R * .90, R * .94], [0, -s * .008, -.006, R * .76, R * .84, R * .92], [.05, -s * .012, -.008, R * .52, R * .6, R * .7]];\n    const TL = mhLoft(tr ? tk2.map(q => [q[0], q[1], q[2], q[3] * 1.18, q[4] * 1.18, q[5] * 1.18]) : tk2, mhRange(-.245, .05, 8), mhRing(12), {relief: tr ? (th, t) => .003 * Math.sin(th * 5 + t * 40) : null});\n    if(!spec.alexWalk)mhSheet(U,TL.grid,{axis: TL.axis, color: tr ? trousers : skin});",
+      "    // All hemlines cover the thigh. End each calf just inside its actual\n    // hem, including short wraps. The hidden end tapers into the garment.\n    const R = (f ? .052 : .056) * bw;\n    const cuff=Math.min(.013,hemY+.241+.024);\n    const shinRows=mhRange(-.25,cuff,Math.max(4,Math.ceil((cuff+.25)/.031)+1));",
+      ""
+    ],
+    [
+      "",
+      "    const SL = mhLoft(trs, mhRange(-.25, .02, 9), d.trouserBand && tr ? [-.6, -.25, -.12, .12, .25, .6, 1.2, 1.9, 2.5, 3.14, 3.8, 4.4, 5.1] : mhRing(12), {relief: tr ? (th, t) => .004 * Math.sin(th * 4 + t * 70) * mhStep(-.05, -.2, t) : null});",
+      "    const SL = mhLoft(trs, shinRows, d.trouserBand && tr ? [-.6, -.25, -.12, .12, .25, .6, 1.2, 1.9, 2.5, 3.14, 3.8, 4.4, 5.1] : mhRing(12), {relief: tr ? (th, t) => .004 * Math.sin(th * 4 + t * 70) * mhStep(-.05, -.2, t) : null});\n    for(let j=0;j<SL.grid.length;j++){\n      const taper=1-.87*mhStep(cuff-.022,cuff,shinRows[j]);\n      if(taper<1)for(const p of SL.grid[j]){p[0]*=taper;p[2]*=taper}\n    }",
+      ""
+    ],
+    [
+      "",
+      "      const t = mhRange(-.25, .02, 9)[j];\n      if(spec.alexWalk && t >= (len==='ankle'?-.17:len==='mid'?-.11:-.032))return null;",
+      "      const t = shinRows[j];",
+      ""
+    ],
+    [
+      "",
+      "    if(spec.alexWalk?.ankles||spec.walkJoints)Lw.footStart=Lw.p.length; // pivot after the shin",
+      "    Lw.footStart=Lw.p.length; // all footwear pivots independently of the shin",
+      ""
+    ],
+    [
+      "",
+      "toMesh(skirt,parts.skirt);",
+      "toMesh(skirt,parts.skirt); mhBindDrape(skirt,hemY,hipX);",
+      ""
+    ],
+    [
+      "",
+      "}setFlash(e){if(this._flashMat",
+      "        mhDressMotion(o);\n}setFlash(e){if(this._flashMat",
+      ""
+    ],
+    [
+      "",
+      "    bird.rotation.z=-.17-.13*Math.sin(a)**2;\n    bird.rotation.x=-.089*Math.cos(3*a);",
+      "    // Bank more steeply at the tight ends of the ellipse.\n    const span=10+i,speed=Math.hypot(span*Math.cos(a),5*Math.sin(a));\n    bird.rotation.z=-Math.atan(5*span*(.14+i*.007)**2/(2.4*speed));\n    bird.rotation.x=-Math.atan2(.78*Math.cos(3*a),speed);",
+      ""
+    ],
+    [
+      "",
+      "   const a=carts[k]||(carts[k]=build());",
+      "   const a=carts[k]||(carts[k]=build());\n   if(a.wagonId!==v.id){\n     a.wagonId=v.id;a.phase=(v.id||0)*1.71+.51;\n     a.stride=a.lastStrideAt=undefined;\n   }",
+      ""
+    ],
+    [
+      "",
+      "     pose(k+1,w,time,1+k);\n     const driver=tt('polis:driver'+k,'pattig',{id:'polisd'+k,townsfolk:true,look:{sex:'m',props:[]}},w.x,w.y);",
+      "     pose(k+1,w,time,w.id);\n     const driver=tt('polis:driver'+w.id,'pattig',{id:'polisd'+w.id,townsfolk:true,look:{sex:'m',props:[]}},w.x,w.y);",
+      ""
+    ],
+    [
+      "",
+      "     guard.setPosition(g.x,H(g.x,g.y),g.y);",
+      "     guard.setPosition(g.x,H(g.x,g.y),g.y);\n     guard.lookTarget=g.alert>0?{x:v.x,y:H(g.x,g.y)+.9,z:v.y}:null;",
+      ""
+    ],
+    [
+      "",
+      "F==='__player'||F==='__follower'||(F.startsWith('crowd:')",
+      "F==='__player'||F==='__follower'||F.startsWith('polis:guard')||(F.startsWith('crowd:')",
+      ""
+    ],
+    [
+      "",
+      "mhF?mhFreePose(gt,mhF,ee):gt.root.rotation.z=0;",
+      "if(mhF){mhFreePose(gt,mhF,ee);mhDressMotion(gt.rig)}else gt.root.rotation.z=0;",
+      ""
+    ]
+  ],
+  "game.js": [
+    [
+      "",
+      "         list.push({left,right,x:left+(right-left)*((j*.61+y*.17)%1),y:y+.16,h:Math.PI/2,s:1,roll:0});",
+      "         list.push({id:list.length+1,speed:0,left,right,x:left+(right-left)*((j*.61+y*.17)%1),y:y+.16,h:Math.PI/2,s:1,roll:0});",
+      ""
+    ],
+    [
+      "",
+      "     const yieldNow=d<1.7&&(p.x-v.x)*v.s>0&&Math.abs(p.y-v.y)<.6;\n     if(!yieldNow){v.x+=dt*v.s*1.17;v.roll+=dt*1.17}\n     if(v.x>v.right||v.x<v.left){v.x=Math.max(v.left,Math.min(v.right,v.x));v.s*=-1}\n     v.h+=Math.atan2(Math.sin(v.s*Math.PI/2-v.h),Math.cos(v.s*Math.PI/2-v.h))*Math.min(1,dt*6);",
+      "     // Brake in front of the animal's nose, including when a walker\n     // enters the road. Never advance the wheel or hoof cycle while waiting.\n     const left=v.s>0?v.right-v.x:v.x-v.left;\n     let gap=left;\n     function watch(x,y,r){\n       const forward=(x-v.x)*v.s;\n       if(forward>0&&Math.abs(y-v.y)<.2+r)gap=Math.min(gap,forward-.91-r);\n     }\n     watch(p.x,p.y,cart?.63:.19);\n     for(const g of guards)watch(g.x,g.y,.13);\n     for(const o of city.__mhBodies||[])if(o.vehicle!==v.id)watch(o.x,o.z,o.radius);\n     if(v.turn!=null){\n       const u=Math.min(1,v.turn+dt/2.15);\n       const h=v.s*Math.PI*(.5-u*u*(3-2*u));\n       const sn=Math.sin(h),cs=Math.cos(h);\n       const blocked=(x,y,r)=>Math.hypot(x-v.x-.66*sn,y-v.y-.66*cs)<.15+r||\n         Math.hypot(x-v.x-.37*sn,y-v.y-.37*cs)<.14+r;\n       if(!blocked(p.x,p.y,cart?.32:.115)&&!guards.some(g=>blocked(g.x,g.y,.13))&&\n          !city.__mhBodies?.some(o=>o.vehicle!==v.id&&blocked(o.x,o.z,o.radius))){\n         v.h=h;v.turn=u;\n         if(u===1){v.turn=null;v.s*=-1}\n       }\n     }else if(left<.002){\n       v.turn=0;v.speed=0;\n     }else{\n       gap=Math.max(0,gap);\n       v.speed=Math.min(1.17,v.speed+dt*1.07,Math.sqrt(3.5*gap));\n       const advance=Math.min(gap,v.speed*dt);\n       v.x+=v.s*advance;v.roll+=advance;\n     }",
+      ""
+    ]
+  ]
+}

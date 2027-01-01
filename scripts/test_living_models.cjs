@@ -60,10 +60,15 @@ function measure(test,i) {
  f.setPosition(0,0,0);f.update(.03,.03);f.root.updateMatrixWorld(true);
  const face=f.rig.head.children[0].geometry.attributes;
  const rest=face.position.array.slice(),base=face.color.array.slice();
- f.rig.head.userData.speak(1.35,1,0);
- assert.ok(face.position.array.some((v,k)=>v!==rest[k]));
- assert.ok(face.color.array.some((v,k)=>v!==base[k]));
- f.rig.head.userData.speak(1.5,0,0);
+ assert.ok(face.mhAct?.normalized&&face.mhAct.itemSize===4);
+ const packet=face.mhAct.array;let peak=0;
+ for(let tick=1;tick<=12;tick++){
+   f.rig.head.userData.speak(1+tick/20,1,0,true,.25,-.17);
+   peak=Math.max(peak,packet[2]);
+ }
+ assert.ok(peak>0&&packet[0]>0&&packet[1]<0);
+ f.rig.head.userData.speak(1.85,0,0,false,0,0);
+ assert.ok(packet.every(v=>v===0));
  assert.ok(face.position.array.every((v,k)=>v===rest[k]));
  assert.ok(face.color.array.every((v,k)=>v===base[k]));
  let t=0;

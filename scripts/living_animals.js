@@ -188,3 +188,242 @@ function mhBurroGait(r,a,t,u,speed){
     r[name]=[a1,0,0];r[name+'2']=[a2-a1,0,0];
   }
 }
+
+// Local metres. Use the actual lowest vertex of each lower limb rather
+// than the rig's ankle (which can sit well above the sole).
+const mhFootProfiles=new Map();
+function mhMeasurePaws(kind,parts){
+  if(kind==='donkey'||mhFootProfiles.has(kind)||!parts.hindL2)return;
+  const profile={};
+  for(const leg of ['fore','hind']){
+    const v=parts[leg+'L2']?.mesh.p;
+    if(!v)continue;
+    const heights=new Float32Array(65);
+    for(let i=0;i<=64;i++){
+      const c=Math.cos((i-32)/16),s=Math.sin((i-32)/16);
+      let min=Infinity;
+      for(let n=1;n<v.length;n+=3)min=Math.min(min,c*v[n]-s*v[n+1]);
+      heights[i]=min;
+    }
+    profile[leg]=heights;
+  }
+  mhFootProfiles.set(kind,profile);
+}
+const mhBeasts={
+  // stride, stance fraction, offset from fore to hind contact, half-width, trunk offsets
+  camel:  [1.76,.62,.065,.43,[-.66,.04,.75,1.37]],
+  donkey: [1.177,.55,.24,.39,[-.42,.14,.69]],
+  goat:   [.71,.64,.28,.225,[-.22,.11,.412]],
+  sheep:  [.61,.66,.27,.258,[-.21,.15,.39]],
+  hen:    [.222,.63,0,.135,[0]],
+  dog:    [.654,.59,.34,.18,[-.19,.09,.34]],
+  cat:    [.42,.63,.25,.16,[0]]
+};
+function mhPawGait(r,a,u,pace){
+  const kind=a.kind,A=MH_ANIMALS[kind],table=mhFootProfiles.get(kind);
+  if(a.rest||!table||!mhBeasts[kind])return 0;
+  const [cycle,duty,delay]=mhBeasts[kind];
+  const travel=u/.55,theta=travel/cycle+a.phase*.119;
+  const trot=kind==='dog'?mhStep(.93,1.7,a.mps||0):0;
+  const stance=duty-.09*trot,offset=delay+(.5-delay)*trot;
+  const weight=mhStep(0,.76,pace),beat=Math.sin(theta*6.283185);
+  if(kind==='camel'){
+    r.neck[2]+=.049*beat*weight;r.head[2]-=.035*beat*weight;
+    r.neck[0]+=.040*weight*Math.sin(theta*12.56637);
+  }
+  if(kind==='dog')r.head[0]+=.052*weight*Math.sin(theta*12.56637);
+  // Place the toe under the body in stance, then carry it forward on an arc.
+  let min=Infinity;
+  for(const leg of ['fore','hind']){
+    const tab=table[leg];if(!tab)continue;
+    const [ky,kz]=A[leg+'Up'].at(-1),[fy,fz]=A[leg+'Low'].at(-1);
+    const H=A[leg][1],L=Math.hypot(ky,kz),B=Math.hypot(fy,fz);
+    const foot=angle=>{
+      const x=Math.max(0,Math.min(63.9999,32+16*angle)),i=x|0;
+      return tab[i]+(x-i)*(tab[i+1]-tab[i]);
+    };
+    const forward=leg==='fore',flex=forward?1:-1;
+    for(const side of ['L','R']){
+      const n=leg+side,p=(theta+(side==='L'?0:.5)+(forward?0:offset))%1;
+      const v=Math.max(0,(p-stance)/(1-stance)),swing=Math.sin(v*Math.PI)**2;
+      const z=weight*cycle*(stance/2-p+v*v*(3-2*v));
+      const clearance=weight*swing*H*(kind==='hen'?.23:.145+.06*trot);
+      let down=H-clearance-.019*H-.55*z*z/H,alpha=0,beta=0;
+      for(let j=0;j<3;j++){
+        const D=Math.min(L+B-.00001,Math.max(.006,Math.hypot(down,z))),target=-Math.atan2(z,down);
+        alpha=target-flex*Math.acos(yt((D*D+L*L-B*B)/(2*D*L),-1,1))-Math.atan2(-kz,-ky);
+        beta=target+flex*Math.acos(yt((D*D+B*B-L*L)/(2*D*B),-1,1))-Math.atan2(-fz,-fy);
+        down=H-clearance-.019*H-.55*z*z/H+foot(beta)-fy*Math.cos(beta)+fz*Math.sin(beta);
+      }
+      r[n]=[alpha,0,0];r[n+'2']=[beta-alpha,0,0];
+      min=Math.min(min,H+ky*Math.cos(alpha)-kz*Math.sin(alpha)+foot(beta));
+    }
+  }
+  return Number.isFinite(min)?-min:0;
+}
+
+// Look up at passers-by; release the gaze gradually after they move on.
+// A resting animal retains its folded-leg mesh even when awake.
+function mhAnimalNotice(a,t,dt,x,z,yaw,metre,street){
+  const K=a.kind,dog=K==='dog',hen=K==='hen',small=hen||dog||K==='cat';
+  let target=null,best=(small?3.65:3.0)*metre;
+  const focus=(o,weight)=>{
+    if(!o||o.beast===a||o.beast)return;
+    const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz);
+    if(d<.003||d*weight>=best)return;
+    const angle=Math.atan2(Math.sin(Math.atan2(dx,dz)-yaw),Math.cos(Math.atan2(dx,dz)-yaw));
+    if(Math.abs(angle)>2.61&&d>metre)return;
+    best=d*weight;target={angle,d};
+  };
+  focus(street?.hero,.78);
+  if(street)for(const body of street.people)if(!body.vehicle)focus(body,1.37);
+  const gain=(1-Math.exp(-dt*(target?5.3:1.8)));
+  let attention=target?1-mhStep(1.05,small?3.65:3,best/metre):0;
+  if(a.asleep)attention*=mhStep(.02,.62,attention);
+  const scan=.73+.27*Math.cos(t*(.93+.035*a.phase)+a.phase*3);
+  a.alert=(a.alert||0)+(attention*scan-(a.alert||0))*gain;
+  const look=target?yt(target.angle,-1.19,1.19):0;
+  a.watch=(a.watch||0)+(look-(a.watch||0))*gain;
+  if(target&&attention>.36)a.noticeUntil=t+1.35+.25*Math.sin(a.phase);
+  const awake=(a.noticeUntil||0)>t;
+  a.wake=(a.wake||0)+(+awake-(a.wake||0))*(1-Math.exp(-dt*(awake?4:1.6)));
+}
+function mhAnimalAttention(a,r,t,speed){
+  const K=a.kind,p=a.phase,w=a.alert||0,big=K==='camel'||K==='donkey';
+  const awake=a.asleep?(a.wake||0):1,watch=(a.watch||0)*w;
+  if(K==='dog'&&a.asleep){
+    r.neck[0]+=(.03-r.neck[0])*awake;r.head[0]*=1-awake;
+  }
+  r.neck[1]=r.neck[1]*(1-.75*w)+.43*watch;
+  r.head[1]=r.head[1]*(1-.86*w)+.50*watch;
+  if(K==='dog'||K==='cat'){
+    const cat=K==='cat';
+    r.neck[0]-=(cat?.21:.17)*w;r.head[0]-=.16*w;
+    r.head[2]+=(cat?.08:.185)*w*Math.sin(1.6*t+p);
+    if(cat)r.tail[1]+=.54*Math.sin(4.6*t+p)*w;
+    else r.tail[2]=awake*(.52*r.tail[2]+(.48*w+.15*speed)*Math.sin((9+p*.27)*t+p));
+  }else if(big){
+    r.neck[0]-=.095*w;
+    if(K==='donkey'){
+      r.pinnaL[1]+=.47*watch;r.pinnaR[1]+=.47*watch;
+      r.pinnaL[0]-=.13*w;r.pinnaR[0]-=.13*w;
+    }
+    r.jaw[0]*=1-.8*w;
+  }else if(K==='hen'){
+    r.head[0]-=.23*w;
+    r.neck[0]+=.091*speed*Math.sin((a.walkU||0)*51+p);
+  }
+}
+
+// Reserve a chain of discs along the body, in the same tile space as the
+// people. The head of a camel reaches much farther than the centre of mass.
+function mhBeastSlots(a){
+  const def=mhBeasts[a.kind],m=a.hold.scale.x;
+  const slots=a.slots??=def[4].map(()=>({beast:true,radius:def[3]*m}));
+  const v=a.hold.position,s=Math.sin(a.hold.rotation.y),c=Math.cos(a.hold.rotation.y);
+  const b=a.root.position;
+  const x=v.x+b.x*m*c+b.z*m*s,z=v.z+b.z*m*c-b.x*m*s;
+  const yaw=a.hold.rotation.y+a.root.rotation.y;
+  for(let i=0;i<slots.length;i++){
+    const q=slots[i],d=def[4][i]*m;
+    q.x=x+Math.sin(yaw)*d;q.z=z+Math.cos(yaw)*d;
+  }
+  return slots;
+}
+function mhMoveBeast(a,t,zone,S,y0){
+  const p=a.sp;
+  if(!a.walks||!(p.len>0&&p.v>0))return;
+  const h=a.hold,pos=h.position,m=p.s||S,V=p.v,L=p.len;
+  const dx=(p.x1-p.x0)/L,dz=(p.z1-p.z0)/L,base=Math.atan2(dx,dz);
+  const slots=a.slots||mhBeastSlots(a),offsets=mhBeasts[a.kind][4],frame=zone.__mhStreetFrame||{};
+  const people=frame.people||[],initial=!a.started,dt=initial?0:yt(t-a.beastAt,0,.15);
+  a.beastAt=t;
+  function clear(x,z,yaw,spawn=false){
+    const sn=Math.sin(yaw),cs=Math.cos(yaw);
+    for(let i=0;i<slots.length;i++){
+      const self=slots[i],r=self.radius,off=offsets[i]*m,X=x+sn*off,Z=z+cs*off;
+      if(frame.bodyFits&&!frame.bodyFits(X,Z,r*.8))return false;
+      for(const o of people){
+        if(slots.includes(o))continue;
+        const R=r+o.radius,ux=X-o.x,uz=Z-o.z;
+        if(Math.abs(ux)>=R||Math.abs(uz)>=R)continue;
+        const d=ux*ux+uz*uz;
+        if(d<R*R&&(spawn||d<=(self.x-o.x)**2+(self.z-o.z)**2+1e-10))return false;
+      }
+    }
+    return true;
+  }
+  if(initial){
+    const phase=(t*V/L+(p.ph||0))%2;
+    a.dir=phase<1?1:-1;a.speed=0;a.turn=0;a.wait=0;a.side=0;
+    const d=(phase<1?phase:2-phase)*L,yaw=base+(a.dir<0?Math.PI:0);
+    for(let k=0;k<18;k++){
+      const q=yt(d+Math.ceil(k/2)*(k%2?1:-1)*.64*m,0,L);
+      const x=p.x0+dx*q,z=p.z0+dz*q;
+      if(!clear(x,z,yaw,true))continue;
+      pos.set(x,y0,z);h.rotation.y=yaw;a.started=true;break;
+    }
+    h.visible=!!a.started;a.walkU=0;a.walkPace=a.mps=0;return;
+  }
+  if(!dt)return;
+  let distance=0;
+  const n=Math.ceil(dt/.04),step=dt/n;
+  for(let j=0;j<n;j++){
+    const x=pos.x,z=pos.z,yaw=h.rotation.y;
+    if(a.wait>0){a.wait-=step;continue}
+    if(a.turn){
+      const turn=Math.min(1,a.turn+step/(a.kind==='dog'?.83:a.kind==='camel'?2.35:1.74));
+      const angle=a.fromYaw+a.spin*Math.PI*turn*turn*(3-2*turn);
+      if(!clear(x,z,angle)){
+        if(a.turn<.04)a.spin*=-1;
+        continue;
+      }
+      h.rotation.y=angle;a.turn=turn;
+      if(turn>=1){a.turn=0;a.dir*=-1;a.wait=.15}
+      continue;
+    }
+    const along=(x-p.x0)*dx+(z-p.z0)*dz,lat=(x-p.x0)*dz-(z-p.z0)*dx;
+    const left=a.dir>0?L-along:along;
+    if(left<.002){
+      a.turn=1e-6;a.spin=Math.sin(a.phase)>0?1:-1;a.wait=.35+.54*(1+Math.sin(a.phase*3+t*.51));
+      a.fromYaw=yaw;a.speed=0;continue;
+    }
+    const accel=1.85*V;
+    a.speed=Math.min(V,a.speed+step*accel,Math.sqrt(2*accel*left));
+    const len=Math.min(left,a.speed*step);
+    let ok=false,biasToward=yt(-lat/(1.7*m),-.44,.44),pressure=0;
+    const front=m*Math.max(0,...offsets);
+    for(const o of people){
+      if(slots.includes(o))continue;
+      const X=o.x-x,Z=o.z-z,b=a.dir*(X*dx+Z*dz),cross=X*dz-Z*dx+lat;
+      const R=slots[0].radius+o.radius+.16*m;
+      if(b<-R||b>front+3*R||Math.abs(cross)>R)continue;
+      const side=Math.abs(cross)<.10*m?(a.side||a.dir):-Math.sign(cross);
+      const score=(1-Math.abs(cross)/R)*yt((front+3*R-b)/(1.6*R),0,1);
+      if(score>pressure){
+        pressure=score;biasToward=yt((cross+side*R-lat)/(.92*m),-.85,.85)*score;
+        a.side=side;
+      }
+    }
+    const sign=a.side||a.dir;
+    for(const bias of [0,null,.72,-.72,1.25,-1.25]){
+      const b=bias===null?0:bias?bias*sign:biasToward;
+      const u=a.dir*Math.cos(b)*len,v=Math.sin(b)*len;
+      const X=x+u*dx+v*dz,Z=z+u*dz-v*dx;
+      if(Math.abs(lat+v)>1.45*m)continue;
+      const aim=base+(a.dir<0?Math.PI:0)+.44*a.dir*b;
+      const next=yaw+yt(Math.atan2(Math.sin(aim-yaw),Math.cos(aim-yaw)),-step*1.25,step*1.25);
+      if(!clear(X,Z,next))continue;
+      pos.set(X,y0,Z);h.rotation.y=next;distance+=Math.hypot(X-x,Z-z);
+      if(bias)a.side=Math.sign(b);
+      ok=true;break;
+    }
+    if(!ok){a.speed=0;a.wait=.09}
+  }
+  a.walkU+=.55*distance/m;a.mps=distance/(dt*m);a.walkPace=Math.min(1,distance/(dt*V));
+}
+function mhWatchPassers(a,t,street){
+  const p=a.hold.position;
+  mhAnimalNotice(a,t,yt(t-(a.noticeAt??t),0,.1),p.x,p.z,a.hold.rotation.y,a.hold.scale.x,street);
+  a.noticeAt=t;
+}
