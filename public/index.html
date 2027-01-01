@@ -3088,6 +3088,28 @@ html[lang^=ja] #cityViewLaunch [lang=ja],html:not([lang^=ja]) #cityViewLaunch [l
   #viewBattle .battleFace{width:36px}
   #viewBattle #battleStageWrap .battleStatusCard{padding:4px 6px;gap:5px}
 }
+/* The main header still offers language selection. Do not let the second
+   language switch wrap the city heading over the protagonist. */
+@media(max-width:980px),(max-height:540px){
+  #viewBattle #battleStageWrap #battleLangToggle{display:none!important}
+  #viewBattle #battleStageWrap .battlePageHead{min-height:0;height:46px;box-sizing:border-box;gap:7px;padding:4px 9px}
+  #viewBattle .battlePageHead>div{flex:1;overflow:hidden}
+  #viewBattle #battleStageWrap #battleNodeBadge{display:block;width:fit-content;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;letter-spacing:0;line-height:1.85}
+  #viewBattle #battleStageWrap #battleExitButton{min-height:34px;padding:5px 8px;font-size:11px}
+  #viewBattle #battleStageWrap .battleStatusRail{top:48px}
+}
+@media(max-width:610px){
+  #viewBattle #battleStageWrap .battleStatusCard{min-height:0;background:#10191ac9}
+  #viewBattle #battleStageWrap .battleStatusRail{align-items:stretch}
+  #viewBattle #battleStageWrap #battleEnemyName{white-space:normal;overflow-wrap:anywhere;font-size:12px;line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  #viewBattle .battleQuestionTools button{white-space:nowrap}
+}
+@media(max-width:767px) and (min-height:651px){
+  #viewBattle.battleView{grid-template-rows:minmax(0,45%) minmax(0,1fr)!important}
+}
+@media(max-width:767px) and (min-height:570px) and (max-height:650px) and (orientation:portrait){
+  #viewBattle.battleView{grid-template-rows:minmax(0,40%) minmax(0,1fr)!important}
+}
 </style>
 </head>
 <body class="h-[100dvh] w-screen overflow-hidden bg-[#090705] flex flex-col selection:bg-amber-300 selection:text-stone-900">
@@ -3639,7 +3661,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 <script type="application/json" data-offline-module="kuromoji.js" data-src="./assets/modules/kuromoji.js?v=1191da519cfc"></script>
 <script data-offline-module="furigana.js" src="./assets/modules/furigana.js?v=f6807afe2c9c"></script>
 <script data-offline-module="letter-relay.js" src="./assets/modules/letter-relay.js?v=39e836891b4b"></script>
-<script data-offline-module="landmarks.js" src="./assets/modules/landmarks.js?v=ab6905427635"></script>
+<script data-offline-module="landmarks.js" src="./assets/modules/landmarks.js?v=2155a2f3a330"></script>
 <script data-offline-module="real-scale.js" src="./assets/modules/real-scale.js?v=36b171f4e0f4"></script>
 <script data-offline-module="web-app.js" src="./assets/modules/web-app.js?v=9c4cd1ccb7dc"></script>
 <template id="offlineLegacyArt"><img src="./assets/illustrations/53282bd9aaa8f2d642693b30d53b71348139f89b9eb119b67d90acdabb25b2a5.webp" alt=""></template>

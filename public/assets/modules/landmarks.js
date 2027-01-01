@@ -5,322 +5,32 @@
 const CITY_VIEWS = (() => {
   const rows = [
     {
-      "id": "ctesiphon",
-      "image": "./assets/scenes/city-ctesiphon-34c0c2dbb100.jpg",
+      "id": "alexandria",
+      "image": "./assets/scenes/city-alexandria-bcfe6f7fa4b1.jpg",
       "cityName": [
-        "クテシフォン",
-        "Ctesiphon · Weh-Ardashir"
+        "アレクサンドリア",
+        "Alexandria"
       ],
       "title": [
-        "ヴェー・アルダシールの城壁沿い",
-        "Outside the walls of Weh-Ardashir"
+        "海から望むファロスの灯台",
+        "The Pharos from the sea"
       ],
       "caption": [
-        "葦の束をロバの背に載せる二人。その先には丸い塔が次々に張り出す。",
-        "Two men load reeds onto a donkey. Beyond them, rounded towers project from the long wall."
+        "アンフォラを積んだ船が港口に近づく。船べりから見上げると、灯台の角に小さな像が見える。",
+        "From a ship laden with amphorae, two men look up at the lighthouse. Small figures stand at the corners of its lower stage."
       ],
       "evidence": [
-        "クテシフォン都市群の一角、ティグリス西岸のヴェー・アルダシールでは、直線状の日干し煉瓦の壁と半円形の塔が発掘された。",
-        "At Weh-Ardashir, on the west bank of the Tigris in the Ctesiphon complex, excavators found straight sections of mudbrick wall joined by semicircular towers."
+        "ローマ期のアレクサンドリア鋳造貨には、頂上の立像や、角に配されたトリトンを伴う灯台が表される。",
+        "Coins struck at Roman Alexandria show the lighthouse with a standing figure on top and Tritons at the corners."
       ],
       "interpretation": [
-        "塔の高さや壁の上端は推定。水路と葦を運ぶ人々は物語のために描いた。",
-        "Tower heights and wall tops are estimates. The channel and the reed carriers are imagined."
+        "貨幣の小さな図像から正確な寸法は読めない。各層の比率、斜路の形、対岸の建物は推定した。",
+        "Coins give little sense of scale. The proportions of the stages, the ramp and the distant waterfront are conjectural."
       ],
       "sources": [
         [
-          "Centro Ricerche Archeologiche e Scavi di Torino · Veh Ardashir",
-          "https://www.centroscavitorino.it/en/siti-di-scavo/veh-ardashir-2/"
-        ]
-      ]
-    },
-    {
-      "id": "kirkuk",
-      "image": "./assets/scenes/city-kirkuk-d54b278f528d.jpg",
-      "cityName": [
-        "カルハー／キルクーク",
-        "Kirkuk · Bēṯ Selōḵ"
-      ],
-      "title": [
-        "ハーサ川の浅瀬から",
-        "The shallows of the Khasa"
-      ],
-      "caption": [
-        "ブドウを摘んだ人々が小川に沿って歩く。向こうには平たい頂の丘が見える。",
-        "Grape pickers walk along a stream. Across the shallows a flat-topped mound rises above the plain."
-      ],
-      "evidence": [
-        "キルクークの旧市街はハーサ川を望むテル（集落の重層で生じた丘）にある。ベート・セロークの名はシリア語文献に伝わる。",
-        "The old settlement at Kirkuk occupies a tell overlooking the Khasa. Syriac texts preserve the name Bēṯ Selōḵ."
-      ],
-      "interpretation": [
-        "後世の城塞の外観は用いず、丘の上の家並みと川辺の収穫風景を想像した。3世紀の町の平面は不明である。",
-        "The houses on the mound and the vineyard are speculative. The later citadel gives little indication of the layout in the third century."
-      ],
-      "sources": [
-        [
-          "Encyclopaedia Iranica · Bēṯ Selōḵ",
-          "https://www.iranicaonline.org/articles/bet-selok/"
-        ],
-        [
-          "UNESCO · Citadel of Kirkuk",
-          "https://whc.unesco.org/en/tentativelists/6522/"
-        ]
-      ]
-    },
-    {
-      "id": "dura",
-      "image": "./assets/scenes/city-dura-cef0e66b594c.jpg",
-      "cityName": [
-        "ドゥラ・エウロポス",
-        "Dura-Europos"
-      ],
-      "title": [
-        "包囲戦のあとの西壁",
-        "The western wall after the siege"
-      ],
-      "caption": [
-        "戸口が並ぶ通りに人影はない。壁の内側を埋める土の斜面の下には、何が残ったのだろう。",
-        "Empty doorways line the street. What survived beneath the sloping bank of earth inside the wall?"
-      ],
-      "evidence": [
-        "サーサーン軍の包囲に備え、ローマ側は西壁に沿って盛土を築いた。その下に埋まったシナゴーグの壁画が残った。都市は256年頃の陥落後に放棄された。",
-        "Roman defenders banked earth against the western wall during the Sasanian siege. The fill preserved paintings in the buried synagogue. The city was abandoned after its fall around AD 256."
-      ],
-      "interpretation": [
-        "旅の年代に合わせて無人の街路を描いた。陥落から数年後の屋根や壁の傷み方、路上に残る物は推定。",
-        "The empty street reflects the date of the journey. The condition of the roofs, walls and abandoned objects a few years later is imagined."
-      ],
-      "sources": [
-        [
-          "Yale University Art Gallery · Synagogue",
-          "https://duraeuropos.artgallery.yale.edu/Synagogue"
-        ],
-        [
-          "Yale University Art Gallery · Dura-Europos",
-          "https://duraeuropos.artgallery.yale.edu/"
-        ]
-      ]
-    },
-    {
-      "id": "palmyra",
-      "image": "./assets/scenes/city-palmyra-77be5d4c427d.jpg",
-      "cityName": [
-        "タドモル／パルミラ",
-        "Palmyra · Tadmor"
-      ],
-      "title": [
-        "列柱の上の人々",
-        "Figures above the colonnade"
-      ],
-      "caption": [
-        "柱の日陰で語り合う二人の頭上に、街の人々を顕彰する像が並ぶ。",
-        "Two men stop to talk in the shade. Honorific statues look out over the street from brackets high on the columns."
-      ],
-      "evidence": [
-        "オアシス都市パルミラの大列柱道路には、人物像を載せるために柱から張り出した台座がある。",
-        "On the Great Colonnade at the oasis city of Palmyra, brackets projecting from the columns supported honorific statues."
-      ],
-      "interpretation": [
-        "像の顔立ちや材質は推定。奥のラクダの列は、隊商交易と街との結びつきを表した。",
-        "The statues’ features and materials are uncertain. The passing camels evoke the city’s caravan trade."
-      ],
-      "sources": [
-        [
-          "UNESCO · Site of Palmyra",
-          "https://whc.unesco.org/en/list/23/"
-        ],
-        [
-          "The Metropolitan Museum of Art · Palmyra",
-          "https://www.metmuseum.org/essays/palmyra"
-        ]
-      ]
-    },
-    {
-      "id": "myoshormos",
-      "image": "./assets/scenes/city-myoshormos-84d8568aa591.jpg",
-      "cityName": [
-        "ミュオス・ホルモス",
-        "Myos Hormos"
-      ],
-      "title": [
-        "船の去った潟湖",
-        "The lagoon after the ships"
-      ],
-      "caption": [
-        "細い砂州が外海と静かな水面を分ける。岸辺の壺の破片のそばを水鳥が歩く。",
-        "A spit separates the quiet lagoon from the open sea. Wading birds pick their way past fragments of jars."
-      ],
-      "evidence": [
-        "クサイル・アル＝カディームのローマ期の港は潟湖を利用した。発掘資料からは3世紀半ば頃に居住が途絶えたと考えられる。",
-        "The Roman harbour at Quseir al-Qadim occupied a lagoon. Excavated material suggests that settlement ceased around the middle of the third century."
-      ],
-      "interpretation": [
-        "岸線は時代とともに変わった。水深、桟橋の形や残された建物の状態を想像している。",
-        "The shoreline shifted over time. The water depth, shape of the landing and condition of the buildings are conjectural."
-      ],
-      "sources": [
-        [
-          "Lucy Blue (2007) · Locating the Harbour",
-          "https://onlinelibrary.wiley.com/doi/10.1111/j.1095-9270.2007.00151.x"
-        ],
-        [
-          "McDonald (2024) · The Downturn of Egypt’s Eastern Desert in the Middle Roman Imperial Period",
-          "https://journals.sagepub.com/doi/10.1177/03075133241273454"
-        ]
-      ]
-    },
-    {
-      "id": "elephantine",
-      "image": "./assets/scenes/city-elephantine-decc4fde73d9.jpg",
-      "cityName": [
-        "エレファンティネ",
-        "Elephantine"
-      ],
-      "title": [
-        "ナイルに下りる階段",
-        "Steps down to the Nile"
-      ],
-      "caption": [
-        "花崗岩の丸い岩の間を小舟が進む。神域の石造テラスから、階段が水面まで延びている。",
-        "Boats pass between rounded granite boulders. A staircase descends from a stone terrace to the river."
-      ],
-      "evidence": [
-        "第1急湍に位置する島の神域にはクヌム神殿とサテト神殿があった。河岸のテラスと水辺に下りる階段が調査されている。",
-        "The island sanctuary at the First Cataract included temples of Khnum and Satet. Archaeologists have recorded a riverside terrace and steps down to the water."
-      ],
-      "interpretation": [
-        "神殿正面と階段の位置関係を縮めて描いた。水位と船着場の人々は推定。",
-        "The distance between the temple front and the steps is compressed. The river level and landing scene are imagined."
-      ],
-      "sources": [
-        [
-          "Paths · Elephantine",
-          "https://paths-erc.eu/sacri-lapides-aegypti/elephantine/"
-        ],
-        [
-          "Swiss Institute · Elephantine",
-          "https://www.swissinst.ch/html/elephantine.html"
-        ]
-      ]
-    },
-    {
-      "id": "panopolis",
-      "image": "./assets/scenes/city-panopolis-5fb388017d2b.jpg",
-      "cityName": [
-        "パノポリス",
-        "Panopolis · Akhmim"
-      ],
-      "title": [
-        "ミン神域への道",
-        "The way to the sanctuary of Min"
-      ],
-      "caption": [
-        "日よけの下で女性が布を広げる。その先の大きな門をくぐると、もう一つの門が見える。",
-        "A woman unfolds cloth in the shade. Beyond her, one gateway frames a second on the way into the precinct."
-      ],
-      "evidence": [
-        "現在のアフミームはミン神信仰の中心地だった。プトレマイオス朝・ローマ期の神殿への参道の一部が確認されている。",
-        "At modern Akhmim, an important centre of the cult of Min, part of the approach to a Ptolemaic and Roman temple survives."
-      ],
-      "interpretation": [
-        "門の数や高さ、立像と布を扱う店の位置は創作。3世紀の街路をこの通りに復元できる資料はない。",
-        "The number and height of the gates and the positions of the statue and cloth stall are conjectural. The third-century street plan remains uncertain."
-      ],
-      "sources": [
-        [
-          "UCL Digital Egypt · Ninth Upper Egyptian nome",
-          "https://www.ucl.ac.uk/museums-static/digitalegypt/geo/nomeu9.html"
-        ]
-      ]
-    },
-    {
-      "id": "lycopolis",
-      "image": "./assets/scenes/city-lycopolis-b19ca6c5cb7d.jpg",
-      "cityName": [
-        "リュコポリス",
-        "Lycopolis · Asyut"
-      ],
-      "title": [
-        "耕地の向こうの岩窟墓",
-        "Rock tombs beyond the fields"
-      ],
-      "caption": [
-        "屋上から緑の耕地を見渡す。砂漠の斜面には黒い四角がいくつも並ぶ。",
-        "From a rooftop the eye travels across green fields to rows of dark rectangles in the desert hillside."
-      ],
-      "evidence": [
-        "アシュートの西、ゲベル・アシュート・アル＝ガルビーの石灰岩の斜面には、異なる高さに岩窟墓が掘られている。",
-        "In the limestone hillside of Gebel Asyut al-Gharbi, west of Asyut, tombs were cut into the rock at several levels."
-      ],
-      "interpretation": [
-        "どの墓口が当時見えていたかは不確かである。耕地の幅を縮め、水路や荷運びの列を加えた。",
-        "It is uncertain which tomb entrances were visible at the time. The fields are compressed and the channel and pack train are imagined."
-      ],
-      "sources": [
-        [
-          "The Asyut Project · Gebel Asyut al-Gharbi",
-          "https://www.geschkult.fu-berlin.de/en/e/theasyutproject/Gebel-Asyut-al-gharbi/index.html"
-        ]
-      ]
-    },
-    {
-      "id": "kellis",
-      "image": "./assets/scenes/city-kellis-c05acf1e7c07.jpg",
-      "cityName": [
-        "ケリス",
-        "Kellis · Ismant el-Kharab"
-      ],
-      "title": [
-        "トトゥ神殿の前庭",
-        "The forecourt of Tutu"
-      ],
-      "caption": [
-        "日干し煉瓦の壁に沿って柱が並ぶ。前庭の先に石造の聖所の暗い入口が見える。",
-        "Columns flank a courtyard bounded by mudbrick. Beyond them a shadowed doorway opens into the stone sanctuary."
-      ],
-      "evidence": [
-        "ダフラ・オアシスのケリスでは、トトゥ神殿の石造聖所と、柱を伴う前庭の遺構が調査された。",
-        "At Kellis in Dakhla Oasis, excavators documented a stone sanctuary and the remains of a columned forecourt in the temple of Tutu."
-      ],
-      "interpretation": [
-        "柱頭の細部、壁の高さ、屋根の残り方は推定。参拝者の姿と背後の家並みは想像で補った。",
-        "Column capitals, wall heights and the extent of the roofing are conjectural. The visitors and the houses beyond the court are imagined."
-      ],
-      "sources": [
-        [
-          "Monash University · Ancient Kellis, Main Temple",
-          "https://www.monash.edu/arts/philosophical-historical-indigenous-studies/ancient-kellis/areas-investigated/area-d/main-temple"
-        ]
-      ]
-    },
-    {
-      "id": "narmouthis",
-      "image": "./assets/scenes/city-narmouthis-3f43635114d6.jpg",
-      "cityName": [
-        "ナルムティス",
-        "Narmouthis · Medinet Madi"
-      ],
-      "title": [
-        "獅子とスフィンクスの参道",
-        "Lions and sphinxes on the processional way"
-      ],
-      "caption": [
-        "獅子像の横を通り過ぎると、左右のスフィンクスが神域の門へと道を導く。",
-        "Beyond a reclining lion, rows of sphinxes lead the eye towards the gateway of the sacred precinct."
-      ],
-      "evidence": [
-        "メディネト・マーディの発掘で、南北に延びる参道（ドロモス）と、その沿道の獅子像やスフィンクスが確認された。",
-        "Excavation at Medinet Madi revealed a north–south processional road, or dromos, with statues of lions and sphinxes."
-      ],
-      "interpretation": [
-        "3世紀に残っていた像の数や表面の状態は分からない。門と像の間隔を縮め、行き交う人を描き加えた。",
-        "The number and condition of the statues in the third century are uncertain. The spacing is compressed and the figures are imagined."
-      ],
-      "sources": [
-        [
-          "Università di Pisa · Medinet Madi",
-          "https://egittologia.cfs.unipi.it/it/ricerca/scavi-conclusi/medinet-madi/"
+          "Centre d’Études Alexandrines · The Pharos on coins",
+          "https://pharos.cealex.org/ressources-documentaires/iconographie-antique/the-coins/"
         ]
       ]
     },
@@ -359,6 +69,194 @@ const CITY_VIEWS = (() => {
       ]
     },
     {
+      "id": "narmouthis",
+      "image": "./assets/scenes/city-narmouthis-3f43635114d6.jpg",
+      "cityName": [
+        "ナルムティス",
+        "Narmouthis · Medinet Madi"
+      ],
+      "title": [
+        "獅子とスフィンクスの参道",
+        "Lions and sphinxes on the processional way"
+      ],
+      "caption": [
+        "獅子像の横を通り過ぎると、左右のスフィンクスが神域の門へと道を導く。",
+        "Beyond a reclining lion, rows of sphinxes lead the eye towards the gateway of the sacred precinct."
+      ],
+      "evidence": [
+        "メディネト・マーディの発掘で、南北に延びる参道（ドロモス）と、その沿道の獅子像やスフィンクスが確認された。",
+        "Excavation at Medinet Madi revealed a north–south processional road, or dromos, with statues of lions and sphinxes."
+      ],
+      "interpretation": [
+        "3世紀に残っていた像の数や表面の状態は分からない。門と像の間隔を縮め、行き交う人を描き加えた。",
+        "The number and condition of the statues in the third century are uncertain. The spacing is compressed and the figures are imagined."
+      ],
+      "sources": [
+        [
+          "Università di Pisa · Medinet Madi",
+          "https://egittologia.cfs.unipi.it/it/ricerca/scavi-conclusi/medinet-madi/"
+        ]
+      ]
+    },
+    {
+      "id": "kellis",
+      "image": "./assets/scenes/city-kellis-c05acf1e7c07.jpg",
+      "cityName": [
+        "ケリス",
+        "Kellis · Ismant el-Kharab"
+      ],
+      "title": [
+        "トトゥ神殿の前庭",
+        "The forecourt of Tutu"
+      ],
+      "caption": [
+        "日干し煉瓦の壁に沿って柱が並ぶ。前庭の先に石造の聖所の暗い入口が見える。",
+        "Columns flank a courtyard bounded by mudbrick. Beyond them a shadowed doorway opens into the stone sanctuary."
+      ],
+      "evidence": [
+        "ダフラ・オアシスのケリスでは、トトゥ神殿の石造聖所と、柱を伴う前庭の遺構が調査された。",
+        "At Kellis in Dakhla Oasis, excavators documented a stone sanctuary and the remains of a columned forecourt in the temple of Tutu."
+      ],
+      "interpretation": [
+        "柱頭の細部、壁の高さ、屋根の残り方は推定。参拝者の姿と背後の家並みは想像で補った。",
+        "Column capitals, wall heights and the extent of the roofing are conjectural. The visitors and the houses beyond the court are imagined."
+      ],
+      "sources": [
+        [
+          "Monash University · Ancient Kellis, Main Temple",
+          "https://www.monash.edu/arts/philosophical-historical-indigenous-studies/ancient-kellis/areas-investigated/area-d/main-temple"
+        ]
+      ]
+    },
+    {
+      "id": "lycopolis",
+      "image": "./assets/scenes/city-lycopolis-b19ca6c5cb7d.jpg",
+      "cityName": [
+        "リュコポリス",
+        "Lycopolis · Asyut"
+      ],
+      "title": [
+        "耕地の向こうの岩窟墓",
+        "Rock tombs beyond the fields"
+      ],
+      "caption": [
+        "屋上から緑の耕地を見渡す。砂漠の斜面には黒い四角がいくつも並ぶ。",
+        "From a rooftop the eye travels across green fields to rows of dark rectangles in the desert hillside."
+      ],
+      "evidence": [
+        "アシュートの西、ゲベル・アシュート・アル＝ガルビーの石灰岩の斜面には、異なる高さに岩窟墓が掘られている。",
+        "In the limestone hillside of Gebel Asyut al-Gharbi, west of Asyut, tombs were cut into the rock at several levels."
+      ],
+      "interpretation": [
+        "どの墓口が当時見えていたかは不確かである。耕地の幅を縮め、水路や荷運びの列を加えた。",
+        "It is uncertain which tomb entrances were visible at the time. The fields are compressed and the channel and pack train are imagined."
+      ],
+      "sources": [
+        [
+          "The Asyut Project · Gebel Asyut al-Gharbi",
+          "https://www.geschkult.fu-berlin.de/en/e/theasyutproject/Gebel-Asyut-al-gharbi/index.html"
+        ]
+      ]
+    },
+    {
+      "id": "panopolis",
+      "image": "./assets/scenes/city-panopolis-5fb388017d2b.jpg",
+      "cityName": [
+        "パノポリス",
+        "Panopolis · Akhmim"
+      ],
+      "title": [
+        "ミン神域への道",
+        "The way to the sanctuary of Min"
+      ],
+      "caption": [
+        "日よけの下で女性が布を広げる。その先の大きな門をくぐると、もう一つの門が見える。",
+        "A woman unfolds cloth in the shade. Beyond her, one gateway frames a second on the way into the precinct."
+      ],
+      "evidence": [
+        "現在のアフミームはミン神信仰の中心地だった。プトレマイオス朝・ローマ期の神殿への参道の一部が確認されている。",
+        "At modern Akhmim, an important centre of the cult of Min, part of the approach to a Ptolemaic and Roman temple survives."
+      ],
+      "interpretation": [
+        "門の数や高さ、立像と布を扱う店の位置は創作。3世紀の街路をこの通りに復元できる資料はない。",
+        "The number and height of the gates and the positions of the statue and cloth stall are conjectural. The third-century street plan remains uncertain."
+      ],
+      "sources": [
+        [
+          "UCL Digital Egypt · Ninth Upper Egyptian nome",
+          "https://www.ucl.ac.uk/museums-static/digitalegypt/geo/nomeu9.html"
+        ]
+      ]
+    },
+    {
+      "id": "elephantine",
+      "image": "./assets/scenes/city-elephantine-decc4fde73d9.jpg",
+      "cityName": [
+        "エレファンティネ",
+        "Elephantine"
+      ],
+      "title": [
+        "ナイルに下りる階段",
+        "Steps down to the Nile"
+      ],
+      "caption": [
+        "花崗岩の丸い岩の間を小舟が進む。神域の石造テラスから、階段が水面まで延びている。",
+        "Boats pass between rounded granite boulders. A staircase descends from a stone terrace to the river."
+      ],
+      "evidence": [
+        "第1急湍に位置する島の神域にはクヌム神殿とサテト神殿があった。河岸のテラスと水辺に下りる階段が調査されている。",
+        "The island sanctuary at the First Cataract included temples of Khnum and Satet. Archaeologists have recorded a riverside terrace and steps down to the water."
+      ],
+      "interpretation": [
+        "神殿正面と階段の位置関係を縮めて描いた。水位と船着場の人々は推定。",
+        "The distance between the temple front and the steps is compressed. The river level and landing scene are imagined."
+      ],
+      "sources": [
+        [
+          "Paths · Elephantine",
+          "https://paths-erc.eu/sacri-lapides-aegypti/elephantine/"
+        ],
+        [
+          "Swiss Institute · Elephantine",
+          "https://www.swissinst.ch/html/elephantine.html"
+        ]
+      ]
+    },
+    {
+      "id": "myoshormos",
+      "image": "./assets/scenes/city-myoshormos-84d8568aa591.jpg",
+      "cityName": [
+        "ミュオス・ホルモス",
+        "Myos Hormos"
+      ],
+      "title": [
+        "船の去った潟湖",
+        "The lagoon after the ships"
+      ],
+      "caption": [
+        "細い砂州が外海と静かな水面を分ける。岸辺の壺の破片のそばを水鳥が歩く。",
+        "A spit separates the quiet lagoon from the open sea. Wading birds pick their way past fragments of jars."
+      ],
+      "evidence": [
+        "クサイル・アル＝カディームのローマ期の港は潟湖を利用した。発掘資料からは3世紀半ば頃に居住が途絶えたと考えられる。",
+        "The Roman harbour at Quseir al-Qadim occupied a lagoon. Excavated material suggests that settlement ceased around the middle of the third century."
+      ],
+      "interpretation": [
+        "岸線は時代とともに変わった。水深、桟橋の形や残された建物の状態を想像している。",
+        "The shoreline shifted over time. The water depth, shape of the landing and condition of the buildings are conjectural."
+      ],
+      "sources": [
+        [
+          "Lucy Blue (2007) · Locating the Harbour",
+          "https://onlinelibrary.wiley.com/doi/10.1111/j.1095-9270.2007.00151.x"
+        ],
+        [
+          "McDonald (2024) · The Downturn of Egypt’s Eastern Desert in the Middle Roman Imperial Period",
+          "https://journals.sagepub.com/doi/10.1177/03075133241273454"
+        ]
+      ]
+    },
+    {
       "id": "pelusium",
       "image": "./assets/scenes/city-pelusium-6712f79ba074.jpg",
       "cityName": [
@@ -389,32 +287,134 @@ const CITY_VIEWS = (() => {
       ]
     },
     {
-      "id": "alexandria",
-      "image": "./assets/scenes/city-alexandria-bcfe6f7fa4b1.jpg",
+      "id": "palmyra",
+      "image": "./assets/scenes/city-palmyra-77be5d4c427d.jpg",
       "cityName": [
-        "アレクサンドリア",
-        "Alexandria"
+        "タドモル／パルミラ",
+        "Palmyra · Tadmor"
       ],
       "title": [
-        "海から望むファロスの灯台",
-        "The Pharos from the sea"
+        "列柱の上の人々",
+        "Figures above the colonnade"
       ],
       "caption": [
-        "アンフォラを積んだ船が港口に近づく。船べりから見上げると、灯台の角に小さな像が見える。",
-        "From a ship laden with amphorae, two men look up at the lighthouse. Small figures stand at the corners of its lower stage."
+        "柱の日陰で語り合う二人の頭上に、街の人々を顕彰する像が並ぶ。",
+        "Two men stop to talk in the shade. Honorific statues look out over the street from brackets high on the columns."
       ],
       "evidence": [
-        "ローマ期のアレクサンドリア鋳造貨には、頂上の立像や、角に配されたトリトンを伴う灯台が表される。",
-        "Coins struck at Roman Alexandria show the lighthouse with a standing figure on top and Tritons at the corners."
+        "オアシス都市パルミラの大列柱道路には、人物像を載せるために柱から張り出した台座がある。",
+        "On the Great Colonnade at the oasis city of Palmyra, brackets projecting from the columns supported honorific statues."
       ],
       "interpretation": [
-        "貨幣の小さな図像から正確な寸法は読めない。各層の比率、斜路の形、対岸の建物は推定した。",
-        "Coins give little sense of scale. The proportions of the stages, the ramp and the distant waterfront are conjectural."
+        "像の顔立ちや材質は推定。奥のラクダの列は、隊商交易と街との結びつきを表した。",
+        "The statues’ features and materials are uncertain. The passing camels evoke the city’s caravan trade."
       ],
       "sources": [
         [
-          "Centre d’Études Alexandrines · The Pharos on coins",
-          "https://pharos.cealex.org/ressources-documentaires/iconographie-antique/the-coins/"
+          "UNESCO · Site of Palmyra",
+          "https://whc.unesco.org/en/list/23/"
+        ],
+        [
+          "The Metropolitan Museum of Art · Palmyra",
+          "https://www.metmuseum.org/essays/palmyra"
+        ]
+      ]
+    },
+    {
+      "id": "dura",
+      "image": "./assets/scenes/city-dura-cef0e66b594c.jpg",
+      "cityName": [
+        "ドゥラ・エウロポス",
+        "Dura-Europos"
+      ],
+      "title": [
+        "包囲戦のあとの西壁",
+        "The western wall after the siege"
+      ],
+      "caption": [
+        "戸口が並ぶ通りに人影はない。壁の内側を埋める土の斜面の下には、何が残ったのだろう。",
+        "Empty doorways line the street. What survived beneath the sloping bank of earth inside the wall?"
+      ],
+      "evidence": [
+        "サーサーン軍の包囲に備え、ローマ側は西壁に沿って盛土を築いた。その下に埋まったシナゴーグの壁画が残った。都市は256年頃の陥落後に放棄された。",
+        "Roman defenders banked earth against the western wall during the Sasanian siege. The fill preserved paintings in the buried synagogue. The city was abandoned after its fall around AD 256."
+      ],
+      "interpretation": [
+        "旅の年代に合わせて無人の街路を描いた。陥落から数年後の屋根や壁の傷み方、路上に残る物は推定。",
+        "The empty street reflects the date of the journey. The condition of the roofs, walls and abandoned objects a few years later is imagined."
+      ],
+      "sources": [
+        [
+          "Yale University Art Gallery · Synagogue",
+          "https://duraeuropos.artgallery.yale.edu/Synagogue"
+        ],
+        [
+          "Yale University Art Gallery · Dura-Europos",
+          "https://duraeuropos.artgallery.yale.edu/"
+        ]
+      ]
+    },
+    {
+      "id": "kirkuk",
+      "image": "./assets/scenes/city-kirkuk-d54b278f528d.jpg",
+      "cityName": [
+        "カルハー／キルクーク",
+        "Kirkuk · Bēṯ Selōḵ"
+      ],
+      "title": [
+        "ハーサ川の浅瀬から",
+        "The shallows of the Khasa"
+      ],
+      "caption": [
+        "ブドウを摘んだ人々が小川に沿って歩く。向こうには平たい頂の丘が見える。",
+        "Grape pickers walk along a stream. Across the shallows a flat-topped mound rises above the plain."
+      ],
+      "evidence": [
+        "キルクークの旧市街はハーサ川を望むテル（集落の重層で生じた丘）にある。ベート・セロークの名はシリア語文献に伝わる。",
+        "The old settlement at Kirkuk occupies a tell overlooking the Khasa. Syriac texts preserve the name Bēṯ Selōḵ."
+      ],
+      "interpretation": [
+        "後世の城塞の外観は用いず、丘の上の家並みと川辺の収穫風景を想像した。3世紀の町の平面は不明である。",
+        "The houses on the mound and the vineyard are speculative. The later citadel gives little indication of the layout in the third century."
+      ],
+      "sources": [
+        [
+          "Encyclopaedia Iranica · Bēṯ Selōḵ",
+          "https://www.iranicaonline.org/articles/bet-selok/"
+        ],
+        [
+          "UNESCO · Citadel of Kirkuk",
+          "https://whc.unesco.org/en/tentativelists/6522/"
+        ]
+      ]
+    },
+    {
+      "id": "ctesiphon",
+      "image": "./assets/scenes/city-ctesiphon-34c0c2dbb100.jpg",
+      "cityName": [
+        "クテシフォン",
+        "Ctesiphon · Weh-Ardashir"
+      ],
+      "title": [
+        "ヴェー・アルダシールの城壁沿い",
+        "Outside the walls of Weh-Ardashir"
+      ],
+      "caption": [
+        "葦の束をロバの背に載せる二人。その先には丸い塔が次々に張り出す。",
+        "Two men load reeds onto a donkey. Beyond them, rounded towers project from the long wall."
+      ],
+      "evidence": [
+        "クテシフォン都市群の一角、ティグリス西岸のヴェー・アルダシールでは、直線状の日干し煉瓦の壁と半円形の塔が発掘された。",
+        "At Weh-Ardashir, on the west bank of the Tigris in the Ctesiphon complex, excavators found straight sections of mudbrick wall joined by semicircular towers."
+      ],
+      "interpretation": [
+        "塔の高さや壁の上端は推定。水路と葦を運ぶ人々は物語のために描いた。",
+        "Tower heights and wall tops are estimates. The channel and the reed carriers are imagined."
+      ],
+      "sources": [
+        [
+          "Centro Ricerche Archeologiche e Scavi di Torino · Veh Ardashir",
+          "https://www.centroscavitorino.it/en/siti-di-scavo/veh-ardashir-2/"
         ]
       ]
     }
@@ -863,6 +863,8 @@ const landmarkGallery = (() => {
     const query = byId('studyGalleryFilter').value.trim().toLocaleLowerCase();
     const current = catalogue.landmarks[index];
     const series = query === 'city views' || query === '都市風景';
+    const sequence = series && current.cityView ? CITY_VIEWS.items : catalogue.landmarks;
+    byId('landmarkGalleryCounter').textContent = (sequence.indexOf(current) + 1) + ' / ' + sequence.length;
     filteredItems = series ? CITY_VIEWS.items : query ? catalogue.landmarks.filter(item =>
       [item.title, item.cityName, item.medium, item.period, item.caption].join(' ').toLocaleLowerCase().includes(query)
     ) : catalogue.landmarks;
