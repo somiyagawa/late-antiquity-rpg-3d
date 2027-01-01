@@ -567,21 +567,54 @@ const landmarkGallery = (() => {
       source:['G. Majcherek「コーム・エル＝ディッカ発掘報告 1999/2000」','G. Majcherek, Kom el-Dikka Excavations, 1999/2000'],
       url:'https://pcma.uw.edu.pl/wp-content/uploads/pam/PAM_2000_XII/41.pdf#page=10',
       note:['PAM XII、29・32頁。北側の柱と広間、中庭の平面に関する記述。','PAM XII, pp. 29 and 32. Columns, north hall and courtyard plan.']
+    },
+    {
+      id:'papyrus_periplus', key:'scene_pepper', image:'./assets/scenes/pepper-f915f0f5ad.jpg',
+      cityId:'berenike',city:['ベレニケ','Berenike'],related:['scene_gatewell'],
+      title:['土に埋めた黒胡椒の壺','A buried jar of black pepper'],
+      period:['ローマ支配初期ごろのベレニケ','Berenike, around the early Roman period'],
+      alt:['土の床から口縁だけを出した素焼きの壺。手のひらに黒い胡椒の粒が並び、奥の壺には木蓋がある。','A hand holds black peppercorns over the exposed rim of a clay jar sunk into the floor. A wooden lid covers a second jar.'],
+      caption:['『エリュトラー海案内記』第56節がインドの輸出品に挙げる胡椒。紅海の港ベレニケでは、床に埋めた壺の底に7.55 kgの黒胡椒が残っていました。','Section 56 of the Periplus lists pepper among exports from India. At Berenike on the Red Sea, excavators found 7.55 kg of black pepper at the bottom of a jar sunk into a courtyard floor.'],
+      evidence:['手前のモデルはインド製の壺361。高さ65 cm、口径35.5 cmで、床のすぐ上に縁が出ていました。奥の壺362には木蓋が残り、中は空でした。','The foreground jar is based on Indian-made jar 361, 65 cm tall with a rim 35.5 cm across. Only the rim rose above the floor. Jar 362 retained its wooden lid but was empty.'],
+      limits:['この胡椒を運んだ船や、壺に貯えた目的は分かりません。掌に取るしぐさは創作で、粒は見やすく大きめに描きました。','The ship that carried this pepper and the purpose of the deposit are unknown. The gesture is imagined and the peppercorns are enlarged for clarity.'],
+      source:['ベレニケ発掘報告 1999/2000','Berenike 1999/2000 · Excavation report'],
+      url:'https://escholarship.org/content/qt6jp428dr/qt6jp428dr.pdf?t=qb1stn#page=96',
+      note:['第10トレンチ、第XIIIc期、図版4-37〜40。壺361と362の出土状況。','Trench 10, subphase XIIIc, plates 4–37 to 4–40. Find contexts of jars 361 and 362.'],
+      textTitle:['『エリュトラー海案内記』第56節','Periplus of the Erythraean Sea §56'],
+      textUrl:'https://en.wikisource.org/wiki/Page:The_Periplus_of_the_Erythr%C3%A6an_Sea.djvu/55',
+      textNote:['W. H. Schoff 英訳。輸出品の列挙と胡椒の産地。','W. H. Schoff’s translation lists exports and the region producing pepper.']
+    },
+    {
+      id:'berenike_port', key:'scene_gatewell', image:'./assets/scenes/gatewell-879ec3c046.jpg',
+      cityId:'berenike',city:['ベレニケ','Berenike'],related:['scene_pepper'],
+      title:['城門の下の井戸','The well under the gate'],
+      period:['前3世紀後半のベレニケ','Berenike, second half of the third century BCE'],
+      alt:['石で塞いだ門の前で、一人が板の開口部から縄を引き上げる。左の貯水槽のそばでもう一人が壺を抱える。','A man draws a rope through a gap in the planks by a blocked gateway. Another holds a jar beside a water basin on the left.'],
+      caption:['正面の石積みを見てみましょう。かつての門を塞ぎ、岩盤に掘った井戸を広げて、港町に水を供給する施設に造り替えました。','Look for the outline of a doorway in the stonework. Builders closed the gate and enlarged a rock-cut well to supply the port with water.'],
+      evidence:['改築後の井戸は約2.0×3.9 mの長方形です。井戸の東西を石膏・硬石膏の石材で囲み、近くに水を貯める槽を設けていました。','The enlarged well measured about 2.0 by 3.9 m. Walls of gypsum and anhydrite blocks flanked it to the east and west. Nearby basins stored water.'],
+      limits:['アッダーの旅より約五百年前の港です。石材の痕跡から発掘者は木の床か覆いを推定しています。板の開口部、縄で水をくむ姿、壁の高さ、遠景は想像です。','This port predates Adda’s journey by about five centuries. The excavators infer a wooden floor or cover from the stone supports. The hatch, rope work, wall heights and distant view are imagined.'],
+      source:['M. A. Woźniak ほか「プトレマイオス朝のベレニケ」','M. A. Woźniak et al., Ptolemaic Berenike'],
+      url:'https://ajaonline.org/wp-content/uploads/2021/03/aja.125.2.wozniak.pdf#page=23',
+      note:['AJA 125（2021年）、269〜271頁、図15〜17。門と井戸の平面・断面図。','AJA 125 (2021), pp. 269–271, figs. 15–17. Gate plan and well section.']
     }
   ];
   for(const row of closeStudies){
     const read=k=>row[k][sceneEnglish()?1:0];
     const item={
-      key:row.key, ids:[row.id], cityId:'alexandria', image:row.image, width:768, height:512,
+      key:row.key, ids:[row.id], cityId:row.cityId||'alexandria', relatedPlates:row.related, image:row.image, width:768, height:512,
       study:true, scene:true, sourceUrl:row.url,
-      get cityName(){return sceneEnglish()?'Alexandria':'アレクサンドリア'},
+      get cityName(){return row.city?read('city'):(sceneEnglish()?'Alexandria':'アレクサンドリア')},
       get medium(){return sceneEnglish()?'Imagined scene':'想像図'},
       get credit(){return sceneEnglish()?'Imagined scene · AI illustration':'想像図・AIによる挿絵'},
       get title(){return read('title')},get alt(){return read('alt')},
       get period(){return read('period')},get caption(){return read('caption')},
       get evidence(){return [read('evidence')]},get imagination(){return [read('limits')]},
       get sourceTitle(){return read('source')},
-      get sources(){return [{title:this.sourceTitle,url:row.url,evidence:read('note')}]}
+      get sources(){
+        const refs=[{title:this.sourceTitle,url:row.url,evidence:read('note')}];
+        if(row.textUrl)refs.push({title:read('textTitle'),url:row.textUrl,evidence:read('textNote')});
+        return refs;
+      }
     };
     if(sceneByRecord.has(row.id))throw Error('Repeated discovery image: '+row.id);
     scenes.push(item);
