@@ -402,9 +402,12 @@ const LIBRARY_SCROLLS = (() => {
     const diagram = el('discoveryDiagram'); diagram.innerHTML = sheet(r); diagram.classList.remove('hidden');
     el('discoveryStatus').textContent = fresh ? '初めて開いた巻物' : '前にも開いた巻物';
     el('discoveryJournalBtn')?.classList.add('hidden');
-    // The open roll is the picture of this card: withdraw the general illustration the card would otherwise fetch.
-    if (typeof renderDiscoveryReconstruction === 'function') renderDiscoveryReconstruction({id: 'papyrus_none', title: '', kind: '会話から学ぶ文化と出来事'});
-    el('discoveryReconstruction')?.classList.add('hidden');
+    // Keep the Greek roll in the diagram. Only remove the generic fallback
+    // when this text has no illustration of its own.
+    if(typeof landmarkGallery==='undefined'||!landmarkGallery.hasScene?.('papyrus_'+id)){
+      if (typeof renderDiscoveryReconstruction === 'function') renderDiscoveryReconstruction({id: 'papyrus_none', title: '', kind: '会話から学ぶ文化と出来事'});
+      el('discoveryReconstruction')?.classList.add('hidden');
+    }
     if (fresh) {
       FIELD_RULES.addKnowledge(1, 0, null, false);
       const reward = el('discoveryReward'), mine = document.createElement('span'); mine.textContent = '初読 知識 +1 ／ 知識ポイント +1';

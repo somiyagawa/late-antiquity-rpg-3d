@@ -75,3 +75,49 @@
     scenes.push(item);
     for(const id of ids)sceneByRecord.set(id,item);
   }
+  // A literary scene and a domestic comparison. Dates belong to the
+  // evidence and need not coincide with the date of the player's visit.
+  const closeStudies = [
+    {
+      id:'papyrus_theocritus15', key:'scene_adonia', image:'./assets/scenes/adonia-2dd5670930.jpg',
+      title:['アドニス祭の布に見入る二人','Two friends at the Adonia'],
+      period:['前3世紀前半の詩の世界','A poem of the early third century BCE'],
+      alt:['赤と青の衣をまとった二人が、布に表された踊り手を見上げている。','Two women in red and blue look up at a dancing figure on a hanging textile.'],
+      caption:['テオクリトス『牧歌』第15歌で、ゴルゴとプラクシノアは布の人物が今にも動きそうだと感心します。踊り手の図柄は想像です。','In Theocritus’ Idyll 15, Gorgo and Praxinoa marvel at figures on cloth that seem to move. The dancer is imagined.'],
+      evidence:['アレクサンドリアの王宮でアドニス祭を見物する二人。ゴルゴが布に目を留め、プラクシノアが糸を作った人や図柄を描いた人の腕をたたえます。','At the royal Adonia in Alexandria, Gorgo draws attention to the cloth. Praxinoa praises those who spun the thread and designed the figures.'],
+      limits:['アッダーの旅より約五百年前の物語です。詩は布の人物を踊り手とは特定していません。花の縁取り、糸の色、布の掛け方も創作です。','The poem takes us back about five centuries before Adda’s journey. It does not identify a dancer. The floral border, thread colours and way the cloth hangs are imagined.'],
+      source:['テオクリトス『牧歌』第15歌（フォーダム大学・英訳）','Theocritus, Idyll 15 · Fordham University'],
+      url:'https://sourcebooks.fordham.edu/ancient/250theocritus15.asp',
+      note:['門を抜けた二人が、アドニスの姿に目を移す直前の対話。','Look for the exchange after the women pass through the gate, just before they notice Adonis.']
+    },
+    {
+      id:'library_court_v13_record_0', key:'scene_prostas', image:'./assets/scenes/prostas-cbb4cc399b.jpg',
+      title:['中庭の一辺に張り出す柱廊','A porch on one side of the courtyard'],
+      period:['ローマ期のアレクサンドリア','Roman Alexandria'],
+      alt:['日なたの中庭から、正面の二本の柱とその奥の薄暗い広間を望む。左に階段がある。','Two columns frame a shaded hall across a sunlit court. A stair rises at the left.'],
+      caption:['中庭のどの辺に日陰ができるでしょう。コーム・エル＝ディッカの住宅で見つかった北側の広間前の柱廊を手がかりに、読書の場を想像しました。','Where does the shade fall? The porch in front of the north hall of a house at Kom el-Dikka inspired this imagined reading space.'],
+      evidence:['M地区の住宅では、屋根のない中庭に南北から二つの広間が面していました。北の広間の前に張り出す柱廊を発掘者はプロスタスと呼びます。','In the house in Sector M, two halls faced each other across an open courtyard. The excavator calls the projecting porch of the north hall a prostas.'],
+      limits:['発掘されたのは住宅です。ここを読書施設と結びつける設定、読者の姿、柱の高さ、壁の彩色、階段の見え方は想像で補いました。','The excavation documents a house. The reading facility, its visitors, the height of the columns, the wall colours and the view of the stairs are conjectural.'],
+      source:['G. Majcherek「コーム・エル＝ディッカ発掘報告 1999/2000」','G. Majcherek, Kom el-Dikka Excavations, 1999/2000'],
+      url:'https://pcma.uw.edu.pl/wp-content/uploads/pam/PAM_2000_XII/41.pdf#page=10',
+      note:['PAM XII、29・32頁。北側の柱と広間、中庭の平面に関する記述。','PAM XII, pp. 29 and 32. Columns, north hall and courtyard plan.']
+    }
+  ];
+  for(const row of closeStudies){
+    const read=k=>row[k][sceneEnglish()?1:0];
+    const item={
+      key:row.key, ids:[row.id], cityId:'alexandria', image:row.image, width:768, height:512,
+      study:true, scene:true, sourceUrl:row.url,
+      get cityName(){return sceneEnglish()?'Alexandria':'アレクサンドリア'},
+      get medium(){return sceneEnglish()?'Imagined scene':'想像図'},
+      get credit(){return sceneEnglish()?'Imagined scene · AI illustration':'想像図・AIによる挿絵'},
+      get title(){return read('title')},get alt(){return read('alt')},
+      get period(){return read('period')},get caption(){return read('caption')},
+      get evidence(){return [read('evidence')]},get imagination(){return [read('limits')]},
+      get sourceTitle(){return read('source')},
+      get sources(){return [{title:this.sourceTitle,url:row.url,evidence:read('note')}]}
+    };
+    if(sceneByRecord.has(row.id))throw Error('Repeated discovery image: '+row.id);
+    scenes.push(item);
+    sceneByRecord.set(row.id,item);
+  }

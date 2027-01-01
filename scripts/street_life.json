@@ -100,6 +100,32 @@
       [
         "      if(item.relatedPlates?.length){",
         "      if(item.scene){\n        const english=sceneEnglish();\n        button.textContent=english?'Enlarge':'拡大する';\n        picture.setAttribute('aria-label',english?'Enlarge · '+item.title:item.title+'を拡大する');\n        button.setAttribute('aria-label',picture.getAttribute('aria-label'));\n        caption.style.cssText='color:#e7e0cb;font-size:.94rem;line-height:1.65;flex:1 1 auto;min-width:0';\n        footer.style.flexWrap='wrap';\n        button.style.fontSize='.9rem';\n        slot.setAttribute('aria-label',item.title);\n        if(originalStudy){\n          const compare=makeButton(english?'Study image':'資料図版を見る','open',originalStudy.key);\n          compare.setAttribute('aria-haspopup','dialog');\n          compare.setAttribute('aria-controls','landmarkGalleryModal');\n          compare.style.fontSize='.9rem';\n          footer.append(compare);\n        }\n        image.addEventListener('error',()=>{\n          if(version!==previewVersion||!slot.contains(picture))return;\n          if(originalStudy){\n            image.src=originalStudy.image;image.alt=originalStudy.alt;\n            picture.dataset.galleryKey=originalStudy.key;\n            picture.setAttribute('aria-label',originalStudy.alt||originalStudy.title);\n            button.remove();\n            caption.textContent=originalStudy.caption;\n          }else{slot.replaceChildren();slot.classList.add('hidden')}\n        },{once:true});\n      }\n      if(item.relatedPlates?.length){"
+      ],
+      [
+        "return {open, close, preview, key, isOpen, artKeyForDiscovery, loadCatalogue};",
+        "return {open, close, preview, key, isOpen, artKeyForDiscovery, loadCatalogue, hasScene:id=>sceneByRecord.has(id)};"
+      ],
+      [
+        "const compare=makeButton(english?'Study image':'資料図版を見る','open',originalStudy.key);",
+        "const label=item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');\n          const compare=makeButton(label,'open',originalStudy.key);"
+      ],
+      [
+        "footer.style.flexWrap='wrap';\n        button.style.fontSize='.9rem';",
+        "footer.style.flexWrap='wrap';\n        if(item.sourceUrl){\n          caption.style.flexBasis='100%';\n          footer.style.gap='.5rem';\n          button.style.minHeight='44px';\n        }\n        button.style.fontSize='.9rem';"
+      ],
+      [
+        "compare.style.fontSize='.9rem';",
+        "compare.style.fontSize='.9rem';\n          if(item.sourceUrl)compare.style.minHeight='44px';"
+      ]
+    ]
+  },
+  "library-expansion.js": {
+    "marker": "landmarkGallery.hasScene?.('papyrus_'+id)",
+    "parts": {},
+    "edits": [
+      [
+        "    // The open roll is the picture of this card: withdraw the general illustration the card would otherwise fetch.\n    if (typeof renderDiscoveryReconstruction === 'function') renderDiscoveryReconstruction({id: 'papyrus_none', title: '', kind: '会話から学ぶ文化と出来事'});\n    el('discoveryReconstruction')?.classList.add('hidden');",
+        "    // Keep the Greek roll in the diagram. Only remove the generic fallback\n    // when this text has no illustration of its own.\n    if(typeof landmarkGallery==='undefined'||!landmarkGallery.hasScene?.('papyrus_'+id)){\n      if (typeof renderDiscoveryReconstruction === 'function') renderDiscoveryReconstruction({id: 'papyrus_none', title: '', kind: '会話から学ぶ文化と出来事'});\n      el('discoveryReconstruction')?.classList.add('hidden');\n    }"
       ]
     ]
   }

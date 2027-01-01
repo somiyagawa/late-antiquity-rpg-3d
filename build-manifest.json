@@ -69,8 +69,8 @@
     },
     "library-expansion.js": {
       "standalone_sha256": "8619c1d8083c00d5cebdea8b00724697c67f10cfdb6746ed103c4349bac321e1",
-      "hosted_sha256": "d30762cf71c253e50ba167382605304c80f99aee7a4f92fb6fed16a03a207780",
-      "hosted_bytes": 102034
+      "hosted_sha256": "8c5955f22072b73246f1c15c4a7b99991f801016dc95c8f12718b3ad2ed7bd0d",
+      "hosted_bytes": 102148
     },
     "temple-photos.js": {
       "standalone_sha256": "bede1a61c33c77a6fcbf1b0c79c9cbc4d0a6a427c82c87a5b99e4cd15cad6268",
@@ -204,8 +204,8 @@
     },
     "landmarks.js": {
       "standalone_sha256": "14a04b883f54df43417b2b76e43bae5910efe38c6db14115db8967242350c7e6",
-      "hosted_sha256": "2155a2f3a3300929df8c8ece38e3c6216b1b2d4c122ebac0a2057fbb034a1d0b",
-      "hosted_bytes": 137701
+      "hosted_sha256": "157af792cfcb7776a2896a5170656393cb1036499d11db28c99449134c3f0839",
+      "hosted_bytes": 143180
     },
     "real-scale.js": {
       "standalone_sha256": "36b171f4e0f4d5eac86d52924d0e57c5936ebe02ae7a067d8709097874d17637",
@@ -271,6 +271,6 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "d11d125b86ee1f02a01ce0577da933cb221520540581abe2064b7c79517a362c",
+  "index_sha256": "ac9ab37a7be1369cf4e873d864cc39acb004ed11c07b5f969eabbb03a7945bbc",
   "solo": 1
 }
