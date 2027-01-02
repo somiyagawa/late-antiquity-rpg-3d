@@ -79,6 +79,44 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_sappho', key:'scene_chelys', image:'./assets/scenes/chelys-e4344118dd.jpg',
+      related:['scene_amman'],
+      title:['亀の甲を胴にした竪琴','A lyre with a tortoise shell'],
+      period:['レスボス島のサッフォー、紀元前600年ごろ。古代ギリシアの竪琴の想像図','Sappho of Lesbos, around 600 BCE. An imagined Greek lyre'],
+      alt:['茶色の亀甲に淡い色の皮を張った竪琴。右手が細い撥を弦に当てている。','A hand holds a slender pick against the strings of a lyre. Pale hide stretches over a mottled brown tortoise shell.'],
+      caption:['撥の先から弦を下へたどると、小さな横木が見えます。これが駒です。弦をはじくと、駒を通して皮に振動が伝わり、丸い甲を胴にした竪琴が響きます。','Follow the strings down from the tip of the pick to the small bar resting on the hide. This is the bridge. It carries the vibrations of the plucked strings to the hide stretched over the hollow shell.'],
+      evidence:['巻物の冒頭はアフロディテへの祈りです。亀甲の竪琴を指す χελύνναν が出てくるのは、サッフォーの別の詩「ティトノスの歌」です。『ヘルメス讃歌』には神が亀の甲に牛皮を張る場面があります。','The roll opens with a prayer to Aphrodite. It is another poem by Sappho, the Tithonus poem, that names a tortoiseshell lyre (χελύνναν). In the Hymn to Hermes the god stretches oxhide over a shell.'],
+      limits:['腕木の曲線、皮の留め方、撥の形は想像です。サッフォー自身の楽器の姿や、この祈りを歌うときの伴奏は特定できません。','The curves of the arms, hide fastenings and shape of the pick are imagined. These sources cannot identify Sappho’s own instrument or the accompaniment to the prayer.'],
+      source:['サッフォー断片58–59、H. Waddell 解説','Sappho, fragments 58–59, notes by H. Waddell'],
+      url:'https://dcc.dickinson.edu/sappho/frag-58-59',
+      note:['「ティトノスの歌」第2行末の語と、二つのパピルスが伝える本文。','The word ending line 2 of the Tithonus poem and the text preserved by two papyri.'],
+      textTitle:['ホメロス風讃歌第4歌「ヘルメス讃歌」39–54行','Homeric Hymn 4 to Hermes, lines 39–54'],
+      textUrl:'https://www.theoi.com/Text/HomericHymns2.html',
+      textNote:['亀甲、牛皮、横木と羊腸の弦七本が登場する竪琴の起源神話。','The myth of the first lyre describes the shell, oxhide, crossbar and seven sheep-gut strings.'],
+      additionalSources:[{
+        title:['メトロポリタン美術館 23.6.79「踊るベスと楽人たち」','The Met 23.6.79, Dancing Bes alongside seated group of musicians'],
+        url:'https://www.metmuseum.org/art/collection/search/551321',
+        note:['撥で竪琴を弾く姿の比較例。サッフォーより後のプトレマイオス朝エジプトの土製像です。','A later parallel for playing with a pick, a terracotta group from Ptolemaic Egypt.']
+      }]
+    },
+    {
+      id:'w_philadelphia_theatre', key:'scene_amman', image:'./assets/scenes/amman-d8ace52956.jpg',
+      cityId:'w_philadelphia', city:['フィラデルフィア（現アンマン）','Philadelphia (Amman)'],
+      related:['scene_chelys'],
+      title:['広場を囲む二つの劇場','Two theatres by the forum'],
+      period:['ローマ属州アラビア、現ヨルダン。3世紀の広場を想像','Roman Arabia, present-day Jordan. An imagined third-century forum'],
+      alt:['列柱の間を人々が歩く石敷きの広場。右の丘に大劇場の客席が広がり、左に小さな半円形の劇場が立つ。','People cross the paved forum between colonnades. A large fan of seats rises up the hillside at right. A smaller semicircular theatre stands at left.'],
+      caption:['広場の左右で、客席の下にあるものを見比べてください。右の大劇場は丘の斜面を利用しています。左の小劇場オデイオンでは、平地に石灰岩を積み上げて客席を支えました。','Compare what lies beneath the seats. The large theatre on the right uses the slope of the hill. For the smaller odeon on the left, builders raised the seating from level ground on courses of limestone.'],
+      evidence:['広場南側の大劇場はほぼ北向き、オデイオンは西向きで、二つの軸はほぼ直角です。広場の三方には柱廊がありました。','The theatre on the south side faced just west of north. The odeon faced west, almost at right angles to the theatre. Porticoes lined three sides of the forum.'],
+      limits:['二つの客席を見渡せるように視点を高くし、建物の間隔を縮めました。壁の高さや開口部、屋根の扱い、人通りは推定です。ここでサッフォーの歌が演じられたという記録は示していません。','The elevated view and compressed distances reveal both seating areas. Wall heights, openings, roof treatment and passers-by are conjectural. The comparison does not establish a performance of Sappho here.'],
+      source:['A. Hadidi「アンマン＝フィラデルフィアのローマ都市計画」SHAJ 4、296–297頁','A. Hadidi, Amman-Philadelphia: Aspects of Roman Urbanism, SHAJ 4, pp. 296–297'],
+      url:'https://publication.doa.gov.jo/uploads/publications/19/SHAJ_4-295-298.pdf#page=3',
+      note:['広場の柱廊、二つの建物の方位と客席の造り方。','Porticoes, orientation and construction of the two auditoria.'],
+      textTitle:['ノートルダム大学建築図書館「オデイオンに至る列柱街路の遺構」','Notre Dame Architecture Library, Remains of the colonnaded street leading to the odeium'],
+      textUrl:'https://marble.nd.edu/item/809ac060-af17-48d6-a4f5-e4379f5217b2',
+      textNote:['1910年ごろの写真の解説。2世紀の大劇場と客席の修復に言及しています。','The catalogue entry for a photograph from around 1910 dates the theatre to the second century and notes restoration of the seating.']
+    },
+    {
       id:'papyrus_pneumatica', key:'scene_coinflow', image:'./assets/scenes/coinflow-1653641df8.jpg',
       related:['scene_belwater','study-palmyra_bel_court_court'],
       title:['硬貨一枚で水が流れる箱','One coin starts the flow'],
