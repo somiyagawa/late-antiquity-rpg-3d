@@ -47,6 +47,8 @@ async function test() {
     ['w_ephesus_celsus','scene_ephesushall','scene_sillybos',1],
     ['papyrus_pindar','scene_reins','scene_cyreneshaft',2],
     ['w_cyrene_zeus','scene_cyreneshaft','scene_reins',2],
+    ['papyrus_thoth','scene_votivebird','scene_tunasteps',3],
+    ['w_hermopolis_tuna','scene_tunasteps','scene_votivebird',2],
     ['papyrus_odyssey','scene_distaff','scene_dyeport',2],
     ['w_tyre_purple','scene_dyeport','scene_distaff',3],
     ['papyrus_appian','scene_egadi','scene_cothon',3],
@@ -76,7 +78,7 @@ async function test() {
     assert.equal(rows.length, 1);
     const row = rows[0];
     assert.equal(row.sources.length, refs);
-    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='w_cyrene_zeus'?'w_cyrene':id==='w_ephesus_celsus'?'w_ephesus':id==='w_tyre_purple'?'w_tyre':id==='w_carthage_cothon_quay'?'w_carthage':id==='w_pergamon_galen'?'w_pergamon':id==='w_bostra_theatre'?'w_bostra':id==='w_ankyra_baths'?'w_ankyra':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
+    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='w_hermopolis_tuna'?'w_hermopolis':id==='w_cyrene_zeus'?'w_cyrene':id==='w_ephesus_celsus'?'w_ephesus':id==='w_tyre_purple'?'w_tyre':id==='w_carthage_cothon_quay'?'w_carthage':id==='w_pergamon_galen'?'w_pergamon':id==='w_bostra_theatre'?'w_bostra':id==='w_ankyra_baths'?'w_ankyra':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
     const bytes = fs.readFileSync(path.join(__dirname, '../public', row.image));
     assert.ok(bytes.length < 160 * 1024 && bytes[0] === 255 && bytes[1] === 216);
     for (const lang of ['en','grc','cop','ja']) {
@@ -111,7 +113,8 @@ async function test() {
       assert.equal(slot.children.length,0);
     } else if (!id.startsWith('papyrus_')) {
       const [picture, footer] = slot.children;
-      const fallback = id==='w_athens_agora'?'plate_w_athens_agora':'study-'+id;
+      const fallback = id==='w_hermopolis_tuna'?'plate_w_tuna_el_gebel_sanctuary':
+        id==='w_athens_agora'?'plate_w_athens_agora':'study-'+id;
       assert.equal(footer.children.filter(b => b.dataset.galleryKey === fallback).length,1);
       picture.children[0].error();
       assert.equal(picture.dataset.galleryKey, fallback);
@@ -136,6 +139,7 @@ async function test() {
   for(const [roll,shelf,key] of [
     ['pinakes','grammar','scene_sillybos'],
     ['pindar','lyric','scene_reins'],
+    ['thoth','egypt','scene_votivebird'],
     ['odyssey','epic','scene_distaff'],
     ['appian','history','scene_egadi'],
     ['galen','medicine','scene_specillum'],
@@ -152,8 +156,8 @@ async function test() {
     assert.ok(byId('discoveryDiagram').innerHTML.includes('papyrusCol'));
     assert.equal(slot.children[0].children[0].src,landmarks.find(r=>r.key===key).image);
   }
-  assert.equal(knowledge,12);
-  assert.equal(saves,12);
-  console.log('Pindar, Cyrene, Pinakes, Ephesus, Odyssey, Tyre, Appian, Carthage, Pergamon, Galen, Bostra, drama, Ancyra, Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
+  assert.equal(knowledge,13);
+  assert.equal(saves,13);
+  console.log('Thoth, Hermopolis, Pindar, Cyrene, Pinakes, Ephesus, Odyssey, Tyre, Appian, Carthage, Pergamon, Galen, Bostra, drama, Ancyra, Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

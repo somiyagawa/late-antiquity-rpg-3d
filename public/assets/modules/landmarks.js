@@ -545,6 +545,40 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_thoth', key:'scene_votivebird', image:'./assets/scenes/votivebird-0f0f826df1.jpg',
+      related:['plate_tuna_excavated_ibis','scene_tunasteps'],
+      title:['木の胴に羽を描く','Painting feathers on wood'],
+      period:['エジプト、紀元前600〜30年の像を参考に','After an Egyptian figure dated 600–30 BCE'],
+      alt:['工房の台で、青銅の長いくちばしが光るトキ像。白い胴の細い黒線が尾で密になり、手前に筆と顔料皿がある。','A bronze bill catches the light on a workshop bench. Fine dark strokes gather at the tail of a white ibis figure. A brush and dish of pigment lie in front.'],
+      caption:['白い胴から尾へ、細い筆の線を追ってみよう。木に亜麻布をかぶせ、下地を塗って白く彩色し、その上に羽を描いています。頭には光を反射する青銅を使いました。','Follow the fine strokes towards the tail. The maker covered wood with linen, applied a ground and white paint, then painted in the feathers. Bronze gives the head its sheen.'],
+      evidence:['『トトの書』で「知を愛する者」と語り合う神は、トトと考えられています。トトの聖鳥トキの像は神域や墓域に奉納されました。彩色はメトロポリタン美術館の像を参考にしました。','The divine partner of the one who loves knowledge in the Book of Thoth is probably Thoth. Figures of his sacred ibis were dedicated at sanctuaries and burial grounds. The painted finish here follows evidence from The Met.'],
+      limits:['写本より古い像を手がかりに、失われた彩色と工房を想像しました。巻物に描かれた場面ではありません。比較写真はトゥナ出土の別の像です。','This earlier sculpture inspired a reconstruction of its worn paint and an imagined workshop. The scene is not an illustration from a manuscript. The comparison photograph shows a different ibis from Tuna.'],
+      source:['メトロポリタン美術館「トキ」53.185a','The Met, Ibis, 53.185a'],
+      url:'https://www.metmuseum.org/art/collection/search/546053',
+      note:['全長47 cm。頭と胴の材質、布と下地の層、尾に集まる細い羽の表現。','Length 47 cm. The separate materials, linen and gesso layers and fine feathers concentrated at the tail.'],
+      textTitle:['ジョンズ・ホプキンズ大学『古代エジプトのトトの書』（2005年）','Johns Hopkins University, The Ancient Egyptian Book of Thoth (2005)'],
+      textUrl:'https://neareast.jhu.edu/faculty-books/the-ancient-egyptian-book-of-thoth/',
+      textNote:['デモティック写本の年代と、対話相手をトトとする解釈。','Graeco-Roman witnesses and the proposed identification of the divine speaker.'],
+      additionalSources:[{title:['東京国立博物館「鴇像」TJ-4832','Tokyo National Museum, Ibis, TJ-4832'],url:'https://www.tnm.jp/modules/r_collection/index.php?colid=TJ4832&controller=dtl&lang=ja',note:['トゥナ出土の木と青銅の像。奉納の習慣と比較写真の出土地。','Dedication of ibis figures and the provenance of the wood and bronze example in the comparison photograph.']}]
+    },
+    {
+      id:'w_hermopolis_tuna', key:'scene_tunasteps', image:'./assets/scenes/tunasteps-bca8590ffa.jpg',
+      cityId:'w_hermopolis', city:['ヘルモポリス','Hermopolis'], photoKey:'plate_w_tuna_el_gebel_sanctuary',
+      related:['scene_votivebird','plate_w_tuna_el_gebel_sanctuary','study-w_hermopolis_tuna'],
+      title:['地下回廊の階段はどこへ？','Where do the underground steps lead?'],
+      period:['ヘルモポリス西方、トゥナ・エル＝ゲベル、プトレマイオス朝初期','Tuna el-Gebel, west of Hermopolis, early Ptolemaic period'],
+      alt:['地下回廊に灯火を持つ人が立つ。石灰岩の階段の先に、幾重もの枠の中に座ったヒヒの絵があり、脇に石の供物台がある。','A lamp bearer stands in a rock-cut corridor. Limestone steps lead to a painting of a seated baboon within nested frames. A stone offering table stands nearby.'],
+      caption:['小さな階段を上った先には、扉のような枠が幾重にも重なります。ヒヒを描いた壁の向こうにあるのは、動物のミイラを納めて封じたくぼみです。手前には供物を置く台があります。','At the top of the steps, painted frames suggest a series of doorways. Behind the baboon painting lies a sealed recess for an animal mummy. An offering table stands in front.'],
+      evidence:['地下回廊では壁のくぼみを日干し煉瓦で閉じ、表面を塗り固めた例があります。C区の通路には滑らかに仕上げた石灰岩の階段が残り、封鎖面の装飾には台座に座るヒヒやトキが知られます。','Some recesses were closed with mudbrick and plastered. Smooth limestone stairs survive in gallery C. Painted closures could show a baboon or ibis on a pedestal.'],
+      limits:['C区の階段と、複数の場所で確認された装飾や祭祀設備を組み合わせました。特定の壁画の復元ではなく、段数、色、灯火と人物は想像です。','This combines stairs in gallery C with decoration and fittings from several installations. The painting, step count, colours, lamps and visitor are imagined.'],
+      source:['K. A. Schlüter「トゥナ・エル＝ゲベルのオシリス動物墓地」図1〜3','K. A. Schlüter, The Burial Ground for Osiris-(NN)-Animals at Tuna el-Gebel, figs. 1–3'],
+      url:'https://www.sidestone.com/openaccess/9789088907722.pdf#page=307',
+      note:['通路C-B西壁の調査図、階段が残る壁龕W38・W40の写真、封鎖面の装飾。','Survey of the west wall of C-B, photographs of steps at niches W38 and W40 and discussion of painted closures.'],
+      textTitle:['M. C. Flossmann-Schütze、トゥナ調査40年、BSFE 190（2014年）','M. C. Flossmann-Schütze, 40 ans de recherches à Touna el-Gebel, BSFE 190 (2014)'],
+      textUrl:'https://www.persee.fr/doc/bsfe_0037-9379_2014_num_190_1_1222?pageId=T1_10',
+      textNote:['初期プトレマイオス朝の地下祭祀空間と供物台。','Early Ptolemaic cult spaces and offering tables in the galleries.']
+    },
+    {
       id:'papyrus_pindar', key:'scene_reins', image:'./assets/scenes/reins-e302b927e8.jpg',
       related:['scene_cyreneshaft','study-w_cyrene_zeus'],
       title:['御者の手に残った手綱','Reins in the charioteer’s hand'],
@@ -1471,7 +1505,7 @@ const landmarkGallery = (() => {
       }
       if(item.scene){
         const english=sceneEnglish();
-        const originalStudy=previousStudy||(item.photoKey&&data.landmarks.find(p=>p.key===item.photoKey));
+        const originalStudy=(item.photoKey&&data.landmarks.find(p=>p.key===item.photoKey))||previousStudy;
         button.textContent=english?'Enlarge':'拡大する';
         picture.setAttribute('aria-label',english?'Enlarge · '+item.title:item.title+'を拡大する');
         button.setAttribute('aria-label',picture.getAttribute('aria-label'));
