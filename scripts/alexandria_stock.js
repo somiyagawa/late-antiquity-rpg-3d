@@ -54,11 +54,21 @@ if(spec.alexWalk?.trade){
     const point=(i,j)=>[(i-8)*.013,levels[j]+.009*((i-8)/8)**2,folds[i%4]];
     const colour=(i,j)=>{
       if(checks)return ((i>>1)+j)%2?'#982f2b':'#252c47';
-      return ground[j]||(i%2?'#dca843':'#a03825');
+      return ground[j];
     };
     // The shared figure material already draws both sides.
     for(let i=0;i<16;i++)for(let j=0;j<8;j++){
       const l=point(i,j),r=point(i+1,j),u=point(i,j+1),v=point(i+1,j+1);
+      // Alternate both weft colours within each pleat. A stripe tied
+      // to each face used to disappear at oblique viewing angles.
+      if(!checks&&j===3){
+        const mid=(a,b)=>a.map((v,k)=>(v+b[k])*.5);
+        const m=mid(l,r),n=mid(u,v);
+        for(const c of ['#a03825','#dca843'])if(!faces.has(c))faces.set(c,[]);
+        faces.get('#a03825').push(...l,...m,...u,...m,...n,...u);
+        faces.get('#dca843').push(...m,...r,...n,...r,...v,...n);
+        continue;
+      }
       const c=colour(i,j);
       if(!faces.has(c))faces.set(c,[]);
       faces.get(c).push(...l,...r,...u,...r,...v,...u);

@@ -299,7 +299,8 @@ function checkSeller(id,trade,sex,heading){
   if(trade==='cloth'){
     const {position:xyz,color}=mesh.geometry.attributes;
     assert.equal(stock.children.length,1);
-    assert.equal(xyz.count,256*3);
+    assert.equal(xyz.count,(id===10426?288:256)*3);
+    const version=xyz.version;
     const colours=new Set(),hem=new Map();
     for(let i=0;i<xyz.count;i++){
       colours.add([color.getX(i),color.getY(i),color.getZ(i)].join(','));
@@ -325,7 +326,7 @@ function checkSeller(id,trade,sex,heading){
           checkGrip();
           for(let j=0;j<points.length;j++){
             const a=points[j],b=points[j-1];
-            sample.copy(a).applyMatrix4(stock.matrixWorld);
+            sample.copy(a).applyMatrix4(mesh.matrixWorld);
             assert.ok(sample.y>=.18875-1e-6,'hem through counter');
             if(!b)continue;
             const span=Math.hypot((a.x-b.x)*stock.scale.x,(a.z-b.z)*stock.scale.z);
@@ -335,6 +336,18 @@ function checkSeller(id,trade,sex,heading){
       }
       present(2,1.238);assert.ok(Math.abs(stock.scale.x-1)<1e-6);
       present(1,.89);assert.ok(stock.scale.x>1.34&&stock.scale.z<.56);
+      for(const side of [.4,-.4]){
+        present(.1,.89,side);
+        assert.ok(Math.abs(stock.rotation.z)<.12,'passing glance');
+        present(1.6,.89,side);
+        assert.ok(stock.rotation.z*Math.sign(side)>.23,'lift the near corner');
+        const m=mesh.matrixWorld.elements;
+        assert.ok(Math.hypot(m[4],m[6])<.001,'let the hem hang vertically');
+        assert.ok(Math.abs(Math.hypot(m[4],m[5],m[6])-s.height*.45)<1e-6);
+        assert.equal(xyz.version,version);
+        present(1.4,.89);
+        assert.ok(Math.abs(stock.rotation.z)<.02,'lower at centre');
+      }
       present(1,.89,.4);present(1,.89,-.4);
       present(1,1.238);assert.ok(stock.scale.x<1.01&&f.marketBlend===1);
       present(1,.89);block(0,.65);present(1.8,.89);
@@ -514,4 +527,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, brief pedestrian pause, wagon priority, flask mouth and recessed base, turn away and return, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, cloth edge lift and gravity, brief pedestrian pause, wagon priority, flask mouth and recessed base, turn away and return, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');

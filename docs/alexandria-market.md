@@ -171,3 +171,13 @@ The Met records an indented base for the third-century Egyptian flask 1980.211.2
 Face west at (406,323) on the harbour road and wait one step from the glass counter. Once the flask is up, a passer-by briefly crossing your view makes the seller draw both hands towards the chest and look down. The display resumes without another lift. Leaving, a passing wagon or a longer obstruction prompts the seller to put the sample down. This applies at all sixteen stalls. During close inspection any obstruction triggers immediate withdrawal.
 
 Strabo, Geography 17.1.8, describes Alexandrian streets suitable for riders and wheeled traffic, well before the story. G. Majcherek’s report on the 2018 Kom el-Dikka season identifies shops opening onto the street in a second- to third-century building. These sources inform the street setting. The glass stall here in 262 CE, the traffic, the gestures and the 0.34-second pause threshold are speculative.
+
+### 2027-01-02　織物の端を見せてもらう
+
+大港への道で、(403,293) から東の縞帯、または (406,296) から北の市松の店に向く。台に近づき、左右どちらかに少しずれて止まると、商人がこちらに近い端を高く掲げる。正面に戻れば両手がそろう。布は手の動きに少し遅れて垂れる。手と裾の動きは簡略化した演出で、当時の売り方は不明。
+
+[ケルシー博物館の調査](https://sites.lsa.umich.edu/color-roman-egypt/textiles-baskets/)によると、カラニス出土の山羊毛布片 KM 11567 の帯には赤と黄の緯糸が交互に打ち込まれ、赤には茜が使われた。ひだの両斜面に二色が見えるようにした。羊毛の KM 22561 は赤と深い藍の市松。どちらも2～4世紀の比較資料で、アレクサンドリアの店での取り扱い、縞の幅、ひだの数は推定。糸の構造や市松の裏面の配色までは再現していない。
+
+Face east at (403,293) for stripes or north at (406,296) for checks. Approach the counter and pause to either side. The seller raises the nearer edge. Return to the centre to level the hands. The hem follows with a slight delay. The motion is a simplified interpretation of gravity and an imagined exchange.
+
+The Kelsey Museum identifies alternating yellow and madder-red wefts in the band of goat hair fragment KM 11567. Both colours now appear on each slope of a pleat. Wool fragment KM 22561 informs the red and deep indigo checks. These second- to fourth-century parallels come from Karanis. Sale in Alexandria, stripe width and pleating are conjectural. The model omits individual yarns and the colour reversal on the back of the checks.

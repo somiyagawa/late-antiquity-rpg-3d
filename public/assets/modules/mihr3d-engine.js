@@ -13214,6 +13214,14 @@ function mhMarketVisit(visible,hero,dt,people,buyerHeading){
       const phase=f.marketRoll||0;
       f.marketRoll=Math.max(0,Math.min(1,phase+dt*(f.marketBase?1.35:-1.65)));
     }
+    if(trade==='cloth'){
+      // Pause at the near corner to have that edge raised. Let the
+      // trailing hem catch up after the hands change direction.
+      const edge=show&&f.marketWait>=.18?Math.sign(yaw)*mhStep(.16,.4,Math.abs(yaw)):0;
+      const hand=f.marketEdge||0,hem=f.marketHem||0;
+      f.marketEdge=hand+(edge-hand)*(1-Math.exp(-dt*5));
+      f.marketHem=hem+(hand-hem)*(1-Math.exp(-dt*7));
+    }
     const tilt=trade==='glass'||trade==='baskets'||trade==='jars';
     if(tilt||trade==='cloth'||trade==='fish'||trade==='fruit'||trade==='papyrus'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
@@ -13327,6 +13335,24 @@ function mhMarketPose(fig,time){
     const width=1+.35*open,run=.013*width;
     const depth=Math.sqrt(.013*.013+.014*.014-run*run);
     stock.scale.set(width,1,depth/.014);
+    // Roll the line between the two grips about its midpoint. A rigid
+    // rotation would push the bottom of the cloth sideways like a board.
+    const edge=(fig.marketEdge||0)*open;
+    const roll=.26*edge+.055*turn;
+    stock.rotation.set(0,stock.rotation.y,roll,'YXZ');
+    const grip=.14,offset=grip*Math.sin(roll);
+    stock.position.x+=offset*Math.cos(stock.rotation.y);
+    stock.position.z-=offset*Math.sin(stock.rotation.y);
+    stock.position.y+=grip*(1-Math.cos(roll))+.016*Math.abs(edge);
+    // Change only the warp direction below the grip line. Keep its
+    // world length and the pleat cross section without vertex uploads.
+    const swing=.22*open*((fig.marketEdge||0)-(fig.marketHem||0));
+    const x=Math.sin(roll+swing)/width,y=Math.cos(roll+swing);
+    const sheet=stock.children[0];
+    sheet.matrixAutoUpdate=false;
+    sheet.matrix.set(1,x,0,-grip*x, 0,y,0,grip*(1-y), 0,0,1,0, 0,0,0,1);
+    sheet.matrixWorldNeedsUpdate=true;
+    o.head.rotation.z-=.09*edge;
   }
   // Ease the sample towards the chest before solving the two grips.
   // Fade out above the counter even if the visitor leaves mid-gesture.
@@ -22557,11 +22583,21 @@ if(spec.alexWalk?.trade){
     const point=(i,j)=>[(i-8)*.013,levels[j]+.009*((i-8)/8)**2,folds[i%4]];
     const colour=(i,j)=>{
       if(checks)return ((i>>1)+j)%2?'#982f2b':'#252c47';
-      return ground[j]||(i%2?'#dca843':'#a03825');
+      return ground[j];
     };
     // The shared figure material already draws both sides.
     for(let i=0;i<16;i++)for(let j=0;j<8;j++){
       const l=point(i,j),r=point(i+1,j),u=point(i,j+1),v=point(i+1,j+1);
+      // Alternate both weft colours within each pleat. A stripe tied
+      // to each face used to disappear at oblique viewing angles.
+      if(!checks&&j===3){
+        const mid=(a,b)=>a.map((v,k)=>(v+b[k])*.5);
+        const m=mid(l,r),n=mid(u,v);
+        for(const c of ['#a03825','#dca843'])if(!faces.has(c))faces.set(c,[]);
+        faces.get('#a03825').push(...l,...m,...u,...m,...n,...u);
+        faces.get('#dca843').push(...m,...r,...n,...r,...v,...n);
+        continue;
+      }
       const c=colour(i,j);
       if(!faces.has(c))faces.set(c,[]);
       faces.get(c).push(...l,...r,...u,...r,...v,...u);
