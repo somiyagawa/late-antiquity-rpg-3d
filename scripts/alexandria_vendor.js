@@ -46,15 +46,14 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
-    if(q.p.trade==='glass'||q.p.trade==='cloth'){
+    if(q.p.trade==='glass'||q.p.trade==='cloth'||q.p.trade==='fish'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
-      // to inspect the opening or weave. Withdraw to end the close view.
+      // to inspect the opening, weave or catch. Withdraw to end the close view.
       const aim=show?1-mhStep(.93,1.21,depth):0;
-      const glass=q.p.trade==='glass';
-      const value=(glass?f.marketTip:f.marketSpread)||0;
+      const control=q.p.trade==='glass'?'marketTip':q.p.trade==='fish'?'marketReach':'marketSpread';
+      const value=f[control]||0;
       const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
-      if(glass)f.marketTip=next;
-      else f.marketSpread=next;
+      f[control]=next;
     }
     f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
   }
@@ -90,6 +89,16 @@ function mhMarketPose(fig,time){
     o.torso.rotation.y+=.11*yaw;
     o.head.rotation.y=o.head.rotation.y*(1-look)+.72*yaw;
     o.head.rotation.x=o.head.rotation.x*(1-look)+look*(.028+.078*Math.sin(Math.PI*offer));
+  }
+  if(fish){
+    // Bring the level tray forward only after the elbows have lifted it.
+    // Keep both grips on the rails and retract before lowering.
+    const reach=(fig.marketReach||0)*mhStep(.36,.94,offer);
+    stock.rotation.x=0;
+    stock.rotation.z=0;
+    stock.position.z+=.036*reach;
+    stock.position.y+=.046*reach;
+    o.head.rotation.x+=.075*reach;
   }
   if(glass){
     // Pivot about the belly between the two hands. Keep the foot clear

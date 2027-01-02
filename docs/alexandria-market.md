@@ -84,3 +84,15 @@ The third-century Egyptian flask in The Met (1980.211.2), possibly from the Fayu
 Face north at (406,296) for red and dark blue checks or east at (403,293) for red and yellow stripes on brown. Wait for the seller to lift the sample, then move closer. The folds flatten as the hands move apart, increasing the visible width by up to 35%. Step back to let the seller gather the cloth. A passer-by can interrupt the display. The model preserves the length across each fold but does not simulate individual yarns or fingertips.
 
 The Kelsey Museum identifies paired warps and alternating red and yellow wefts on goat hair (KM 11567) and dark indigo rather than black in the wool taqueté checks (KM 22561). Both fragments come from Karanis in the Fayum and date to the second through fourth centuries CE. The Karanis tax rolls mention weavers and wool sellers. These records cannot establish the sale of either textile in Alexandria in 262. The enlarged patterns, shapes of the samples, shop locations and gestures are interpretive.
+
+## 2027-01-02　大港への道で魚を近くから見る
+
+(411,308) と (411,291) で西を向く。売り手が盆を持ち上げたら、連続移動で台にもう一歩寄る。売り手は盆を水平に保ったまま少し上げ、こちらへ差し出す。横に動けば盆ごと向きを変え、後ろへ引けば手元に戻す。人や荷車が間に入るといったん台に下ろす。売買や所持品の変更はない。
+
+- C. Adams, [Natural Resources in Roman Egypt, Fish and Fishing](https://livrepository.liverpool.ac.uk/3004639/1/Natural_Resources_BASP_FINAL.pdf#page=15) は、パピルスに残る私信や会計記録に鮮魚と保存魚が見えることを述べる。
+- [European Journal of Archaeology 26 (2023), p. 328 付近](https://doi.org/10.1017/eaa.2022.50) はエジプト沿岸にもボラ科が分布すると述べる。論文の出土資料はイスラーム期初期のカルメル海岸のもので、この市場の証拠には用いていない。
+- [FAO の現生ボラ Mugil cephalus の記載](https://www.fao.org/fishery/docs/CDrom/aquaculture/I1129m/file/en/en_flatheadgreymullet.htm) を参考に、青緑の背、銀白色の腹、体側の縦帯と二つの背びれを表現した。紀元262年のアレクサンドリアでの魚種・産地・保存状態は特定できない。三尾を互い違いに置く木の盆、帯の太さ、店の位置と商人の応対は演出。魚は盆に固定し、滑りは計算していない。
+
+Face west at (411,308) or (411,291). Wait for the seller to lift the tray, then walk closer in continuous movement. The seller raises the level tray and extends it towards you. Sidestep to turn the display or back away to let the seller draw it in. A passer-by or cart can interrupt the display.
+
+Adams discusses fresh and preserved fish in Roman Egyptian letters and accounts. The Carmel study is used only for the distribution of grey mullets along the Egyptian coast. Its early Islamic finds do not document Roman Alexandria. The blue-green back, silvery belly, stripes and two dorsal fins follow the FAO description of a modern flathead grey mullet. Species, origin and preservation in Alexandria in 262 CE are uncertain. The three alternating fish, enlarged markings, tray, stalls and gestures are interpretive. The fish do not slide on the tray.

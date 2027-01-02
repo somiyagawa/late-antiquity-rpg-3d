@@ -79,6 +79,50 @@ function checkSeller(id,trade,sex,heading){
     middle.x=q.slot.x+Math.sin(heading)*v+Math.cos(heading)*u;
     middle.z=q.slot.z+Math.cos(heading)*v-Math.sin(heading)*u;
   }
+  if(trade==='fish'){
+    assert.equal(stock.children.length,1);
+    const xyz=mesh.geometry.attributes.position;
+    assert.ok(xyz.count<=708*3);
+    // Five boards and two rails precede the batched fish.
+    const contact=new Set();
+    for(let i=7*36;i<xyz.count;i++){
+      const x=xyz.getX(i),y=xyz.getY(i),z=xyz.getZ(i);
+      assert.ok(Math.abs(x)<.094&&Math.abs(z)<.085&&y>=.014-1e-7&&y<.041);
+      if(Math.abs(y-.014)<1e-7)contact.add(Math.round(z/.055));
+    }
+    assert.equal(contact.size,3);
+    block(.5,.65);
+    for(const hz of [10,30,60]){
+      let t=0;
+      function inspect(seconds,v,u=0){
+        place(u,v);
+        for(let i=0;i<Math.round(hz*seconds);i++){
+          const reach=f.marketReach||0;
+          mhMarketVisit([q],hero,1/hz,people);
+          f.update(1/hz,t+=1/hz);f.root.updateMatrixWorld(true);
+          checkGrip();
+          assert.ok(Math.abs(f.marketReach-reach)<=5/hz);
+          assert.equal(stock.children[0],mesh);
+          assert.equal(stock.rotation.x,0);
+          assert.equal(stock.rotation.z,0);
+          assert.ok(new O().applyMatrix4(stock.matrixWorld).y>=.18875-1e-6);
+        }
+      }
+      inspect(2,1.238);
+      const start=stock.position.clone();
+      inspect(1,.89);
+      assert.ok(stock.position.z>start.z+.035&&stock.position.y>start.y+.045);
+      inspect(1,.89,.48);inspect(1,.89,-.48);
+      inspect(1,1.238);
+      assert.ok(Math.hypot(stock.position.y-start.y,stock.position.z-start.z)<.001);
+      inspect(1,.89);
+      block(0,.68);inspect(2,.89);
+      assert.ok(f.marketBlocked&&f.marketReach<.001&&f.marketBlend===0);
+      block(.5,.68);inspect(2,.89);
+      assert.ok(f.marketReach>.99);
+      inspect(2,-1);
+    }
+  }
   if(trade==='fruit'){
     assert.equal(stock.children.length,1);
     const xyz=mesh.geometry.attributes.position;
@@ -231,4 +275,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');

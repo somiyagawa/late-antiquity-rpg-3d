@@ -13176,15 +13176,14 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
-    if(q.p.trade==='glass'||q.p.trade==='cloth'){
+    if(q.p.trade==='glass'||q.p.trade==='cloth'||q.p.trade==='fish'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
-      // to inspect the opening or weave. Withdraw to end the close view.
+      // to inspect the opening, weave or catch. Withdraw to end the close view.
       const aim=show?1-mhStep(.93,1.21,depth):0;
-      const glass=q.p.trade==='glass';
-      const value=(glass?f.marketTip:f.marketSpread)||0;
+      const control=q.p.trade==='glass'?'marketTip':q.p.trade==='fish'?'marketReach':'marketSpread';
+      const value=f[control]||0;
       const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
-      if(glass)f.marketTip=next;
-      else f.marketSpread=next;
+      f[control]=next;
     }
     f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
   }
@@ -13220,6 +13219,16 @@ function mhMarketPose(fig,time){
     o.torso.rotation.y+=.11*yaw;
     o.head.rotation.y=o.head.rotation.y*(1-look)+.72*yaw;
     o.head.rotation.x=o.head.rotation.x*(1-look)+look*(.028+.078*Math.sin(Math.PI*offer));
+  }
+  if(fish){
+    // Bring the level tray forward only after the elbows have lifted it.
+    // Keep both grips on the rails and retract before lowering.
+    const reach=(fig.marketReach||0)*mhStep(.36,.94,offer);
+    stock.rotation.x=0;
+    stock.rotation.z=0;
+    stock.position.z+=.036*reach;
+    stock.position.y+=.046*reach;
+    o.head.rotation.x+=.075*reach;
   }
   if(glass){
     // Pivot about the belly between the two hands. Keep the foot clear
@@ -22468,14 +22477,62 @@ if(spec.alexWalk?.trade){
       g.computeVertexNormals();b.add(g,c);
     }
   }else if(kind==='fish'){
-    for(let j=-2;j<=2;j++)b.add(nn(.197,.012,.033),'#ac7246',{p:[0,.008,.034*j]});
-    for(const d of [-1,1])b.add(nn(.01,.031,.17),'#855433',{p:[.099*d,.016,0]});
+    // Keep the rails flush with the bottom of the slats. Three fish lie on their
+    // sides. Modern Mugil cephalus is a shape reference only (see notes).
+    for(let j=-2;j<=2;j++)b.add(nn(.188,.014,.034),j%2?'#ac7246':'#b67f50',{p:[0,.007,.034*j]});
+    for(const d of [-1,1])b.add(nn(.01,.032,.17),'#855433',{p:[.099*d,.016,0]});
+    const groups=new Map();
+    function face(c,...pts){
+      if(!groups.has(c))groups.set(c,[]);
+      const xyz=groups.get(c);
+      for(const p of pts)xyz.push(...p);
+    }
+    const back='#395e60',fin='#587577',silver='#d2ddd1';
+    const skin=['#afc6c1','#e7e6d2',silver,'#829c99','#607f81',back,'#608d90','#94adab'];
+    // x, thickness and depth in thousandths of figure height.
+    const profile=[[-61,4,5],[-47,6,8],[-26,10,14],[0,12,17],
+      [24,12,17],[43,11,15],[60,9,13],[72,6,9],[77,3,5]];
     for(let j=-1;j<=1;j++){
       const d=j?-1:1;
-      b.add(_i(.019,10,6),'#8dabae',{p:[d*.011,.031,j*.052],s:[3.53,.87,1.11]});
-      for(const a of [-1,1])b.add(_i(.008,6,4),'#56696c',
-        {p:[-d*.065,.024,j*.052+.008*a],s:[2.47,.42,.88],r:[0,d*a*.49,0]});
-      b.add(_i(.0042,6,4),'#302923',{p:[d*.059,.043,j*.052]});
+      const at=(x,y,z)=>[d*x*.001,.026+y*.001,j*.055+d*z*.001];
+      const rows=profile.map(([x,h,r])=>Array.from({length:8},(_,i)=>
+        at(x,h*Math.cos(i*Math.PI/4),r*Math.sin(i*Math.PI/4))));
+      for(let i=0;i<8;i++){
+        const k=(i+1)%8;
+        for(let n=1;n<rows.length;n++){
+          const a=rows[n-1],c=rows[n];
+          face(skin[i],a[i],a[k],c[i],a[k],c[k],c[i]);
+        }
+        face(fin,rows[0][k],rows[0][i],at(-63,0,0));
+        face('#728989',rows[8][i],rows[8][k],at(79,0,0));
+      }
+      // Forked tail, two separate dorsal fins, anal and folded pectoral.
+      for(const s of [-1,1]){
+        face(fin,at(-57,0,5*s),at(-86,-4,17*s),at(-76,-4,0),
+          at(-57,0,5*s),at(-76,-4,0),at(-57,0,0));
+      }
+      face(back,at(15,0,-16),at(3,-3,-24),at(-3,0,-16),
+        at(-22,0,-14),at(-38,-4,-21),at(-39,0,-9));
+      face(fin,at(-18,0,14),at(-37,-3,20),at(-36,0,10));
+      face('#527a7b',at(40,11.6,-2),at(15,12.6,1),at(38,11.6,5));
+      for(const z of [-5,6]){
+        for(let n=2;n<5;n++){
+          const [x,h]=profile[n], [u,v]=profile[n+1];
+          const mark=(a,t,l)=>at(a,t+.27-.29*Math.abs(l),l);
+          face('#779996',mark(x,h,z),mark(x,h,z+1.3),mark(u,v,z),
+            mark(u,v,z),mark(x,h,z+1.3),mark(u,v,z+1.3));
+        }
+      }
+      for(let i=0;i<8;i++){
+        const eye=(k,r)=>at(59+r*Math.cos(k*Math.PI/4),9.5-.13*r*Math.cos(k*Math.PI/4)-.28*Math.abs(r*Math.sin(k*Math.PI/4)-2),r*Math.sin(k*Math.PI/4)-2);
+        face('#d4b36b',eye(i,4),eye(i+1,4),eye(i,2.6),eye(i+1,4),eye(i+1,2.6),eye(i,2.6));
+        face('#182b32',eye(i,2.6),eye(i+1,2.6),eye(0,0));
+      }
+    }
+    for(const [c,xyz] of groups){
+      const g=new T.Geometry();
+      g.setAttribute('position',new T.Attribute(new Float32Array(xyz),3));
+      g.computeVertexNormals();b.add(g,c);
     }
   }else if(kind==='fruit'){
     // Palm-leaf colours after Karanis KM 3364. The vessel shape and
