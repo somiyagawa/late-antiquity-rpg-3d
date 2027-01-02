@@ -7913,7 +7913,7 @@ function axMarketGoods(s,k,origin){
           span(DX0 + .18, 78.0, DZN + .18, DZS - .30, DH, .20, lime2);
           e.prism(xi(78.75, DZS + .48, .34, 7), .01, .16, lime3, ASH);
           // the bull: black, with a white forehead and a small white mark on the flank, facing west towards the visitors
-          {
+          if (!h.liveApis) {
             const [bx, bz] = [BULL[0] + .5, BULL[1]], hide = St('#2a221c'), hide2 = St('#3a3028');
             box(bx + .02, .50, bz, .82, .38, .48, hide); box(bx + .06, .78, bz, .68, .24, .43, hide2); // deep barrel and rounded back
             box(bx + .47, .48, bz, .32, .42, .43, hide); box(bx + .64, .55, bz, .16, .32, .34, hide2); // pelvis narrowing to the rump
@@ -7933,8 +7933,8 @@ function axMarketGoods(s,k,origin){
               box(bx + dx + bend - .025, 0, bz + dz, .14, .075, .16, St('#17120f'));                      // cloven hoof mass and ground contact
             }
             box(bx + .73, .43, bz, .045, .44, .045, hide); box(bx + .75, .20, bz, .09, .10, .09, hide2); // tail and tuft
-            for (let i = 0; i < 9; i++) e.quad([79 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], [79 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], straw, EA, [82, -5, 38]);
           }
+          for (let i = 0; i < 9; i++) e.quad([79 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], [79 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], straw, EA, [82, -5, 38]);
           // The Apis building in the later 3rd century: a roofless, partially robbed stone ruin. Excavation found four long parallel
           // rooms and five lion beds; two calcite beds are in situ in the final phase. The latest levels indicate dismantling for stone
           // in the 1st–2nd centuries AD, so no jars, linen stores or working embalmer are reconstructed here (Jones 1990; Chapman 2017).
@@ -8003,6 +8003,7 @@ function axMarketGoods(s,k,origin){
           // beyond the map to the east: the court and the town go on (estimates)
           for (let i = 0; i < 12; i++) box(100 + hash(i, 13) * 60, 0, 20 + hash(i, 14) * 40, 5 + hash(i, 15) * 5, 2 + hash(i, 16) * 2, 5 + hash(i, 17) * 4, [mud, mud2, mud3][i % 3], MB);
         };
+        window.MH_TRUE_SCALE[PZ].apis = {x: BULL[0] + .5, y: .03, z: BULL[1]};
         // the crowd: people on the dromos, in the gate, at the court of Apis and in the lanes (estimates)
         {
           let seed = 607; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296, pick = (a) => a[Math.floor(rnd() * a.length)];

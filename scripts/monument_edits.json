@@ -226,5 +226,17 @@
   [
     "    lore(lantern, 'fire', 4, 6, 'stoneblock', '火の守り方', 'プリニウスとヨセフスは夜の火を伝えるが、3世紀に何を燃料とし、どのように灯室まで運び、どう火を保ったかを具体的に記す同時代の史料は確認できない。灯室の炉と火はゲーム上の表現で、のちに語られた「鏡」の伝承も採っていない。', SRC.pliny, '1世紀の記述／燃料と方法は不詳');\n",
     "    lore(lantern, 'fire', 4, 6, 'stoneblock', '火床の位置と比較遺構', 'プリニウス『博物誌』36.83は夜間に絶えず燃える複数の火を記すが、円筒層のどこに火床があり、3世紀に何を燃やし、どう運び上げたかは伝えない。CEAlexも頂像と火が同じ場所を占める難点から、火の正確な位置を未決着とする。中央の砂岩板と灰床は、前6世紀ファナリ灯台の円塔中央で確認された耐火性砂岩の炉床を比較例にした限定的復元で、ファロス自体の出土遺構ではない。黒い燃料片は材質を特定せず、鏡・滑車・燃料運搬路も表していない。', SRC.pharosAncientLights, '古代文献＋比較遺構／位置・燃料・運搬は未確認');\n"
+  ],
+  [
+    "          {\n            const [bx, bz] = [BULL[0] + .5, BULL[1]], hide = St('#2a221c'), hide2 = St('#3a3028');",
+    "          if (!h.liveApis) {\n            const [bx, bz] = [BULL[0] + .5, BULL[1]], hide = St('#2a221c'), hide2 = St('#3a3028');"
+  ],
+  [
+    "            for (let i = 0; i < 9; i++) e.quad([79 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], [79 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], straw, EA, [82, -5, 38]);\n          }",
+    "          }\n          for (let i = 0; i < 9; i++) e.quad([79 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36 + hash(i, 6) * 4], [79.6 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], [79 + hash(i, 5) * 6, .035, 36.3 + hash(i, 6) * 4], straw, EA, [82, -5, 38]);"
+  ],
+  [
+    "        // the crowd: people on the dromos, in the gate, at the court of Apis and in the lanes (estimates)",
+    "        window.MH_TRUE_SCALE[PZ].apis = {x: BULL[0] + .5, y: .03, z: BULL[1]};\n        // the crowd: people on the dromos, in the gate, at the court of Apis and in the lanes (estimates)"
   ]
 ]

@@ -1,0 +1,119 @@
+// Memphis, south court. Strabo 17.1.31: black coat, white forehead and a few
+// small white areas, occasional display in the court. Their shape, the animal's
+// proportions and its response to visitors are artistic choices. Continuity in
+// Adda's time is uncertain (Marković, JEA, doi:10.1177/0307513319856863).
+// Keep the older fallback and the two occupied cells in the site template.
+function mhApisCourt(group, site, mat, sink) {
+  const root=new ei();
+  root.name='memphis-apis';
+  root.position.set(site.x,site.y,site.z);
+  root.scale.setScalar(.5); // two metres per cell, local +Z faces west
+  root.rotation.y=-Math.PI/2;
+  const hide=Ee('#292323'), dark=Ee('#191719'), soft=Ee('#39302e');
+  const white=Ee('#eee3ce'), horn=Ee('#c1a883'), tip=Ee('#604b39'), hoof=Ee('#211b18');
+  function part(parent,name,x,y,z,draw){
+    const m=new Nc(),S=mhSculptor(m,p=>p,0);
+    draw(S,m);
+    const g=new Vt();
+    for(const [key,data] of [['position',m.p],['normal',m.n],['color',m.c]])
+      g.setAttribute(key,new pt(data,3));
+    g.setAttribute('sway',new pt(new Float32Array(m.p.length/3),1));
+    g.computeBoundingSphere();
+    sink.push(g);
+    const mesh=new Gt(g,mat);
+    mesh.name=name;mesh.castShadow=mesh.receiveShadow=true;
+    mesh.position.set(x,y,z);parent.add(mesh);
+    return mesh;
+  }
+  function oval(S,x,y,z,w,h,d,c){
+    S.loft('y',[[y-h,x,z,.002,.002],[y-h*.64,x,z,w*.78,d*.78],
+      [y,x,z,w,d],[y+h*.64,x,z,w*.78,d*.78],[y+h,x,z,.002,.002]],c,{rows:6,sides:10,q:1});
+  }
+  part(root,'barrel',0,0,0,(S,m)=>{
+    mhTube(S,0,[[1.08,-1.02,.12,.17,.18],[1.08,-.89,.311,.31,.31],
+      [1.095,-.68,.364,.34,.38],[1.05,-.42,.32,.33,.36],
+      [1.045,-.12,.39,.34,.466],[1.069,.21,.408,.34,.48],
+      [1.124,.51,.371,.37,.49],[1.13,.68,.31,.316,.39],
+      [1.14,.81,.192,.18,.26]],hide,{rows:26,sides:20,rough:.003,grain:14});
+    // The pale patch belongs to the coat, without a raised white slab.
+    for(let i=0;i<m.p.length;i+=3){
+      const x=m.p[i],y=m.p[i+1],z=m.p[i+2];
+      if(x>=-.26)continue;
+      const edge=((y-1.06)/.113)**2+((z+.22+.36*(y-1.06))/.151)**2;
+      const pale=1-mhStep(.42,1.39,edge);
+      for(let k=0;k<3;k++)m.c[i+k]+=(white[k]-m.c[i+k])*pale;
+    }
+    for(const d of [-1,1])for(const fore of [true,false]){
+      const x=d*(fore?.227:.242),z=(fore?.543:-.71)+d*(fore?.044:-.067);
+      // Cannon bone, carpus or hock, then the broad shoulder or hindquarter.
+      S.loft('y',[[.084,x,z,.057,.065],[.16,x,z-.02,.061,.072],
+        [.31,x,z-.035,.046,.056],[.457,x,z-(fore?0:.117),.074,.087],
+        [.62,x,z+(fore?-.055:.02),.093,.12],[.84,x,z+(fore?-.05:.073),.144,.216],
+        [1.045,x*.86,z,.18,.249],[1.26,x*.74,z,.106,.123]],hide,{rows:17,sides:10});
+      for(const split of [-1,1]){
+        const u=x+split*.036;
+        S.loft('y',[[0,u,z+.026,.033,.092],[.035,u,z+.025,.035,.094],
+          [.093,u,z,.031,.065],[.121,u,z-.012,.024,.048]],hoof,{rows:4,sides:8,q:.65,cap0:true,cap1:true});
+      }
+    }
+  });
+  const head=part(root,'neck and head',0,1.19,.64,(S,m)=>{
+    mhTube(S,0,[[0,-.24,.31,.29,.395],[.021,.02,.284,.31,.364],
+      [.053,.252,.216,.245,.272],[.09,.451,.176,.174,.19]],hide,{rows:12,sides:14});
+    // Thin folded dewlap under the throat.
+    mhTube(S,0,[[-.235,-.03,.069,.10,.16],[-.31,.145,.05,.13,.20],
+      [-.224,.32,.048,.164,.13],[-.072,.472,.049,.113,.105]],soft,{rows:10,sides:8});
+    const start=m.p.length;
+    mhTube(S,0,[[.08,.34,.15,.132,.18],[.116,.479,.197,.19,.223],
+      [.05,.609,.179,.169,.155],[-.085,.738,.126,.115,.107],
+      [-.182,.833,.125,.091,.082]],hide,{rows:16,sides:18});
+    for(let i=start;i<m.p.length;i+=3){
+      const x=m.p[i],y=m.p[i+1],z=m.p[i+2];
+      if(z>.54&&y>.036&&Math.abs(x)<.019+.33*y&&z>.72-.69*y)
+        for(let k=0;k<3;k++)m.c[i+k]=white[k];
+    }
+    oval(S,0,-.187,.838,.146,.103,.127,Ee('#544442'));
+    for(const d of [-1,1]){
+      oval(S,d*.073,-.166,.94,.033,.024,.023,dark);
+      oval(S,d*.163,.095,.619,.041,.034,.049,soft);
+      oval(S,d*.183,.093,.636,.024,.022,.028,Ee('#120e0b'));
+      oval(S,d*.201,.10,.647,.005,.005,.005,white);
+      S.loft('y',[[.174,d*.107,.468,.078,.086],[.279,d*.194,.46,.064,.069],
+        [.354,d*.279,.48,.043,.048],[.435,d*.325,.533,.025,.028],
+        [.512,d*.316,.598,.003,.003]],horn,{rows:10,sides:9,cell:j=>j>6?tip:horn});
+    }
+  });
+  const jaw=part(head,'jaw',0,-.066,.558,S=>{
+    mhTube(S,0,[[0,0,.123,.08,.08],[-.095,.107,.115,.064,.081],
+      [-.198,.236,.096,.054,.055],[-.217,.306,.068,.033,.038]],soft,{rows:8,sides:10});
+  });
+  const ears=[-1,1].map(d=>part(head,'ear',d*.137,.086,.462,S=>{
+    S.loft('z',[[0,0,0,.029,.03],[.035,.095*d,.023,.061,.066],
+      [.088,.18*d,.042,.043,.048],[.099,.255*d,.064,.005,.004]],hide,{rows:7,sides:9});
+  }));
+  const tail=part(root,'tail',0,1.284,-.92,S=>{
+    mhTube(S,0,[[0,0,.042,.046,.044],[-.205,-.121,.029,.031,.03],
+      [-.48,-.154,.024,.025,.022],[-.82,-.136,.015,.016,.018]],soft,{rows:10,sides:7});
+    oval(S,0,-.875,-.128,.051,.15,.044,dark);
+  });
+  group.add(root);
+  let look=0,wake=0;
+  return (player,dt,t)=>{
+    const forward=site.x-player.x,side=player.z-site.z;
+    const distance=Math.hypot(forward-.44,side);
+    if(distance>18){root.visible=false;look=wake=0;return}
+    root.visible=true;
+    const near=(1-mhStep(1.05,3.5,distance))*mhStep(-.75,.25,forward);
+    const gain=1-Math.exp(-Math.min(dt,.125)*4);
+    wake+=(near-wake)*gain;
+    look+=(near*yt(Math.atan2(side,Math.max(.18,forward-.31)),-.64,.64)-look)*gain;
+    const chew=.5+.5*Math.cos(t*3.83),sweep=Math.max(0,Math.sin(t*.86))**14;
+    head.rotation.set(.18-.26*wake+.043*Math.sin(t*1.21),look+.044*Math.sin(t*.79),.042*look);
+    jaw.rotation.set(.063*chew*(1-.76*wake),.028*Math.sin(t*3.83),0);
+    for(let i=0;i<2;i++){
+      const d=i?1:-1,prick=.22*wake+.19*d*look;
+      ears[i].rotation.set(0,-d*prick,d*(prick-.19+.32*Math.max(0,Math.sin(t*2.4+i*3))**22));
+    }
+    tail.rotation.z=.09*Math.sin(t*1.14)+.54*sweep*Math.sin(t*5.3);
+  };
+}

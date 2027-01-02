@@ -4,7 +4,8 @@
     "parts": {
       "{{motion}}": "street_motion.js",
       "{{crowd}}": "street_crowd.js",
-      "{{act}}": "street_act.js"
+      "{{act}}": "street_act.js",
+      "{{apis}}": "memphis_apis.js"
     },
     "edits": [
       [
@@ -58,6 +59,22 @@
       [
         "o.head.rotation.x=this.look.y+.04*c;if(this.spec.quayHand",
         "o.head.rotation.x=this.look.y+.04*c;if(this.spec.nearPortrait&&!this.spec.walkJoints&&!this.spec.alexWalk)mhListen(this,t,M);if(this.spec.quayHand"
+      ],
+      [
+        "function mhAnimalParts(kind, o = {}) {",
+        "{{apis}}\nfunction mhAnimalParts(kind, o = {}) {"
+      ],
+      [
+        "templeStoneCarver,portFront:mhPortFront});const mole=",
+        "templeStoneCarver,portFront:mhPortFront,liveApis:true});const mole="
+      ],
+      [
+        "e.seaSheet&&mhSeaSheet(e,c,d,h,s);try{let HZ=e.__src||e;",
+        "e.seaSheet&&mhSeaSheet(e,c,d,h,s);\nconst apis=e.id==='memphis_ptah_south'&&window.MH_TRUE_SCALE?.[e.id]?.apis;\nif(apis)d.apis=mhApisCourt(c,apis,s.scatter,h);\ntry{let HZ=e.__src||e;"
+      ],
+      [
+        "/*mh-crowd*/Re.__mhAt=Q;",
+        "qe?.apis?.(Q,ee,De);\n/*mh-crowd*/Re.__mhAt=Q;"
       ]
     ]
   },
