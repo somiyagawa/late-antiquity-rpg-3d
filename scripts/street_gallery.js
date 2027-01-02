@@ -79,6 +79,38 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_herodotus2', key:'scene_baris', image:'./assets/scenes/baris-9cb0b88f91.jpg',
+      related:['scene_traianus'],
+      title:['貨物船バリスの板を継ぐ','Joining the planks of a baris'],
+      period:['前5世紀の記述とナイルデルタの出土例','A fifth-century BCE account and a Nile Delta wreck'],
+      alt:['褐色の船板を積み重ねた上に、平たいほぞが三つ突き出す。次の板を両手で支えて穴を合わせるところ。','Three flat wooden tenons project from the top edge of the brown hull. Two hands guide the next plank into place.'],
+      caption:['板の縦の継ぎ目を目で追うと、上下の段で位置がずれています。ヘロドトスは短いアカシア材をこうして並べる様子を、煉瓦積みにたとえました。','Follow the upright seams. Each falls between those in the row below. Herodotus compared this arrangement of short acacia planks to courses of bricks.'],
+      evidence:['トニス・ヘラクレイオンの第17号船では、板の縁に四角い穴を掘り、長いほぞを何段もの板に通していました。図で見えるのは先端だけです。内側の継ぎ目にはパピルスを詰めて水を防ぎました。','On Ship 17 at Thonis-Heracleion, long wooden tenons ran through rectangular channels in the edges of several courses of planks. Only the tips show here. Papyrus sealed the seams inside.'],
+      limits:['ほぞの位置と間隔、作業の手順、岸辺は想像です。第17号船は古代の比較例です。別図に描いたローマ期の河港の小舟に同じ工法を想定していません。','The spacing of the tenons, the working sequence and the riverbank are imagined. Ship 17 is an early comparison. The boat in the Roman harbour scene need not share this construction.'],
+      source:['A. Belov「バリス型船の航行域について」第4段落','A. Belov, A Note on the Navigation Space of the Baris-Type Ships from Thonis-Heracleion, para. 4'],
+      url:'https://www.ancientportsantiques.com/wp-content/uploads/Documents/ETUDESarchivees/Navires/Documents/Belov2014-BarisShip.pdf#page=3',
+      note:['第17号船の調査と、長さが2 mに達するほぞの解釈。','Ship 17 and the interpretation of tenons reaching two metres in length.'],
+      textTitle:['ヘロドトス『歴史』第2巻96節','Herodotus, Histories 2.96'],
+      textUrl:'https://cts.perseids.org/read/greekLit/tlg0016/tlg001/perseus-eng2/2.96.1-2.96.5',
+      textNote:['アカシア材の並べ方、目張りと川の流れを使った航行。','Arrangement of acacia timbers, caulking and navigation with the current.']
+    },
+    {
+      id:'lm_babylon_riverside', key:'scene_traianus', image:'./assets/scenes/traianus-b4003187b5.jpg',
+      cityId:'babylon', city:['バビロン河港','Babylon in Egypt'], related:['scene_baris'],
+      title:['水位に合わせたバビロン河港の石段','The stepped quay at Babylon in Egypt'],
+      period:['エジプト、紀元3世紀中頃の想像図','Egypt · imagined view in the mid-third century CE'],
+      alt:['ナイル河港で石段が弧を描いて運河の奥へ続く。舟の上と段の上に立つ二人が両耳の壺を手渡す。','Curving stone steps lead into a canal at the Nile harbour. Two workers pass a jar with two handles between a boat and the steps.'],
+      caption:['川の水が今より一段上まで来たら、どこで壺を受け取るでしょう。トラヤヌス帝の時代に整備された岸壁には、水位が変わっても舟に近づける石段がありました。','If the water rose one step, where would you stand to take the jar? Steps in the quay built under Trajan allowed people to reach boats as the river level changed.'],
+      evidence:['現在のオールド・カイロで、運河入口の石壁と、角が丸く段をなす岸壁が見つかりました。ナイル側の段の高さは一段約40 cm、運河の幅は約40 mと報告されています。','Excavations in Old Cairo revealed stone walls at the canal entrance and a rounded, stepped quay corner. The Nile frontage had rises of about 40 cm. The reported canal width is about 40 m.'],
+      limits:['曲がり角と運河を一つの眺めにまとめました。段数、倉庫、舟、荷役と水位は推定です。河港を囲む大城塞は紀元300年頃の建設なので描いていません。','The view combines the quay corner and canal. The step count, warehouses, boat, cargo handling and water level are conjectural. The fortress around the harbour dates to about 300 CE and is omitted.'],
+      source:['P. Sheehan、紅海研究会議録第5集、第12章','P. Sheehan, Proceedings of Red Sea Project V, chapter 12'],
+      url:'https://www.academia.edu/24678520/BAR_International_Series_2346_2012_Navigated_Spaces_Connected_Places_Proceedings_of_Red_Sea_Project_V',
+      note:['図12.3・12.6。石段と港の南西隅、運河の幅。','Figs. 12.3 and 12.6. Steps, southwest corner of the harbour and canal width.'],
+      textTitle:['P. Sheehan『エジプトのバビロン』概要','P. Sheehan, Babylon of Egypt, abstract'],
+      textUrl:'https://academic.oup.com/cairo-scholarship-online/book/15452',
+      textNote:['紀元110年頃の河港と300年頃の要塞を区別。','Harbour around 110 CE and fortress around 300 CE.']
+    },
+    {
       id:'papyrus_isis', key:'scene_sistrum', image:'./assets/scenes/sistrum-c975a391b5.jpg',
       related:['scene_abaton'],
       title:['猫を頂く弓形のシストルム','An arc sistrum crowned by a cat'],

@@ -43,6 +43,8 @@ async function test() {
   assert.equal(g.artKeyForDiscovery({id:'w_athens_parthenon'}),'plate_w_athens_parthenon');
   const slot = byId('discoveryReconstruction');
   for (const [id, key, link, refs] of [
+    ['papyrus_herodotus2','scene_baris','scene_traianus',2],
+    ['lm_babylon_riverside','scene_traianus','scene_baris',2],
     ['papyrus_isis','scene_sistrum','scene_abaton',2],
     ['philae_hadrian','scene_abaton','scene_sistrum',1],
     ['papyrus_athpol','scene_klepsydra','scene_tholos',2],
@@ -60,7 +62,7 @@ async function test() {
     assert.equal(rows.length, 1);
     const row = rows[0];
     assert.equal(row.sources.length, refs);
-    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
+    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
     const bytes = fs.readFileSync(path.join(__dirname, '../public', row.image));
     assert.ok(bytes.length < 160 * 1024 && bytes[0] === 255 && bytes[1] === 216);
     for (const lang of ['en','grc','cop','ja']) {
@@ -114,6 +116,7 @@ async function test() {
       renderDiscoveryReconstruction:()=>{throw Error('unexpected fallback');}
     });
   for(const [roll,shelf,key] of [
+    ['herodotus2','history','scene_baris'],
     ['isis','egypt','scene_sistrum'],
     ['athpol','philosophy','scene_klepsydra'],
     ['measure','astronomy','scene_skaphe'],
@@ -124,8 +127,8 @@ async function test() {
     assert.ok(byId('discoveryDiagram').innerHTML.includes('papyrusCol'));
     assert.equal(slot.children[0].children[0].src,landmarks.find(r=>r.key===key).image);
   }
-  assert.equal(knowledge,4);
-  assert.equal(saves,4);
-  console.log('Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
+  assert.equal(knowledge,5);
+  assert.equal(saves,5);
+  console.log('Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });
