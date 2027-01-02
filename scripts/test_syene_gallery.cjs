@@ -51,6 +51,8 @@ async function test() {
     ['w_hermopolis_tuna','scene_tunasteps','scene_votivebird',2],
     ['papyrus_john','scene_ropebed','scene_durafont',3],
     ['lm_dura_church','scene_durafont','scene_ropebed',2],
+    ['papyrus_pneumatica','scene_coinflow','scene_belwater',1],
+    ['palmyra_bel_court_court','scene_belwater','scene_coinflow',2],
     ['papyrus_thomas','scene_splitlog','scene_oxmounds',3],
     ['w_oxyrhynchus_logia','scene_oxmounds','scene_splitlog',2],
     ['papyrus_odyssey','scene_distaff','scene_dyeport',2],
@@ -82,7 +84,7 @@ async function test() {
     assert.equal(rows.length, 1);
     const row = rows[0];
     assert.equal(row.sources.length, refs);
-    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='w_oxyrhynchus_logia'?'w_oxyrhynchus':id==='lm_dura_church'?'dura':id==='w_hermopolis_tuna'?'w_hermopolis':id==='w_cyrene_zeus'?'w_cyrene':id==='w_ephesus_celsus'?'w_ephesus':id==='w_tyre_purple'?'w_tyre':id==='w_carthage_cothon_quay'?'w_carthage':id==='w_pergamon_galen'?'w_pergamon':id==='w_bostra_theatre'?'w_bostra':id==='w_ankyra_baths'?'w_ankyra':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
+    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='palmyra_bel_court_court'?'palmyra':id==='w_oxyrhynchus_logia'?'w_oxyrhynchus':id==='lm_dura_church'?'dura':id==='w_hermopolis_tuna'?'w_hermopolis':id==='w_cyrene_zeus'?'w_cyrene':id==='w_ephesus_celsus'?'w_ephesus':id==='w_tyre_purple'?'w_tyre':id==='w_carthage_cothon_quay'?'w_carthage':id==='w_pergamon_galen'?'w_pergamon':id==='w_bostra_theatre'?'w_bostra':id==='w_ankyra_baths'?'w_ankyra':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
     const bytes = fs.readFileSync(path.join(__dirname, '../public', row.image));
     assert.ok(bytes.length < 160 * 1024 && bytes[0] === 255 && bytes[1] === 216);
     for (const lang of ['en','grc','cop','ja']) {
@@ -150,6 +152,7 @@ async function test() {
     ['pindar','lyric','scene_reins'],
     ['thoth','egypt','scene_votivebird'],
     ['john','christian','scene_ropebed'],
+    ['pneumatica','mathematics','scene_coinflow'],
     ['thomas','christian','scene_splitlog'],
     ['odyssey','epic','scene_distaff'],
     ['appian','history','scene_egadi'],
@@ -167,8 +170,8 @@ async function test() {
     assert.ok(byId('discoveryDiagram').innerHTML.includes('papyrusCol'));
     assert.equal(slot.children[0].children[0].src,landmarks.find(r=>r.key===key).image);
   }
-  assert.equal(knowledge,15);
-  assert.equal(saves,15);
-  console.log('Thomas, Oxyrhynchus, John, Dura, Thoth, Hermopolis, Pindar, Cyrene, Pinakes, Ephesus, Odyssey, Tyre, Appian, Carthage, Pergamon, Galen, Bostra, drama, Ancyra, Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
+  assert.equal(knowledge,16);
+  assert.equal(saves,16);
+  console.log('Hero, Palmyra, Thomas, Oxyrhynchus, John, Dura, Thoth, Hermopolis, Pindar, Cyrene, Pinakes, Ephesus, Odyssey, Tyre, Appian, Carthage, Pergamon, Galen, Bostra, drama, Ancyra, Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

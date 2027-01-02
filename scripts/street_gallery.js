@@ -79,6 +79,36 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_pneumatica', key:'scene_coinflow', image:'./assets/scenes/coinflow-1653641df8.jpg',
+      related:['scene_belwater','study-palmyra_bel_court_court'],
+      title:['硬貨一枚で水が流れる箱','One coin starts the flow'],
+      period:['アレクサンドリアのヘロン『気体装置』、紀元1世紀','Hero of Alexandria, Pneumatics, first century CE'],
+      alt:['手が青銅色の箱の細い口に硬貨をかざし、管から素焼きの鉢に水が流れている。','A hand holds a coin over a slot in a bronze-coloured chest. Water runs from a pipe into an earthenware bowl.'],
+      caption:['硬貨が落ちると、箱の中で何が動くのでしょう。受け皿が下がると、てこの反対側でふたが上がり、管から水が出ます。硬貨が皿から滑り落ちると、ふたは元に戻ります。','What moves inside the chest? The coin pushes a plate down. The opposite end of a lever lifts a lid and water flows through a pipe. When the coin slips off, the lid drops back.'],
+      evidence:['ヘロンは五ドラクマの硬貨を例に挙げます。ふたは空の皿より重く、硬貨を載せた皿より軽くするのが仕掛けの要点です。','Hero specifies a five-drachma coin. The lid must weigh more than the empty plate but less than the plate with the coin on it.'],
+      limits:['挿入直前と水が流れる時を一図にまとめました。青銅の外装、植物文様、受け鉢は想像です。特定の神殿で出土した装置の写生ではありません。','The picture combines insertion and discharge. The bronze casing, palmettes and bowl are imagined. The design comes from a text, not a machine excavated at a particular temple.'],
+      source:['ヘロン『気体装置』ウッドクロフト英訳 第21項、37頁・図21','Hero, Pneumatics, trans. B. Woodcroft, no. 21, p. 37, fig. 21'],
+      url:'https://www.gutenberg.org/cache/epub/77400/pg77400-images.html#Sec_21',
+      note:['投入口、てこの皿とふたの重さ、給水の始まりと止まり方。','The slot, relative weights of plate and lid, and how the flow starts and stops.']
+    },
+    {
+      id:'palmyra_bel_court_court', key:'scene_belwater', image:'./assets/scenes/belwater-27d6ed45c5.jpg',
+      cityId:'palmyra', city:['パルミラ','Palmyra'], photoKey:'study-palmyra_bel_court_court',
+      related:['scene_coinflow','study-palmyra_bel_court_court'],
+      title:['ベール神殿の水盤から見た列柱','The colonnades from the basin at Bel’s sanctuary'],
+      period:['シリア、パルミラ。紀元1〜2世紀に整備された神域を3世紀の姿で想像','Palmyra, Syria. A third-century view imagined from the first- and second-century sanctuary'],
+      alt:['石の縁をめぐらせた水盤に柱が映る。右の階段の上に神殿の高い列柱、奥に中庭を囲む柱廊が続く。','Columns reflect in a stone basin. Tall columns rise above the steps at right. A lower portico runs across the far side of the court.'],
+      caption:['水面に映った柱を目でたどってみましょう。右の階段を上がった先は神殿の基壇です。奥の低い柱廊は、広い中庭の縁に沿って建っていました。','Follow the reflections up from the water. The steps at right lead to the temple podium. The low portico in the distance marks the edge of the court.'],
+      evidence:['一辺約200メートルの神域には、紀元32年に奉献された神殿のほか、祭壇、会食の場、水盤がありました。水盤は供物を捧げる前の清めに使われたと解釈されています。','The precinct, about 200 metres on each side, included the shrine dedicated in 32 CE, an altar, a banqueting space and a basin. Scholars interpret the basin as a place for purification before an offering.'],
+      limits:['水盤の縁の曲線、水位、人物と視点は想像です。ヘロンの仕掛けと比べられるのは神域での水の使い方です。この中庭に硬貨式の装置があったことを示す資料は確認できません。','The curve of the rim, water level, visitors and viewpoint are imagined. The comparison concerns water in ritual settings. The evidence cited here does not place Hero’s coin device at Palmyra.'],
+      source:['A. M. スミス2世『ローマ時代のパルミラにおけるアイデンティティ、共同体、国家形成』（2004年）','Andrew M. Smith II, Identity, Community, and State Formation at Roman Palmyra (2004)'],
+      url:'https://api.drum.lib.umd.edu/server/api/core/bitstreams/f9a8ecdd-e169-4200-b1eb-da13d4fb77da/content#page=144',
+      note:['神殿の基壇とコリント式の柱、中庭の水盤と祭壇の遺構。','The podium, Corinthian columns and remains of the courtyard basin and altar.'],
+      textTitle:['M. Gawlikowski「パルミラの神々」（1990年）','M. Gawlikowski, Les dieux de Palmyre (1990)'],
+      textUrl:'https://doi.org/10.11588/propylaeumdok.00004967',
+      textNote:['神域の広さ、柱廊、神殿の奉献年、清めの水盤と会食の建物。','Dimensions, porticoes, dedication, basin and banquet building.']
+    },
+    {
       id:'papyrus_thomas', key:'scene_splitlog', image:'./assets/scenes/splitlog-6e4a234ed1.jpg',
       related:['scene_oxmounds','plate_w_oxyrhynchus_logia'],
       title:['石を上げる、木を割る','Lift a stone, split a log'],
