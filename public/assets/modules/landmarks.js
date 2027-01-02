@@ -545,6 +545,39 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_appian', key:'scene_egadi', image:'./assets/scenes/egadi-71d6be1b8d.jpg',
+      related:['scene_cothon'],
+      title:['軍船の舳先を覆う青銅の衝角','A bronze ram on a warship’s bow'],
+      period:['前3世紀のシチリア西方沖の出土品を参考に','After a third-century BCE find off western Sicily'],
+      alt:['浜に上げた船の木の舳先を青銅が包む。右に突き出た先端では、三段の横板を中央の縦板がつなぐ。','Bronze encases the wooden bow of a beached ship. At the right, a vertical rib joins three projecting horizontal blades.'],
+      caption:['先端を数えてみましょう。敵船の船体に打ちつける衝角には、横に張り出す板が三段あります。アッピアノスが描くカルタゴの軍港を考える手がかりです。','Count the three horizontal blades at the front. The crew drove this ram into an enemy hull. Imagine the warships housed in the harbour Appian describes at Carthage.'],
+      evidence:['シチリア西方のエガディ諸島沖で発見された衝角第3号には、三段の板を縦に貫くように傷が並びます。上部には鋳造前に原型に刻んだポエニ文字の銘があります。','On Egadi ram 3, from the sea west of Sicily, notches line up across all three fins. Its Punic inscription was cut into the wax before casting.'],
+      limits:['出土地点はカルタゴ港ではありません。船首への取り付け方や浜辺は想像し、損傷や銘は省きました。前241年の海戦と『ポエニ戦争』96節の港には時代の隔たりがあります。','The find comes from Sicily’s waters, not the harbour of Carthage. The mounting and beach are conjectural. Damage and lettering are omitted. The battle of 241 BCE predates the harbour scene in Appian, Punic Wars 96.'],
+      source:['RPM海洋財団「エガディ第3号衝角」','RPM Nautical Foundation, Egadi 3 Ram'],
+      url:'https://rpmnautical.org/findings/egadi-3-ram/',
+      note:['引き揚げ時の写真、先端の傷と銘文。','Recovery photographs, damage to the fins and the inscription.'],
+      textTitle:['アッピアノス『ポエニ戦争』96節','Appian, Punic Wars 96, trans. H. White'],
+      textUrl:'https://moderntranslationproject.com/appian/roman-history/white-1912/book-8/',
+      textNote:['軍港と島の船渠を描写します。衝角の形は出土品からとりました。','Appian describes the docks around the basin and island. The ram’s shape comes from archaeology.'],
+      additionalSources:[{title:['エガディ諸島沖の調査報告（2021年）','Egadi Islands field season, 2021'],url:'https://rpmnautical.org/2021-egadi-field-season-press-release/',note:['前241年の海戦の位置と青銅製衝角の発見。','Location of the battle of 241 BCE and finds of bronze rams.']}]
+    },
+    {
+      id:'w_carthage_cothon_quay', key:'scene_cothon', image:'./assets/scenes/cothon-5b36e01a71.jpg',
+      cityId:'w_carthage', city:['カルタゴ','Carthage'], related:['scene_egadi'],
+      title:['カルタゴの円形港を渡る','Crossing the circular harbour at Carthage'],
+      period:['ローマ時代、3世紀のカルタゴを想定','Roman Carthage, imagined in the third century CE'],
+      alt:['左手前の連絡路から中央島へ。円い列柱の輪の内側に、赤い屋根の神殿と八角形の建物が並ぶ。水路の向こうには工房が連なる。','A causeway at lower left leads to an island. A circular colonnade encloses a red-roofed temple and an octagonal building. Workshops line the far shore.'],
+      caption:['北岸から連絡路を目でたどると、列柱に囲まれた広場に着きます。かつて軍船が並んだ島です。島に渡って「中央島の列柱広場」を調べると、現在の写真も見られます。','Follow the causeway from the north quay to a plaza ringed by columns. Warships once lined this island. Cross over and examine the island plaza to see a modern photograph.'],
+      evidence:['北岸では岸壁と通りの間に工房跡が見つかりました。島には紀元2世紀後半以降、列柱が巡る広場が造られ、中央に神殿と八角形の建物が立ちました。','Excavators found workshops between the quay and streets on the north shore. From the later second century CE or after, the island had a colonnaded plaza with a temple and an octagonal structure.'],
+      limits:['発掘成果に基づく模型を参考に、建物を大きく、柱を少なく描きました。対岸の工房は北岸の例を移したものです。屋根、舟、人の姿は推定で、広場の用途にも諸説があります。','The buildings are enlarged and columns fewer than in the archaeological model. The opposite shore borrows workshops from the north quay. Roofs, boat and people are conjectural. The function of the plaza remains debated.'],
+      source:['H・ハースト「カルタゴの港」55頁、図5','H. Hurst on the harbours of Carthage, p. 55, fig. 5'],
+      url:'https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/NorthAfrica/Carthage-Hurst2010.pdf#page=7',
+      note:['中央島の復元模型と北岸の発掘記録。','Reconstruction model of the island and excavations on the north shore.'],
+      textTitle:['アッピアノス『ポエニ戦争』96節','Appian, Punic Wars 96, trans. H. White'],
+      textUrl:'https://moderntranslationproject.com/appian/roman-history/white-1912/book-8/',
+      textNote:['ローマ期の広場より前の軍港と船渠を伝えます。','An account of the naval basin and docks before the Roman plaza.']
+    },
+    {
       id:'papyrus_galen', key:'scene_specillum', image:'./assets/scenes/specillum-b7bb9fa898.jpg',
       related:['scene_hallenstrasse'],
       title:['薬を練る青銅のへら','A bronze spatula for mixing medicine'],
