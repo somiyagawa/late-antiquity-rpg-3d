@@ -49,4 +49,13 @@ for(const road of ['route_syria','v15_syrian_crossroads','road_via_nova','v15_eu
   travel(road,false);travel(target);drain();travel(road,false);travel(target);drain();
   assert.deepEqual(played.slice(old),['palmyra']);
 }
+assert.ok(src.includes(fs.readFileSync(path.join(__dirname,'journey_dendera.js'),'utf8')));
+const hall='dendera_hall', count=played.length;
+travel('dendera_appearances',false);travel(hall);drain();
+travel('dendera_temple',false);travel(hall,false);drain();
+travel('dendera_temple',false);motion.matches=true;travel(hall);drain();motion.matches=false;
+travel('dendera_temple',false);travel(hall);travel('outside',false);drain();
+assert.equal(played.length,count);
+for(let n=0;n<2;n++){travel('dendera_temple',false);travel(hall);drain();}
+assert.deepEqual(played.slice(count),[hall]);
 console.log('Journey films: opening, resume, reduced motion, map handoff, redirects, blocked and repeated visits OK.');

@@ -3,7 +3,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 FILMS = '\n'.join((HERE / f'journey_{part}.js').read_text(encoding='utf-8')
-                  for part in ('rivers', 'redsea', 'palmyra', 'films'))
+                  for part in ('rivers', 'redsea', 'palmyra', 'dendera', 'films'))
 EDITS = (
     ("function visible() { return !!root &&", "function visible() { return !!root && !films.active() &&"),
     ("if (idx === SCENES.length - 1) close(); else go(idx + 1);",

@@ -44,6 +44,15 @@ const films = (() => {
       note:['パルミラの「墓の谷」には一族を葬る塔墓が並んだ。手前の塔の段状の基壇とアーチ形の壁龕は、紀元103年にエラハベルと兄弟たちが建てた墓の記録を参考にした。当地の関税碑文には荷を運ぶラクダも登場する。三世紀の隊商と塔を同じ視野に収めた構図、道筋、荷姿や光は想像による。','Family tombs rose above Palmyra’s Valley of the Tombs. The stepped base and arched niche of the nearest tower follow the tomb built by Elahbel and his brothers in 103 CE. The Palmyrene tariff mentions loaded camels. The view combining a third-century caravan and the towers, the route, packs and light are imagined.'],
       links:[['Getty · Valley of the Tombs','https://www.getty.edu/research/exhibitions_events/exhibitions/palmyra/valley_of_tombs.html'],['Gawlikowski (2021) · pp. 39, 160–161, fig. 133','https://fundacja.irsa.com.pl/wp-content/uploads/2021/12/Gawlikowski-Tadmor-Palmyra.pdf#page=162']]
     },
+    dendera_hall:{
+      name:['デンデラの前室','Dendera · The pronaos','Ὁ πρόναος ἐν Τεντύροις','Ⲡⲣ̄ⲡⲉ ⲛ̄Ⲁⲑⲱⲣ'],
+      lines:[
+        ['ハトホルが四方を見つめる。','Hathor looks in all four directions.','Ἡ Ἁθὼρ πρὸς τὰ τέσσαρα μέρη βλέπει.','Ⲁⲑⲱⲣ ϭⲱϣⲧ ⲉⲡⲥⲁ ϥⲧⲟⲟⲩ.'],
+        ['見上げると、石に刻まれた翼。','Look up. Wings carved in stone.','Ἀνάβλεψον. Πτέρυγες ἐν λίθῳ γεγλυμμέναι.','Ϥⲓ ⲛ̄ⲛⲉⲕⲃⲁⲗ ⲉϩⲣⲁⲓ. Ϩⲉⲛⲧⲛϩ ⲛ̄ⲱⲛⲉ.']
+      ],
+      note:['デンデラのハトホル神殿では、ローマ時代に完成した前室の柱頭に、牛の耳をもつ女神の顔が四面に刻まれた。中央通路の天井にはハゲワシとコブラが並び、天文図はその両側にある。S. Cauville『Le temple de Dendera』（1990年）29・36頁参照。三世紀の彩色や光は想像による。翼の並びを簡略化し、銘文は省いた。','In the Roman-period pronaos at Dendera, four faces of the cow-eared Hathor look out from each capital. Vultures and cobras run along the central ceiling, with astronomical scenes to either side. See S. Cauville, Le temple de Dendera (1990), pp. 29 and 36. The colours and light in the third century are imagined. The winged figures are simplified and inscriptions omitted.'],
+      links:[['S. Cauville Colin · Dendara (2024), §§ 1–7','https://journals.openedition.org/baefe/pdf/12987#page=2'],['Smithsonian · Eliot Elisofon, EEPA 1973-001 (PDF, 63 MB)','https://sirismm.si.edu/EADpdfs/EEPA.1973-001.pdf#page=11001']]
+    },
     redsea_ship:{
       name:['紅海','Red Sea','Ἡ Ἐρυθρὰ θάλασσα','Ⲧⲉⲣⲩⲑⲣⲁ ⲑⲁⲗⲁⲥⲥⲁ'],
       lines:[
@@ -121,7 +130,8 @@ const films = (() => {
 }
 `;
   let pane=null, leave=null;
-  const renderer=id=>id==='palmyra'?valleyOfTombs():id==='redsea_ship'?redSea:riverScene(id);
+  const renderer=id=>id==='dendera_hall'?denderaPronaos():
+    id==='palmyra'?valleyOfTombs():id==='redsea_ship'?redSea:riverScene(id);
   const duration=id=>id==='tigris'?12:9;
   const clock=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
   function mount(){
@@ -301,7 +311,10 @@ const films = (() => {
       // Count the road into town, but never a return from its own quarters.
       const approach=id==='palmyra'&&(city!=='palmyra'||
         ['route_syria','road_via_nova','v15_syrian_crossroads'].includes(previous));
-      if(announce&&previous!==arrived&&(approach||
+      // Only the two outer doorways reveal the pronaos. Returning from
+      // the hall of appearances is not a new discovery.
+      const entrance=previous==='dendera_temple'&&arrived==='dendera_hall';
+      if(announce&&previous!==arrived&&(entrance||approach||
          (city!==id&&['alexandria','memphis','redsea_ship'].includes(id)))){
         queueMicrotask(()=>{
           if(pane||shown.has(id)||reduced.matches||state.zoneId!==arrived||
