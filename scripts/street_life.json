@@ -128,7 +128,7 @@
       ],
       [
         "const compare=makeButton(english?'Study image':'資料図版を見る','open',originalStudy.key);",
-        "const label=item.photoKey?(english?'Site photograph':'遺跡の写真を見る'):item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');\n          const compare=makeButton(label,'open',originalStudy.key);"
+        "const label=item.photoKey==='plate_w_oxyrhynchus_logia'?(english?'View papyrus':'パピルスの写真を見る'):item.photoKey?(english?'Site photograph':'遺跡の写真を見る'):item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');\n          const compare=makeButton(label,'open',originalStudy.key);"
       ],
       [
         "footer.style.flexWrap='wrap';\n        button.style.fontSize='.9rem';",

@@ -545,6 +545,40 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_thomas', key:'scene_splitlog', image:'./assets/scenes/splitlog-6e4a234ed1.jpg',
+      related:['scene_oxmounds','plate_w_oxyrhynchus_logia'],
+      title:['石を上げる、木を割る','Lift a stone, split a log'],
+      period:['オクシリンコスのギリシア語写本、紀元200年頃（推定）','Greek manuscript from Oxyrhynchus, around 200 CE (estimated)'],
+      alt:['石のそばに、くさびを打ち込んだ丸太がある。割れ目から木の白い繊維がのぞく。','A wedge opens a log beside a stone. Pale fibres show inside the split.'],
+      caption:['石を持ち上げるのと、木を割るのと、どちらが先でしょうか。オクシリンコスのギリシア語写本では石が先。ナグ・ハマディのコプト語写本では木が先です。','Which comes first, lifting the stone or splitting the wood? The Greek copy from Oxyrhynchus puts the stone first. The Coptic copy from Nag Hammadi starts with the wood.'],
+      evidence:['ギリシア語の冊子の一葉 P.Oxy. I 1 では、語録30の後半で、ひとりの相手にこの二つの動作を促します。コプト語の語録77では、複数の人に向けた言葉になっています。','On the Greek codex leaf P.Oxy. I 1 the two actions follow the opening lines of saying 30 and address one person. In the Coptic version they occur in saying 77 and address more than one person.'],
+      limits:['語録は木を割る道具を指定していません。くさびの使い方はローマの詩から借り、材質や石との位置関係は想像で補いました。','The saying names no tool. A Roman poem suggests the use of a wedge. Its material and the position of the stone are imagined.'],
+      source:['I. Miroshnikov『トマスによる福音書とプラトン』第2章','I. Miroshnikov, The Gospel of Thomas and Plato, ch. 2'],
+      url:'https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/18/03/90/18/2018039018/2018039018.pdf#page=76',
+      note:['石と木の順序、語録の配列、命令形の単数と複数を対照。','Comparison of order, context and the number of the imperatives.'],
+      textTitle:['ボドリアン図書館 MS. Gr. th. e. 7 (P)','Bodleian Library, MS. Gr. th. e. 7 (P)'],
+      textUrl:'https://digital.bodleian.ox.ac.uk/objects/4faa79a7-de92-4b0e-99ce-359203cdf724/',
+      textNote:['オクシリンコス出土のギリシア語写本 P.Oxy. I 1。','The Greek papyrus leaf P.Oxy. I 1 from Oxyrhynchus.'],
+      additionalSources:[{title:['ウェルギリウス『農耕詩』1巻144行','Virgil, Georgics 1.144'],url:'https://socratos.org/read/phi0690.phi002/1.121',note:['くさびで木を割る描写。エジプトの出土品とは区別。','A literary parallel for splitting wood with wedges, not an Egyptian find.']}]
+    },
+    {
+      id:'w_oxyrhynchus_logia', key:'scene_oxmounds', image:'./assets/scenes/oxmounds-deb449bad2.jpg',
+      cityId:'w_oxyrhynchus', city:['オクシリンコス','Oxyrhynchus'], photoKey:'plate_w_oxyrhynchus_logia',
+      related:['scene_splitlog','plate_w_oxyrhynchus_logia'],
+      title:['町外れに残ったパピルス','Papyrus at the edge of town'],
+      period:['中エジプト、ローマ時代のオクシリンコス','Oxyrhynchus, Middle Egypt, Roman period'],
+      alt:['籠を傾ける人の足もとに、壺の取っ手や陶片に交じって薄いパピルス片が落ちている。奥に平屋根の家々と列柱の通りが延びる。','A man tips a basket. Pale papyrus scraps lie among potsherds and broken jar handles above a town of flat roofs and colonnades.'],
+      caption:['壺の取っ手の間に、薄い書き付けが見えます。町の人が捨てた手紙や役所の記録は、地下水が届かない乾いた場所で、何世紀も土に埋もれて残りました。','Look between the broken jar handles for scraps of writing. In dry deposits above the water table, discarded letters and official records survived for centuries.'],
+      evidence:['発掘図にはパピルスが多く出た廃棄物の丘が記録されています。市内ではペトリーが二列の石灰岩の柱を調査しました。写本の写真からは、冊子の一葉に残るギリシア文字を確かめられます。','Excavation plans mark the refuse mounds that yielded many papyri. In town, Petrie investigated a double row of limestone columns. The manuscript photograph shows Greek writing on a surviving codex leaf.'],
+      limits:['籠を運ぶ人と町の見通しは想像です。手前の紙片は、語録の一葉が捨てられた瞬間や正確な出土地点を示すものではありません。','The basket carrier and sightline are imagined. The scraps do not locate the findspot of the sayings leaf or show how it was discarded.'],
+      source:['オックスフォード大学「古紙の町」','University of Oxford, Waste Paper City'],
+      url:'https://oxyrhynchus.site.ox.ac.uk/waste-paper-city',
+      note:['町の文書の種類と、廃棄物の中でパピルスが残った条件。','Types of writing discarded in town and conditions for preservation.'],
+      textTitle:['オックスフォード大学「発掘と出土品」','University of Oxford, The Site: Excavations and Finds'],
+      textUrl:'https://oxyrhynchus.site.ox.ac.uk/site-excavations-and-finds',
+      textNote:['発掘地図のローマ期の丘と、列柱の調査記録。','Roman mounds on the excavation plan and field observations on the colonnade.']
+    },
+    {
       id:'papyrus_john', key:'scene_ropebed', image:'./assets/scenes/ropebed-048be634b3.jpg',
       related:['scene_durafont','study-lm_dura_church'],
       title:['池のほとりの寝台','A bed beside the pool'],
@@ -1552,7 +1586,7 @@ const landmarkGallery = (() => {
         button.style.fontSize='.9rem';
         slot.setAttribute('aria-label',item.title);
         if(originalStudy){
-          const label=item.photoKey?(english?'Site photograph':'遺跡の写真を見る'):item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');
+          const label=item.photoKey==='plate_w_oxyrhynchus_logia'?(english?'View papyrus':'パピルスの写真を見る'):item.photoKey?(english?'Site photograph':'遺跡の写真を見る'):item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');
           const compare=makeButton(label,'open',originalStudy.key);
           compare.setAttribute('aria-haspopup','dialog');
           compare.setAttribute('aria-controls','landmarkGalleryModal');
