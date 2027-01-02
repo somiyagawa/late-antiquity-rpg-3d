@@ -73,3 +73,14 @@ The second-century Oxyrhynchos letter mentions 25 pomegranates. It cannot establ
 Face west at (406,323) or (411,303), or south at (408,298). Wait until the seller lifts the flask and move closer to inspect the mouth. Back up to see it held upright. An interruption also rights the flask before it touches the counter. Highlights follow the curve of the body without simulating transmission or refraction.
 
 The third-century Egyptian flask in The Met (1980.211.2), possibly from the Fayum, supplies the height-to-width ratio and recessed base. The museum discusses yellow-green household glass. The record had no image available for this check. The neck, rim and wall profile are conjectural, size varies with the figure and the contents are unspecified. Strabo records hearing glassworkers in Alexandria long before the story. Neither source attests these particular stalls or sales gestures in 262 CE.
+
+### 2027-01-02　大港へ向かう道で織物を広げてもらう
+
+(406,296) で北を向くと赤と濃紺の市松、(403,293) で東を向くと褐色の地に赤と黄の縞帯がある。正面で立ち止まり、商人が見本を上げたら、連続移動で台に寄る。両手が左右に開いてひだが浅くなり、見える幅が最大で約35％広がる。引くと布を寄せ、通行人に遮られると台に下ろす。ひだの斜面の長さを保つ簡略モデルで、糸ごとの伸縮や指先の接触は計算していない。
+
+- ミシガン大学ケルシー博物館の[織物の調査記録](https://sites.lsa.umich.edu/color-roman-egypt/textiles-baskets/)を照合。KM 11567 は山羊毛の織物で、経糸を二本ずつ組にし、赤と黄の緯糸を交互に打ち込んだ帯がある。KM 22561 は羊毛の両面織（taqueté）。黒く見える部分には濃い藍色の糸が使われている。
+- いずれもファイユームのカラニス出土で紀元2～4世紀。[同館の出土品・税簿の解説](https://exhibitions.kelsey.lsa.umich.edu/galleries/Exhibits/Karanis83/KaranisExcavation/TheRuralEconomy.html)には、カラニスの機織り職人や羊毛売りが登場する。両断片が262年のアレクサンドリアで流通した証拠はない。地色と文様を参考にし、柄の大きさ、布全体の形、露店の位置と応対はゲーム用に補った。
+
+Face north at (406,296) for red and dark blue checks or east at (403,293) for red and yellow stripes on brown. Wait for the seller to lift the sample, then move closer. The folds flatten as the hands move apart, increasing the visible width by up to 35%. Step back to let the seller gather the cloth. A passer-by can interrupt the display. The model preserves the length across each fold but does not simulate individual yarns or fingertips.
+
+The Kelsey Museum identifies paired warps and alternating red and yellow wefts on goat hair (KM 11567) and dark indigo rather than black in the wool taqueté checks (KM 22561). Both fragments come from Karanis in the Fayum and date to the second through fourth centuries CE. The Karanis tax rolls mention weavers and wool sellers. These records cannot establish the sale of either textile in Alexandria in 262. The enlarged patterns, shapes of the samples, shop locations and gestures are interpretive.

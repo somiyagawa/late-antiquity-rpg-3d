@@ -35,14 +35,31 @@ if(spec.alexWalk?.trade){
       b.add(Ki(.009,.009,.165,10),'#775330',{p:[d*.103,.082,0]});
     }
   }else if(kind==='cloth'){
-    // A folded length with softly corrugated warp and a band of coloured weft.
-    for(let i=-7;i<=7;i++){
-      const x=i*.014,z=.014*Math.cos(i*.86);
-      const strip=(y,h,c)=>b.add(nn(.0148,h,.006),c,{p:[x,y,z],r:[0,.68*Math.sin(i*.86),0]});
-      strip(.017,.034,'#963b29');
-      strip(.042,.016,i%2?'#e2ae48':'#9e482e');
-      strip(.054,.008,'#eddaae');
-      strip(.099,.082,'#9f4833');
+    // Karanis, KM 11567 (striped weft band) and KM 22561 (double-faced
+    // wool taqueté). Enlarge the repeats for field scale. Each crease has
+    // the same horizontal run and absolute depth, so the seller can open
+    // the sheet by flattening the folds without stretching its weft.
+    const checks=!!(spec.seed&8),faces=new Map();
+    const levels=checks?[0,.017,.034,.051,.068,.085,.102,.119,.136]:
+      [0,.006,.026,.029,.052,.055,.095,.131,.136];
+    const folds=[0,.014,0,-.014];
+    const ground=['#79543a','#9e7652','#c09a67',null,'#c09a67','#a17a54','#a47e58','#855f41'];
+    const point=(i,j)=>[(i-8)*.013,levels[j]+.009*((i-8)/8)**2,folds[i%4]];
+    const colour=(i,j)=>{
+      if(checks)return ((i>>1)+j)%2?'#982f2b':'#252c47';
+      return ground[j]||(i%2?'#dca843':'#a03825');
+    };
+    // The shared figure material already draws both sides.
+    for(let i=0;i<16;i++)for(let j=0;j<8;j++){
+      const l=point(i,j),r=point(i+1,j),u=point(i,j+1),v=point(i+1,j+1);
+      const c=colour(i,j);
+      if(!faces.has(c))faces.set(c,[]);
+      faces.get(c).push(...l,...r,...u,...r,...v,...u);
+    }
+    for(const [c,xyz] of faces){
+      const g=new T.Geometry();
+      g.setAttribute('position',new T.Attribute(new Float32Array(xyz),3));
+      g.computeVertexNormals();b.add(g,c);
     }
   }else if(kind==='fish'){
     for(let j=-2;j<=2;j++)b.add(nn(.197,.012,.033),'#ac7246',{p:[0,.008,.034*j]});

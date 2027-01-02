@@ -34,9 +34,9 @@ function checkSeller(id,trade,sex,heading){
     for(const arm of f.rig.arms){
       const d=arm.side,glass=trade==='glass';
       const x=glass?(d<0?.065:.031):.116;
-      const y=trade==='papyrus'?.08:trade==='fish'?.031:glass?(d<0?.036:.098):.068;
+      const y=trade==='cloth'?.131:trade==='papyrus'?.08:trade==='fish'?.031:glass?(d<0?.036:.098):.068;
       const palm=new O(0,-.193,0).applyMatrix4(arm.elbow.matrixWorld);
-      const hold=new O(d*x,y,0).applyMatrix4(stock.matrixWorld);
+      const hold=new O(d*(trade==='cloth'?.104+.012/stock.scale.x:x),y,0).applyMatrix4(stock.matrixWorld);
       error=Math.max(error,hold.distanceTo(palm));
     }
   }
@@ -86,6 +86,53 @@ function checkSeller(id,trade,sex,heading){
     for(let i=0;i<xyz.count;i++){
       assert.ok(Math.hypot(xyz.getX(i),xyz.getZ(i))<.102);
       assert.ok(xyz.getY(i)>=0&&xyz.getY(i)<.114);
+    }
+  }
+  if(trade==='cloth'){
+    const {position:xyz,color}=mesh.geometry.attributes;
+    assert.equal(stock.children.length,1);
+    assert.equal(xyz.count,256*3);
+    const colours=new Set(),hem=new Map();
+    for(let i=0;i<xyz.count;i++){
+      colours.add([color.getX(i),color.getY(i),color.getZ(i)].join(','));
+      const x=xyz.getX(i),y=xyz.getY(i),z=xyz.getZ(i);
+      if(y<.01)hem.set(x,new O(x,y,z));
+    }
+    assert.equal(colours.size,id===10426?8:2);
+    const points=[...hem.values()].sort((a,b)=>a.x-b.x);
+    assert.equal(points.length,17);
+    assert.equal(points[0].z,0);assert.equal(points[16].z,0);
+    const sample=new O();
+    block(.5,.65);
+    for(const hz of [10,30,60]){
+      let clock=0;
+      function present(seconds,front,side=0){
+        place(side,front);
+        for(let i=0;i<Math.round(seconds*hz);i++){
+          const prev=stock.scale.x;
+          mhMarketVisit([q],hero,1/hz,people);
+          f.update(1/hz,clock+=1/hz);f.root.updateMatrixWorld(true);
+          assert.equal(stock.children[0],mesh);
+          assert.ok(Math.abs(stock.scale.x-prev)<3/hz);
+          checkGrip();
+          for(let j=0;j<points.length;j++){
+            const a=points[j],b=points[j-1];
+            sample.copy(a).applyMatrix4(stock.matrixWorld);
+            assert.ok(sample.y>=.18875-1e-6,'hem through counter');
+            if(!b)continue;
+            const span=Math.hypot((a.x-b.x)*stock.scale.x,(a.z-b.z)*stock.scale.z);
+            assert.ok(Math.abs(span-Math.hypot(.013,.014))<1e-7,'cloth stretched');
+          }
+        }
+      }
+      present(2,1.238);assert.ok(Math.abs(stock.scale.x-1)<1e-6);
+      present(1,.89);assert.ok(stock.scale.x>1.34&&stock.scale.z<.56);
+      present(1,.89,.4);present(1,.89,-.4);
+      present(1,1.238);assert.ok(stock.scale.x<1.01&&f.marketBlend===1);
+      present(1,.89);block(0,.65);present(1.8,.89);
+      assert.ok(f.marketBlocked&&stock.scale.x===1);
+      block(.5,.65);present(2,.89);assert.ok(stock.scale.x>1.34);
+      present(2,-1);assert.equal(stock.scale.x,1);
     }
   }
   if(trade==='glass'){

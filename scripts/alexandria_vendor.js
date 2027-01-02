@@ -46,12 +46,15 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
-    if(q.p.trade==='glass'){
+    if(q.p.trade==='glass'||q.p.trade==='cloth'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
-      // to inspect the opening. Back away or interrupt to right the flask.
+      // to inspect the opening or weave. Withdraw to end the close view.
       const aim=show?1-mhStep(.93,1.21,depth):0;
-      const tilt=f.marketTip||0;
-      f.marketTip=tilt+(aim-tilt)*(1-Math.exp(-dt*5));
+      const glass=q.p.trade==='glass';
+      const value=(glass?f.marketTip:f.marketSpread)||0;
+      const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
+      if(glass)f.marketTip=next;
+      else f.marketSpread=next;
     }
     f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
   }
@@ -72,7 +75,7 @@ function mhMarketPose(fig,time){
   // World height is independent of the individual figure's stature.
   const size=fig.root.scale.x*s.height;
   const base=(.04+.43/40-.013)*5/size, desk=(.238-1.065/8)/size;
-  const height=paper?.804:glass?.71:fish?.612:kind==='cloth'?.732:.654;
+  const height=paper?.804:glass?.71:fish?.612:kind==='cloth'?.669:.654;
   stock.position.set((glass?.025:0)+.028*turn,base+lift*(height-base),desk+lift*((paper?.295:.282)-desk));
   stock.rotation.set(lift*(paper?-.14:glass?-.05:kind==='fruit'?.035:.18)*turn,.32*turn,(glass?.21:fish||kind==='fruit'?.032:.074)*turn);
   o.body.position.set(0,.52,0);
@@ -97,6 +100,15 @@ function mhMarketPose(fig,time){
     stock.position.y+=.052*(1-Math.cos(tip));
     o.head.rotation.x+=.12*tip;
   }
+  const cloth=kind==='cloth';
+  if(cloth){
+    // Unfold only once clear of the counter. Each panel's cross-section
+    // has constant length. Move the grips with the two upper corners.
+    const open=(fig.marketSpread||0)*mhStep(.34,.93,offer);
+    const width=1+.35*open,run=.013*width;
+    const depth=Math.sqrt(.013*.013+.014*.014-run*run);
+    stock.scale.set(width,1,depth/.014);
+  }
   // Solve the two arm segments in torso space. The elbow points down
   // and out, away from the vessel. Targets sit just outside its sides.
   const {down,to,axis,pole,lower,inv}=stock.userData.ik;
@@ -104,8 +116,8 @@ function mhMarketPose(fig,time){
   const a=.182,b=.193;
   for(const arm of o.arms){
     const d=arm.side;
-    const x=paper?.116:glass?(d<0?.065:.031):.116;
-    const y=paper?.080:fish?.031:glass?(d<0?.036:.098):.068;
+    const x=cloth?.104*stock.scale.x+.012:glass?(d<0?.065:.031):.116;
+    const y=cloth?.131:paper?.080:fish?.031:glass?(d<0?.036:.098):.068;
     to.set(d*x,y,0).applyQuaternion(stock.quaternion).add(stock.position)
       .sub(o.body.position).applyQuaternion(inv).sub(arm.shoulder.position);
     const dist=Math.min(a+b-.0001,to.length());
