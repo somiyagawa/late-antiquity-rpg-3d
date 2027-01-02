@@ -71,6 +71,15 @@ const films = (() => {
       note:['2世紀、アクィラは父ケルススを記念し、その墓室の上に図書館を建てた。大理石の正面は幅21 m、高さ16 m余り。1970〜78年に古材と補材で再建された姿をもとに、九段の階段、上下各八本の柱、中央の三角破風と左右の弧形の破風を描いた。3世紀半ばを想定し、後代の噴水施設は描いていない。像の欠損部、周囲の建物、色、鳩と朝の光は想像で補った。','In the second century Aquila built the library over the burial chamber of his father Celsus in his honour. Its marble front measures 21 m across and over 16 m high. The nine steps, eight columns on each level and triangular pediment between two curved ones follow the façade rebuilt in 1970–78 with ancient and new material. The scene imagines the mid-third century, before the later fountain. Missing parts of statues, neighbouring buildings, colours, doves and morning light are conjectural.'],
       links:[['ÖAW · Celsus Library','https://www.oeaw.ac.at/en/news/preserving-world-cultural-heritage-austrian-researchers-start-conservation-of-the-celsus-library-in-ephesos'],['Open University · Fig. 4','https://www.open.edu/openlearn/mod/oucontent/view.php?extra=longdesc_id9&id=21412&printable=1']]
     },
+    w_piraeus:{
+      name:['ピレウス入港','Entering Piraeus','Εἴσπλους εἰς Πειραιᾶ','Ⲉϩⲟⲩⲛ ⲉⲡⲉⲓⲣⲁⲓⲉⲩⲥ'],
+      lines:[
+        ['右手の岬に、白い柱が見える。','A pale column rises on the headland to starboard.','Ἐν δεξιᾷ ἐπὶ τῆς ἄκρας κίων λευκὸς φαίνεται.','Ⲟⲩⲥⲧⲩⲗⲟⲥ ⲛ̄ⲟⲩⲟⲃϣ ϩⲓ ⲧⲉⲛⲟⲩⲛⲁⲙ.'],
+        ['この岸にテミストクレスの墓があるという。','They say the tomb of Themistocles lies on this shore.','Ἐνθάδε φασὶ τὸν Θεμιστοκλέους τάφον εἶναι.','Ⲥⲉϫⲱ ⲙ̄ⲙⲟⲥ ϫⲉ ⲡⲧⲁⲫⲟⲥ ⲛ̄ⲑⲉⲙⲓⲥⲧⲟⲕⲗⲏⲥ ϩⲙ̄ ⲡⲉⲓⲙⲁ.']
+      ],
+      note:['2世紀のパウサニアスはピレウスの三港のうち最大の港のそばに墓があると記す。プルタルコス『テミストクレス伝』32が引く説では、大きな基壇に祭壇のような上部が載る。港口南側のアクテ半島に残る石積みをその墓とみる説を採ったが、比定も埋葬の有無も確定しない。近くの溝のない柱は1952年に七つの柱身材で再建された。3世紀半ばの姿を想像し、柱の位置や頂部、墓の上部、船と遠景を補った。','Pausanias places the tomb by the largest of the three harbours in the second century. Plutarch, Themistocles 32, reports a large base with an altar-like structure. We follow one proposal locating it at the masonry on Akte, south of the entrance. Both the identification and the burial remain uncertain. A nearby unfluted column was reassembled from seven drums in 1952. Its placement and top, the upper part of the tomb, vessels and skyline are imagined for the mid-third century.'],
+      links:[['Pausanias 1.1.2','https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0525.tlg001.chs-nagy2018-eng1/section:1.1.2/'],['P. W. Wallace · Fig. 3, Pl. 111, pp. 455, 459–460','https://www.ascsa.edu.gr/uploads/media/hesperia/147386.pdf']]
+    },
     redsea_ship:{
       name:['紅海','Red Sea','Ἡ Ἐρυθρὰ θάλασσα','Ⲧⲉⲣⲩⲑⲣⲁ ⲑⲁⲗⲁⲥⲥⲁ'],
       lines:[
@@ -148,7 +157,8 @@ const films = (() => {
 }
 `;
   let pane=null, leave=null;
-  const renderer=id=>id==='w_ephesus'?celsusSteps():
+  const renderer=id=>id==='w_piraeus'?aktePassage():
+    id==='w_ephesus'?celsusSteps():
     id==='w_rome'?tiberTow():
     id==='dendera_hall'?denderaPronaos():
     id==='palmyra'?valleyOfTombs():id==='redsea_ship'?redSea:riverScene(id);
@@ -337,7 +347,9 @@ const films = (() => {
       // Piraeus west pier via Portus or east pier to Ephesus.
       // A return from a house or inn is not a fresh voyage.
       const sailing=previous==='w_piraeus'&&(arrived==='w_rome'||arrived==='w_ephesus');
-      if(announce&&previous!==arrived&&(sailing||entrance||approach||
+      // Only the inbound Alexandrian sailing passes Akte in this shot.
+      const landfall=arrived==='w_piraeus'&&(previous==='alexandria_polis'||previous==='alexandria');
+      if(announce&&previous!==arrived&&(landfall||sailing||entrance||approach||
          (city!==id&&['alexandria','memphis','redsea_ship'].includes(id)))){
         queueMicrotask(()=>{
           if(pane||shown.has(id)||reduced.matches||state.zoneId!==arrived||

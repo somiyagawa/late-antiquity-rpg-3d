@@ -80,4 +80,16 @@ travel(pier,false);paused=true;travel(ephesus);drain();paused=false;
 assert.equal(played.length,before);
 for(let n=0;n<2;n++){travel(pier,false);travel(ephesus);drain();}
 assert.deepEqual(played.slice(before),[ephesus]);
+assert.ok(src.includes(fs.readFileSync(path.join(__dirname,'journey_piraeus.js'),'utf8')));
+const port='alexandria_polis', inbound=played.length;
+for(const other of ['w_athens',rome,ephesus,'outside']){
+  travel(other,false);travel(pier);drain();
+}
+travel(port,false);travel(pier,false);drain();
+travel(port,false);motion.matches=true;travel(pier);drain();motion.matches=false;
+travel(port,false);travel(pier);travel('outside',false);drain();
+travel(port,false);paused=true;travel(pier);drain();paused=false;
+assert.equal(played.length,inbound);
+for(const from of [port,'alexandria',port]){travel(from,false);travel(pier);drain();}
+assert.deepEqual(played.slice(inbound),[pier]);
 console.log('Journey films: opening, resume, reduced motion, map handoff, redirects, blocked and repeated visits OK.');
