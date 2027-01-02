@@ -88,6 +88,54 @@ function checkSeller(id,trade,sex,heading){
       assert.ok(xyz.getY(i)>=0&&xyz.getY(i)<.114);
     }
   }
+  if(trade==='glass'){
+    const xyz=mesh.geometry.attributes.position;
+    assert.equal(stock.children.length,1);
+    assert.ok(xyz.count<=752*3);
+    let low=Infinity,high=0,radius=0;
+    const foot=[];
+    for(let i=0;i<xyz.count;i++){
+      const x=xyz.getX(i),y=xyz.getY(i),z=xyz.getZ(i);
+      low=Math.min(low,y);high=Math.max(high,y);radius=Math.max(radius,Math.hypot(x,z));
+      if(y<.01)foot.push(new O(x,y,z));
+    }
+    assert.equal(low,0);
+    assert.ok(Math.abs(high/(2*radius)-22.2/17.8)<.001);
+    assert.ok(foot.every(p=>p.y>0||Math.hypot(p.x,p.z)>.021));
+    const sample=new O();
+    for(const hz of [10,30,60]){
+      let clock=0;
+      function inspect(seconds,depth,side=0){
+        place(side,depth);
+        for(let i=0;i<Math.round(seconds*hz);i++){
+          const prev=f.marketTip||0;
+          mhMarketVisit([q],hero,1/hz,people);
+          f.update(1/hz,clock+=1/hz);f.root.updateMatrixWorld(true);
+          assert.ok(Math.abs(f.marketTip-prev)<=5/hz);
+          checkGrip();
+          for(const point of foot){
+            sample.copy(point).applyMatrix4(stock.matrixWorld);
+            assert.ok(sample.y>=.18875-1e-6,'flask through counter');
+          }
+        }
+      }
+      block(.5,.74);
+      inspect(2,1.238);
+      assert.ok(Math.abs(stock.rotation.x)<.02);
+      inspect(1,.89);
+      assert.ok(stock.rotation.x>.40);
+      inspect(1,.89,.36);inspect(1,.89,-.36);
+      assert.ok(stock.rotation.x>.40);
+      inspect(1,1.238);
+      assert.ok(f.marketBlend===1&&Math.abs(stock.rotation.x)<.02);
+      inspect(1,.89);
+      block(0,.68);inspect(1.8,.89);
+      assert.ok(f.marketBlocked&&f.marketTip<.001&&Math.abs(stock.rotation.x)<.001);
+      block(.5,.68);inspect(2,.89);
+      assert.ok(stock.rotation.x>.40);
+      inspect(2,-1);
+    }
+  }
   place(0,1.24);
   for(const hz of [10,30,60]){
     function hold(seconds){

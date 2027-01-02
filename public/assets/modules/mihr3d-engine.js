@@ -13132,7 +13132,7 @@ function mhAlexStride(fig,phase,beat,transfer,time,sway){
 // Work in the stall frame. Only the nearest unobstructed frontage responds.
 // No saved state, global timers, or change to the seeded crowd routes.
 function mhMarketVisit(visible,hero,dt,people){
-  let chosen=null,best=Infinity,yaw=0;
+  let chosen=null,best=Infinity,yaw=0,depth=0;
   for(const q of visible){
     const f=q.it;
     if(!q.p.trade||!f)continue;
@@ -13158,7 +13158,7 @@ function mhMarketVisit(visible,hero,dt,people){
       if(f.marketBlocked)continue;
     }
     const score=front*front+2*side*side-(f.marketFocus?.09:0);
-    if(score<best){best=score;chosen=f;yaw=Math.atan2(side,front)}
+    if(score<best){best=score;chosen=f;depth=front;yaw=Math.atan2(side,front)}
   }
   for(const q of visible){
     const f=q.it;
@@ -13176,6 +13176,13 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
+    if(q.p.trade==='glass'){
+      // Centre of the adjacent tile is 1.238 away. Approach the counter
+      // to inspect the opening. Back away or interrupt to right the flask.
+      const aim=show?1-mhStep(.93,1.21,depth):0;
+      const tilt=f.marketTip||0;
+      f.marketTip=tilt+(aim-tilt)*(1-Math.exp(-dt*5));
+    }
     f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
   }
 }
@@ -13210,6 +13217,15 @@ function mhMarketPose(fig,time){
     o.torso.rotation.y+=.11*yaw;
     o.head.rotation.y=o.head.rotation.y*(1-look)+.72*yaw;
     o.head.rotation.x=o.head.rotation.x*(1-look)+look*(.028+.078*Math.sin(Math.PI*offer));
+  }
+  if(glass){
+    // Pivot about the belly between the two hands. Keep the foot clear
+    // of the counter and finish straightening before setting it down.
+    const tip=.44*(fig.marketTip||0)*mhStep(.34,.92,offer);
+    stock.rotation.x+=tip;
+    stock.position.z-=.052*Math.sin(tip);
+    stock.position.y+=.052*(1-Math.cos(tip));
+    o.head.rotation.x+=.12*tip;
   }
   // Solve the two arm segments in torso space. The elbow points down
   // and out, away from the vessel. Targets sit just outside its sides.
@@ -22478,13 +22494,38 @@ if(spec.alexWalk?.trade){
     b.add(En([[0,0],[.064,0],[.093,.064],[.101,.083],[.094,.083],[.057,.009],[0,.009]],16),'#b98348');
     for(let j=0;j<4;j++)ring(.068+.01*j,.007+.024*j,.0038,j%2?'#e7b966':'#793320');
   }else if(kind==='glass'){
-    // A rounded body, kicked base and short neck. Thin green reflections
-    // on opaque glass avoid a separate alpha pass through the crowd.
-    b.add(En([[0,.009],[.026,.001],[.042,.004],[.051,.019],[.054,.046],[.046,.064],
-      [.017,.084],[.016,.118],[.022,.12],[.021,.125],[.013,.125],[.011,.095]],16),'#589d8a');
-    ring(.021,.122,.003,'#c6e1bc');
-    ring(.038,.005,.002,'#83bca7');
-    for(const d of [-1,1])b.add(Ki(.0017,.0028,.029,5),'#b4d7b8',{p:[d*.024,.04,.046]});
+    // Met 1980.211.2 (Egypt, probably Fayum, third century CE).
+    // Keep the 22.2:17.8 envelope at figure scale. The wall profile,
+    // return at the mouth and green tints are interpretive.
+    const radius=.125*17.8/(2*22.2);
+    const wall=[[.029,.002],[.039,.009],[.047,.022],[radius,.039],
+      [.048,.054],[.042,.067],[.031,.077],[.020,.083],[.016,.089],[.016,.117]];
+    // Recess the underside inside a flat contact ring. Shade the inside
+    // of the bore separately so the mouth reads even without transmission.
+    b.add(En([[0,.011],[.014,.008],[.022,0],[.026,0],wall[0]],16),'#4d7252');
+    b.add(En(wall,16),'#89ad70');
+    b.add(En([wall[9],[.021,.120],[.021,.123],[.019,.125],[.014,.125],[.012,.122]],16),'#c3d991');
+    b.add(En([[.012,.122],[.012,.09],[.019,.079],[0,.072]],16),'#385943');
+    // Interpolate within the lathe facets. Highlights follow the swollen
+    // shoulder rather than projecting straight rods past the silhouette.
+    function gleam(segment,first,widths,colour){
+      const xyz=[],a=segment*Math.PI/8,c=a+Math.PI/8;
+      const edge=(j,d)=>{
+        const [r,h]=wall[first+j],t=.5+d*widths[j];
+        return [(r+.00018)*((1-t)*Math.sin(a)+t*Math.sin(c)),h,
+                (r+.00018)*((1-t)*Math.cos(a)+t*Math.cos(c))];
+      };
+      for(let j=1;j<widths.length;j++){
+        const l=edge(j-1,-1),r=edge(j-1,1),u=edge(j,-1),v=edge(j,1);
+        xyz.push(...l,...r,...u,...r,...v,...u);
+      }
+      const g=new T.Geometry();
+      g.setAttribute('position',new T.Attribute(new Float32Array(xyz),3));
+      g.computeVertexNormals();b.add(g,colour);
+    }
+    gleam(-2,2,[.02,.12,.18,.23,.13,.03],'#edf4ce');
+    gleam(2,1,[.03,.09,.12,.04],'#cfe3a9');
+    gleam(-1,8,[.06,.16],'#e6f2c1');
   }else{
     // Hollow red slipped bowl: foot ring, flared wall and returned rim.
     b.add(En([[0,.008],[.042,.008],[.042,0],[.05,0],[.05,.009],[.081,.029],

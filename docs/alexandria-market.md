@@ -62,3 +62,14 @@
 At (421,403), pause to face the pomegranate seller to the south. A passer-by or cart crossing the line to a stall interrupts its display. Wait for the view to clear to see the goods again. All sixteen stalls use footprints, so the response ignores the height of a person or load. The exchange is fictional.
 
 The second-century Oxyrhynchos letter mentions 25 pomegranates. It cannot establish a shop location or unit of sale in third-century Alexandria. A basket fragment from Karanis (KM 3364, second to fourth centuries) informs the palm weave and colours. The shape, pattern and arrangement of seven fruits below three are conjectural. Modern fruit provides a comparison for the persistent calyx.
+
+### 2027-01-02　港へ向かう道でガラス瓶の口を見る
+
+(406,323) または (411,303) から西、(408,298) から南を向く。台の正面で待ち、商人が瓶を持ち上げてから連続移動で少し近づくと、胴と頸を支えたまま口がこちらへ約25度傾く。一歩引くと立て直す。人や荷車が間に入った場合も、台に置く前に傾きを戻す。瓶底の凹みの周囲に平らな接地面を設けた。反射は胴の曲面に沿う明色の面で近似した。実際の透過や屈折は計算しない。
+
+- [メトロポリタン美術館 1980.211.2](https://www.metmuseum.org/art/collection/search/551172) はエジプトの紀元3世紀のガラス瓶で、ファイユーム出土の可能性がある。収蔵記録の22.2 × 17.8 cmから高さと幅の比を採り、底の凹みと同館が解説する日用ガラスの黄緑系の色を参考にした。現状の記録では写真を確認できず、頸、縁、器壁の断面は推定。人物に応じて大きさが変わる。内容物は決めていない。
+- [ストラボン『地理誌』16.2.25](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:16.2.25/) はアレクサンドリアで聞いたガラス職人の話を記す。物語より古く、262年のこの通りでの販売を裏づける資料ではない。店の位置、見せ方、傾ける角度はゲーム上の創作である。
+
+Face west at (406,323) or (411,303), or south at (408,298). Wait until the seller lifts the flask and move closer to inspect the mouth. Back up to see it held upright. An interruption also rights the flask before it touches the counter. Highlights follow the curve of the body without simulating transmission or refraction.
+
+The third-century Egyptian flask in The Met (1980.211.2), possibly from the Fayum, supplies the height-to-width ratio and recessed base. The museum discusses yellow-green household glass. The record had no image available for this check. The neck, rim and wall profile are conjectural, size varies with the figure and the contents are unspecified. Strabo records hearing glassworkers in Alexandria long before the story. Neither source attests these particular stalls or sales gestures in 262 CE.

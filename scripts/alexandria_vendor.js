@@ -2,7 +2,7 @@
 // Work in the stall frame. Only the nearest unobstructed frontage responds.
 // No saved state, global timers, or change to the seeded crowd routes.
 function mhMarketVisit(visible,hero,dt,people){
-  let chosen=null,best=Infinity,yaw=0;
+  let chosen=null,best=Infinity,yaw=0,depth=0;
   for(const q of visible){
     const f=q.it;
     if(!q.p.trade||!f)continue;
@@ -28,7 +28,7 @@ function mhMarketVisit(visible,hero,dt,people){
       if(f.marketBlocked)continue;
     }
     const score=front*front+2*side*side-(f.marketFocus?.09:0);
-    if(score<best){best=score;chosen=f;yaw=Math.atan2(side,front)}
+    if(score<best){best=score;chosen=f;depth=front;yaw=Math.atan2(side,front)}
   }
   for(const q of visible){
     const f=q.it;
@@ -46,6 +46,13 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
+    if(q.p.trade==='glass'){
+      // Centre of the adjacent tile is 1.238 away. Approach the counter
+      // to inspect the opening. Back away or interrupt to right the flask.
+      const aim=show?1-mhStep(.93,1.21,depth):0;
+      const tilt=f.marketTip||0;
+      f.marketTip=tilt+(aim-tilt)*(1-Math.exp(-dt*5));
+    }
     f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
   }
 }
@@ -80,6 +87,15 @@ function mhMarketPose(fig,time){
     o.torso.rotation.y+=.11*yaw;
     o.head.rotation.y=o.head.rotation.y*(1-look)+.72*yaw;
     o.head.rotation.x=o.head.rotation.x*(1-look)+look*(.028+.078*Math.sin(Math.PI*offer));
+  }
+  if(glass){
+    // Pivot about the belly between the two hands. Keep the foot clear
+    // of the counter and finish straightening before setting it down.
+    const tip=.44*(fig.marketTip||0)*mhStep(.34,.92,offer);
+    stock.rotation.x+=tip;
+    stock.position.z-=.052*Math.sin(tip);
+    stock.position.y+=.052*(1-Math.cos(tip));
+    o.head.rotation.x+=.12*tip;
   }
   // Solve the two arm segments in torso space. The elbow points down
   // and out, away from the vessel. Targets sit just outside its sides.
