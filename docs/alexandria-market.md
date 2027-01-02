@@ -107,3 +107,15 @@ Adams discusses fresh and preserved fish in Roman Egyptian letters and accounts.
 Face west at (411,316) on the way to the Great Harbour. Wait for the seller to lift the basket, then approach the counter in continuous movement. Look for two pale partition edges and the three spaces they divide. Sidestep to change the angle, or step back to let the seller turn the opening upwards. The seller rights the basket before lowering it when someone passes between you.
 
 The Met dates basket 12.182.79a from Maghagha in Middle Egypt to the second or third century CE. Two twin-handled bottles fitted the compartments. A third was too small and may have belonged elsewhere. The model follows the 21 × 30 × 11.5 cm height, width and depth ratios and the museum photographs of the alternating bindings, rounded ends and partitions. The lid and bottles are omitted for inspection. Weave scale, colours and divider thickness are simplified. Neither the sale of this type in Alexandria in 262 nor the shop location and handling are documented.
+
+## 2027-01-02　陶器店で鉢の内側と高台を見比べる
+
+開始地点からは (436,401) で北を向く。店員が鉢を持ち上げたら、連続移動で台に近づくと内側が見える。そのまま左右どちらかに半歩ずれると、手の間で鉢を向こうに傾けて高台を見せる。一歩下がると水平に戻す。ここで見えるのは胴の下半に化粧土を掛けない鉢。(423,401) で北を向くと、胴に二列のルレット文がある鉢と比較できる。港へ向かう途中でも (411,311) で西を向くと二列の文様、(403,291) で東を向くと素地の色が見える。
+
+- **出土例**　G. Majcherek [コーム・エル＝ディッカ発掘報告](https://bibliotekanauki.pl/articles/1728959.pdf#page=11)（PAM 24/1、図8.3）は排水路から出たキプロス産シギッラータ P40 型鉢のエジプト製模倣品を記載する。周辺で年代を定められる遺物の多くは紀元2～3世紀。
+- **比較資料**　同遺跡の[キプロス産資料の目録](https://www.academia.edu/17009436/Cypriot_Sigillata_from_Kom_el_Dikka_Excavations_in_Alexandria_Found_Before_1986)7番（口径18 cm、下胴部に化粧土なし）と8番（約19 cm、淡いつや消しの化粧土と二列の回転印文）を仕上げの参考にした。外側に折り返す口縁は別地域の [Ashkelon 2](https://static.squarespace.com/static/511ab908e4b0343281bc021c/511ab992e4b0c532a1f1d4a6/511ab992e4b0c532a1f1d4ad/1313583751667/Ashkelon_2.pdf#page=53) p.39 の P40 型と比較した。
+- **復元**　紀元262年に両種が店頭に並んだか、模倣品も同じ表面処理だったかは不明。口径比を保ちつつ拡大し、高台、深さ、配色は推定した。刻みを明暗で表し、店舗の配置と店員の動作はゲーム用に構成した。
+
+Face north at (436,401) for the bare lower body or (423,401) for two bands of rouletting. On the harbour route, face west at (411,311) for the bands or east at (403,291) for the bare clay. Let the seller lift the bowl. Move closer in continuous mode to see inside, then sidestep to see the foot. Step back to level the bowl.
+
+Majcherek records Egyptian imitations of Cypriot Sigillata P40 in a sewer at Kom el-Dikka. Most datable finds in the area belong to the second and third centuries CE. The two finishes follow separate Cypriot comparanda from the site, catalogue nos. 7 and 8. The folded rim draws on the P40 description from Ashkelon. Neither the exact finish of Egyptian copies nor sale of these two variants in Alexandria in 262 is established. The bowls preserve the approximate 18 to 19 rim diameter ratio at enlarged scale. Depth, ring feet, colours, light and dark marks representing impressions, stall locations and handling are illustrative.

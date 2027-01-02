@@ -33,7 +33,7 @@ function checkSeller(id,trade,sex,heading){
   function checkGrip(){
     for(const arm of f.rig.arms){
       const d=arm.side,glass=trade==='glass';
-      const x=glass?(d<0?.065:.031):.116;
+      const x=glass?(d<0?.065:.031):trade==='jars'?.1015*(s.seed&8?1:18/19)+.014:.116;
       const y=trade==='cloth'?.131:trade==='papyrus'?.08:trade==='fish'?.031:glass?(d<0?.036:.098):.068;
       const palm=new O(0,-.193,0).applyMatrix4(arm.elbow.matrixWorld);
       const hold=new O(d*(trade==='cloth'?.104+.012/stock.scale.x:x),y,0).applyMatrix4(stock.matrixWorld);
@@ -79,7 +79,8 @@ function checkSeller(id,trade,sex,heading){
     middle.x=q.slot.x+Math.sin(heading)*v+Math.cos(heading)*u;
     middle.z=q.slot.z+Math.cos(heading)*v-Math.sin(heading)*u;
   }
-  if(trade==='baskets'){
+  if(trade==='baskets'||trade==='jars'){
+    const bowl=trade==='jars',tooled=!!(s.seed&8),pitch=bowl?.70:.82;
     assert.equal(stock.children.length,1);
     const xyz=mesh.geometry.attributes.position;
     assert.ok(xyz.count<=912*3);
@@ -90,8 +91,19 @@ function checkSeller(id,trade,sex,heading){
       bounds.max(new O(Math.abs(x),y,Math.abs(z)));
       if(Math.abs(y-.133)<1e-6)tops.add(Math.round(x*10000));
     }
-    assert.ok(bounds.distanceTo(new O(.1,.14,.1*11.5/30))<1e-7);
-    assert.equal([...tops].sort((a,b)=>a-b).join(','),'-325,-275,275,325');
+    if(bowl){
+      const r=.109*(tooled?1:18/19);
+      assert.ok(bounds.distanceTo(new O(r,.102,r))<1e-7);
+      assert.equal(xyz.count,(tooled?840:720)*3);
+      const colors=mesh.geometry.attributes.color;
+      const row=y=>new Set(Array.from({length:xyz.count},(_,i)=>i)
+        .filter(i=>Math.abs(xyz.getY(i)-y)<1e-6).map(i=>colors.getX(i))).size;
+      assert.equal(row(.048),tooled?3:0);
+      assert.equal(row(.056),tooled?3:0);
+    }else{
+      assert.ok(bounds.distanceTo(new O(.1,.14,.1*11.5/30))<1e-7);
+      assert.equal([...tops].sort((a,b)=>a-b).join(','),'-325,-275,275,325');
+    }
     block(.5,.65);
     for(const hz of [10,30,60]){
       let t=0;
@@ -104,7 +116,7 @@ function checkSeller(id,trade,sex,heading){
           f.update(1/hz,t+=1/hz);f.root.updateMatrixWorld(true);
           checkGrip();
           assert.equal(stock.children[0],mesh);
-          assert.ok(Math.abs(stock.rotation.x-prev)<6/hz);
+          assert.ok(Math.abs(stock.rotation.x-prev)<(bowl?8:6)/hz);
           const m=stock.matrixWorld.elements;
           // Lower bound on world height over the entire local bounding box.
           assert.ok(m[13]-bounds.x*Math.abs(m[1])-bounds.z*Math.abs(m[9])>=.18875-1e-6);
@@ -115,17 +127,18 @@ function checkSeller(id,trade,sex,heading){
         }
       }
       present(2,1.238);assert.equal(stock.rotation.x,0);
-      present(1,.89);assert.ok(stock.rotation.x>.82);
       for(const side of [-1,1]){
+        present(1,.89);assert.ok(stock.rotation.x>pitch);
         present(1,.89,.45*side);
         up.set(0,1,0).applyQuaternion(stock.quaternion);
-        assert.ok(up.x*side>.15&&up.z>.65);
+        if(bowl)assert.ok(stock.rotation.x< -pitch&&up.x*side< -.14&&up.z< -.55);
+        else assert.ok(up.x*side>.15&&up.z>.65);
       }
-      present(1,1.238);assert.ok(stock.rotation.x<.01);
+      present(1,1.238);assert.ok(Math.abs(stock.rotation.x)<.01);
       present(1,.89);block(0,.69);present(2,.89);
       assert.ok(f.marketBlocked&&f.marketBlend===0&&stock.rotation.x===0);
       block(.5,.69);present(2,.89);
-      assert.ok(stock.rotation.x>.82);
+      assert.ok(stock.rotation.x>pitch);
       present(2,-1);
     }
   }
@@ -325,4 +338,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');

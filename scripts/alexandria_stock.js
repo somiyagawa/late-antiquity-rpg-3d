@@ -245,12 +245,30 @@ if(spec.alexWalk?.trade){
     gleam(2,1,[.03,.09,.12,.04],'#cfe3a9');
     gleam(-1,8,[.06,.16],'#e6f2c1');
   }else{
-    // Hollow red slipped bowl: foot ring, flared wall and returned rim.
-    b.add(En([[0,.008],[.042,.008],[.042,0],[.05,0],[.05,.009],[.081,.029],
-      [.103,.071],[.108,.079],[.107,.085],[.099,.085],[.093,.070],
-      [.074,.036],[.038,.017],[0,.017]],20),'#bc5631');
-    ring(.105,.082,.004,'#e2a065');
-    ring(.096,.059,.002,'#752f23');
+    // P40 comparisons and limits of the reconstruction in docs/alexandria-market.md.
+    // One lower wall left bare, the other with two rows of roulette marks.
+    const tooled=!!(spec.seed&8),width=tooled?1:18/19;
+    const slip=tooled?'#ce784c':'#ae482b',n=20;
+    const section=(points,c)=>b.add(En(points.map(([r,y])=>[r*width,y]),n),c);
+    section([[0,.007],[.04,.007],[.04,0],[.049,0],[.049,.009],
+      [.076,.026],[.09,.044]],tooled?'#ad5536':'#da9962');
+    // Divide the wall itself into facets so the bands cannot detach or flicker.
+    const shoulder=[[.09,.044],[.093,.048],[.096,.052],[.099,.056],[.102,.060]];
+    if(tooled){
+      const arc=2*Math.PI/n;
+      for(let j=0;j<4;j++){
+        const pair=shoulder.slice(j,j+2);
+        if(j%2)b.add(En(pair,n),slip);
+        else for(let i=0;i<n;i++){
+          b.add(En(pair,1,i*arc,arc),(i+j/2)%2?'#97462c':'#e6a26b');
+        }
+      }
+    }else section([shoulder[0],shoulder[4]],slip);
+    section([[.102,.060],[.1,.09],[.109,.093],[.109,.099]],slip);
+    section([[.109,.099],[.106,.102],[.096,.102],[.092,.095]],'#e09259');
+    section([[.092,.095],[.093,.062],[.082,.045],[.065,.03],
+      [.038,.016],[0,.016]],tooled?'#bc603c':'#953821');
+    stock.userData.bowlGrip=.1015*width+.014;
   }
   addBn(stock,b);
   // Reuse scratch vectors. No mesh or material creation in the frame loop.

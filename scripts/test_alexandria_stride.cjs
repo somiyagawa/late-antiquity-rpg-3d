@@ -101,7 +101,7 @@ function checkSeller(id,trade,sex,heading){
     high=Math.max(high,base);
     for(const arm of f.rig.arms){
       const d=arm.side,glass=trade==='glass';
-      const x=glass?(d<0?.065:.031):.116;
+      const x=glass?(d<0?.065:.031):trade==='jars'?.1015*(s.seed&8?1:18/19)+.014:.116;
       const y=trade==='cloth'?.131:trade==='papyrus'?.08:trade==='fish'?.031:glass?(d<0?.036:.098):.068;
       const palm=new O(0,-.193,0).applyMatrix4(arm.elbow.matrixWorld);
       const hold=new O(d*(trade==='cloth'?.104+.012/stock.scale.x:x),y,0).applyMatrix4(stock.matrixWorld);

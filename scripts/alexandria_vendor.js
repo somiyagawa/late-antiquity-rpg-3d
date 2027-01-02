@@ -46,11 +46,13 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
-    if(q.p.trade==='glass'||q.p.trade==='cloth'||q.p.trade==='fish'||q.p.trade==='baskets'){
+    if(q.p.trade==='glass'||q.p.trade==='cloth'||q.p.trade==='fish'||q.p.trade==='baskets'||q.p.trade==='jars'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
       // to inspect the opening, weave or catch. Withdraw to end the close view.
-      const aim=show?1-mhStep(.93,1.21,depth):0;
-      const control=(q.p.trade==='glass'||q.p.trade==='baskets')?'marketTip':q.p.trade==='fish'?'marketReach':'marketSpread';
+      let aim=show?1-mhStep(.93,1.21,depth):0;
+      // At a pottery stall, move off axis to see the foot instead of the inside.
+      if(q.p.trade==='jars')aim*=1-2*mhStep(.14,.40,Math.abs(yaw));
+      const control=(q.p.trade==='glass'||q.p.trade==='baskets'||q.p.trade==='jars')?'marketTip':q.p.trade==='fish'?'marketReach':'marketSpread';
       const value=f[control]||0;
       const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
       f[control]=next;
@@ -100,10 +102,10 @@ function mhMarketPose(fig,time){
     stock.position.y+=.046*reach;
     o.head.rotation.x+=.075*reach;
   }
-  if(kind==='baskets'){
+  if(kind==='baskets'||kind==='jars'){
     // Pitch around the line through both palms, then face the visitor.
     // Return upright before setting down.
-    const tip=.84*(fig.marketTip||0)*mhStep(.33,.94,offer);
+    const tip=(kind==='jars'?.72:.84)*(fig.marketTip||0)*mhStep(.33,.94,offer);
     const heading=stock.rotation.y;
     stock.rotation.set(tip,heading,0,'YXZ');
     const offset=.068*Math.sin(tip);
@@ -137,7 +139,7 @@ function mhMarketPose(fig,time){
   const a=.182,b=.193;
   for(const arm of o.arms){
     const d=arm.side;
-    const x=cloth?.104*stock.scale.x+.012:glass?(d<0?.065:.031):.116;
+    const x=cloth?.104*stock.scale.x+.012:glass?(d<0?.065:.031):(stock.userData.bowlGrip||.116);
     const y=cloth?.131:paper?.080:fish?.031:glass?(d<0?.036:.098):.068;
     to.set(d*x,y,0).applyQuaternion(stock.quaternion).add(stock.position)
       .sub(o.body.position).applyQuaternion(inv).sub(arm.shoulder.position);
