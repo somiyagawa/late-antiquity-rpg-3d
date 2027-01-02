@@ -151,3 +151,13 @@ P.Oxy. I 116.12 mentions pomegranates at second-century Oxyrhynchos. The pale ne
 Face south at (421,403) and wait for the pomegranate seller to lift the basket. Move sideways along the counter, then turn back towards the street. The seller lowers the basket and lets it rest. Turn towards the stall and pause for another look. All sixteen sellers respond to the character’s body orientation. Turning the camera alone or pivoting briefly leaves the display uninterrupted.
 
 G. Majcherek, [Alexandria Kom el-Dikka. Excavations and preservation work in the 2018 season](https://doi.org/10.31338/uw.2083-537X.pam28.2.02), reports shops opening onto the street in a second- to third-century Alexandrian building that may have combined domestic and commercial uses. This informs the approach from the street. The locations, gestures and timing are speculative for 262 CE.
+
+### 2027-01-02　ガラス瓶の底を確かめる
+
+港へ向かう道の (406,323)・(411,303) から西、または (408,298) から南を向く。売り手が瓶を上げたら、連続移動で台に近づく。正面から口を見たあと、台に沿って左右どちらかへ少し移動して止まると、売り手は胴と頸を支えたまま底をこちらへ向ける。中央のくぼみと、その周りで台に接する明るい輪を見比べられる。正面に戻ると再び口が見える。
+
+[メトロポリタン美術館 1980.211.2](https://www.metmuseum.org/art/collection/search/551172) で確認できるのは、エジプトの3世紀の作例に底のくぼみがあること。ファイユーム出土の可能性があり、アレクサンドリア出土とはいえない。[ストラボン『地理誌』16.2.25](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:16.2.25/) は当地のガラス職人の話を伝えるが、時代が早い。くぼみの深さ、接地部の幅と明暗は推定で、空の見本を傾ける所作は観察のための演出である。
+
+Face west at (406,323) or (411,303), or south at (408,298) on the harbour road. Approach in continuous mode once the flask is raised. Inspect the mouth, then move a little to either side along the counter and pause. The seller supports the body and neck while showing the underside. Look for the depression inside the pale ring that rests on the counter. Return to the centre to see the mouth again.
+
+The Met records an indented base for the third-century Egyptian flask 1980.211.2, possibly from the Fayum. Its provenance cannot be assigned to Alexandria. Strabo, Geography 16.2.25, reports a much earlier conversation with Alexandrian glassworkers. The depth of the recess, width of the bearing surface and shading are reconstructed. Turning an empty sample is an invented way to examine the form.

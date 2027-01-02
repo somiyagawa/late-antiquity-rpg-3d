@@ -379,12 +379,23 @@ function checkSeller(id,trade,sex,heading){
       assert.ok(Math.abs(stock.rotation.x)<.02);
       inspect(1,.89);
       assert.ok(stock.rotation.x>.40);
-      inspect(1,.89,.36);inspect(1,.89,-.36);
-      assert.ok(stock.rotation.x>.40);
+      for(const side of [.36,-.36]){
+        inspect(.2,.89,side);
+        assert.ok(stock.rotation.x>.40,'passing the side should not turn the flask');
+        inspect(1.2,.89,side);
+        assert.ok(stock.rotation.x< -1.4&&side*stock.rotation.y>0,'show recessed base');
+        inspect(.6,.89,.22*Math.sign(side));
+        assert.ok(stock.rotation.x< -1.4,'keep the base visible during a small adjustment');
+        inspect(1,.89);
+        assert.ok(stock.rotation.x>.40,'return to mouth');
+      }
+      inspect(1.5,.89,.36);
       inspect(1,1.238);
       assert.ok(f.marketBlend===1&&Math.abs(stock.rotation.x)<.02);
-      inspect(1,.89);
+      inspect(1.5,.89,-.36);
+      assert.ok(stock.rotation.x< -1.4);
       block(0,.68);inspect(1.8,.89);
+      assert.equal(f.marketRoll,0);
       assert.ok(f.marketBlocked&&f.marketTip<.001&&Math.abs(stock.rotation.x)<.001);
       block(.5,.68);inspect(2,.89);
       assert.ok(stock.rotation.x>.40);
@@ -477,4 +488,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, turn away and return, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, flask mouth and recessed base, turn away and return, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');

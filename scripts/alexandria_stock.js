@@ -244,7 +244,11 @@ if(spec.alexWalk?.trade){
       [.048,.054],[.042,.067],[.031,.077],[.020,.083],[.016,.089],[.016,.117]];
     // Recess the underside inside a flat contact ring. Shade the inside
     // of the bore separately so the mouth reads even without transmission.
-    b.add(En([[0,.011],[.014,.008],[.022,0],[.026,0],wall[0]],16),'#4d7252');
+    // Shade the recess separately from the contact ring, in the same batch.
+    b.add(En([[0,.011],[.014,.008]],16),'#90b871');
+    b.add(En([[.014,.008],[.022,0]],16),'#537a4e');
+    b.add(En([[.022,0],[.026,0]],16),'#b6ce87');
+    b.add(En([[.026,0],wall[0]],16),'#658c59');
     b.add(En(wall,16),'#89ad70');
     b.add(En([wall[9],[.021,.120],[.021,.123],[.019,.125],[.014,.125],[.012,.122]],16),'#c3d991');
     b.add(En([[.012,.122],[.012,.09],[.019,.079],[0,.072]],16),'#385943');

@@ -59,6 +59,15 @@ function mhMarketVisit(visible,hero,dt,people,buyerHeading){
     f.marketShowing=!!show;
     if(show&&f.marketBlend===1)f.marketRest=0;
     const trade=q.p.trade;
+    if(trade==='glass'){
+      // Pause to one side to see the kick-up. Keep the current view during
+      // small stance corrections and return through upright on withdrawal.
+      const side=Math.abs(yaw);
+      f.marketBase=show&&depth<1.15&&side>.17&&
+        (f.marketBase||(depth<1.02&&side>.30&&f.marketWait>=.26));
+      const phase=f.marketRoll||0;
+      f.marketRoll=Math.max(0,Math.min(1,phase+dt*(f.marketBase?1.35:-1.65)));
+    }
     const tilt=trade==='glass'||trade==='baskets'||trade==='jars';
     if(tilt||trade==='cloth'||trade==='fish'||trade==='fruit'||trade==='papyrus'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
@@ -142,11 +151,15 @@ function mhMarketPose(fig,time){
   if(glass){
     // Pivot about the belly between the two hands. Keep the foot clear
     // of the counter and finish straightening before setting it down.
-    const tip=.44*(fig.marketTip||0)*mhStep(.34,.92,offer);
-    stock.rotation.x+=tip;
-    stock.position.z-=.052*Math.sin(tip);
+    const roll=mhStep(0,1,fig.marketRoll||0);
+    const tip=((1-roll)*.44*(fig.marketTip||0)-1.44*roll)*mhStep(.34,.92,offer);
+    const heading=stock.rotation.y*(1-offer)+yaw*offer;
+    stock.rotation.set(tip,heading,0,'YXZ');
+    const offset=.052*Math.sin(tip);
+    stock.position.x-=offset*Math.sin(heading);
+    stock.position.z-=offset*Math.cos(heading);
     stock.position.y+=.052*(1-Math.cos(tip));
-    o.head.rotation.x+=.12*tip;
+    o.head.rotation.x+=.12*Math.abs(tip);
   }
   let paperShift=0;
   if(paper){
