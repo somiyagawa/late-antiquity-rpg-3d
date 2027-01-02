@@ -9181,15 +9181,17 @@ function mhAnimalNotice(a,t,dt,x,z,yaw,metre,street){
   };
   focus(street?.hero,.78);
   if(street)for(const body of street.people)if(!body.vehicle)focus(body,1.37);
-  // Only folded camels. Measure the approaching traveller against the
-  // unturned muzzle, so withdrawing the head cannot retrigger the gesture.
-  if(K==='camel'&&a.rest){
+  // The bakery pack animal can turn its neck, but has no walking route.
+  // Use the unturned muzzle so withdrawing cannot retrigger the gesture.
+  const donkey=K==='donkey'&&a.sp?.len===0;
+  if((K==='camel'&&a.rest)||donkey){
     const h=street?.hero;
     let near=0;
     if(h){
       const X=(h.x-x)/metre,Z=(h.z-z)/metre,s=Math.sin(yaw),c=Math.cos(yaw);
       const side=X*c-Z*s,forward=X*s+Z*c;
-      near=1-mhStep(.74,1.51,Math.hypot(side,forward-2.2));
+      near=donkey?1-mhStep(.63,1.23,Math.hypot(side,forward-1.34)):
+        1-mhStep(.74,1.51,Math.hypot(side,forward-2.2));
       if(near>0&&(Math.abs(side)>.15||!a.shySide))a.shySide=side>0?-1:1;
     }
     const prior=a.drawBack||0;
@@ -9227,6 +9229,19 @@ function mhAnimalAttention(a,r,t,speed){
     if(K==='donkey'){
       r.pinnaL[1]+=.47*watch;r.pinnaR[1]+=.47*watch;
       r.pinnaL[0]-=.13*w;r.pinnaR[0]-=.13*w;
+      if(a.drawBack>0){
+        // Ears orient first. Keep the ear facing the visitor more upright
+        // while the poll lifts and the muzzle turns to the opposite side.
+        const k=a.drawBack,side=a.turnAside,free=1-k;
+        r.pinnaL[0]=free*r.pinnaL[0]+.33*k-.23*side;
+        r.pinnaR[0]=free*r.pinnaR[0]+.33*k+.23*side;
+        r.pinnaL[1]-=.58*side;r.pinnaR[1]-=.58*side;
+        r.neck[0]=free*r.neck[0]-.23*k;
+        r.neck[1]=free*r.neck[1]+.46*side;
+        r.head[0]=free*r.head[0]+.34*k;
+        r.head[1]=free*r.head[1]+.48*side;
+        r.jaw[0]*=free;r.jaw[2]*=free;
+      }
     }
     r.jaw[0]*=1-.8*w;
     if(K==='camel'&&a.rest&&a.drawBack>0){

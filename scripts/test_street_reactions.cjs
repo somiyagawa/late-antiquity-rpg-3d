@@ -125,3 +125,28 @@ for(const hz of [10,30,60])for(const sign of [-1,1]){
  assert.ok(sign*frame().head[1]>.42);
 }
 console.log('Resting dromedary: side choice, centre stability, recovery and re-approach OK');
+
+// A visitor near the muzzle, to either side or along the centre line.
+// Changing the facing of the whole rig must rotate the response with it.
+for(const hz of [10,30,60])for(const yaw of [0,1.57])for(const side of [-1,1]){
+ const a={kind:'donkey',phase:.31,sp:{len:0}},visitor={};
+ let t=0;
+ function frame(x,z){
+   visitor.x=S*(x*Math.cos(yaw)+z*Math.sin(yaw));
+   visitor.z=S*(z*Math.cos(yaw)-x*Math.sin(yaw));
+   t+=1/hz;
+   mhAnimalNotice(a,t,1/hz,0,0,yaw,S,{hero:visitor,people:[]});
+   return mhAnimalPose(a,t).rot;
+ }
+ for(let i=0;i<hz;i++)frame(side*.28,1.76);
+ const r=frame(0,1.85);
+ assert.ok(r.neck[0]<-.20&&side*r.neck[1]<-.42&&side*r.head[1]<-.44);
+ assert.ok((r.pinnaL[0]-r.pinnaR[0])*side>.21);
+ for(let i=0;i<hz;i++)assert.ok(side*frame(i%2?.04:-.04,1.85).head[1]<-.41);
+ for(let i=0;i<2*hz;i++)frame(0,-1.85);
+ assert.ok(a.drawBack<.01&&Math.abs(a.turnAside)<.02);
+ a.sp.len=4; a.walks=true;
+ for(let i=0;i<hz;i++)frame(0,1.85);
+ assert.ok(a.drawBack<.01);
+}
+console.log('Pack donkey: approach, ears, withdrawal, recovery, walking exclusion OK');

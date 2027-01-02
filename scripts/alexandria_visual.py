@@ -16,6 +16,14 @@ def visual(name, body, restore=False):
         before(call,'const hull=')
         before('      place(st,{s:1/1.85,yaw:alongX?', "      if(zone.id==='v15_med_ship')eastMedDeck(hull);\n")
     elif name == 'monument-sites.js':
+        # Leave the only passage to the bird mosaic and both blind alleys
+        # open when the indoor animals occupy their floor tiles.
+        edits.extend([
+            ("['cat', 10, 6, 2.2], ['dog', 12, 9, -1.2, {lying: true}]",
+             "['cat', 9, 5, -.9], ['dog', 11, 9, 1.4, {lying: true}]"),
+            ("['hen', 11, 1, -1], ['cat', 2, 9, -2.4]",
+             "['hen', 11, 1, -1], ['cat', 1, 9, 1.4]")
+        ])
         before('        // ---- the crowd (2026-12-11): people who walk',snippet('island'))
         edits.append(("""          const tree = (x, z, s = 1) => { e.prism(xi(x, z, .025 * s, 5), 0, .12 * s, shade, M); e.prism(xi(x, z, .13 * s, 7), .1 * s, .26 * s, green, FO); };
           const palm = (x, z, s = 1) => { e.prism(xi(x, z, .018 * s, 5), 0, .3 * s, shade, M); for (let k = 0; k < 6; k++) { const a = k * 1.047; e.quad([x, .3 * s, z], [x + Math.cos(a) * .16 * s, .25 * s, z + Math.sin(a) * .16 * s], [x + Math.cos(a + .25) * .16 * s, .25 * s, z + Math.sin(a + .25) * .16 * s], [x, .3 * s, z], green, FO, [x, -1, z]); } };

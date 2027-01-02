@@ -962,3 +962,13 @@ At (81,37) or (81,39), stand still until the bull lowers its head and chews more
 Walk south from (3,1) to (3,2). The seated dromedary draws back and turns its head away. Step north to give it space. Its resting place at (2,2) is unavailable for walking or climbing.
 
 The Getty study discusses camel caravans across the Syrian desert. The Aleppo relief, tentatively dated to 113 CE, depicts a deity riding a camel. The resting place and posture in the third-century town are conjectural. The modern approach test in Padalino & Menchetti (2021) lists turning the head as one possible response. Distances, angles and timing are choices for play.
+
+### アレクサンドリアのパン屋で（alexandria_house_bakery）
+
+奥の部屋の東側、(12,5) に荷ロバが休んでいる。北側から回り込み、東の (14,5) から西へ一歩寄ると、両耳の向きが変わり、ロバは首を起こして鼻先を横にそらす。一歩下がって様子を見よう。鳥のモザイクの家では、猫と犬を通路から外し、寝室へ通り抜けられるようにした。
+
+[O.Mich. I 364、1–5行](https://papyri.info/editions/o.mich/1/364) はカラニスの大麦をロバ四頭分の荷として記録する。年代はパピルス資料目録で紀元276–300年とされ、舞台より少し後のファイユームの例である。アレクサンドリアのこのパン屋、粉や薪の運搬、動物の配置は創作。首をそむける動きは現代の [AWIN Welfare Assessment Protocol for Donkeys（2015年、接近試験）](https://air.unimi.it/retrieve/handle/2434/269100/384805/AWINProtocolDonkeys.pdf#page=48) にある回避反応の一例を参考にした。耳の左右差、距離、動きの速さは演出による。
+
+At the bakery, circle north of the pack donkey at (12,5). Step west from (14,5) to see the ears shift and the animal lift its neck and turn its muzzle away. Step back to let it settle. In the House of the Birds, the cat and dog rest clear of the passage to the mosaic.
+
+O.Mich. I 364, lines 1–5, records four donkey loads of barley at Karanis. The catalogue dates this Fayum parallel to 276–300 CE, later than the story. The Alexandrian bakery, its deliveries of flour and fuel, and the placement of the animals are imagined. The modern AWIN donkey assessment records turning the head as one possible avoidance response. Ear asymmetry, distance and timing are staging choices.

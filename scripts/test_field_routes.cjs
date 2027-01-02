@@ -65,6 +65,23 @@ const api = vm.runInContext(`({
   assert.ok(!api.archaeologicalSafePosition(z,2,2));
   for(const [x,y] of [[3,1],[3,2],[2,1],[1,2],[2,3]])assert.ok(!api.isBlockedTile(z,x,y));
 }
+// These animals are fixed in the interior plan even without a renderer.
+{
+  const rooms=api.zones.filter(z=>z.id.startsWith('alexandria_house_')&&z.herd);
+  let count=0;
+  for(const z of rooms)for(const a of z.herd){
+    if(a.kind==='hen'||a.len)continue;
+    assert.ok(api.isBlockedTile(z,a.x0,a.z0),z.id+' '+a.id);
+    assert.ok(!api.archaeologicalSafePosition(z,a.x0,a.z0));
+    count++;
+  }
+  assert.equal(count,13);
+  assert.ok(!api.isBlockedTile(api.resolveGameZone('alexandria_house_birds'),10,6));
+  assert.ok(!api.isBlockedTile(api.resolveGameZone('alexandria_house_insula'),2,9));
+  const shop=api.resolveGameZone('alexandria_house_bakery');
+  for(const [x,y] of [[11,6],[11,5],[11,4],[12,4],[12,3],[13,3],[14,3],[14,4],[14,5],[13,5]])
+    assert.ok(!api.isBlockedTile(shop,x,y));
+}
 const expected = {
   pharos_lantern:'pharos_terrace', pharos_terrace:'pharos_f2', pharos_f2:'pharos_f1',
   pharos_f1:'pharos_court', alexandria_mouseion_court:'alexandria_polis',

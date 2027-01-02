@@ -161,13 +161,13 @@
     [
       "",
       "function archaeologicalWalkable(zone,x,y){",
-      "function archaeologicalWalkable(zone,x,y){\n if(mhCamelBed(zone,x,y))return false;",
+      "function archaeologicalWalkable(zone,x,y){\n if(mhFixedAnimal(zone,x,y))return false;",
       ""
     ],
     [
       "",
       "        if(spots)put(ax,az,camel?'camel':'donkey',dir);",
-      "        // Reserve the resting place without changing the seeded sequence for the other animals.\n        if(spots&&camel&&zone.id==='palmyra'){\n          const i=opens.findIndex(q=>mhCamelBed(zone,q.x,q.y));\n          const bed=i<0?o:opens[i];if(i>=0)opens[i]=o;\n          put(bed.x-.1,bed.y-.08,'camel',1,{yaw:1.25});\n          continue;\n        }\n        if(spots)put(ax,az,camel?'camel':'donkey',dir);",
+      "        // Reserve the resting place without changing the seeded sequence for the other animals.\n        if(spots&&camel&&zone.id==='palmyra'){\n          const i=opens.findIndex(q=>mhFixedAnimal(zone,q.x,q.y));\n          const bed=i<0?o:opens[i];if(i>=0)opens[i]=o;\n          put(bed.x-.1,bed.y-.08,'camel',1,{yaw:1.25});\n          continue;\n        }\n        if(spots)put(ax,az,camel?'camel':'donkey',dir);",
       ""
     ],
     [
@@ -185,7 +185,7 @@
     [
       "",
       "    function isBlockedTile(zone, x, y) {",
-      "    function isBlockedTile(zone, x, y) {\n      if(mhCamelBed(zone,x,y))return true;",
+      "    function isBlockedTile(zone, x, y) {\n      if(mhFixedAnimal(zone,x,y))return true;",
       ""
     ]
   ]
