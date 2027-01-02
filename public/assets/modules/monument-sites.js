@@ -5353,7 +5353,7 @@ function axGroveTree(e,h,x,y,s,isPalm,seed,compact=false){
            things: [[3, 7, 'counter', '店の売り台'], [4, 7, 'counter', '店の売り台'], [1, 6, 'amphora', 'ぶどう酒のアンフォラ'], [1, 8, 'amphora', 'ぶどう酒のアンフォラ'], [14, 6, 'jars', '貯蔵の甕'], [13, 9, 'crate', '荷の箱'], [1, 1, 'bed', '間借り人の寝台'], [6, 1, 'bed', '間借り人の寝台'], [8, 2, 'reedmat', '葦の敷物'], [13, 1, 'basket', '家仕事のかご'], [4, 3, 'lamp', '油の灯明'], [11, 9, 'lamp', '油の灯明']],
            lores: [],
            talkers: [['shop', '店主 ディデュモス（創作）', [6, 8], '上の階には三家族が住んでいる。この一階は私の店で、油とぶどう酒を売っているんだ。', [['部屋代はだれに払うの？', '家の持ち主にさ。上の部屋を、ひと部屋ずつ貸しているんだ。'], ['この家は火事にならない？', '床も天井も石とれんがで、木はほとんど使っていない。だからこの街は火に強いと言われるんだ。']], {sex: 'm', skin: '#b07f5a', hair: '#3a2c22', hairStyle: 'short', beard: 'short', tunic: '#a5523a', len: 'knee', belt: '#4a3424', mantle: null, head: 'none', trim: null, trousers: null, boots: null, props: ['jar']}]],
-           animals: [['hen', 12, 2, 0.5], ['hen', 13, 3, 2.5, {cock: true}], ['hen', 11, 1, -1], ['cat', 1, 9, 1.4]], people: [[5, 9, 0, 'town'], [12, 3, 1.5, 'town']]},
+           animals: [['hen', 11.5, 2.5, 0.5], ['hen', 13.5, 2.5, 2.5, {cock: true}], ['hen', 11.5, 1.5, -1], ['cat', 1, 9, 1.4]], people: [[5, 9, 0, 'town'], [12, 3, 1.5, 'town']]},
           {key: 'bakery', title: 'パン屋', sub: '窯とこね台、焼きたてのパン', place: 'mesonpedion', d: [5, -3], color: '#b38a3e',
            plan: ['################', '#..............#', '#..............#', '#..T...T.......#', '#..............#', '#..............#', '####.######.####', '#..............#', '#..............#', '#..............#', '########v#######'],
            colors: {wall: '#e0d2b4', wall2: '#7d6a52', floor: '#c8b896', floor2: '#bba98a', col: '#e0d2b4'}, deco: {paint: ['#d6c7a6'], mosaics: []},
@@ -5374,7 +5374,7 @@ function axGroveTree(e,h,x,y,s,isPalm,seed,compact=false){
            things: [[3, 6, 'loom', '機織り機'], [7, 6, 'loom', '機織り機'], [11, 6, 'loom', '機織り機'], [13, 8, 'basket', '亜麻の糸のかご'], [14, 6, 'basket', '亜麻の糸のかご'], [2, 9, 'reedmat', '葦の敷物'], [14, 9, 'jar', '水甕'], [3, 7, 'stool', '木の腰掛け'], [1, 1, 'bed', '家人の寝台'], [14, 1, 'jars', '貯蔵の甕'], [5, 2, 'lamp', '油の灯明']],
            lores: [],
            talkers: [['weaver', '機を織る女 テルムーティス（創作）', [5, 8], 'この布は亜麻で織るの。エジプトの亜麻布は、海の向こうまで売られていくのよ。', [['亜麻の糸はどうやって作るの？', '亜麻の茎を水にひたして、たたいて、繊維を取り出してから、紡錘で撚るの。'], ['一人で織るの？', '娘たちと一緒よ。糸を撚る者、機に向かう者、仕上げる者、みんな手を休めないわ。']], {sex: 'f', skin: '#8e5e3e', hair: '#1c140e', hairStyle: 'bun', beard: 'none', tunic: '#efe8d8', len: 'ankle', belt: '#8a6a4a', mantle: null, head: 'veil', headCol: '#e6dcc4', trim: null, trousers: null, boots: null, props: []}]],
-           animals: [['cat', 12, 5, -2.2], ['hen', 9, 9, 1], ['hen', 10, 8, -0.5]], people: [[7, 7, 0, 'townf'], [11, 7, 0, 'townf']]},
+           animals: [['cat', 12, 5, -2.2], ['hen', 8.5, 8.5, 1], ['hen', 10.5, 8.5, -0.5]], people: [[7, 7, 0, 'townf'], [11, 7, 0, 'townf']]},
           {key: 'tavern', title: '港の居酒屋', sub: 'ぶどう酒の甕と、船乗りたちの卓', place: 'emporium', d: [-4, 4], color: '#8a3a2a',
            plan: ['################', '#..............#', '#..............#', '#..T..T..T.....#', '#..............#', '#..T..T..T.....#', '#..............#', '#..............#', '#..............#', '#..............#', '########v#######'],
            colors: {wall: '#dccbb0', wall2: '#7a3a2a', floor: '#bba98a', floor2: '#ae9c7e', col: '#dccbb0'}, deco: {paint: ['#c99a6a', '#d8c4a0'], mosaics: []},
@@ -5402,7 +5402,7 @@ function axGroveTree(e,h,x,y,s,isPalm,seed,compact=false){
            things: [[9, 1, 'net', '干された漁網'], [13, 1, 'net', '干された漁網'], [10, 4, 'basket', '魚のかご'], [12, 5, 'basket', '魚のかご'], [14, 4, 'rope', '舟の綱'], [1, 8, 'oven', '土の炉'], [3, 9, 'jars', '貯蔵の甕'], [1, 1, 'bed', '家人の寝台'], [14, 9, 'jar', '水甕'], [4, 2, 'lamp', '油の灯明']],
            lores: [],
            talkers: [['wife', '漁師の妻 タポシリス（創作）', [5, 6], '夫は夜明け前に舟を出したわ。網を繕うのは私の仕事。', [['魚はどこで売るの？', '港の近くの市場よ。売れ残りは塩をして干すの。'], ['網は何で作るの？', '亜麻の糸よ。ほつれたところを、毎日少しずつ繕うの。']], {sex: 'f', skin: '#8e5e3e', hair: '#1c140e', hairStyle: 'bun', beard: 'none', tunic: '#b8a27a', len: 'ankle', belt: '#5a3a22', mantle: null, head: 'veil', headCol: '#c9b58e', trim: null, trousers: null, boots: null, props: ['basket']}]],
-           animals: [['cat', 11, 5, 1.2], ['cat', 9, 4, -1.8], ['hen', 13, 6, 0.3], ['hen', 14, 6, 2.2]], people: [[8, 9, 0, 'townf']]},
+           animals: [['cat', 11, 5, 1.2], ['cat', 9, 4, -1.8], ['hen', 13.5, 5.5, 0.3], ['hen', 12.5, 3.5, 2.2]], people: [[8, 9, 0, 'townf']]},
         ];
         // ---- 2026-12-11 (4): houses to enter (the user: more animals, houses and the insides of houses). The plans,
         // the furniture, the colours, the people and what they say are invented, after the houses and finds of Roman

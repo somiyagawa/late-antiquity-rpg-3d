@@ -24,6 +24,15 @@ def visual(name, body, restore=False):
             ("['hen', 11, 1, -1], ['cat', 2, 9, -2.4]",
              "['hen', 11, 1, -1], ['cat', 1, 9, 1.4]")
         ])
+        # Feeding patches between paths, each surrounded by four floor tiles.
+        edits.extend([
+            ("['hen', 12, 2, 0.5], ['hen', 13, 3, 2.5, {cock: true}], ['hen', 11, 1, -1]",
+             "['hen', 11.5, 2.5, 0.5], ['hen', 13.5, 2.5, 2.5, {cock: true}], ['hen', 11.5, 1.5, -1]"),
+            ("['hen', 9, 9, 1], ['hen', 10, 8, -0.5]",
+             "['hen', 8.5, 8.5, 1], ['hen', 10.5, 8.5, -0.5]"),
+            ("['hen', 13, 6, 0.3], ['hen', 14, 6, 2.2]",
+             "['hen', 13.5, 5.5, 0.3], ['hen', 12.5, 3.5, 2.2]")
+        ])
         before('        // ---- the crowd (2026-12-11): people who walk',snippet('island'))
         edits.append(("""          const tree = (x, z, s = 1) => { e.prism(xi(x, z, .025 * s, 5), 0, .12 * s, shade, M); e.prism(xi(x, z, .13 * s, 7), .1 * s, .26 * s, green, FO); };
           const palm = (x, z, s = 1) => { e.prism(xi(x, z, .018 * s, 5), 0, .3 * s, shade, M); for (let k = 0; k < 6; k++) { const a = k * 1.047; e.quad([x, .3 * s, z], [x + Math.cos(a) * .16 * s, .25 * s, z + Math.sin(a) * .16 * s], [x + Math.cos(a + .25) * .16 * s, .25 * s, z + Math.sin(a + .25) * .16 * s], [x, .3 * s, z], green, FO, [x, -1, z]); } };

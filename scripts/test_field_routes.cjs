@@ -82,6 +82,24 @@ const api = vm.runInContext(`({
   for(const [x,y] of [[11,6],[11,5],[11,4],[12,4],[12,3],[13,3],[14,3],[14,4],[14,5],[13,5]])
     assert.ok(!api.isBlockedTile(shop,x,y));
 }
+// Test the actual floor plans, including adjacent wall and doorway cells.
+{
+  const patches=[];
+  for(const z of api.zones.filter(z=>z.id.startsWith('alexandria_house_'))){
+    for(const a of z.herd||[]){
+      if(a.kind!=='hen')continue;
+      assert.equal(a.len,0);
+      assert.equal(a.x0%1,.5);assert.equal(a.z0%1,.5);
+      for(const x of [a.x0-.5,a.x0+.5])for(const y of [a.z0-.5,a.z0+.5]){
+        assert.equal(z.grid[y][x],'.',z.id);
+        assert.ok(!api.isBlockedTile(z,x,y),z.id+' '+x+','+y);
+      }
+      patches.push([z.id,a.x0,a.z0].join('/'));
+    }
+  }
+  assert.equal(patches.length,7);
+  assert.equal(new Set(patches).size,7);
+}
 const expected = {
   pharos_lantern:'pharos_terrace', pharos_terrace:'pharos_f2', pharos_f2:'pharos_f1',
   pharos_f1:'pharos_court', alexandria_mouseion_court:'alexandria_polis',

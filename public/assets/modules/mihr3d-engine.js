@@ -9253,6 +9253,10 @@ function mhAnimalAttention(a,r,t,speed){
       r.jaw[0]*=drift;r.jaw[2]*=drift;
     }
   }else if(K==='hen'){
+    if(t<a.retreatUntil){
+      r.neck[0]=-.11;
+      r.head[0]=.08;
+    }
     r.head[0]-=.23*w;
     r.neck[0]+=.091*speed*Math.sin((a.walkU||0)*51+p);
   }
@@ -9273,7 +9277,60 @@ function mhBeastSlots(a){
   }
   return slots;
 }
+// Indoor fowl forage between four walkable tile centres. Even before the
+// first rendered frame, a cardinal step or a restored save clears the bird.
+// The same moving disc is used for continuous walking and for pedestrians.
+function mhForage(a,t,frame){
+  const h=a.hold,v=h.position,p=a.sp,m=h.scale.x;
+  const dt=yt(t-(a.forageAt??t),0,.15);
+  a.forageAt=t;
+  a.walkU??=0;
+  a.walkPace=a.mps=0;
+  if(!dt)return;
+  const hero=frame?.hero,dx=hero?p.x0-hero.x:0,dz=hero?p.z0-hero.z:0;
+  const d=hero?Math.hypot(dx,dz):Infinity;
+  if(d<1.18){
+    // Stop pecking before moving. Keep the last bearing if the visitor
+    // passes through the centre of the patch during a free walk.
+    if(!(a.retreatUntil>t))a.stepAt=t+.09;
+    if(d>.04)a.escape=Math.atan2(dx,dz);
+    a.retreatUntil=t+.68;
+  }
+  const wary=t<a.retreatUntil;
+  if(wary&&t<a.stepAt)return;
+  const feeding=Math.floor((t+a.phase)*.32);
+  const bearing=wary?(a.escape??p.h):a.phase+feeding*2.4;
+  const reach=wary?.164:.083;
+  const X=p.x0+reach*Math.sin(bearing)-v.x,Z=p.z0+reach*Math.cos(bearing)-v.z;
+  const dist=Math.hypot(X,Z);
+  if(dist<.006)return;
+  const turn=Math.atan2(X,Z)-h.rotation.y;
+  const error=Math.atan2(Math.sin(turn),Math.cos(turn));
+  const step=yt(error,-dt*6,dt*6);
+  h.rotation.y+=step;
+  const pace=wary?.70:.32;
+  const advance=Math.min(dist,dt*pace*m)*Math.max(0,Math.cos(error-step));
+  const x=v.x+X*advance/dist,z=v.z+Z*advance/dist;
+  // A bystander can block the retreat. Do not take a step into them,
+  // but allow movement away from a pre-existing overlap.
+  for(const o of frame?.people||[]){
+    if(a.slots?.includes(o))continue;
+    const r=o.radius+.135*m,after=(x-o.x)**2+(z-o.z)**2;
+    if(after<r*r&&after<=(v.x-o.x)**2+(v.z-o.z)**2)return;
+  }
+  v.x=x;v.z=z;
+  a.mps=advance/(dt*m);
+  // The inside foot pivots while the outside foot steps through the turn.
+  const pivot=.04*Math.abs(step);
+  a.walkU+=.55*(advance/m+pivot);
+  a.walkPace=Math.min(1,(a.mps+pivot/dt)/pace);
+}
+
 function mhMoveBeast(a,t,zone,S,y0){
+  if(a.kind==='hen'&&a.sp.len===0&&zone.id?.startsWith('alexandria_house_')){
+    mhForage(a,t,zone.__mhStreetFrame);
+    return;
+  }
   const p=a.sp;
   if(!a.walks||!(p.len>0&&p.v>0))return;
   const h=a.hold,pos=h.position,m=p.s||S,V=p.v,L=p.len;
@@ -9691,6 +9748,7 @@ function mhAnimalPose(a, t) {
   if (K === 'donkey') mhBurroGait(r, a, t, u, speed);
   const contact=mhPawGait(r,a,a.walkU===undefined?u*.28*.8*.55:u,speed);
   mhAnimalAttention(a,r,t,speed);
+  if(a.forageAt!==undefined)u=speed=0; // Position already integrated by mhForage.
   const breath = (a.asleep ? .012 : .004) * s(t * (a.asleep ? .9 : 1.4) + p);
   return {rot: r, lift: (a.lift||0)+contact, breath, dx: speed || u ? Math.cos(u * .8) * .28 - .28 : 0, dz: speed || u ? Math.sin(u * .8) * .28 : 0, yaw: u ? -(u * .8) : 0};
 }

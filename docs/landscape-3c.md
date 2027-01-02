@@ -972,3 +972,13 @@ The Getty study discusses camel caravans across the Syrian desert. The Aleppo re
 At the bakery, circle north of the pack donkey at (12,5). Step west from (14,5) to see the ears shift and the animal lift its neck and turn its muzzle away. Step back to let it settle. In the House of the Birds, the cat and dog rest clear of the passage to the mosaic.
 
 O.Mich. I 364, lines 1–5, records four donkey loads of barley at Karanis. The catalogue dates this Fayum parallel to 276–300 CE, later than the story. The Alexandrian bakery, its deliveries of flour and fuel, and the placement of the animals are imagined. The modern AWIN donkey assessment records turning the head as one possible avoidance response. Ear asymmetry, distance and timing are staging choices.
+
+### アレクサンドリアの家で鶏が道をあける / Fowl in Alexandrian houses
+
+漁師の家の東側で (13,6) から (14,6) へ歩くと、鶏がついばむのをやめて、歩く人から遠い方へ向き直る。(11,6) まで離れてしばらく待つと、再び床をついばむ。亜麻布を織る家と共同住宅でも観察できる。
+
+[Hamilton-Dyer 1997, 326–329頁、著者所属先の抄録](https://staffprofiles.bournemouth.ac.uk/display/journal-article/27066) は、ローマ期エジプト東部砂漠のモンス・クラウディアヌスで雄雌のニワトリの骨が見つかったと報告する。[McDonald 2024「Mons Claudianus」節](https://journals.sagepub.com/doi/10.1177/03075133241273454) によると、採石場の主要な廃棄場への投棄は紀元150年代以降に途絶えた。比較できるのはローマ期エジプトの家禽の例までで、3世紀半ばのアレクサンドリアの特定の家で飼っていた証拠はない。[Barnettほか 1992、抄録第1項](https://pubmed.ncbi.nlm.nih.gov/1393665/) は近づく人から離れる現代の採卵鶏を観察している。3軒の配置、羽数、歩幅、警戒する距離と時間はゲーム上の設定である。
+
+Walk east from (13,6) to (14,6) in the fisher’s house. A bird stops pecking and turns away from the walker. Return to (11,6) and wait to see it forage again. The same response occurs in the linen workshop and the apartment house.
+
+Hamilton-Dyer (1997, pp. 326–329, abstract) identifies male and female domestic fowl at Roman Mons Claudianus in the Eastern Desert. McDonald (2024, section on Mons Claudianus) notes that deposition at the main external dumps ceased after the AD 150s. The finds offer a regional comparison only. They cannot place birds in particular Alexandrian homes in the mid-third century. Barnett et al. (1992, abstract §1) observed modern laying hens moving away from an approaching person. The locations, flock sizes, stride, response distances and timing are gameplay choices.

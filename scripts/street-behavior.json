@@ -15,7 +15,7 @@
     [
       "",
       "  if (K === 'donkey') mhBurroGait(r, a, t, u, speed);",
-      "  if (K === 'donkey') mhBurroGait(r, a, t, u, speed);\n  const contact=mhPawGait(r,a,a.walkU===undefined?u*.28*.8*.55:u,speed);\n  mhAnimalAttention(a,r,t,speed);",
+      "  if (K === 'donkey') mhBurroGait(r, a, t, u, speed);\n  const contact=mhPawGait(r,a,a.walkU===undefined?u*.28*.8*.55:u,speed);\n  mhAnimalAttention(a,r,t,speed);\n  if(a.forageAt!==undefined)u=speed=0; // Position already integrated by mhForage.",
       ""
     ],
     [

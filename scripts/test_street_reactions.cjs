@@ -32,6 +32,43 @@ for(const kind of ['donkey','dog','camel'])for(const hz of [10,30,60])for(const 
  }
  assert.ok(narrow?far<5&&far>3&&stopped>hz:back&&stopped>0,kind+' route '+hz+' '+far+' '+narrow);
 }
+// The fixed feeding spots are shared by the tile and continuous controls.
+// Approach from both sides, wait, then withdraw and allow pecking to resume.
+mhAnimalParts('hen',{variant:0});
+for(const hz of [10,30,60])for(const sign of [-1,1]){
+  const m=1/1.85, h={position:new O(2.5,0,3.5),scale:{x:m},rotation:{y:0}};
+  const hen={kind:'hen',hold:h,phase:.24,root:{position:new O(),rotation:{y:0}},
+    sp:{x0:2.5,z0:3.5,len:0,h:0}};
+  const visitor={x:2.5+.5*sign,z:4,radius:.218};
+  const f={hero:visitor,people:[visitor,...mhBeastSlots(hen)]};
+  const room={id:'alexandria_house_fisher',__mhStreetFrame:f};
+  let peck=false,walk=false;
+  for(let i=0;i<11*hz;i++){
+    const t=i/hz,x=h.position.x,z=h.position.z;
+    if(i===hz*3)visitor.x=7;
+    mhMoveBeast(hen,t,room,m,0);
+    mhAnimalNotice(hen,t,1/hz,h.position.x,h.position.z,h.rotation.y,m,f);
+    const pose=mhAnimalPose(hen,t),q=mhBeastSlots(hen)[0];
+    assert.deepEqual([pose.dx,pose.dz,pose.yaw],[0,0,0]);
+    assert.ok(Math.hypot(q.x-x,q.z-z)<=m*.70/hz+1e-8);
+    assert.ok(Math.hypot(q.x-2.5,q.z-3.5)<.165);
+    assert.ok(Math.abs(q.x-Math.round(q.x))>q.radius+visitor.radius);
+    assert.ok(Math.abs(q.z-Math.round(q.z))>q.radius+visitor.radius);
+    if(t>0&&t<3&&hen.walkPace>.5)walk=true;
+    if(i===hz*2){
+      assert.ok((2.5-q.x)*sign>.1&&q.z<3.4);
+      assert.ok(pose.rot.neck[0]<0);
+    }
+    if(t>5&&pose.rot.neck[0]>.65)peck=true;
+  }
+  assert.ok(peck&&walk);
+  const q=hen.slots[0];
+  f.people.push({x:q.x,z:q.z,radius:.22});
+  // A pre-existing overlap must not pin the bird in place.
+  visitor.x=2.5-.5*sign;
+  for(let i=11*hz;i<13*hz;i++)mhMoveBeast(hen,i/hz,room,m,0);
+  assert.ok((q.x-h.position.x)*sign<0);
+}
 // A resting dog wakes, watches a passer-by and settles down again.
 const dog={kind:'dog',phase:1,rest:true,asleep:true};
 for(let t=0;t<60;t++)mhAnimalNotice(dog,t/30,1/30,4.93,3.8,0,S,street);
