@@ -141,3 +141,13 @@ The University of Michigan describes how a reader could keep unused columns roll
 Face south at (421,403) on Canopic Street. Wait for the seller to lift the basket, then approach in continuous mode. Sidestep along the counter to see the calyces and the blush on the fruit. The seller draws one arm back to turn the load while keeping it level. Step back to end the close view.
 
 P.Oxy. I 116.12 mentions pomegranates at second-century Oxyrhynchos. The pale nested rectangles over red and brown diagonal plaits simplify a pattern on KM 3364, a second- to fourth-century basket fragment from Karanis. Its use for selling fruit is unknown. Pekmezci and Erkan describe the calyx and rind of modern fruit. The cultivar in Alexandria in 262 CE is unknown. The number and colouring of the fruit, the stall and the handling are imagined.
+
+### 2027-01-02　店を向く、背を向ける
+
+カノーポス通りの (421,403) から南のザクロ売りを向いて待つ。見本が上がったら台に沿って横に動き、次に通りへ引き返す。売り手は籠を台まで下ろし、すぐには持ち上げない。向き直って立ち止まると再び見せる。16店とも主人公の体の向きに反応する。カメラだけ回したときや、一瞬振り向いたときは中断しない。
+
+[G. Majcherek によるコム・エル＝ディッカ2018年調査報告](https://pamjournal.publisherspanel.com/article/136877/null) は、アレクサンドリアの2〜3世紀の建物に住居と商業の機能が併存した可能性を指摘し、通りに開く店舗を報告している。これを街路から店に近づく場面の参考にした。ゲーム内の店と遺構の位置関係、売り手が客の向きで応対を変える所作や間の取り方は創作。紀元262年の接客習慣を伝える資料ではない。
+
+Face south at (421,403) and wait for the pomegranate seller to lift the basket. Move sideways along the counter, then turn back towards the street. The seller lowers the basket and lets it rest. Turn towards the stall and pause for another look. All sixteen sellers respond to the character’s body orientation. Turning the camera alone or pivoting briefly leaves the display uninterrupted.
+
+G. Majcherek, [Alexandria Kom el-Dikka. Excavations and preservation work in the 2018 season](https://doi.org/10.31338/uw.2083-537X.pam28.2.02), reports shops opening onto the street in a second- to third-century Alexandrian building that may have combined domestic and commercial uses. This informs the approach from the street. The locations, gestures and timing are speculative for 262 CE.

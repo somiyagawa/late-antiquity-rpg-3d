@@ -6,7 +6,7 @@ for(const part of ['alexandria_stock','alexandria_vendor','street_crowd']){
   assert.ok(engine.includes(read(part+'.js')));
 }
 assert.ok(engine.includes("if(Re.id==='alexandria_polis')mhMarketVisit("));
-assert.ok(engine.includes('mhMarketVisit(visible,cart?null:hero,dt,reserved)'));
+assert.ok(engine.includes('mhMarketVisit(visible,cart?null:hero,dt,reserved,gt.heading)'));
 const window={};
 vm.runInNewContext(engine.replace('window.Mihr3D={',
   'window.test={Vc,P0,mhDressSpec,mhBearingSpec,mhAlexPedestrian,mhMarketVisit,O};window.Mihr3D={'),
@@ -420,6 +420,44 @@ function checkSeller(id,trade,sex,heading){
     middle.radius=.0981;
     place(0,-1);hold(1.5);place(0,1.24);
   }
+  // The visitor stays on the same spot, first with their back turned.
+  // Use the idle display phase as a worst case for putting stock down.
+  block(1,.75);
+  place(0,.89);
+  for(const hz of [10,30,60]){
+    const dt=1/hz;
+    let t=0;
+    function face(angle,seconds){
+      for(let i=0;i<Math.round(seconds*hz);i++){
+        mhMarketVisit([q],hero,dt,people,heading+angle);
+        f.update(dt,t+=dt);f.root.updateMatrixWorld(true);
+        checkGrip();
+      }
+    }
+    face(0,2);
+    assert.ok(!f.marketFocus&&!f.marketShowing&&f.marketBlend===0);
+    face(Math.PI,.3);
+    assert.ok(f.marketFocus&&!f.marketShowing);
+    face(Math.PI,1.5);
+    assert.equal(f.marketBlend,1);
+    face(0,.1);
+    assert.ok(f.marketShowing);
+    face(Math.PI/2,.7);
+    face(-Math.PI/2,.7);
+    assert.equal(f.marketBlend,1);
+    face(0,.4);
+    assert.ok(!f.marketShowing&&f.marketBlend>0&&f.marketBlend<1);
+    face(1.2,1.5);
+    assert.ok(!f.marketFocus&&f.marketBlend===0&&f.marketCover>.999);
+    assert.ok(Math.abs(stock.position.y*f.root.scale.x*s.height-.18875)<.0001);
+    face(Math.PI,1.8);
+    assert.equal(f.marketBlend,1);
+    place(0,-1);face(Math.PI,1.6);
+    assert.ok(f.marketCover>.999&&f.marketBlend===0);
+    face(Math.PI,2);
+    assert.ok(f.marketCover<.001);
+    place(0,.89);
+  }
   assert.ok(error<1e-6,'lost grip while interrupted '+id+' '+trade+' '+error);
   f.dispose();
 }
@@ -439,4 +477,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, turn away and return, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');

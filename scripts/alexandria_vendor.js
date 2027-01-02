@@ -1,7 +1,7 @@
 // A staged demonstration, not a documented Alexandrian sales ritual.
 // Work in the stall frame. Only the nearest unobstructed frontage responds.
 // No saved state, global timers, or change to the seeded crowd routes.
-function mhMarketVisit(visible,hero,dt,people){
+function mhMarketVisit(visible,hero,dt,people,buyerHeading){
   let chosen=null,best=Infinity,yaw=0,depth=0;
   for(const q of visible){
     const f=q.it;
@@ -33,10 +33,21 @@ function mhMarketVisit(visible,hero,dt,people){
   for(const q of visible){
     const f=q.it;
     if(!q.p.trade||!f)continue;
-    // Suppress the idle display too, without snapping the wrists.
+    // Compare the body, not the camera, with the outward stall normal.
+    // A sidestep along the counter is still a visit. Allow brief pivots
+    // and use different angles to leave and return at the threshold.
+    const front=f===chosen;
+    const away=front&&Number.isFinite(buyerHeading)&&
+      Math.cos(buyerHeading-q.route.heading)>(f.marketAway>0 ? .22 : .55);
+    f.marketAway=away?Math.min(.25,(f.marketAway||0)+dt):0;
+    const near=f.marketFocus=front&&(!away||(!!f.marketShowing&&f.marketAway<.22));
+    // Let both hands settle on the counter before resuming idle work.
+    // Otherwise the idle lift can take over halfway through putting it down.
+    if(!near&&(front||f.marketShowing))f.marketRest=1.8;
+    else if(f.marketRest>0)f.marketRest=Math.max(0,f.marketRest-dt);
     const cover=f.marketCover||0;
-    f.marketCover=cover+(+f.marketBlocked-cover)*(1-Math.exp(-dt*6));
-    const near=f.marketFocus=f===chosen;
+    const rest=f.marketBlocked||f.marketRest>0;
+    f.marketCover=cover+(+rest-cover)*(1-Math.exp(-dt*6));
     const still=near&&dt>0&&Math.hypot(hero.x-f.marketX,hero.z-f.marketZ)<dt*.36;
     if(near){f.marketX=hero.x;f.marketZ=hero.z}
     // A passing traveller gets a glance. Pause for a demonstration, then
@@ -46,6 +57,7 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
+    if(show&&f.marketBlend===1)f.marketRest=0;
     const trade=q.p.trade;
     const tilt=trade==='glass'||trade==='baskets'||trade==='jars';
     if(tilt||trade==='cloth'||trade==='fish'||trade==='fruit'||trade==='papyrus'){
