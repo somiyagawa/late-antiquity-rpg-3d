@@ -545,6 +545,36 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_isis', key:'scene_sistrum', image:'./assets/scenes/sistrum-c975a391b5.jpg',
+      related:['scene_abaton'],
+      title:['猫を頂く弓形のシストルム','An arc sistrum crowned by a cat'],
+      period:['紀元1〜2世紀、エジプトまたはイタリアの比較例','First to second century CE · Egypt or Italy'],
+      alt:['片手で握った銅合金の楽器。猫の下で横棒が3本、弓形の枠を貫き、薄い円盤が左右にずれている。','A hand grips a copper-alloy rattle. Three wires pass through an arch beneath a cat. Thin discs sit at different points along the wires.'],
+      caption:['柄を振ると、横棒を滑る金属の円盤がぶつかって鳴ります。プルタルコスは、こうして物を揺り動かす音に、自然の営みを目覚めさせる力を読み取りました。','Shake the handle and metal discs slide along the wires and clatter together. Plutarch heard in this shaking the power to stir nature back into motion.'],
+      evidence:['高さ20.6 cmの作例には横棒が3本残ります。第63節が火・土・水・空気に結びつける「四つの動くもの」を、そのまま横棒の本数とはみなせません。','Three wires survive on this 20.6 cm example. The four moving parts that Plutarch associates with fire, earth, water and air in section 63 need not be a count of wires.'],
+      limits:['円盤は失われており、形・数・位置と手の動きは推定です。親子の猫と鴨の頭をかたどった棒の端は簡略化しました。アレクサンドリア出土とは確認できません。','The discs are lost. Their shape, number and positions and the grip are conjectural. The cat with kittens and duck-head wire ends are simplified. No Alexandrian findspot is known.'],
+      source:['メトロポリタン美術館 19.5','The Met, Sistrum 19.5'],
+      url:'https://www.metmuseum.org/art/collection/search/545681',
+      note:['銅合金の枠、横棒の写真と、音を出す部品の復元根拠。','Photograph of the copper-alloy frame and wires, with parallels for the missing sound discs.'],
+      textTitle:['プルタルコス『イシスとオシリスについて』第63節','Plutarch, On Isis and Osiris, section 63'],
+      textUrl:'https://moderntranslationproject.com/plutarch/on-isis-and-osiris/babbitt/text/',
+      textNote:['四元素の解釈。人面の猫や女神の顔など、本文の装飾はこの作例と異なります。','The four elements. The human-faced cat and faces of goddesses in the account differ from this object.']
+    },
+    {
+      id:'philae_hadrian', key:'scene_abaton', image:'./assets/scenes/abaton-d158b0e5f1.jpg',
+      cityId:'philae', city:['フィラエ','Philae'], photoKey:'study-philae_hadrian',
+      related:['scene_sistrum','study-philae_hadrian'],
+      title:['フィラエの門からビガ島へ','From the gate at Philae to Biga'],
+      period:['3世紀の想像図。通路の浮彫は紀元117〜180年頃','Third-century view · reliefs of about 117–180 CE'],
+      alt:['浮彫のある石壁の間を二人が西に進む。柱の間から、青い川の向こうの岩島と小さな礼拝所が見える。','Two figures walk west between stone walls with reliefs. Between the columns, a small chapel stands on a rocky island across the blue river.'],
+      caption:['柱の間から対岸の舟着き場を探してみましょう。イシスの聖舟の行列はここを発ち、ビガ島の聖域アバトンにあるオシリスの墓へ向かいました。','Look between the columns for the landing across the river. The procession of the sacred bark of Isis set out here for the tomb of Osiris in the Abaton sanctuary on Biga.'],
+      evidence:['ハドリアヌスの門は両側に未完の浮彫を残す通路です。西口には今は失われた列柱の玄関があり、移築前はビガ島の舟着き場の礼拝所と向かい合っていました。','Hadrian’s Gate is a passage lined with unfinished reliefs. A columned porch once stood at the west exit. Before relocation the gate faced a mooring chapel on Biga.'],
+      limits:['柱の本数や形、屋根の範囲、浮彫の配置と色、川岸、礼拝所の姿と人物は推定です。比較写真の紀元394年の銘文はアッダーの旅より後に刻まれました。','The columns, roof extent, relief arrangement and colours, shoreline, chapel design and people are conjectural. The inscription in the comparison photograph dates to 394 CE, after Adda’s journey.'],
+      source:['H. Kockelmann「フィラエ」図1のI・図6','H. Kockelmann, Philae, figs. 1 (I) and 6'],
+      url:'https://escholarship.org/content/qt1456t8bn/qt1456t8bn.pdf#page=7',
+      note:['門の位置と構造、ビガ島への行列と後代の銘文。','Location and structure of the gate, procession to Biga and later inscription.']
+    },
+    {
       id:'papyrus_athpol', key:'scene_klepsydra', image:'./assets/scenes/klepsydra-633a22119e.jpg',
       related:['scene_tholos'],
       title:['弁論の時間を測る水時計','A water clock for court speeches'],
