@@ -204,8 +204,8 @@
     },
     "landmarks.js": {
       "standalone_sha256": "14a04b883f54df43417b2b76e43bae5910efe38c6db14115db8967242350c7e6",
-      "hosted_sha256": "fae251a73644f6b2df7f7f81416b7aaf6a7305f54df6a17420c5f6af6564e314",
-      "hosted_bytes": 148020
+      "hosted_sha256": "58765a7c18dedd8eb577aab0166c4a6801034c4cc6a5dbbf5d745b0a68853d41",
+      "hosted_bytes": 153238
     },
     "real-scale.js": {
       "standalone_sha256": "36b171f4e0f4d5eac86d52924d0e57c5936ebe02ae7a067d8709097874d17637",
@@ -271,6 +271,6 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "7f237864b6f037b0e1ea5ea22c9e197df057935a5a98d043e9c81680b59669a5",
+  "index_sha256": "4ec1174045e1d2a7b0b1d6acc4aea3207d55a206eb8860603b87211a3403a138",
   "solo": 1
 }

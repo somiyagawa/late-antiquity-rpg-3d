@@ -79,6 +79,35 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_measure', key:'scene_skaphe', image:'./assets/scenes/skaphe-84523ec081.jpg',
+      related:['scene_syene'],
+      title:['器の底の短い影','A short shadow in the bowl'],
+      period:['前3世紀のアレクサンドリアを想定','Alexandria, third century BCE, imagined'],
+      alt:['石の半球形の器の底に棒が立つ。棒の根元から右へ短い影が伸びている。','An upright rod casts a short shadow to the right on the curved floor of a stone bowl.'],
+      caption:['夏至の正午。棒の根元から影の先まで、器の内側の弧をたどってみよう。クレオメデスが伝える計算では、この弧が円周の50分の1です。','At noon on the summer solstice, trace the curve from the foot of the rod to the tip of its shadow. In the calculation reported by Cleomedes, this arc spans one fiftieth of a circle.'],
+      evidence:['エラトステネスの測定法を伝える説明では、同じ子午線上にあるとしたシエネで棒の影が消えると仮定します。両市の距離を5,000スタディオンとすると、地球一周はその50倍、25万スタディオンです。','The account of Eratosthenes’ method places Syene on the same meridian and assumes no shadow there. The distance between the cities, taken as 5,000 stades, gives a circumference of 50 times that distance, or 250,000 stades.'],
+      limits:['二つの仮定は近似です。原著は失われ、25万2,000スタディオンという別伝もあります。石灰岩の器と青銅の棒、刻線、港を望む観測場所は想像です。図から角度は測れません。','Both assumptions are approximations. The original work is lost. Another tradition gives 252,000 stades. The limestone bowl, bronze rod, incisions and harbour setting are imagined. The picture is not to scale.'],
+      source:['D. R. Dicks「エラトステネス」','D. R. Dicks, “Eratosthenes”'],
+      url:'https://mathshistory.st-andrews.ac.uk/DSB/Eratosthenes.pdf#page=2',
+      note:['『科学者伝記事典』、半球形の器（スカフェー）と影の弧、地球の周長をめぐる伝承。','Dictionary of Scientific Biography. The hemispherical bowl (skaphē), shadow arc and variant estimates.']
+    },
+    {
+      id:'elephantine_q_syene_border', key:'scene_syene', image:'./assets/scenes/syene-a103498542.jpg',
+      cityId:'elephantine',city:['シエネ','Syene'],related:['scene_skaphe'],
+      title:['シエネの屋上から島を望む','From a rooftop in Syene'],
+      period:['前1世紀末ごろの上エジプト','Upper Egypt, late first century BCE'],
+      alt:['手前は東岸のシエネ。舟が横切るナイルの向こうに、花崗岩の岸とエレファンティネ島の家並みが見える。','From Syene on the east bank, a woman looks across the Nile towards a boat, granite outcrops and the houses of Elephantine Island.'],
+      caption:['手前の屋根はシエネ、舟の向こうはエレファンティネ島。ストラボンが夏至の太陽と結び付けた井戸は、手前の町にあります。','The near roofs belong to Syene. Beyond the boat lies Elephantine Island. Strabo places the well associated with the summer solstice in the nearer town.'],
+      evidence:['ストラボンはシエネの前に浮かぶ島にクヌム神殿と水位計があったと記します。島でナイルの増水を測る井戸と、シエネで夏至を示す井戸を区別して読みましょう。','Strabo places a temple of Khnum and a Nile gauge on the island facing Syene. The well used to measure the rising Nile on the island is distinct from the solstice well at Syene.'],
+      limits:['ストラボンの時代を想定した眺めです。岸の形、川幅、家と神殿の配置、渡し舟や人物は想像です。二つの井戸の位置は描き込んでいません。','The view imagines Strabo’s time. The shoreline, channel width, layout of houses and temple, boat and people are conjectural. Neither well is located in this view.'],
+      source:['ストラボン『地理書』17.1.48','Strabo, Geography 17.1.48'],
+      url:'https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:17.1.48/',
+      note:['島と町の位置関係、ナイルの水位計と夏至の井戸。','Island and town, the Nile gauge and the solstice well.'],
+      textTitle:['D. Katzjäger「古代末期のエレファンティネ島」','D. Katzjäger, “Late antiquity on Elephantine Island, Upper Egypt”'],
+      textUrl:'https://www.archaeopresspublishing.com/ojs/index.php/RCRF/article/view/2161',
+      textNote:['島と東岸の町の地理を参照。後代の土器はこの図の復元に用いていません。','For the island and the east bank. The later pottery is not used to reconstruct this scene.']
+    },
+    {
       id:'papyrus_theocritus15', key:'scene_adonia', image:'./assets/scenes/adonia-2dd5670930.jpg',
       title:['アドニス祭の布に見入る二人','Two friends at the Adonia'],
       period:['前3世紀前半の詩の世界','A poem of the early third century BCE'],
@@ -135,7 +164,7 @@
   for(const row of closeStudies){
     const read=k=>row[k][sceneEnglish()?1:0];
     const item={
-      key:row.key, ids:[row.id], cityId:row.cityId||'alexandria', relatedPlates:row.related, image:row.image, width:768, height:512,
+      key:row.key, ids:[row.id], cityId:row.cityId||'alexandria', relatedPlates:row.related, compareInGallery:!!row.related, image:row.image, width:768, height:512,
       study:true, scene:true, sourceUrl:row.url,
       get cityName(){return row.city?read('city'):(sceneEnglish()?'Alexandria':'アレクサンドリア')},
       get medium(){return sceneEnglish()?'Imagined scene':'想像図'},

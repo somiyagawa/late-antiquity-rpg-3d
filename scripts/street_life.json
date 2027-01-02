@@ -133,6 +133,14 @@
       [
         "compare.style.fontSize='.9rem';",
         "compare.style.fontSize='.9rem';\n          if(item.sourceUrl)compare.style.minHeight='44px';"
+      ],
+      [
+        "views.setAttribute('aria-label', 'この埋葬に関係する図版');",
+        "views.setAttribute('aria-label', item.scene ? (sceneEnglish()?'Related illustrations':'関連する挿絵') : 'この埋葬に関係する図版');"
+      ],
+      [
+        "const compare = makeButton(related.title, 'open', relatedKey);",
+        "const compare = makeButton(related.title, 'open', relatedKey);\n        if(item.scene){\n          compare.style.minHeight='44px';\n          compare.style.maxWidth='100%';\n          compare.style.whiteSpace='normal';\n          compare.style.overflowWrap='anywhere';\n        }"
       ]
     ]
   },
