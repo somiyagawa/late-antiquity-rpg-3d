@@ -9422,8 +9422,17 @@ function mhApisCourt(group, site, mat, sink) {
       [-.198,.236,.096,.054,.055],[-.217,.306,.068,.033,.038]],soft,{rows:8,sides:10});
   });
   const ears=[-1,1].map(d=>part(head,'ear',d*.137,.086,.462,S=>{
-    S.loft('z',[[0,0,0,.029,.03],[.035,.095*d,.023,.061,.066],
-      [.088,.18*d,.042,.043,.048],[.099,.255*d,.064,.005,.004]],hide,{rows:7,sides:9});
+    // Section through a cupped pinna, from the lower rim around the
+    // inner face and back across the dark outer surface. Local +Z is forward.
+    const inner=Ee('#714d40'),rim=Ee('#48332c');
+    const section=[[-1,.18],[-.83,.51],[-.5,.04],[0,-.16],[.5,.04],
+      [.83,.51],[1,.18],[.72,-.27],[0,-.5],[-.72,-.27]];
+    const rings=[[-.014,.029],[.025,.038],[.065,.06],[.108,.072],
+      [.15,.068],[.19,.052],[.225,.033],[.247,.015],[.256,.002]];
+    const grid=rings.map(([u,r])=>section.map(([v,w])=>
+      [d*u,.18*u+r*v,.35*u+r*w]));
+    S.skin(grid,hide,{inside:[d*.108,.019,.012],cap1:true,
+      cell:(j,i)=>i>5?hide:i===0||i===5||j===0||j>5?rim:inner});
   }));
   const tail=part(root,'tail',0,1.284,-.92,S=>{
     mhTube(S,0,[[0,0,.042,.046,.044],[-.205,-.121,.029,.031,.03],
@@ -9431,13 +9440,17 @@ function mhApisCourt(group, site, mat, sink) {
     oval(S,0,-.875,-.128,.051,.15,.044,dark);
   });
   group.add(root);
-  let look=0,wake=0;
+  let look=0,wake=0,lastF=Infinity,lastS=Infinity,still=0;
+  const listen=[0,0];
   // Share the forehead position with spectators without a scene traversal.
   const focus=new O(site.x-.64,site.y+.66,site.z);
   function update(player,dt,t){
     const forward=site.x-player.x,side=player.z-site.z;
     const distance=Math.hypot(forward-.44,side);
-    if(distance>18){root.visible=false;look=wake=0;return}
+    if(distance>18){
+      root.visible=false;look=wake=listen[0]=listen[1]=0;lastF=Infinity;
+      return;
+    }
     root.visible=true;
     const near=(1-mhStep(1.05,3.5,distance))*mhStep(-.75,.25,forward);
     const gain=1-Math.exp(-Math.min(dt,.125)*4);
@@ -9448,9 +9461,25 @@ function mhApisCourt(group, site, mat, sink) {
     focus.set(0,.145,.625).applyQuaternion(head.quaternion).add(head.position)
       .multiplyScalar(root.scale.x).applyQuaternion(root.quaternion).add(root.position);
     jaw.rotation.set(.063*chew*(1-.76*wake),.028*Math.sin(t*3.83),0);
+    // Asymmetric ear postures are observed in modern cattle (de Oliveira
+    // and Keeling, 2018, fig. 1, PMCID PMC5931453). Following a passer-by
+    // and the timing here are imagined, not evidence about the sacred bull.
+    // Accumulate sub-step movement, ignoring tiny camera/position jitter.
+    const h=Math.min(dt,.125);
+    if(Math.hypot(forward-lastF,side-lastS)>.055){
+      lastF=forward;lastS=side;still=0;
+    }else still=Math.min(2,still+h);
+    const behind=(1-mhStep(-.62,.32,forward))*(1-mhStep(2,3,distance))
+      *(1-mhStep(.32,1.65,still));
+    const orient=mhStep(-.6,.6,side);
     for(let i=0;i<2;i++){
       const d=i?1:-1,prick=.22*wake+.19*d*look;
-      ears[i].rotation.set(0,-d*prick,d*(prick-.19+.32*Math.max(0,Math.sin(t*2.4+i*3))**22));
+      const target=behind*(i?orient:1-orient);
+      const turn=listen[i]+(target-listen[i])*(1-Math.exp(-h*(target>listen[i]?11:5)));
+      listen[i]=turn;
+      const flick=.32*Math.max(0,Math.sin(t*2.4+i*3))**22;
+      ears[i].rotation.set(-.28*turn,d*(1.07*turn-prick),
+        d*(prick-.19+.27*turn+flick*(1-turn)));
     }
     tail.rotation.z=.09*Math.sin(t*1.14)+.54*sweep*Math.sin(t*5.3);
   }

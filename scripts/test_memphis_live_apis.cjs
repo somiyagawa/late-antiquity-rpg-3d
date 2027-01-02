@@ -79,6 +79,50 @@ for(const hz of [10,30,60]){
   approach(77,38,4);
   assert.ok(Math.abs(head.rotation.y)<.07&&head.rotation.x>.12);
 }
+const ears=head.children.filter(m=>m.name==='ear');
+assert.equal(ears.length,2);
+for(const m of ears){
+  const attr=m.geometry.attributes;
+  for(let i=0;i<attr.normal.count;i++){
+    assert.ok(point.fromBufferAttribute(attr.normal,i).length()>.99);
+  }
+}
+for(const hz of [10,30,60]){
+  let t=0;
+  function hold(x,z,seconds){
+    for(let i=0;i<Math.round(hz*seconds);i++){
+      t+=1/hz;
+      step({x,z},1/hz,t);
+    }
+    checkBounds();
+  }
+  // Walk round the rear on either side, pause, then take a further step.
+  for(const side of [-1,1]){
+    const near=ears[side>0?1:0],far=ears[side>0?0:1];
+    const z=38+side;
+    assert.ok(seen.has('84,'+z));
+    hold(80,z,1);
+    for(let i=1;i<=hz*2;i++){
+      t+=1/hz;
+      step({x:80+2*i/hz,z},1/hz,t);
+      if(i%Math.ceil(hz/5)===0)checkBounds();
+    }
+    assert.ok(near.rotation.y*side>.85&&Math.abs(far.rotation.y)<.03);
+    assert.ok(Math.abs(head.rotation.y)<.17);
+    hold(84,z,2.6);
+    assert.ok(Math.abs(near.rotation.y)<.01);
+    hold(83.99,z,.4);
+    assert.ok(Math.abs(near.rotation.y)<.01);
+    hold(83.65,z,.3);
+    assert.ok(near.rotation.y*side>.93);
+    hold(84,38,.6);
+    assert.ok(Math.abs(ears[0].rotation.y+ears[1].rotation.y)<.06);
+    step({x:63,z:61},1/hz,t);
+    assert.equal(bull.visible,false);
+    hold(81,38,.5);
+    assert.ok(near.rotation.y*side<-.15);
+  }
+}
 city.dispose();
 assert.equal(disposed,meshes.length);
 console.log('Memphis Apis: entrance, attention, clearance, return and disposal OK',meshes.length,triangles);
