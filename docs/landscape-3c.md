@@ -943,3 +943,12 @@ The reconstructed doorway uses the CEAlex opening dimensions and Hairy’s three
 The wooden diptych is a third-century-compatible Egyptian writing tool, not an artefact excavated from Pharos. Isidora, her record-keeping office, both costumes, colours and gestures are fictional. Neilos’s lookout pose visualizes his existing line; it is not evidence for a documented lighthouse watch. Dialogue, trial, routes, collision and save identifiers remain unchanged.
 
 次回はこの二人を反復せず、アレクサンドリア港湾部で `town_alexandria_dockworker` 以外の未改修話者を記録順に確認する。該当者が完了済みなら、現行エジプト主要経路の未改修地点へ移り、メンフィスまたはサッカラの本編個別遺構を、見学模型ではなく残存状態・規模・動線から一件ずつ仕上げる。
+
+### メンフィスの中庭で見守る（memphis_ptah_south）
+
+(81,37) または (81,39) に寄り、しばらく足を止める。こちらを見ていた牡牛が徐々に頭を下げ、顎を大きく動かし始める。横へ一歩進むと、頭と耳がまた動く。
+
+- [ストラボン『地理誌』17.1.31](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:17.1.31/) は、黒い体に白い額をもつアピスを、ときに中庭で来訪者に見せたと記す。[Marković](https://doi.org/10.1177/0307513319856863) の検討に照らし、3世紀中葉の展示の有無は不明とする。
+- 現代の乳牛で頭を上げて周囲を見る時間を調べた [Welp ほか（2004）](https://doi.org/10.1016/j.applanim.2003.12.013) では、試行を重ねると警戒時間が短くなった。[Atif ほか（2025）](https://phaidra.vetmeduni.ac.at/api/object/o%3A4487/get#page=5) のホルスタイン種の反芻時の咀嚼回数は群別平均で毎分68.2～72.2回。これを参考に毎分70回とした。一度の訪問で静止後1.5～4.5秒かけて反応が弱まること、顎の振幅、耳と頭の連動は演出である。
+
+At (81,37) or (81,39), stand still until the bull lowers its head and chews more visibly. Step sideways to regain its attention. Strabo describes occasional displays in the court. Their continuation in the mid-third century is uncertain. Welp et al. observed reduced vigilance over repeated trials in modern dairy cattle. Atif et al. report group means of 68.2–72.2 rumination chews per minute in Holsteins. The model uses 70 as a comparison. The 1.5–4.5 second transition within one visit, jaw amplitude and coordinated ear and head response are imagined.

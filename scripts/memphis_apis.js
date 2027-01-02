@@ -118,23 +118,30 @@ function mhApisCourt(group, site, mat, sink) {
       return;
     }
     root.visible=true;
-    const near=(1-mhStep(1.05,3.5,distance))*mhStep(-.75,.25,forward);
-    const gain=1-Math.exp(-Math.min(dt,.125)*4);
-    wake+=(near-wake)*gain;
-    look+=(near*yt(Math.atan2(side,Math.max(.18,forward-.31)),-.64,.64)-look)*gain;
-    const chew=.5+.5*Math.cos(t*3.83),sweep=Math.max(0,Math.sin(t*.86))**14;
-    head.rotation.set(.18-.26*wake+.043*Math.sin(t*1.21),look+.044*Math.sin(t*.79),.042*look);
-    focus.set(0,.145,.625).applyQuaternion(head.quaternion).add(head.position)
-      .multiplyScalar(root.scale.x).applyQuaternion(root.quaternion).add(root.position);
-    jaw.rotation.set(.063*chew*(1-.76*wake),.028*Math.sin(t*3.83),0);
-    // Asymmetric ear postures are observed in modern cattle (de Oliveira
-    // and Keeling, 2018, fig. 1, PMCID PMC5931453). Following a passer-by
-    // and the timing here are imagined, not evidence about the sacred bull.
     // Accumulate sub-step movement, ignoring tiny camera/position jitter.
     const h=Math.min(dt,.125);
     if(Math.hypot(forward-lastF,side-lastS)>.055){
       lastF=forward;lastS=side;still=0;
-    }else still=Math.min(2,still+h);
+    }else still=Math.min(5,still+h);
+    // Let the head settle if a visitor waits quietly. A fresh step
+    // restores attention through the same neck lag, never a pose jump.
+    const alert=1-.87*mhStep(1.5,4.5,still);
+    const near=alert*(1-mhStep(1.05,3.5,distance))*mhStep(-.75,.25,forward);
+    const gain=1-Math.exp(-h*4);
+    wake+=(near-wake)*gain;
+    look+=(near*yt(Math.atan2(side,Math.max(.18,forward-.31)),-.64,.64)-look)*gain;
+    // Approx. 70 chews/min as a modern comparison (Atif et al. 2025).
+    // Use one cycle for opening and lateral travel, a quarter turn apart.
+    const phase=t*(Math.PI*70/30),chew=.5+.5*Math.cos(phase);
+    const motion=1-.85*wake;
+    const sweep=Math.max(0,Math.sin(t*.86))**14;
+    head.rotation.set(.18-.26*wake+.043*Math.sin(t*1.21),look+.044*Math.sin(t*.79),.042*look);
+    focus.set(0,.145,.625).applyQuaternion(head.quaternion).add(head.position)
+      .multiplyScalar(root.scale.x).applyQuaternion(root.quaternion).add(root.position);
+    jaw.rotation.set(.063*chew*motion,.028*Math.sin(phase)*motion,0);
+    // Asymmetric ear postures are observed in modern cattle (de Oliveira
+    // and Keeling, 2018, fig. 1, PMCID PMC5931453). Following a passer-by
+    // and the timing here are imagined, not evidence about the sacred bull.
     const behind=(1-mhStep(-.62,.32,forward))*(1-mhStep(2,3,distance))
       *(1-mhStep(.32,1.65,still));
     const orient=mhStep(-.6,.6,side);

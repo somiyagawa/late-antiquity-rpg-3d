@@ -96,6 +96,35 @@ for(const hz of [10,30,60]){
     }
     checkBounds();
   }
+  // Wait on either side, then take a step across the bull's sightline.
+  // Small position jitter must not keep the neck locked on the visitor.
+  for(const side of [-1,1]){
+    const z=38+side;
+    hold(81,z,1);
+    assert.ok(side*head.rotation.y>.4);
+    const high=step.focus.y;
+    for(let i=0;i<5*hz;i++)hold(81+(i%2?.01:-.01),z,1/hz);
+    assert.ok(Math.abs(head.rotation.y)<.14&&head.rotation.x>.09);
+    assert.ok(step.focus.y<high-.04);
+    let peaks=0,prev=jaw.rotation.x,lateral=0;
+    for(let i=0;i<6*hz;i++){
+      step({x:81,z},1/hz,t+=1/hz);
+      if(prev<.03&&jaw.rotation.x>=.03)peaks++;
+      prev=jaw.rotation.x;
+      lateral=Math.max(lateral,Math.abs(jaw.rotation.y));
+    }
+    assert.equal(peaks,7);
+    assert.ok(lateral>.022);
+    const relaxed=head.rotation.y;
+    hold(81,38-side,1/hz);
+    assert.ok(Math.abs(head.rotation.y-relaxed)<.27);
+    hold(81,38-side,.9);
+    assert.ok(side*head.rotation.y<-.4&&Math.abs(jaw.rotation.y)<.01);
+    hold(81,38-side,5);
+    step({x:63,z:61},1/hz,t);
+    hold(81,38-side,1);
+    assert.ok(side*head.rotation.y<-.4,'fresh attention after culling');
+  }
   // Walk round the rear on either side, pause, then take a further step.
   for(const side of [-1,1]){
     const near=ears[side>0?1:0],far=ears[side>0?0:1];
@@ -125,4 +154,4 @@ for(const hz of [10,30,60]){
 }
 city.dispose();
 assert.equal(disposed,meshes.length);
-console.log('Memphis Apis: entrance, attention, clearance, return and disposal OK',meshes.length,triangles);
+console.log('Memphis Apis: entrance, settling, chewing, renewed attention, clearance, return and disposal OK',meshes.length,triangles);
