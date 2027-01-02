@@ -58,4 +58,14 @@ travel('dendera_temple',false);travel(hall);travel('outside',false);drain();
 assert.equal(played.length,count);
 for(let n=0;n<2;n++){travel('dendera_temple',false);travel(hall);drain();}
 assert.deepEqual(played.slice(count),[hall]);
+assert.ok(src.includes(fs.readFileSync(path.join(__dirname,'journey_tiber.js'),'utf8')));
+const rome='w_rome', pier='w_piraeus', start=played.length;
+travel('outside',false);travel(rome);drain();
+travel(pier,false);travel(rome,false);drain();
+travel(pier,false);motion.matches=true;travel(rome);drain();motion.matches=false;
+travel(pier,false);travel(rome);travel('outside',false);drain();
+travel(pier,false);paused=true;travel(rome);drain();paused=false;
+assert.equal(played.length,start);
+for(let n=0;n<2;n++){travel(pier,false);travel(rome);drain();}
+assert.deepEqual(played.slice(start),[rome]);
 console.log('Journey films: opening, resume, reduced motion, map handoff, redirects, blocked and repeated visits OK.');

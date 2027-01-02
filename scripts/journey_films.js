@@ -53,6 +53,15 @@ const films = (() => {
       note:['デンデラのハトホル神殿では、ローマ時代に完成した前室の柱頭に、牛の耳をもつ女神の顔が四面に刻まれた。中央通路の天井にはハゲワシとコブラが並び、天文図はその両側にある。S. Cauville『Le temple de Dendera』（1990年）29・36頁参照。三世紀の彩色や光は想像による。翼の並びを簡略化し、銘文は省いた。','In the Roman-period pronaos at Dendera, four faces of the cow-eared Hathor look out from each capital. Vultures and cobras run along the central ceiling, with astronomical scenes to either side. See S. Cauville, Le temple de Dendera (1990), pp. 29 and 36. The colours and light in the third century are imagined. The winged figures are simplified and inscriptions omitted.'],
       links:[['S. Cauville Colin · Dendara (2024), §§ 1–7','https://journals.openedition.org/baefe/pdf/12987#page=2'],['Smithsonian · Eliot Elisofon, EEPA 1973-001 (PDF, 63 MB)','https://sirismm.si.edu/EADpdfs/EEPA.1973-001.pdf#page=11001']]
     },
+    w_rome:{
+      name:['ティベリス川をローマへ','Up the Tiber to Rome','Ἀνὰ τὸν Τίβεριν εἰς Ῥώμην','Ⲉϩⲣⲱⲙⲏ ϩⲓ ⲡⲓⲉⲣⲟ'],
+      lines:[
+        ['三人が岸から舟を曳く。','Three men tow a boat from the bank.','Τρεῖς ἄνδρες ἕλκουσι τὸ πλοῖον ἀπὸ τῆς ὄχθης.','Ϣⲟⲙⲛⲧ ⲛ̄ⲣⲱⲙⲉ ⲥⲉⲥⲱⲕ ⲙ̄ⲡϫⲟⲓ.'],
+        ['流れに逆らい、麦をローマへ。','Against the current, grain for Rome.','Ἀνάγουσι τὸν σῖτον εἰς Ῥώμην.','Ⲥⲉϥⲓ ⲛ̄ⲥⲟⲩⲟ ⲉϩⲣⲱⲙⲏ.']
+      ],
+      note:['ローマ出土の河神像《ティベリス》（紀元75〜150年ごろか）の台座には、短衣姿の三人が舟を曳き、船上で一人が櫂を持つ姿がある。麦の輸送と船首寄りの曳航用の柱は、4世紀末〜5世紀初めに放棄されたフィウミチーノ1号船の復元を参考にした。浮彫の積荷は特定できない。三世紀の川岸、麦袋の並べ方、綱の長さ、歩調と夕景は想像による。','On the base of the Tiber statue from Rome (possibly AD 75–150), three men in tunics tow a boat while a fourth holds an oar aboard. Grain transport and the forward towing mast draw on the reconstruction of Fiumicino 1, abandoned in the late fourth or early fifth century. The relief does not establish the cargo. The third-century riverbank at dusk, arrangement of grain sacks, rope lengths and gait are imagined.'],
+      links:[['Louvre · Le Tibre, Ma 593','https://collections.louvre.fr/ark:/53355/cl010278935'],['Parco archeologico di Ostia antica · Fiumicino 1','https://ostiaantica.cultura.gov.it/i-relitti-di-fiumicino/']]
+    },
     redsea_ship:{
       name:['紅海','Red Sea','Ἡ Ἐρυθρὰ θάλασσα','Ⲧⲉⲣⲩⲑⲣⲁ ⲑⲁⲗⲁⲥⲥⲁ'],
       lines:[
@@ -130,7 +139,8 @@ const films = (() => {
 }
 `;
   let pane=null, leave=null;
-  const renderer=id=>id==='dendera_hall'?denderaPronaos():
+  const renderer=id=>id==='w_rome'?tiberTow():
+    id==='dendera_hall'?denderaPronaos():
     id==='palmyra'?valleyOfTombs():id==='redsea_ship'?redSea:riverScene(id);
   const duration=id=>id==='tigris'?12:9;
   const clock=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
@@ -314,7 +324,9 @@ const films = (() => {
       // Only the two outer doorways reveal the pronaos. Returning from
       // the hall of appearances is not a new discovery.
       const entrance=previous==='dendera_temple'&&arrived==='dendera_hall';
-      if(announce&&previous!==arrived&&(entrance||approach||
+      // Only the west pier route travels via Portus and the lower Tiber.
+      const upTiber=previous==='w_piraeus'&&arrived==='w_rome';
+      if(announce&&previous!==arrived&&(upTiber||entrance||approach||
          (city!==id&&['alexandria','memphis','redsea_ship'].includes(id)))){
         queueMicrotask(()=>{
           if(pane||shown.has(id)||reduced.matches||state.zoneId!==arrived||
