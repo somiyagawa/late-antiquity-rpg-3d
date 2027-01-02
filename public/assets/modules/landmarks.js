@@ -545,6 +545,38 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_pindar', key:'scene_reins', image:'./assets/scenes/reins-e302b927e8.jpg',
+      related:['scene_cyreneshaft','study-w_cyrene_zeus'],
+      title:['御者の手に残った手綱','Reins in the charioteer’s hand'],
+      period:['デルフォイ、紀元前462年のピュティア祭','Delphi, Pythian Games of 462 BCE'],
+      alt:['白い衣を着た御者が右手で平たい革の手綱を束ねる。馬に向かって張った帯の端が、手元で波打って垂れている。','A driver in white gathers flat leather reins in his right hand. The straps stretch taut towards the horses and fall in loose curves behind his fist.'],
+      caption:['馬の方へぴんと張った手綱に注目。御者はこれを引いたり緩めたりして馬を操ります。ピンダロスは、激しい競走を終えても手綱が傷一つ負わなかったと歌いました。','Follow the taut reins towards the horses. By taking up the slack or letting it out, the driver guides his team. Pindar marvels that the reins survived the race undamaged.'],
+      evidence:['この図の題材は、巻頭に掲げた詩とは別の「ピュティア祝勝歌」第5歌です。キュレネ王アルケシラオスの勝利をたたえ、御者カッロトスと、無事に競走を終えて奉納された馬具を歌います。','This scene comes from Pythian 5, a different ode from the opening quoted on the roll. It celebrates King Arcesilas of Cyrene, naming the driver Carrhotus and describing the equipment dedicated after the race.'],
+      limits:['衣のひだと右手の手綱は、別の勝利を記念したデルフォイの青銅御者像を参考にしました。革の色や本数、握り方、遠景の神殿は想像です。','The folds of the tunic and reins in the right hand draw on the bronze Charioteer at Delphi, commemorating a different victory. The leather colour, strap count, grip and distant temple are conjectural.'],
+      source:['ピンダロス「ピュティア祝勝歌」第5歌、20〜40行','Pindar, Pythian 5, lines 20–40'],
+      url:'https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0033.tlg002.perseus-eng3:5/',
+      note:['D. A. Svarlien 英訳。御者の名、手綱と奉納の描写。','D. A. Svarlien’s translation names the driver and describes the reins and dedication.'],
+      textTitle:['フォキス考古局「デルフォイの御者」','Ephorate of Antiquities of Phocis, The Charioteer of Delphi'],
+      textUrl:'https://www.e-delphi.gr/en-gb/museum/selectedexhibits/%CF%84hecharioteer.aspx',
+      textNote:['ポリュザロス奉納の青銅像。長いキトンと右手に残る手綱を参照。','The long chiton and surviving reins of the bronze dedicated by Polyzalos.']
+    },
+    {
+      id:'w_cyrene_zeus', key:'scene_cyreneshaft', image:'./assets/scenes/cyreneshaft-1e9bc8b7c3.jpg',
+      cityId:'w_cyrene', city:['キュレネ','Cyrene'], related:['scene_reins'],
+      title:['ゼウス神殿の二色の大理石','Two marbles at the temple of Zeus'],
+      period:['キュレネ、紀元後2世紀半ばの神室修復','Cyrene, restoration of the cella in the mid-second century CE'],
+      alt:['緑の縞がうねる太い柱が、白い石の柱礎に立つ。外套をまとった人が柱の脇を通り、左奥には丘の町が見える。','Thick columns veined in green rise from pale marble bases. A cloaked visitor walks past, with the hillside town visible to the left.'],
+      caption:['緑の縞を下までたどると、白い石に切り替わります。柱を支えるこの石が柱礎です。丸く張り出す二つの帯の間に、深いくぼみが影を落としています。','Follow the green veins down the shaft to the change of stone. The pale block supporting the shaft is its base. Look for the shadow in the hollow between the two rounded mouldings.'],
+      evidence:['キュレネの北東の丘に建つ神殿です。ローマ時代の神室修復には、柱身にチポリーノ大理石、柱礎にはプロコンネソス産の大理石が使われました。研究報告の図10にアッティカ式の柱礎が載っています。','The temple stood on the northeastern hill of Cyrene. The Roman restoration of its inner chamber used cipollino shafts and bases of marble from Proconnesos. Figure 10 of the study shows an Attic base.'],
+      limits:['石材の違いを見せるために神室の入口に柱を配した想像図です。柱間、石目、人物の大きさと町の眺めは推定です。キュレネ王の戦車競走の勝利から約600年後にあたります。','The doorway setting illustrates the contrast of materials. The spacing, veining, human scale and view are conjectural. This repair came about six centuries after the chariot victory of the king of Cyrene.'],
+      source:['Rekowska ほか（2026）キュレナイカの大理石、図10','Rekowska et al. (2026), marble in Cyrenaica, fig. 10'],
+      url:'https://bop.unibe.ch/PR/article/download/12490/16597?inline=1',
+      note:['神室の修復年代、柱身と柱礎に使った石の区別。','Date of the cella restoration and the different marbles of shaft and base.'],
+      textTitle:['Goodchild・Reynolds・Herington（1958）「キュレネのゼウス神殿」','Goodchild, Reynolds and Herington (1958), The Temple of Zeus at Cyrene'],
+      textUrl:'https://www.cambridge.org/core/journals/papers-of-the-british-school-at-rome/article/abs/temple-of-zeus-at-cyrene/DFF420FCF06084153F0958CF41F0D530',
+      textNote:['冒頭に神殿の位置と神室の発掘経緯。','The opening paragraph locates the temple and traces the excavation of its cella.']
+    },
+    {
       id:'papyrus_pinakes', key:'scene_sillybos', image:'./assets/scenes/sillybos-5886ce3c33.jpg',
       related:['scene_ephesushall','study-w_ephesus_celsus'],
       title:['巻物を開かずに読む書名札','A title tag on a closed roll'],
