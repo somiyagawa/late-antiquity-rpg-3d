@@ -994,3 +994,10 @@ Hamilton-Dyer (1997, pp. 326–329, abstract) identifies male and female domesti
 In the south court, step west from (84,37) or (84,39). Watch the nearer ear turn back, then the muzzle turn slightly to that side. Wait for the head to settle. There is no preferred side directly behind the bull. The tuft trails the root as the tail changes direction.
 
 Strabo 17.1.31 describes occasional displays in a court. The evidence for continued worship after the early third century is fragmentary (Marković 2018). The presence of Apis here in the story period is uncertain. Modern comparisons concern the rear blind spot and variation in bending along the bovine tail. The order and range of the reactions, two-part tail and 0.13-second lag are staging choices.
+
+### ピレウスの南桟橋と係留綱 / Mooring at Piraeus
+
+- **記録**　パウサニアス『ギリシア案内記』[1.1.2](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0525.tlg001.chs-nagy2018-eng1/section:1.1.2/) は三港と船小屋に言及する。ルキアノス『船』[1](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0062.tlg065.perseus-eng4:1/) はエジプトの大型穀物船が寄港したという設定で始まる。ともに2世紀の記述で、後者は文学作品。
+- **比較と推定**　イタリアで発見された[フィウミチーノ5号船](https://ostiaantica.cultura.gov.it/wp-content/uploads/2025/09/04_PEBA_MUSEO-NAVI-3.pdf) は漁船で、[解説](https://w.ostia-antica.org/portus/c007.htm)では2世紀、全長5 m余り。小舟の規模の比較に限った。3世紀半ばを想定した南桟橋、約4.6 mの港内用小舟2隻、帆装の違い、綱と係留柱の配置、引き寄せと揺れ戻りは演出。アレクサンドリア航路の本船は描いていない。
+- **Evidence**　Pausanias 1.1.2 mentions three harbours and ship sheds. Lucian opens his fictional Ship with news of a large Egyptian grain carrier at Piraeus. Both texts date to the second century.
+- **Interpretation**　The second-century fishing boat Fiumicino 5 from Italy, just over five metres long, offers a comparison for size only. The mid-third-century pier layout, two 4.6 m harbour craft, rigging, posts, lines and response to a pull are conjectural. Neither craft represents the seagoing ship to Alexandria.

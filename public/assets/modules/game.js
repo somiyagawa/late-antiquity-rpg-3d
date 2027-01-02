@@ -5825,7 +5825,38 @@ function eastMedDeck(F){
     }else if(f.kind==='bed'||f.kind==='shelf')interiorFurniture({x,y:z,type:f.kind},p);
     for(let j=start;j<triangles.length;j+=10){triangles[j]=x+(triangles[j]-x)*s;triangles[j+1]=triangles[j+1]*s+(f.baseY||0);triangles[j+2]=z+(triangles[j+2]-z)*s;}
   }
-  function detailDressing(zone,p){sceneDetails(zone).filter(f=>!f.furnitureModel).forEach(f=>detailProp(f,p));}
+  function detailDressing(zone,p){
+    const props=sceneDetails(zone).filter(f=>!f.furnitureModel);
+    if(zone.id!=='w_piraeus'||!window.__mh3dMesh){
+      props.forEach(f=>detailProp(f,p));return;
+    }
+    const deck=triangles.pierDeck={hulls:[]};
+    mhPierControls.set(zone,deck);
+    for(const f of props){
+      if(f.kind!=='boat'){detailProp(f,p);continue}
+      const side=f.x<7?-1:1,x=7+.44*side;
+      // Build around the waterline. Both stems point in toward the pier.
+      const start=triangles.length;
+      MW.boat(0,0,{len:4.6,water:0,flip:side>0,mast:side>0});
+      // The harbour water is a continuous sheet. Fit a raised sole below
+      // the thwarts so it does not appear to fill the open hull.
+      withMaterial(41,()=>{
+        const widths=[.076,.202,.273,.315,.335,.315,.273,.202,.076];
+        for(let i=0;i<8;i++)for(let j=-2;j<2;j++){
+          const a=(i-4)*.25,b=a+.25,w=widths[i]*.5,v=widths[i+1]*.5;
+          quad([a,.106,j*w],[a,.106,(j+1)*w],[b,.106,(j+1)*v],[b,.106,j*v],
+            j%2?'#946b41':'#805637');
+        }
+      });
+      deck.hulls.push({side,data:new Float32Array(triangles.splice(start))});
+      withMaterial(5,()=>{
+        cone(x,-.09,9.16,.063,.052,.54,'#755036',8);
+        cone(x,.44,9.16,.075,.075,.044,'#543622',8);
+        for(let i=0;i<3;i++)cone(x,.33+i*.032,9.16,.064,.064,.029,'#c29c61',8);
+      });
+    }
+  }
+
   function districtWayposts(zone,p){
     for(const d of zone.districtDoors||[]){withMaterial(5,()=>{box(d.x+.31,.025,d.y+.22,.04,.73,.045,'#716047');box(d.x+.24,.54,d.y+.22,.35,.13,.045,'#a79366');});withMaterial(2,()=>{box(d.x,.025,d.y,.63,.012,.63,p.stone);});}
   }
@@ -8198,7 +8229,7 @@ if(!city){
   function direction(dir){if(state.fieldStyle==='painted'||failed)return dir;
     const dirs=['up','right','down','left'];const turns=Math.round((targetAngle+.28)/(Math.PI/2));
     return dirs[(dirs.indexOf(dir)+turns%4+4)%4];}
-  return {render,control,direction,profile,buildMesh(zone){const savedT=triangles,savedM=material,gw=GRID_W,gh=GRID_H;/*mh-mesh-grid*/if(zone.__rs)mhGridFor(zone);try{buildGround(zone)}finally{GRID_W=gw;GRID_H=gh}const out=groundMesh;zoneKey='';triangles=savedT;material=savedM;return out;}};
+  return {render,control,direction,profile,buildMesh(zone){const savedT=triangles,savedM=material,gw=GRID_W,gh=GRID_H;/*mh-mesh-grid*/if(zone.__rs)mhGridFor(zone);try{buildGround(zone)}finally{GRID_W=gw;GRID_H=gh}const out=groundMesh;if(triangles.pierDeck)out.pierDeck=triangles.pierDeck;zoneKey='';triangles=savedT;material=savedM;return out;}};
 })();
 
 // ---------------------------------------------------------------------------
@@ -15202,11 +15233,27 @@ function toggleFieldPad(){
  button.setAttribute('aria-expanded',String(fieldPadOpen));
  button.textContent=fieldPadOpen?'矢印を閉じる':'移動キー';
 }
+// The south landing uses the existing open boat model. Its two drawing
+// coordinates lie on or beside the paved quay when interpreted as 3D centres.
+// Keep this transient handle off the zone and out of saved games.
+const mhPierControls=new WeakMap();
+function mhPierAction(zone){
+  if(zone.id!=='w_piraeus'||!window.__field3dActive||state.px!==7||state.py!==9)return;
+  const side=state.pDir==='left'?-1:state.pDir==='right'?1:0;
+  const deck=mhPierControls.get(zone);
+  if(!side||!deck?.pull)return;
+  const ja=document.documentElement.lang.startsWith('ja');
+  return {kind:'interact',verb:ja?'綱を引く':'Haul line',
+    target:ja?(side<0?'西の小舟':'東の小舟'):(side<0?'West boat':'East boat'),
+    point:{x:7+side,y:9},haul:()=>deck.pull(side)};
+}
+
 function fieldPrimaryDescriptor(zone=getCurrentZone()){
  if(!document.getElementById('fieldDialogueBoxWrap').classList.contains('hidden'))return {verb:'閉じる',target:'探索をつづける',kind:'close'};
  if(mhMove.perched&&!mhMove.onLedge)return {kind:'airborne',verb:document.documentElement.lang.startsWith('ja')?'移動中':'Moving',target:''};
  if(mhMove.onLedge)return document.documentElement.lang.startsWith('ja')?{verb:'降りる',target:'地上へ',kind:'descend'}:{verb:'Climb down',target:'To the ground',kind:'descend'};
  if(queuedWalkTimer||mhAlex.walking||mhMove.walking)return {verb:'立ち止まる',target:'移動中',kind:'stop'};
+ const berth=mhPierAction(zone);if(berth)return berth;
  // On the first step the field button follows the destination named by the opening dialogue.
  const atJourneyStart=zone.id==='ctesiphon'&&state.stepsTaken===0&&!state.discoveredLandmarks.length;
  const nearby=atJourneyStart?null:findNearestAdjacentTarget(zone);
@@ -15239,6 +15286,7 @@ function simpleFieldAction(){
  if(action.kind==='close'){document.getElementById('fieldDialogueBoxWrap').classList.add('hidden');stopCurrentSpeech();}
  else if(action.kind==='descend')mhMove.descend();
  else if(action.kind==='stop')haltNavigation();
+ else if(action.haul)action.haul();
  else if(action.kind==='interact')interactWithTile(action.point.x,action.point.y);
  else if(action.kind==='streets')mhAlex.command('j');
 else if(action.kind==='walk')followFieldObjective();

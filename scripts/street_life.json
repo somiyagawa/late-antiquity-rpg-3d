@@ -5,7 +5,8 @@
       "{{motion}}": "street_motion.js",
       "{{crowd}}": "street_crowd.js",
       "{{act}}": "street_act.js",
-      "{{apis}}": "memphis_apis.js"
+      "{{apis}}": "memphis_apis.js",
+      "{{pier}}": "piraeus_boats.js"
     },
     "edits": [
       [
@@ -79,16 +80,51 @@
       [
         "J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:",
         "if(ee?.watchApis){Me.polisPortrait=true;Me.nearPortrait=ee.watchApis==='show'}\n        J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:"
+      ],
+      [
+        "function m0(i){",
+        "{{pier}}\nfunction m0(i){"
+      ],
+      [
+        "let ci=f0({zone:e,profile:n,",
+        "if(e.id==='w_piraeus'&&t.pierDeck&&Number.isFinite(v))d.pier=mhPierBoats(c,t.pierDeck,v,s.world,h);\nlet ci=f0({zone:e,profile:n,"
+      ],
+      [
+        "qe?.apis?.(Q,ee,De);",
+        "qe?.pier?.(ee,De);\nqe?.apis?.(Q,ee,De);"
       ]
     ]
   },
   "game.js": {
     "marker": "!walk&&mhMove.strolling",
-    "parts": {},
+    "parts": {
+      "{{pierAction}}": "piraeus_action.js",
+      "{{pierDetail}}": "piraeus_dressing.js"
+    },
     "edits": [
       [
         "if(gait>(cart?.76:.55)){gait=0;if(cart)hoof();else sfxStep()}",
         "const step=cart?.76:!walk&&mhMove.strolling?.126:.55;\n     if(gait>step){gait%=step;if(cart)hoof();else sfxStep()}"
+      ],
+      [
+        "function fieldPrimaryDescriptor(zone=getCurrentZone()){",
+        "{{pierAction}}\nfunction fieldPrimaryDescriptor(zone=getCurrentZone()){"
+      ],
+      [
+        " // On the first step the field button follows the destination named by the opening dialogue.",
+        " const berth=mhPierAction(zone);if(berth)return berth;\n // On the first step the field button follows the destination named by the opening dialogue."
+      ],
+      [
+        " else if(action.kind==='interact')interactWithTile(action.point.x,action.point.y);",
+        " else if(action.haul)action.haul();\n else if(action.kind==='interact')interactWithTile(action.point.x,action.point.y);"
+      ],
+      [
+        "  function detailDressing(zone,p){sceneDetails(zone).filter(f=>!f.furnitureModel).forEach(f=>detailProp(f,p));}",
+        "{{pierDetail}}"
+      ],
+      [
+        "const out=groundMesh;zoneKey=",
+        "const out=groundMesh;if(triangles.pierDeck)out.pierDeck=triangles.pierDeck;zoneKey="
       ]
     ]
   },
