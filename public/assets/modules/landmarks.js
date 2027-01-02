@@ -545,6 +545,52 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_plants', key:'scene_cord', image:'./assets/scenes/cord-87a46b40c5.jpg',
+      related:['scene_niche'],
+      title:['パピルスの外皮で綱をなう','Twisting papyrus rind into rope'],
+      period:['前4世紀末ごろの記述に基づくエジプトの想像図','Egypt, imagined from a late fourth-century BCE account'],
+      alt:['三角形の切り口に白い髄が見える。両手で細い束をより合わせ、右に綱を巻き取る。','Cut stems show a triangular cross-section and white pith. Two hands twist narrow bundles together beside a coil of rope.'],
+      caption:['手前の茎からはがした外皮と、指先でよる細い帯を見比べてみよう。巻物の材料になった草は、荷を縛る綱にもなりました。','Compare the rind peeling from the stem with the thin strips between the fingers. The plant used for book rolls could also make rope for tying up loads.'],
+      evidence:['テオフラストスはパピルスの茎が三角形であることを記し、外皮から作る品に帆、むしろ、綱を挙げます。','Theophrastus describes triangular stems and lists sails, mats and ropes among the products made from the rind.'],
+      limits:['手の動き、束の太さ、作業台は推定です。数世紀後のアレクサンドリアにこの写本を置いたのは物語上の設定です。','The grip, strand thickness and workbench are conjectural. The presence of this copy in Alexandria centuries later is fictional.'],
+      source:['テオフラストス『植物誌』4.8.4','Theophrastus, Enquiry into Plants 4.8.4'],
+      url:'https://plato-scroll.netlify.app/s/enquiry-into-plants/',
+      note:['A. F. Hort 英訳、第4巻第8章。エジプトの水生植物の形と利用。','A. F. Hort translation, Book IV, chapter 8. The form and uses of Egyptian water plants.']
+    },
+    {
+      id:'district_kellis_courts_record_district_record_kellis_shelf', also:['room_kellis_textile_record_district_record_kellis_shelf'],
+      key:'scene_niche', image:'./assets/scenes/niche-6e7bbdd84d.jpg', cityId:'kellis', city:['ケリス','Kellis'],
+      related:['scene_kellisrow','scene_cord'],
+      title:['壁龕に渡したヤシの葉軸','Palm ribs across a wall recess'],
+      period:['ダフラ・オアシスのケリス、第3号住居（4世紀の比較資料）','House 3, Kellis, Dakhleh Oasis · fourth-century CE comparison'],
+      alt:['土壁のアーチ形のくぼみを白い縁が囲む。横に並べた葉軸の上に土器、下に布を入れた籠がある。','A white border outlines an arched recess in an earthen wall. Pots sit on parallel palm ribs above a basket of folded cloth.'],
+      caption:['鉢の下には細い棒が何本も並んでいます。壁のくぼみにヤシの葉軸を渡すと、籠の上にも物を置けます。','Look at the slender rods laid side by side beneath the bowl. Palm ribs span the recess, making a second storage space above the basket.'],
+      evidence:['第3号住居第2室にはヤシの葉軸の棚が原位置に残っていました。ケリスでは壁の収納部を白い石膏で縁取った例もあります。','A palm-rib shelf survived in place in Room 2 of House 3. White gypsum plaster outlined storage features at Kellis.'],
+      limits:['葉軸をナツメヤシとした点、器と籠の取り合わせ、戸口の位置は推定です。アッダーの旅より後の住居資料を参照しました。','The identification as date palm, the grouping of pots and basket and the doorway position are inferred. The comparison postdates Adda’s journey.'],
+      source:['モナシュ大学「古代ケリス」第1〜3号住居','Monash University, Ancient Kellis, Houses 1, 2 and 3'],
+      url:'https://www.monash.edu/arts/philosophical-historical-indigenous-studies/ancient-kellis/areas-investigated/area-a/houses-1-2-and-3',
+      note:['第3号住居第2室の棚と壁龕内の葉軸の発掘写真。','Excavation photographs of the shelf in Room 2 and palm ribs inside a recess in House 3.'],
+      textTitle:['G. E. Bowen「ケリス第3号住居の文書と出土状況」','G. E. Bowen, The Environment Within'],
+      textUrl:'https://www.monash.edu/__data/assets/pdf_file/0011/1683074/the-environment-within-the-archaeological-context-of-the-texts-from-house-3-at-kellis-in-egypts-dakhleh-oasis.pdf#page=2',
+      textNote:['232頁。壁の収納部と石膏の縁取り。','Page 232, built-in storage and gypsum plaster edging.']
+    },
+    {
+      id:'lm_kel_loom', key:'scene_kellisrow', image:'./assets/scenes/kellisrow-13f6eea4bb.jpg', cityId:'kellis', city:['ケリス','Kellis'],
+      related:['scene_niche'],
+      title:['三軒の戸口が並ぶ南の通り','Three doorways on the south street'],
+      period:['ダフラ・オアシスのケリス、第1〜3号住居（4世紀の比較資料）','Houses 1–3, Kellis, Dakhleh Oasis · fourth-century CE comparison'],
+      alt:['日干し煉瓦の家々に沿って道が延びる。手前の戸口に半円形の段があり、奥に旅人と荷を負ったロバが見える。','A street runs past mudbrick houses. A rounded step leads to the nearest door. Walkers and a laden donkey appear farther along.'],
+      caption:['隣の家を訪ねるには、一度この道へ出ます。三軒は壁を共有していても、家から家へ直接通じる戸はありませんでした。','To visit a neighbour, step out onto the street. The three houses shared walls, but no doorway led directly from one home into the next.'],
+      evidence:['発掘平面図では、三軒に一つずつある入口がいずれも南の通りに面し、第3号住居の前には丸みのある段が描かれています。','The excavation plan shows one entrance per house, all on the street to the south, and a rounded step outside House 3.'],
+      limits:['戸口の間隔は画面に合わせて縮めました。壁の高さや色、屋根の見え方、通行人とロバは推定です。旅の時代より後の比較図です。','Distances are compressed. Wall heights, colours, rooflines, passers-by and the donkey are imagined. This comparison postdates the journey.'],
+      source:['G. E. Bowen「ケリス第3号住居の文書と出土状況」','G. E. Bowen, The Environment Within'],
+      url:'https://www.monash.edu/__data/assets/pdf_file/0011/1683074/the-environment-within-the-archaeological-context-of-the-texts-from-house-3-at-kellis-in-egypts-dakhleh-oasis.pdf#page=2',
+      note:['231〜232頁、図1。南の通りと三軒の平面図。','Pages 231–232, fig. 1. South street and plans of the three houses.'],
+      textTitle:['モナシュ大学「古代ケリス」第1〜3号住居','Monash University, Ancient Kellis, Houses 1, 2 and 3'],
+      textUrl:'https://www.monash.edu/arts/philosophical-historical-indigenous-studies/ancient-kellis/areas-investigated/area-a/houses-1-2-and-3',
+      textNote:['第1号住居の入口、第2号住居の敷居、第3号住居の廊下の写真。','Photographs of the entrance to House 1, the threshold of House 2 and the corridor in House 3.']
+    },
+    {
       id:'papyrus_measure', key:'scene_skaphe', image:'./assets/scenes/skaphe-84523ec081.jpg',
       related:['scene_syene'],
       title:['器の底の短い影','A short shadow in the bowl'],
@@ -630,7 +676,7 @@ const landmarkGallery = (() => {
   for(const row of closeStudies){
     const read=k=>row[k][sceneEnglish()?1:0];
     const item={
-      key:row.key, ids:[row.id], cityId:row.cityId||'alexandria', relatedPlates:row.related, compareInGallery:!!row.related, image:row.image, width:768, height:512,
+      key:row.key, ids:[row.id,...(row.also||[])], cityId:row.cityId||'alexandria', relatedPlates:row.related, compareInGallery:!!row.related, image:row.image, width:768, height:512,
       study:true, scene:true, sourceUrl:row.url,
       get cityName(){return row.city?read('city'):(sceneEnglish()?'Alexandria':'アレクサンドリア')},
       get medium(){return sceneEnglish()?'Imagined scene':'想像図'},
@@ -645,9 +691,11 @@ const landmarkGallery = (() => {
         return refs;
       }
     };
-    if(sceneByRecord.has(row.id))throw Error('Repeated discovery image: '+row.id);
+    for(const id of item.ids){
+      if(sceneByRecord.has(id))throw Error('Repeated discovery image: '+id);
+      sceneByRecord.set(id,item);
+    }
     scenes.push(item);
-    sceneByRecord.set(row.id,item);
   }
   const recordKeys = {
     w_hermopolis_tuna: 'plate_w_tuna_el_gebel_sanctuary',

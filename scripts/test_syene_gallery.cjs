@@ -37,10 +37,17 @@ async function test() {
       BATTLE_SCENERY:{}, LANDSCAPE_CAPTIONS:{}, regionalImageSource:()=>''});
   const {landmarks} = await g.loadCatalogue();
   assert.equal(images, 0);
+  for (const row of landmarks.filter(r=>r.scene)) {
+    for (const id of row.ids) assert.equal(g.artKeyForDiscovery({id}), row.key);
+  }
   const slot = byId('discoveryReconstruction');
   for (const [id, key, link, refs] of [
     ['papyrus_measure','scene_skaphe','scene_syene',1],
-    ['elephantine_q_syene_border','scene_syene','scene_skaphe',2]
+    ['elephantine_q_syene_border','scene_syene','scene_skaphe',2],
+    ['papyrus_plants','scene_cord','scene_niche',1],
+    ['district_kellis_courts_record_district_record_kellis_shelf','scene_niche','scene_kellisrow',2],
+    ['room_kellis_textile_record_district_record_kellis_shelf','scene_niche','scene_cord',2],
+    ['lm_kel_loom','scene_kellisrow','scene_niche',2]
   ]) {
     assert.ok(g.hasScene(id));
     assert.equal(g.artKeyForDiscovery({id}), key);
@@ -48,7 +55,7 @@ async function test() {
     assert.equal(rows.length, 1);
     const row = rows[0];
     assert.equal(row.sources.length, refs);
-    assert.equal(row.cityId, refs===1?'alexandria':'elephantine');
+    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='elephantine_q_syene_border'?'elephantine':'kellis');
     const bytes = fs.readFileSync(path.join(__dirname, '../public', row.image));
     assert.ok(bytes.length < 160 * 1024 && bytes[0] === 255 && bytes[1] === 216);
     for (const lang of ['en','grc','cop','ja']) {
@@ -68,14 +75,16 @@ async function test() {
       assert.equal(byId('landmarkSources').children.length,refs);
       assert.equal(byId('landmarkGalleryTitle').textContent,row.title);
       const links=byId('landmarkGalleryInterpretation').children;
-      assert.equal(links[links.length-1].children[0].dataset.galleryKey,link);
+      assert.ok(links[links.length-1].children.some(b=>b.dataset.galleryKey===link));
       assert.equal(byId('landmarkImageViewport').children[0].src,row.image);
     }
+    if (!id.startsWith('papyrus_')) {
+      const [picture, footer] = slot.children;
+      assert.ok(footer.children.some(b => b.dataset.galleryKey === 'study-'+id));
+      picture.children[0].error();
+      assert.equal(picture.dataset.galleryKey, 'study-'+id);
+    }
   }
-  const [picture, footer] = slot.children;
-  assert.ok(footer.children.some(b => b.dataset.galleryKey === 'study-elephantine_q_syene_border'));
-  picture.children[0].error();
-  assert.equal(picture.dataset.galleryKey, 'study-elephantine_q_syene_border');
   assert.equal(g.artKeyForDiscovery({id:'berenike_india'}), 'study-berenike_india');
   assert.equal(g.artKeyForDiscovery({id:'papyrus_theocritus15'}), 'scene_adonia');
   assert.equal(g.artKeyForDiscovery({id:'papyrus_periplus'}),'scene_pepper');
@@ -91,14 +100,17 @@ async function test() {
       openDiscoveryCard:d=>{state.readingHistory.push('discovery:'+d.id);pending=g.preview(d);},
       renderDiscoveryReconstruction:()=>{throw Error('unexpected fallback');}
     });
-  for(let i=0;i<2;i++){
-    assert.ok(readRoll('measure','astronomy'));
+  for(const [roll,shelf,key] of [
+    ['measure','astronomy','scene_skaphe'],
+    ['plants','medicine','scene_cord']
+  ]) for(let i=0;i<2;i++){
+    assert.ok(readRoll(roll,shelf));
     await pending;
     assert.ok(byId('discoveryDiagram').innerHTML.includes('papyrusCol'));
-    assert.equal(slot.children[0].children[0].src,landmarks.find(r=>r.key==='scene_skaphe').image);
+    assert.equal(slot.children[0].children[0].src,landmarks.find(r=>r.key===key).image);
   }
-  assert.equal(knowledge,1);
-  assert.equal(saves,1);
-  console.log('Syene, astronomy shelf, sources, comparison, lazy loading and fallback OK');
+  assert.equal(knowledge,2);
+  assert.equal(saves,2);
+  console.log('Syene, Kellis, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });
