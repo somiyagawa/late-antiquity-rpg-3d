@@ -36,7 +36,7 @@
 | 魚 | — | (410,291) (410,308) |
 | 編み籠 | — | (410,316) |
 
-出発点のすぐ南東で、商人が両端の巻いた無地のパピルスを広げたまま顔の前に持ち上げるのを見られる。港へ向かう道では、瓶の胴と首を左右の手で支えて傾けたり、魚の載った盆を水平に近い姿勢で持ち上げたりする。前回の10店に作業台を加え、残る6店は商品も作り分けた。港側11店の日よけは前縁を上げ、横木の間で布をたるませた。
+出発点のすぐ南東で、商人が両端の巻いた無地のパピルスを胸の高さで広げるのを見られる。港へ向かう道では、瓶の胴と首を左右の手で支えて傾けたり、魚の載った盆を水平に近い姿勢で持ち上げたりする。前回の10店に作業台を加え、残る6店は商品も作り分けた。港側11店の日よけは前縁を上げ、横木の間で布をたるませた。
 
 ### 根拠と年代の限界
 
@@ -119,3 +119,14 @@ The Met dates basket 12.182.79a from Maghagha in Middle Egypt to the second or t
 Face north at (436,401) for the bare lower body or (423,401) for two bands of rouletting. On the harbour route, face west at (411,311) for the bands or east at (403,291) for the bare clay. Let the seller lift the bowl. Move closer in continuous mode to see inside, then sidestep to see the foot. Step back to level the bowl.
 
 Majcherek records Egyptian imitations of Cypriot Sigillata P40 in a sewer at Kom el-Dikka. Most datable finds in the area belong to the second and third centuries CE. The two finishes follow separate Cypriot comparanda from the site, catalogue nos. 7 and 8. The folded rim draws on the P40 description from Ashkelon. Neither the exact finish of Egyptian copies nor sale of these two variants in Alexandria in 262 is established. The bowls preserve the approximate 18 to 19 rim diameter ratio at enlarged scale. Depth, ring feet, colours, light and dark marks representing impressions, stall locations and handling are illustrative.
+
+## 2027-01-02　パピルス店で紙面を見比べる
+
+開始地点から東へ一歩、南へ一歩進み、(438,403) から南を向く。立ち止まると商人が胸の高さに見本を上げる。連続移動で台に寄ると、両手の間隔が広がって横の繊維が見える。一歩引くと両端を巻き戻す。(446,401) から北、港への道の (411,301) から西でも試せる。通行人が間を横切ると、紙を寄せてから台に下ろす。
+
+- [ミシガン大学 P.Mich. inv. 2](https://apps.lib.umich.edu/files/collections/papyrus/exhibits/writing/homer_roll.html) は2世紀の『イリアス』第18歌。複数の欄のうち、読んでいない部分を左右に巻く扱い方を参照した。[P.Oxy. LVII 3900](https://papyri.info/current/62911) は3世紀のエジプトで書かれ、オクシュリュンコスから出土したトゥキュディデスの巻物。
+- [メトロポリタン美術館の製法解説](https://www.metmuseum.org/essays/papyrus-making-in-egypt) に従い、内側に横、外側に縦の繊維を示した。帯の色差と紙の厚さは誇張した。無地の見本、店の位置、両手を同時に開く動作は創作で、紀元262年のアレクサンドリアの販売方法は不明。巻き径の微小な変化は省いた。
+
+From the start, take one step east and one south, then face south at (438,403). Pause for the seller to lift a sample to chest height. Approach in continuous movement to expose more of the horizontal fibres. Step back to see the ends wound in. A passer-by interrupts the display. Also try facing north at (446,401) or west at (411,301).
+
+The University of Michigan describes how a reader could keep unused columns rolled up on either side of a second-century Iliad. P.Oxy. LVII 3900 attests a third-century Egyptian roll from Oxyrhynchus. The fibre directions follow the Met’s description of the inside and outside of a roll. The bands and thickness are exaggerated and the rolled diameter is held constant. The blank sample, stalls and two-handed sales gesture are speculative for Alexandria in 262 CE.

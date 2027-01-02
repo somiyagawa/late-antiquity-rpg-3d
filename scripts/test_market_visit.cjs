@@ -29,11 +29,16 @@ function checkSeller(id,trade,sex,heading){
   const place=(u,v)=>{hero.x=407+Math.sin(heading)*v+Math.cos(heading)*u;
     hero.z=287+Math.cos(heading)*v-Math.sin(heading)*u};
   if(trade==='papyrus')assert.ok(mesh.geometry.attributes.position.count<=840);
+  function smooth(lo,hi,x){
+    const u=Math.max(0,Math.min(1,(x-lo)/(hi-lo)));
+    return u*u*(3-2*u);
+  }
   let error=0;
   function checkGrip(){
     for(const arm of f.rig.arms){
       const d=arm.side,glass=trade==='glass';
-      const x=glass?(d<0?.065:.031):trade==='jars'?.1015*(s.seed&8?1:18/19)+.014:.116;
+      const x=glass?(d<0?.065:.031):trade==='jars'?.1015*(s.seed&8?1:18/19)+.014:
+        trade==='papyrus'?.116+.038*(f.marketSpread||0)*smooth(.34,.93,smooth(0,1,f.marketBlend||0)):.116;
       const y=trade==='cloth'?.131:trade==='papyrus'?.08:trade==='fish'?.031:glass?(d<0?.036:.098):.068;
       const palm=new O(0,-.193,0).applyMatrix4(arm.elbow.matrixWorld);
       const hold=new O(d*(trade==='cloth'?.104+.012/stock.scale.x:x),y,0).applyMatrix4(stock.matrixWorld);
@@ -78,6 +83,64 @@ function checkSeller(id,trade,sex,heading){
   function block(u,v){
     middle.x=q.slot.x+Math.sin(heading)*v+Math.cos(heading)*u;
     middle.z=q.slot.z+Math.cos(heading)*v-Math.sin(heading)*u;
+  }
+  if(trade==='papyrus'){
+    const pos=mesh.geometry.attributes.position;
+    const original=Float32Array.from(pos.array);
+    assert.equal(stock.children.length,1);
+    const width=()=>{
+      let max=0;
+      for(let i=0;i<pos.count;i++)max=Math.max(max,Math.abs(pos.getX(i)));
+      return 2*max;
+    };
+    const closed=width();
+    const bound=mesh.geometry.boundingSphere;
+    for(const hz of [10,30,60]){
+      let t=0;
+      function display(seconds,depth,side=0){
+        place(side,depth);
+        for(let i=0;i<Math.round(seconds*hz);i++){
+          const prev=f.marketSpread||0;
+          mhMarketVisit([q],hero,1/hz,people);
+          f.update(1/hz,t+=1/hz);f.root.updateMatrixWorld(true);
+          checkGrip();
+          assert.equal(stock.children[0],mesh);
+          assert.equal(mesh.geometry.attributes.position,pos);
+          assert.ok(Math.abs(f.marketSpread-prev)<5/hz);
+        }
+      }
+      block(.5,.69);
+      display(2,1.238);
+      assert.ok(Math.abs(stock.position.y-.688)<1e-6,'keep the roll below the face');
+      assert.equal(width(),closed);
+      display(1,1.05);
+      assert.ok(width()>closed+.03&&width()<closed+.06);
+      display(3,.89);
+      assert.ok(Math.abs(width()-closed-.076)<1e-6);
+      // Both hollow rolls travel without changing diameter. Nothing sticks
+      // out of the original culling sphere, even at full extension.
+      const point=new O();
+      for(let i=0;i<pos.count;i++){
+        const x=original[i*3];
+        const expected=Math.abs(x)>.087?x+.038*Math.sign(x):x*.141/.103;
+        assert.ok(Math.abs(pos.getX(i)-expected)<1e-6);
+        assert.equal(pos.getY(i),original[i*3+1]);
+        assert.equal(pos.getZ(i),original[i*3+2]);
+        assert.ok(bound.containsPoint(point.fromBufferAttribute(pos,i)));
+      }
+      const version=pos.version;
+      display(.6,.89,.46);
+      display(.6,.89,-.46);
+      assert.equal(pos.version,version,'no upload while fully open');
+      block(0,.69);display(2,.89);
+      assert.ok(f.marketBlocked&&f.marketBlend===0);
+      assert.equal(width(),closed);
+      block(.5,.69);display(2,.89);
+      assert.ok(width()>closed+.07);
+      display(3,1.238);
+      assert.equal(width(),closed);
+      display(2,-1);
+    }
   }
   if(trade==='baskets'||trade==='jars'){
     const bowl=trade==='jars',tooled=!!(s.seed&8),pitch=bowl?.70:.82;
@@ -338,4 +401,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');

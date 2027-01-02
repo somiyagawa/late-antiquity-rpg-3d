@@ -46,13 +46,15 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
-    if(q.p.trade==='glass'||q.p.trade==='cloth'||q.p.trade==='fish'||q.p.trade==='baskets'||q.p.trade==='jars'){
+    const trade=q.p.trade;
+    const tilt=trade==='glass'||trade==='baskets'||trade==='jars';
+    if(tilt||trade==='cloth'||trade==='fish'||trade==='papyrus'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
       // to inspect the opening, weave or catch. Withdraw to end the close view.
       let aim=show?1-mhStep(.93,1.21,depth):0;
       // At a pottery stall, move off axis to see the foot instead of the inside.
-      if(q.p.trade==='jars')aim*=1-2*mhStep(.14,.40,Math.abs(yaw));
-      const control=(q.p.trade==='glass'||q.p.trade==='baskets'||q.p.trade==='jars')?'marketTip':q.p.trade==='fish'?'marketReach':'marketSpread';
+      if(trade==='jars')aim*=1-2*mhStep(.14,.40,Math.abs(yaw));
+      const control=tilt?'marketTip':trade==='fish'?'marketReach':'marketSpread';
       const value=f[control]||0;
       const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
       f[control]=next;
@@ -76,7 +78,8 @@ function mhMarketPose(fig,time){
   // World height is independent of the individual figure's stature.
   const size=fig.root.scale.x*s.height;
   const base=(.04+.43/40-.013)*5/size, desk=(.238-1.065/8)/size;
-  const height=paper?.804:glass?.71:fish?.612:kind==='cloth'?.669:.654;
+  // Display the roll at chest height so the seller can see over it.
+  const height=paper?.688:glass?.71:fish?.612:kind==='cloth'?.669:.654;
   stock.position.set((glass?.025:0)+.028*turn,base+lift*(height-base),desk+lift*((paper?.295:.282)-desk));
   stock.rotation.set(lift*(paper?-.14:glass?-.05:kind==='fruit'?.035:.18)*turn,.32*turn,(glass?.21:fish||kind==='fruit'?.032:.074)*turn);
   o.body.position.set(0,.52,0);
@@ -123,6 +126,18 @@ function mhMarketPose(fig,time){
     stock.position.y+=.052*(1-Math.cos(tip));
     o.head.rotation.x+=.12*tip;
   }
+  let paperShift=0;
+  if(paper){
+    // Spread only after lifting. Roll back in before returning to the stand.
+    const roll=stock.userData.roll;
+    paperShift=roll.travel*(fig.marketSpread||0)*mhStep(.34,.93,offer);
+    if(roll.shift!==paperShift){
+      roll.shift=paperShift;
+      const {pos,rest,weights}=roll;
+      for(let i=0;i<pos.count;i++)pos.setX(i,rest[i]+weights[i]*paperShift);
+      pos.needsUpdate=true;
+    }
+  }
   const cloth=kind==='cloth';
   if(cloth){
     // Unfold only once clear of the counter. Each panel's cross-section
@@ -139,7 +154,7 @@ function mhMarketPose(fig,time){
   const a=.182,b=.193;
   for(const arm of o.arms){
     const d=arm.side;
-    const x=cloth?.104*stock.scale.x+.012:glass?(d<0?.065:.031):(stock.userData.bowlGrip||.116);
+    const x=cloth?.104*stock.scale.x+.012:glass?(d<0?.065:.031):(stock.userData.bowlGrip||.116)+paperShift;
     const y=cloth?.131:paper?.080:fish?.031:glass?(d<0?.036:.098):.068;
     to.set(d*x,y,0).applyQuaternion(stock.quaternion).add(stock.position)
       .sub(o.body.position).applyQuaternion(inv).sub(arm.shoulder.position);

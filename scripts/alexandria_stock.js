@@ -7,12 +7,12 @@ if(spec.alexWalk?.trade){
   torso.userData.stock=stock;
   const ring=(r,y,t,c)=>b.add(ms(r,t,5,18),c,{p:[0,y,0],r:[Math.PI/2,0,0]});
   if(kind==='papyrus'){
-    // Recto fibres run along the roll, verso across. The blank sample,
-    // enlarged grain and two rolled ends are conjectural, not a facsimile.
-    // https://www.metmuseum.org/essays/papyrus-in-ancient-egypt
+    // Keep the horizontal fibres inside each turn. Blank stock with enlarged grain.
+    // https://www.metmuseum.org/essays/papyrus-making-in-egypt
+    // https://apps.lib.umich.edu/files/collections/papyrus/exhibits/writing/homer_roll.html
     // Third-century Egyptian roll comparison (Oxyrhynchos, not Alexandria)
     // https://papyri.info/current/62911
-    const point=(u,v,face)=>[u*.097,.0025+.159*v,.011*(1-u*u)+face*.00085];
+    const point=(u,v,face)=>[u*.103,.164*v,-.015+face*.00045];
     function strip(l,r,a,h,n,face,colour){
       const xyz=[];
       for(let j=0;j<n;j++){
@@ -25,14 +25,21 @@ if(spec.alexWalk?.trade){
       geo.setAttribute('position',new T.Attribute(new Float32Array(xyz),3));
       geo.computeVertexNormals();b.add(geo,colour);
     }
-    const bands=[0,.053,.14,.26,.31,.42,.56,.62,.71,.84,.94,1];
+    const bands=[0,.028,.14,.26,.279,.42,.55,.596,.71,.84,.87,1];
     for(let i=1;i<bands.length;i++){
-      strip(-1,1,bands[i-1],bands[i],4,1,['#dfba7f','#ecd19f','#e7c68d','#f2d8a8'][i%4]);
+      strip(-1,1,bands[i-1],bands[i],4,1,['#e6c48e','#efd19a','#eac993','#efd5a5'][i%4]);
     }
     for(let i=0;i<8;i++)strip(i*.25-1,i*.25-.75,0,1,1,-1,i%2?'#d3ab72':'#dfbb88');
     for(const d of [-1,1]){
-      b.add(Ki(.015,.015,.164,12),'#d1a563',{p:[d*.103,.082,0]});
-      b.add(Ki(.009,.009,.165,10),'#775330',{p:[d*.103,.082,0]});
+      // Hollow ends. Pale cut edges surround a darker inner wall.
+      const at={p:[d*.103,0,0]};
+      b.add(En([[.008,0],[.015,0]],10),'#b78043',at);
+      b.add(En([[.015,.164],[.008,.164]],10),'#ffdfa2',at);
+      b.add(En([[.008,.164],[.008,0]],10),'#80532e',at);
+      const arc=Math.PI/5;
+      for(let j=0;j<10;j++){
+        b.add(En([[.015,0],[.015,.164]],1,j*arc,arc),j%2?'#c99756':'#e1b774',at);
+      }
     }
   }else if(kind==='cloth'){
     // Karanis, KM 11567 (striped weft band) and KM 22561 (double-faced
@@ -271,6 +278,21 @@ if(spec.alexWalk?.trade){
     stock.userData.bowlGrip=.1015*width+.014;
   }
   addBn(stock,b);
+  if(kind==='papyrus'){
+    // The outermost sheet vertices share the motion of the adjacent roll.
+    // Interior columns run only as far as 3/4 of the half-width. Translate
+    // both cylinders rigidly and expose more blank material between them.
+    const g=stock.children[0].geometry,pos=g.attributes.position;
+    const weights=new Float32Array(pos.count),rest=new Float32Array(pos.count);
+    for(let i=0;i<pos.count;i++){
+      const x=rest[i]=pos.getX(i);
+      weights[i]=Math.abs(x)>.084?Math.sign(x):x/.103;
+    }
+    const travel=.038;
+    g.computeBoundingSphere();
+    g.boundingSphere.radius+=travel;
+    stock.userData.roll={pos,rest,weights,travel,shift:0};
+  }
   // Reuse scratch vectors. No mesh or material creation in the frame loop.
   stock.userData.ik={down:new O(0,-1,0),to:new O(),axis:new O(),pole:new O(),lower:new O(),
     inv:torso.quaternion.clone()};

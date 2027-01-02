@@ -14,8 +14,8 @@
     },
     "mihr3d-engine.js": {
       "standalone_sha256": "0899c69f5316f499aa5cb0f214760af2acd59e67f4181dc63fdd4e852dce5b9a",
-      "hosted_sha256": "efd43a26aa7c55067ebe35c051f1d28cea55788fc7999db84341d2c8ce7873ef",
-      "hosted_bytes": 2632346
+      "hosted_sha256": "eecaeabe7a07310b3250550a0e6c283f20d2756814c851ae28563d9f9264310c",
+      "hosted_bytes": 2633821
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -271,6 +271,6 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "7c7a2bb664eafbb6fd2e58e82e41778dc7d7e86e0a85d6bfe4a9b7bc3fb5d762",
+  "index_sha256": "0be6e1740bd1cfb0f790f5b6e24ab0afeee5dea653726004565bac25280df262",
   "solo": 1
 }
