@@ -54,17 +54,51 @@ if(spec.alexWalk?.trade){
         {p:[-d*.065,.024,j*.052+.008*a],s:[2.47,.42,.88],r:[0,d*a*.49,0]});
       b.add(_i(.0042,6,4),'#302923',{p:[d*.059,.043,j*.052]});
     }
-  }else if(kind==='baskets'||kind==='fruit'){
-    b.add(En([[0,0],[.064,0],[.093,.064],[.101,.083],[.094,.083],[.057,.009],[0,.009]],16),'#b98348');
-    for(let j=0;j<4;j++)ring(.068+.01*j,.007+.024*j,.0038,j%2?'#e7b966':'#793320');
-    if(kind==='fruit'){
-      for(let j=0;j<=7;j++){
-        const a=j*Math.PI/3, r=j<6?.058:0, y=j===7?.111:.074;
-        const x=r*Math.cos(a),z=r*Math.sin(a);
-        b.add(_i(.029,8,5),['#98321c','#c34b24','#d48538'][j%3],{p:[x,y,z]});
-        b.add(Ki(.008,.005,.012,5),'#884320',{p:[x,y+.03,z]});
+  }else if(kind==='fruit'){
+    // Palm-leaf colours after Karanis KM 3364. The vessel shape and
+    // arrangement are a reconstruction, not an inventory from this street.
+    const dyes=['#ac713f','#d6aa65','#a54832','#72432c'];
+    b.add(En([[0,0],[.081,0],[.099,.080],[.094,.080],[.079,.009],[0,.009]],18),'#81512e');
+    const weave=[[],[],[],[]];
+    const at=(i,j)=>{
+      const a=(i+.47*j)*Math.PI/12,r=.0824+.0036*j;
+      return [r*Math.cos(a),.016*j,r*Math.sin(a)];
+    };
+    for(let i=0;i<24;i++)for(let j=0;j<5;j++){
+      const a=at(i,j),c=at(i+1,j),u=at(i,j+1),v=at(i+1,j+1);
+      weave[j===2?(i%3?2:1):(i+j)%4===0?3:(i+j)%2].push(...a,...u,...c,...u,...v,...c);
+    }
+    function faces(xyz,colour){
+      const g=new T.Geometry();
+      g.setAttribute('position',new T.Attribute(new Float32Array(xyz),3));
+      g.computeVertexNormals();b.add(g,colour);
+    }
+    weave.forEach((xyz,i)=>faces(xyz,dyes[i]));
+    ring(.097,.080,.004,'#d8a965');
+    // Seven on the floor, three nested in the gaps between triplets.
+    // A fruit in the upper layer touches the three below, not their centres.
+    const radius=.026, pitch=2*radius, offset=pitch/Math.sqrt(3);
+    const rise=Math.sqrt(pitch*pitch-offset*offset);
+    const colours=['#983623','#b74a2b','#ca7136','#a73c24','#c99441'];
+    const crown=[];
+    for(let j=0;j<10;j++){
+      const top=j>=7;
+      const a=top?Math.PI/6+(j-7)*2*Math.PI/3:j*Math.PI/3;
+      const r=top?offset:j?pitch:0;
+      const x=r*Math.cos(a),z=r*Math.sin(a),y=.009+radius+(top?rise:0);
+      b.add(_i(radius,8,6),colours[j%5],{p:[x,y,z]});
+      if(!top)continue; // lower calyces turned out of sight
+      const point=(t,w,h)=>[x+w*Math.cos(t),y+h,z+w*Math.sin(t)];
+      for(let k=0;k<6;k++){
+        const t=a+k*Math.PI/3;
+        const l=point(t,.006,.024),m=point(t+Math.PI/6,.010,.035),n=point(t+Math.PI/3,.006,.024);
+        crown.push(...l,...m,...n,...n,...m,...l);
       }
     }
+    faces(crown,'#803621');
+  }else if(kind==='baskets'){
+    b.add(En([[0,0],[.064,0],[.093,.064],[.101,.083],[.094,.083],[.057,.009],[0,.009]],16),'#b98348');
+    for(let j=0;j<4;j++)ring(.068+.01*j,.007+.024*j,.0038,j%2?'#e7b966':'#793320');
   }else if(kind==='glass'){
     // A rounded body, kicked base and short neck. Thin green reflections
     // on opaque glass avoid a separate alpha pass through the crowd.

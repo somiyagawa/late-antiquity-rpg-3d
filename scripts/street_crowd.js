@@ -60,5 +60,5 @@ if(Re.crowd?.length||Re.__mhHerd||ge.street?.wagons?.length){
   }
   mhStreetTalk(visible,De,dt,reserved,s);
   if(qe?.apis)mhApisVisitors(visible,qe.apis.focus,hero,reserved,dt);
-  if(Re.id==='alexandria_polis')mhMarketVisit(visible,cart?null:hero,dt);
+  if(Re.id==='alexandria_polis')mhMarketVisit(visible,cart?null:hero,dt,reserved);
 }else if(Re.__mhBodies){Re.__mhBodies=null;Re.__mhStreetFrame=null;}

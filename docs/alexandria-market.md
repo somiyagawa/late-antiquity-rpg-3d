@@ -51,3 +51,14 @@
 売り台の奥端から商人の中心までの間隔を地図換算で約1.8 mから約0.50 mに縮めた。接客中の位置、持ち方、指の曲げ方、商品を戻す間隔、客の立ち位置は創作。匿名の群衆の表示数上限を保ち、至近の商人を優先した。売買機能や新しい会話は追加していない。地図の通行判定、馬車、保存、経路の乱数列は維持した。
 
 `node scripts/test_alexandria_stride.cjs` で16人の両手の目標点と台の高さ、歩行5条件の靴底、爪先・踵、荷物を検査。直進を10・30・60 Hzで試し、片足の接地中は前後・左右の位置を固定した。着衣の全頂点や指先ごとの接触、折り返しの瞬間までは保証しない。次は港の荷運び人が向きを変える時の踏み替え、遠方の街区、実機でのフレーム時間を調べる。エジプトの他の訪問地・人物・会話の進捗は据え置き。
+
+### 2027-01-02　カノーポス通りのザクロ売りと16店の応対
+
+出発点から西へ8歩、南へ1歩、西へ3歩、南へ1歩、西へ4歩、北へ1歩、西へ1歩で (421,403) に着く。南にあるザクロの店の前で足を止める。間を人や荷車が横切ると、商品を台へ下ろし始める。通り過ぎてからそのまま待つと、再び両手で持ち上げる。16店で共通の演出で、通行人や荷車が必ず通るとは限らない。接触判定用の平面上の範囲を利用するため、人の身長や荷物の高さによる見通しの違いは表現していない。
+
+- [P.Oxy. I 116、12行](https://papyri.info/editions/p.oxy/1/116) の ῥόας εἴκοσι πέντε と[年代・出土地](https://papyri.info/hgv/28408)を確認した。2世紀のオクシュリュンコスの手紙にある25個という記録から、3世紀のアレクサンドリアでの店の位置や販売単位は決められない。
+- [ケルシー博物館 KM 3364](https://sites.lsa.umich.edu/color-roman-egypt/textiles-baskets/) は2〜4世紀のカラニスの籠の断片。ヤシ葉の編みと赤・淡褐色・濃褐色の配色を参考にした。籠の形と斜めの帯、実を下段7個と上段3個に分けた積み方は創作。実に残る[萼の裂片](https://www.botanybrisbane.com/plants/lythraceae/punica/punica-granatum/)は現生のザクロに倣い、上段の実で見えるようにした。
+
+At (421,403), pause to face the pomegranate seller to the south. A passer-by or cart crossing the line to a stall interrupts its display. Wait for the view to clear to see the goods again. All sixteen stalls use footprints, so the response ignores the height of a person or load. The exchange is fictional.
+
+The second-century Oxyrhynchos letter mentions 25 pomegranates. It cannot establish a shop location or unit of sale in third-century Alexandria. A basket fragment from Karanis (KM 3364, second to fourth centuries) informs the palm weave and colours. The shape, pattern and arrangement of seven fruits below three are conjectural. Modern fruit provides a comparison for the persistent calyx.

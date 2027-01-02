@@ -1,22 +1,41 @@
 // A staged demonstration, not a documented Alexandrian sales ritual.
 // Work in the stall frame. Only the nearest unobstructed frontage responds.
 // No saved state, global timers, or change to the seeded crowd routes.
-function mhMarketVisit(visible,hero,dt){
+function mhMarketVisit(visible,hero,dt,people){
   let chosen=null,best=Infinity,yaw=0;
   for(const q of visible){
     const f=q.it;
-    if(!hero||!q.p.trade||!f?.root.visible)continue;
+    if(!q.p.trade||!f)continue;
+    f.marketBlocked=false;
+    if(!hero||!f.root.visible)continue;
     const dx=hero.x-q.slot.x,dz=hero.z-q.slot.z;
     const sn=Math.sin(q.route.heading),cs=Math.cos(q.route.heading);
     const front=dx*sn+dz*cs,side=dx*cs-dz*sn;
     // The stall occupies one fine cell. Its seller stands .238 behind centre.
     if(front<.62||front>1.55||Math.abs(side)>.57)continue;
+    // Only test stalls in reach. Use this frame's footprints, including
+    // all three sections of passing carts, but exclude buyer and seller.
+    if(people){
+      const length2=dx*dx+dz*dz;
+      for(const p of people){
+        if(p===hero||p===q.slot)continue;
+        const x=p.x-q.slot.x,z=p.z-q.slot.z;
+        const along=x*dx+z*dz;
+        if(along<=0||along>=length2)continue;
+        const cross=x*dz-z*dx,r=p.radius+.025;
+        if(cross*cross<length2*r*r){f.marketBlocked=true;break}
+      }
+      if(f.marketBlocked)continue;
+    }
     const score=front*front+2*side*side-(f.marketFocus?.09:0);
     if(score<best){best=score;chosen=f;yaw=Math.atan2(side,front)}
   }
   for(const q of visible){
     const f=q.it;
     if(!q.p.trade||!f)continue;
+    // Suppress the idle display too, without snapping the wrists.
+    const cover=f.marketCover||0;
+    f.marketCover=cover+(+f.marketBlocked-cover)*(1-Math.exp(-dt*6));
     const near=f.marketFocus=f===chosen;
     const still=near&&dt>0&&Math.hypot(hero.x-f.marketX,hero.z-f.marketZ)<dt*.36;
     if(near){f.marketX=hero.x;f.marketZ=hero.z}
@@ -39,7 +58,7 @@ function mhMarketPose(fig,time){
   const pace=paper?9.6:glass?8.3:fish?10.5:7.1;
   const cycle=(time/(pace+(s.seed%7)*.17)+fig.idleSeed*.31)%1;
   const offer=mhStep(0,1,fig.marketBlend||0),look=fig.marketLook||0,yaw=fig.marketYaw||0;
-  const lift=offer+(1-offer)*mhStep(.09,.32,cycle)*(1-mhStep(.68,.90,cycle));
+  const lift=offer+(1-offer)*(1-(fig.marketCover||0))*mhStep(.09,.32,cycle)*(1-mhStep(.68,.90,cycle));
   const scan=mhStep(.31,.56,cycle)*(1-mhStep(.59,.82,cycle));
   const turn=lift*((1-offer)*Math.sin(2*Math.PI*(cycle-.27))+offer*(yaw+.10*Math.sin(time*1.7+fig.idleSeed)));
   // Paving .013, plinth .04 + .43/40, stand .238 fine cells back.
@@ -48,7 +67,7 @@ function mhMarketPose(fig,time){
   const base=(.04+.43/40-.013)*5/size, desk=(.238-1.065/8)/size;
   const height=paper?.804:glass?.71:fish?.612:kind==='cloth'?.732:.654;
   stock.position.set((glass?.025:0)+.028*turn,base+lift*(height-base),desk+lift*((paper?.295:.282)-desk));
-  stock.rotation.set(lift*(paper?-.14:glass?-.05:.18)*turn,.32*turn,(glass?.21:fish?.032:.074)*turn);
+  stock.rotation.set(lift*(paper?-.14:glass?-.05:kind==='fruit'?.035:.18)*turn,.32*turn,(glass?.21:fish||kind==='fruit'?.032:.074)*turn);
   o.body.position.set(0,.52,0);
   o.body.rotation.set(0,0,0);
   o.torso.scale.set(1,1,1);
