@@ -277,6 +277,22 @@ function mhAnimalNotice(a,t,dt,x,z,yaw,metre,street){
   };
   focus(street?.hero,.78);
   if(street)for(const body of street.people)if(!body.vehicle)focus(body,1.37);
+  // Only folded camels. Measure the approaching traveller against the
+  // unturned muzzle, so withdrawing the head cannot retrigger the gesture.
+  if(K==='camel'&&a.rest){
+    const h=street?.hero;
+    let near=0;
+    if(h){
+      const X=(h.x-x)/metre,Z=(h.z-z)/metre,s=Math.sin(yaw),c=Math.cos(yaw);
+      const side=X*c-Z*s,forward=X*s+Z*c;
+      near=1-mhStep(.74,1.51,Math.hypot(side,forward-2.2));
+      if(near>0&&(Math.abs(side)>.15||!a.shySide))a.shySide=side>0?-1:1;
+    }
+    const prior=a.drawBack||0;
+    a.drawBack=prior+(near-prior)*(1-Math.exp(-dt*(near>prior?8:2.6)));
+    const turn=(a.shySide||0)*a.drawBack;
+    a.turnAside=(a.turnAside||0)+(turn-(a.turnAside||0))*(1-Math.exp(-dt*6));
+  }
   const gain=(1-Math.exp(-dt*(target?5.3:1.8)));
   let attention=target?1-mhStep(1.05,small?3.65:3,best/metre):0;
   if(a.asleep)attention*=mhStep(.02,.62,attention);
@@ -309,6 +325,14 @@ function mhAnimalAttention(a,r,t,speed){
       r.pinnaL[0]-=.13*w;r.pinnaR[0]-=.13*w;
     }
     r.jaw[0]*=1-.8*w;
+    if(K==='camel'&&a.rest&&a.drawBack>0){
+      const k=a.drawBack,side=a.turnAside,drift=1-.84*k;
+      r.neck[0]=r.neck[0]*drift-.35*k;
+      r.neck[1]=r.neck[1]*drift+.41*side;
+      r.head[0]=r.head[0]*drift+.45*k;
+      r.head[1]=r.head[1]*drift+.56*side;
+      r.jaw[0]*=drift;r.jaw[2]*=drift;
+    }
   }else if(K==='hen'){
     r.head[0]-=.23*w;
     r.neck[0]+=.091*speed*Math.sin((a.walkU||0)*51+p);

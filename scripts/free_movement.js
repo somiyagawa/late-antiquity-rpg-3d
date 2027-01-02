@@ -37,6 +37,9 @@ function mhPeopleStep(p,dx,dy,others,r,allowed,guide=false){
   if(remain>0)move(dx*remain/len,dy*remain/len);
   return true;
 }
+// The recumbent dromedary occupies a ground tile even before WebGL loads.
+// It cannot be used as a step, a climbing hold or a landing surface.
+function mhCamelBed(zone,x,y){return zone.id==='palmyra'&&x===2&&y===2}
 const mhMove=(()=>{
   const store='mihr3d.controls.1';
   const cfg={lock:true,sens:1,invert:false,recentre:true};
@@ -116,7 +119,7 @@ const mhMove=(()=>{
   }
 
   // ---- ground -----------------------------------------------------------
-  const cellNpc=(x,y)=>zone.npcs.some(n=>n.x===x&&n.y===y&&!(n.role==='chest'&&state.openedChests.includes(n.id)));
+  const cellNpc=(x,y)=>mhCamelBed(zone,x,y)||zone.npcs.some(n=>n.x===x&&n.y===y&&!(n.role==='chest'&&state.openedChests.includes(n.id)));
   function solid(x,y){return isBlockedTile(zone,x,y)}
   function settle(q){
     // Circle against the surrounding squares. People leave room to brush past,
@@ -124,7 +127,7 @@ const mhMove=(()=>{
     const cx=Math.round(q.x),cy=Math.round(q.y);
     for(let pass=0;pass<2;pass++)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
       const x=cx+i,y=cy+j;if(!solid(x,y))continue;
-      const r=cellNpc(x,y)?.06:.24;
+      const r=cellNpc(x,y)&&!mhCamelBed(zone,x,y)?.06:.24;
       const nx=clamp(q.x,x-.5,x+.5),ny=clamp(q.y,y-.5,y+.5),dx=q.x-nx,dy=q.y-ny,d=Math.hypot(dx,dy);
       if(d>=r)continue;
       if(d<1e-6)return false;

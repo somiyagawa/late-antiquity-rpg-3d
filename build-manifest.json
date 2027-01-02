@@ -14,8 +14,8 @@
     },
     "mihr3d-engine.js": {
       "standalone_sha256": "0899c69f5316f499aa5cb0f214760af2acd59e67f4181dc63fdd4e852dce5b9a",
-      "hosted_sha256": "baaac410742973425e5101032c435b837bcc21f2db4e63eb78ef68c0e57c6e3a",
-      "hosted_bytes": 2640314
+      "hosted_sha256": "7bbe4c056d4a58a75deb5b25d810b23902157ac0f024ac8256aa012755ae3511",
+      "hosted_bytes": 2641333
     },
     "study-art.js": {
       "standalone_sha256": "3c868422983f3cf03e41cf88888bdb95ccf3d53c741d28f55d7cb4cc1550dc4b",
@@ -24,8 +24,8 @@
     },
     "game.js": {
       "standalone_sha256": "3f7fa541386759667597578bbe22bde1684b79fadde5233bce0c4ca82a4aa844",
-      "hosted_sha256": "8ec257f317015da72a3d5ecdf65c7d6a2ccbc2047d7c69202e920cbf59bf5e9f",
-      "hosted_bytes": 1747302
+      "hosted_sha256": "06117c9b808cc3757b1859bc06aaf01b53f05b45a284b08b5798ea5498b910e4",
+      "hosted_bytes": 1747995
     },
     "regions-expansion.js": {
       "standalone_sha256": "fe80161e3efb9c5183812dedb05e94a396271f60c9028784a7ced35c2bf407b5",
@@ -271,6 +271,6 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "9ef485c818ee48198b6ed8c2e1b908f5945e15eb67f1139507b8a4d7a432135a",
+  "index_sha256": "bf40cf9eb46f29cdc2ad771042d1ec0478268083b275427757cfd8dffb99bc94",
   "solo": 1
 }

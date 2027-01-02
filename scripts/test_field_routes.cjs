@@ -58,6 +58,13 @@ const api = vm.runInContext(`({
   findSafeZoneSpawn, archaeologicalSafePosition, gateDestination, resolveGameZone,
   districtEntrance, mhCityLinks, isBlockedTile
 })`, ctx);
+// A journey saved on the old camel tile must still have a safe entry.
+{
+  const z=api.resolveGameZone('palmyra');
+  assert.ok(api.isBlockedTile(z,2,2));
+  assert.ok(!api.archaeologicalSafePosition(z,2,2));
+  for(const [x,y] of [[3,1],[3,2],[2,1],[1,2],[2,3]])assert.ok(!api.isBlockedTile(z,x,y));
+}
 const expected = {
   pharos_lantern:'pharos_terrace', pharos_terrace:'pharos_f2', pharos_f2:'pharos_f1',
   pharos_f1:'pharos_court', alexandria_mouseion_court:'alexandria_polis',

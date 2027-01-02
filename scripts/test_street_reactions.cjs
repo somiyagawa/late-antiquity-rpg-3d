@@ -100,3 +100,28 @@ for(const hz of [10,30,60]){
   assert.ok(turned);
 }
 console.log('Cart braking, turn and wheel travel OK');
+
+// The folded camel turns away from the visitor without moving its legs.
+// Keep the previous side through small changes close to the midline.
+for(const hz of [10,30,60])for(const sign of [-1,1]){
+ const a={kind:'camel',rest:true,lift:-1,phase:.72};
+ const hero={x:sign*.48,z:2.2};
+ let i=0;
+ function frame(){
+   const t=++i/hz;
+   mhAnimalNotice(a,t,1/hz,0,0,0,1,{hero,people:[]});
+   const pose=mhAnimalPose(a,t);assert.equal(pose.lift,-1);
+   return pose.rot;
+ }
+ for(let j=0;j<hz;j++)frame();
+ const r=frame();
+ assert.ok(r.neck[0]<-.29&&sign*r.head[1]<-.42);
+ for(let j=0;j<hz;j++){hero.x=j%2?.05:-.05;assert.ok(sign*frame().head[1]<-.4)}
+ hero.z=4;
+ for(let j=0;j<2*hz;j++)frame();
+ assert.ok(a.drawBack<.01&&Math.abs(a.turnAside)<.02);
+ hero.x=-sign*.48;hero.z=2.2;
+ for(let j=0;j<hz;j++)frame();
+ assert.ok(sign*frame().head[1]>.42);
+}
+console.log('Resting dromedary: side choice, centre stability, recovery and re-approach OK');

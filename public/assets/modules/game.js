@@ -957,6 +957,7 @@ function archaeologicalMainFloor(zone){
  return components.sort((a,b)=>b.length-a.length)[0]||[];
 }
 function archaeologicalWalkable(zone,x,y){
+ if(mhCamelBed(zone,x,y))return false;
  if(x<0||y<0||x>=GRID_W||y>=GRID_H)return false;
  if('RW#~BCTHMLF'.includes(zone.grid[y][x]))return false;
  return !zone.npcs.some(n=>n.x===x&&n.y===y)&&!zone.furniture?.some(f=>f.x===x&&f.y===y);
@@ -3559,6 +3560,13 @@ const legacyDiorama = (() => {
       for(let k=0;k<Math.min(2,fronts.length);k++){const f=pick(fronts);if(!f)break;M.washing(f.x,f.y-.36,.86,[cloth[k%4],cloth[(k+1)%4],cloth[(k+2)%4]],k+s%5);}
       const nAn=Math.min(opens.length,desert||meso||levant?3:2);
       for(let k=0;k<nAn;k++){const o=pick(opens);if(!o)break;const ax=o.x+(rnd()<.5?-.3:.3),az=o.y+(rnd()<.5?-.28:.28),camel=(desert||meso||zone.id==='palmyra')&&k===0,dir=rnd()<.5?1:-1;
+        // Reserve the resting place without changing the seeded sequence for the other animals.
+        if(spots&&camel&&zone.id==='palmyra'){
+          const i=opens.findIndex(q=>mhCamelBed(zone,q.x,q.y));
+          const bed=i<0?o:opens[i];if(i>=0)opens[i]=o;
+          put(bed.x-.1,bed.y-.08,'camel',1,{yaw:1.25});
+          continue;
+        }
         if(spots)put(ax,az,camel?'camel':'donkey',dir);
         else withMaterial(6,()=>box(ax,0,az,.4,.5,.2,'#8a7d6e'));}
       if(opens.length&&!meso){const o=pick(opens);for(let i=0;i<3;i++)put(o.x-.25+i*.22,o.y+.3-(i%2)*.12,i===1?'goat':'sheep',i%2?1:-1);}
@@ -9312,6 +9320,9 @@ function mhPeopleStep(p,dx,dy,others,r,allowed,guide=false){
   if(remain>0)move(dx*remain/len,dy*remain/len);
   return true;
 }
+// The recumbent dromedary occupies a ground tile even before WebGL loads.
+// It cannot be used as a step, a climbing hold or a landing surface.
+function mhCamelBed(zone,x,y){return zone.id==='palmyra'&&x===2&&y===2}
 const mhMove=(()=>{
   const store='mihr3d.controls.1';
   const cfg={lock:true,sens:1,invert:false,recentre:true};
@@ -9391,7 +9402,7 @@ const mhMove=(()=>{
   }
 
   // ---- ground -----------------------------------------------------------
-  const cellNpc=(x,y)=>zone.npcs.some(n=>n.x===x&&n.y===y&&!(n.role==='chest'&&state.openedChests.includes(n.id)));
+  const cellNpc=(x,y)=>mhCamelBed(zone,x,y)||zone.npcs.some(n=>n.x===x&&n.y===y&&!(n.role==='chest'&&state.openedChests.includes(n.id)));
   function solid(x,y){return isBlockedTile(zone,x,y)}
   function settle(q){
     // Circle against the surrounding squares. People leave room to brush past,
@@ -9399,7 +9410,7 @@ const mhMove=(()=>{
     const cx=Math.round(q.x),cy=Math.round(q.y);
     for(let pass=0;pass<2;pass++)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
       const x=cx+i,y=cy+j;if(!solid(x,y))continue;
-      const r=cellNpc(x,y)?.06:.24;
+      const r=cellNpc(x,y)&&!mhCamelBed(zone,x,y)?.06:.24;
       const nx=clamp(q.x,x-.5,x+.5),ny=clamp(q.y,y-.5,y+.5),dx=q.x-nx,dy=q.y-ny,d=Math.hypot(dx,dy);
       if(d>=r)continue;
       if(d<1e-6)return false;
@@ -11601,6 +11612,7 @@ const mhStart=(()=>{
     }
 
     function isBlockedTile(zone, x, y) {
+      if(mhCamelBed(zone,x,y))return true;
       if (x < 0 || x >= GRID_W || y < 0 || y >= GRID_H) return true;
       if(zone.furniture?.some(f=>f.x===x&&f.y===y))return true;
       const ch = zone.grid[y][x];

@@ -952,3 +952,13 @@ The wooden diptych is a third-century-compatible Egyptian writing tool, not an a
 - 現代の乳牛で頭を上げて周囲を見る時間を調べた [Welp ほか（2004）](https://doi.org/10.1016/j.applanim.2003.12.013) では、試行を重ねると警戒時間が短くなった。[Atif ほか（2025）](https://phaidra.vetmeduni.ac.at/api/object/o%3A4487/get#page=5) のホルスタイン種の反芻時の咀嚼回数は群別平均で毎分68.2～72.2回。これを参考に毎分70回とした。一度の訪問で静止後1.5～4.5秒かけて反応が弱まること、顎の振幅、耳と頭の連動は演出である。
 
 At (81,37) or (81,39), stand still until the bull lowers its head and chews more visibly. Step sideways to regain its attention. Strabo describes occasional displays in the court. Their continuation in the mid-third century is uncertain. Welp et al. observed reduced vigilance over repeated trials in modern dairy cattle. Atif et al. report group means of 68.2–72.2 rumination chews per minute in Holsteins. The model uses 70 as a comparison. The 1.5–4.5 second transition within one visit, jaw amplitude and coordinated ear and head response are imagined.
+
+### パルミラの隊商商人のそばで（palmyra）
+
+北西の通りを (3,1) から (3,2) へ進む。座ったヒトコブラクダの鼻先に近づくと、首を引いて顔をそむける。北へ一歩下がると元の姿勢に戻る。西の (2,2) はラクダが休む場所で、通行やよじ登りには使えない。
+
+[ゲティ研究所のパルミラ交易史](https://www.getty.edu/research/exhibitions_events/exhibitions/palmyra/essay.html) は、碑文などからシリア砂漠を横切るラクダの隊商路を論じる。[アレッポ国立博物館の隊商神浮彫](https://virtual-museum-syria.org/aleppo/base-relief-of-two-palmyrene-caravan-gods/) は紀元113年頃と推定され、ラクダに乗る神を表す。三世紀の街角で動物を休ませた位置や姿勢は想像による。顔をそむける動作は [Padalino & Menchetti (2021) の接近試験](https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2020.631876/full) に挙がる現代の反応の一例を選んだ。距離、首の角度、反応の速さはゲーム用に調整した。
+
+Walk south from (3,1) to (3,2). The seated dromedary draws back and turns its head away. Step north to give it space. Its resting place at (2,2) is unavailable for walking or climbing.
+
+The Getty study discusses camel caravans across the Syrian desert. The Aleppo relief, tentatively dated to 113 CE, depicts a deity riding a camel. The resting place and posture in the third-century town are conjectural. The modern approach test in Padalino & Menchetti (2021) lists turning the head as one possible response. Distances, angles and timing are choices for play.

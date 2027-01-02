@@ -160,6 +160,18 @@
   "game.js": [
     [
       "",
+      "function archaeologicalWalkable(zone,x,y){",
+      "function archaeologicalWalkable(zone,x,y){\n if(mhCamelBed(zone,x,y))return false;",
+      ""
+    ],
+    [
+      "",
+      "        if(spots)put(ax,az,camel?'camel':'donkey',dir);",
+      "        // Reserve the resting place without changing the seeded sequence for the other animals.\n        if(spots&&camel&&zone.id==='palmyra'){\n          const i=opens.findIndex(q=>mhCamelBed(zone,q.x,q.y));\n          const bed=i<0?o:opens[i];if(i>=0)opens[i]=o;\n          put(bed.x-.1,bed.y-.08,'camel',1,{yaw:1.25});\n          continue;\n        }\n        if(spots)put(ax,az,camel?'camel':'donkey',dir);",
+      ""
+    ],
+    [
+      "",
       "         list.push({left,right,x:left+(right-left)*((j*.61+y*.17)%1),y:y+.16,h:Math.PI/2,s:1,roll:0});",
       "         list.push({id:list.length+1,speed:0,left,right,x:left+(right-left)*((j*.61+y*.17)%1),y:y+.16,h:Math.PI/2,s:1,roll:0});",
       ""
@@ -168,6 +180,12 @@
       "",
       "     const yieldNow=d<1.7&&(p.x-v.x)*v.s>0&&Math.abs(p.y-v.y)<.6;\n     if(!yieldNow){v.x+=dt*v.s*1.17;v.roll+=dt*1.17}\n     if(v.x>v.right||v.x<v.left){v.x=Math.max(v.left,Math.min(v.right,v.x));v.s*=-1}\n     v.h+=Math.atan2(Math.sin(v.s*Math.PI/2-v.h),Math.cos(v.s*Math.PI/2-v.h))*Math.min(1,dt*6);",
       "     // Brake in front of the animal's nose, including when a walker\n     // enters the road. Never advance the wheel or hoof cycle while waiting.\n     const left=v.s>0?v.right-v.x:v.x-v.left;\n     let gap=left;\n     function watch(x,y,r){\n       const forward=(x-v.x)*v.s;\n       if(forward>0&&Math.abs(y-v.y)<.2+r)gap=Math.min(gap,forward-.91-r);\n     }\n     watch(p.x,p.y,cart?.63:.19);\n     for(const g of guards)watch(g.x,g.y,.13);\n     for(const o of city.__mhBodies||[])if(o.vehicle!==v.id)watch(o.x,o.z,o.radius);\n     if(v.turn!=null){\n       const u=Math.min(1,v.turn+dt/2.15);\n       const h=v.s*Math.PI*(.5-u*u*(3-2*u));\n       const sn=Math.sin(h),cs=Math.cos(h);\n       const blocked=(x,y,r)=>Math.hypot(x-v.x-.66*sn,y-v.y-.66*cs)<.15+r||\n         Math.hypot(x-v.x-.37*sn,y-v.y-.37*cs)<.14+r;\n       if(!blocked(p.x,p.y,cart?.32:.115)&&!guards.some(g=>blocked(g.x,g.y,.13))&&\n          !city.__mhBodies?.some(o=>o.vehicle!==v.id&&blocked(o.x,o.z,o.radius))){\n         v.h=h;v.turn=u;\n         if(u===1){v.turn=null;v.s*=-1}\n       }\n     }else if(left<.002){\n       v.turn=0;v.speed=0;\n     }else{\n       gap=Math.max(0,gap);\n       v.speed=Math.min(1.17,v.speed+dt*1.07,Math.sqrt(3.5*gap));\n       const advance=Math.min(gap,v.speed*dt);\n       v.x+=v.s*advance;v.roll+=advance;\n     }",
+      ""
+    ],
+    [
+      "",
+      "    function isBlockedTile(zone, x, y) {",
+      "    function isBlockedTile(zone, x, y) {\n      if(mhCamelBed(zone,x,y))return true;",
       ""
     ]
   ]
