@@ -98,7 +98,9 @@ function mhApisCourt(group, site, mat, sink) {
   });
   group.add(root);
   let look=0,wake=0;
-  return (player,dt,t)=>{
+  // Share the forehead position with spectators without a scene traversal.
+  const focus=new O(site.x-.64,site.y+.66,site.z);
+  function update(player,dt,t){
     const forward=site.x-player.x,side=player.z-site.z;
     const distance=Math.hypot(forward-.44,side);
     if(distance>18){root.visible=false;look=wake=0;return}
@@ -109,11 +111,75 @@ function mhApisCourt(group, site, mat, sink) {
     look+=(near*yt(Math.atan2(side,Math.max(.18,forward-.31)),-.64,.64)-look)*gain;
     const chew=.5+.5*Math.cos(t*3.83),sweep=Math.max(0,Math.sin(t*.86))**14;
     head.rotation.set(.18-.26*wake+.043*Math.sin(t*1.21),look+.044*Math.sin(t*.79),.042*look);
+    focus.set(0,.145,.625).applyQuaternion(head.quaternion).add(head.position)
+      .multiplyScalar(root.scale.x).applyQuaternion(root.quaternion).add(root.position);
     jaw.rotation.set(.063*chew*(1-.76*wake),.028*Math.sin(t*3.83),0);
     for(let i=0;i<2;i++){
       const d=i?1:-1,prick=.22*wake+.19*d*look;
       ears[i].rotation.set(0,-d*prick,d*(prick-.19+.32*Math.max(0,Math.sin(t*2.4+i*3))**22));
     }
     tail.rotation.z=.09*Math.sin(t*1.14)+.54*sweep*Math.sin(t*5.3);
-  };
+  }
+  update.focus=focus;
+  return update;
+}
+
+// Strabo, Geography 17.1.31 mentions visitors seeing Apis in the court.
+// The following exchange is imagined, not a reconstruction of a ritual.
+// Keep attention on the actual animal. One spectator acknowledges a visitor
+// who pauses alongside, then directs their gaze back to the animal.
+function mhApisVisitors(visible,focus,hero,people,dt){
+  for(const q of visible){
+    const f=q.it;
+    if(!f||!q.p.watchApis)continue;
+    f.lookTarget=focus;
+    if(q.p.watchApis!=='show')continue;
+    const v=f.apisVisit||(f.apisVisit={x:0,z:0,still:0,elapsed:0,away:0,
+      pointing:0,nod:0,eye:new O()});
+    const x=q.slot.x,z=q.slot.z,heading=q.route.heading;
+    const dx=hero?hero.x-x:0,dz=hero?hero.z-z:0,d=Math.hypot(dx,dz);
+    const front=dx*Math.sin(heading)+dz*Math.cos(heading);
+    const beside=hero&&d<1.85&&front>-.36*d;
+    if(beside){
+      if(Math.hypot(hero.x-v.x,hero.z-v.z)>.085){
+        v.x=hero.x;v.z=hero.z;v.still=0;
+      }else v.still+=dt;
+      if(!v.elapsed&&v.still>=.42)v.elapsed=dt;
+      v.away=0;
+    }else{
+      v.still=0;
+      if(!hero||d>2.45||front<-.7*d)v.away+=dt;
+      else v.away=0;
+      if(v.away>.55)v.elapsed=0;
+    }
+    const t=v.elapsed;
+    if(t>0)v.elapsed=Math.min(3,t+dt);
+    if(beside&&t>0&&t<.65)f.lookTarget=v.eye.set(hero.x,f.pos.y+.9,hero.z);
+    v.nod=beside&&t>0&&t<.6?Math.sin(t*Math.PI/.6)**2:0;
+    // Fold the arm before a bystander enters its reach, even mid-gesture.
+    let room=1;
+    if(t>0||v.pointing>0)for(const p of people){
+      if(p===q.slot)continue;
+      const gap=Math.hypot(p.x-x,p.z-z)-p.radius;
+      room=Math.min(room,mhStep(.50,.72,gap));
+    }
+    const lift=beside?mhStep(.62,1.18,t)*(1-mhStep(1.78,2.55,t)):0;
+    v.pointing=Math.min(room,v.pointing+(lift-v.pointing)*(1-Math.exp(-dt*12)));
+    if(v.pointing<.0001)v.pointing=0;
+  }
+}
+function mhApisGesture(f,o){
+  const v=f.apisVisit,k=v.pointing;
+  o.head.rotation.x+=.105*v.nod;
+  if(!k)return;
+  o.torso.rotation.x+=.043*k;
+  // Keep the other forearm under the mantle. Lead with a bent elbow,
+  // then extend the bare hand just below shoulder level.
+  for(const a of o.arms)if(a.side===1){
+    const bend=.37*Math.sin(Math.PI*k);
+    a.shoulder.rotation.x+=(-1.17-a.shoulder.rotation.x)*k;
+    a.shoulder.rotation.z+=.085*k;
+    a.elbow.rotation.x+=(-.32-a.elbow.rotation.x)*k-bend;
+    a.elbow.rotation.z-=.18*k;
+  }
 }

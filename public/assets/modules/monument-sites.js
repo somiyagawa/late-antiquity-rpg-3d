@@ -8014,7 +8014,10 @@ function axMarketGoods(s,k,origin){
           const add = (who, x0, z0, x1, z1, hd) => { const len = Math.hypot(x1 - x0, z1 - z0); crowd.push({id: 'p' + id++, key: 'pattig', name: '', ...who, x0, z0, x1, z1, len, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, v: .35 + rnd() * .2, ph: rnd() * 2, h: hd || 0}); };
           for (const [x0, y0, x1, y1] of [[62, 61, 62, 20], [64, 58, 64, 18], [63, 50, 63, 8], [66, 9, 42, 9], [60, 4, 90, 4], [70, 21, 70, 47], [12, 29, 40, 29], [26, 42, 56, 42], [44, 61, 44, 41], [82, 48, 94, 48]])
             if (line(x0, y0, x1, y1)) add(town(pick([[], ['basket'], ['jar'], []])), x0, y0, x1, y1);
-          for (const [x, y] of [[76, 35], [77, 37], [76, 38]]) if (free(x, y)) add(town([]), x, y, x, y, -Math.PI / 2);
+          // Strabo 17.1.31 describes a display for visitors. Positions and gestures are conjectural.
+          for (const [x, y, watchApis] of [[76, 35, 'watch'], [77, 37, 'show'], [76, 38, 'watch']]) {
+            if (free(x, y)) add({...town([]), watchApis}, x, y, x, y, Math.atan2(BULL[0] + .5 - x, BULL[1] - y));
+          }
           PZD.crowd = crowd;
         }
         // the way in: after the world is laid out, a door in the city of Memphis between the temple of Ptah and the colossus (10, 4)

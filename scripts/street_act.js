@@ -17,3 +17,4 @@ if(this.spec.alexWalk)mhAlexPose(this,s,t);
           }
         }
         if(this.streetLook!==undefined)mhStreetGlance(this,o,t,e);
+        if(this.apisVisit)mhApisGesture(this,o);

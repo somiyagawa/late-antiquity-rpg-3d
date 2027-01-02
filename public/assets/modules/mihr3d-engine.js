@@ -9432,7 +9432,9 @@ function mhApisCourt(group, site, mat, sink) {
   });
   group.add(root);
   let look=0,wake=0;
-  return (player,dt,t)=>{
+  // Share the forehead position with spectators without a scene traversal.
+  const focus=new O(site.x-.64,site.y+.66,site.z);
+  function update(player,dt,t){
     const forward=site.x-player.x,side=player.z-site.z;
     const distance=Math.hypot(forward-.44,side);
     if(distance>18){root.visible=false;look=wake=0;return}
@@ -9443,13 +9445,77 @@ function mhApisCourt(group, site, mat, sink) {
     look+=(near*yt(Math.atan2(side,Math.max(.18,forward-.31)),-.64,.64)-look)*gain;
     const chew=.5+.5*Math.cos(t*3.83),sweep=Math.max(0,Math.sin(t*.86))**14;
     head.rotation.set(.18-.26*wake+.043*Math.sin(t*1.21),look+.044*Math.sin(t*.79),.042*look);
+    focus.set(0,.145,.625).applyQuaternion(head.quaternion).add(head.position)
+      .multiplyScalar(root.scale.x).applyQuaternion(root.quaternion).add(root.position);
     jaw.rotation.set(.063*chew*(1-.76*wake),.028*Math.sin(t*3.83),0);
     for(let i=0;i<2;i++){
       const d=i?1:-1,prick=.22*wake+.19*d*look;
       ears[i].rotation.set(0,-d*prick,d*(prick-.19+.32*Math.max(0,Math.sin(t*2.4+i*3))**22));
     }
     tail.rotation.z=.09*Math.sin(t*1.14)+.54*sweep*Math.sin(t*5.3);
-  };
+  }
+  update.focus=focus;
+  return update;
+}
+
+// Strabo, Geography 17.1.31 mentions visitors seeing Apis in the court.
+// The following exchange is imagined, not a reconstruction of a ritual.
+// Keep attention on the actual animal. One spectator acknowledges a visitor
+// who pauses alongside, then directs their gaze back to the animal.
+function mhApisVisitors(visible,focus,hero,people,dt){
+  for(const q of visible){
+    const f=q.it;
+    if(!f||!q.p.watchApis)continue;
+    f.lookTarget=focus;
+    if(q.p.watchApis!=='show')continue;
+    const v=f.apisVisit||(f.apisVisit={x:0,z:0,still:0,elapsed:0,away:0,
+      pointing:0,nod:0,eye:new O()});
+    const x=q.slot.x,z=q.slot.z,heading=q.route.heading;
+    const dx=hero?hero.x-x:0,dz=hero?hero.z-z:0,d=Math.hypot(dx,dz);
+    const front=dx*Math.sin(heading)+dz*Math.cos(heading);
+    const beside=hero&&d<1.85&&front>-.36*d;
+    if(beside){
+      if(Math.hypot(hero.x-v.x,hero.z-v.z)>.085){
+        v.x=hero.x;v.z=hero.z;v.still=0;
+      }else v.still+=dt;
+      if(!v.elapsed&&v.still>=.42)v.elapsed=dt;
+      v.away=0;
+    }else{
+      v.still=0;
+      if(!hero||d>2.45||front<-.7*d)v.away+=dt;
+      else v.away=0;
+      if(v.away>.55)v.elapsed=0;
+    }
+    const t=v.elapsed;
+    if(t>0)v.elapsed=Math.min(3,t+dt);
+    if(beside&&t>0&&t<.65)f.lookTarget=v.eye.set(hero.x,f.pos.y+.9,hero.z);
+    v.nod=beside&&t>0&&t<.6?Math.sin(t*Math.PI/.6)**2:0;
+    // Fold the arm before a bystander enters its reach, even mid-gesture.
+    let room=1;
+    if(t>0||v.pointing>0)for(const p of people){
+      if(p===q.slot)continue;
+      const gap=Math.hypot(p.x-x,p.z-z)-p.radius;
+      room=Math.min(room,mhStep(.50,.72,gap));
+    }
+    const lift=beside?mhStep(.62,1.18,t)*(1-mhStep(1.78,2.55,t)):0;
+    v.pointing=Math.min(room,v.pointing+(lift-v.pointing)*(1-Math.exp(-dt*12)));
+    if(v.pointing<.0001)v.pointing=0;
+  }
+}
+function mhApisGesture(f,o){
+  const v=f.apisVisit,k=v.pointing;
+  o.head.rotation.x+=.105*v.nod;
+  if(!k)return;
+  o.torso.rotation.x+=.043*k;
+  // Keep the other forearm under the mantle. Lead with a bent elbow,
+  // then extend the bare hand just below shoulder level.
+  for(const a of o.arms)if(a.side===1){
+    const bend=.37*Math.sin(Math.PI*k);
+    a.shoulder.rotation.x+=(-1.17-a.shoulder.rotation.x)*k;
+    a.shoulder.rotation.z+=.085*k;
+    a.elbow.rotation.x+=(-.32-a.elbow.rotation.x)*k-bend;
+    a.elbow.rotation.z-=.18*k;
+  }
 }
 
 function mhAnimalParts(kind, o = {}) {
@@ -22779,6 +22845,7 @@ B==="kolah"?(_.add(new Cs(.07,.12,14),I,{p:[0,.09,-.01],r:[.42,0,0]}),_.add(Ki(.
           }
         }
         if(this.streetLook!==undefined)mhStreetGlance(this,o,t,e);
+        if(this.apisVisit)mhApisGesture(this,o);
         mhDressMotion(o);
 }setFlash(e){if(this._flashMat!==e){for(let t of this.rig.meshes)t.userData.baseMat||(t.userData.baseMat=t.material),t.material=e||t.userData.baseMat;this._flashMat=e}}dispose(){for(let e of this.rig.meshes)e.geometry.dispose()}};function Zh(i,e=!1){let t=new on({vertexColors:!0,roughness:.82,metalness:0,side:oi,emissive:e?6965792:0});return t.onBeforeCompile=n=>{n.uniforms.uRim=e?{value:2.2}:i.uRim||{value:.35},n.uniforms.uRimColor=i.uRimColor||{value:new je(1,.86,.62)},!e&&i.uCut&&(n.uniforms.uCut=i.uCut,n.uniforms.uFocus=i.uFocus,n.uniforms.uRes=i.uRes),!e&&i.uCut&&(n.vertexShader="varying vec3 mhLP;attribute vec4 mhF,mhG,mhAct;varying vec4 mhActV;attribute vec3 mhH;varying vec4 mhFv,mhGv;varying vec3 mhHv;\n"+n.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nmhLP=position;mhFv=mhF;mhGv=mhG;mhHv=mhH;mhActV=mhAct;\nif(mhF.w>1.5 && mhF.w<3.5 && mhF.z>.0){\n  float faceX=abs(mhF.x),faceY=mhF.y;\n  float jaw=(1.-smoothstep(.45,.59,faceY))*(1.-smoothstep(.18,.79,faceX))*mhF.z*mhAct.z;\n  transformed.y-=.0047*jaw;\n  transformed.z-=.0012*jaw;\n  float eyelid=(1.-smoothstep(.135,.26,abs(faceX-.405)))*(1.-smoothstep(.055,.18,abs(faceY-1.3)))*mhAct.w*mhF.z;\n  transformed.y+=.006*(1.292-faceY)*eyelid;\n  transformed.z+=.00054*eyelid;\n}"),n.fragmentShader="varying vec3 mhLP;varying vec4 mhFv,mhGv,mhActV;varying vec3 mhHv;\n"+n.fragmentShader.replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.10,clamp(mhGloss,0.,1.));").replace("#include <color_fragment>",()=>`#include <color_fragment>
   float mhGloss = 0., mhFur = 0., mhFurH = 0.;
@@ -24097,7 +24164,8 @@ function Be(){axLighting.release();polisFleet?.dispose();polisFleet=null;for(let
             tunic:'#e8dbc1',trim:'#a3754e',len:'ankle',belt:'#765239',
             mantle:{style:'diag',color:'#aa7042'},sling:false,props:['codex']});
           Object.assign(Me.dress||(Me.dress={}),{sleeve:'elbow',foot:'sandal',belt:true});
-        }Me.resident=!!ee?.townsfolk&&typeof F==='string'&&F.startsWith('npc:');Me.duellist=F==='bat:ally'||F==='bat:enemy';Me.walkJoints=typeof F==='string'&&(F==='__player'||F==='__follower'||F.startsWith('polis:guard')||(F.startsWith('crowd:')&&ee?.len>0&&!Me.alexWalk));Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:Me.alexWalk?.trade?ee.h:ee?(Me.seed%7-3)*.12:0});
+        }Me.resident=!!ee?.townsfolk&&typeof F==='string'&&F.startsWith('npc:');Me.duellist=F==='bat:ally'||F==='bat:enemy';Me.walkJoints=typeof F==='string'&&(F==='__player'||F==='__follower'||F.startsWith('polis:guard')||(F.startsWith('crowd:')&&ee?.len>0&&!Me.alexWalk));Me.nearPortrait=!ee?.townsfolk&&!(typeof F==="string"&&F.startsWith("crowd:"));if(ee?.watchApis){Me.polisPortrait=true;Me.nearPortrait=ee.watchApis==='show'}
+        J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:Me.alexWalk?.trade?ee.h:ee?(Me.seed%7-3)*.12:0});
         if(Me.resident&&!Me.alexWalk&&!Me.quayHand&&!Me.deckHand&&!Me.props?.length){
           for(let n=0;n<4;n++){
             const yaw=((Me.seed>>>4)+n)%4*Math.PI/2;
@@ -24667,6 +24735,7 @@ if(Re.crowd?.length||Re.__mhHerd||ge.street?.wagons?.length){
     bodies.push(q.slot);
   }
   mhStreetTalk(visible,De,dt,reserved,s);
+  if(qe?.apis)mhApisVisitors(visible,qe.apis.focus,hero,reserved,dt);
   if(Re.id==='alexandria_polis')mhMarketVisit(visible,cart?null:hero,dt);
 }else if(Re.__mhBodies){Re.__mhBodies=null;Re.__mhStreetFrame=null;}
 if(ge.street&&!polisFleet)polisFleet=mhTrafficRig();polisFleet?.update(ge.street,De);

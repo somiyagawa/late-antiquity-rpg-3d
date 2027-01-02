@@ -238,5 +238,9 @@
   [
     "        // the crowd: people on the dromos, in the gate, at the court of Apis and in the lanes (estimates)",
     "        window.MH_TRUE_SCALE[PZ].apis = {x: BULL[0] + .5, y: .03, z: BULL[1]};\n        // the crowd: people on the dromos, in the gate, at the court of Apis and in the lanes (estimates)"
+  ],
+  [
+    "          for (const [x, y] of [[76, 35], [77, 37], [76, 38]]) if (free(x, y)) add(town([]), x, y, x, y, -Math.PI / 2);",
+    "          // Strabo 17.1.31 describes a display for visitors. Positions and gestures are conjectural.\n          for (const [x, y, watchApis] of [[76, 35, 'watch'], [77, 37, 'show'], [76, 38, 'watch']]) {\n            if (free(x, y)) add({...town([]), watchApis}, x, y, x, y, Math.atan2(BULL[0] + .5 - x, BULL[1] - y));\n          }"
   ]
 ]

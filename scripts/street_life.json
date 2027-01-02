@@ -75,6 +75,10 @@
       [
         "/*mh-crowd*/Re.__mhAt=Q;",
         "qe?.apis?.(Q,ee,De);\n/*mh-crowd*/Re.__mhAt=Q;"
+      ],
+      [
+        "J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:",
+        "if(ee?.watchApis){Me.polisPortrait=true;Me.nearPortrait=ee.watchApis==='show'}\n        J=new Vc(Me,h.figure,{x:ne,z:Ae,y:H(ne,Ae),heading:"
       ]
     ]
   },
