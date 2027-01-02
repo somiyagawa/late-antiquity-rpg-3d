@@ -30,6 +30,7 @@ from realism import realism
 from lifelike_people import people
 from realism_towns import towns
 from street_life import street_life
+from journey_films import journey_films
 from release_art import html_illustrations, illustrations
 from release_title import NEXT, RETIRED, archival_script, revise, separate_media, source_bytes
 
@@ -180,7 +181,7 @@ def tag(name, version='', *, lazy=True):
 
 
 def adapt(name, body, restore=False):
-    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults, free_movement, fast_start, realism, people, towns, street_life)
+    layers = (adapt_open_world, streets, visual, compat, continuity, persistent, portraits, figures, animals, saqqara_vaults, free_movement, fast_start, realism, people, towns, street_life, journey_films)
     if restore:
         for layer in reversed(layers):
             body = layer(name, body, True)

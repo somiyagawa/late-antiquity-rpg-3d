@@ -226,7 +226,7 @@ const PROLOGUE = (() => {
   }catch{hush();}
  }
   function control(id) { return root.querySelector('#' + id); }
-  function visible() { return !!root && !root.classList.contains('hidden'); }
+  function visible() { return !!root && !films.active() && !root.classList.contains('hidden'); }
   function updateControls() {
     control('plPrev').disabled = idx === 0;
     control('plPause').textContent = autoAdvance ? '自動送り ON' : '自動送り OFF';
@@ -317,7 +317,7 @@ const PROLOGUE = (() => {
     control('plCap').innerHTML = escapeHTML(scene.cap) + (links.length ? '　出典：' + links.join('　') : '');
     updateControls(); remember(); speak(); cue();
   }
-  function next() { if (idx === SCENES.length - 1) close(); else go(idx + 1); }
+  function next() { if (idx === SCENES.length - 1) films.harbour(); else go(idx + 1); }
   function open(options = {}) {
     build();
     if (visible()) return;
@@ -349,7 +349,758 @@ const PROLOGUE = (() => {
     image.src = shared ? document.getElementById(shared).src : PAINTED_SCENES[key];
     return image;
   }
-  return {open, close, SCENES, SRC, setPainting};
+// The far bank is a fixed painting, generated once per shot. The camera, water,
+// oars, rigging, birds and near bank move independently in screen space.
+function riverScene(place) {
+  const sea=place==='alexandria', nile=place==='memphis';
+  const {sin,cos,PI}=Math, W=1200, H=348, sun=sea?359:nile?818:702;
+  const back=document.createElement('canvas');
+  back.width=W; back.height=H;
+  const g=back.getContext('2d');
+  let seed=13;
+  const rnd=()=> (seed=seed*16807%2147483647)/2147483647;
+  function poly(c,color,...pts){
+    c.fillStyle=color; c.beginPath(); c.moveTo(pts[0],pts[1]);
+    for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+    c.fill();
+  }
+  function stroke(c,color,width,...pts){
+    c.lineWidth=width;c.strokeStyle=color;c.beginPath();c.moveTo(pts[0],pts[1]);
+    for(let i=2;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);
+    c.stroke();
+  }
+  function oval(c,color,x,y,w,h,r=0){
+    c.fillStyle=color;c.beginPath();c.ellipse(x,y,w,h,r,0,PI*2);c.fill();
+  }
+  function grad(c,y,z,...colors){
+    const v=c.createLinearGradient(0,y,0,z);
+    colors.forEach((color,i)=>v.addColorStop(i/(colors.length-1),color));
+    return v;
+  }
+  function glow(c,x,y,r,light,edge){
+    const v=c.createRadialGradient(x,y,0,x,y,r);
+    v.addColorStop(0,light);v.addColorStop(1,edge);
+    c.fillStyle=v;c.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function palm(c,x,y,h,ink,lean,t=0){
+    const X=x+h*lean, Y=y-h;
+    poly(c,ink,x-h*.033,y,X-1,Y,X+h*.023,Y,x+h*.034,y);
+    for(let i=0;i<15;i++){
+      const side=i%2?1:-1, u=i/14;
+      const dx=h*side*(.13+.27*sin(u*PI)), dy=h*(.85*u-.26);
+      c.save();c.translate(X,Y);c.rotate(.035*sin(t*1.4+i*.73));
+      const count=h>200?27:10;
+      c.beginPath();c.moveTo(0,0);
+      c.quadraticCurveTo(dx*.48,-h*(.21-u*.11),dx,dy);
+      c.lineWidth=h*.011;c.strokeStyle=ink;c.stroke();
+      c.beginPath();
+      for(let k=1;k<=count;k++){
+        const q=k/count, a=dx*q, b=dy*q*q-h*(.42-u*.22)*q*(1-q);
+        const length=h*(.018+.095*sin(q*PI))*(1+.17*sin(k*13+i*3));
+        c.moveTo(a,b);c.quadraticCurveTo(a+side*length*.32,b+length*.35,a+side*length*.45,b+length);
+        c.lineTo(a-dx/count*1.8,b-h*.007);
+      }
+      c.fillStyle=ink;c.fill();
+      c.restore();
+    }
+  }
+  // Keep the close palm off the per-frame path.
+  const near=document.createElement('canvas');
+  if(!sea){
+    near.width=500;near.height=700;
+    palm(near.getContext('2d'),307,690,459,'#162425',-.14);
+  }
+  const sky=sea?['#194967','#5c9baf','#bed4cb','#ffe0a4']:nile?
+    ['#3a6874','#98b2a7','#f2c78d','#fff1be']:['#27314d','#955768','#ef8857','#ffdf93'];
+  g.fillStyle=grad(g,0,H,...sky);g.fillRect(0,0,W,H);
+  const sy=sea?170:nile?158:252;
+  glow(g,sun,sy,255,'#fff2b999','#ffcf6800');
+  glow(g,sun,sy,80,'#fff8cacc','#ffc36800');
+  oval(g,'#fffad8',sun,sy,sea?19:32,sea?19:32);
+  for(let i=0;i<85;i++){
+    const x=rnd()*W,y=53+rnd()*225,w=22+rnd()*136;
+    oval(g,'#ffebbe28',x,y,w,1+4*rnd(),-.038);
+    oval(g,'#ffe9bd24',x+w*.55,y-5,w*.6,2+rnd()*5,-.03);
+  }
+  // Fine, stable pigment in the sky, never regenerated on individual frames.
+  for(let i=0;i<17500;i++){
+    g.fillStyle=i%2?'#fffbe312':'#2520300d';g.fillRect(rnd()*W,rnd()*H,1.5,1.5);
+  }
+  if(nile){
+    for(const [x,y,w] of [[635,227,134],[831,202,159],[485,256,92]]){
+      poly(g,'#bd906d',x-w,324,x,y,x+w,324);
+      poly(g,'#936964',x-w,324,x,y,x-24,324);
+    }
+    glow(g,763,299,254,'#fdeaab99','#ffe8a100');
+  }
+  for(let i=0;i<110;i++){
+    const x=rnd()*W, h=6+27*rnd(),y=H-19-h-8*sin(x/54);
+    g.fillStyle=sea?'#819697':nile?'#b48a66':'#ac6855';
+    g.fillRect(x,y,8+rnd()*38,H-y);
+    if(!sea&&rnd()<.27)palm(g,x,H-15,54+rnd()*20,g.fillStyle,-.12+rnd()*.27);
+    if(sea&&i%5===0)stroke(g,'#675954',1,x,y+20,x-4,y-30);
+  }
+  if(sea){
+    // High light on the right when entering the Great Harbour.
+    g.save();g.translate(825,H);
+    for(let i=-5;i<11;i++){
+      const x=i*26,y=-10-rnd()*12;
+      poly(g,'#59636a',x-36,0,x-20,y,x+1,y-4,x+35,0);
+      poly(g,'#b89975',x-36,0,x-20,y,x+1,y-4,x-12,y+5);
+    }
+    function tier(y,h,w,bevel,rows){
+      const top=y-h;
+      poly(g,'#fce7b4',-w,y,-w+bevel,top,w-bevel,top,w,y);
+      poly(g,'#ac8970',w*.3,y,w*.3-bevel/2,top,w-bevel,top,w,y);
+      g.fillStyle='#886b58';g.fillRect(-w,top-3,2*w,6);
+      g.fillStyle='#fff1c9';g.fillRect(-w-2,top-6,2*w+4,5);
+      for(let r=0;r<rows;r++)for(const j of [-.61,-.06,.57]){
+        g.fillStyle=j===.57?'#594953':'#896955';
+        g.fillRect(j*w-2,top+(r+.45)*h/rows,4,7);
+      }
+      stroke(g,'#fff6d8',2,-w,y,-w+bevel,top);
+    }
+    tier(-13,26,65,3,0);tier(-42,131,43,6,6);tier(-178,53,24,1,2);
+    for(let i=-2;i<=2;i++)stroke(g,i<1?'#fff5ce':'#a07b65',4,i*7,-236,i*7,-258);
+    poly(g,'#987255',-21,-258,0,-272,21,-258);
+    oval(g,'#66544c',0,-282,2.2,2.4);
+    poly(g,'#66544c',-4,-271,-2,-281,2,-281,4,-271);
+    glow(g,-4,-246,32,'#fffdeeb0','#fff3ab00');
+    g.restore();
+    for(let x=66;x<378;x+=24){
+      const y=H-29-rnd()*32;
+      g.fillStyle='#766957';g.fillRect(x,y,24,H-y);
+      g.fillStyle='#e6b87d';g.fillRect(x,y,14,H-y);
+      g.fillStyle='#664540';g.fillRect(x+3,y+5,4,7);
+    }
+  }else if(nile){
+    g.fillStyle='#634442';g.fillRect(295,288,46,60);
+    for(const x of [205,327]){
+      poly(g,'#a76949',x,345,x+13,239,x+92,239,x+104,345);
+      poly(g,'#dc9c60',x+18,345,x+29,239,x+92,239,x+104,345);
+      poly(g,'#f6c27e',x+15,246,x+6,234,x+97,234,x+91,246);
+      for(const k of [40,75])stroke(g,'#956448',3,x+k,260,x+k,340);
+    }
+    for(let i=0;i<30;i++)palm(g,rnd()*W,H,26+rnd()*58,i%3?'#4d5741':'#76623f',.3*rnd()-.15);
+  }else{
+    // Short mud-brick curtains and projecting towers at Veh Ardashir.
+    for(let i=0;i<10;i++){
+      const x=i*87, y=240+Math.pow((x-330)/52,2);
+      g.fillStyle='#7c4546';g.fillRect(x,y+20,88,H-y);
+      g.fillStyle='#c36e4d';g.fillRect(x,y+20,88,3);
+      for(let j=0;j<8;j++)g.fillRect(x+j*11,y+15,6,6);
+      g.fillStyle='#633c41';g.fillRect(x-17,y,34,H-y);
+      g.fillStyle='#994d43';g.fillRect(x+6,y,11,H-y);
+      g.fillStyle='#e3854b';g.fillRect(x+14,y,4,H-y);
+      for(let j=0;j<4;j++)g.fillRect(x-16+j*10,y-6,6,6);
+      for(let j=0;j<3;j++)stroke(g,'#402b3c',2,x-10+j*10,y+9,x-10+j*10,y+17);
+    }
+    glow(g,sun,sy,210,'#ffbb57cd','#fb9b5600');
+    for(let i=0;i<25;i++)palm(g,rnd()*W,H,24+rnd()*82,'#4c3540',rnd()*.3-.15);
+  }
+  g.fillStyle=sea?'#414e54':nile?'#484439':'#432b35';
+  g.fillRect(0,H-5,W,6);
+  for(let i=0;i<520;i++){
+    const x=rnd()*W; oval(g,g.fillStyle,x,H-4,3+9*rnd(),2+rnd()*6);
+  }
+  const glints=Array.from({length:475},()=>[rnd(),rnd(),rnd()]);
+  function boat(c,x,y,s,t,sail){
+    const ink=sea?'#3d2f30':nile?'#472f29':'#281e2b';
+    c.save();c.translate(x,y+sin(t*1.83)*1.6);c.scale(nile?-s:s,s);c.rotate(sin(t*1.39)*.022);
+    // Lateen rigs are not assumed. A transverse yard, with the belly of the
+    // cloth and the slack of its foot changing under a gust.
+    if(sail){
+      stroke(c,ink,5,0,-12,-4,-173);
+      stroke(c,ink,1.5,-82,-28,-4,-170,86,-28);
+      stroke(c,ink,2,-76,-149,-4,-170,69,-157);
+      const uv=(u,v)=>[-75+145*u+sin(v*PI)*(11+3*sin(t*2+u))+v*(11-14*u),
+        -147-9*u+v*97+sin(u*PI)*v*(14+4*sin(t*1.6))];
+      for(let i=0;i<10;i++){
+        const a=i/10,b=a+.1;
+        c.fillStyle=grad(c,-157,-34,i%2?'#f8deab':'#ffeec8',i%2?'#e09c59':'#e9b16b','#a45c40');
+        c.beginPath();
+        for(let j=0;j<=9;j++)c.lineTo(...uv(a,j/9));
+        for(let j=9;j>=0;j--)c.lineTo(...uv(b,j/9));
+        c.fill();
+        stroke(c,'#865133',1.1,...uv(a,0),...uv(a,.25),...uv(a,.5),...uv(a,.75),...uv(a,1));
+      }
+      for(const v of [.08,.56,.93]){
+        c.strokeStyle='#92523aab';c.lineWidth=v===.93?5:1.8;c.beginPath();
+        for(let j=0;j<=10;j++)c.lineTo(...uv(j/10,v));c.stroke();
+      }
+      stroke(c,ink,4,-80,-149,75,-158);
+      for(const i of [0,1])stroke(c,ink,1.5,...uv(i,1),i?82:-89,-27);
+      poly(c,'#af4730',-4,-171,27,-169+sin(5*t)*3,-4,-162);
+      poly(c,ink,-87,-22,-76,-45,-46,-46,-37,-22);
+      stroke(c,'#bd7242',3,-80,-45,-47,-46);
+      stroke(c,ink,4,-70,-27,-92,5);
+      oval(c,ink,-94,6,9,3,-.94);
+    }
+    // One articulated stroke per cycle. The blade trails through the water
+    // on the pull, then lifts forward; hands follow the shaft about its pivot.
+    const phase=t*2.55, pull=-sin(phase), reach=cos(phase);
+    const dx=sail?44:-11, ax=dx-8*pull;
+    const end=dx+42*pull, level=-1+10*reach;
+    const hx=dx-13*pull,hy=-30-4*reach;
+    poly(c,ink,dx-10,-16,ax-5,-41,ax+6,-42,dx+10,-17);
+    oval(c,ink,ax-2,-47,5,6,-.18);
+    stroke(c,ink,4,ax-4,-38,ax-13,-31,hx-3,hy);
+    stroke(c,ink,4,ax+4,-38,ax+11,-33,hx+4,hy+3);
+    stroke(c,'#dfa25d',1.6,ax+3,-42,dx+8,-23);
+    c.fillStyle=grad(c,-37,0,'#a46643',ink,ink);
+    c.beginPath();c.moveTo(-102,-45);c.bezierCurveTo(-93,-18,41,-18,103,-37);
+    c.quadraticCurveTo(92,-13,64,0);c.lineTo(-63,0);c.quadraticCurveTo(-94,-4,-102,-45);c.fill();
+    c.strokeStyle='#efb96c';c.lineWidth=2.4;c.beginPath();c.moveTo(-100,-41);
+    c.bezierCurveTo(-77,-17,30,-16,101,-34);c.stroke();
+    stroke(c,'#aa5034',3,-85,-14,-64,-10,37,-9,88,-21);
+    if(sail){
+      oval(c,'#eab76b',82,-23,5,3,-.32);oval(c,ink,83,-23,2,2);
+      stroke(c,ink,4,99,-34,107,-43);
+    }else{
+      stroke(c,ink,4,hx,hy,end,level);
+      stroke(c,"#bd824d",1.2,hx+1,hy,end+1,level);
+      stroke(c,ink,6,dx+34*pull,level-5,end,level);
+      if(reach>0)oval(c,'#f9ce87ab',end,2,15*reach,1.75);
+    }
+    c.restore();
+    for(let i=0;i<16;i++){
+      const f=(i/16+t*.36)%1;
+      oval(c,'#fff2c576',x+(nile?1:-1)*(81+f*125)*s,y+sin(7*i+t)*4+f*7,20*s*(1-f),1.4);
+      oval(c,'#2b1d2580',x+(i%2?1:-1)*sin(i*78+t)*47*s,y+4+i*i*.34,(68-3*i)*s,2.7);
+      if(sail)oval(c,'#f7c58177',x+sin(i*15+t)*15,y+37+i*6,26+(i%5)*6,2);
+    }
+  }
+  function reeds(c,x,t,h){
+    c.save();c.translate(x,560);c.scale(h,h);
+    for(let i=0;i<43;i++){
+      const a=sin(i*82)*154,b=-135-113*sin(i*17),wind=21*sin(t*1.27+i*.13);
+      const ink=i%3?'#142127':'#2f3028';
+      c.fillStyle=ink;c.beginPath();c.moveTo(a-5,0);
+      c.quadraticCurveTo(a-5,b*.6,a+wind+i%7*16-34,b);
+      c.quadraticCurveTo(a+7,b*.45,a+4,0);c.fill();
+      if(i%4===0)oval(c,ink,a+wind+i%7*16-34,b,3,15,.18);
+    }
+    c.restore();
+  }
+  return (c,t,p)=>{
+    const ease=p*p*(3-2*p), dolly=p*.62+ease*.38;
+    const pan=sea?33+158*dolly:nile?208-180*dolly:18+187*dolly;
+    const scale=1+.078*dolly;
+    c.save();c.translate(480,336+(sea?4:1.5)*sin(1.69*t));c.scale(scale,scale);c.translate(-480,-H);
+    c.drawImage(back,-pan,0);
+    c.fillStyle=grad(c,H,H+219,...(sea?['#82b1af','#237281','#12304c']:nile?
+       ['#d5b581','#538379','#152d31']:['#eca269','#933f41','#211f31']));
+    c.fillRect(-1,H-.5,964,232);
+    c.globalAlpha=sea?.35:.47;
+    for(let k=0;k<82;k++){
+      const d=k*1.3+.018*k*k, drift=sin(t*2+k*2.4)*(2+d*.048)+cos(t*3.1+k)*2;
+      c.drawImage(back,pan+drift,H-3-d*.88,960,3,0,H+d,960,2+.036*k);
+    }
+    c.globalAlpha=1;
+    for(const [u,v,w] of glints){
+      const z=v*v, x=u*960+sin(t*1.3+u*17)*z*12, y=H+2+218*z+sin(5*t+w*68)*1.8;
+      const spark=Math.abs(x+pan-sun)<13+z*130+w*44;
+      c.fillStyle=spark?'#fff5bcda':w<.6?'#fce9bf56':'#12363855';
+      c.fillRect(x,y,3+z*34*(.6+.4*sin(w*53+3*t)),spark?1+z*2:.7+z);
+    }
+    for(let j=0;j<8;j++){
+      const x=1040-1020*p+sin(j*14)*143,y=137+cos(j*6.6)*31+22*sin(j*8+t*.67);
+      const flap=sin(t*5+j),s=1.4-.105*j;
+      c.save();c.translate(x,y);c.scale(s,s);
+      poly(c,'#36303a',-12,7*flap,-5,5*flap-3,0,0,5,5*flap-3,12,7*flap,5,5*flap-1,0,3,-5,5*flap-1);
+      c.restore();
+    }
+    if(sea)boat(c,132+369*p,406,1.23,t,true);
+    else if(nile)boat(c,783-255*p,395,.90,t,true);
+    else boat(c,217+449*p,405,1.39,t,false);
+    c.restore();
+    if(sea){
+      // Passing the headland, close to the camera.
+      for(let i=0;i<9;i++){
+        const x=956+42*i-155*dolly, y=440+29*sin(i*4);
+        poly(c,'#233037',x-66,564,x,y,x+56,y+7,x+123,552);
+        poly(c,'#886856',x-66,549,x,y,x+55,y+7,x-5,y+29);
+      }
+    }else{
+      c.drawImage(near,(nile?734+461*dolly:200-396*dolly)-307,-123);
+      reeds(c,nile?81+167*dolly:73-201*dolly,t,1.04);
+      reeds(c,1135-290*dolly,t+6,.7);
+    }
+  };
+}
+
+// A restrained, centred title reveal above the passing skiff.
+function riverTitle(c,t){
+  if(t<6.2)return;
+  const a=Math.min(1,(t-6.2)/1.35);
+  c.save();
+  c.globalAlpha=a*a*(3-2*a);
+  const shade=c.createLinearGradient(0,0,0,350);
+  shade.addColorStop(0,'#0c1728d9');shade.addColorStop(.53,'#251c319e');shade.addColorStop(1,'#33203100');
+  c.fillStyle=shade;c.fillRect(0,0,960,350);
+  c.translate(480,138+12*(1-a));
+  c.fillStyle='#ffdc9e';c.textAlign='center';
+  c.shadowColor='#160f1f';c.shadowBlur=9;c.shadowOffsetY=2;
+  c.font='26px Georgia,serif';c.fillText('L A T E',0,-36);
+  c.font='72px Georgia,serif';c.fillStyle='#fff4d7';c.fillText('ANTIQUTY',0,34);
+  c.font='23px Georgia,serif';c.fillStyle='#ffdc9e';c.fillText('R P G',0,79);
+  for(const side of [-1,1]){
+    c.fillRect(53*side,71,side*132*a,1.6);
+    c.save();c.translate((59+132*a)*side,72);c.rotate(Math.PI/4);c.fillRect(-3,-3,6,6);c.restore();
+  }
+  c.restore();
+}
+
+// Red Sea, from under the yard. The brails follow the moving cloth through
+// rings sewn to the reinforcing bands (Whitewright, fig. 6, Myos Hormos T331).
+function redSea(c, t, p) {
+  const {sin, cos, PI} = Math;
+  let seed = 183;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const pan = (1 - cos(PI * p)) / 2, swell = sin(1.4 * t);
+  function grad(x, y, X, Y, ...colors) {
+    const g = c.createLinearGradient(x,y,X,Y);
+    colors.forEach((v,i) => g.addColorStop(i/(colors.length-1),v));
+    return g;
+  }
+  function mark(color, width, ...points) {
+    c.beginPath();
+    for(let i=0;i<points.length;i+=2) c.lineTo(points[i],points[i+1]);
+    if (width) { c.lineWidth=width; c.strokeStyle=color; c.stroke(); }
+    else { c.fillStyle=color; c.fill(); }
+  }
+  function disc(x,y,r,color) {
+    c.beginPath(); c.arc(x,y,r,0,PI*2); c.fillStyle=color; c.fill();
+  }
+
+  c.save();
+  c.translate(480,335+5*swell+28*(1-pan));
+  c.rotate(.021*sin(1.16*t)+.007*sin(2.6*t));
+  c.translate(-480,-335);
+  const sx = 785-124*pan, sy = 237+10*p;
+  c.fillStyle=grad(0,-50,0,340,'#26334e','#775575','#dc7868','#ffbb67','#ffe2a1');
+  c.fillRect(-50,-90,1060,440);
+  for(let i=0;i<55;i++){
+    const x=rand()*1300-100-150*pan+t*2, y=rand()*270, w=15+rand()*180;
+    mark('#663c582c',0,x-w,y,x-w*.24,y-rand()*13,x+w*.4,y-3,x+w,y,x,y+3);
+    mark('#ffc6866b',0,x-w,y,x+w,y,x,y+3);
+  }
+  const haze=c.createRadialGradient(sx,sy,16,sx,sy,205);
+  haze.addColorStop(0,'#fff6a5'); haze.addColorStop(.28,'#ffae4780'); haze.addColorStop(1,'#ff7c3000');
+  disc(sx,sy,205,haze); disc(sx,sy,26,'#fffdd4');
+
+  // Slipping headlands at three distinct distances.
+  for(let k=0;k<3;k++){
+    const ink=['#c57560','#955059','#513251'][k];
+    let x=-50-pan*(118+38*k), y=308;
+    for(let ridge=0;ridge<82;ridge++) {
+      const X=x+6+rand()*28;
+      const Y=Math.min(336,311+k*12-(27+19*cos(ridge*.23+2*k))*
+        (.35+1.1*Math.abs(cos(.057*ridge)))*(.46+rand()*.55)-rand()*5);
+      mark(ink,0,x-1,y,X,Y,X,338,x-1,338);
+      const ledge = X-(X-x)*rand();
+      if (Y>y) mark('#ffbb7038',0,x,y,X,Y,ledge,Y+5);
+      x=X; y=Y;
+    }
+  }
+  c.fillStyle=grad(0,335,0,534,'#db8166','#68516b','#304560','#172a43');
+  c.fillRect(-50,335,1060,270);
+  // The projected wavelength grows towards the moving hull.
+  for(let i=0;i<690;i++){
+    const z=(rand()+.055*t)%1, d=z*z;
+    const x=rand()*1170-80-144*pan+110*pan*rand()+18*d*sin(i+2*t);
+    const y=335+246*d, w=(4+45*d)*(.3+rand()), h=.7+6*d;
+    const lit=Math.abs(x-sx)<(16+z*190)*rand();
+    const a=.6+.4*sin(2.7*t+i);
+    mark(lit?(a>.66?'#fff0a3':'#ff9f57'):(i%4?'#1729445c':'#ffd1a542'),0,
+         x-w,y,x-.3*w,y-h*a,x+w,y,x+.2*w,y+h*.12);
+  }
+  for(let i=0;i<110;i++){
+    const z=(rand()+.055*t)%1;
+    const x=sx+(rand()-.5)*(42+90*z)+5*sin(i+t*2), y=336+246*z*z;
+    const w=(4+18*z)*(.51+.48*sin(t*3+i));
+    mark('#ffdd837d',0,x-w,y,x,y-1.9*z-.6,x+w,y);
+  }
+  c.restore();
+
+  c.save();
+  c.translate(50-211*pan, 10*cos(t*.81)-26*pan);
+  c.rotate(.007*sin(t*1.6));
+  c.lineCap='round'; c.lineJoin='round';
+  const tar='#251d29';
+  function rope(x,y,X,Y,w) {
+    mark(tar,w,x,y,X,Y);
+    mark('#c77a4c',w*.18,x+w*.32,y,X+w*.32,Y);
+  }
+  rope(598,39,966,548,4);
+  rope(613,36,974,551,2.4);
+  rope(154,-100,434,564,6);
+  // Cotton billows away from the mast. Keep the head tied to the yard.
+  function cloth(u,v){
+    const gust=sin(2.3*t-6*v+3*u);
+    const lift=sin(u*PI);
+    return [u*752-158+(41+9*gust)*sin(PI*v)+22*v,
+      -104+144*u+v*(428-71*u)-lift*v*(62+11*gust)+v*3*sin(u*38-3*t)];
+  }
+  function band(v){
+    const pts=[];
+    for(let j=0;j<=48;j++)pts.push(...cloth(j/48,v));
+    return pts;
+  }
+  const linen=grad(88,254,593,100,'#563145','#bc6549','#ffbc67','#ffe398');
+  mark(linen,0,...cloth(0,0),...cloth(1,0),...Array.from({length:16},(_,j)=>cloth(1,j/16)).flat(),
+       ...Array.from({length:49},(_,j)=>cloth(1-j/48,1)).flat());
+  for(let i=0;i<8;i++){
+    // Narrow fold highlights on the lee side of each brail.
+    const at=(v,du)=>cloth((i+du)/8,v);
+    for(let j=0;j<24;j++) {
+      const v=j/24,V=(j+1)/24;
+      const fold=grad(...at(v,0),...at(v,1),'#6d243e6e','#ffae5100','#fff2b13d','#882d3f25');
+      mark(fold,0,...at(v,0),...at(v,1),...at(V,1),...at(V,0));
+    }
+  }
+  for(let j=1;j<=6;j++){
+    const edge=band(j/6);
+    mark('#69273791',j===6?8:5,...edge);
+    mark('#ffda7b9c',1,...edge);
+  }
+  for(let i=1;i<=8;i++){
+    const line=[];
+    for(let j=0;j<=6;j++){
+      const [x,y]=cloth(i/8,j/6);
+      line.push(x,y);
+      if(j<6) line.push(...cloth(i/8,(j+.5)/6));
+      if(j>0){disc(x,y,4,'#693138');disc(x+1,y-1,2,'#ffbb68');}
+    }
+    mark(i===8?tar:'#643034',i===8?5:2,...line);
+  }
+  const [a,b]=cloth(1,1);
+  rope(a,b,1021,525,5); rope(a,b,1028,534,2);
+  rope(-118,-96,637,48,16);
+  for(let i=0;i<=8;i++){
+    const [x,y]=cloth(i/8,0);
+    for(let j=0;j<3;j++) mark(tar,3,x+3*j,y-9,x-4+3*j,y+10);
+  }
+  const wood=grad(126,10,169,8,'#150f25','#482638','#663036','#f69e57');
+  mark(wood,0,131,-80,156,-80,202,649,143,649);
+  for(let j=0;j<10;j++) rope(139,317+5*j,184,311+5*j,5);
+  // Curved timber bulwark and foreground standing rigging.
+  for(let j=0;j<3;j++){
+    const line=[];
+    for(let i=-2;i<=13;i++)line.push(i*100,422+43*j+76*sin(.22*i));
+    mark(j===0?'#da7747':'#6c3940',48,...line);
+    mark(j===0?'#351f2a':'#1d1727',41,...line);
+  }
+  for(let x=1300;x>1180;x-=58)rope(x-449,-81,x,518,11);
+  c.restore();
+}
+
+// Journey films share the prologue dialog, its field pause and modal focus trap.
+// No film sets a save key, advances a reading or requires a video download.
+const films = (() => {
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const shown=new Set();
+  const lang=()=>typeof I18N==='undefined'?'ja':I18N.lang();
+  const tr=(ja,en,grc,cop)=>({ja,en,grc,cop}[lang()]||en);
+  const title=()=>tr('旅の映像集','Journey films','Εἰκόνες τῆς ὁδοῦ','Ⲛ̄ϩⲓⲕⲱⲛ ⲛ̄ⲧⲉϩⲓⲏ');
+  const back=()=>tr('戻る','Back','Ἐπάνοδος','Ⲕⲟⲧⲕ̄');
+  const scenes={
+    tigris:{
+      name:['ティグリス河畔','The Tigris','Ὁ Τίγρης','Ⲡⲓⲉⲣⲟ Ⲡⲧⲓⲅⲣⲓⲥ'],
+      lines:[
+        ['三世紀中ごろ、メソポタミア。','Mesopotamia, mid-third century.','Μεσοποταμία, περὶ τὰ μέσα τοῦ γʹ αἰῶνος.','Ⲙⲉⲥⲟⲡⲟⲧⲁⲙⲓⲁ, ⲧⲙⲏⲧⲉ ⲙ̄ⲡⲙⲉϩϣⲟⲙⲛ̄ⲧ ⲛ̄ⲁⲓⲱⲛ.'],
+        ['アッダーは書を著し、知恵を武器とした。','Addā wrote books. Wisdom was his weapon.','Ὁ Ἀδδᾶς βιβλία ἔγραψεν. Ὅπλον αὐτοῦ ἡ σοφία.','Ⲁ Ⲁⲇⲇⲁ ⲥϩⲁⲓ ⲛ̄ϩⲉⲛϫⲱⲱⲙⲉ. Ⲧⲥⲟⲫⲓⲁ ⲧⲉ ⲡⲉϥϩⲟⲡⲗⲟⲛ.']
+      ],
+      note:['中期ペルシア語の宣教史断片 M 2 I は、アッダーが書を著し、知恵を武器としたと伝える。対岸の城壁はヴェー・アルダシールで発掘された日干し煉瓦の壁と半円形の塔を参考にした。川筋や舟、時刻は想像による。','The Middle Persian fragment M 2 I describes Addā writing books and taking wisdom as his weapon. Excavations at Veh Ardashir inform the mud-brick wall and its semicircular towers. The river course, boat and time of day are imagined.'],
+      links:[['M 2 I, § h.2',SRC.m2.u],['CRAST · Veh Ardashir','https://www.centroscavitorino.it/en/siti-di-scavo/veh-ardashir-2/']]
+    },
+    alexandria:{
+      name:['アレクサンドリア','Alexandria','Ἀλεξάνδρεια','Ⲣⲁⲕⲟⲧⲉ'],
+      lines:[
+        ['大港へ入る船の右手に、ファロスの塔が立つ。','To starboard, the Pharos marks the Great Harbour.','Ἐκ δεξιῶν ὁ Φάρος ἐν τῇ εἰσόδῳ τοῦ μεγάλου λιμένος.','Ⲡⲫⲁⲣⲟⲥ ϩⲓ ⲟⲩⲛⲁⲙ ϩⲙ̄ ⲡⲣⲟ ⲙ̄ⲡⲛⲟϭ ⲛ̄ⲗⲓⲙⲏⲛ.'],
+        ['アッダーはアレクサンドリアにたどり着いた。','Addā reached Alexandria.','Ὁ Ἀδδᾶς ἦλθεν εἰς Ἀλεξάνδρειαν.','Ⲁ Ⲁⲇⲇⲁ ⲡⲱϩ ⲉⲢⲁⲕⲟⲧⲉ.']
+      ],
+      note:['M 2 I はアッダーの到達を伝える。港口右手の塔はアレクサンドリア研究センターの調査、帆船と塔の取り合わせは188/189年の当地の貨幣による。船での到着、塔の細部と光は演出。','M 2 I records Addā’s arrival. CEAlex locates the lighthouse to the right on entry. An Alexandrian coin of 188/189 depicts a ship and tower. Arrival by sea, the tower details and light are conjectural.'],
+      links:[['M 2 I, § h.2',SRC.m2.u],['CEAlex · Pharos','https://pharos.cealex.org/les-fouilles-archeologiques/'],['RPC IV.4, 3539','https://rpc.ashmus.ox.ac.uk/coins/4.4/3539']]
+    },
+    memphis:{
+      name:['メンフィス','Memphis','Μέμφις','Ⲙⲛ̄ϥⲉ'],
+      lines:[
+        ['ナイルをさかのぼる。','We sail upstream on the Nile.','Ἀναπλέομεν τὸν Νεῖλον.','Ⲧⲛ̄ⲣ̄ϩⲱⲧ ⲉϩⲣⲁⲓ ϩⲓϫⲙ̄ ⲡⲓⲉⲣⲟ.'],
+        ['川の向こうに、王たちの墓が見える。','Across the river, the tombs of kings come into view.','Πέραν τοῦ ποταμοῦ φαίνονται οἱ τάφοι τῶν βασιλέων.','Ⲛ̄ⲧⲁⲫⲟⲥ ⲛ̄ⲛ̄ⲣ̄ⲣⲱⲟⲩ ⲟⲩⲟⲛϩ ⲉⲃⲟⲗ ϩⲓ ⲡⲓⲕⲣⲟ ⲙ̄ⲡⲓⲉⲣⲟ.']
+      ],
+      note:['ストラボンはバビュロン付近から対岸に見えるピラミッドと、メンフィスの神殿を記した。ゲームより前の記述で、神殿と王墓を同じ画面に収めた構図や三世紀の岸辺は想像による。','Strabo describes pyramids visible across the river near Babylon and temples at Memphis. His account predates the game. The combined view of gateway and royal tombs and the third-century shore are imagined.'],
+      links:[['Strabo 17.1.30–33','https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4:17.1/']]
+    },
+    redsea_ship:{
+      name:['紅海','Red Sea','Ἡ Ἐρυθρὰ θάλασσα','Ⲧⲉⲣⲩⲑⲣⲁ ⲑⲁⲗⲁⲥⲥⲁ'],
+      lines:[
+        ['風を受けて帆がふくらむ。','The sail fills with wind.','Ὁ ἄνεμος πληροῖ τὸ ἱστίον.','Ⲡⲧⲏⲩ ⲙⲟⲩϩ ⲛ̄ⲟⲩϩⲱⲧ.'],
+        ['帆を絞る綱が、木の環を通っている。','The brails run through wooden rings.','Τὰ σχοινία διὰ ξυλίνων κρίκων διέρχεται.','Ⲛ̄ⲛⲟⲩϩ ⲥⲓⲛⲉ ϩⲓⲧⲛ̄ ϩⲉⲛϩⲁⲗⲁⲕ ⲛ̄ϣⲉ.']
+      ],
+      note:['ミュオス・ホルモス出土の帆布片 T331 には補強帯と木製の環が残る。出土層は一世紀末から二世紀初め。三世紀の船上への応用、綱の配置と沿岸の夕景は復元案。','Sail fragment T331 from Myos Hormos preserves reinforcement and a wooden brail ring. Its deposit dates to the late first or early second century. Its use on a third-century vessel, the rigging layout and coastal sunset are conjectural.'],
+      links:[['Whitewright · fig. 6, pp. 152–154','https://eprints.soton.ac.uk/417816/1/Whitewright_2018_HEROM_6.2.1_eerste_proef.pdf#page=16']]
+    }
+  };
+  const css=`
+#prologueRoot.isFilm:not(.hidden){display:block;overflow:auto;background:#0a141b}
+#prologueRoot.isFilm>:not(.jf){display:none!important}
+.jf{position:relative;min-height:100%;color:#fff1d1;background:radial-gradient(ellipse at 42% 35%,#233c42,#09151e 78%);display:grid;align-content:center;justify-items:center;box-sizing:border-box;isolation:isolate}
+.jf *{box-sizing:border-box}
+.jf button,.jf a{color:inherit;cursor:pointer;touch-action:manipulation}
+.jf button{min-height:44px;background:#12232c;border:1px solid #b7955969;padding:6px 13px;border-radius:4px;font:500 14px/1.35 var(--serif,serif)}
+.jf button:hover,.jf button:focus-visible{background:#273d41;border-color:#edcb8d}
+.jf :focus-visible{outline:2px solid #ffda91;outline-offset:2px}
+.jf .jfEnd{color:#11222a;background:#f3ce8a;border-color:#ffdb96;margin-left:auto}
+.jf .jfEnd:hover,.jf .jfEnd:focus-visible{background:#ffe6af}
+.jf h2{margin:0;font-size:clamp(21px,3.2vw,40px);line-height:1.35;font-weight:500;letter-spacing:.07em}
+.jf small{display:block;color:#f7d9a1;letter-spacing:.19em;font:600 12px/1.9 Georgia,serif}
+.jf .jfShelf{width:min(960px,92vw,120dvh);padding:14px 0}
+.jf .jfShelf header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}
+.jf .jfList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.jf .jfList button{position:relative;padding:0;overflow:hidden;text-align:left;line-height:1.6;font-size:clamp(15px,2.2vw,21px)}
+.jf .jfList span{display:flex;align-items:center;padding:9px 14px;gap:12px}
+.jf .jfList span::before{content:"▶";color:#efc589;font:12px sans-serif}
+.jf .jfList small{margin-left:auto;letter-spacing:.04em}
+.jf canvas{width:100%;height:auto;display:block;aspect-ratio:16/9}
+.jf .jfPlayer{width:min(100vw,calc((100dvh - 74px) * 1.77778));min-width:min(100vw,300px);position:relative}
+.jf .jfScreen{position:relative;overflow:hidden;background:#0a141b}
+.jf .jfLabel,.jf .jfCaption{position:absolute;left:0;right:0;text-shadow:0 2px 5px #0009;pointer-events:none}
+.jf .jfLabel{top:0;padding:2.7% 4.5% 5%;background:linear-gradient(#03131cd9,transparent)}
+.jf .jfCaption{bottom:0;text-align:center;padding:7% 3% 3.2%;margin:0;font:500 clamp(15px,2.18vw,28px)/1.5 var(--serif,serif);background:linear-gradient(transparent,#071219ef);text-wrap:balance}
+.jf .jfTrack{background:#bfc8c339;height:3px}
+.jf .jfTrack i{display:block;transform-origin:left;height:100%;background:#f8ca85}
+.jf #jfRestart{min-width:44px}
+.jf .jfTools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 2px max(10px,env(safe-area-inset-bottom))}
+.jf .jfTools time{font:14px Georgia,serif;color:#e8cea3;white-space:nowrap}
+.jf .jfNote{position:absolute;inset:0;overflow:auto;padding:6% 7%;background:#091920f5;z-index:1;line-height:1.7;font-size:clamp(15px,1.65vw,20px)}
+.jf .jfNote a{display:inline-block;margin-right:20px;min-height:42px;text-decoration:underline;text-underline-offset:4px;color:#fbd494}
+.jf .jfNote button{display:block;margin:12px 0}
+@media(max-width:680px),(max-aspect-ratio:1/1){
+ .jf .jfLabel,.jf .jfCaption{position:static;background:none}
+ .jf .jfLabel{padding:14px 16px}
+ .jf .jfCaption{padding:13px 10px;min-height:5em;font-size:clamp(16px,3vw,21px);display:grid;place-items:center}
+ .jf .jfTools{padding:10px 7px max(10px,env(safe-area-inset-bottom));gap:5px}
+ .jf .jfTools button{padding:6px 9px;font-size:13px}
+ .jf .jfTools time{display:none}
+ .jf .jfPlayer{width:100%}
+}
+@media(max-width:570px){
+ .jf .jfShelf{width:min(90vw,395px)}
+ .jf .jfList{grid-template-columns:1fr;gap:10px}
+ .jf .jfList button{display:grid;grid-template-columns:41% 1fr;align-items:center}
+ .jf .jfList span{display:block;padding:3px 9px;font-size:15px;overflow-wrap:anywhere}
+ .jf .jfList span::before{display:none}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .jf .jfPlayer{width:min(100vw,calc((100dvh - 59px) * 1.77778));min-width:0}
+ .jf .jfLabel,.jf .jfCaption{position:absolute}
+ .jf .jfLabel{padding:2% 4%;background:linear-gradient(#03131cd9,transparent)}
+ .jf .jfLabel h2{font-size:19px}
+ .jf .jfLabel small{font-size:10px}
+ .jf .jfCaption{padding:6% 2% 2%;background:linear-gradient(transparent,#071219ef);min-height:0;font-size:15px}
+ .jf .jfTools{padding:5px 1px;gap:4px}
+ .jf .jfTools button{padding:4px 8px;font-size:13px}
+ .jf .jfTools time{display:none}
+ .jf .jfShelf{width:min(94vw,185dvh);padding:10px 0}
+ .jf .jfList button{display:grid;grid-template-columns:44% 1fr;align-items:center}
+ .jf .jfList span{display:block;padding:3px 7px;font-size:14px}
+ .jf .jfList span::before{display:none}
+}
+`;
+  let pane=null, leave=null;
+  const renderer=id=>id==='redsea_ship'?redSea:riverScene(id);
+  const duration=id=>id==='tigris'?12:9;
+  const clock=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
+  function mount(){
+    build();
+    haltNavigation();
+    if(!document.getElementById('jfStyle')){
+      const style=document.createElement('style');
+      style.id='jfStyle';style.textContent=css;document.head.append(style);
+    }
+    const prior=document.activeElement, label=root.getAttribute('aria-label');
+    const hidden=root.classList.contains('hidden');
+    pane=document.createElement('section');
+    pane.className='jf';pane.dataset.noI18n='';pane.dataset.noFurigana='';
+    pane.addEventListener('keydown',e=>{
+      e.stopPropagation();
+      if(e.key==='Escape'){e.preventDefault();if(!e.repeat)leave?.();}
+    });
+    root.append(pane);root.setAttribute('aria-label',title());
+    root.classList.add('isFilm');root.classList.remove('hidden');
+    root.scrollTop=0;
+    return ()=>{
+      pane.remove();pane=null;leave=null;
+      root.setAttribute('aria-label',label);root.classList.remove('isFilm');
+      if(hidden)root.classList.add('hidden');
+      if(prior?.isConnected&&!prior.closest('[inert]'))prior.focus({preventScroll:true});
+    };
+  }
+  function focus(el){
+    queueMicrotask(()=>{if(el.isConnected)el.focus({preventScroll:true});});
+  }
+  function gallery(selected){
+    if(pane||visible())return;
+    const clear=mount();
+    leave=clear;
+    pane.innerHTML=`<div class="jfShelf"><header><div><small>LATE ANTIQUTY RPG</small><h2>${title()}</h2></div><button type="button">${back()}</button></header><div class="jfList"></div></div>`;
+    pane.querySelector('button').onclick=clear;
+    for(const [id,scene] of Object.entries(scenes)){
+      const item=document.createElement('button');
+      item.type='button';item.dataset.film=id;
+      item.innerHTML=`<canvas width="416" height="234" aria-hidden="true"></canvas><span>${tr(...scene.name)}<small>${clock(duration(id))}</small></span>`;
+      pane.querySelector('.jfList').append(item);
+      const c=item.querySelector('canvas').getContext('2d');
+      if(c){
+        c.scale(416/960,416/960);
+        renderer(id)(c,4.8,.53);
+      }
+      item.onclick=()=>{clear();play(id,()=>gallery(id),true);};
+    }
+    focus(pane.querySelector('[data-film="'+(selected||'tigris')+'"]'));
+  }
+  function play(id,done,manual=false){
+    if(pane)return;
+    const scene=scenes[id];
+    if(!scene||(!manual&&reduced.matches)){done();return;}
+    const clear=mount(), total=duration(id);
+    const label=tr(...scene.name);
+    const info=tr('史料','Sources','Πηγαί','Ⲛ̄ⲡⲏⲅⲏ');
+    pane.innerHTML=`<div class="jfPlayer" data-playing="${id}">
+      <div class="jfScreen">
+        <header class="jfLabel"><small>${id==='tigris'?'I   ·   MESOPOTAMIA':'LATE ANTIQUTY RPG'}</small><h2>${label}</h2></header>
+        <canvas width="960" height="540" aria-hidden="true"></canvas>
+        <p class="jfCaption" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <div class="jfTrack"><i></i></div>
+      <div class="jfTools">
+        <button type="button" id="jfPause"></button>
+        <button type="button" id="jfRestart" aria-label="${tr('最初から再生','Replay','Πάλιν','Ⲟⲛ')}">↺</button>
+        <button type="button" id="jfInfo">${info}</button>
+        <time></time>
+        <button type="button" class="jfEnd">${manual?back():tr('スキップ','Skip','Παράλειψον','Ⲥⲓⲛⲉ')}</button>
+      </div>
+      <aside class="jfNote" hidden><h2>${label} · ${info}</h2>
+        <p lang="${lang()==='ja'?'ja':'en'}">${tr(...scene.note)}</p>
+        ${scene.links.map(([name,url])=>`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`).join('')}
+        <button type="button">${back()}</button>
+      </aside></div>`;
+    const q=s=>pane.querySelector(s),canvas=q('canvas'),c=canvas.getContext('2d',{alpha:false});
+    if(!c){clear();done();return;}
+    const pause=q('#jfPause'),infoButton=q('#jfInfo'),note=q('aside'),tools=q('.jfTools');
+    const heading=q('.jfLabel'),caption=q('.jfCaption'),time=q('time'),progress=q('i');
+    let elapsed=0, start=null, raf=0, paused=false, finished=false, line=-1, second=-1;
+    let draw;
+    function finish(){
+      if(finished)return;
+      finished=true;cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange',scheduleFrame);
+      reduced.removeEventListener?.('change',reduce);
+      clear();done();
+    }
+    function paint(){
+      const p=elapsed/total;
+      c.save();
+      try{
+        draw(c,elapsed,p);
+        if(id==='tigris'){
+          riverTitle(c,elapsed);
+          heading.style.opacity=String(Math.min(1,Math.max(0,6.2-elapsed)));
+        }
+        const fade=Math.max(0,1-elapsed/.46,1-(total-elapsed)/.42);
+        if(fade>0){c.globalAlpha=fade;c.fillStyle='#09151d';c.fillRect(0,0,960,540);}
+      }finally{c.restore();}
+      progress.style.transform='scaleX('+p+')';
+      const next=Number(p>=.5);
+      if(next!==line){line=next;caption.textContent=tr(...scene.lines[line]);}
+      if(second!==Math.floor(elapsed)){second=Math.floor(elapsed);time.textContent=clock(second)+' / '+clock(total);}
+    }
+    function frame(now){
+      if(finished)return;
+      if(start===null)start=now-elapsed*1000;
+      // Shader compilation on a cold start must not swallow a shot.
+      if(now-start-elapsed*1000>120)start=now-(elapsed+.12)*1000;
+      const next=(now-start)/1000;
+      if(next>=total){finish();return;}
+      // 24 fps ceiling, independent of display refresh and game simulation.
+      if(Math.floor(next*24)>Math.floor(elapsed*24)){
+        elapsed=next;
+        try{paint();}catch(error){console.warn('Film playback',error);finish();return;}
+      }
+      raf=requestAnimationFrame(frame);
+    }
+    function scheduleFrame(){
+      cancelAnimationFrame(raf);start=null;
+      pause.textContent=paused?tr('再生','Play','Συνέχισον','Ⲃⲱⲕ ⲉⲧϩⲏ'):tr('一時停止','Pause','Στῆθι','Ⲁϩⲉⲣⲁⲧⲕ̄');
+      if(!finished&&!paused&&!document.hidden&&note.hidden)raf=requestAnimationFrame(frame);
+    }
+    function reduce(){if(reduced.matches){paused=true;scheduleFrame();}}
+    function hideNote(){
+      note.hidden=true;tools.inert=false;focus(infoButton);scheduleFrame();
+    }
+    leave=()=>note.hidden?finish():hideNote();
+    infoButton.onclick=()=>{
+      note.hidden=false;tools.inert=true;note.scrollTop=0;focus(note.querySelector('button'));scheduleFrame();
+    };
+    note.querySelector('button').onclick=hideNote;
+    pause.onclick=()=>{paused=!paused;scheduleFrame();};
+    q('#jfRestart').onclick=()=>{elapsed=0;paused=false;paint();scheduleFrame();};
+    q('.jfEnd').onclick=finish;
+    document.addEventListener('visibilitychange',scheduleFrame);
+    reduced.addEventListener?.('change',reduce);
+    focus(pause);
+    try{draw=renderer(id);paint();scheduleFrame();}
+    catch(error){console.warn('Film unavailable',error);finish();}
+  }
+  function intro(options={}){
+    if(pane||visible())return;
+    // Quick start, continuing a save, and resuming a prologue page stay instant.
+    if(!options.journey||state.prologuePage||reduced.matches){open(options);return;}
+    stopCurrentSpeech();stopAmbientBgm();
+    play('tigris',()=>open(options));
+  }
+  function harbour(){
+    if(!journey||reduced.matches){close();return;}
+    clearTimeout(timer);hush();window.REALISTIC_VOICE?.stop();
+    shown.add('alexandria');
+    play('alexandria',close);
+  }
+  function install(){
+    const more=document.querySelector('#openingCover .mihrMore');
+    if(more){
+      const button=document.createElement('button');
+      button.type='button';button.className='mihrOption';button.id='jfGallery';
+      button.setAttribute('aria-haspopup','dialog');button.dataset.noI18n='';button.dataset.noFurigana='';
+      const refresh=()=>{button.textContent='▷  '+title();};
+      refresh();window.addEventListener('adda-lang-change',refresh);
+      button.onclick=()=>gallery();more.append(button);
+    }
+    // Keep the existing zone chain, including redirects and refused entries.
+    // Map travel switches to the field only after enterZone returns.
+    const travel=window.enterZone;
+    if(typeof travel!=='function')return;
+    window.enterZone=function(zone,x,y,announce){
+      const previous=state.zoneId,city=announce?getCurrentZone()?.cityNodeId:null;
+      const result=travel.apply(this,arguments);
+      const arrived=state.zoneId;
+      const id=arrived==='alexandria_polis'?'alexandria':arrived;
+      if(announce&&previous!==arrived&&city!==id&&['alexandria','memphis','redsea_ship'].includes(id)){
+        queueMicrotask(()=>{
+          if(pane||shown.has(id)||reduced.matches||state.zoneId!==arrived||
+             state.currentTab!=='field'||fieldPaused()||document.hidden)return;
+          shown.add(id);
+          play(id,()=>{if(!fieldPaused())updateAmbientBgm();});
+        });
+      }
+      return result;
+    };
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});
+  else install();
+  return {intro,harbour,active:()=>!!pane,exit:()=>pane?leave?.():close()};
+})();
+  return {open:films.intro, close:films.exit, SCENES, SRC, setPainting};
 })();
 
 

@@ -129,8 +129,8 @@
     },
     "prologue.js": {
       "standalone_sha256": "45a992b5bf7613acaa7f782dd63a7ef737cebdf6c9a138ca00cfe1cbeeafba4e",
-      "hosted_sha256": "4bb9e14536f1ba20fca94b162e349172cfbab12e0d745d3b723352c56d82b603",
-      "hosted_bytes": 24071
+      "hosted_sha256": "d77d1cc30bd9e1098a30a10f5748481920c57b19bbbb623acccd09f2538010f1",
+      "hosted_bytes": 62348
     },
     "battle-reactions.js": {
       "standalone_sha256": "81f5a7aef7bdb836b273bf6dcbaaeb1fc8a2b5817253c10d43c2deff3b70307a",
@@ -271,6 +271,6 @@
     }
   },
   "illustrations": 1,
-  "index_sha256": "a14f7e9d91b38908faf5e8dcc6118c4c64b8305a52205c3e625db58a7feb7575",
+  "index_sha256": "d8a460dd8415687aaeaad9d026d46a1e06aac6e16692e1b6ca618c5400036010",
   "solo": 1
 }
