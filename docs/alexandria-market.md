@@ -96,3 +96,14 @@ The Kelsey Museum identifies paired warps and alternating red and yellow wefts o
 Face west at (411,308) or (411,291). Wait for the seller to lift the tray, then walk closer in continuous movement. The seller raises the level tray and extends it towards you. Sidestep to turn the display or back away to let the seller draw it in. A passer-by or cart can interrupt the display.
 
 Adams discusses fresh and preserved fish in Roman Egyptian letters and accounts. The Carmel study is used only for the distribution of grey mullets along the Egyptian coast. Its early Islamic finds do not document Roman Alexandria. The blue-green back, silvery belly, stripes and two dorsal fins follow the FAO description of a modern flathead grey mullet. Species, origin and preservation in Alexandria in 262 CE are uncertain. The three alternating fish, enlarged markings, tray, stalls and gestures are interpretive. The fish do not slide on the tray.
+
+## 2027-01-02　籠店で瓶の仕切りを見る
+
+大港へ向かう途中、(411,316) で西を向く。売り手が籠を持ち上げたら、連続移動で台に近寄る。売り手が両手で籠の口をこちらに傾ける。明るい二本の縁が見えたら、その間と両脇の三つの区画を見比べてみよう。左右に動くと籠の向きが変わり、下がると口が上を向く。通行人や荷車が間に入ると、籠を起こしてから下ろす。売買や持ち物の変更はない。
+
+- [メトロポリタン美術館 12.182.79a](https://www.metmuseum.org/art/collection/search/551146) は中エジプトのマガーガ出土、紀元2〜3世紀の編み籠。高さ21、幅30、奥行11.5 cm。二つの把手のある瓶が二本、区画にぴったり収まっていた。もう一本は小さすぎ、同館は元の組み合わせではなかった可能性を指摘する。上からかぶせる編み蓋もあった。
+- [正面](https://collectionapi.metmuseum.org/api/collection/v1/iiif/551146/2193981/main-image)の幅広い斜めの帯と細かい編み目、[上面](https://collectionapi.metmuseum.org/api/collection/v1/iiif/551146/2194063/main-image)の丸い両端と横仕切りを参照。外寸の比を保ち、仕切りを見せるために蓋と瓶を省いた。編み目の大きさ、色、仕切りの厚さは表示用に調整した。紀元262年のアレクサンドリアで同型の籠が売られたかは分からない。店の場所、見せ方、角度は創作。
+
+Face west at (411,316) on the way to the Great Harbour. Wait for the seller to lift the basket, then approach the counter in continuous movement. Look for two pale partition edges and the three spaces they divide. Sidestep to change the angle, or step back to let the seller turn the opening upwards. The seller rights the basket before lowering it when someone passes between you.
+
+The Met dates basket 12.182.79a from Maghagha in Middle Egypt to the second or third century CE. Two twin-handled bottles fitted the compartments. A third was too small and may have belonged elsewhere. The model follows the 21 × 30 × 11.5 cm height, width and depth ratios and the museum photographs of the alternating bindings, rounded ends and partitions. The lid and bottles are omitted for inspection. Weave scale, colours and divider thickness are simplified. Neither the sale of this type in Alexandria in 262 nor the shop location and handling are documented.

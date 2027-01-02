@@ -79,6 +79,56 @@ function checkSeller(id,trade,sex,heading){
     middle.x=q.slot.x+Math.sin(heading)*v+Math.cos(heading)*u;
     middle.z=q.slot.z+Math.cos(heading)*v-Math.sin(heading)*u;
   }
+  if(trade==='baskets'){
+    assert.equal(stock.children.length,1);
+    const xyz=mesh.geometry.attributes.position;
+    assert.ok(xyz.count<=912*3);
+    const tops=new Set(),bounds=new O();
+    for(let i=0;i<xyz.count;i++){
+      const x=xyz.getX(i),y=xyz.getY(i),z=xyz.getZ(i);
+      assert.ok(y>=0);
+      bounds.max(new O(Math.abs(x),y,Math.abs(z)));
+      if(Math.abs(y-.133)<1e-6)tops.add(Math.round(x*10000));
+    }
+    assert.ok(bounds.distanceTo(new O(.1,.14,.1*11.5/30))<1e-7);
+    assert.equal([...tops].sort((a,b)=>a-b).join(','),'-325,-275,275,325');
+    block(.5,.65);
+    for(const hz of [10,30,60]){
+      let t=0;
+      const pivot=new O(),up=new O();
+      function present(seconds,v,u=0){
+        place(u,v);
+        for(let i=0;i<Math.round(seconds*hz);i++){
+          const prev=stock.rotation.x;
+          mhMarketVisit([q],hero,1/hz,people);
+          f.update(1/hz,t+=1/hz);f.root.updateMatrixWorld(true);
+          checkGrip();
+          assert.equal(stock.children[0],mesh);
+          assert.ok(Math.abs(stock.rotation.x-prev)<6/hz);
+          const m=stock.matrixWorld.elements;
+          // Lower bound on world height over the entire local bounding box.
+          assert.ok(m[13]-bounds.x*Math.abs(m[1])-bounds.z*Math.abs(m[9])>=.18875-1e-6);
+          if(f.marketBlend===1){
+            pivot.set(0,.068,0).applyQuaternion(stock.quaternion).add(stock.position);
+            assert.ok(Math.abs(pivot.y-.722)<1e-6&&Math.abs(pivot.z-.282)<1e-6);
+          }
+        }
+      }
+      present(2,1.238);assert.equal(stock.rotation.x,0);
+      present(1,.89);assert.ok(stock.rotation.x>.82);
+      for(const side of [-1,1]){
+        present(1,.89,.45*side);
+        up.set(0,1,0).applyQuaternion(stock.quaternion);
+        assert.ok(up.x*side>.15&&up.z>.65);
+      }
+      present(1,1.238);assert.ok(stock.rotation.x<.01);
+      present(1,.89);block(0,.69);present(2,.89);
+      assert.ok(f.marketBlocked&&f.marketBlend===0&&stock.rotation.x===0);
+      block(.5,.69);present(2,.89);
+      assert.ok(stock.rotation.x>.82);
+      present(2,-1);
+    }
+  }
   if(trade==='fish'){
     assert.equal(stock.children.length,1);
     const xyz=mesh.geometry.attributes.position;
@@ -275,4 +325,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');

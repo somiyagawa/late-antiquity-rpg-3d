@@ -13176,11 +13176,11 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
     f.marketShowing=!!show;
-    if(q.p.trade==='glass'||q.p.trade==='cloth'||q.p.trade==='fish'){
+    if(q.p.trade==='glass'||q.p.trade==='cloth'||q.p.trade==='fish'||q.p.trade==='baskets'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
       // to inspect the opening, weave or catch. Withdraw to end the close view.
       const aim=show?1-mhStep(.93,1.21,depth):0;
-      const control=q.p.trade==='glass'?'marketTip':q.p.trade==='fish'?'marketReach':'marketSpread';
+      const control=(q.p.trade==='glass'||q.p.trade==='baskets')?'marketTip':q.p.trade==='fish'?'marketReach':'marketSpread';
       const value=f[control]||0;
       const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
       f[control]=next;
@@ -13229,6 +13229,18 @@ function mhMarketPose(fig,time){
     stock.position.z+=.036*reach;
     stock.position.y+=.046*reach;
     o.head.rotation.x+=.075*reach;
+  }
+  if(kind==='baskets'){
+    // Pitch around the line through both palms, then face the visitor.
+    // Return upright before setting down.
+    const tip=.84*(fig.marketTip||0)*mhStep(.33,.94,offer);
+    const heading=stock.rotation.y;
+    stock.rotation.set(tip,heading,0,'YXZ');
+    const offset=.068*Math.sin(tip);
+    stock.position.x-=offset*Math.sin(heading);
+    stock.position.z-=offset*Math.cos(heading);
+    stock.position.y+=.068*(1-Math.cos(tip));
+    o.head.rotation.x+=.12*tip;
   }
   if(glass){
     // Pivot about the belly between the two hands. Keep the foot clear
@@ -22577,8 +22589,55 @@ if(spec.alexWalk?.trade){
     }
     faces(crown,'#803621');
   }else if(kind==='baskets'){
-    b.add(En([[0,0],[.064,0],[.093,.064],[.101,.083],[.094,.083],[.057,.009],[0,.009]],16),'#b98348');
-    for(let j=0;j<4;j++)ring(.068+.01*j,.007+.024*j,.0038,j%2?'#e7b966':'#793320');
+    // Maghagha, Met 12.182.79a. Keep the 30 x 11.5 x 21 cm proportions.
+    // Empty, lid off. The strand spacing and colours are interpretive.
+    const halfDepth=.10*11.5/30,straight=.10-halfDepth;
+    const palette=['#54331e','#855032','#ac713f','#c69254','#e6b871','#f7d495'];
+    const faces=palette.map(()=>[]);
+    // Two straight runs and two rounded ends. Share vertices between bands.
+    function course(y,scale){
+      const points=[];
+      for(const d of [1,-1]){
+        for(let i=0;i<10;i++)points.push([d*straight*(i/5-1)*scale,y,d*halfDepth*scale]);
+        for(let i=0;i<6;i++){
+          const a=i*Math.PI/6;
+          points.push([d*(straight+halfDepth*Math.sin(a))*scale,y,d*halfDepth*Math.cos(a)*scale]);
+        }
+      }
+      return points;
+    }
+    const levels=[[0,.86],[.006,.87],[.020,.89],[.034,.91],
+      [.047,.91],[.060,.93],[.073,.96],[.088,.95],[.102,.97],
+      [.121,1],[.131,.986],[.140,.96],[.140,.88],[.009,.80]];
+    const rows=levels.map(([y,r])=>course(y,r));
+    for(let i=0;i<32;i++){
+      const k=(i+1)%32;
+      faces[1].push(0,0,0,...rows[0][k],...rows[0][i]);
+      faces[0].push(0,.009,0,...rows[13][i],...rows[13][k]);
+      for(let j=0;j<13;j++){
+        const a=rows[j],b=rows[j+1];
+        const binding=j===1||j===2||j===5||j===8;
+        const c=j===12?1:j===11?5:binding?4:((i+j)%3===0?1:2);
+        faces[c].push(...a[i],...a[k],...b[k]);
+        faces[j===12?1:binding?3:j===11?4:c+1].push(...a[i],...b[k],...b[i]);
+      }
+    }
+    // Two transverse partitions meet the tapered lining. Highlight the
+    // top edge so the cells read against the dark floor at field scale.
+    for(const d of [-1,1]){
+      const x=.030*d,l=x-.0025,r=x+.0025;
+      const h=.133,t=halfDepth*(.8+.08*(h-.009)/.131),u=halfDepth*.8;
+      for(const a of [l,r]){
+        const z=a===l?1:-1;
+        faces[2].push(a,.009,-u*z,a,.009,u*z,a,h,t*z,a,.009,-u*z,a,h,t*z,a,h,-t*z);
+      }
+      faces[5].push(l,h,t,r,h,t,r,h,-t,l,h,t,r,h,-t,l,h,-t);
+    }
+    faces.forEach((xyz,i)=>{
+      const g=new T.Geometry();
+      g.setAttribute('position',new T.Attribute(new Float32Array(xyz),3));
+      g.computeVertexNormals();b.add(g,palette[i]);
+    });
   }else if(kind==='glass'){
     // Met 1980.211.2 (Egypt, probably Fayum, third century CE).
     // Keep the 22.2:17.8 envelope at figure scale. The wall profile,
