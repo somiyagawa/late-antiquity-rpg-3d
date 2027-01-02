@@ -79,6 +79,39 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_iliad', key:'scene_sidonfold', image:'./assets/scenes/sidonfold-ed4654bd93.jpg',
+      related:['scene_eastporch'],
+      title:['ヘカベが選んだ衣','The robe Hecuba chose'],
+      period:['3世紀のアレクサンドリアで読む『イリアス』第6歌。物語の舞台はトロイア。','Troy in Iliad 6, as imagined by a reader in third-century Alexandria'],
+      alt:['木箱の中でたわむ青い衣を両手が持ち上げる。縁には金色の菱形と花形が交互に並ぶ。','Two hands lift a heavy blue robe from a wooden chest. Gold-coloured diamonds alternate with rosettes along the border.'],
+      caption:['衣が何枚も重なるいちばん下で、星のように輝く一枚。トロイアの王妃ヘカベは、町を守ってほしいと願い、女神アテナに捧げるためにこの衣を選びます。','At the bottom of a pile of robes, one shines like a star. Hecuba, queen of Troy, chooses it as a gift for Athena in the hope that the goddess will protect the city.'],
+      evidence:['詩によれば、シドンの女たちが作った衣のうち、これが最も大きく、模様もひときわ美しいものでした。祭司テアノが女神の膝に衣を置いて祈りますが、アテナは願いを退けます。','In the poem this is the largest and most richly patterned of the robes made by women of Sidon. The priestess Theano lays it on the knees of the goddess and prays. Athena refuses her plea.'],
+      limits:['星の輝きは詩の比喩です。青い羊毛、金色の模様や木箱は想像で補いました。布を扱う手つきの参考にした壺絵は前6世紀のアッティカの作です。','The starlight is a simile. The blue wool, golden pattern and chest are imagined. The vase painting used to study how hands handle cloth comes from sixth-century BCE Attica.'],
+      source:['ホメロス『イリアス』6.286–311','Homer, Iliad 6.286–311'],
+      url:'https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0012.tlg001.butlernagy2020-eng2/book:6/',
+      note:['ヘカベの選択からテアノの祈りまで。Perseus 英訳。','From the choice of the robe to the prayer of Theano. English translation on Perseus.'],
+      textTitle:['メトロポリタン美術館 31.11.10','The Metropolitan Museum of Art, 31.11.10'],
+      textUrl:'https://www.metmuseum.org/art/collection/search/253348',
+      textNote:['アマシスの画家に帰属するレキュトス。羊毛の加工や布を畳む場面を比較。','A lekythos attributed to the Amasis Painter. Compare the scenes of working wool and folding cloth.']
+    },
+    {
+      id:'w_athens_parthenon', key:'scene_eastporch', image:'./assets/scenes/eastporch-c45fb6ff1f.jpg',
+      cityId:'w_athens', city:['アテネ','Athens'], photoKey:'plate_w_athens_parthenon',
+      related:['scene_sidonfold','plate_w_athens_parthenon'],
+      title:['パルテノン神殿の東玄関を見上げる','Looking up at the east porch of the Parthenon'],
+      period:['アテネのアクロポリス、3世紀中ごろの想像図','The Acropolis of Athens, imagined in the mid-third century CE'],
+      alt:['手前の太い柱の奥に、溝を刻んだ大理石の柱が並ぶ。格天井の下の浮彫で、大人と子どもが布の両端を持つ。','Beyond a massive foreground column stand fluted marble columns. In a relief below the coffered ceiling, an adult and a child hold opposite ends of a cloth.'],
+      caption:['外側の列柱をくぐり、東の入口の上に目を向けてください。帯のように続く浮彫の中央で、男性と子どもが手にしているのは、折り畳んだ一枚の布です。','Step inside the outer colonnade and look above the east entrance. At the centre of a continuous band of sculpture, a man and a child hold a folded cloth between them.'],
+      evidence:['東フリーズ第5ブロックの布は、パンアテナイア祭でアテナ・ポリアスの古い木像に捧げるペプロスと解釈されています。神殿内にあった巨大なアテナ・パルテノス像とは別の像です。','The cloth on east frieze block V is often interpreted as the Panathenaic peplos for the ancient wooden image of Athena Polias. That image was distinct from the colossal Athena Parthenos inside the temple.'],
+      limits:['『イリアス』のトロイアでの奉納とは別の場面です。布の位置がわかるように人物の数や姿勢、彫刻の比率を変えています。青い地色や光の差し方は推定です。','This is a different offering from the one at Troy in the Iliad. The figures, poses and proportions of the relief are simplified to bring out the cloth. The blue background and lighting are conjectural.'],
+      source:['アクロポリス博物館、パルテノン東フリーズ第5ブロック断片','Acropolis Museum, Parthenon east frieze, block V, fragment'],
+      url:'https://www.theacropolismuseum.gr/en/parthenon-east-frieze-block-5-v-fragment',
+      note:['中央の人物と布、祭礼と木像に関する解釈。','The central figures, the cloth and its interpretation in relation to the festival and wooden image.'],
+      textTitle:['アクロポリス修復局（YSMA）「パルテノン神殿」','Acropolis Restoration Service (YSMA), The Parthenon'],
+      textUrl:'https://www.ysma.gr/en/monuments/parthenon/',
+      textNote:['外周のドリス式列柱、前室とイオニア式フリーズの位置、後世の改変。','The outer Doric colonnade, porch, position of the Ionic frieze and later alterations.']
+    },
+    {
       id:'papyrus_frogs', key:'scene_versepan', image:'./assets/scenes/versepan-2946f1f43c.jpg',
       related:['scene_oxseats'],
       title:['詩の一行はどれほど重い？','How much does a line of verse weigh?'],
