@@ -79,6 +79,39 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_athpol', key:'scene_klepsydra', image:'./assets/scenes/klepsydra-633a22119e.jpg',
+      related:['scene_tholos'],
+      title:['弁論の時間を測る水時計','A water clock for court speeches'],
+      period:['前400年ごろのアテネの器と前4世紀後半の記述','Athens · vessel around 400 BCE, account from the late fourth century BCE'],
+      alt:['赤褐色の土器。縁の下に丸い穴があり、底近くの青銅管から受け鉢へ細く水が流れる。','A reddish clay pail has a round hole below the rim. A thin stream flows from a bronze tube near the base into a basin.'],
+      caption:['上の穴で水位をそろえ、下の管から水を流します。弁論の途中で書記が法文を読むとき、係が管を手でふさいで時計を止める場合もありました。','The upper hole sets the water level. Water runs out through the lower tube. In some trials an attendant covered the tube by hand while the clerk read a law aloud.'],
+      evidence:['器の「Χ Χ」は容量2コエスの印です。出土品P 2084を復元して約6.4リットルの水を流すと、平均約6分で空になりました。『アテナイ人の国制』第67章では、訴額などに応じて水の割当量が変わります。','The marks Χ Χ indicate two choes. Tests of the restored vessel P 2084 gave an average of about six minutes for 6.4 litres to drain. In chapter 67 the water allowance varies with the amount at stake and other factors.'],
+      limits:['把手の形、木の台、受け鉢は推定です。上部の部族名は省きました。この器が本文の裁判で使われたかは分かりません。','The handles, bench and collecting basin are conjectural. The tribal name is omitted. We cannot tie this vessel to the proceedings described in the text.'],
+      source:['アテネのアゴラ発掘報告 第28巻、78頁 M 1','The Athenian Agora XXVIII, p. 78, M 1'],
+      url:'https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_XXVIII.pdf#page=101',
+      note:['P 2084の出土地点、注水量、青銅管と排水実験。','Findspot, capacity, bronze tube and timed drainage tests of P 2084.'],
+      textTitle:['『アテナイ人の国制』第67章','Constitution of the Athenians, chapter 67'],
+      textUrl:'https://www.teseopress.com/athenianconstitution/chapter/part-67/',
+      textNote:['弁論の時間配分、水を止める場合と止めない場合。','Speech allowances and the circumstances in which the flow was stopped or kept running.']
+    },
+    {
+      id:'w_athens_agora', key:'scene_tholos', image:'./assets/scenes/tholos-acfd124fc1.jpg',
+      cityId:'w_athens', city:['アテネ','Athens'], photoKey:'plate_w_athens_agora',
+      related:['scene_klepsydra','plate_w_athens_agora'],
+      title:['アゴラの円形食堂トロス','The Tholos, round dining hall of the Agora'],
+      period:['前400年ごろのアテネ（旅より約7世紀前）','Athens around 400 BCE, nearly seven centuries before the journey'],
+      alt:['円錐形の瓦屋根を載せた白い円形の建物。広場に面した木の扉の前で、外套をまとった人々が話している。','A circular white building under a conical tiled roof. Men in mantles talk by the wooden doors facing the square.'],
+      caption:['広場の南西に立つ丸い建物では、当番の評議員50人が公費で食事をとりました。水時計が見つかった井戸は、この建物の敷地を囲む壁から南東へわずか約2メートルのところです。','The fifty councillors on duty dined at public expense in this round hall in the southwest Agora. A well just two metres southeast of the precinct wall yielded the water clock.'],
+      evidence:['発掘された円形の基礎は直径約18メートル。トロスには重さや容量の基準器を保管した記録もあります。','Excavation revealed a circular foundation about 18 metres across. Records also attest to the storage of standard weights and measures in the Tholos.'],
+      limits:['屋根の復元には異説があります。ここでは瓦葺きで頂部を金属で覆う案を採用し、扉は見やすく広げました。壁の高さや色、人物は推定です。井戸の位置から水時計の使用場所までは確定できません。','Roof reconstructions differ. This view uses tiles with a metal cap and widens the entrance for clarity. Wall height, colour and figures are inferred. The well does not establish where the clock was used.'],
+      source:['アテネのアゴラ発掘報告「1934年の調査」','Athenian Agora excavations, The Campaign of 1934'],
+      url:'https://www.ascsa.edu.gr/uploads/media/hesperia/146457.pdf#page=6',
+      note:['図4と本文。円形の遺構、評議員の食事と基準器の保管。井戸は関連図の発掘報告第28巻78頁を参照。','Fig. 4 and text on the circular remains, public meals and official standards. For the well see Agora XXVIII, p. 78, linked from the water clock.'],
+      textTitle:['ヘレニズム世界財団「トロスの復元案」','Foundation of the Hellenic World, Tholos or Skias'],
+      textUrl:'https://www.athens-agora.gr/project/index.php?lang_id=en&pid=14&view=ekdpar',
+      textNote:['古典期の入口、軒飾り、屋根の復元をめぐる諸説。','Classical doorway, antefixes and alternative roof reconstructions.']
+    },
+    {
       id:'papyrus_plants', key:'scene_cord', image:'./assets/scenes/cord-87a46b40c5.jpg',
       related:['scene_niche'],
       title:['パピルスの外皮で綱をなう','Twisting papyrus rind into rope'],
@@ -210,7 +243,7 @@
   for(const row of closeStudies){
     const read=k=>row[k][sceneEnglish()?1:0];
     const item={
-      key:row.key, ids:[row.id,...(row.also||[])], cityId:row.cityId||'alexandria', relatedPlates:row.related, compareInGallery:!!row.related, image:row.image, width:768, height:512,
+      key:row.key, photoKey:row.photoKey, ids:[row.id,...(row.also||[])], cityId:row.cityId||'alexandria', relatedPlates:row.related, compareInGallery:!!row.related, image:row.image, width:768, height:512,
       study:true, scene:true, sourceUrl:row.url,
       get cityName(){return row.city?read('city'):(sceneEnglish()?'Alexandria':'アレクサンドリア')},
       get medium(){return sceneEnglish()?'Imagined scene':'想像図'},

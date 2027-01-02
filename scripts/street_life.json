@@ -116,11 +116,11 @@
       ],
       [
         "    const exactSubject = Boolean(recordKeys[data.id]);",
-        "    const exactSubject = Boolean(recordKeys[data.id]);\n    const originalStudy=studyRowFor(data.id);"
+        "    const exactSubject = Boolean(recordKeys[data.id]);\n    const previousStudy=studyRowFor(data.id);"
       ],
       [
         "      if(item.relatedPlates?.length){",
-        "      if(item.scene){\n        const english=sceneEnglish();\n        button.textContent=english?'Enlarge':'拡大する';\n        picture.setAttribute('aria-label',english?'Enlarge · '+item.title:item.title+'を拡大する');\n        button.setAttribute('aria-label',picture.getAttribute('aria-label'));\n        caption.style.cssText='color:#e7e0cb;font-size:.94rem;line-height:1.65;flex:1 1 auto;min-width:0';\n        footer.style.flexWrap='wrap';\n        button.style.fontSize='.9rem';\n        slot.setAttribute('aria-label',item.title);\n        if(originalStudy){\n          const compare=makeButton(english?'Study image':'資料図版を見る','open',originalStudy.key);\n          compare.setAttribute('aria-haspopup','dialog');\n          compare.setAttribute('aria-controls','landmarkGalleryModal');\n          compare.style.fontSize='.9rem';\n          footer.append(compare);\n        }\n        image.addEventListener('error',()=>{\n          if(version!==previewVersion||!slot.contains(picture))return;\n          if(originalStudy){\n            image.src=originalStudy.image;image.alt=originalStudy.alt;\n            picture.dataset.galleryKey=originalStudy.key;\n            picture.setAttribute('aria-label',originalStudy.alt||originalStudy.title);\n            button.remove();\n            caption.textContent=originalStudy.caption;\n          }else{slot.replaceChildren();slot.classList.add('hidden')}\n        },{once:true});\n      }\n      if(item.relatedPlates?.length){"
+        "      if(item.scene){\n        const english=sceneEnglish();\n        const originalStudy=previousStudy||(item.photoKey&&data.landmarks.find(p=>p.key===item.photoKey));\n        button.textContent=english?'Enlarge':'拡大する';\n        picture.setAttribute('aria-label',english?'Enlarge · '+item.title:item.title+'を拡大する');\n        button.setAttribute('aria-label',picture.getAttribute('aria-label'));\n        caption.style.cssText='color:#e7e0cb;font-size:.94rem;line-height:1.65;flex:1 1 auto;min-width:0';\n        footer.style.flexWrap='wrap';\n        button.style.fontSize='.9rem';\n        slot.setAttribute('aria-label',item.title);\n        if(originalStudy){\n          const compare=makeButton(english?'Study image':'資料図版を見る','open',originalStudy.key);\n          compare.setAttribute('aria-haspopup','dialog');\n          compare.setAttribute('aria-controls','landmarkGalleryModal');\n          compare.style.fontSize='.9rem';\n          footer.append(compare);\n        }\n        image.addEventListener('error',()=>{\n          if(version!==previewVersion||!slot.contains(picture))return;\n          if(originalStudy){\n            image.src=originalStudy.image;image.alt=originalStudy.alt;\n            picture.dataset.galleryKey=originalStudy.key;\n            picture.setAttribute('aria-label',originalStudy.alt||originalStudy.title);\n            button.remove();\n            caption.textContent=originalStudy.caption;\n          }else{slot.replaceChildren();slot.classList.add('hidden')}\n        },{once:true});\n      }\n      if(item.relatedPlates?.length){"
       ],
       [
         "return {open, close, preview, key, isOpen, artKeyForDiscovery, loadCatalogue};",
@@ -128,7 +128,7 @@
       ],
       [
         "const compare=makeButton(english?'Study image':'資料図版を見る','open',originalStudy.key);",
-        "const label=item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');\n          const compare=makeButton(label,'open',originalStudy.key);"
+        "const label=item.photoKey?(english?'Site photograph':'遺跡の写真を見る'):item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');\n          const compare=makeButton(label,'open',originalStudy.key);"
       ],
       [
         "footer.style.flexWrap='wrap';\n        button.style.fontSize='.9rem';",
@@ -145,6 +145,18 @@
       [
         "const compare = makeButton(related.title, 'open', relatedKey);",
         "const compare = makeButton(related.title, 'open', relatedKey);\n        if(item.scene){\n          compare.style.minHeight='44px';\n          compare.style.maxWidth='100%';\n          compare.style.whiteSpace='normal';\n          compare.style.overflowWrap='anywhere';\n        }"
+      ],
+      [
+        "    if (recordKeys[data.id]?.startsWith('plate_')) return recordKeys[data.id];",
+        "    const photo=recordKeys[data.id];\n    if (photo?.startsWith('plate_') && sceneByRecord.get(data.id)?.photoKey!==photo) return photo;"
+      ],
+      [
+        "for (const relatedKey of item.relatedPlates || []) {",
+        "for (const relatedKey of item.relatedPlates || []) {\n        if(item.photoKey===relatedKey)continue;"
+      ],
+      [
+        "          button.style.minHeight = '44px';\n          views.append(button);",
+        "          button.style.minHeight = '44px';\n          if(item.scene){\n            button.style.maxWidth='100%';\n            button.style.whiteSpace='normal';\n            button.style.overflowWrap='anywhere';\n          }\n          views.append(button);"
       ]
     ]
   },
