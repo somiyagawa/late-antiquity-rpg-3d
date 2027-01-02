@@ -43,6 +43,8 @@ async function test() {
   assert.equal(g.artKeyForDiscovery({id:'w_athens_parthenon'}),'plate_w_athens_parthenon');
   const slot = byId('discoveryReconstruction');
   for (const [id, key, link, refs] of [
+    ['papyrus_odyssey','scene_distaff','scene_dyeport',2],
+    ['w_tyre_purple','scene_dyeport','scene_distaff',3],
     ['papyrus_appian','scene_egadi','scene_cothon',3],
     ['w_carthage_cothon_quay','scene_cothon','scene_egadi',2],
     ['papyrus_galen','scene_specillum','scene_hallenstrasse',2],
@@ -70,7 +72,7 @@ async function test() {
     assert.equal(rows.length, 1);
     const row = rows[0];
     assert.equal(row.sources.length, refs);
-    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='w_carthage_cothon_quay'?'w_carthage':id==='w_pergamon_galen'?'w_pergamon':id==='w_bostra_theatre'?'w_bostra':id==='w_ankyra_baths'?'w_ankyra':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
+    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='w_tyre_purple'?'w_tyre':id==='w_carthage_cothon_quay'?'w_carthage':id==='w_pergamon_galen'?'w_pergamon':id==='w_bostra_theatre'?'w_bostra':id==='w_ankyra_baths'?'w_ankyra':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
     const bytes = fs.readFileSync(path.join(__dirname, '../public', row.image));
     assert.ok(bytes.length < 160 * 1024 && bytes[0] === 255 && bytes[1] === 216);
     for (const lang of ['en','grc','cop','ja']) {
@@ -128,6 +130,7 @@ async function test() {
       renderDiscoveryReconstruction:()=>{throw Error('unexpected fallback');}
     });
   for(const [roll,shelf,key] of [
+    ['odyssey','epic','scene_distaff'],
     ['appian','history','scene_egadi'],
     ['galen','medicine','scene_specillum'],
     ['dyskolos','drama','scene_comedylamp'],
@@ -143,8 +146,8 @@ async function test() {
     assert.ok(byId('discoveryDiagram').innerHTML.includes('papyrusCol'));
     assert.equal(slot.children[0].children[0].src,landmarks.find(r=>r.key===key).image);
   }
-  assert.equal(knowledge,9);
-  assert.equal(saves,9);
-  console.log('Appian, Carthage, Pergamon, Galen, Bostra, drama, Ancyra, Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
+  assert.equal(knowledge,10);
+  assert.equal(saves,10);
+  console.log('Odyssey, Tyre, Appian, Carthage, Pergamon, Galen, Bostra, drama, Ancyra, Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

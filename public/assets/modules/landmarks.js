@@ -545,6 +545,43 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_odyssey', key:'scene_distaff', image:'./assets/scenes/distaff-49a58554e4.jpg',
+      related:['scene_dyeport','study-w_tyre_purple'],
+      title:['ヘレネの金の糸紡ぎ棒と銀の籠','Helen’s gold distaff and silver basket'],
+      period:['『オデュッセイア』第4歌の物語世界','The world of Odyssey 4'],
+      alt:['金縁の銀の籠に白い糸のかせが詰まり、金の棒が斜めに渡る。棒の先には濃い紫の羊毛がくくりつけてあり、籠の下に小さな車輪が見える。','A gold rod lies across pale skeins in a gold-rimmed silver basket on little wheels. A tuft of dark violet fleece is tied to one end.'],
+      caption:['籠の中にあるのは紡いだ糸。金の棒にあるのは、これから糸にする羊毛です。『オデュッセイア』は、エジプトのテーバイに住むアルカンドレがヘレネに贈った道具をこう描きます。','The basket holds spun yarn. The gold distaff holds wool still to be spun. In the Odyssey, these are gifts to Helen from Alkandre of Thebes in Egypt.'],
+      evidence:['第4歌125～135行で、侍女ピュローが運ぶ銀の籠には車輪と金の縁があります。籠に渡した ἠλακάτη は、紡ぐときに羊毛を支える棒です。','In lines 125–135 Phylo brings a silver basket with wheels and a gold rim. The ἠλακάτη laid across it supports the wool during spinning.'],
+      limits:['詩の描写をもとにした想像図です。籠の編み目や車輪の形は推定です。ἰοδνεφές をここでは暗いすみれ色で表しました。染料も産地も詩からは分かりません。テュロスの工房は別の時代の比較例です。','The basket pattern and wheels are imagined. Dark violet is one interpretation of ἰοδνεφές. The poem identifies neither the dye nor its origin. The Tyrian workshop is a later comparison.'],
+      source:['ホメロス『オデュッセイア』4.125–135','Homer, Odyssey 4.125–135'],
+      url:'https://dcc.dickinson.edu/homer-odyssey/iv-100-146',
+      note:['ギリシア語本文で贈り主、籠の材質と縁、糸と羊毛の位置を確認。','Greek text for the donor, metals, yarn and wool.'],
+      textTitle:['『中リデル』ἠλακάτη の項','Middle Liddell, s.v. ἠλακάτη'],
+      textUrl:'https://atlas.perseus.tufts.edu/dictionaries/entry/urn:cite2:scaife-viewer:dictionary-entries.atlas_v1:middle-liddell.perseus-eng2-n14639/',
+      textNote:['ホメロスでの用法は、紡ぐ前の羊毛を載せる棒。','The Homeric sense is a distaff for holding unspun wool.']
+    },
+    {
+      id:'w_tyre_purple', key:'scene_dyeport', image:'./assets/scenes/dyeport-b5f4168d5e.jpg',
+      cityId:'w_tyre', city:['テュロス','Tyre'], related:['scene_distaff'],
+      title:['テュロスの港で羊毛を試し染めする','Testing a tuft of wool by the harbour at Tyre'],
+      period:['紀元3世紀頃の想像図。技法は1世紀の記述による','Imagined third-century CE scene using a first-century account'],
+      alt:['石造の家々と帆船が並ぶ岸辺。日よけの下で職人が鍋から赤紫の羊毛を棒で引き上げる。手前の籠には白い羊毛と棘のある巻貝。','Stone houses and a moored sailing ship line the quay. Under an awning a dyer lifts red-purple wool from a vat with a stick. Baskets hold white fleece and spiny sea snails.'],
+      caption:['鍋から上げたひと房を、日なたにかざす職人。大プリニウスによると、染め液の出来は洗った羊毛を浸して試しました。彼がたたえたテュロスの紫は、一見黒っぽく、光にかざすと輝く色です。','The dyer holds a tuft to the light. Pliny describes testing the bath with freshly washed fleece. The Tyrian purple he prized looked almost black at first glance but gleamed in the light.'],
+      evidence:['ストラボンはテュロスの二つの港、高い家々、多くの染色工房を記します。3世紀の地元の貨幣にも巻貝が見えます。','Strabo describes two harbours, tall houses and many dye works in Tyre. A murex shell appears on a local third-century coin.'],
+      limits:['工房の位置や道具の形、職人のしぐさ、色合いは推定です。大プリニウスの記す鉛鍋の加熱設備は省略しました。ヘレネの羊毛を貝紫と特定する根拠はありません。','The waterfront location, tools, gesture and shades are conjectural. The heating system for Pliny’s lead vessel is omitted. The dye used for Helen’s wool is unknown.'],
+      source:['ストラボン『地理書』16.2.23','Strabo, Geography 16.2.23'],
+      url:'https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:16.2.23/',
+      note:['港と市街、沿岸の貝、染色業の規模。','Harbours, buildings, local shellfish and the scale of dyeing.'],
+      textTitle:['大プリニウス『博物誌』9.133–135','Pliny, Natural History 9.133–135'],
+      textUrl:'https://www.attalus.org/pliny/hn9b.html#133',
+      textNote:['洗った羊毛での試し染めと、光によって変わる色の見え方。','Trial dip with washed fleece and the effect of light on the colour.'],
+      additionalSources:[{
+        title:['ローマ属州貨幣集成 IX 2034','Roman Provincial Coinage IX 2034'],
+        url:'https://rpc.ashmus.ox.ac.uk/coins/9/2034',
+        note:['テュロス鋳貨の裏面右に巻貝。皇帝の同定には異説があります。工房の配置は示しません。','A murex at right on the reverse of a Tyrian coin. The imperial attribution is disputed. The coin does not show a workshop plan.']
+      }]
+    },
+    {
       id:'papyrus_appian', key:'scene_egadi', image:'./assets/scenes/egadi-71d6be1b8d.jpg',
       related:['scene_cothon'],
       title:['軍船の舳先を覆う青銅の衝角','A bronze ram on a warship’s bow'],
