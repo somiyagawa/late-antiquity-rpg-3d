@@ -129,16 +129,20 @@ if(spec.alexWalk?.trade){
   }else if(kind==='fruit'){
     // Palm-leaf colours after Karanis KM 3364. The vessel shape and
     // arrangement are a reconstruction, not an inventory from this street.
-    const dyes=['#ac713f','#d6aa65','#a54832','#72432c'];
+    const dyes=['#d6aa65','#a54832','#72432c'];
     b.add(En([[0,0],[.081,0],[.099,.080],[.094,.080],[.079,.009],[0,.009]],18),'#81512e');
-    const weave=[[],[],[],[]];
+    const weave=dyes.map(()=>[]);
     const at=(i,j)=>{
       const a=(i+.47*j)*Math.PI/12,r=.0824+.0036*j;
       return [r*Math.cos(a),.016*j,r*Math.sin(a)];
     };
     for(let i=0;i<24;i++)for(let j=0;j<5;j++){
       const a=at(i,j),c=at(i+1,j),u=at(i,j+1),v=at(i+1,j+1);
-      weave[j===2?(i%3?2:1):(i+j)%4===0?3:(i+j)%2].push(...a,...u,...c,...u,...v,...c);
+      // Pale strips float across diagonal red and brown plaits (KM 3364).
+      // Repeat a small nested rectangle three times around the basket.
+      const col=i%8,edge=col<7&&(j===0||j===4||col===0||col===6);
+      const inset=j===2&&col>=2&&col<=4;
+      weave[edge||inset?0:(i%2?1:2)].push(...a,...u,...c,...u,...v,...c);
     }
     function faces(xyz,colour){
       const g=new T.Geometry();
@@ -160,11 +164,24 @@ if(spec.alexWalk?.trade){
       const x=r*Math.cos(a),z=r*Math.sin(a),y=.009+radius+(top?rise:0);
       b.add(_i(radius,8,6),colours[j%5],{p:[x,y,z]});
       if(!top)continue; // lower calyces turned out of sight
+      // A differently oriented blush per fruit, baked into the batch once.
+      const {position:pos,color}=b.list[b.list.length-1].attributes;
+      const ca=Math.cos(a+.7),sa=Math.sin(a+.7);
+      for(let i=0;i<pos.count;i++){
+        const cheek=((pos.getX(i)-x)*ca+(pos.getZ(i)-z)*sa)/radius;
+        const light=.74+.26*(pos.getY(i)-y)/radius;
+        const tint=mhStep(-.6,.85,cheek);
+        color.setXYZ(i,light*(color.getX(i)+.12*tint),
+          light*color.getY(i)*(1.55-1.34*tint),light*color.getZ(i)*(1.1-.56*tint));
+      }
       const point=(t,w,h)=>[x+w*Math.cos(t),y+h,z+w*Math.sin(t)];
       for(let k=0;k<6;k++){
         const t=a+k*Math.PI/3;
-        const l=point(t,.006,.024),m=point(t+Math.PI/6,.010,.035),n=point(t+Math.PI/3,.006,.024);
-        crown.push(...l,...m,...n,...n,...m,...l);
+        const u=t+Math.PI/3;
+        const base=point(t,.007,.023),next=point(u,.007,.023);
+        const l=point(t,.006,.029),m=point(t+Math.PI/6,.010,.035),n=point(u,.006,.029);
+        crown.push(...base,...l,...next,...next,...l,...n,
+          ...base,...next,...l,...next,...n,...l,...l,...m,...n,...n,...m,...l);
       }
     }
     faces(crown,'#803621');

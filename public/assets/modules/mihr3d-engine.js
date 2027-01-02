@@ -13178,13 +13178,13 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketShowing=!!show;
     const trade=q.p.trade;
     const tilt=trade==='glass'||trade==='baskets'||trade==='jars';
-    if(tilt||trade==='cloth'||trade==='fish'||trade==='papyrus'){
+    if(tilt||trade==='cloth'||trade==='fish'||trade==='fruit'||trade==='papyrus'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
       // to inspect the opening, weave or catch. Withdraw to end the close view.
       let aim=show?1-mhStep(.93,1.21,depth):0;
       // At a pottery stall, move off axis to see the foot instead of the inside.
       if(trade==='jars')aim*=1-2*mhStep(.14,.40,Math.abs(yaw));
-      const control=tilt?'marketTip':trade==='fish'?'marketReach':'marketSpread';
+      const control=tilt?'marketTip':(trade==='fish'||trade==='fruit')?'marketReach':'marketSpread';
       const value=f[control]||0;
       const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
       f[control]=next;
@@ -13211,7 +13211,7 @@ function mhMarketPose(fig,time){
   // Display the roll at chest height so the seller can see over it.
   const height=paper?.688:glass?.71:fish?.612:kind==='cloth'?.669:.654;
   stock.position.set((glass?.025:0)+.028*turn,base+lift*(height-base),desk+lift*((paper?.295:.282)-desk));
-  stock.rotation.set(lift*(paper?-.14:glass?-.05:kind==='fruit'?.035:.18)*turn,.32*turn,(glass?.21:fish||kind==='fruit'?.032:.074)*turn);
+  stock.rotation.set(lift*(paper?-.14:glass?-.05:.18)*turn,.32*turn,(glass?.21:fish?.032:.074)*turn);
   o.body.position.set(0,.52,0);
   o.body.rotation.set(0,0,0);
   o.torso.scale.set(1,1,1);
@@ -13224,6 +13224,16 @@ function mhMarketPose(fig,time){
     o.torso.rotation.y+=.11*yaw;
     o.head.rotation.y=o.head.rotation.y*(1-look)+.72*yaw;
     o.head.rotation.x=o.head.rotation.x*(1-look)+look*(.028+.078*Math.sin(Math.PI*offer));
+  }
+  if(kind==='fruit'){
+    // Keep the load level. Draw one hand in on a turn so the far wrist
+    // stays in reach and the buyer can inspect the next fruit.
+    const reach=(fig.marketReach||0)*mhStep(.36,.94,offer);
+    const angle=stock.rotation.y*(1-reach)+reach*.64*Math.tanh(3*yaw);
+    stock.rotation.set(0,angle,0);
+    stock.position.z+=reach*(.042-.085*Math.abs(Math.sin(angle)));
+    stock.position.y+=.034*reach;
+    o.head.rotation.x+=.09*reach;
   }
   if(fish){
     // Bring the level tray forward only after the elbows have lifted it.
@@ -22573,16 +22583,20 @@ if(spec.alexWalk?.trade){
   }else if(kind==='fruit'){
     // Palm-leaf colours after Karanis KM 3364. The vessel shape and
     // arrangement are a reconstruction, not an inventory from this street.
-    const dyes=['#ac713f','#d6aa65','#a54832','#72432c'];
+    const dyes=['#d6aa65','#a54832','#72432c'];
     b.add(En([[0,0],[.081,0],[.099,.080],[.094,.080],[.079,.009],[0,.009]],18),'#81512e');
-    const weave=[[],[],[],[]];
+    const weave=dyes.map(()=>[]);
     const at=(i,j)=>{
       const a=(i+.47*j)*Math.PI/12,r=.0824+.0036*j;
       return [r*Math.cos(a),.016*j,r*Math.sin(a)];
     };
     for(let i=0;i<24;i++)for(let j=0;j<5;j++){
       const a=at(i,j),c=at(i+1,j),u=at(i,j+1),v=at(i+1,j+1);
-      weave[j===2?(i%3?2:1):(i+j)%4===0?3:(i+j)%2].push(...a,...u,...c,...u,...v,...c);
+      // Pale strips float across diagonal red and brown plaits (KM 3364).
+      // Repeat a small nested rectangle three times around the basket.
+      const col=i%8,edge=col<7&&(j===0||j===4||col===0||col===6);
+      const inset=j===2&&col>=2&&col<=4;
+      weave[edge||inset?0:(i%2?1:2)].push(...a,...u,...c,...u,...v,...c);
     }
     function faces(xyz,colour){
       const g=new T.Geometry();
@@ -22604,11 +22618,24 @@ if(spec.alexWalk?.trade){
       const x=r*Math.cos(a),z=r*Math.sin(a),y=.009+radius+(top?rise:0);
       b.add(_i(radius,8,6),colours[j%5],{p:[x,y,z]});
       if(!top)continue; // lower calyces turned out of sight
+      // A differently oriented blush per fruit, baked into the batch once.
+      const {position:pos,color}=b.list[b.list.length-1].attributes;
+      const ca=Math.cos(a+.7),sa=Math.sin(a+.7);
+      for(let i=0;i<pos.count;i++){
+        const cheek=((pos.getX(i)-x)*ca+(pos.getZ(i)-z)*sa)/radius;
+        const light=.74+.26*(pos.getY(i)-y)/radius;
+        const tint=mhStep(-.6,.85,cheek);
+        color.setXYZ(i,light*(color.getX(i)+.12*tint),
+          light*color.getY(i)*(1.55-1.34*tint),light*color.getZ(i)*(1.1-.56*tint));
+      }
       const point=(t,w,h)=>[x+w*Math.cos(t),y+h,z+w*Math.sin(t)];
       for(let k=0;k<6;k++){
         const t=a+k*Math.PI/3;
-        const l=point(t,.006,.024),m=point(t+Math.PI/6,.010,.035),n=point(t+Math.PI/3,.006,.024);
-        crown.push(...l,...m,...n,...n,...m,...l);
+        const u=t+Math.PI/3;
+        const base=point(t,.007,.023),next=point(u,.007,.023);
+        const l=point(t,.006,.029),m=point(t+Math.PI/6,.010,.035),n=point(u,.006,.029);
+        crown.push(...base,...l,...next,...next,...l,...n,
+          ...base,...next,...l,...next,...n,...l,...l,...m,...n,...n,...m,...l);
       }
     }
     faces(crown,'#803621');

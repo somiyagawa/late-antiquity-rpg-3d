@@ -130,3 +130,14 @@ Majcherek records Egyptian imitations of Cypriot Sigillata P40 in a sewer at Kom
 From the start, take one step east and one south, then face south at (438,403). Pause for the seller to lift a sample to chest height. Approach in continuous movement to expose more of the horizontal fibres. Step back to see the ends wound in. A passer-by interrupts the display. Also try facing north at (446,401) or west at (411,301).
 
 The University of Michigan describes how a reader could keep unused columns rolled up on either side of a second-century Iliad. P.Oxy. LVII 3900 attests a third-century Egyptian roll from Oxyrhynchus. The fibre directions follow the Met’s description of the inside and outside of a roll. The bands and thickness are exaggerated and the rolled diameter is held constant. The blank sample, stalls and two-handed sales gesture are speculative for Alexandria in 262 CE.
+
+### 2027-01-02　ザクロの籠を左右から見る
+
+カノーポス通りの (421,403) で南を向き、売り手が籠を上げるまで待つ。連続移動で台に近づくと籠を少し高く差し出す。台に沿って左右へ動くと片腕を引き、籠を傾けずに回す。実に残る萼と、片側の赤みが見える。一歩引けば胸元に戻す。
+
+- [P.Oxy. I 116.12](https://papyri.info/ddbdp/p.oxy;1;116) は[2世紀のオクシュリュンコス](https://papyri.info/hgv/28408)でザクロに言及する手紙。[カラニスの籠片 KM 3364](https://sites.lsa.umich.edu/color-roman-egypt/textiles-baskets/)（2〜4世紀）の斜めの赤・褐色の編み地に淡色の長方形が重なる意匠を小さく簡略化した。籠片の用途がザクロの販売だったかは不明。
+- [Pekmezci & Erkan, “Pomegranate”, p. 500](https://smfarm.cfans.umn.edu/sites/smfarm.cfans.umn.edu/files/2021-03/CommercialStorageHndbk66.pdf#page=511) は現生果の萼と果皮の色の比較に用いた。262年のアレクサンドリアの品種は特定できない。実の数、配色、店と売り手の動きは創作。
+
+Face south at (421,403) on Canopic Street. Wait for the seller to lift the basket, then approach in continuous mode. Sidestep along the counter to see the calyces and the blush on the fruit. The seller draws one arm back to turn the load while keeping it level. Step back to end the close view.
+
+P.Oxy. I 116.12 mentions pomegranates at second-century Oxyrhynchos. The pale nested rectangles over red and brown diagonal plaits simplify a pattern on KM 3364, a second- to fourth-century basket fragment from Karanis. Its use for selling fruit is unknown. Pekmezci and Erkan describe the calyx and rind of modern fruit. The cultivar in Alexandria in 262 CE is unknown. The number and colouring of the fruit, the stall and the handling are imagined.

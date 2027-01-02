@@ -48,13 +48,13 @@ function mhMarketVisit(visible,hero,dt,people){
     f.marketShowing=!!show;
     const trade=q.p.trade;
     const tilt=trade==='glass'||trade==='baskets'||trade==='jars';
-    if(tilt||trade==='cloth'||trade==='fish'||trade==='papyrus'){
+    if(tilt||trade==='cloth'||trade==='fish'||trade==='fruit'||trade==='papyrus'){
       // Centre of the adjacent tile is 1.238 away. Approach the counter
       // to inspect the opening, weave or catch. Withdraw to end the close view.
       let aim=show?1-mhStep(.93,1.21,depth):0;
       // At a pottery stall, move off axis to see the foot instead of the inside.
       if(trade==='jars')aim*=1-2*mhStep(.14,.40,Math.abs(yaw));
-      const control=tilt?'marketTip':trade==='fish'?'marketReach':'marketSpread';
+      const control=tilt?'marketTip':(trade==='fish'||trade==='fruit')?'marketReach':'marketSpread';
       const value=f[control]||0;
       const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
       f[control]=next;
@@ -81,7 +81,7 @@ function mhMarketPose(fig,time){
   // Display the roll at chest height so the seller can see over it.
   const height=paper?.688:glass?.71:fish?.612:kind==='cloth'?.669:.654;
   stock.position.set((glass?.025:0)+.028*turn,base+lift*(height-base),desk+lift*((paper?.295:.282)-desk));
-  stock.rotation.set(lift*(paper?-.14:glass?-.05:kind==='fruit'?.035:.18)*turn,.32*turn,(glass?.21:fish||kind==='fruit'?.032:.074)*turn);
+  stock.rotation.set(lift*(paper?-.14:glass?-.05:.18)*turn,.32*turn,(glass?.21:fish?.032:.074)*turn);
   o.body.position.set(0,.52,0);
   o.body.rotation.set(0,0,0);
   o.torso.scale.set(1,1,1);
@@ -94,6 +94,16 @@ function mhMarketPose(fig,time){
     o.torso.rotation.y+=.11*yaw;
     o.head.rotation.y=o.head.rotation.y*(1-look)+.72*yaw;
     o.head.rotation.x=o.head.rotation.x*(1-look)+look*(.028+.078*Math.sin(Math.PI*offer));
+  }
+  if(kind==='fruit'){
+    // Keep the load level. Draw one hand in on a turn so the far wrist
+    // stays in reach and the buyer can inspect the next fruit.
+    const reach=(fig.marketReach||0)*mhStep(.36,.94,offer);
+    const angle=stock.rotation.y*(1-reach)+reach*.64*Math.tanh(3*yaw);
+    stock.rotation.set(0,angle,0);
+    stock.position.z+=reach*(.042-.085*Math.abs(Math.sin(angle)));
+    stock.position.y+=.034*reach;
+    o.head.rotation.x+=.09*reach;
   }
   if(fish){
     // Bring the level tray forward only after the elbows have lifted it.

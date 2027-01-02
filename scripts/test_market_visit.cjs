@@ -257,6 +257,44 @@ function checkSeller(id,trade,sex,heading){
       assert.ok(Math.hypot(xyz.getX(i),xyz.getZ(i))<.102);
       assert.ok(xyz.getY(i)>=0&&xyz.getY(i)<.114);
     }
+    const colours=mesh.geometry.attributes.color;
+    const shades=new Set();
+    for(let i=0;i<xyz.count;i++)if(xyz.getY(i)>.08)shades.add(colours.getY(i));
+    assert.ok(shades.size>25,'missing fruit blush');
+    block(1,.65);
+    for(const hz of [10,30,60]){
+      let t=0;
+      function visit(seconds,v,u=0){
+        place(u,v);
+        for(let i=0;i<hz*seconds;i++){
+          const reach=f.marketReach||0;
+          mhMarketVisit([q],hero,1/hz,people);
+          f.update(1/hz,t+=1/hz);f.root.updateMatrixWorld(true);
+          checkGrip();
+          assert.ok(Math.abs(f.marketReach-reach)<=5/hz);
+          assert.equal(stock.children[0],mesh);
+          assert.equal(stock.rotation.x,0);
+          assert.equal(stock.rotation.z,0);
+          assert.ok(new O().applyMatrix4(stock.matrixWorld).y>=.18875-1e-6);
+        }
+      }
+      visit(2,1.238);
+      const start=stock.position.clone();
+      visit(1,.89);
+      assert.ok(stock.position.z>start.z+.04&&stock.position.y>start.y+.033);
+      visit(1,.89,.52);
+      assert.ok(stock.rotation.y>.54&&stock.position.z<start.z);
+      visit(1,.89,-.52);
+      assert.ok(stock.rotation.y<-.54);
+      visit(1,1.238);
+      assert.ok(Math.hypot(stock.position.y-start.y,stock.position.z-start.z)<.001);
+      visit(1,.89);
+      block(0,.68);visit(2,.89);
+      assert.ok(f.marketBlocked&&f.marketReach<.001&&f.marketBlend===0);
+      block(1,.68);visit(2,.89);
+      assert.ok(f.marketReach>.99);
+      visit(2,-1);
+    }
   }
   if(trade==='cloth'){
     const {position:xyz,color}=mesh.geometry.attributes;
@@ -401,4 +439,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
