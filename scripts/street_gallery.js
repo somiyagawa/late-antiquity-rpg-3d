@@ -79,6 +79,44 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_frogs', key:'scene_versepan', image:'./assets/scenes/versepan-2946f1f43c.jpg',
+      related:['scene_oxseats'],
+      title:['詩の一行はどれほど重い？','How much does a line of verse weigh?'],
+      period:['前405年にアテナイで上演された『蛙』を、3世紀のアレクサンドリアで読む想像図','Imagining a reader in third-century Alexandria with Frogs, first performed in Athens in 405 BCE'],
+      alt:['指先が青銅の天秤を中央でつるす。両端から鎖で下げた二枚の丸い皿は空なのに、左が低い。','Fingers suspend a bronze balance at its midpoint. Both round pans hang empty on chains, yet the left one dips.'],
+      caption:['両方の皿が空なのに、左が下がっています。アイスキュロスが詠んだのはスペルケイオス川。川を丸ごと載せたから、ぬれた羊毛のように詩が重くなった、とディオニュソスは言います。','Both pans are empty. Why does the left one sink? Aeschylus has named the river Spercheius. He put a whole river in the pan, jokes Dionysus, making his verse heavier like wool soaked in water.'],
+      evidence:['喜劇『蛙』では、アイスキュロスとエウリピデスが一句ずつ声に出し、言葉の重みを競います。絵の手本はヘルクラネウム出土の青銅製の等臂天秤。長さ53.3 cmの竿の両端に、同心円を刻んだ皿をつるします。','In Frogs, Aeschylus and Euripides speak a line each to test the weight of their words. The bronze balance from Herculaneum used as a model has a 53.3 cm beam with equal arms. Each pan bears concentric circles.'],
+      limits:['手本は紀元1世紀のイタリアの品です。初演の小道具の形はわかりません。実物の鎖は失われ、現在のひもは現代のものです。鎖の形、左を下げる演出、港を望む部屋は想像です。','The model comes from first-century Italy. It cannot tell us what the original stage prop looked like or place this balance in Alexandria. Modern cords replace lost chains. The links, the choice of the left pan and the harbour view are imagined.'],
+      source:['アリストパネス『蛙』1365–1369、1378–1388行','Aristophanes, Frogs 1365–1369 and 1378–1388'],
+      url:'https://www.greekmythology.com/sources/aristophanes/frogs/scales',
+      note:['ギリシア語本文。天秤を使う提案と、川を詠む最初の勝負。','Greek text of the challenge and the first contest, with the river verse.'],
+      textTitle:['ルーヴル美術館 ED 3007（Br 5223）','Musée du Louvre, ED 3007 (Br 5223)'],
+      textUrl:'https://collections.louvre.fr/ark:/53355/cl010258467',
+      textNote:['出土地、竿の長さ、各皿の四つの環と失われた鎖。','Findspot, beam length, four rings on each pan and missing chains.'],
+      additionalSources:[{
+        title:['『蛙』Hall・Geldart 校訂本（1907年）','Frogs, ed. Hall and Geldart (1907)'],
+        url:'https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0019.tlg009.perseus-grc2/card:1309/',
+        note:['1365–1369行。詩を言葉の重みで試す趣向。','Lines 1365–1369 introduce the test by weight.']
+      }]
+    },
+    {
+      id:'w_oxyrhynchus_theatre', key:'scene_oxseats', image:'./assets/scenes/oxseats-97101289a4.jpg',
+      cityId:'w_oxyrhynchus', city:['オクシリンコス','Oxyrhynchus'], photoKey:'plate_w_oxyrhynchus_theatre',
+      related:['scene_versepan','plate_w_oxyrhynchus_theatre'],
+      title:['オクシリンコスの劇場の地下通路','Under the seats at Oxyrhynchus'],
+      period:['中部エジプトのオクシリンコス、3世紀中ごろの想像図','Oxyrhynchus in Middle Egypt, imagined in the mid-third century'],
+      alt:['半円を描く石の客席。左の暗い通路から二人が出てくる。右の舞台の奥に赤みを帯びた柱が並ぶ。','Two spectators emerge from a shaded passage on the left. Curving stone benches face a stage backed by rose-coloured columns on the right.'],
+      caption:['左手の二人は、どこを通って来たのでしょう。客席の下には通路がありました。実測図に切り替えて、扇形に並ぶ客席と、まっすぐな舞台の位置を確かめてみましょう。','How did the two spectators on the left get here? Passages ran beneath the seats. Switch to the excavation plan and find the fan of seating opposite the straight stage.'],
+      evidence:['ピートリーが1922年に一部を発掘しました。劇場の直径は約120 m。半円形の客席とその下の通路があり、現地には花崗岩の柱が残っていました。柱が舞台を飾っていた可能性があります。','Petrie partially excavated this theatre in 1922. It measured about 120 m across, with passages beneath semicircular seating. Granite columns survived on site and may have framed the stage.'],
+      limits:['通路の出口と階段の位置、座席の段数、舞台の床や扉、柱の配置と背後の町並みは推定です。『蛙』と見比べられますが、この劇場での同作の上演は未確認です。','The passage opening, stairs, number of rows, stage floor, doors, column arrangement and townscape are conjectural. The link to Frogs invites comparison. A performance of that play here is unconfirmed.'],
+      source:['ユニヴァーシティ・カレッジ・ロンドン「オクシリンコスの劇場」','University College London, Oxyrhynchus, the theatre'],
+      url:'https://www.ucl.ac.uk/museums-static/digitalegypt/oxyrhynchus/theatre.html',
+      note:['客席の形、客席下の通路、花崗岩の柱と舞台の復元。','Seating, tunnels, granite columns and proposed stage decoration.'],
+      textTitle:['オックスフォード大学「発掘と出土品」劇場の項','University of Oxford, Site Excavations and Finds, The Theatre'],
+      textUrl:'https://oxyrhynchus.site.ox.ac.uk/site-excavations-and-finds',
+      textNote:['部分発掘の年、直径約400フィートという概算と平面図。','Year of partial excavation, approximate diameter of 400 feet and plan.']
+    },
+    {
       id:'papyrus_elements', key:'scene_circinus', image:'./assets/scenes/circinus-9818e1b349.jpg',
       related:['scene_portbend'],
       title:['蝋板に円を刻むコンパス','A compass tracing a circle in wax'],
