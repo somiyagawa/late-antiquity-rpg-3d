@@ -79,6 +79,39 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_john', key:'scene_ropebed', image:'./assets/scenes/ropebed-048be634b3.jpg',
+      related:['scene_durafont','study-lm_dura_church'],
+      title:['池のほとりの寝台','A bed beside the pool'],
+      period:['エルサレムを舞台とする物語と3世紀のシリアの壁画','A story set in Jerusalem and a third-century painting from Syria'],
+      alt:['石敷きの上に、短い脚のついた木枠の寝台。帯を縦横に渡した寝床の端に赤い布がある。','A short-legged wooden bed on stone paving. A red cloth lies at one end of a lattice of woven straps.'],
+      caption:['病人を支えていた寝台を、今度はその人が持ち上げて歩きます。ドゥラの壁画を右から左にたどると、横たわる姿と寝台を運ぶ姿が一枚の中に見えます。','First the bed supports the man. Then he carries it away. Read the Dura painting from right to left to see him twice, lying down and then walking with his bed.'],
+      evidence:['断片P52に残るのは第18章です。この絵の題材となった第5章8〜9節には、寝床（κράβαττον）を持ち上げる動作が出てきます。格子の手がかりはドゥラの洗礼室北壁に描かれた寝台です。','P52 preserves part of chapter 18. The scene here comes from chapter 5. John 5:8–9 describes lifting the bed (κράβαττον). The grid comes from the bed depicted on the north wall of the baptistery at Dura.'],
+      limits:['壁画をヨハネ第5章の場面とみるのは一説です。本文は寝台の構造を記しません。木枠に帯を張る作り方、布と池畔の舗装は想像です。','Identifying the mural with John 5 is one interpretation. The text gives no construction details. The straps stretched over wood, the cloth and the paving are conjectural.'],
+      source:['『ヨハネによる福音書』5章2〜9節（SBLGNT）','John 5:2–9, SBL Greek New Testament'],
+      url:'https://www.thekoinebible.com/text/sblgnt/john/05.html',
+      note:['池の場所と、寝床を取り上げて歩く場面。','The setting by the pool and the man taking up his bed and walking.'],
+      textTitle:['イェール大学美術館 1932.1202「中風の人の癒やし」','Yale University Art Gallery 1932.1202, Christ Healing the Paralytic'],
+      textUrl:'https://isaw.nyu.edu/exhibitions/edge-of-empires/highlights/christ-healing-paralytic',
+      textNote:['ニューヨーク大学古代世界研究所の展覧会解説。同じ人物を二度描く構成と聖書の典拠候補。','The NYU ISAW exhibition entry discusses the repeated figure and a possible biblical source.'],
+      additionalSources:[{title:['L. W. Hurtado「P52と聖名略記」','L. W. Hurtado, P52 and the Nomina Sacra'],url:'https://era.ed.ac.uk/retrieve/1470/P52_TB_article.pdf#page=1',note:['冒頭で断片の表裏に残る第18章の箇所を特定。','The introduction identifies passages from chapter 18 on both sides of the fragment.']}]
+    },
+    {
+      id:'lm_dura_church', key:'scene_durafont', image:'./assets/scenes/durafont-d88a6eeec5.jpg',
+      cityId:'dura', city:['ドゥラ・エウロポス','Dura-Europos'], photoKey:'study-lm_dura_church', related:['scene_ropebed','study-lm_dura_church'],
+      title:['星空の下の洗礼槽','A font beneath a painted sky'],
+      period:['シリア、ドゥラ・エウロポス、3世紀中頃','Dura-Europos, Syria, mid-third century CE'],
+      alt:['小部屋の奥の長方形の水槽を、柱で支えた天蓋が覆う。青地に白い点を散らした天蓋の下に羊飼いの絵がある。','At the end of a small room, columns support a canopy over a rectangular basin. A shepherd is painted beneath the white-dotted blue vault.'],
+      caption:['水槽の上を見上げてみましょう。天蓋の内側から部屋の天井へ、濃い青地に白い星のような点が続きます。同じ町のミトラス神殿にも、よく似た星空がありました。','Look up from the basin. White dots like stars speckle the deep blue of both the vault and the ceiling. A similar sky appeared in the town’s Mithraeum.'],
+      evidence:['第6室の西壁に沿って、防水仕上げの槽が設けられました。1932年の発掘写真にはその上の「善き羊飼い」が残り、向かって右の北壁には病人の癒やしが描かれていました。','A waterproofed basin stood against the west wall of Room 6. A 1932 excavation photograph shows the Good Shepherd above it. The healing scene occupied the north wall, to the viewer’s right.'],
+      limits:['この部屋を洗礼室とみる通説に沿った復元です。壁画の欠けた部分、色の鮮やかさ、光の入り方と水位は推定です。','This view follows the prevailing interpretation of the room as a baptistery. Missing areas of paint, colour intensity, lighting and water level are reconstructed.'],
+      source:['イェール大学美術館「キリスト教施設」','Yale University Art Gallery, Christian Building'],
+      url:'https://duraeuropos.artgallery.yale.edu/christian-building',
+      note:['洗礼室の平面図、天蓋と壁画の発掘写真、各壁の図像。','Plan, excavation photographs of the canopy and paintings, and placement of scenes.'],
+      textTitle:['C. Leon Angelo・J. Silver（2024）ドゥラのキリスト教施設、279〜281頁','C. Leon Angelo and J. Silver (2024), The Christian Building in Context, pp. 279–281'],
+      textUrl:'https://doi.org/10.1017/S1047759424000126',
+      textNote:['第6室の改造、天井と天蓋の青地と白点、同市の祭祀空間との比較。','Changes to Room 6, white dots on blue on both ceiling and vault, and parallels in local cult buildings.']
+    },
+    {
       id:'papyrus_thoth', key:'scene_votivebird', image:'./assets/scenes/votivebird-0f0f826df1.jpg',
       related:['plate_tuna_excavated_ibis','scene_tunasteps'],
       title:['木の胴に羽を描く','Painting feathers on wood'],
