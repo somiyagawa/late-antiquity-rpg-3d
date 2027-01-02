@@ -545,6 +545,44 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_epictetus', key:'scene_strigil', image:'./assets/scenes/strigil-916de1c287.jpg',
+      related:['scene_ancyra'],
+      title:['浴場へ持っていく垢かきと油瓶','A scraper and oil flask for the baths'],
+      period:['ローマ時代、紀元1〜2世紀の道具と2世紀の教え','Roman implements of the first and second centuries CE and a second-century teaching'],
+      alt:['布に載せた青銅の垢かきは、長い輪の柄から溝のある先が曲がって伸びる。右に青緑色の丸いガラス瓶。','A bronze scraper rests on a cloth. A curved channel extends from its long loop handle. A round blue-green glass flask stands to the right.'],
+      caption:['浴場で水をかけられたり、人に押されたりしたら？　『提要』第4節は、出かける前にそんな場面を思い浮かべておくよう勧めます。入浴とともに、自分の心を整えておくことも目的なのです。','What if someone splashes or shoves you at the baths? In section 4 of the Enchiridion, Epictetus advises picturing such moments before leaving home. One aim is to bathe. Another is to keep your composure.'],
+      evidence:['青緑色の瓶で油を運び、肌に塗った油をストリギリスと呼ぶ道具でぬぐい取りました。参考にした青銅製の垢かきは長さ22.8 cm。長方形の輪になった柄の中央に横棒があります。','Bathers carried oil in flasks, applied it to the skin and scraped it off with a strigil. The bronze example is 22.8 cm long. A crosspiece divides the rectangular loop of its handle.'],
+      limits:['第4節にこの道具の記述はありません。別々の収蔵品を組み合わせ、曲がり具合や金具を簡略化しました。背景は想像で、アレクサンドリアやアンキュラの出土品とは確認できません。','Section 4 does not describe these tools. The scene pairs two separate objects, simplifying the curve and fittings. The setting is imagined. Neither findspot is established here as Alexandria or Ancyra.'],
+      source:['エピクテトス『提要』第4節','Epictetus, Enchiridion, section 4'],
+      url:'https://classics.mit.edu/Epictetus/epicench.html',
+      note:['入浴の前に心の準備をするたとえ。','The bathhouse example of preparing the mind before acting.'],
+      textTitle:['メトロポリタン美術館 97.24','The Met, bronze strigil 97.24'],
+      textUrl:'https://www.metmuseum.org/art/collection/search/246704',
+      textNote:['一体で作られた柄と先端、柄の中央の仕切り。','One-piece construction and the crosspiece in the handle.'],
+      additionalSources:[{
+        title:['メトロポリタン美術館 17.194.191','The Met, glass aryballos 17.194.191'],
+        url:'https://www.metmuseum.org/art/collection/search/249435',
+        note:['ガラス瓶の両耳と青銅の提げ手、油と垢かきの使い方。','Glass loops, bronze bail and the use of oil with a strigil.']
+      }]
+    },
+    {
+      id:'w_ankyra_baths', key:'scene_ancyra', image:'./assets/scenes/ancyra-37faa198b9.jpg',
+      cityId:'w_ankyra', city:['アンキュラ','Ancyra'], photoKey:'study-w_ankyra_baths',
+      related:['scene_strigil','study-w_ankyra_baths'],
+      title:['アンキュラの大浴場へ続く柱廊','The portico leading to the baths at Ancyra'],
+      period:['ガラティア、紀元3世紀中頃の想像図','Galatia · imagined view in the mid-third century CE'],
+      alt:['葉飾りの柱が並ぶ日陰を二人が歩く。一人は腕に布を掛け、もう一人は腰に油瓶を下げている。右に土の運動場が広がる。','Two visitors walk in the shade of columns with leafy capitals. One carries a cloth and the other wears an oil flask at his belt. The exercise yard opens to the right.'],
+      caption:['二人の持ち物に注目してみましょう。浴場へ向かう柱廊の脇には、パライストラと呼ばれる運動場がありました。一辺が約95 mもある正方形の広場です。','Look at what the two visitors carry. Beside the walk to the baths lay a palaestra, an open exercise court measuring about 95 metres on each side.'],
+      evidence:['出土貨幣などから、大浴場はカラカラ帝の時代（211〜217年）の建設と考えられています。運動場の四辺を囲む柱廊には縦溝のない柱とコリント式の柱頭が使われました。','Coins and other finds suggest construction under Caracalla (211–217 CE). Porticoes with smooth shafts and Corinthian capitals surrounded all four sides of the court.'],
+      limits:['列柱の一部を描き、奥行きを縮めています。浴場正面の窓や屋根、壁の色、人物の服装と持ち物は推定です。『提要』の浴場をこの場所に特定することはできません。','The view shows part of the colonnade with compressed depth. Windows, roofs, colours, clothing and belongings are conjectural. The bath in the Enchiridion cannot be identified with this site.'],
+      source:['トルコ文化観光省「アンカラのローマ浴場」','Turkish Museums, Ankara Roman Bath'],
+      url:'https://turkishmuseums.kprod.kultur.gov.tr/museum/detail/1948-ankara-roman-bath/1948/4',
+      note:['運動場の規模と位置、出土貨幣による年代推定。','Dimensions and location of the court and dating based on coins.'],
+      textTitle:['Z. Tanrıverdi、アンカラのローマ浴場の建材研究（2018年）','Z. Tanrıverdi, Archaeometric Investigation of the Construction Materials of Roman (Caracalla) Bath in Ankara (2018)'],
+      textUrl:'https://etd.lib.metu.edu.tr/upload/12622897/index.pdf#page=84',
+      textNote:['第3.3節、図3.8〜3.9。平面と柱廊の構造。','Section 3.3, figs. 3.8–3.9. Plan and colonnade.']
+    },
+    {
       id:'papyrus_herodotus2', key:'scene_baris', image:'./assets/scenes/baris-9cb0b88f91.jpg',
       related:['scene_traianus'],
       title:['貨物船バリスの板を継ぐ','Joining the planks of a baris'],
@@ -783,6 +821,10 @@ const landmarkGallery = (() => {
       get sources(){
         const refs=[{title:this.sourceTitle,url:row.url,evidence:read('note')}];
         if(row.textUrl)refs.push({title:read('textTitle'),url:row.textUrl,evidence:read('textNote')});
+        for(const ref of row.additionalSources||[]){
+          const lang=sceneEnglish()?1:0;
+          refs.push({title:ref.title[lang],url:ref.url,evidence:ref.note[lang]});
+        }
         return refs;
       }
     };
