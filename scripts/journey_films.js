@@ -35,6 +35,15 @@ const films = (() => {
       note:['ストラボンはバビュロン付近から対岸に見えるピラミッドと、メンフィスの神殿を記した。ゲームより前の記述で、神殿と王墓を同じ画面に収めた構図や三世紀の岸辺は想像による。','Strabo describes pyramids visible across the river near Babylon and temples at Memphis. His account predates the game. The combined view of gateway and royal tombs and the third-century shore are imagined.'],
       links:[['Strabo 17.1.30–33','https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4:17.1/']]
     },
+    palmyra:{
+      name:['パルミラ','Palmyra','Πάλμυρα','Ⲡⲁⲗⲙⲩⲣⲁ'],
+      lines:[
+        ['ラクダが一頭、また一頭と通り過ぎる。','One by one, the camels pass.','Αἱ κάμηλοι παρέρχονται μία μετὰ μίαν.','Ⲛ̄ϭⲁⲙⲟⲩⲗ ⲙⲟⲟϣⲉ ⲟⲩⲁ ⲙⲛ̄ⲛ̄ⲥⲁ ⲟⲩⲁ.'],
+        ['あの塔は、一族の墓だ。','That tower is a family tomb.','Ὁ πύργος ἐκεῖνος τάφος ἐστὶ μιᾶς οἰκίας.','Ⲡⲉⲓⲡⲩⲣⲅⲟⲥ ⲡⲉ ⲡⲧⲁⲫⲟⲥ ⲛ̄ⲟⲩⲅⲉⲛⲟⲥ.']
+      ],
+      note:['パルミラの「墓の谷」には一族を葬る塔墓が並んだ。手前の塔の段状の基壇とアーチ形の壁龕は、紀元103年にエラハベルと兄弟たちが建てた墓の記録を参考にした。当地の関税碑文には荷を運ぶラクダも登場する。三世紀の隊商と塔を同じ視野に収めた構図、道筋、荷姿や光は想像による。','Family tombs rose above Palmyra’s Valley of the Tombs. The stepped base and arched niche of the nearest tower follow the tomb built by Elahbel and his brothers in 103 CE. The Palmyrene tariff mentions loaded camels. The view combining a third-century caravan and the towers, the route, packs and light are imagined.'],
+      links:[['Getty · Valley of the Tombs','https://www.getty.edu/research/exhibitions_events/exhibitions/palmyra/valley_of_tombs.html'],['Gawlikowski (2021) · pp. 39, 160–161, fig. 133','https://fundacja.irsa.com.pl/wp-content/uploads/2021/12/Gawlikowski-Tadmor-Palmyra.pdf#page=162']]
+    },
     redsea_ship:{
       name:['紅海','Red Sea','Ἡ Ἐρυθρὰ θάλασσα','Ⲧⲉⲣⲩⲑⲣⲁ ⲑⲁⲗⲁⲥⲥⲁ'],
       lines:[
@@ -112,7 +121,7 @@ const films = (() => {
 }
 `;
   let pane=null, leave=null;
-  const renderer=id=>id==='redsea_ship'?redSea:riverScene(id);
+  const renderer=id=>id==='palmyra'?valleyOfTombs():id==='redsea_ship'?redSea:riverScene(id);
   const duration=id=>id==='tigris'?12:9;
   const clock=s=>'0:'+String(Math.floor(s)).padStart(2,'0');
   function mount(){
@@ -287,8 +296,13 @@ const films = (() => {
       const previous=state.zoneId,city=announce?getCurrentZone()?.cityNodeId:null;
       const result=travel.apply(this,arguments);
       const arrived=state.zoneId;
-      const id=arrived==='alexandria_polis'?'alexandria':arrived;
-      if(announce&&previous!==arrived&&city!==id&&['alexandria','memphis','redsea_ship'].includes(id)){
+      const id=arrived==='alexandria_polis'?'alexandria':arrived==='palmyra_q_bel'?'palmyra':arrived;
+      // All three approach roads also carry Palmyra's cityNodeId.
+      // Count the road into town, but never a return from its own quarters.
+      const approach=id==='palmyra'&&(city!=='palmyra'||
+        ['route_syria','road_via_nova','v15_syrian_crossroads'].includes(previous));
+      if(announce&&previous!==arrived&&(approach||
+         (city!==id&&['alexandria','memphis','redsea_ship'].includes(id)))){
         queueMicrotask(()=>{
           if(pane||shown.has(id)||reduced.matches||state.zoneId!==arrived||
              state.currentTab!=='field'||fieldPaused()||document.hidden)return;

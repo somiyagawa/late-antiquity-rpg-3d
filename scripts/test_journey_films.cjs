@@ -13,11 +13,15 @@ const state={zoneId:'alexandria_polis',currentTab:'field',prologuePage:''};
 const ctx={state, SRC:{m2:{}}, matchMedia:()=>motion, fieldPaused:()=>paused,
   stopCurrentSpeech(){},stopAmbientBgm(){}, visible:()=>false, open:()=>{reads++},
   window:{enterZone(id){if(id!=='refused')state.zoneId=id;return 17}},
-  document:{querySelector:()=>null}, getCurrentZone:()=>({cityNodeId:state.zoneId}),
+  document:{querySelector:()=>null}, getCurrentZone:()=>({cityNodeId:
+    ['route_syria','v15_syrian_crossroads','road_via_nova','palmyra_q_bel','palmyra_bel_court'].includes(state.zoneId)
+      ?'palmyra':state.zoneId}),
   queueMicrotask:f=>tasks.push(f), record:id=>played.push(id)};
 // Substitute only the screen presentation to test the shipped travel decisions.
-vm.runInNewContext(hooks.replace(/  function play\(id,done,manual=false\)\{[\s\S]*?  function intro\(/,
-  '  function play(id){record(id)}\n  function intro(')+'\nthis.api=films;',ctx);
+const stub=hooks.replace(/  function play\(id,done,manual=false\)\{[\s\S]*?  function intro\(/,
+  '  function play(id){record(id)}\n  function intro(')+'\nthis.api=films;';
+const enterZone=ctx.window.enterZone;
+vm.runInNewContext(stub,ctx);
 const travel=(id,speak=true)=>assert.equal(ctx.window.enterZone(id,1,2,speak),17);
 const drain=()=>{while(tasks.length)tasks.shift()()};
 ctx.api.intro({journey:true});
@@ -33,4 +37,16 @@ assert.deepEqual(played,['tigris']);
 state.currentTab='map';travel('memphis');state.currentTab='field';drain();
 travel('redsea_ship');drain();travel('memphis');drain();travel('alexandria_polis');drain();
 assert.deepEqual(played,['tigris','memphis','redsea_ship','alexandria']);
+assert.ok(src.includes(fs.readFileSync(path.join(__dirname,'journey_palmyra.js'),'utf8')));
+for(const road of ['route_syria','v15_syrian_crossroads','road_via_nova','v15_euphrates_path']){
+  const target=road==='v15_euphrates_path'?'palmyra_q_bel':'palmyra';
+  const old=played.length;
+  ctx.window={enterZone};
+  vm.runInNewContext(stub,{...ctx});
+  travel('palmyra_bel_court',false);travel('palmyra_q_bel');drain();travel('palmyra');drain();
+  travel(road,false);motion.matches=true;travel(target);drain();motion.matches=false;
+  assert.equal(played.length,old);
+  travel(road,false);travel(target);drain();travel(road,false);travel(target);drain();
+  assert.deepEqual(played.slice(old),['palmyra']);
+}
 console.log('Journey films: opening, resume, reduced motion, map handoff, redirects, blocked and repeated visits OK.');
