@@ -79,6 +79,39 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_galen', key:'scene_specillum', image:'./assets/scenes/specillum-b7bb9fa898.jpg',
+      related:['scene_hallenstrasse'],
+      title:['薬を練る青銅のへら','A bronze spatula for mixing medicine'],
+      period:['ローマ時代、紀元1〜2世紀の器具','Roman instrument, first to second century CE'],
+      alt:['暗緑色の石板に細長い青銅の棒が斜めに置かれ、平たい左端に淡い黄色の軟膏がつく。右端は丸く膨らむ。','A slender bronze rod lies across a dark green stone. Pale ointment clings to its flat left end. The right end has a rounded swelling.'],
+      caption:['『自著について』にはガレノスが書いた本が並びます。では、医師の仕事場には本のほかに何があったのでしょう。別の著作で彼は、192年のローマの火災で蔵書とともに薬や医療器具も失ったと語ります。','In On My Own Books, Galen lists his writings. What else did a physician keep? In another work, On Avoiding Distress, he recalls losing medicines and medical instruments along with books in the fire at Rome in 192 CE.'],
+      evidence:['両端を見比べてください。長さ11.8 cmの青銅器（スペキルム）は、一端がへら状で、反対側が丸くなっています。こうした器具には、探り針のほか、薬や化粧料、顔料を混ぜたり塗ったりする用途も考えられます。','Compare the ends of this 11.8 cm bronze specillum. One is flat, the other rounded. Such tools may have served as probes or to mix and apply medicines, cosmetics and pigments.'],
+      limits:['ガレノスの所持品とは確認できず、アレクサンドリア出土とも断定できません。石板で軟膏を練る場面は用途の一例を想像したものです。器や巻物の配置、金属の光沢も推定です。','Neither ownership by Galen nor an Alexandrian findspot is established. Mixing ointment on a stone is one possible use. The arrangement of the pot and roll and the bronze finish are imagined.'],
+      source:['メトロポリタン美術館 17.230.96','The Met, 17.230.96'],
+      url:'https://www.metmuseum.org/art/collection/search/250623',
+      note:['青銅製のスペキルムの写真、寸法と用途の候補。','Photograph, dimensions and possible uses of the bronze specillum.'],
+      textTitle:['Gill・Whitmarsh・Wilkins 編『Galen and the World of Knowledge』序論','Gill, Whitmarsh and Wilkins, eds., Galen and the World of Knowledge, introduction'],
+      textUrl:'https://doi.org/10.1017/CBO9780511770623.003',
+      textNote:['ガレノスが悲嘆についての著作で述べた火災と損失。','The fire and losses described in Galen’s account of avoiding distress.']
+    },
+    {
+      id:'w_pergamon_galen', key:'scene_hallenstrasse', image:'./assets/scenes/hallenstrasse-58bc80434d.jpg',
+      cityId:'w_pergamon', city:['ペルガモン','Pergamon'], photoKey:'study-w_pergamon_galen',
+      related:['scene_specillum','study-w_pergamon_galen'],
+      title:['泉と店が並ぶアスクレピオスの参道','Shops and a fountain on the Sacred Way'],
+      period:['ペルガモン、紀元3世紀中頃の想像図','Pergamon, imagined in the mid-third century CE'],
+      alt:['石畳の両側に列柱が続く。右手で女性が壺に水をくみ、左の店の前を杖をついた人々が歩く。遠くに丘の上の市街。','Columns line a paved street. A woman fills a jug on the right. Visitors with walking sticks pass a shop on the left. The hilltop city rises in the distance.'],
+      caption:['ガレノスの故郷で、医神アスクレピオスの神域から町を振り返ってみましょう。杖をついてこちらへ歩く人たちの先には、神域の正門へ下りる階段があります。写真では門の先の中庭と劇場が見えます。','Look back towards Galen’s hometown from the sanctuary end of the road. The visitors coming towards you will descend steps to the gateway of Asklepios, god of healing. The photograph shows the courtyard and theatre beyond.'],
+      evidence:['ローマ帝政期に、神域に近い約120 mが列柱のある通りに整えられました。石を敷いた広場のような道に店が並び、泉もありました。','In the Roman imperial period the last 120 metres of the approach became a colonnaded street. Shops and a fountain bordered this broad paved space.'],
+      limits:['泉の位置と水口の形、店の商品、屋根や柱の細部、遠景の建物は推定です。水をくむ女性や参拝者は架空の人物です。','The placement and spout of the fountain, the merchandise, roof and column details and distant buildings are conjectural. The visitors and the woman filling her jug are imagined.'],
+      source:['C. G. Williamson「ペルガモンのアスクレピエイオン」','C. G. Williamson, The Asklepieion of Pergamon'],
+      url:'https://www.degruyterbrill.com/document/doi/10.1515/9783112274149-012/pdf#page=28',
+      note:['305〜306頁、図9a〜c。列柱通りの長さ、店と泉、市街への眺めと正門への階段。','Pages 305–306, fig. 9a–c. Street length, shops, fountain, view towards the city and steps to the entrance.'],
+      textTitle:['トルコ文化観光省「ベルガマのアスクレピオン遺跡」','Turkish Ministry of Culture and Tourism, Bergama Asklepion'],
+      textUrl:'https://muze.gov.tr/muzeler/bergama-asklepion-orenyeri',
+      textNote:['参道と正門、中庭、劇場の位置関係。','The approach, gateway, courtyard and theatre.']
+    },
+    {
       id:'papyrus_dyskolos', key:'scene_comedylamp', image:'./assets/scenes/comedylamp-6e4465cf0b.jpg',
       related:['scene_bostra'],
       title:['喜劇役者の姿をした吊りランプ','A hanging lamp shaped like a comic actor'],
