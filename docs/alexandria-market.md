@@ -161,3 +161,13 @@ G. Majcherek, [Alexandria Kom el-Dikka. Excavations and preservation work in the
 Face west at (406,323) or (411,303), or south at (408,298) on the harbour road. Approach in continuous mode once the flask is raised. Inspect the mouth, then move a little to either side along the counter and pause. The seller supports the body and neck while showing the underside. Look for the depression inside the pale ring that rests on the counter. Return to the centre to see the mouth again.
 
 The Met records an indented base for the third-century Egyptian flask 1980.211.2, possibly from the Fayum. Its provenance cannot be assigned to Alexandria. Strabo, Geography 16.2.25, reports a much earlier conversation with Alexandrian glassworkers. The depth of the recess, width of the bearing surface and shading are reconstructed. Turning an empty sample is an invented way to examine the form.
+
+### 2027-01-02　店先を人が横切るとき
+
+港へ向かう道の (406,323) から西のガラス店を向き、台まで一歩のところで待つ。瓶が上がった後、間を人がさっと横切ると、売り手は両手を胸元に引き、視線を手元に落とす。前が空けば持ち上げ直さずに見せる。客が立ち去ったり、荷車が間に入ったり、遮りが長引いたりすると台へ下ろす。16店に共通する動作で、台に身を寄せて品物を調べているときは、遮られるとすぐに下ろし始める。
+
+[ストラボン『地理誌』17.1.8](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:17.1.8/) はアレクサンドリアに騎馬や車の通れる街路があったと記す。これは物語より古い記述。[G. Majcherek のコム・エル＝ディッカ2018年調査](https://pamjournal.publisherspanel.com/article/136877/null) では2〜3世紀の建物で街路に面して開く店が確認された。両者を街路と商いが接する場面の参考にした。紀元262年にこの場所でガラスが売られたかは不明。人の通り方と売り手の所作、短い通過を見分ける0.34秒はゲームの演出。
+
+Face west at (406,323) on the harbour road and wait one step from the glass counter. Once the flask is up, a passer-by briefly crossing your view makes the seller draw both hands towards the chest and look down. The display resumes without another lift. Leaving, a passing wagon or a longer obstruction prompts the seller to put the sample down. This applies at all sixteen stalls. During close inspection any obstruction triggers immediate withdrawal.
+
+Strabo, Geography 17.1.8, describes Alexandrian streets suitable for riders and wheeled traffic, well before the story. G. Majcherek’s report on the 2018 Kom el-Dikka season identifies shops opening onto the street in a second- to third-century building. These sources inform the street setting. The glass stall here in 262 CE, the traffic, the gestures and the 0.34-second pause threshold are speculative.

@@ -419,6 +419,32 @@ function checkSeller(id,trade,sex,heading){
     assert.equal(f.marketBlend,0);
     hold(1.5);
     assert.equal(f.marketBlend,1);
+    // A short crossing draws the sample in without putting it down.
+    const out=stock.position.z;
+    block(0,.95);hold(.2);
+    assert.ok(f.marketBlocked&&!f.marketFocus&&f.marketShowing);
+    assert.equal(f.marketBlend,1);
+    assert.ok(stock.position.z<out-.035);
+    block(.4,.95);hold(.4);
+    assert.ok(f.marketFocus&&f.marketShowing&&f.marketDraw===0);
+    assert.ok(Math.abs(stock.position.z-out)<.001);
+    // Leaving during the pause must not make the seller reach after us.
+    block(0,.95);hold(.2);
+    place(0,1.7);hold(.1);
+    assert.ok(!f.marketShowing&&f.marketBlend<1);
+    hold(1.5);
+    assert.ok(f.marketDraw===0&&f.marketBlend===0);
+    place(0,1.24);block(.4,.95);hold(2);
+    // The same crossing lasting longer ends the visit.
+    block(0,.95);hold(1.7);
+    assert.ok(!f.marketShowing&&f.marketBlend===0);
+    block(.4,.95);hold(2);
+    // The cart behind a pedestrian must win regardless of list order.
+    block(0,.95);
+    const pole={...middle,radius:.13,vehicle:0};
+    people.push(pole);hold(.1);
+    assert.ok(f.marketBlocked&&!f.marketShowing&&f.marketBlend<1);
+    people.pop();block(.4,.95);hold(2);
     // A wheel at this offset blocks the display, a walker does not.
     block(.17,.78);hold(.2);
     assert.equal(f.marketBlend,1);
@@ -488,4 +514,4 @@ checkSeller(10755,'jars','f',0);
 checkSeller(10757,'papyrus','m',-Math.PI);
 checkSeller(10758,'jars','m',0);
 checkSeller(10760,'papyrus','f',0);
-console.log('Market: 16 sellers, flask mouth and recessed base, turn away and return, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');
+console.log('Market: 16 sellers, brief pedestrian pause, wagon priority, flask mouth and recessed base, turn away and return, level fruit basket and turn, papyrus unrolling, bowl finishes and reverse tilt, basket partitions and tilt, fish contact and reach, occlusion, resumption, glance, pause, sidestep, disengage and two-hand grip at 10/30/60 Hz OK');

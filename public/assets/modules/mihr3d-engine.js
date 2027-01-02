@@ -13137,6 +13137,7 @@ function mhMarketVisit(visible,hero,dt,people,buyerHeading){
     const f=q.it;
     if(!q.p.trade||!f)continue;
     f.marketBlocked=false;
+    f.marketCrossing=false;
     if(!hero||!f.root.visible)continue;
     const dx=hero.x-q.slot.x,dz=hero.z-q.slot.z;
     const sn=Math.sin(q.route.heading),cs=Math.cos(q.route.heading);
@@ -13153,7 +13154,12 @@ function mhMarketVisit(visible,hero,dt,people,buyerHeading){
         const along=x*dx+z*dz;
         if(along<=0||along>=length2)continue;
         const cross=x*dz-z*dx,r=p.radius+.025;
-        if(cross*cross<length2*r*r){f.marketBlocked=true;break}
+        if(cross*cross>=length2*r*r)continue;
+        f.marketBlocked=true;
+        // A wagon (even its narrow pole) or a close inspection
+        // needs a full stop. Check beyond the first pedestrian too.
+        f.marketCrossing=front>=1.08&&p.vehicle==null&&p.radius<=.11;
+        if(!f.marketCrossing)break;
       }
       if(f.marketBlocked)continue;
     }
@@ -13167,13 +13173,23 @@ function mhMarketVisit(visible,hero,dt,people,buyerHeading){
     // A sidestep along the counter is still a visit. Allow brief pivots
     // and use different angles to leave and return at the threshold.
     const front=f===chosen;
-    const away=front&&Number.isFinite(buyerHeading)&&
+    const away=(front||f.marketBlocked)&&Number.isFinite(buyerHeading)&&
       Math.cos(buyerHeading-q.route.heading)>(f.marketAway>0 ? .22 : .55);
     f.marketAway=away?Math.min(.25,(f.marketAway||0)+dt):0;
     const near=f.marketFocus=front&&(!away||(!!f.marketShowing&&f.marketAway<.22));
+    // Give a stationary customer a brief chance to see the same sample
+    // again. Never start or finish a lift behind someone passing by.
+    const crossing=f.marketCrossing&&!chosen&&!away&&f.marketShowing&&f.marketBlend===1&&
+      Math.hypot(hero.x-f.marketX,hero.z-f.marketZ)<.10;
+    f.marketPause=crossing?(f.marketPause||0)+dt:0;
+    const hold=crossing&&f.marketPause<.34;
+    if(hold||f.marketDraw){
+      const draw=f.marketDraw||0;
+      f.marketDraw=hold?Math.min(1,draw+dt*4):Math.max(0,draw-dt*3);
+    }
     // Let both hands settle on the counter before resuming idle work.
     // Otherwise the idle lift can take over halfway through putting it down.
-    if(!near&&(front||f.marketShowing))f.marketRest=1.8;
+    if(!near&&!hold&&(front||f.marketShowing))f.marketRest=1.8;
     else if(f.marketRest>0)f.marketRest=Math.max(0,f.marketRest-dt);
     const cover=f.marketCover||0;
     const rest=f.marketBlocked||f.marketRest>0;
@@ -13186,7 +13202,7 @@ function mhMarketVisit(visible,hero,dt,people,buyerHeading){
     f.marketLook=(f.marketLook||0)+(+near-(f.marketLook||0))*(1-Math.exp(-dt*6));
     f.marketYaw=(f.marketYaw||0)+((near?yaw:0)-(f.marketYaw||0))*(1-Math.exp(-dt*5));
     const show=near&&(f.marketWait>=.42||f.marketShowing);
-    f.marketShowing=!!show;
+    f.marketShowing=!!(show||hold);
     if(show&&f.marketBlend===1)f.marketRest=0;
     const trade=q.p.trade;
     if(trade==='glass'){
@@ -13210,7 +13226,7 @@ function mhMarketVisit(visible,hero,dt,people,buyerHeading){
       const next=Math.abs(aim-value)<1e-6?aim:value+(aim-value)*(1-Math.exp(-dt*5));
       f[control]=next;
     }
-    f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
+    if(!hold)f.marketBlend=Math.max(0,Math.min(1,(f.marketBlend||0)+dt*(show?1.05:-.83)));
   }
 }
 // Display a sample, check it, then place it back between the same goods.
@@ -13311,6 +13327,14 @@ function mhMarketPose(fig,time){
     const width=1+.35*open,run=.013*width;
     const depth=Math.sqrt(.013*.013+.014*.014-run*run);
     stock.scale.set(width,1,depth/.014);
+  }
+  // Ease the sample towards the chest before solving the two grips.
+  // Fade out above the counter even if the visitor leaves mid-gesture.
+  if(fig.marketDraw){
+    const draw=mhStep(0,1,fig.marketDraw)*offer;
+    stock.position.z-=.046*draw;
+    stock.position.y-=.024*draw;
+    o.head.rotation.x+=.075*draw;
   }
   // Solve the two arm segments in torso space. The elbow points down
   // and out, away from the vessel. Targets sit just outside its sides.
