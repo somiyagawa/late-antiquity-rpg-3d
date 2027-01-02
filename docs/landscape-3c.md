@@ -982,3 +982,15 @@ O.Mich. I 364, lines 1–5, records four donkey loads of barley at Karanis. The 
 Walk east from (13,6) to (14,6) in the fisher’s house. A bird stops pecking and turns away from the walker. Return to (11,6) and wait to see it forage again. The same response occurs in the linen workshop and the apartment house.
 
 Hamilton-Dyer (1997, pp. 326–329, abstract) identifies male and female domestic fowl at Roman Mons Claudianus in the Eastern Desert. McDonald (2024, section on Mons Claudianus) notes that deposition at the main external dumps ceased after the AD 150s. The finds offer a regional comparison only. They cannot place birds in particular Alexandrian homes in the mid-third century. Barnett et al. (1992, abstract §1) observed modern laying hens moving away from an approaching person. The locations, flock sizes, stride, response distances and timing are gameplay choices.
+
+### メンフィスの聖牛の耳と尾 / The ears and tail of Apis at Memphis
+
+プタハ神域南の中庭で、(84,37) から西へ一歩進み、牛の耳と鼻先を見比べてください。近い側の耳が先に後ろを向き、続いて首が少しそちらへ回ります。待つと首は正面に戻ります。反対側の (84,39) からも試せます。真後ろに立つと左右どちらにも首を向けません。尾を振り返すときは、先の房が少し遅れてついてきます。
+
+[ストラボン『地理誌』17.1.31](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:17.1.31/) が伝えるのは、聖所前の中庭でアピスを来訪者に見せることがあったという点です。[Marković 2018](https://journals.sagepub.com/doi/10.1177/0307513319856863) が指摘する通り、3世紀初頭以後の祭祀の継続は追いにくく、ゲームの時代にこの牛がいたかは不明です。
+
+[現代の牛の視野と真後ろの死角](https://www.grandin.com/references/safe.html) と、[成牛で測った尾の部位ごとの曲がり方の差](https://pmc.ncbi.nlm.nih.gov/articles/PMC12172803/) を参考にしました。耳から首へ移る反応とその範囲、尾を二つの部分に単純化して先端を0.13秒遅らせる動きは、観察しやすくするための演出です。
+
+In the south court, step west from (84,37) or (84,39). Watch the nearer ear turn back, then the muzzle turn slightly to that side. Wait for the head to settle. There is no preferred side directly behind the bull. The tuft trails the root as the tail changes direction.
+
+Strabo 17.1.31 describes occasional displays in a court. The evidence for continued worship after the early third century is fragmentary (Marković 2018). The presence of Apis here in the story period is uncertain. Modern comparisons concern the rear blind spot and variation in bending along the bovine tail. The order and range of the reactions, two-part tail and 0.13-second lag are staging choices.

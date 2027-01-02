@@ -125,6 +125,22 @@ for(const hz of [10,30,60]){
     hold(81,38-side,1);
     assert.ok(side*head.rotation.y<-.4,'fresh attention after culling');
   }
+  // Approach from each rear quarter. The ear leads the head, which
+  // settles without tracking a visitor in the blind spot.
+  for(const side of [-1,1]){
+    const ear=ears[side>0?1:0],z=38+side;
+    step({x:51,z:38},1/hz,t);
+    hold(83,z,.1);
+    assert.ok(side*ear.rotation.y>.53&&Math.abs(head.rotation.y)<.12);
+    hold(83,z,.6);
+    assert.ok(side*head.rotation.y>.31);
+    hold(83,z,2);
+    assert.ok(Math.abs(head.rotation.y)<.07);
+    hold(83.35,z,.7);
+    assert.ok(side*head.rotation.y>.23);
+    hold(84,38,1);
+    assert.ok(Math.abs(head.rotation.y)<.08);
+  }
   // Walk round the rear on either side, pause, then take a further step.
   for(const side of [-1,1]){
     const near=ears[side>0?1:0],far=ears[side>0?0:1];
@@ -152,6 +168,25 @@ for(const hz of [10,30,60]){
     assert.ok(near.rotation.y*side<-.15);
   }
 }
+// Compare a full swish with the undeformed tail at the same time.
+// Mesh coordinates above the bend stay fixed, with no cumulative drift.
+const {position:P,normal:N}=tail.geometry.attributes;
+step({x:72,z:38},.1,0);
+const rest=P.array.slice(),t0=1.86;
+step({x:81,z:38},.1,t0);
+const bent=P.array.slice();
+let displacement=0;
+for(let i=0;i<rest.length;i+=3){
+  if(rest[i+1]>=-.35)assert.equal(rest[i],bent[i]);
+  displacement=Math.max(displacement,Math.abs(rest[i]-bent[i]));
+  assert.ok(Math.abs(Math.hypot(N.array[i],N.array[i+1],N.array[i+2])-1)<.002);
+}
+assert.ok(displacement>.12&&displacement<.37,displacement);
+for(let i=0;i<80;i++)step({x:81,z:38},.05,i*.05);
+step({x:72,z:38},.1,4);
+assert.deepEqual(P.array,rest);
+step({x:81,z:38},.1,t0);
+assert.deepEqual(P.array,bent);
 city.dispose();
 assert.equal(disposed,meshes.length);
 console.log('Memphis Apis: entrance, settling, chewing, renewed attention, clearance, return and disposal OK',meshes.length,triangles);

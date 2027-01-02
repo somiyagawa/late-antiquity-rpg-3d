@@ -105,6 +105,29 @@ function mhApisCourt(group, site, mat, sink) {
       [-.48,-.154,.024,.025,.022],[-.82,-.136,.015,.016,.018]],soft,{rows:10,sides:7});
     oval(S,0,-.875,-.128,.051,.15,.044,dark);
   });
+  // Bend the lower tail and switch from their rest coordinates. Keep the
+  // existing mesh, its shadow and normals together, including the tuft.
+  const attr=tail.geometry.attributes;
+  const rest=attr.position.array.slice(),norm=attr.normal.array.slice();
+  const pivot=-.35;
+  // Allow for lateral displacement beyond the straight tail's sphere.
+  tail.geometry.boundingSphere.radius+=.38;
+  let lastBend=0;
+  function bendSwitch(angle){
+    if(angle===lastBend||(angle!==0&&Math.abs(angle-lastBend)<.004))return;
+    lastBend=angle;
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const pos=attr.position.array,n=attr.normal.array;
+    for(let i=0;i<rest.length;i+=3){
+      const y=rest[i+1]-pivot;
+      if(y>=0)continue;
+      pos[i]=rest[i]*c-y*s;
+      pos[i+1]=pivot+rest[i]*s+y*c;
+      n[i]=norm[i]*c-norm[i+1]*s;
+      n[i+1]=norm[i]*s+norm[i+1]*c;
+    }
+    attr.position.needsUpdate=attr.normal.needsUpdate=true;
+  }
   group.add(root);
   let look=0,wake=0,lastF=Infinity,lastS=Infinity,still=0;
   const listen=[0,0];
@@ -128,8 +151,16 @@ function mhApisCourt(group, site, mat, sink) {
     const alert=1-.87*mhStep(1.5,4.5,still);
     const near=alert*(1-mhStep(1.05,3.5,distance))*mhStep(-.75,.25,forward);
     const gain=1-Math.exp(-h*4);
-    wake+=(near-wake)*gain;
-    look+=(near*yt(Math.atan2(side,Math.max(.18,forward-.31)),-.64,.64)-look)*gain;
+    // The nearer ear leads a short glance. No side is chosen directly
+    // behind the animal, and a motionless visitor soon loses its attention.
+    const flank=mhStep(.22,.82,Math.abs(side))*(1-mhStep(1.46,1.96,distance));
+    const hearing=listen[1]-listen[0];
+    const glance=hearing*mhStep(.3,.85,Math.abs(hearing))*flank*(1-near);
+    const tracking=near*yt(Math.atan2(side,Math.max(.18,forward-.31)),-.64,.64);
+    wake+=(near+.44*Math.abs(glance)-wake)*gain;
+    // Release the glance as the visitor passes beyond the hindquarters.
+    const release=mhStep(.65,1.25,-forward);
+    look+=(tracking+.46*glance-look)*(1-Math.exp(-h*(4+5*release)));
     // Approx. 70 chews/min as a modern comparison (Atif et al. 2025).
     // Use one cycle for opening and lateral travel, a quarter turn apart.
     const phase=t*(Math.PI*70/30),chew=.5+.5*Math.cos(phase);
@@ -154,7 +185,13 @@ function mhApisCourt(group, site, mat, sink) {
       ears[i].rotation.set(-.28*turn,d*(1.07*turn-prick),
         d*(prick-.19+.27*turn+flick*(1-turn)));
     }
-    tail.rotation.z=.09*Math.sin(t*1.14)+.54*sweep*Math.sin(t*5.3);
+    const slow=.09*Math.sin(t*1.14),swing=.39*sweep*Math.sin(t*5.3);
+    tail.rotation.z=slow+swing;
+    // A loose tip follows the root through a reversal. Use elapsed time
+    // rather than frame history so a return from culling cannot snap it.
+    const lag=t-.13;
+    const follow=.55*Math.max(0,Math.sin(lag*.86))**14*Math.sin(lag*5.3);
+    bendSwitch((follow-swing-.3*slow)*(1-mhStep(5,8,distance)));
   }
   update.focus=focus;
   return update;
