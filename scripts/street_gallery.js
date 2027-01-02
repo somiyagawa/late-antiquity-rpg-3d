@@ -79,6 +79,40 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_pinakes', key:'scene_sillybos', image:'./assets/scenes/sillybos-5886ce3c33.jpg',
+      related:['scene_ephesushall','study-w_ephesus_celsus'],
+      title:['巻物を開かずに読む書名札','A title tag on a closed roll'],
+      period:['ローマ期エジプトの比較例（1〜3世紀）','Roman Egypt, first to third centuries CE, for comparison'],
+      alt:['机の上のパピルス巻物から細い札が垂れ、墨で ΙΛΙΑΔΟϹ と Β が二段に記されている。奥の筒には巻物が立つ。','A narrow label drapes over a papyrus roll. ΙΛΙΑΔΟϹ and Β appear in ink on separate lines. More rolls stand in a case behind it.'],
+      caption:['札の Β は「二」。目当ての作品をカリマコスの書誌で調べたら、今度は巻物の山から『イリアス』第2歌を探してみよう。外に書名札があれば、一巻ずつ開かずに選べます。','Β means two. Once you have looked up a work in the bibliography of Callimachus, how do you pick out Book 2 of the Iliad? A title tag lets you identify the roll without opening it.'],
+      evidence:['巻物の外には、パピルスや羊皮紙の札を貼るか結びました。オクシュリュンコス出土の書名札の一つには、ヘルマルコス『エンペドクレス論駁』第9巻とあります。','Papyrus or parchment tags could be glued or tied to rolls. One surviving tag from Oxyrhynchus identifies Book 9 of Against Empedocles by Hermarchus.'],
+      limits:['前3世紀の『ピナケス』より後の資料を使った作例です。『イリアス』第2歌と日付を記す実物は幅広く、読書メモの可能性があります。図の細い札、書体と二行の配置は創作です。','These examples postdate the third-century BCE Pinakes. The broad slip naming Iliad 2 with a date may have been a reading note. The narrow label with this wording, script and line break is imagined.'],
+      source:['オックスフォード大学「書記と学者」書名と札の節','Oxford, Scribes and Scholars, Book Titles and Tags'],
+      url:'https://oxyrhynchus.site.ox.ac.uk/scribes-and-scholars',
+      note:['書名札（シッリュボス）の材質、留め方と、読書メモとの区別。','Materials and attachment of a sillybos and its distinction from a reading note.'],
+      textTitle:['書名札 P.Oxy. XLVII 3318','Title tag, P.Oxy. XLVII 3318'],
+      textUrl:'https://papyri.info/current/59981',
+      textNote:['1〜2世紀のパピルス製の札。作品名と巻数。','First- or second-century papyrus title tag with book number.'],
+      additionalSources:[{
+        title:['『イリアス』の紙片 P.Oxy. XXXI 2605','Iliad slip, P.Oxy. XXXI 2605'],
+        url:'https://papyri.info/current/60895',
+        note:['3世紀のオクシュリュンコス。用途は未確定。','Third-century Oxyrhynchus. Its purpose is uncertain.']
+      }]
+    },
+    {
+      id:'w_ephesus_celsus', key:'scene_ephesushall', image:'./assets/scenes/ephesushall-bfd776d279.jpg',
+      cityId:'w_ephesus', city:['エフェソス','Ephesus'], related:['scene_sillybos'],
+      title:['ケルスス図書館の高い書架','Raised shelves in the Library of Celsus'],
+      period:['エフェソス、2世紀の室内を想定','Ephesus, imagined second-century CE interior'],
+      alt:['大理石の床で待つ読者の前で、係の人が柱の立つ高い台に上がり、壁のくぼみに収めた棚から巻物を取り出す。','A reader waits on the marble floor. An attendant on a raised platform between columns takes a roll from a shelf recessed into the wall.'],
+      caption:['二人の足元を見比べてください。書架の前には、床から約94センチも高い台が続いていました。台の上に立てば、壁の奥に並ぶ巻物にも手が届きます。','Compare where the two men stand. A platform about 94 cm above the floor ran along the walls. Standing on it brings the rolls in the recesses within reach.'],
+      evidence:['大広間の三方に柱を支える台が巡り、下段には南北の壁に各三つ、西壁に四つの長方形の壁龕がありました。図は側壁の一部です。','A continuous podium supported columns on three sides of the hall. The lower tier had three rectangular recesses on each side wall and four on the west wall. This view shows part of a side wall.'],
+      limits:['大理石の色と模様、木棚の段数、蔵書の量、係の人が読者のために本を取る場面は推定です。エジプトの書名札は比較資料です。','The marble colours and veining, wooden shelving, number of rolls and service by an attendant are conjectural. The Egyptian title tag is a comparison.'],
+      source:['M. Mamoli『古代図書館の復元理論に向けて』第3.1.10節','M. Mamoli, Towards a Theory of Reconstructing Ancient Libraries, §3.1.10'],
+      url:'https://repository.gatech.edu/bitstreams/0dfbc56d-eafd-461e-b995-ef33c92946e0/download#page=181',
+      note:['図3.31〜34。広間の平面、壁龕、台の断面と柱の痕跡。','Figs. 3.31–34. Hall plan, wall niches, podium section and evidence for the columns.']
+    },
+    {
       id:'papyrus_odyssey', key:'scene_distaff', image:'./assets/scenes/distaff-49a58554e4.jpg',
       related:['scene_dyeport','study-w_tyre_purple'],
       title:['ヘレネの金の糸紡ぎ棒と銀の籠','Helen’s gold distaff and silver basket'],
