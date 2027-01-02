@@ -68,4 +68,16 @@ travel(pier,false);paused=true;travel(rome);drain();paused=false;
 assert.equal(played.length,start);
 for(let n=0;n<2;n++){travel(pier,false);travel(rome);drain();}
 assert.deepEqual(played.slice(start),[rome]);
+assert.ok(src.includes(fs.readFileSync(path.join(__dirname,'journey_ephesus.js'),'utf8')));
+const ephesus='w_ephesus', before=played.length;
+for(const other of ['inn_w_ephesus','house_w_ephesus','outside']){
+  travel(other,false);travel(ephesus);drain();
+}
+travel(pier,false);travel(ephesus,false);drain();
+travel(pier,false);motion.matches=true;travel(ephesus);drain();motion.matches=false;
+travel(pier,false);travel(ephesus);travel('outside',false);drain();
+travel(pier,false);paused=true;travel(ephesus);drain();paused=false;
+assert.equal(played.length,before);
+for(let n=0;n<2;n++){travel(pier,false);travel(ephesus);drain();}
+assert.deepEqual(played.slice(before),[ephesus]);
 console.log('Journey films: opening, resume, reduced motion, map handoff, redirects, blocked and repeated visits OK.');

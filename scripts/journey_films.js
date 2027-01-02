@@ -62,6 +62,15 @@ const films = (() => {
       note:['ローマ出土の河神像《ティベリス》（紀元75〜150年ごろか）の台座には、短衣姿の三人が舟を曳き、船上で一人が櫂を持つ姿がある。麦の輸送と船首寄りの曳航用の柱は、4世紀末〜5世紀初めに放棄されたフィウミチーノ1号船の復元を参考にした。浮彫の積荷は特定できない。三世紀の川岸、麦袋の並べ方、綱の長さ、歩調と夕景は想像による。','On the base of the Tiber statue from Rome (possibly AD 75–150), three men in tunics tow a boat while a fourth holds an oar aboard. Grain transport and the forward towing mast draw on the reconstruction of Fiumicino 1, abandoned in the late fourth or early fifth century. The relief does not establish the cargo. The third-century riverbank at dusk, arrangement of grain sacks, rope lengths and gait are imagined.'],
       links:[['Louvre · Le Tibre, Ma 593','https://collections.louvre.fr/ark:/53355/cl010278935'],['Parco archeologico di Ostia antica · Fiumicino 1','https://ostiaantica.cultura.gov.it/i-relitti-di-fiumicino/']]
     },
+    w_ephesus:{
+      name:['エフェソスの図書館','Library of Ephesus','Ἡ ἐν Ἐφέσῳ βιβλιοθήκη','Ⲡⲙⲁ ⲛ̄ⲛ̄ϫⲱⲱⲙⲉ ϩⲛ̄ Ⲉⲫⲉⲥⲟⲥ'],
+      lines:[
+        ['九段の階段から、鳩が飛び立つ。','Doves rise from the nine steps.','Περιστεραὶ ἀπὸ τῶν ἐννέα βαθμῶν ἀναπέτονται.','Ϩⲉⲛϭⲣⲟⲟⲙⲡⲉ ⲥⲉϩⲏⲗ ⲉϩⲣⲁⲓ̈.'],
+        ['父ケルススの墓の上に、息子が図書館を建てた。','A son built this library over the tomb of his father, Celsus.','Ὁ υἱὸς ὑπὲρ τὸν τοῦ Κέλσου τάφον βιβλιοθήκην ᾠκοδόμησεν.','Ⲁ ⲡϣⲏⲣⲉ ⲕⲱⲧ ⲙ̄ⲡⲙⲁ ⲛ̄ⲛ̄ϫⲱⲱⲙⲉ ϩⲓϫⲙ̄ ⲡⲧⲁⲫⲟⲥ ⲙ̄ⲡⲉϥⲉⲓⲱⲧ ⲕⲉⲗⲥⲟⲥ.']
+      ],
+      note:['2世紀、アクィラは父ケルススを記念し、その墓室の上に図書館を建てた。大理石の正面は幅21 m、高さ16 m余り。1970〜78年に古材と補材で再建された姿をもとに、九段の階段、上下各八本の柱、中央の三角破風と左右の弧形の破風を描いた。3世紀半ばを想定し、後代の噴水施設は描いていない。像の欠損部、周囲の建物、色、鳩と朝の光は想像で補った。','In the second century Aquila built the library over the burial chamber of his father Celsus in his honour. Its marble front measures 21 m across and over 16 m high. The nine steps, eight columns on each level and triangular pediment between two curved ones follow the façade rebuilt in 1970–78 with ancient and new material. The scene imagines the mid-third century, before the later fountain. Missing parts of statues, neighbouring buildings, colours, doves and morning light are conjectural.'],
+      links:[['ÖAW · Celsus Library','https://www.oeaw.ac.at/en/news/preserving-world-cultural-heritage-austrian-researchers-start-conservation-of-the-celsus-library-in-ephesos'],['Open University · Fig. 4','https://www.open.edu/openlearn/mod/oucontent/view.php?extra=longdesc_id9&id=21412&printable=1']]
+    },
     redsea_ship:{
       name:['紅海','Red Sea','Ἡ Ἐρυθρὰ θάλασσα','Ⲧⲉⲣⲩⲑⲣⲁ ⲑⲁⲗⲁⲥⲥⲁ'],
       lines:[
@@ -139,7 +148,8 @@ const films = (() => {
 }
 `;
   let pane=null, leave=null;
-  const renderer=id=>id==='w_rome'?tiberTow():
+  const renderer=id=>id==='w_ephesus'?celsusSteps():
+    id==='w_rome'?tiberTow():
     id==='dendera_hall'?denderaPronaos():
     id==='palmyra'?valleyOfTombs():id==='redsea_ship'?redSea:riverScene(id);
   const duration=id=>id==='tigris'?12:9;
@@ -324,9 +334,10 @@ const films = (() => {
       // Only the two outer doorways reveal the pronaos. Returning from
       // the hall of appearances is not a new discovery.
       const entrance=previous==='dendera_temple'&&arrived==='dendera_hall';
-      // Only the west pier route travels via Portus and the lower Tiber.
-      const upTiber=previous==='w_piraeus'&&arrived==='w_rome';
-      if(announce&&previous!==arrived&&(upTiber||entrance||approach||
+      // Piraeus west pier via Portus or east pier to Ephesus.
+      // A return from a house or inn is not a fresh voyage.
+      const sailing=previous==='w_piraeus'&&(arrived==='w_rome'||arrived==='w_ephesus');
+      if(announce&&previous!==arrived&&(sailing||entrance||approach||
          (city!==id&&['alexandria','memphis','redsea_ship'].includes(id)))){
         queueMicrotask(()=>{
           if(pane||shown.has(id)||reduced.matches||state.zoneId!==arrived||
