@@ -43,6 +43,8 @@ async function test() {
   assert.equal(g.artKeyForDiscovery({id:'w_athens_parthenon'}),'plate_w_athens_parthenon');
   const slot = byId('discoveryReconstruction');
   for (const [id, key, link, refs] of [
+    ['papyrus_dyskolos','scene_comedylamp','scene_bostra',2],
+    ['w_bostra_theatre','scene_bostra','scene_comedylamp',1],
     ['papyrus_epictetus','scene_strigil','scene_ancyra',3],
     ['w_ankyra_baths','scene_ancyra','scene_strigil',2],
     ['papyrus_herodotus2','scene_baris','scene_traianus',2],
@@ -64,7 +66,7 @@ async function test() {
     assert.equal(rows.length, 1);
     const row = rows[0];
     assert.equal(row.sources.length, refs);
-    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='w_ankyra_baths'?'w_ankyra':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
+    assert.equal(row.cityId, id.startsWith('papyrus_')?'alexandria':id==='w_bostra_theatre'?'w_bostra':id==='w_ankyra_baths'?'w_ankyra':id==='lm_babylon_riverside'?'babylon':id==='philae_hadrian'?'philae':id==='elephantine_q_syene_border'?'elephantine':id==='w_athens_agora'?'w_athens':'kellis');
     const bytes = fs.readFileSync(path.join(__dirname, '../public', row.image));
     assert.ok(bytes.length < 160 * 1024 && bytes[0] === 255 && bytes[1] === 216);
     for (const lang of ['en','grc','cop','ja']) {
@@ -118,6 +120,7 @@ async function test() {
       renderDiscoveryReconstruction:()=>{throw Error('unexpected fallback');}
     });
   for(const [roll,shelf,key] of [
+    ['dyskolos','drama','scene_comedylamp'],
     ['epictetus','philosophy','scene_strigil'],
     ['herodotus2','history','scene_baris'],
     ['isis','egypt','scene_sistrum'],
@@ -130,8 +133,8 @@ async function test() {
     assert.ok(byId('discoveryDiagram').innerHTML.includes('papyrusCol'));
     assert.equal(slot.children[0].children[0].src,landmarks.find(r=>r.key===key).image);
   }
-  assert.equal(knowledge,6);
-  assert.equal(saves,6);
-  console.log('Ancyra, Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
+  assert.equal(knowledge,7);
+  assert.equal(saves,7);
+  console.log('Bostra, drama, Ancyra, Babylon, history, Philae, Athens, Syene, Kellis, Egypt, philosophy, astronomy and medicine shelves, sources, comparison, lazy loading and fallback OK');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

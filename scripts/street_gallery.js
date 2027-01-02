@@ -79,6 +79,36 @@
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_dyskolos', key:'scene_comedylamp', image:'./assets/scenes/comedylamp-6e4465cf0b.jpg',
+      related:['scene_bostra'],
+      title:['喜劇役者の姿をした吊りランプ','A hanging lamp shaped like a comic actor'],
+      period:['ローマ時代、紀元2世紀の土製ランプ','Roman terracotta lamp, second century CE'],
+      alt:['横たわる仮面の役者を赤橙色の粘土で表したランプ。腰の上に吊り輪があり、足元の灯芯に火がともる。','An orange clay lamp depicts a reclining masked actor. A loop rises over his waist. A wick burns at his feet.'],
+      caption:['役者の足元と頭の先を見比べてください。どちらの端にも灯芯を出す口があります。腰の上に突き出した輪は、ランプを吊るすためのものです。','Look beyond the actor’s feet and then past his head. Each end has a nozzle for a wick. The loop above his waist lets the lamp hang.'],
+      evidence:['全長16.7 cmの型作りのランプです。喜劇の仮面は舞台を離れ、暮らしの道具も飾りました。一方、『気むずかし屋』を伝えるボドメル・パピルス第4番は、メナンドロスの喜劇三作を綴じた冊子本の一部です。','The mould-made lamp is 16.7 cm long. A comic mask could decorate a household object far from the stage. The text of Dyskolos survives in Papyrus Bodmer IV, part of a bound papyrus book of three comedies by Menander.'],
+      limits:['この役者をクネモンと特定する根拠はありません。アレクサンドリア出土とも確認できません。表情と衣のひだを描き起こし、片側だけに火をともし、背景に巻物を添えました。巻物は冊子本の写しではありません。','The mask does not identify Knemon. An Alexandrian findspot is unconfirmed. The expression and folds are interpreted. The single flame and background roll are imagined. The roll does not represent the Bodmer codex.'],
+      source:['メトロポリタン美術館 17.194.1810','The Met, 17.194.1810'],
+      url:'https://www.metmuseum.org/art/collection/search/250236',
+      note:['収蔵記録と写真で、仮面、二つの灯口、材質と寸法を確認。','Catalogue and photograph of the mask, paired nozzles, clay and dimensions.'],
+      textTitle:['ジュネーヴ大学 Bodmer Lab「メナンドロス冊子本」','University of Geneva, Bodmer Lab, Menander Codex'],
+      textUrl:'https://bodmerlab.unige.ch/constellations/menandre',
+      textNote:['パピルス第4・25・26番が一冊をなすこと。','Papyri Bodmer IV, XXV and XXVI form a single volume.']
+    },
+    {
+      id:'w_bostra_theatre', key:'scene_bostra', image:'./assets/scenes/bostra-86e5e79ddf.jpg',
+      cityId:'w_bostra', city:['ボストラ','Bostra'], photoKey:'study-w_bostra_theatre',
+      related:['scene_comedylamp','study-w_bostra_theatre'],
+      title:['ボストラの舞台に開く三つの扉','Three stage doors at Bostra'],
+      period:['アラビア州、紀元3世紀中頃の想像図','Province of Arabia, imagined in the mid-third century CE'],
+      alt:['三層の明るい列柱と三つの出入口を背に、二人が腰掛けを運ぶ。低い舞台の正面に角形と丸いくぼみが交互に並ぶ。','Two men carry a stool before three tiers of pale columns and three doorways. Rectangular and rounded recesses alternate along the low stage front.'],
+      caption:['右の扉へ腰掛けを運ぶ二人の足元から、舞台の縁をたどってみましょう。低い壁のくぼみは角形、半円形と交互に続きます。客席の写真に切り替えると、役者が向き合った空間がわかります。','Follow the edge of the stage below the men carrying a stool towards the right door. Its low wall alternates rectangular and semicircular recesses. Switch to the photograph of the seating to see what the actors faced.'],
+      evidence:['客席に向かって開く扉は三つ。背後の壁の曲線に沿って大理石の列柱が三層に重なりました。柱頭や梁の装飾から、舞台背面の装飾はセウェルス朝期（193〜235年）とされています。','Three doors faced the audience. Three tiers of marble columns followed the curves of the stage wall. The capitals and entablature date its decoration to the Severan period (193–235 CE).'],
+      limits:['現存する柱などをもとに部分的に復元されたのは最下層です。図の柱の本数、上層の細部、像の配置、色彩と作業風景は推定です。この劇場で『気むずかし屋』が上演されたかはわかりません。','Only part of the lowest order has been reconstructed from surviving columns. The column count, upper details, placement of statues, colours and stagehands are conjectural. A performance of Dyskolos here is unconfirmed.'],
+      source:['フランス文化省「ボスラの劇場」','French Ministry of Culture, Théâtre de Bosra'],
+      url:'https://archeologie.culture.gouv.fr/bosra/fr/theatre',
+      note:['建築解説の舞台前面と背面の構造、列柱と装飾の年代。','Architectural description of the stage front, rear wall, colonnades and dating of the decoration.']
+    },
+    {
       id:'papyrus_epictetus', key:'scene_strigil', image:'./assets/scenes/strigil-916de1c287.jpg',
       related:['scene_ancyra'],
       title:['浴場へ持っていく垢かきと油瓶','A scraper and oil flask for the baths'],
