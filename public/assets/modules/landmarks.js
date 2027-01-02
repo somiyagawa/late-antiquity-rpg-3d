@@ -545,6 +545,44 @@ const landmarkGallery = (() => {
   // evidence and need not coincide with the date of the player's visit.
   const closeStudies = [
     {
+      id:'papyrus_elements', key:'scene_circinus', image:'./assets/scenes/circinus-9818e1b349.jpg',
+      related:['scene_portbend'],
+      title:['蝋板に円を刻むコンパス','A compass tracing a circle in wax'],
+      period:['3世紀のアレクサンドリアで、前300年ごろの『原論』を読む想像図','Reading the Elements (c. 300 BCE) in third-century Alexandria, imagined'],
+      alt:['指でつまんだ金属のコンパス。左の針を蝋板に立て、右の針で円を刻む。窓の向こうには港と灯台が見える。','Fingers grip the hinge of a metal compass. The left point anchors it in wax while the right traces a circle. A lighthouse overlooks the harbour beyond.'],
+      caption:['針の間を開いたまま、左の針を円周に移してみましょう。右の針も円周に置くと、針と針を結ぶ直線が、円にぴったり収まる正六角形の一辺になります。','Keep the opening fixed. Move the left point onto the circle and bring the right point down on the circle too. The straight line between the tips is one side of a regular hexagon inscribed in the circle.'],
+      evidence:['『原論』第4巻命題15は、円周上の一点を中心に同じ半径の円をもう一つ描きます。命題の系によれば、内接する正六角形の一辺は円の半径と等しくなります。','In Book IV, proposition 15, Euclid draws a second circle of the same radius with its centre on the first circle. The corollary gives the length of each side of the inscribed regular hexagon as the radius.'],
+      limits:['平たい二本の脚はポンペイの出土品を参考にしました。エジプトに伝わる学習用の蝋板には掛け算の表があります。この板に円を描く場面、青銅色の仕上げ、港を望む部屋は創作です。','The two flat legs follow a find from Pompeii. A school tablet from Egypt preserves multiplication tables. Drawing a circle on wax here, the bronze finish and the room above the harbour are imagined.'],
+      source:['エウクレイデス『原論』第4巻命題15とその系','Euclid, Elements IV.15 and corollary'],
+      url:'https://mathcs.clarku.edu/~djoyce/elements/bookIV/propIV15.html',
+      note:['正六角形の作図と証明。D. E. Joyce 版。','Construction and proof, edited by D. E. Joyce.'],
+      textTitle:['ナポリ国立考古学博物館 76679、ガリレオ博物館解説、7頁','Naples, National Archaeological Museum 76679, Museo Galileo notes, p. 7'],
+      textUrl:'https://brunelleschi.imss.fi.it/esplora/compasso/dswmedia/risorse/testi_completi_eng.pdf#page=7',
+      textNote:['1世紀のポンペイから出土した両針のコンパス。建築や壁面装飾にも使われた道具です。','A first-century two-point compass from Pompeii, a tool also used in building and wall decoration.'],
+      additionalSources:[{
+        title:['大英図書館 Add MS 34186（P.Lond.Lit. 253）','British Library, Add MS 34186 (P.Lond.Lit. 253)'],
+        url:'https://searcharchives.bl.uk/catalog/032-002025171',
+        note:['2世紀のエジプトのギリシア語練習帳。木製の蝋板二枚を合わせたものです。','A pair of wooden wax tablets with Greek school exercises from second-century Egypt.']
+      }]
+    },
+    {
+      id:'w_rome_portus', key:'scene_portbend', image:'./assets/scenes/portbend-9a3f5c38ba.jpg',
+      cityId:'w_rome', city:['ローマ','Rome'], photoKey:'plate_w_rome_portus',
+      related:['scene_circinus','plate_w_rome_portus'],
+      title:['ポルトゥスの岸壁と倉庫','Quays and warehouses at Portus'],
+      period:['ローマの外港ポルトゥス、3世紀中ごろの想像図','Portus, the seaport of Rome, imagined in the mid-third century'],
+      alt:['帆を畳んだ木造船が岸壁に綱でつながれ、壺の脇を荷担ぎが歩く。石の岸壁に沿って赤瓦の倉庫が奥へ折れ曲がる。','A wooden ship with its sail furled lies moored by a porter and rows of jars. Tiled warehouses follow the angle of the stone quay.'],
+      caption:['船をつなぐ綱の先から、岸壁の縁を奥へたどってください。途中で向きが変わります。衛星画像に切り替えると、こうした角が内港をぐるりと囲む様子を上から見渡せます。','Follow the mooring lines to the quay and trace its edge into the distance. See where it changes direction? Switch to the satellite image to find the corners all around the inner harbour.'],
+      evidence:['トラヤヌス帝が2世紀初めに加えた六角形の内港は約33ヘクタール。船を着けられる場所が増えました。港では外洋船の荷を小船に積み替え、ティベリス川をさかのぼってローマへ運びました。','Trajan added a hexagonal inner basin of about 33 hectares early in the second century, making room for more ships to berth. At Portus, cargo passed from seagoing vessels to smaller craft for the journey up the Tiber to Rome.'],
+      limits:['倉庫の並び、岸壁の長さ、係船柱、船と積荷は模式的に描きました。『原論』の正六角形と形を比べられますが、設計者がこの命題を使ったかは不明です。','The warehouse layout, quay lengths, mooring posts, ship and cargo are schematic. Compare the outline with the hexagon in the Elements. We do not know whether the designers used this proposition.'],
+      source:['オスティア・アンティカ考古学公園「クラウディウスとトラヤヌスの港」','Ostia Antica Archaeological Park, Imperial Harbours of Claudius and Trajan'],
+      url:'https://ostiaantica.cultura.gov.it/en/sites/imperial-harbours-of-claudius-and-trajan/',
+      note:['内港の面積と形、倉庫群、ローマへ荷を運ぶ船の役割。','Basin area and shape, warehouse complexes and the vessels that carried goods to Rome.'],
+      textTitle:['同公園「ポルトゥスの皇帝宮殿」','Ostia Antica Archaeological Park, The Imperial Palace of Portus'],
+      textUrl:'https://ostiaantica.cultura.gov.it/en/the-imperial-palace-of-portus/',
+      textNote:['六角形の内港が築かれ、荷役の中心が移った経緯。','How port activity shifted towards the new hexagonal basin.']
+    },
+    {
       id:'papyrus_sappho', key:'scene_chelys', image:'./assets/scenes/chelys-e4344118dd.jpg',
       related:['scene_amman'],
       title:['亀の甲を胴にした竪琴','A lyre with a tortoise shell'],
@@ -1654,7 +1692,7 @@ const landmarkGallery = (() => {
         button.style.fontSize='.9rem';
         slot.setAttribute('aria-label',item.title);
         if(originalStudy){
-          const label=item.photoKey==='plate_w_oxyrhynchus_logia'?(english?'View papyrus':'パピルスの写真を見る'):item.photoKey?(english?'Site photograph':'遺跡の写真を見る'):item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');
+          const label=item.photoKey==='plate_w_rome_portus'?(english?'Satellite image':'衛星画像を見る'):item.photoKey==='plate_w_oxyrhynchus_logia'?(english?'View papyrus':'パピルスの写真を見る'):item.photoKey?(english?'Site photograph':'遺跡の写真を見る'):item.key==='scene_prostas'?(english?'Compare the colonnade':'列柱の中庭と比べる'):(english?'Study image':'資料図版を見る');
           const compare=makeButton(label,'open',originalStudy.key);
           compare.setAttribute('aria-haspopup','dialog');
           compare.setAttribute('aria-controls','landmarkGalleryModal');
